@@ -111,11 +111,21 @@ void main() {
       expect(find.byKey(const ValueKey('profile-cover-plain')), findsOneWidget);
       expect(find.text('@lan'), shop ? findsNothing : findsOneWidget);
       expect(find.byKey(const ValueKey('profile-tenure')), findsOneWidget);
-      expect(find.text(shop ? 'Lan Store' : 'Lan'), findsWidgets);
+      // Tên shop nằm trong Text.rich cùng dấu xác minh
       expect(
-        tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).url,
-        endsWith('/avatars/lan_new.png'),
+        find.textContaining(shop ? 'Lan Store' : 'Lan', findRichText: true),
+        findsWidgets,
       );
+      // Cửa hàng hiện logo shop thay cho ảnh đại diện
+      if (shop) {
+        expect(find.byType(ProfileAvatar), findsNothing);
+        expect(find.byKey(const ValueKey('profile-shop-logo')), findsOneWidget);
+      } else {
+        expect(
+          tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).url,
+          endsWith('/avatars/lan_new.png'),
+        );
+      }
       expect(
         requests
             .singleWhere((r) => r.path == '/listings')

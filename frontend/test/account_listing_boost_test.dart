@@ -19,7 +19,8 @@ void main() {
   ) async {
     final (_, rowAction, opened) = await _pumpAccount(tester);
     final boost = rowAction('Đẩy tin');
-    await tester.scrollUntilVisible(boost, 100);
+    await tester.ensureVisible(boost);
+    await tester.pumpAndSettle();
     await tester.tap(boost);
     await tester.pumpAndSettle();
     expect(opened, ['301']);
@@ -32,7 +33,8 @@ void main() {
   ) async {
     final (_, rowAction, opened) = await _pumpAccount(tester);
     final more = rowAction(null);
-    await tester.scrollUntilVisible(more, 100);
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
     await tester.tap(more);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lên Hot sale'));

@@ -321,7 +321,8 @@ void main() {
               matching: find.byType(IconButton),
             )
             .first;
-        if (width < 1024) {
+        // Từ 768px trở lên là bố cục desktop (AppDimesions.desktopWidth)
+        if (width < 768) {
           expect(
             tester.getRect(menu).right,
             inInclusiveRange(width - 12, width - 4),

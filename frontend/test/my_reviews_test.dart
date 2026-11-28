@@ -34,7 +34,10 @@ void main() {
         'price': '1500000',
         'isSeller': false,
         'recipientName': 'Camera Shop',
-        'confirmedAt': '2026-11-18T08:00:00Z',
+        'acceptedAt': '2026-11-18T08:00:00Z',
+        'deadline': '2099-01-01T00:00:00Z',
+        'closed': false,
+        'otherReviewed': false,
       };
       Map<String, dynamic>? submitted;
       final interceptor = InterceptorsWrapper(
@@ -71,6 +74,14 @@ void main() {
               'hasMore': false,
             },
             '/users/me' => user.toJson(),
+            // Trang Đánh giá nhận được đọc hồ sơ công khai của chính mình
+            '/users/buyer' => {
+              'id': 'buyer',
+              'fullName': 'Test Buyer',
+              'username': 'buyer',
+              'ratingAverage': 5,
+              'ratingCount': 1,
+            },
             '/conversations/unread-count' => {'count': 0},
             _ => <String, dynamic>{},
           };

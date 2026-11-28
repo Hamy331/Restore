@@ -14,6 +14,7 @@ import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/auth/data/auth_mock_data.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
 
@@ -164,12 +165,17 @@ void main() {
     expect(find.text('Chào bạn 👋'), findsNothing);
 
     // Thẻ tin nằm dưới banner: cuộn tới nút lưu tin đầu tiên rồi bấm
+    // Chỉ lấy nút trong thẻ tin (đầu trang cũng có nút Tin đã lưu cùng icon)
     final favorite = find
-        .byWidgetPredicate(
-          (w) =>
-              w is Icon &&
-              (w.icon == AppIcons.favorite ||
-                  w.icon == AppIcons.favoriteActive),
+        .descendant(
+          of: find.byType(AppListingCard, skipOffstage: false),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Icon &&
+                (w.icon == AppIcons.favorite ||
+                    w.icon == AppIcons.savedListing),
+            skipOffstage: false,
+          ),
           skipOffstage: false,
         )
         .first;

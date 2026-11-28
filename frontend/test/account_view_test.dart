@@ -77,12 +77,10 @@ void main() {
     await tester.tap(find.byTooltip('Chỉnh sửa trang'));
     await tester.pumpAndSettle();
     expect(find.text('Chỉnh sửa hồ sơ'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('edit-profile-name-row')));
-    await tester.pumpAndSettle();
+    // Trang sửa hồ sơ: ô nhập nằm ngay trong mục Thông tin tài khoản
+    await tester.ensureVisible(field('edit-profile-name'));
     await tester.enterText(field('edit-profile-name'), 'Huy Nguyễn');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
     await tester.pumpAndSettle();
     expect(find.text('Huy Nguyễn'), findsOneWidget);
@@ -91,14 +89,7 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tạo cửa hàng'));
-    await tester.pump();
-    expect(find.text('Tính năng này đang được phát triển'), findsOneWidget);
-    ScaffoldMessenger.of(
-      tester.element(find.byType(AccountView)),
-    ).removeCurrentSnackBar();
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Hoạt động'), findsOneWidget);
+    expect(find.byTooltip('Đang theo dõi'), findsOneWidget);
     expect(find.text('Chỉnh sửa'), findsWidgets);
 
     await tester.tap(find.byTooltip('Menu và cài đặt'));
@@ -130,25 +121,31 @@ void main() {
   testWidgets('edit profile page validates and reports a taken username', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(host(account()));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Chỉnh sửa trang'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('edit-profile-username-row')));
-    await tester.pumpAndSettle();
     final username = field('edit-profile-username');
+    await tester.ensureVisible(username);
     await tester.enterText(username, 'Bad Name');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
+    await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
     await tester.pumpAndSettle();
     expect(
-      find.text('3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới.'),
+      find.text(
+        '3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất một '
+        'chữ cái; dấu chấm không đứng đầu, cuối hoặc liền nhau.',
+      ),
       findsOneWidget,
     );
     await tester.enterText(username, 'taken');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
     await tester.pumpAndSettle();
     expect(find.text('Tên người dùng đã được sử dụng.'), findsOneWidget);
