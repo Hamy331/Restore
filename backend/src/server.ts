@@ -11,6 +11,7 @@ import { startTradeJob } from './jobs/trade.job.js';
 
 import { startRagCleanupJob } from './jobs/rag-cleanup.job.js';
 import { startListingAiIndexJob } from './jobs/listing-ai-index.job.js';
+import { startListingAiReviewJob } from './jobs/listing-ai-review.job.js';
 import { startBannedTermsJob } from './modules/listings/index.js';
 
 validateEnvironment();
@@ -21,6 +22,7 @@ startWalletReminderJob();
 startTradeJob();
 startRagCleanupJob();
 startListingAiIndexJob();
+startListingAiReviewJob();
 startBannedTermsJob();
 
 const PORT = process.env.PORT || 3000;

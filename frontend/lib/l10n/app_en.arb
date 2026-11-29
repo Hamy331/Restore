@@ -4167,5 +4167,22 @@
   "listingVideoTooLarge": "Video must be 100 MB or smaller.",
   "listingVideoTooLong": "Video must be no longer than 60 seconds.",
   "listingVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry.",
-  "spDisabled": "Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end."
+  "spDisabled": "Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.",
+  "aiComposeButton": "Write with AI",
+  "aiComposeLoading": "AI is looking at your photo…",
+  "aiComposeHint": "Your cover photo is sent to an AI service (Google Gemini) to suggest a title and description.",
+  "aiComposeTitle": "AI suggestion",
+  "aiComposeNote": "AI can make mistakes. Check and edit the details before posting.",
+  "aiComposeProhibited": "This item may not be allowed on ReStore: {reason}",
+  "@aiComposeProhibited": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "aiComposeCategory": "Category",
+  "aiComposeApply": "Use this",
+  "aiComposeUnavailable": "Writing with AI isn't available right now.",
+  "aiComposeFailed": "AI couldn't write a suggestion. Please try again."
 }
