@@ -74,19 +74,6 @@ export function promotionPackageInput(value: unknown) {
 
 export const promotionPackageBody = z.unknown().transform(promotionPackageInput);
 
-/** Body redeem / mua đẩy tin: { listingId, packageId } */
-export const purchaseBody = z.unknown().transform((body) => {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    throw new AppError(400, 'INVALID_PROMOTION', 'Tin đăng hoặc gói quảng cáo không hợp lệ.');
-  }
-  const { listingId, packageId } = body as Record<string, unknown>;
-  if (typeof listingId !== 'string' || typeof packageId !== 'string' ||
-      !listingId || !packageId || listingId.length > 100 || packageId.length > 100) {
-    throw new AppError(400, 'INVALID_PROMOTION', 'Tin đăng hoặc gói quảng cáo không hợp lệ.');
-  }
-  return { listingId, packageId };
-});
-
 /* ---------- Chung ---------- */
 
 /** Params `:id` (gói hoặc đơn) */
@@ -111,7 +98,7 @@ export function vndPrice(value: unknown, name: string) {
 export const discount = (value: unknown) => integer(value, 0, 100);
 
 const PACKAGE_KEYS = [
-  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'dailyListingLimit', 'activeListingLimit', 'draftLimit',
+  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'dailyListingLimit', 'draftLimit',
   'monthlyPromotionQuota', 'priorityLevel', 'extraListingDiscountPercent', 'boostDiscountPercent', 'spotlightDiscountPercent',
   'extendDiscountPercent', 'freeDaysPercent', 'active',
 ];
@@ -130,7 +117,6 @@ export const storePackageBody = z.unknown().transform((value) => {
     priorityLevel: integer(body.priorityLevel, 0, 10),
     ...optional('yearlyPrice', (v) => vndPrice(v, 'yearlyPrice')),
     ...optional('quotaMultiplierPercent', (v) => integer(v, 0, 1000)),
-    ...optional('activeListingLimit', (v) => integer(v, 1, 100000)),
     ...optional('draftLimit', (v) => integer(v, 1, 1000)),
     ...optional('monthlyPromotionQuota', (v) => integer(v, 0, 10000)),
     ...optional('extraListingDiscountPercent', discount),
@@ -141,7 +127,7 @@ export const storePackageBody = z.unknown().transform((value) => {
     ...optional('active', boolean),
   } as {
     name: string; monthlyPrice: string; dailyListingLimit: number; priorityLevel: number; yearlyPrice?: string;
-    quotaMultiplierPercent?: number; activeListingLimit?: number; draftLimit?: number; monthlyPromotionQuota?: number;
+    quotaMultiplierPercent?: number; draftLimit?: number; monthlyPromotionQuota?: number;
     extraListingDiscountPercent?: number; boostDiscountPercent?: number; spotlightDiscountPercent?: number;
     extendDiscountPercent?: number; freeDaysPercent?: number; active?: boolean;
   };

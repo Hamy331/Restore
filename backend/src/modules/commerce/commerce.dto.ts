@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type {
-  adminOrderQuery, professionalBody, professionalQuery, promotionPackageBody, purchaseBody, quoteQuery, storeOrderBody, storePackageBody,
+  adminOrderQuery, professionalBody, professionalQuery, promotionPackageBody, quoteQuery, storeOrderBody, storePackageBody,
   subscribeBody,
 } from './commerce.validator.js';
 
@@ -12,7 +12,6 @@ export type QuoteQuery = z.output<typeof quoteQuery>;
 export type ProfessionalInput = z.output<typeof professionalBody>;
 export type ProfessionalQuery = z.output<typeof professionalQuery>;
 export type PromotionPackageInput = z.output<typeof promotionPackageBody>;
-export type PurchaseInput = z.output<typeof purchaseBody>;
 export type IdParams = { id: string };
 export type AdminOrderQuery = z.output<typeof adminOrderQuery>;
 export type StorePackageInput = z.output<typeof storePackageBody>;
