@@ -7721,13 +7721,13 @@ abstract class AppLocalizations {
   /// No description provided for @spPartnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Posters are for Partner shops'**
+  /// **'Posters for Shop Professional'**
   String get spPartnerTitle;
 
   /// No description provided for @spPartnerBody.
   ///
   /// In en, this message translates to:
-  /// **'You can run posters once ReStore approves your shop as a Partner. Check the review status in Manage shop.'**
+  /// **'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.'**
   String get spPartnerBody;
 
   /// No description provided for @spSlots.
@@ -8135,7 +8135,7 @@ abstract class AppLocalizations {
   /// No description provided for @spErrPartner.
   ///
   /// In en, this message translates to:
-  /// **'Your shop needs to be approved as a Partner to run posters.'**
+  /// **'An active trial or paid Shop Professional subscription is required to submit posters.'**
   String get spErrPartner;
 
   /// No description provided for @spErrShop.
@@ -12042,6 +12042,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not upload the video. Check the MP4, MOV or WebM file and retry.'**
   String get listingVideoUploadError;
+
+  /// No description provided for @spDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.'**
+  String get spDisabled;
 }
 
 class _AppLocalizationsDelegate

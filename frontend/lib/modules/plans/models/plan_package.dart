@@ -17,7 +17,6 @@ class PlanPackage extends Equatable {
     this.extendDiscountPercent = 0,
     this.periodMonths = 1,
     this.dailyListingLimit = 0,
-    this.activeListingLimit = 0,
     this.draftLimit = 0,
     this.monthlyPromotionQuota = 0,
     this.boostDiscountPercent = 0,
@@ -38,7 +37,6 @@ class PlanPackage extends Equatable {
   final int periodMonths;
   final int priorityLevel;
   final int dailyListingLimit;
-  final int activeListingLimit;
   final int draftLimit;
   final int monthlyPromotionQuota;
   final int boostDiscountPercent;
@@ -68,7 +66,6 @@ class PlanPackage extends Equatable {
       periodMonths: (json['periodMonths'] as num?)?.toInt() ?? 1,
       priorityLevel: read('priorityLevel'),
       dailyListingLimit: read('dailyListingLimit'),
-      activeListingLimit: read('activeListingLimit'),
       draftLimit: read('draftLimit'),
       monthlyPromotionQuota: read('monthlyPromotionQuota'),
       boostDiscountPercent: read('boostDiscountPercent'),
@@ -90,7 +87,6 @@ class PlanPackage extends Equatable {
     periodMonths,
     priorityLevel,
     dailyListingLimit,
-    activeListingLimit,
     draftLimit,
     monthlyPromotionQuota,
     boostDiscountPercent,

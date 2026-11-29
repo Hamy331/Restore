@@ -2726,8 +2726,8 @@
   "spLoadError": "Couldn't load posters",
   "spNoShopTitle": "You don't have a shop page yet",
   "spNoShopBody": "Posters appear on your shop page and on Trusted shops, so you need a shop page first.",
-  "spPartnerTitle": "Posters are for Partner shops",
-  "spPartnerBody": "You can run posters once ReStore approves your shop as a Partner. Check the review status in Manage shop.",
+  "spPartnerTitle": "Posters for Shop Professional",
+  "spPartnerBody": "Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.",
   "spSlots": "Posters at once",
   "spMonthly": "Sent this month",
   "spUnverified": "Your shop isn't verified yet, so approved posters show on your shop page but not on Trusted shops.",
@@ -2860,7 +2860,7 @@
   "spErrSlotFull": "That time already has the most posters you can run at once. Pick another date or stop a poster.",
   "spErrMonthly": "You've sent all your posters for this month.",
   "spErrCooldown": "Sending posters is paused for your shop.",
-  "spErrPartner": "Your shop needs to be approved as a Partner to run posters.",
+  "spErrPartner": "An active trial or paid Shop Professional subscription is required to submit posters.",
   "spErrShop": "You need a shop page to run posters.",
   "spErrListing": "That listing isn't for sale anymore. Choose another.",
   "spErrStartLate": "The start date can be at most 14 days ahead.",
@@ -4166,5 +4166,6 @@
   "listingVideoUnavailable": "Could not play video. Retry",
   "listingVideoTooLarge": "Video must be 100 MB or smaller.",
   "listingVideoTooLong": "Video must be no longer than 60 seconds.",
-  "listingVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry."
+  "listingVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry.",
+  "spDisabled": "Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end."
 }

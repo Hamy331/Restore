@@ -4471,11 +4471,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Posters appear on your shop page and on Trusted shops, so you need a shop page first.';
 
   @override
-  String get spPartnerTitle => 'Posters are for Partner shops';
+  String get spPartnerTitle => 'Posters for Shop Professional';
 
   @override
   String get spPartnerBody =>
-      'You can run posters once ReStore approves your shop as a Partner. Check the review status in Manage shop.';
+      'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.';
 
   @override
   String get spSlots => 'Posters at once';
@@ -4704,7 +4704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spErrPartner =>
-      'Your shop needs to be approved as a Partner to run posters.';
+      'An active trial or paid Shop Professional subscription is required to submit posters.';
 
   @override
   String get spErrShop => 'You need a shop page to run posters.';
@@ -7099,4 +7099,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listingVideoUploadError =>
       'Could not upload the video. Check the MP4, MOV or WebM file and retry.';
+
+  @override
+  String get spDisabled =>
+      'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.';
 }

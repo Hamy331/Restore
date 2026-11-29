@@ -20,7 +20,7 @@ class PosterCard extends StatelessWidget {
   });
 
   final ShopPoster poster;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final VoidCallback onStop;
   final bool busy;
 
@@ -132,7 +132,7 @@ class PosterCard extends StatelessWidget {
               ],
             ),
           ),
-          if (state.editable || state.stoppable)
+          if ((state.editable && onEdit != null) || state.stoppable)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(
@@ -156,7 +156,7 @@ class PosterCard extends StatelessWidget {
                             : l.spStop,
                       ),
                     ),
-                  if (state.editable) ...[
+                  if (state.editable && onEdit != null) ...[
                     const SizedBox(width: 4),
                     FilledButton.tonalIcon(
                       key: ValueKey('poster-edit-${poster.id}'),

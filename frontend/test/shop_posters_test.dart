@@ -12,8 +12,12 @@ import 'package:restore/modules/shop_posters/repositories/shop_poster_repository
 import 'package:restore/modules/shop_posters/views/poster_editor/poster_editor_view.dart';
 import 'package:restore/modules/shop_posters/views/shop_posters/shop_posters_view.dart';
 
-Future<void> _pump(WidgetTester tester, Widget home) async {
-  tester.view.physicalSize = const Size(420, 2400);
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home, {
+  double width = 420,
+}) async {
+  tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -90,23 +94,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a shop that is not a partner yet is sent to My shop', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      ShopPostersView(
-        repository: MockShopPosterRepository(
-          latency: Duration.zero,
-          activeLimit: 0,
-          posters: [],
+  testWidgets(
+    'expired Professional shows activation and preserves history and stop at 360px',
+    (tester) async {
+      await _pump(
+        tester,
+        ShopPostersView(
+          repository: MockShopPosterRepository(
+            latency: Duration.zero,
+            professionalActive: false,
+          ),
         ),
-      ),
-    );
-    expect(find.text('Poster dành cho cửa hàng Đối tác'), findsOneWidget);
-    expect(find.text('Quản lý shop'), findsOneWidget);
-    expect(find.byKey(const ValueKey('poster-create')), findsNothing);
-  });
+        width: 360,
+      );
+      expect(find.text('Poster dành cho Shop Professional'), findsOneWidget);
+      expect(find.text('Shop Professional'), findsOneWidget);
+      expect(find.text('Galaxy Week giảm tới 20%'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('poster-stop-poster-running')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('poster-edit-poster-running')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('poster-create')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'admin-disabled posters show a clear message and retain history',
+    (tester) async {
+      await _pump(
+        tester,
+        ShopPostersView(
+          repository: MockShopPosterRepository(
+            latency: Duration.zero,
+            monthlyLimit: 0,
+          ),
+        ),
+      );
+      expect(
+        find.textContaining('Tính năng gửi poster hiện đang tạm dừng'),
+        findsOneWidget,
+      );
+      expect(find.text('Galaxy Week giảm tới 20%'), findsOneWidget);
+      expect(find.byKey(const ValueKey('poster-create')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('poster-edit-poster-running')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('editor shows errors when sending an empty poster', (
     tester,

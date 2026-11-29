@@ -4378,11 +4378,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Poster hiện ở trang shop và trang Shop uy tín, nên cần có trang shop trước.';
 
   @override
-  String get spPartnerTitle => 'Poster dành cho cửa hàng Đối tác';
+  String get spPartnerTitle => 'Poster dành cho Shop Professional';
 
   @override
   String get spPartnerBody =>
-      'Poster chạy được sau khi ReStore duyệt cửa hàng của bạn thành Đối tác. Xem trạng thái duyệt ở trang Quản lý shop.';
+      'Kích hoạt hoặc gia hạn Shop Professional để gửi poster. Poster đã duyệt vẫn chạy đến hết lịch.';
 
   @override
   String get spSlots => 'Poster cùng lúc';
@@ -4610,7 +4610,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spErrPartner =>
-      'Cửa hàng cần được duyệt thành Đối tác để đăng poster.';
+      'Bạn cần Shop Professional đang dùng thử hoặc còn hạn để gửi poster.';
 
   @override
   String get spErrShop => 'Bạn cần có trang shop để đăng poster.';
@@ -6947,4 +6947,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get listingVideoUploadError =>
       'Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.';
+
+  @override
+  String get spDisabled =>
+      'Tính năng gửi poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.';
 }

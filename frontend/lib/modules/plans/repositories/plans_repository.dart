@@ -129,7 +129,6 @@ class MockPlansRepository implements PlansRepository {
     priceCredits: 0,
     priorityLevel: 0,
     dailyListingLimit: 3,
-    activeListingLimit: 5,
     draftLimit: 3,
   );
   static const _samplePackages = [
@@ -143,7 +142,6 @@ class MockPlansRepository implements PlansRepository {
       quotaMultiplierPercent: 150,
       priorityLevel: 1,
       dailyListingLimit: 10,
-      activeListingLimit: 30,
       draftLimit: 10,
       extraListingDiscountPercent: 5,
       boostDiscountPercent: 5,
@@ -159,7 +157,6 @@ class MockPlansRepository implements PlansRepository {
       quotaMultiplierPercent: 200,
       priorityLevel: 2,
       dailyListingLimit: 20,
-      activeListingLimit: 60,
       draftLimit: 20,
       freeDaysPercent: 110,
       extraListingDiscountPercent: 7,
@@ -176,7 +173,6 @@ class MockPlansRepository implements PlansRepository {
       quotaMultiplierPercent: 300,
       priorityLevel: 3,
       dailyListingLimit: 30,
-      activeListingLimit: 100,
       draftLimit: 30,
       freeDaysPercent: 120,
       extraListingDiscountPercent: 8,
