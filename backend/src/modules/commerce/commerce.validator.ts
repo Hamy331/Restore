@@ -2,30 +2,52 @@ import { PromotionKind } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { choice, integer, object, page, text } from '../../common/validation/admin-input.js';
+import { PLAN_PERIODS } from './commerce.type.js';
 
 /* ---------- Gói cửa hàng ---------- */
 
-/** Body POST /stores/orders: { packageId, categoryId } */
-export const storeOrderBody = z.unknown().transform((body) => {
-  const { packageId, categoryId } = (body ?? {}) as Record<string, unknown>;
-  if (typeof packageId !== 'string' || typeof categoryId !== 'string' || packageId.length > 100 || categoryId.length > 100) {
-    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói hoặc danh mục không hợp lệ.');
+/** Kỳ mua 1 | 12 (tháng), không gửi thì 1; chuỗi "12" từ query cũng nhận */
+function periodMonths(value: unknown) {
+  if (value === undefined || value === null || value === '') return 1;
+  const months = Number(value);
+  if (!(PLAN_PERIODS as readonly number[]).includes(months)) {
+    throw new AppError(400, 'INVALID_PLAN_PERIOD', 'Kỳ gói chỉ là 1 tháng hoặc 12 tháng.', 'periodMonths');
   }
-  return { packageId, categoryId };
-});
+  return months as (typeof PLAN_PERIODS)[number];
+}
 
-/** Body POST /stores/subscribe: { packageId, categoryId? } */
-export const subscribeBody = z.unknown().transform((body) => {
-  const { packageId, categoryId } = (body ?? {}) as Record<string, unknown>;
-  if (typeof packageId !== 'string' || packageId.length > 100 ||
-      (categoryId !== undefined && (typeof categoryId !== 'string' || categoryId.length > 100))) {
-    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói hoặc danh mục không hợp lệ.');
+/** Gói Business: { packageId, periodMonths? }. categoryId của app cũ được bỏ qua (gói áp dụng mọi ngành) */
+function planBody(body: unknown) {
+  const { packageId, periodMonths: period } = (body ?? {}) as Record<string, unknown>;
+  if (typeof packageId !== 'string' || !packageId || packageId.length > 100) {
+    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói không hợp lệ.');
   }
-  return { packageId, categoryId: categoryId as string | undefined };
-});
+  return { packageId, periodMonths: periodMonths(period) };
+}
 
-/** Query GET /stores/quote: { packageId } */
-export const quoteQuery = z.object({ packageId: z.string().min(1).max(100) });
+/** Body POST /stores/orders: { packageId, periodMonths? } */
+export const storeOrderBody = z.unknown().transform(planBody);
+
+/** Body POST /stores/subscribe: { packageId, periodMonths? } */
+export const subscribeBody = z.unknown().transform(planBody);
+
+/** Query GET /stores/quote: { packageId, periodMonths? } */
+export const quoteQuery = z.record(z.string(), z.unknown()).transform(planBody);
+
+/** Số tháng trả trước Shop Professional (kiểm tra tối thiểu / tối đa ở service theo cấu hình) */
+function professionalMonths(value: unknown) {
+  const months = Number(value);
+  if (!Number.isInteger(months) || months < 1 || months > 120) {
+    throw new AppError(400, 'INVALID_PROFESSIONAL_MONTHS', 'Số tháng không hợp lệ.', 'months');
+  }
+  return months;
+}
+
+/** Body POST /stores/professional/subscribe: { months } */
+export const professionalBody = z.unknown().transform((body) => ({ months: professionalMonths((body as { months?: unknown } | null)?.months) }));
+
+/** Query GET /stores/professional/quote: { months } */
+export const professionalQuery = z.record(z.string(), z.unknown()).transform((query) => ({ months: professionalMonths(query.months) }));
 
 /* ---------- Gói đẩy tin ---------- */
 
