@@ -54,8 +54,8 @@ void main() {
   testWidgets('buy a plan with points from the plans page', (tester) async {
     final repository = await _pumpPlans(tester, const Size(400, 1600));
     expect(find.text('Cá nhân'), findsOneWidget);
-    expect(find.text('Bán chuyên'), findsOneWidget);
-    expect(find.text('Cửa hàng Pro'), findsOneWidget);
+    expect(find.text('Basic'), findsOneWidget);
+    expect(find.text('Pro'), findsOneWidget);
     expect(find.text('99'), findsOneWidget);
     expect(find.text('xu / 30 ngày'), findsNWidgets(2));
     expect(find.text('Mua gói'), findsNWidgets(2));

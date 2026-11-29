@@ -340,7 +340,7 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     // Sửa tin đã đăng thì tin đã có suất (backend báo nếu cần suất mới)
     if (!event.payWithCredits &&
         !state.isEditing &&
-        (state.quota?.isFull(state.draft.categoryId) ?? false)) {
+        (state.categoryQuota?.isFull ?? false)) {
       emit(state.copyWith(postingLimitHits: state.postingLimitHits + 1));
       return;
     }
@@ -419,14 +419,26 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
       // Thiếu xu mà không phải do hết suất (hoặc đã đồng ý trả phí vượt hạn
       // mức): là do ngày hiển thị thêm, hỏi nạp xu hay dùng ngày miễn phí
       final missing = error.missingCredits;
-      final quota = fresh ?? state.quota;
+      final quota = (fresh ?? state.quota ?? PostingQuota.fromJson(const {}))
+          .withLimitDetails(
+            error.postingLimitDetails,
+            subcategoryId: sent.subcategoryId,
+            attributes: sent.attributes,
+          );
       if (missing != null &&
           sent.displayDays != null &&
           (event.payWithCredits ||
-              !(quota?.isFull(sent.categoryId) ?? false))) {
+              !quota
+                  .forListing(
+                    sent.categoryId,
+                    subcategoryId: sent.subcategoryId,
+                    attributes: sent.attributes,
+                  )
+                  .isFull)) {
         emit(
           state.copyWith(
             quota: quota,
+            draft: _keepProgress(sent, error),
             publishStatus: RequestStatus.idle,
             creditsMissing: missing,
             creditsShortHits: state.creditsShortHits + 1,
@@ -436,7 +448,8 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
       }
       emit(
         state.copyWith(
-          quota: fresh ?? state.quota,
+          quota: quota,
+          draft: _keepProgress(sent, error),
           publishStatus: RequestStatus.idle,
           postingLimitHits: state.postingLimitHits + 1,
         ),

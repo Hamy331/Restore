@@ -85,6 +85,8 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
             image: item.coverImage ?? '',
             status: status,
             categoryId: item.categoryId,
+            subcategoryId: item.subcategoryId,
+            attributes: item.attributes,
             expiresAt: item.expiresAt,
             paidCredits: item.paidCredits,
             startsAt: item.startsAt,

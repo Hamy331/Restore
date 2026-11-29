@@ -6,6 +6,7 @@ import '../../../../boost/views/boost_listing/boost_listing_view.dart';
 import '../../../../../shared/widgets/app_switch_tile.dart';
 import '../../../../credits/views/credit_topup/credit_topup_view.dart';
 import '../../../../../data/models/category_model.dart';
+import '../../../../../shared/models/localized_text.dart';
 import '../../../../listings/models/display_pricing.dart';
 import '../../../../listings/models/posting_quota.dart';
 import '../../../../listings/widgets/display_days_sheet.dart';
@@ -44,26 +45,39 @@ Future<void> showAccountListing(
       return;
     }
     final repository = cubit.repository;
-    final PostingQuota quota;
-    final CategoryModel? category;
-    try {
-      (quota, category) = await (
-        repository.postingQuota(),
-        repository.category(categoryId),
-      ).wait;
-    } catch (_) {
-      _toast(messenger, error.message);
-      return;
-    }
+    final (loadedQuota, loadedCategory) = await (
+      repository.postingQuota().then<PostingQuota?>(
+        (value) => value,
+        onError: (Object _) => null,
+      ),
+      repository
+          .category(categoryId)
+          .then<CategoryModel?>((value) => value, onError: (Object _) => null),
+    ).wait;
     if (!context.mounted) return;
-    if (category == null) {
+    if (loadedQuota == null && error.details.isEmpty) {
       _toast(messenger, error.message);
       return;
     }
+    final category =
+        loadedCategory ??
+        CategoryModel(
+          id: categoryId,
+          name: LocalizedText({'vi': item.category, 'en': item.category}),
+          description: const LocalizedText({}),
+        );
+    final quota = (loadedQuota ?? PostingQuota.fromJson(const {}))
+        .withLimitDetails(
+          error.details,
+          subcategoryId: item.subcategoryId,
+          attributes: item.attributes,
+        );
     final action = await showPostingLimitSheet(
       context,
       category: category,
       quota: quota,
+      subcategoryId: item.subcategoryId,
+      attributes: item.attributes,
       reactivate: true,
     );
     if (!context.mounted) return;
@@ -71,7 +85,15 @@ Future<void> showAccountListing(
       case PostingLimitAction.payWithCredits:
         await showAccountListing(context, item, payWithCredits: true);
       case PostingLimitAction.topUp:
-        final price = quota.forCategory(categoryId).extraCredits ?? 0;
+        final price =
+            quota
+                .forListing(
+                  categoryId,
+                  subcategoryId: item.subcategoryId,
+                  attributes: item.attributes,
+                )
+                .extraCredits ??
+            0;
         await context.push(
           CreditTopupView.location(need: price - quota.walletAvailable),
         );
@@ -122,6 +144,7 @@ Future<void> extendAccountListing(
             credits: pricing.extraDaysCredits(
               DisplayPricing.autoExtendDays,
               rule.dayPackCredits,
+              categoryPacks: rule.dayPacks,
             ),
             cubit: cubit,
             messenger: messenger,
@@ -129,7 +152,11 @@ Future<void> extendAccountListing(
         : null,
   );
   if (choice == null || choice.days <= 0 || !context.mounted) return;
-  final price = pricing.extraDaysCredits(choice.days, rule.dayPackCredits);
+  final price = pricing.extraDaysCredits(
+    choice.days,
+    rule.dayPackCredits,
+    categoryPacks: rule.dayPacks,
+  );
   if (price > available) {
     await context.push(CreditTopupView.location(need: price - available));
     return;

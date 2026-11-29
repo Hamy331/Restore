@@ -206,7 +206,13 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
                   ? l10n.fieldSelectRequiredError
                   : null,
             ),
-            if (state.categoryQuota != null && !state.isEditing) ...[
+            if (state.categoryQuota != null &&
+                !state.isEditing &&
+                !(state.quota?.needsAttributes(
+                      draft.subcategoryId,
+                      draft.attributes,
+                    ) ??
+                    false)) ...[
               const SizedBox(height: 24),
               PostingQuotaNote(quota: state.categoryQuota!),
             ],

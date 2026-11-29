@@ -1489,8 +1489,8 @@
   "shopDetailEmptyBody": "Follow this shop to hear about new products first.",
   "shopDetailEndOfList": "You've seen every product from this shop",
   "shopDetailLoadErrorTitle": "Couldn't load this shop",
-  "postingQuotaPersonalTitle": "Personal account",
-  "postingQuotaBannerMessage": "Free listings per category: {min} to {max} active at a time. Each listing stays up for {days} days.",
+  "postingQuotaPersonalTitle": "Posting allowance",
+  "postingQuotaBannerMessage": "Each item group has {min} to {max} free submissions per period. Base display time is {days} days, depending on the category.",
   "@postingQuotaBannerMessage": {
     "placeholders": {
       "min": {
@@ -1505,7 +1505,7 @@
     }
   },
   "postingRulesAction": "View rules",
-  "postingQuotaUsage": "{used}/{limit} used",
+  "postingQuotaUsage": "{used}/{limit} submissions used",
   "@postingQuotaUsage": {
     "placeholders": {
       "used": {
@@ -1516,7 +1516,7 @@
       }
     }
   },
-  "postingQuotaFull": "Limit of {limit} reached",
+  "postingQuotaFull": "All {limit} submissions used",
   "@postingQuotaFull": {
     "placeholders": {
       "limit": {
@@ -1525,7 +1525,7 @@
     }
   },
   "postingQuotaLastSlot": "1 slot left",
-  "postingQuotaRemainingInCategory": "{remaining}/{limit} slots left in this category",
+  "postingQuotaRemainingInCategory": "{remaining}/{limit} submissions left in this group",
   "@postingQuotaRemainingInCategory": {
     "placeholders": {
       "remaining": {
@@ -1536,8 +1536,8 @@
       }
     }
   },
-  "postingLimitTitle": "Category limit reached",
-  "postingLimitMessage": "Personal accounts can have up to {limit} active listings in {category}. Free up a slot to post a new one.",
+  "postingLimitTitle": "Item group allowance used up",
+  "postingLimitMessage": "You have used all {limit} free submissions for {category} this period. Post more with points or wait for the next allocation.",
   "@postingLimitMessage": {
     "placeholders": {
       "limit": {
@@ -1548,10 +1548,10 @@
       }
     }
   },
-  "postingLimitWaysTitle": "How to free a slot",
-  "postingLimitTipSold": "Mark items you have sold as Sold",
-  "postingLimitTipHide": "Hide listings you no longer want to sell",
-  "postingLimitTipExpire": "Listings expire after {days} days and free their slot",
+  "postingLimitWaysTitle": "How to get more submissions",
+  "postingLimitTipSold": "Marking a listing as sold does not restore a submission.",
+  "postingLimitTipHide": "Hiding a listing does not restore a submission. Showing it again uses no extra submission.",
+  "postingLimitTipExpire": "Listings expire after {days} days and are hidden; reactivating one counts as a new submission.",
   "@postingLimitTipExpire": {
     "placeholders": {
       "days": {
@@ -1562,8 +1562,8 @@
   "manageMyListings": "Manage my listings",
   "chooseAnotherCategory": "Other category",
   "postingRulesTitle": "Posting rules",
-  "postingRulesSubtitle": "For personal sellers",
-  "postingRuleLimit": "{min} to {max} free active listings per category, depending on the category. High-value items such as phones and vehicles get 1.",
+  "postingRulesSubtitle": "Based on item group and Business plan",
+  "postingRuleLimit": "Each item group has {min} to {max} free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.",
   "@postingRuleLimit": {
     "placeholders": {
       "min": {
@@ -1574,8 +1574,8 @@
       }
     }
   },
-  "postingRuleCounted": "Only active and pending listings count. Sold, hidden or expired listings do not.",
-  "postingRuleDuration": "Each listing is shown for {days} days after it is approved.",
+  "postingRuleCounted": "Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.",
+  "postingRuleDuration": "Base display time is {days} days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.",
   "@postingRuleDuration": {
     "placeholders": {
       "days": {
@@ -1583,9 +1583,9 @@
       }
     }
   },
-  "postingRuleFree": "Posting is free. Every listing is reviewed before it goes live.",
-  "postingRulePersonalUse": "Personal accounts are for selling your own used items. If you post many items regularly like a business, ReStore may move you to a business account.",
-  "postingRuleBusiness": "Basic plan: up to {limit} listings per category.",
+  "postingRuleFree": "Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.",
+  "postingRulePersonalUse": "Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.",
+  "postingRuleBusiness": "Upgrade your Business plan for more submissions in each item group.",
   "@postingRuleBusiness": {
     "placeholders": {
       "limit": {
@@ -1593,7 +1593,7 @@
       }
     }
   },
-  "homeGreetingPro": "Hi seller {name} 👋",
+  "homeGreetingPro": "Hello seller {name} 👋",
   "@homeGreetingPro": {
     "placeholders": {
       "name": {
@@ -1611,7 +1611,7 @@
   },
   "planPersonal": "Personal",
   "planBasic": "Basic",
-  "planShop": "Professional Shop",
+  "planShop": "Pro",
   "devPlanTag": "TEST",
   "devPlanSwitchTooltip": "Switch plan to test the UI (in-app only)",
   "quickMenuOpen": "Open quick menu",
@@ -1973,8 +1973,8 @@
   "creditErrorTooManyPending": "You have too many unpaid orders. Wait 15 minutes for them to expire or cancel one.",
   "creditErrorGeneric": "Something went wrong, please try again.",
   "creditPackagesError": "Couldn't load point packs",
-  "postingLimitTotalTitle": "Free listings used up",
-  "postingLimitTotalMessage": "A personal account can have at most {limit} free listings at once across all categories.",
+  "postingLimitTotalTitle": "Free submissions used up",
+  "postingLimitTotalMessage": "You have used all {limit} free submissions for this period. Check the item group for its next reset date.",
   "@postingLimitTotalMessage": {
     "placeholders": {
       "limit": {
@@ -1982,7 +1982,7 @@
       }
     }
   },
-  "postingLimitRecentMessage": "You have posted for free in {category} many times in the last {days} days. Each category allows up to twice its free slots every {days} days.",
+  "postingLimitRecentMessage": "The free allowance for {category} has been used this period. Check the next reset date or post more with points.",
   "@postingLimitRecentMessage": {
     "placeholders": {
       "category": {
@@ -2035,8 +2035,8 @@
     }
   },
   "postingTopUp": "Buy points",
-  "postingFreeWaysTitle": "Or free up a free slot",
-  "postingQuotaTotalUsage": "{used}/{limit} free listings used on your account",
+  "postingFreeWaysTitle": "Or wait for more free submissions",
+  "postingQuotaTotalUsage": "{used}/{limit} free submissions used this period",
   "@postingQuotaTotalUsage": {
     "placeholders": {
       "used": {
@@ -2047,7 +2047,7 @@
       }
     }
   },
-  "postingQuotaPaidHint": "Out of slots? Post more with points, from {credits} points per listing.",
+  "postingQuotaPaidHint": "Out of submissions? Post more with points, from {credits} points per listing.",
   "@postingQuotaPaidHint": {
     "placeholders": {
       "credits": {
@@ -2184,7 +2184,7 @@
     }
   },
   "plansFree": "Free",
-  "plansPersonalBenefitFree": "1 to 3 free listings per category, up to 5 in total",
+  "plansPersonalBenefitFree": "Free submissions by item group, allocated monthly or quarterly",
   "plansPersonalBenefitPay": "Out of slots? Post more with points",
   "plansPrice": "{price} points / 30 days",
   "@plansPrice": {
@@ -3636,7 +3636,7 @@
   "listingFilterButton": "Filter",
   "listingFilterSeller": "Posted by",
   "listingSellerPersonal": "Individual",
-  "listingSellerPro": "Semi-pro",
+  "listingSellerPro": "Basic",
   "listingSellerPartner": "Partner",
   "listingConditionWarranty": "Under warranty",
   "listingConditionNew": "New",
@@ -3879,5 +3879,46 @@
     }
   },
   "profShare": "Share",
-  "profProfileLinkCopied": "Profile link copied"
+  "profProfileLinkCopied": "Profile link copied",
+  "postingQuotaGroupRemaining": "{name}: {remaining}/{limit} submissions left · resets {resetDate}",
+  "@postingQuotaGroupRemaining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "resetDate": {
+        "type": "String"
+      }
+    }
+  },
+  "postingQuotaGroupUsage": "{used}/{limit} submissions used",
+  "@postingQuotaGroupUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "postingQuotaGroupReset": "Allowance resets on {date}",
+  "@postingQuotaGroupReset": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "postingQuotaGroupsHint": "Submissions are allocated by item group monthly or quarterly. Display time starts when a listing is approved.",
+  "postingQuotaSelectAttributes": "Select the part type in the next step to see the correct group allowance.",
+  "postingQuotaCycleTip": "Wait for the next allocation or upgrade your Business plan.",
+  "postingQuotaRejectedTip": "Rejected listings restore their submission; listings paid with points do not use one.",
+  "postingQuotaUsagePolicy": "Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission."
 }

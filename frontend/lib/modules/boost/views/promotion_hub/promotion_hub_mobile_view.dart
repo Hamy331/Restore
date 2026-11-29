@@ -115,7 +115,11 @@ class PromotionHubMobileView extends StatelessWidget {
       subtitle: item.title,
     );
     if (choice == null || choice.days <= 0 || !context.mounted) return;
-    final price = pricing.extraDaysCredits(choice.days, rule.dayPackCredits);
+    final price = pricing.extraDaysCredits(
+      choice.days,
+      rule.dayPackCredits,
+      categoryPacks: rule.dayPacks,
+    );
     if (price > available) {
       return _topUp(context, need: price - available);
     }
@@ -152,17 +156,17 @@ class PromotionHubMobileView extends StatelessWidget {
       appBar: isDesktopLayout(context)
           ? DesktopSectionBar(title: l.hubTitle)
           : AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        centerTitle: true,
-        title: Text(l.hubTitle),
-      ),
+              backgroundColor: AppColors.background,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/home'),
+              ),
+              centerTitle: true,
+              title: Text(l.hubTitle),
+            ),
       body: BlocBuilder<PromotionHubCubit, PromotionHubState>(
         builder: (context, state) {
           final cubit = context.read<PromotionHubCubit>();

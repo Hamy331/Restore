@@ -297,15 +297,26 @@ class MockListingsRepository implements ListingsRepository {
     }
     final categoryId = draft.categoryId;
     var alreadyCounted = _store[draft.id]?.status == ListingStatus.pending;
-    // Backend cũng chặn khi chuyên mục đã đủ số tin của tài khoản cá nhân;
-    // đồng ý trả xu thì tin không chiếm suất miễn phí
+    // Dùng đúng nhóm mặt hàng; tin trả xu không chiếm lượt miễn phí.
     if (categoryId.isNotEmpty && !alreadyCounted) {
-      final used = MockPostingQuotaStore.used[categoryId] ?? 0;
-      if (used >= MockPostingQuotaStore.limitOf(categoryId)) {
+      final quota = MockPostingQuotaStore.quota();
+      final group = quota.groupFor(draft.subcategoryId, draft.attributes);
+      if (group?.isFull == true) {
         if (!payWithCredits) {
           throw ListingSaveException(
             draft,
-            const PostingLimitReachedException(),
+            PostingLimitReachedException(
+              details: {
+                'categoryId': categoryId,
+                'groupId': group!.groupId,
+                'groupName': group.name,
+                'used': group.used,
+                'limit': group.limit,
+                'cycleEndsAt': group.cycleEndsAt?.toIso8601String(),
+                'extraCredits': group.extraCredits,
+                'available': quota.walletAvailable,
+              },
+            ),
           );
         }
         alreadyCounted = true;
@@ -319,7 +330,11 @@ class MockListingsRepository implements ListingsRepository {
     );
     _store[published.id!] = published;
     if (categoryId.isNotEmpty && !alreadyCounted) {
-      MockPostingQuotaStore.recordPublished(categoryId);
+      MockPostingQuotaStore.recordPublished(
+        categoryId,
+        subcategoryId: draft.subcategoryId,
+        attributes: draft.attributes,
+      );
     }
     return published;
   }
@@ -497,6 +512,16 @@ class ListingSaveException implements Exception {
     final code = _conflictCode;
     return code == PostingLimitReachedException.code ||
         code == PostingLimitReachedException.notEnoughCredits;
+  }
+
+  /// Số liệu nhóm và ví tại lúc máy chủ từ chối, kể cả khi không tải lại được.
+  Map<String, dynamic> get postingLimitDetails {
+    final error = cause;
+    if (error is PostingLimitReachedException) return error.details;
+    if (!isPostingLimitReached || error is! DioException) return const {};
+    final data = error.response?.data;
+    final details = data is Map ? data['details'] : null;
+    return details is Map ? Map<String, dynamic>.from(details) : const {};
   }
 
   /// Ví không đủ xu (`NOT_ENOUGH_CREDITS`): số xu còn thiếu, null nếu không phải lỗi này

@@ -65,7 +65,7 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
     if (_selecting) return;
     _selecting = true;
     try {
-      if (!await _checkQuota(category) || !mounted) return;
+      if (!await _checkQuota(category, subcategoryId) || !mounted) return;
       context.read<CreateListingBloc>().add(
         CategorySelected(category.id, subcategoryId),
       );
@@ -80,7 +80,7 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
   /// Lấy hạn mức (dùng lại bản vừa tải) trước khi cho vào trang tạo tin. Hết suất
   /// miễn phí thì báo ngay, cho trả xu / nạp xu / nâng gói trước khi người
   /// bán mất công điền tin. true khi được đăng tiếp.
-  Future<bool> _checkQuota(CategoryModel category) async {
+  Future<bool> _checkQuota(CategoryModel category, String subcategoryId) async {
     final bloc = context.read<CreateListingBloc>();
     final done = Completer<void>();
     // Hạn mức vừa tải trong 1 phút thì dùng luôn, không bắt người dùng chờ
@@ -91,18 +91,21 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
     await done.future.timeout(const Duration(seconds: 8), onTimeout: () {});
     if (!mounted) return false;
     final quota = bloc.state.quota;
-    if (quota == null || !quota.isFull(category.id)) return true;
+    if (quota == null || quota.needsAttributes(subcategoryId)) return true;
+    final rule = quota.forListing(category.id, subcategoryId: subcategoryId);
+    if (!rule.isFull) return true;
     final action = await showPostingLimitSheet(
       context,
       category: category,
       quota: quota,
+      subcategoryId: subcategoryId,
     );
     if (!mounted) return false;
     switch (action) {
       case PostingLimitAction.payWithCredits:
         return true;
       case PostingLimitAction.topUp:
-        final price = quota.forCategory(category.id).extraCredits ?? 0;
+        final price = rule.extraCredits ?? 0;
         await context.push(
           CreditTopupView.location(need: price - quota.walletAvailable),
         );
@@ -142,6 +145,7 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
                 previous.drafts != current.drafts ||
                 previous.hasMoreDrafts != current.hasMoreDrafts ||
                 previous.draft.categoryId != current.draft.categoryId ||
+                previous.draft.attributes != current.draft.attributes ||
                 previous.draft.subcategoryId != current.draft.subcategoryId,
             builder: (context, state) {
               // Chờ tải xong danh mục, hạn mức và nháp rồi mới hiện: hiện
@@ -162,7 +166,16 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (state.quota != null && parent == null) ...[
-                    PostingQuotaBanner(quota: state.quota!),
+                    PostingQuotaBanner(
+                      quota: state.quota!,
+                      selectedQuota:
+                          state.quota!.needsAttributes(
+                            state.draft.subcategoryId,
+                            state.draft.attributes,
+                          )
+                          ? null
+                          : state.categoryQuota,
+                    ),
                     const SizedBox(height: 12),
                   ],
                   if (state.drafts.isNotEmpty && parent == null) ...[
@@ -192,10 +205,29 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
   Widget _buildList(BuildContext context, CreateListingState state) {
     final l10n = AppLocalizations.of(context)!;
     String name(CategoryModel category) => category.name.of(context);
-    bool locked(CategoryModel category) =>
-        state.quota?.isFull(category.id) ?? false;
-    CategoryPostingQuota? quotaOf(CategoryModel category) =>
-        state.quota?.forCategory(category.id);
+    CategoryPostingQuota? quotaOf(CategoryModel category, [String? subId]) {
+      final quota = state.quota;
+      if (quota == null || quota.needsAttributes(subId)) return null;
+      if (quota.groups.isNotEmpty && (subId == null || subId.isEmpty)) {
+        return null;
+      }
+      final rule = quota.forListing(category.id, subcategoryId: subId);
+      return quota.groups.isNotEmpty && rule.groupId == null ? null : rule;
+    }
+
+    bool locked(CategoryModel category, [String? subId]) =>
+        quotaOf(category, subId)?.isFull ?? false;
+    Widget? footerOf(CategoryModel category, String subId) {
+      if (state.quota?.needsAttributes(subId) ?? false) {
+        return Text(
+          l10n.postingQuotaSelectAttributes,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        );
+      }
+      final rule = quotaOf(category, subId);
+      return rule == null ? null : CategoryQuotaLabel(quota: rule);
+    }
+
     final draft = state.draft;
 
     // Đang tìm: danh mục cha và danh mục con khớp từ khoá
@@ -236,7 +268,8 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
                     subtitle: l10n.searchSubcategorySuggestion(
                       name(match.parent),
                     ),
-                    isLocked: locked(match.parent),
+                    isLocked: locked(match.parent, match.sub!.id),
+                    footer: footerOf(match.parent, match.sub!.id),
                     onTap: () => _select(match.parent, match.sub!.id),
                   ),
         ],
@@ -263,7 +296,8 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
               isSelected:
                   draft.categoryId == parent.id &&
                   draft.subcategoryId == sub.id,
-              isLocked: locked(parent),
+              isLocked: locked(parent, sub.id),
+              footer: footerOf(parent, sub.id),
               onTap: () => _select(parent, sub.id),
             ),
         ],

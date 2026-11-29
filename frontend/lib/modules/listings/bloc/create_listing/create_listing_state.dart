@@ -166,10 +166,14 @@ class CreateListingState extends Equatable {
     return null;
   }
 
-  /// Hạn mức của chuyên mục đang chọn
+  /// Hạn mức của nhóm mặt hàng theo danh mục con và thuộc tính đang chọn.
   CategoryPostingQuota? get categoryQuota {
     if (draft.categoryId.isEmpty) return null;
-    return quota?.forCategory(draft.categoryId);
+    return quota?.forListing(
+      draft.categoryId,
+      subcategoryId: draft.subcategoryId,
+      attributes: draft.attributes,
+    );
   }
 
   /// Lỗi đang hiện trên form (rỗng khi chưa bấm Tiếp / Đăng tin)

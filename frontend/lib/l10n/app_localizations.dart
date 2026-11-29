@@ -5219,13 +5219,13 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaPersonalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Personal account'**
+  /// **'Posting allowance'**
   String get postingQuotaPersonalTitle;
 
   /// No description provided for @postingQuotaBannerMessage.
   ///
   /// In en, this message translates to:
-  /// **'Free listings per category: {min} to {max} active at a time. Each listing stays up for {days} days.'**
+  /// **'Each item group has {min} to {max} free submissions per period. Base display time is {days} days, depending on the category.'**
   String postingQuotaBannerMessage(int min, int max, int days);
 
   /// No description provided for @postingRulesAction.
@@ -5237,13 +5237,13 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaUsage.
   ///
   /// In en, this message translates to:
-  /// **'{used}/{limit} used'**
+  /// **'{used}/{limit} submissions used'**
   String postingQuotaUsage(int used, int limit);
 
   /// No description provided for @postingQuotaFull.
   ///
   /// In en, this message translates to:
-  /// **'Limit of {limit} reached'**
+  /// **'All {limit} submissions used'**
   String postingQuotaFull(int limit);
 
   /// No description provided for @postingQuotaLastSlot.
@@ -5255,43 +5255,43 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaRemainingInCategory.
   ///
   /// In en, this message translates to:
-  /// **'{remaining}/{limit} slots left in this category'**
+  /// **'{remaining}/{limit} submissions left in this group'**
   String postingQuotaRemainingInCategory(int remaining, int limit);
 
   /// No description provided for @postingLimitTitle.
   ///
   /// In en, this message translates to:
-  /// **'Category limit reached'**
+  /// **'Item group allowance used up'**
   String get postingLimitTitle;
 
   /// No description provided for @postingLimitMessage.
   ///
   /// In en, this message translates to:
-  /// **'Personal accounts can have up to {limit} active listings in {category}. Free up a slot to post a new one.'**
+  /// **'You have used all {limit} free submissions for {category} this period. Post more with points or wait for the next allocation.'**
   String postingLimitMessage(int limit, String category);
 
   /// No description provided for @postingLimitWaysTitle.
   ///
   /// In en, this message translates to:
-  /// **'How to free a slot'**
+  /// **'How to get more submissions'**
   String get postingLimitWaysTitle;
 
   /// No description provided for @postingLimitTipSold.
   ///
   /// In en, this message translates to:
-  /// **'Mark items you have sold as Sold'**
+  /// **'Marking a listing as sold does not restore a submission.'**
   String get postingLimitTipSold;
 
   /// No description provided for @postingLimitTipHide.
   ///
   /// In en, this message translates to:
-  /// **'Hide listings you no longer want to sell'**
+  /// **'Hiding a listing does not restore a submission. Showing it again uses no extra submission.'**
   String get postingLimitTipHide;
 
   /// No description provided for @postingLimitTipExpire.
   ///
   /// In en, this message translates to:
-  /// **'Listings expire after {days} days and free their slot'**
+  /// **'Listings expire after {days} days and are hidden; reactivating one counts as a new submission.'**
   String postingLimitTipExpire(int days);
 
   /// No description provided for @manageMyListings.
@@ -5315,49 +5315,49 @@ abstract class AppLocalizations {
   /// No description provided for @postingRulesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'For personal sellers'**
+  /// **'Based on item group and Business plan'**
   String get postingRulesSubtitle;
 
   /// No description provided for @postingRuleLimit.
   ///
   /// In en, this message translates to:
-  /// **'{min} to {max} free active listings per category, depending on the category. High-value items such as phones and vehicles get 1.'**
+  /// **'Each item group has {min} to {max} free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.'**
   String postingRuleLimit(int min, int max);
 
   /// No description provided for @postingRuleCounted.
   ///
   /// In en, this message translates to:
-  /// **'Only active and pending listings count. Sold, hidden or expired listings do not.'**
+  /// **'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.'**
   String get postingRuleCounted;
 
   /// No description provided for @postingRuleDuration.
   ///
   /// In en, this message translates to:
-  /// **'Each listing is shown for {days} days after it is approved.'**
+  /// **'Base display time is {days} days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.'**
   String postingRuleDuration(int days);
 
   /// No description provided for @postingRuleFree.
   ///
   /// In en, this message translates to:
-  /// **'Posting is free. Every listing is reviewed before it goes live.'**
+  /// **'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.'**
   String get postingRuleFree;
 
   /// No description provided for @postingRulePersonalUse.
   ///
   /// In en, this message translates to:
-  /// **'Personal accounts are for selling your own used items. If you post many items regularly like a business, ReStore may move you to a business account.'**
+  /// **'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.'**
   String get postingRulePersonalUse;
 
   /// No description provided for @postingRuleBusiness.
   ///
   /// In en, this message translates to:
-  /// **'Basic plan: up to {limit} listings per category.'**
+  /// **'Upgrade your Business plan for more submissions in each item group.'**
   String postingRuleBusiness(int limit);
 
   /// No description provided for @homeGreetingPro.
   ///
   /// In en, this message translates to:
-  /// **'Hi seller {name} 👋'**
+  /// **'Hello seller {name} 👋'**
   String homeGreetingPro(String name);
 
   /// No description provided for @homeGreetingShop.
@@ -5381,7 +5381,7 @@ abstract class AppLocalizations {
   /// No description provided for @planShop.
   ///
   /// In en, this message translates to:
-  /// **'Professional Shop'**
+  /// **'Pro'**
   String get planShop;
 
   /// No description provided for @devPlanTag.
@@ -6515,19 +6515,19 @@ abstract class AppLocalizations {
   /// No description provided for @postingLimitTotalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Free listings used up'**
+  /// **'Free submissions used up'**
   String get postingLimitTotalTitle;
 
   /// No description provided for @postingLimitTotalMessage.
   ///
   /// In en, this message translates to:
-  /// **'A personal account can have at most {limit} free listings at once across all categories.'**
+  /// **'You have used all {limit} free submissions for this period. Check the item group for its next reset date.'**
   String postingLimitTotalMessage(int limit);
 
   /// No description provided for @postingLimitRecentMessage.
   ///
   /// In en, this message translates to:
-  /// **'You have posted for free in {category} many times in the last {days} days. Each category allows up to twice its free slots every {days} days.'**
+  /// **'The free allowance for {category} has been used this period. Check the next reset date or post more with points.'**
   String postingLimitRecentMessage(String category, int days);
 
   /// No description provided for @postingPayTitle.
@@ -6575,19 +6575,19 @@ abstract class AppLocalizations {
   /// No description provided for @postingFreeWaysTitle.
   ///
   /// In en, this message translates to:
-  /// **'Or free up a free slot'**
+  /// **'Or wait for more free submissions'**
   String get postingFreeWaysTitle;
 
   /// No description provided for @postingQuotaTotalUsage.
   ///
   /// In en, this message translates to:
-  /// **'{used}/{limit} free listings used on your account'**
+  /// **'{used}/{limit} free submissions used this period'**
   String postingQuotaTotalUsage(int used, int limit);
 
   /// No description provided for @postingQuotaPaidHint.
   ///
   /// In en, this message translates to:
-  /// **'Out of slots? Post more with points, from {credits} points per listing.'**
+  /// **'Out of submissions? Post more with points, from {credits} points per listing.'**
   String postingQuotaPaidHint(int credits);
 
   /// No description provided for @accExpiresIn.
@@ -6827,7 +6827,7 @@ abstract class AppLocalizations {
   /// No description provided for @plansPersonalBenefitFree.
   ///
   /// In en, this message translates to:
-  /// **'1 to 3 free listings per category, up to 5 in total'**
+  /// **'Free submissions by item group, allocated monthly or quarterly'**
   String get plansPersonalBenefitFree;
 
   /// No description provided for @plansPersonalBenefitPay.
@@ -10541,7 +10541,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingSellerPro.
   ///
   /// In en, this message translates to:
-  /// **'Semi-pro'**
+  /// **'Basic'**
   String get listingSellerPro;
 
   /// No description provided for @listingSellerPartner.
@@ -11461,6 +11461,59 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile link copied'**
   String get profProfileLinkCopied;
+
+  /// No description provided for @postingQuotaGroupRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {remaining}/{limit} submissions left · resets {resetDate}'**
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  );
+
+  /// No description provided for @postingQuotaGroupUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used}/{limit} submissions used'**
+  String postingQuotaGroupUsage(int used, int limit);
+
+  /// No description provided for @postingQuotaGroupReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance resets on {date}'**
+  String postingQuotaGroupReset(String date);
+
+  /// No description provided for @postingQuotaGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions are allocated by item group monthly or quarterly. Display time starts when a listing is approved.'**
+  String get postingQuotaGroupsHint;
+
+  /// No description provided for @postingQuotaSelectAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the part type in the next step to see the correct group allowance.'**
+  String get postingQuotaSelectAttributes;
+
+  /// No description provided for @postingQuotaCycleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the next allocation or upgrade your Business plan.'**
+  String get postingQuotaCycleTip;
+
+  /// No description provided for @postingQuotaRejectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected listings restore their submission; listings paid with points do not use one.'**
+  String get postingQuotaRejectedTip;
+
+  /// No description provided for @postingQuotaUsagePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.'**
+  String get postingQuotaUsagePolicy;
 }
 
 class _AppLocalizationsDelegate

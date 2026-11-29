@@ -2852,11 +2852,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shopDetailLoadErrorTitle => 'Chưa tải được trang shop';
 
   @override
-  String get postingQuotaPersonalTitle => 'Tài khoản cá nhân';
+  String get postingQuotaPersonalTitle => 'Lượt đăng tin';
 
   @override
   String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Mỗi chuyên mục được $min đến $max tin miễn phí đang hiển thị. Mỗi tin hiển thị $days ngày.';
+    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ. Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục.';
   }
 
   @override
@@ -2864,12 +2864,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingQuotaUsage(int used, int limit) {
-    return 'Đã đăng $used/$limit tin';
+    return 'Đã dùng $used/$limit lượt';
   }
 
   @override
   String postingQuotaFull(int limit) {
-    return 'Đã đủ $limit tin';
+    return 'Đã dùng hết $limit lượt';
   }
 
   @override
@@ -2877,29 +2877,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
-    return 'Còn $remaining/$limit lượt đăng trong chuyên mục này';
+    return 'Còn $remaining/$limit lượt đăng trong nhóm này';
   }
 
   @override
-  String get postingLimitTitle => 'Chuyên mục đã đủ số tin';
+  String get postingLimitTitle => 'Nhóm mặt hàng đã hết lượt';
 
   @override
   String postingLimitMessage(int limit, String category) {
-    return 'Tài khoản cá nhân được đăng tối đa $limit tin đang hiển thị trong mục $category. Hãy giải phóng một suất để đăng tin mới.';
+    return 'Bạn đã dùng hết $limit lượt miễn phí của nhóm $category trong kỳ này. Bạn có thể đăng thêm bằng xu hoặc chờ kỳ cấp lượt tiếp theo.';
   }
 
   @override
-  String get postingLimitWaysTitle => 'Cách giải phóng suất đăng';
+  String get postingLimitWaysTitle => 'Cách có thêm lượt đăng';
 
   @override
-  String get postingLimitTipSold => 'Đánh dấu “Đã bán” cho món đã bán xong';
+  String get postingLimitTipSold =>
+      'Đánh dấu đã bán không trả lượt đăng trong kỳ.';
 
   @override
-  String get postingLimitTipHide => 'Ẩn tin bạn không còn muốn bán';
+  String get postingLimitTipHide =>
+      'Ẩn tin không trả lượt. Hiện lại tin đã ẩn không tốn thêm lượt.';
 
   @override
   String postingLimitTipExpire(int days) {
-    return 'Tin hết hạn sau $days ngày cũng được trả lại suất';
+    return 'Tin hết hạn sau $days ngày tự ẩn; kích hoạt lại tính như đăng mới.';
   }
 
   @override
@@ -2912,38 +2914,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingRulesTitle => 'Quy định đăng tin';
 
   @override
-  String get postingRulesSubtitle => 'Áp dụng cho người bán cá nhân';
+  String get postingRulesSubtitle =>
+      'Áp dụng theo nhóm mặt hàng và gói Business';
 
   @override
   String postingRuleLimit(int min, int max) {
-    return 'Mỗi chuyên mục được $min đến $max tin miễn phí đang hiển thị. Món giá trị cao như điện thoại, xe cộ chỉ được 1 tin.';
+    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ, tùy gói Business. Lượt được cấp mỗi tháng hoặc mỗi quý theo giờ Việt Nam.';
   }
 
   @override
   String get postingRuleCounted =>
-      'Chỉ tính tin đang hiển thị và đang chờ duyệt. Tin đã bán, đã ẩn hoặc hết hạn không bị tính.';
+      'Mỗi lần gửi đăng trong kỳ tốn 1 lượt. Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.';
 
   @override
   String postingRuleDuration(int days) {
-    return 'Mỗi tin hiển thị $days ngày kể từ khi được duyệt.';
+    return 'Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục, tính từ khi được duyệt. Tin hẹn lịch tính từ giờ hiển thị hoặc lúc duyệt nếu duyệt muộn hơn.';
   }
 
   @override
   String get postingRuleFree =>
-      'Đăng tin miễn phí. Mỗi tin được kiểm duyệt trước khi hiển thị.';
+      'Đăng miễn phí trong hạn mức của nhóm; hết lượt có thể đăng thêm bằng xu. Mỗi tin được duyệt trước khi hiển thị.';
 
   @override
   String get postingRulePersonalUse =>
-      'Tài khoản cá nhân dành cho việc bán đồ của chính bạn. Nếu đăng bán nhiều và thường xuyên như kinh doanh, ReStore có thể chuyển bạn sang tài khoản bán chuyên.';
+      'Cả tài khoản Personal và Shop Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
 
   @override
   String postingRuleBusiness(int limit) {
-    return 'Gói Bán chuyên: tối đa $limit tin mỗi chuyên mục.';
+    return 'Nâng gói Business để có thêm lượt đăng theo từng nhóm mặt hàng.';
   }
 
   @override
   String homeGreetingPro(String name) {
-    return 'Chào nhà bán chuyên $name 👋';
+    return 'Chào người bán $name 👋';
   }
 
   @override
@@ -2955,10 +2958,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planPersonal => 'Cá nhân';
 
   @override
-  String get planBasic => 'Bán chuyên';
+  String get planBasic => 'Basic';
 
   @override
-  String get planShop => 'Cửa hàng Pro';
+  String get planShop => 'Pro';
 
   @override
   String get devPlanTag => 'TEST';
@@ -3609,16 +3612,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditPackagesError => 'Không tải được gói nạp';
 
   @override
-  String get postingLimitTotalTitle => 'Đã đủ số tin miễn phí';
+  String get postingLimitTotalTitle => 'Đã hết lượt miễn phí';
 
   @override
   String postingLimitTotalMessage(int limit) {
-    return 'Tài khoản cá nhân được đăng tối đa $limit tin miễn phí cùng lúc trên tất cả chuyên mục.';
+    return 'Bạn đã dùng hết $limit lượt miễn phí trong kỳ. Xem nhóm mặt hàng để biết ngày cấp lượt tiếp theo.';
   }
 
   @override
   String postingLimitRecentMessage(String category, int days) {
-    return 'Bạn đã đăng miễn phí nhiều lần ở mục $category trong $days ngày qua. Mỗi chuyên mục được đăng miễn phí tối đa gấp đôi số suất trong $days ngày.';
+    return 'Nhóm $category đã hết lượt miễn phí trong kỳ. Xem ngày cấp lượt tiếp theo hoặc đăng thêm bằng xu.';
   }
 
   @override
@@ -3654,16 +3657,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingTopUp => 'Nạp xu';
 
   @override
-  String get postingFreeWaysTitle => 'Hoặc giải phóng suất miễn phí';
+  String get postingFreeWaysTitle => 'Hoặc chờ thêm lượt miễn phí';
 
   @override
   String postingQuotaTotalUsage(int used, int limit) {
-    return 'Đã dùng $used/$limit tin miễn phí của tài khoản';
+    return 'Đã dùng $used/$limit lượt miễn phí trong kỳ';
   }
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Hết suất? Đăng thêm bằng xu, từ $credits xu một tin.';
+    return 'Hết lượt? Đăng thêm bằng xu, từ $credits xu một tin.';
   }
 
   @override
@@ -3814,7 +3817,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansPersonalBenefitFree =>
-      '1 đến 3 tin miễn phí mỗi chuyên mục, tối đa 5 tin';
+      'Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý';
 
   @override
   String get plansPersonalBenefitPay => 'Hết suất thì đăng thêm bằng Xu';
@@ -6059,7 +6062,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingSellerPersonal => 'Cá nhân';
 
   @override
-  String get listingSellerPro => 'Bán chuyên';
+  String get listingSellerPro => 'Basic';
 
   @override
   String get listingSellerPartner => 'Đối tác';
@@ -6580,4 +6583,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profProfileLinkCopied => 'Đã sao chép liên kết trang cá nhân';
+
+  @override
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  ) {
+    return '$name: còn $remaining/$limit lượt · cấp lại $resetDate';
+  }
+
+  @override
+  String postingQuotaGroupUsage(int used, int limit) {
+    return 'Đã dùng $used/$limit lượt';
+  }
+
+  @override
+  String postingQuotaGroupReset(String date) {
+    return 'Lượt được cấp lại ngày $date';
+  }
+
+  @override
+  String get postingQuotaGroupsHint =>
+      'Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý. Hạn hiển thị tính từ khi tin được duyệt.';
+
+  @override
+  String get postingQuotaSelectAttributes =>
+      'Chọn loại phụ tùng ở bước tiếp theo để xem đúng nhóm hạn mức.';
+
+  @override
+  String get postingQuotaCycleTip =>
+      'Chờ kỳ cấp lượt tiếp theo hoặc nâng gói Business.';
+
+  @override
+  String get postingQuotaRejectedTip =>
+      'Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.';
+
+  @override
+  String get postingQuotaUsagePolicy =>
+      'Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới.';
 }

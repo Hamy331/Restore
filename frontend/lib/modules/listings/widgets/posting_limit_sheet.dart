@@ -8,6 +8,7 @@ import 'package:restore/shared/widgets/app_quota_indicator.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 import '../models/listing_enums.dart';
 import '../models/posting_quota.dart';
+import '../utils/posting_quota_text.dart';
 import 'posting_rules_sheet.dart';
 
 /// Lựa chọn của người dùng trên sheet báo hết suất đăng miễn phí
@@ -20,13 +21,12 @@ enum PostingLimitAction {
   /// Ví không đủ xu: mở trang nạp xu
   topUp,
 
-  /// Mở trang Gói tài khoản để nâng lên Bán chuyên / Cửa hàng
+  /// Mở trang gói Business để tăng hạn mức.
   upgradePlan,
 }
 
-/// Báo chuyên mục [category] đã hết suất miễn phí (do chuyên mục, tổng tài
-/// khoản hoặc đăng lại nhiều lần), mời đăng bằng xu hoặc nạp thêm, kèm cách
-/// giải phóng suất. [atPublish]: đang ở bước bấm Đăng tin, nút chính là
+/// Báo nhóm mặt hàng đã hết lượt trong kỳ, mời đăng bằng xu hoặc nạp thêm.
+/// [atPublish]: đang ở bước bấm Đăng tin, nút chính là
 /// "Đăng · X xu" thay vì "Tiếp tục". [reactivate]: đang kích hoạt lại tin
 /// hết hạn, nút chính là "Kích hoạt · X xu" và nút phụ là "Để sau" (trả về
 /// [PostingLimitAction.chooseAnotherCategory]). Trả về null khi đóng sheet.
@@ -34,16 +34,25 @@ Future<PostingLimitAction?> showPostingLimitSheet(
   BuildContext context, {
   required CategoryModel category,
   required PostingQuota quota,
+  String? subcategoryId,
+  Map<String, dynamic> attributes = const {},
+  CategoryPostingQuota? listingQuota,
   bool atPublish = false,
   bool reactivate = false,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  final categoryQuota = quota.forCategory(category.id);
+  final categoryQuota =
+      listingQuota ??
+      quota.forListing(
+        category.id,
+        subcategoryId: subcategoryId ?? category.subcategory?.id,
+        attributes: attributes,
+      );
   final block = categoryQuota.blockedBy ?? PostingQuotaBlock.category;
   final price = categoryQuota.extraCredits ?? 0;
   final canPay = categoryQuota.canPayWithCredits;
   final enough = quota.walletAvailable >= price;
-  final categoryName = category.name.of(context);
+  final categoryName = categoryQuota.groupName ?? category.name.of(context);
 
   final message = switch (block) {
     PostingQuotaBlock.category => l10n.postingLimitMessage(
@@ -75,6 +84,13 @@ Future<PostingLimitAction?> showPostingLimitSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _UsageRow(quota: quota, categoryQuota: categoryQuota, block: block),
+            if (categoryQuota.cycleEndsAt case final end?) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.postingQuotaGroupReset(quotaResetDate(end)),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
             const SizedBox(height: 14),
             Text(
               message,
@@ -154,15 +170,15 @@ Future<PostingLimitAction?> showPostingLimitSheet(
             const SizedBox(height: 4),
             PostingRuleTile(
               icon: AppIcons.checkCircle,
-              text: l10n.postingLimitTipSold,
+              text: l10n.postingQuotaCycleTip,
             ),
             PostingRuleTile(
               icon: AppIcons.hidden,
-              text: l10n.postingLimitTipHide,
+              text: l10n.postingQuotaUsagePolicy,
             ),
             PostingRuleTile(
               icon: AppIcons.clock,
-              text: l10n.postingLimitTipExpire(categoryQuota.displayDays),
+              text: l10n.postingQuotaRejectedTip,
             ),
           ],
         ),
@@ -196,7 +212,7 @@ class _UsageRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         AppQuotaBadge(
-          label: l10n.postingQuotaUsage(used, limit),
+          label: l10n.postingQuotaGroupUsage(used, limit),
           level: AppQuotaLevel.of(used, limit),
         ),
       ],

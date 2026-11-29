@@ -1455,8 +1455,8 @@
   "shopDetailEmptyBody": "Theo dõi shop để biết ngay khi có sản phẩm mới.",
   "shopDetailEndOfList": "Bạn đã xem hết sản phẩm của shop",
   "shopDetailLoadErrorTitle": "Chưa tải được trang shop",
-  "postingQuotaPersonalTitle": "Tài khoản cá nhân",
-  "postingQuotaBannerMessage": "Mỗi chuyên mục được {min} đến {max} tin miễn phí đang hiển thị. Mỗi tin hiển thị {days} ngày.",
+  "postingQuotaPersonalTitle": "Lượt đăng tin",
+  "postingQuotaBannerMessage": "Mỗi nhóm mặt hàng có {min} đến {max} lượt miễn phí mỗi kỳ. Thời hạn hiển thị cơ bản là {days} ngày, tùy chuyên mục.",
   "@postingQuotaBannerMessage": {
     "placeholders": {
       "min": {
@@ -1471,7 +1471,7 @@
     }
   },
   "postingRulesAction": "Xem quy định",
-  "postingQuotaUsage": "Đã đăng {used}/{limit} tin",
+  "postingQuotaUsage": "Đã dùng {used}/{limit} lượt",
   "@postingQuotaUsage": {
     "placeholders": {
       "used": {
@@ -1482,7 +1482,7 @@
       }
     }
   },
-  "postingQuotaFull": "Đã đủ {limit} tin",
+  "postingQuotaFull": "Đã dùng hết {limit} lượt",
   "@postingQuotaFull": {
     "placeholders": {
       "limit": {
@@ -1491,7 +1491,7 @@
     }
   },
   "postingQuotaLastSlot": "Còn 1 lượt đăng",
-  "postingQuotaRemainingInCategory": "Còn {remaining}/{limit} lượt đăng trong chuyên mục này",
+  "postingQuotaRemainingInCategory": "Còn {remaining}/{limit} lượt đăng trong nhóm này",
   "@postingQuotaRemainingInCategory": {
     "placeholders": {
       "remaining": {
@@ -1502,8 +1502,8 @@
       }
     }
   },
-  "postingLimitTitle": "Chuyên mục đã đủ số tin",
-  "postingLimitMessage": "Tài khoản cá nhân được đăng tối đa {limit} tin đang hiển thị trong mục {category}. Hãy giải phóng một suất để đăng tin mới.",
+  "postingLimitTitle": "Nhóm mặt hàng đã hết lượt",
+  "postingLimitMessage": "Bạn đã dùng hết {limit} lượt miễn phí của nhóm {category} trong kỳ này. Bạn có thể đăng thêm bằng xu hoặc chờ kỳ cấp lượt tiếp theo.",
   "@postingLimitMessage": {
     "placeholders": {
       "limit": {
@@ -1514,10 +1514,10 @@
       }
     }
   },
-  "postingLimitWaysTitle": "Cách giải phóng suất đăng",
-  "postingLimitTipSold": "Đánh dấu “Đã bán” cho món đã bán xong",
-  "postingLimitTipHide": "Ẩn tin bạn không còn muốn bán",
-  "postingLimitTipExpire": "Tin hết hạn sau {days} ngày cũng được trả lại suất",
+  "postingLimitWaysTitle": "Cách có thêm lượt đăng",
+  "postingLimitTipSold": "Đánh dấu đã bán không trả lượt đăng trong kỳ.",
+  "postingLimitTipHide": "Ẩn tin không trả lượt. Hiện lại tin đã ẩn không tốn thêm lượt.",
+  "postingLimitTipExpire": "Tin hết hạn sau {days} ngày tự ẩn; kích hoạt lại tính như đăng mới.",
   "@postingLimitTipExpire": {
     "placeholders": {
       "days": {
@@ -1528,8 +1528,8 @@
   "manageMyListings": "Quản lý tin đăng",
   "chooseAnotherCategory": "Chọn mục khác",
   "postingRulesTitle": "Quy định đăng tin",
-  "postingRulesSubtitle": "Áp dụng cho người bán cá nhân",
-  "postingRuleLimit": "Mỗi chuyên mục được {min} đến {max} tin miễn phí đang hiển thị. Món giá trị cao như điện thoại, xe cộ chỉ được 1 tin.",
+  "postingRulesSubtitle": "Áp dụng theo nhóm mặt hàng và gói Business",
+  "postingRuleLimit": "Mỗi nhóm mặt hàng có {min} đến {max} lượt miễn phí mỗi kỳ, tùy gói Business. Lượt được cấp mỗi tháng hoặc mỗi quý theo giờ Việt Nam.",
   "@postingRuleLimit": {
     "placeholders": {
       "min": {
@@ -1540,8 +1540,8 @@
       }
     }
   },
-  "postingRuleCounted": "Chỉ tính tin đang hiển thị và đang chờ duyệt. Tin đã bán, đã ẩn hoặc hết hạn không bị tính.",
-  "postingRuleDuration": "Mỗi tin hiển thị {days} ngày kể từ khi được duyệt.",
+  "postingRuleCounted": "Mỗi lần gửi đăng trong kỳ tốn 1 lượt. Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.",
+  "postingRuleDuration": "Thời hạn hiển thị cơ bản là {days} ngày, tùy chuyên mục, tính từ khi được duyệt. Tin hẹn lịch tính từ giờ hiển thị hoặc lúc duyệt nếu duyệt muộn hơn.",
   "@postingRuleDuration": {
     "placeholders": {
       "days": {
@@ -1549,9 +1549,9 @@
       }
     }
   },
-  "postingRuleFree": "Đăng tin miễn phí. Mỗi tin được kiểm duyệt trước khi hiển thị.",
-  "postingRulePersonalUse": "Tài khoản cá nhân dành cho việc bán đồ của chính bạn. Nếu đăng bán nhiều và thường xuyên như kinh doanh, ReStore có thể chuyển bạn sang tài khoản bán chuyên.",
-  "postingRuleBusiness": "Gói Bán chuyên: tối đa {limit} tin mỗi chuyên mục.",
+  "postingRuleFree": "Đăng miễn phí trong hạn mức của nhóm; hết lượt có thể đăng thêm bằng xu. Mỗi tin được duyệt trước khi hiển thị.",
+  "postingRulePersonalUse": "Cả tài khoản Personal và Shop Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.",
+  "postingRuleBusiness": "Nâng gói Business để có thêm lượt đăng theo từng nhóm mặt hàng.",
   "@postingRuleBusiness": {
     "placeholders": {
       "limit": {
@@ -1559,11 +1559,11 @@
       }
     }
   },
-  "homeGreetingPro": "Chào nhà bán chuyên {name} 👋",
+  "homeGreetingPro": "Chào người bán {name} 👋",
   "homeGreetingShop": "Chào chủ shop {name} 👋",
   "planPersonal": "Cá nhân",
-  "planBasic": "Bán chuyên",
-  "planShop": "Cửa hàng Pro",
+  "planBasic": "Basic",
+  "planShop": "Pro",
   "devPlanTag": "TEST",
   "devPlanSwitchTooltip": "Đổi gói để test giao diện (chỉ đổi trong app)",
   "quickMenuOpen": "Mở menu nhanh",
@@ -1766,8 +1766,8 @@
   "creditErrorTooManyPending": "Bạn đang có quá nhiều đơn nạp chưa thanh toán. Đợi 15 phút để đơn hết hạn hoặc huỷ bớt.",
   "creditErrorGeneric": "Không thực hiện được, vui lòng thử lại.",
   "creditPackagesError": "Không tải được gói nạp",
-  "postingLimitTotalTitle": "Đã đủ số tin miễn phí",
-  "postingLimitTotalMessage": "Tài khoản cá nhân được đăng tối đa {limit} tin miễn phí cùng lúc trên tất cả chuyên mục.",
+  "postingLimitTotalTitle": "Đã hết lượt miễn phí",
+  "postingLimitTotalMessage": "Bạn đã dùng hết {limit} lượt miễn phí trong kỳ. Xem nhóm mặt hàng để biết ngày cấp lượt tiếp theo.",
   "@postingLimitTotalMessage": {
     "placeholders": {
       "limit": {
@@ -1775,7 +1775,7 @@
       }
     }
   },
-  "postingLimitRecentMessage": "Bạn đã đăng miễn phí nhiều lần ở mục {category} trong {days} ngày qua. Mỗi chuyên mục được đăng miễn phí tối đa gấp đôi số suất trong {days} ngày.",
+  "postingLimitRecentMessage": "Nhóm {category} đã hết lượt miễn phí trong kỳ. Xem ngày cấp lượt tiếp theo hoặc đăng thêm bằng xu.",
   "@postingLimitRecentMessage": {
     "placeholders": {
       "category": {
@@ -1828,8 +1828,8 @@
     }
   },
   "postingTopUp": "Nạp xu",
-  "postingFreeWaysTitle": "Hoặc giải phóng suất miễn phí",
-  "postingQuotaTotalUsage": "Đã dùng {used}/{limit} tin miễn phí của tài khoản",
+  "postingFreeWaysTitle": "Hoặc chờ thêm lượt miễn phí",
+  "postingQuotaTotalUsage": "Đã dùng {used}/{limit} lượt miễn phí trong kỳ",
   "@postingQuotaTotalUsage": {
     "placeholders": {
       "used": {
@@ -1840,7 +1840,7 @@
       }
     }
   },
-  "postingQuotaPaidHint": "Hết suất? Đăng thêm bằng xu, từ {credits} xu một tin.",
+  "postingQuotaPaidHint": "Hết lượt? Đăng thêm bằng xu, từ {credits} xu một tin.",
   "@postingQuotaPaidHint": {
     "placeholders": {
       "credits": {
@@ -1977,7 +1977,7 @@
     }
   },
   "plansFree": "Miễn phí",
-  "plansPersonalBenefitFree": "1 đến 3 tin miễn phí mỗi chuyên mục, tối đa 5 tin",
+  "plansPersonalBenefitFree": "Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý",
   "plansPersonalBenefitPay": "Hết suất thì đăng thêm bằng Xu",
   "plansPrice": "{price} xu / 30 ngày",
   "@plansPrice": {
@@ -3413,7 +3413,7 @@
   "listingFilterButton": "Lọc",
   "listingFilterSeller": "Đăng bởi",
   "listingSellerPersonal": "Cá nhân",
-  "listingSellerPro": "Bán chuyên",
+  "listingSellerPro": "Basic",
   "listingSellerPartner": "Đối tác",
   "listingConditionWarranty": "Còn bảo hành",
   "listingConditionNew": "Mới",
@@ -3624,5 +3624,46 @@
   "profActiveListings": "Tin đang hoạt động ({count})",
   "profSoldListings": "Đã bán ({count})",
   "profShare": "Chia sẻ",
-  "profProfileLinkCopied": "Đã sao chép liên kết trang cá nhân"
+  "profProfileLinkCopied": "Đã sao chép liên kết trang cá nhân",
+  "postingQuotaGroupRemaining": "{name}: còn {remaining}/{limit} lượt · cấp lại {resetDate}",
+  "@postingQuotaGroupRemaining": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "resetDate": {
+        "type": "String"
+      }
+    }
+  },
+  "postingQuotaGroupUsage": "Đã dùng {used}/{limit} lượt",
+  "@postingQuotaGroupUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "postingQuotaGroupReset": "Lượt được cấp lại ngày {date}",
+  "@postingQuotaGroupReset": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "postingQuotaGroupsHint": "Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý. Hạn hiển thị tính từ khi tin được duyệt.",
+  "postingQuotaSelectAttributes": "Chọn loại phụ tùng ở bước tiếp theo để xem đúng nhóm hạn mức.",
+  "postingQuotaCycleTip": "Chờ kỳ cấp lượt tiếp theo hoặc nâng gói Business.",
+  "postingQuotaRejectedTip": "Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.",
+  "postingQuotaUsagePolicy": "Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới."
 }

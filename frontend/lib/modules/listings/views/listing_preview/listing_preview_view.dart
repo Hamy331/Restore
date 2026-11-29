@@ -79,6 +79,8 @@ class ListingPreviewView extends StatelessWidget {
       context,
       category: category,
       quota: quota,
+      subcategoryId: state.draft.subcategoryId,
+      attributes: state.draft.attributes,
       atPublish: true,
     );
     if (!context.mounted) return;
@@ -86,7 +88,7 @@ class ListingPreviewView extends StatelessWidget {
       case PostingLimitAction.payWithCredits:
         bloc.add(const PublishRequested(payWithCredits: true));
       case PostingLimitAction.topUp:
-        final price = quota.forCategory(category.id).extraCredits ?? 0;
+        final price = state.categoryQuota?.extraCredits ?? 0;
         await context.push(
           CreditTopupView.location(need: price - quota.walletAvailable),
         );

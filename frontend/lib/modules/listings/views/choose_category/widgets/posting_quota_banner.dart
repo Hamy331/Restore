@@ -2,20 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/shared/widgets/app_quota_indicator.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../plans/views/plans/plans_view.dart';
-import '../../../models/listing_enums.dart';
 import '../../../models/posting_quota.dart';
+import '../../../utils/posting_quota_text.dart';
 import '../../../widgets/posting_rules_sheet.dart';
 
 /// Thẻ đầu trang chọn danh mục: loại tài khoản và giới hạn số tin
 class PostingQuotaBanner extends StatelessWidget {
   final PostingQuota quota;
+  final CategoryPostingQuota? selectedQuota;
 
-  const PostingQuotaBanner({super.key, required this.quota});
+  const PostingQuotaBanner({
+    super.key,
+    required this.quota,
+    this.selectedQuota,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,13 @@ class PostingQuotaBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.postingQuotaPersonalTitle,
+                  quota.tier == 'PERSONAL'
+                      ? l10n.planPersonal
+                      : quota.tier == 'GROWING'
+                      ? 'Growing'
+                      : quota.tier == 'PRO'
+                      ? l10n.planShop
+                      : l10n.planBasic,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -42,36 +52,15 @@ class PostingQuotaBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.postingQuotaBannerMessage(
-                    quota.minLimit,
-                    quota.maxLimit,
-                    quota.displayDays,
-                  ),
+                  selectedQuota?.groupId != null
+                      ? postingQuotaRemainingText(l10n, selectedQuota!)
+                      : l10n.postingQuotaGroupsHint,
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.35,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                if (quota.totalLimit != null) ...[
-                  const SizedBox(height: 8),
-                  AppQuotaMeter(
-                    used: quota.totalUsed,
-                    limit: quota.totalLimit!,
-                    height: 6,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.postingQuotaTotalUsage(
-                      quota.totalUsed,
-                      quota.totalLimit!,
-                    ),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
                 if (quota.minExtraCredits != null) ...[
                   const SizedBox(height: 4),
                   Text(
@@ -103,7 +92,7 @@ class PostingQuotaBanner extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (quota.accountType == SellerType.personal)
+                    if (quota.tier != 'PRO')
                       TextButton.icon(
                         onPressed: () => context.push(PlansView.path),
                         iconAlignment: IconAlignment.end,

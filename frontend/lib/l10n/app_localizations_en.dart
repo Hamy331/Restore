@@ -2916,11 +2916,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopDetailLoadErrorTitle => 'Couldn\'t load this shop';
 
   @override
-  String get postingQuotaPersonalTitle => 'Personal account';
+  String get postingQuotaPersonalTitle => 'Posting allowance';
 
   @override
   String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Free listings per category: $min to $max active at a time. Each listing stays up for $days days.';
+    return 'Each item group has $min to $max free submissions per period. Base display time is $days days, depending on the category.';
   }
 
   @override
@@ -2928,12 +2928,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingQuotaUsage(int used, int limit) {
-    return '$used/$limit used';
+    return '$used/$limit submissions used';
   }
 
   @override
   String postingQuotaFull(int limit) {
-    return 'Limit of $limit reached';
+    return 'All $limit submissions used';
   }
 
   @override
@@ -2941,29 +2941,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
-    return '$remaining/$limit slots left in this category';
+    return '$remaining/$limit submissions left in this group';
   }
 
   @override
-  String get postingLimitTitle => 'Category limit reached';
+  String get postingLimitTitle => 'Item group allowance used up';
 
   @override
   String postingLimitMessage(int limit, String category) {
-    return 'Personal accounts can have up to $limit active listings in $category. Free up a slot to post a new one.';
+    return 'You have used all $limit free submissions for $category this period. Post more with points or wait for the next allocation.';
   }
 
   @override
-  String get postingLimitWaysTitle => 'How to free a slot';
+  String get postingLimitWaysTitle => 'How to get more submissions';
 
   @override
-  String get postingLimitTipSold => 'Mark items you have sold as Sold';
+  String get postingLimitTipSold =>
+      'Marking a listing as sold does not restore a submission.';
 
   @override
-  String get postingLimitTipHide => 'Hide listings you no longer want to sell';
+  String get postingLimitTipHide =>
+      'Hiding a listing does not restore a submission. Showing it again uses no extra submission.';
 
   @override
   String postingLimitTipExpire(int days) {
-    return 'Listings expire after $days days and free their slot';
+    return 'Listings expire after $days days and are hidden; reactivating one counts as a new submission.';
   }
 
   @override
@@ -2976,38 +2978,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingRulesTitle => 'Posting rules';
 
   @override
-  String get postingRulesSubtitle => 'For personal sellers';
+  String get postingRulesSubtitle => 'Based on item group and Business plan';
 
   @override
   String postingRuleLimit(int min, int max) {
-    return '$min to $max free active listings per category, depending on the category. High-value items such as phones and vehicles get 1.';
+    return 'Each item group has $min to $max free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.';
   }
 
   @override
   String get postingRuleCounted =>
-      'Only active and pending listings count. Sold, hidden or expired listings do not.';
+      'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.';
 
   @override
   String postingRuleDuration(int days) {
-    return 'Each listing is shown for $days days after it is approved.';
+    return 'Base display time is $days days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.';
   }
 
   @override
   String get postingRuleFree =>
-      'Posting is free. Every listing is reviewed before it goes live.';
+      'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.';
 
   @override
   String get postingRulePersonalUse =>
-      'Personal accounts are for selling your own used items. If you post many items regularly like a business, ReStore may move you to a business account.';
+      'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.';
 
   @override
   String postingRuleBusiness(int limit) {
-    return 'Basic plan: up to $limit listings per category.';
+    return 'Upgrade your Business plan for more submissions in each item group.';
   }
 
   @override
   String homeGreetingPro(String name) {
-    return 'Hi seller $name 👋';
+    return 'Hello seller $name 👋';
   }
 
   @override
@@ -3022,7 +3024,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planBasic => 'Basic';
 
   @override
-  String get planShop => 'Professional Shop';
+  String get planShop => 'Pro';
 
   @override
   String get devPlanTag => 'TEST';
@@ -3689,16 +3691,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditPackagesError => 'Couldn\'t load point packs';
 
   @override
-  String get postingLimitTotalTitle => 'Free listings used up';
+  String get postingLimitTotalTitle => 'Free submissions used up';
 
   @override
   String postingLimitTotalMessage(int limit) {
-    return 'A personal account can have at most $limit free listings at once across all categories.';
+    return 'You have used all $limit free submissions for this period. Check the item group for its next reset date.';
   }
 
   @override
   String postingLimitRecentMessage(String category, int days) {
-    return 'You have posted for free in $category many times in the last $days days. Each category allows up to twice its free slots every $days days.';
+    return 'The free allowance for $category has been used this period. Check the next reset date or post more with points.';
   }
 
   @override
@@ -3734,16 +3736,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingTopUp => 'Buy points';
 
   @override
-  String get postingFreeWaysTitle => 'Or free up a free slot';
+  String get postingFreeWaysTitle => 'Or wait for more free submissions';
 
   @override
   String postingQuotaTotalUsage(int used, int limit) {
-    return '$used/$limit free listings used on your account';
+    return '$used/$limit free submissions used this period';
   }
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Out of slots? Post more with points, from $credits points per listing.';
+    return 'Out of submissions? Post more with points, from $credits points per listing.';
   }
 
   @override
@@ -3894,7 +3896,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansPersonalBenefitFree =>
-      '1 to 3 free listings per category, up to 5 in total';
+      'Free submissions by item group, allocated monthly or quarterly';
 
   @override
   String get plansPersonalBenefitPay => 'Out of slots? Post more with points';
@@ -6164,7 +6166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingSellerPersonal => 'Individual';
 
   @override
-  String get listingSellerPro => 'Semi-pro';
+  String get listingSellerPro => 'Basic';
 
   @override
   String get listingSellerPartner => 'Partner';
@@ -6709,4 +6711,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profProfileLinkCopied => 'Profile link copied';
+
+  @override
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  ) {
+    return '$name: $remaining/$limit submissions left · resets $resetDate';
+  }
+
+  @override
+  String postingQuotaGroupUsage(int used, int limit) {
+    return '$used/$limit submissions used';
+  }
+
+  @override
+  String postingQuotaGroupReset(String date) {
+    return 'Allowance resets on $date';
+  }
+
+  @override
+  String get postingQuotaGroupsHint =>
+      'Submissions are allocated by item group monthly or quarterly. Display time starts when a listing is approved.';
+
+  @override
+  String get postingQuotaSelectAttributes =>
+      'Select the part type in the next step to see the correct group allowance.';
+
+  @override
+  String get postingQuotaCycleTip =>
+      'Wait for the next allocation or upgrade your Business plan.';
+
+  @override
+  String get postingQuotaRejectedTip =>
+      'Rejected listings restore their submission; listings paid with points do not use one.';
+
+  @override
+  String get postingQuotaUsagePolicy =>
+      'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.';
 }

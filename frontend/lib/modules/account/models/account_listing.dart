@@ -23,6 +23,8 @@ class AccountListing extends Equatable {
     this.createdAt,
     this.status = AccountListingStatus.visible,
     this.categoryId,
+    this.subcategoryId,
+    this.attributes = const {},
     this.expiresAt,
     this.paidCredits = 0,
     this.startsAt,
@@ -40,6 +42,8 @@ class AccountListing extends Equatable {
   final String image;
   final AccountListingStatus status;
   final String? categoryId;
+  final String? subcategoryId;
+  final Map<String, dynamic> attributes;
 
   /// Hết hạn hiển thị; tin quá hạn nằm ở tab Đã ẩn
   final DateTime? expiresAt;
@@ -89,6 +93,8 @@ class AccountListing extends Equatable {
     image: image,
     status: value,
     categoryId: categoryId,
+    subcategoryId: subcategoryId,
+    attributes: attributes,
     expiresAt: expiresAt,
     paidCredits: paidCredits,
     startsAt: startsAt,
@@ -108,6 +114,8 @@ class AccountListing extends Equatable {
     image,
     status,
     categoryId,
+    subcategoryId,
+    attributes,
     expiresAt,
     paidCredits,
     startsAt,
