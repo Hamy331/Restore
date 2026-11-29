@@ -6,8 +6,26 @@ import type { Session } from '../../shared/api/session';
 import { multiplier, planLimit } from './pricingTypes';
 import { QuotaGroups } from './QuotaGroups';
 import { ServicePrices } from './ServicePrices';
+import { ProfessionalSettings } from './ProfessionalSettings';
 
 afterEach(cleanup);
+
+it('admin chỉnh hạn mức poster của Professional và lưu cùng cấu hình hiện tại', async () => {
+  const config = { monthlyPrice: '99000', minMonths: 3, trialDays: 30, businessDiscountPercent: 3,
+    posterActiveLimit: 2, posterMonthlyLimit: 4, updatedAt: '2026-11-30T00:00:00Z' };
+  const call = vi.fn().mockResolvedValue(config);
+  const put = vi.fn().mockResolvedValue({});
+  render(<ProfessionalSettings session={{ call, put } as unknown as Session} />);
+  const active = await screen.findByLabelText('Poster chạy hoặc chờ duyệt cùng lúc');
+  expect((active as HTMLInputElement).value).toBe('2');
+  fireEvent.change(active, { target: { value: '3' } });
+  fireEvent.change(screen.getByLabelText('Poster gửi duyệt mỗi tháng'), { target: { value: '8' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
+  await waitFor(() => expect(put).toHaveBeenCalledWith('/admin/professional-config', {
+    monthlyPrice: '99000', minMonths: 3, trialDays: 30, businessDiscountPercent: 3,
+    posterActiveLimit: 3, posterMonthlyLimit: 8,
+  }));
+});
 
 const pricing = {
   groups: [

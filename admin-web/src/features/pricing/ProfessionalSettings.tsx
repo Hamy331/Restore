@@ -46,6 +46,9 @@ export function ProfessionalSettings({ session }: { session: Session }) {
           min={0}
           max={100}
         />
+        <NumberField name="posterActiveLimit" label="Poster chạy hoặc chờ duyệt cùng lúc" min={0} max={1000} />
+        <NumberField name="posterMonthlyLimit" label="Poster gửi duyệt mỗi tháng" min={0} max={10000} />
+        <Alert type="info" className="notice" title="Hạn mức poster áp dụng cho Shop Professional còn hiệu lực, từ lần gửi tiếp theo. Đặt một trong hai hạn mức bằng 0 để tạm dừng gửi. Poster đã duyệt tiếp tục chạy hết lịch." />
         {Number(monthly) > 0 && Number(months) > 0 && (
           <Descriptions size="small" column={1} className="notice">
             <Descriptions.Item label="Thanh toán tối thiểu mỗi lần">
@@ -54,7 +57,7 @@ export function ProfessionalSettings({ session }: { session: Session }) {
           </Descriptions>
         )}
         {state.error && <Alert type="error" title={state.error} className="notice" />}
-        {state.saved && <Alert type="success" title="Đã lưu. Áp dụng cho lần dùng thử và trả phí mới." className="notice" />}
+        {state.saved && <Alert type="success" title="Đã lưu. Giá và thời hạn áp dụng cho lần mua mới; hạn mức poster áp dụng cho lần gửi tiếp theo." className="notice" />}
         <Button type="primary" htmlType="submit" loading={state.busy}>
           Lưu cấu hình
         </Button>

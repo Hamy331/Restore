@@ -23,6 +23,8 @@ export type ProfessionalConfig = {
   minMonths: number;
   trialDays: number;
   businessDiscountPercent: number;
+  posterActiveLimit: number;
+  posterMonthlyLimit: number;
   updatedAt: string;
 };
 

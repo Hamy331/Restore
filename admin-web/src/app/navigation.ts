@@ -141,7 +141,7 @@ export const sections = [
     label: 'Đẩy tin',
     group: 'Vận hành',
     icon: RocketOutlined,
-    detail: 'Đối soát đơn mua và quản lý gói đẩy tin.',
+    detail: 'Xem lịch sử đơn quảng bá cũ và quản lý gói đẩy tin.',
     permission: 'promotion:manage',
     View: Promotions,
   },

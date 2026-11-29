@@ -27,7 +27,7 @@ const date = (v: string) => new Date(v).toLocaleString('vi-VN');
 
 export function Orders({ session, kind }: { session: Session; kind: OrderKind }) {
   const [page, setPage] = useState(1),
-    [status, setStatus] = useState('PENDING'),
+    [status, setStatus] = useState(kind === 'promotion' ? '' : 'PENDING'),
     [editor, edit] = useState<Decision>(),
     [notice, setNotice] = useState('');
   const path = '/admin/' + kind + '-orders?' + new URLSearchParams({ page: String(page), status });
@@ -35,11 +35,10 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
   const target = (row: Order) => row.category?.name ?? row.listing?.title;
   const confirm = editor?.action === 'confirm';
   async function submit({ reason }: { reason?: string }) {
-    if (!editor) return;
-    const group = kind === 'store' ? 'stores' : 'promotions';
+    if (!editor || kind !== 'store') return;
     try {
       await session.call(
-        '/' + group + '/admin/orders/' + encodeURIComponent(editor.row.id) + '/' + editor.action,
+        '/stores/admin/orders/' + encodeURIComponent(editor.row.id) + '/' + editor.action,
         { reason: reason?.trim() || 'Đã đối soát thanh toán' },
       );
     } catch (err) {
@@ -53,8 +52,11 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
   }
   return (
     <>
+      {kind === 'promotion' && (
+        <Alert type="info" title="Mua Bump và Spotlight bằng xu trên app. Mục này chỉ lưu lịch sử đơn cũ." className="notice" />
+      )}
       <div className="toolbar compact">
-        <strong>{kind === 'store' ? 'Đơn đăng ký cửa hàng' : 'Đơn mua gói đẩy tin'}</strong>
+        <strong>{kind === 'store' ? 'Đơn đăng ký cửa hàng' : 'Lịch sử đơn quảng bá cũ'}</strong>
         <span className="toolbar-end">{data && data.total + ' đơn'}</span>
         <Select
           className="notice"
@@ -82,7 +84,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
           cleared={status === 'PENDING'}
           title={status === 'PENDING' ? 'Không có đơn nào chờ xử lý' : 'Không có đơn phù hợp'}
           detail={
-            status === 'PENDING'
+            kind === 'store' && status === 'PENDING'
               ? 'Đơn mua mới của người bán sẽ xuất hiện tại đây để bạn đối soát.'
               : 'Chọn trạng thái khác để xem các đơn đã ghi nhận.'
           }
@@ -116,6 +118,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
             },
             {
               title: 'Xử lý',
+              hidden: kind === 'promotion',
               render: (_, row) =>
                 row.status === 'PENDING' ? (
                   <Space>
@@ -151,7 +154,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
           }}
         />
       )}
-      {editor && (
+      {kind === 'store' && editor && (
         <EditDialog
           title={confirm ? 'Đối soát thanh toán' : 'Từ chối đơn mua'}
           submitLabel={confirm ? 'Xác nhận thanh toán' : 'Từ chối đơn'}

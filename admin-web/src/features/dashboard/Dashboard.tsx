@@ -3,7 +3,6 @@ import {
   SafetyCertificateOutlined,
   FlagOutlined,
   ShopOutlined,
-  RocketOutlined,
   TeamOutlined,
   EyeOutlined,
   AppstoreOutlined,
@@ -40,12 +39,6 @@ const queue = [
   { key: 'openReports', section: 'reports', label: 'Báo cáo đang mở', icon: FlagOutlined },
   { key: 'pendingStores', section: 'stores', label: 'Đơn cửa hàng chờ xử lý', icon: ShopOutlined },
   { key: 'pendingShops', section: 'shopReviews', label: 'Cửa hàng chờ duyệt', icon: SolutionOutlined },
-  {
-    key: 'pendingPromotions',
-    section: 'promotions',
-    label: 'Đơn đẩy tin chờ xử lý',
-    icon: RocketOutlined,
-  },
 ] as const;
 type Overview = Record<(typeof queue)[number]['key'] | 'activeListings' | 'activeUsers', number> & {
   logs: Entry[];

@@ -20,7 +20,7 @@ export function Promotions({ session }: { session: Session }) {
         },
         {
           key: 'orders',
-          label: 'Đơn mua',
+          label: 'Lịch sử đơn cũ',
           children: <Orders kind="promotion" session={session} />,
         },
       ]}
