@@ -62,15 +62,15 @@ export function postingDisplayQuote(chosenDays: number | null, rule: DisplayRule
 }
 
 /**
- * Bảng mốc theo dạng app cũ: giá 30 ngày (xu, trước giảm theo gói) và % giảm của từng mốc so với giá ngày lẻ.
- * App tính lại gần đúng giá; số tiền thật do server tính bằng extraDaysCredits.
+ * Bảng mốc tương thích app cũ: giá 30 ngày (xu) và % giảm của từng mốc.
+ * Kèm giá VND gốc để app mới áp ưu đãi trước khi đổi sang xu, kể cả giá admin không tròn nghìn.
  */
 export function legacyPacks(rule: Pick<DisplayRule, 'dayPrices'>) {
   const prices = sortedPrices(rule);
-  if (!prices.length) return { dayPackCredits: 0, packs: [] as { days: number; discountPercent: number }[] };
+  if (!prices.length) return { dayPackCredits: 0, packs: [] as { days: number; discountPercent: number; vnd: number }[] };
   const perDay = prices[0].vnd / prices[0].days;
   return {
     dayPackCredits: Math.ceil((perDay * 30) / 1000),
-    packs: prices.map((item) => ({ days: item.days, discountPercent: percent(100 - (item.vnd * 100) / (perDay * item.days)) })),
+    packs: prices.map((item) => ({ days: item.days, discountPercent: percent(100 - (item.vnd * 100) / (perDay * item.days)), vnd: item.vnd })),
   };
 }

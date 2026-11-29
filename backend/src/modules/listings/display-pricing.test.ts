@@ -42,6 +42,16 @@ test('posting quote charges only the days above the free ones', () => {
 });
 
 test('legacy packs for older app builds', () => {
-  assert.deepEqual(legacyPacks(vehicles), { dayPackCredits: 15, packs: [{ days: 30, discountPercent: 0 }, { days: 60, discountPercent: 10 }] });
+  assert.deepEqual(legacyPacks(vehicles), { dayPackCredits: 15, packs: [{ days: 30, discountPercent: 0, vnd: 15000 }, { days: 60, discountPercent: 10, vnd: 27000 }] });
   assert.deepEqual(legacyPacks(other).packs.map((item) => item.discountPercent), [0, 17]);
+});
+
+test('app day packs preserve exact VND prices configured by admin', () => {
+  const rule = { dayPrices: [{ days: 60, vnd: 20555 }, { days: 30, vnd: 12345 }] };
+  const payload = legacyPacks(rule);
+  assert.equal(payload.dayPackCredits, 13);
+  assert.deepEqual(payload.packs.map(({ days, vnd }) => ({ days, vnd })), [
+    { days: 30, vnd: 12345 }, { days: 60, vnd: 20555 },
+  ]);
+  assert.deepEqual(legacyPacks({ dayPrices: [] }), { dayPackCredits: 0, packs: [] });
 });
