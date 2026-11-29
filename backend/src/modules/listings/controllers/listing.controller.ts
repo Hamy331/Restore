@@ -61,7 +61,7 @@ export async function boost(req: AuthRequest, res: Response) {
 }
 
 export async function insights(req: AuthRequest, res: Response) {
-  const { query } = getInput<ValidatedInput<{ days: 7 | 30 }, undefined, undefined>>(res);
+  const { query } = getInput<ValidatedInput<{ days: 7 }, undefined, undefined>>(res);
   ok(res, await getInsights(req.user!.userId, query.days));
 }
 

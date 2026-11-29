@@ -1,6 +1,7 @@
 {
   "type": "module",
   "dependencies": {
+    "@ffprobe-installer/ffprobe": "^2.1.2",
     "@prisma/client": "^5.22.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.11.0",

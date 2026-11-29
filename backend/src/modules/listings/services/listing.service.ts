@@ -19,6 +19,7 @@ import { addableDays, addDays, categoryHasCondition, isExpired } from '../listin
 import { extraDaysCredits, freeDaysFor, MAX_START_DELAY_DAYS, postingDisplayQuote } from '../display-pricing.js';
 import { COUNTED_STATUSES } from '../repositories/posting-quota.repository.js';
 import { assertNotDuplicate, spendForListing } from './listing-lifecycle.service.js';
+import { assertListingVideo } from '../../media/listing-video.service.js';
 import { removeStoredImages, revisionOnlyImages } from './image.service.js';
 import { assertPostingSlot, chargeListing, displayRuleOf, listingPricing, postingQuota } from './posting-quota.service.js';
 import { recordRecentView } from './favorite.service.js';
@@ -117,6 +118,7 @@ export async function withListingWriteTransaction<T>(work: (tx: Db) => Promise<T
 export async function createListing(ownerId: string, data: ListingInput, payWithCredits = false, allowDuplicate = false) {
   const listing = await withListingWriteTransaction(async (tx) => {
     const now = new Date();
+    await assertListingVideo(tx, ownerId, data.videoUrl);
     const category = await assertPublishable(tx, data);
     await assertNotDuplicate(tx, ownerId, data, { allowDuplicate, now });
     const price = await assertPostingSlot(tx, ownerId, now,
@@ -146,6 +148,7 @@ export const REVISABLE: readonly ListingStatus[] = [ListingStatus.AVAILABLE, Lis
 export async function updateListing(ownerId: string, id: string, data: ListingInput, payWithCredits = false) {
   const listing = await withListingWriteTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
+    await assertListingVideo(tx, ownerId, data.videoUrl, current.revision?.videoUrl ?? current.videoUrl);
     if (!LISTING_EDITABLE.includes(current.status)) {
       throw new AppError(409, 'LISTING_NOT_EDITABLE', 'Chỉ sửa được tin đang hiển thị, đã ẩn, chờ duyệt hoặc bị từ chối.');
     }
@@ -165,6 +168,7 @@ export async function updateListing(ownerId: string, id: string, data: ListingIn
         attributes: data.attributes as Prisma.InputJsonValue, location: (data.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
         // Sửa lần đầu: lấy ảnh của tin; đang có bản sửa thì giữ ảnh của bản sửa
         images: current.revision?.images ?? current.images,
+        videoUrl: data.videoUrl === undefined ? (current.revision ? current.revision.videoUrl : current.videoUrl) : data.videoUrl,
       });
       return listingRepository.findSelected(tx, id);
     }

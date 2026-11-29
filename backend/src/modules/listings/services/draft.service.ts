@@ -1,3 +1,4 @@
+import { assertListingVideo } from '../../media/listing-video.service.js';
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertDraftQuota, draftQuota } from '../../commerce/index.js';
@@ -22,6 +23,7 @@ export async function createDraft(ownerId: string, data: DraftInput) {
     throw new AppError(400, 'INVALID_DRAFT', 'Danh mục không tồn tại.', 'categoryId');
   }
   const listing = await withListingWriteTransaction(async (tx) => {
+    await assertListingVideo(tx, ownerId, data.videoUrl);
     await assertDraftQuota(tx, ownerId, new Date());
     return listingRepository.createListing({ ...data, ownerId, status: ListingStatus.DRAFT, images: [] }, tx);
   });
@@ -32,6 +34,7 @@ export async function createDraft(ownerId: string, data: DraftInput) {
 export async function updateDraft(ownerId: string, id: string, data: DraftInput) {
   const listing = await withListingWriteTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
+    await assertListingVideo(tx, ownerId, data.videoUrl, current.videoUrl);
     if (!DRAFT_EDITABLE.includes(current.status)) throw new AppError(409, 'DRAFT_CHANGED', 'Tin này không còn sửa được.');
     // Đưa tin đã đăng về nháp cũng chiếm một chỗ nháp
     if (current.status !== ListingStatus.DRAFT) await assertDraftQuota(tx, ownerId, new Date());
@@ -74,6 +77,7 @@ export async function publishDraft(ownerId: string, id: string, payWithCredits =
         : null,
     });
     const category = await assertPublishable(tx, data);
+    await assertListingVideo(tx, ownerId, current.videoUrl);
     const now = new Date();
     assertNoContentFlags(acceptFlags, data.title, data.description);
     await assertNotDuplicate(tx, ownerId, data, { excludeId: id, allowDuplicate, now });

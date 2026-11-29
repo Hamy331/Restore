@@ -1,3 +1,4 @@
+import { vietnamDay } from '../listings/insight-period.js';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 import { accented, allTermsIn, folded, foldedText, searchTerms, tokens } from '../listings/index.js';
@@ -10,6 +11,10 @@ export async function record(userId: string, keyword: string, normalized: string
       where: { userId_normalized: { userId, normalized } },
       create: { userId, keyword, normalized, searchedAt: now },
       update: { keyword, searchedAt: now },
+    });
+    await tx.searchKeywordDaily.createMany({
+      data: [{ userId, keyword, normalized, day: new Date(`${vietnamDay(now)}T00:00:00Z`) }],
+      skipDuplicates: true,
     });
     const stale = await tx.searchHistory.findMany({
       where: { userId },

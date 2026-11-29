@@ -43,6 +43,7 @@ export const listingSelect = {
   allowSale: true, allowExchange: true, exchangeWish: true, sellerType: true, attributes: true, location: true, reviewReason: true,
   condition: true,
   category: { select: { id: true, name: true } },
+  videoUrl: true,
   images: true,
   createdAt: true,
   viewCount: true,
@@ -67,7 +68,7 @@ export type ListingRecord = Prisma.ListingGetPayload<{ select: typeof listingSel
 export const revisionSelect = {
   status: true, title: true, description: true, price: true, isNegotiable: true,
   isFree: true, multipleUnits: true, meetUp: true, condition: true,
-  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true,
+  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true, videoUrl: true,
   reviewReason: true, submittedAt: true, updatedAt: true,
 } as const satisfies Prisma.ListingRevisionSelect;
 
@@ -131,7 +132,7 @@ export type ListingDto = ReturnType<typeof toListingDto>;
 
 /** Cột tin trả cho trang quản trị (/admin/listings, đối tượng của báo cáo); trả nguyên bản ghi, không qua DTO */
 export const adminListingSelect = {
-  id: true, title: true, description: true, price: true, status: true, images: true, reviewReason: true,
+  id: true, title: true, description: true, price: true, status: true, images: true, videoUrl: true, reviewReason: true,
   updatedAt: true, categoryId: true, subcategoryId: true, ownerId: true, condition: true, flagged: true,
   owner: {
     select: {

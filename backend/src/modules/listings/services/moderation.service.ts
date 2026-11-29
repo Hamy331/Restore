@@ -121,7 +121,7 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
     condition: revision.condition, allowSale: revision.allowSale,
     allowExchange: revision.allowExchange, exchangeWish: revision.exchangeWish,
     attributes: revision.attributes as Prisma.InputJsonValue, location: (revision.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-    images: revision.images, flagged: isFlagged(revision.title, revision.description),
+    images: revision.images, videoUrl: revision.videoUrl, flagged: isFlagged(revision.title, revision.description),
   }));
   await audit(tx, actorId, 'APPROVE_EDIT', 'LISTING', item.id, reason,
     { title: item.title, edit: 'PENDING' }, { title: revision.title, edit: 'APPROVED' }, item.ownerId);
@@ -159,7 +159,7 @@ export async function listPending() {
           isNegotiable: current.isNegotiable, isFree: current.isFree, multipleUnits: current.multipleUnits, meetUp: current.meetUp,
           condition: current.condition, allowSale: current.allowSale,
           allowExchange: current.allowExchange, exchangeWish: current.exchangeWish, attributes: current.attributes,
-          location: current.location, images: current.images } };
+          location: current.location, images: current.images, videoUrl: current.videoUrl } };
     }),
   ];
 }
@@ -192,7 +192,7 @@ export async function listForAdmin({ status, q, tier, edit, flagged, offender, p
       current: { title: item.title, description: item.description, price: item.price.toString(),
         isNegotiable, isFree, multipleUnits, meetUp, condition: item.condition,
         allowSale, allowExchange,
-        exchangeWish, attributes, location, images: item.images },
+        exchangeWish, attributes, location, images: item.images, videoUrl: item.videoUrl },
     }),
   }));
   return { items, total, page };

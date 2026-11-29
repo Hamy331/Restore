@@ -38,6 +38,9 @@ export function localDecision(previous: ConversationState, message: string): Dec
     return { state: { ...previous, intent: 'shopping', unclearCount: 0, pending: null }, cheaper: previous.selected[0] };
   }
   const relevant = requiredTools(message, []);
+  if (relevant.includes('my_shop_insights') || (previous.intent === 'insights' && !relevant.length && /ky (?:truoc|nay)|tu khoa|luot|tang|giam|nhieu nhat/.test(q))) {
+    return { state: { ...previous, intent: 'insights', pending: null, unclearCount: 0 } };
+  }
   if (relevant.includes('my_quota') || relevant.includes('search_knowledge')) return { state: { ...previous, intent: relevant.includes('my_quota') ? 'quota' : 'knowledge', pending: null, unclearCount: 0 } };
   if (q === 'tiep tuc tim' && (previous.slots.query || previous.slots.categoryId)) return decide(previous, { intent: 'shopping', slots: {}, newSearch: false, searchNow: true });
   const amount = q.match(/^(?:(?:duoi|toi da|tam|khoang|ngan sach|tang len|doi thanh)\s+)?(\d+(?:[.,]\d+)?)\s*(trieu|tr|nghin|ngan|k|dong|vnd)?$/);

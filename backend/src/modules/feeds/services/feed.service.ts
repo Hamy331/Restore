@@ -29,6 +29,13 @@ export async function getPost(userId: string, postId: string) {
   return serialize(row, userId);
 }
 
+/** Chỉ nhận tài khoản từ phiên đăng nhập, không nhận userId trong body. */
+export async function recordPostReach(userId: string, postId: string) {
+  const existing = await post(postId);
+  await repository.recordReach(existing.id, userId);
+  return { recorded: true };
+}
+
 /** Đăng bài: chỉ cửa hàng Đối tác và admin (403 FEED_POST_FORBIDDEN); ai cũng xem, thả tim, bình luận được */
 export async function createPost(userId: string, body: unknown) {
   const data = input(body);

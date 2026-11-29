@@ -2,6 +2,13 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import * as service from '../services/feed.service.js';
 
+export async function recordReach(r: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const data = await service.recordPostReach(r.user!.userId, r.params.id as string);
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
 export async function listPosts(r: AuthRequest, res: Response, next: NextFunction) {
   try {
     const data = await service.listPosts(r.user!.userId, r.query);

@@ -6,9 +6,37 @@ import { AuthRequest, verifyToken } from '../../middlewares/auth.middleware.js';
 import { sendStored } from '../../common/http/stored-file.js';
 import { thumbWidth } from '../../services/storage.service.js';
 import { MEDIA_AREAS, mediaPurpose, PRIVATE_AREAS, readMedia, readPrivateMedia, uploadMedia } from './media.service.js';
+import { readListingVideo, uploadListingVideo, VIDEO_AREA, VIDEO_MAX_BYTES } from './listing-video.service.js';
+import { assertProfessional } from '../commerce/services/professional.service.js';
+import { prisma } from '../../lib/prisma.js';
+import { videoRange } from './video-range.js';
 
 /** /api/v1/media: ảnh bài viết bảng tin và ảnh đại diện (lưu qua storage.service) */
 export const mediaRouter = Router();
+
+// Kiểm quyền trước khi đọc body lớn; gắn video vào tin còn kiểm lại quyền trong transaction.
+mediaRouter.post('/videos', verifyToken, async (req: AuthRequest, _res, next) => {
+  try { await assertProfessional(prisma, req.user!.userId, new Date(), 'Video'); next(); }
+  catch (error) { next(error); }
+}, raw({ type: ['video/mp4', 'video/quicktime', 'video/webm', 'application/octet-stream'], limit: VIDEO_MAX_BYTES }),
+async (req: AuthRequest, res, next) => {
+  try { created(res, await uploadListingVideo(req.user!.userId, req.body)); }
+  catch (error) { next(error); }
+});
+
+mediaRouter.get(`/${VIDEO_AREA}/:name`, async (req, res, next) => {
+  try {
+    const file = await readListingVideo(String(req.params.name));
+    if ('url' in file) { sendStored(res, file, 'public, max-age=31536000, immutable'); return; }
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    if (!req.headers.range) { res.type(file.contentType).send(file.bytes); return; }
+    const range = videoRange(req.headers.range, file.bytes.length);
+    if (!range) { res.setHeader('Content-Range', `bytes */${file.bytes.length}`); res.sendStatus(416); return; }
+    res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${file.bytes.length}`);
+    res.status(206).type(file.contentType).send(file.bytes.subarray(range.start, range.end + 1));
+  } catch (error) { next(error); }
+});
 
 /**
  * Tải ảnh lên. Body là byte ảnh JPEG/PNG/WebP, tối đa 5 MB.

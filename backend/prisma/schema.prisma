@@ -83,6 +83,9 @@ model User {
   following      UserFollow[]  @relation("FollowingUser")
   shop           Shop?
   searchHistory  SearchHistory[]
+  searchKeywordDays SearchKeywordDaily[]
+  feedReach FeedPostReach[]
+  listingVideos ListingVideoUpload[]
   notifications  Notification[]
   pushDevices    PushDevice[]
   savedAddresses SavedAddress[]
@@ -441,6 +444,7 @@ model ListingRevision {
   exchangeWish  String
   attributes    Json                  @default("{}")
   location      Json?
+  videoUrl      String?
   images        String[]
   reviewReason  String?
   /// Nội dung bị gắn cờ (SĐT, link, hàng cấm) lúc gửi duyệt: người đăng đã được cảnh báo và vẫn gửi
@@ -495,6 +499,7 @@ model Listing {
   attributes    Json             @default("{}")
   location      Json?
   reviewReason  String?
+  videoUrl      String?
   images        String[]         
   viewCount     Int              @default(0)
   createdAt     DateTime         @default(now())
@@ -861,6 +866,7 @@ model FeedPost {
   listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  reach FeedPostReach[]
   likes FeedPostLike[]
   comments FeedComment[]
   @@index([createdAt, id])
@@ -1420,4 +1426,42 @@ model SavedAddress {
 
   @@unique([userId, wardCode, streetKey])
   @@index([userId, lastUsedAt])
+}
+
+/// Mỗi tài khoản chỉ tính một lần cho một từ khoá trong một ngày Việt Nam.
+model SearchKeywordDaily {
+  normalized String
+  day DateTime @db.Date
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keyword String
+  @@id([normalized, day, userId])
+  @@index([day])
+}
+
+/// Chỉ ghi khi tài khoản đã đăng nhập thấy bài trong vùng hiển thị.
+model FeedPostReach {
+  postId String
+  userId String
+  day DateTime @db.Date
+  post FeedPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([postId, userId, day])
+  @@index([day])
+}
+
+model SellerInsightCoverage {
+  id String @id @default("default")
+  startedAt DateTime @default(now())
+}
+
+/// Chỉ lưu metadata sau khi backend đọc và kiểm tra file video.
+model ListingVideoUpload {
+  url String @id
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  bytes Int
+  durationSeconds Float
+  createdAt DateTime @default(now())
+  @@index([ownerId, createdAt])
 }
