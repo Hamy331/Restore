@@ -3,6 +3,7 @@ import { audit } from '../../common/audit/admin-audit.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { emit } from '../../common/events/domain-events.js';
 import { prisma } from '../../lib/prisma.js';
+import { startProfessionalTrial } from '../commerce/services/professional.service.js';
 
 const adminShopSelect = {
   id: true, name: true, tagline: true, description: true, address: true, logoUrl: true, coverUrl: true, accentColor: true,
@@ -57,6 +58,11 @@ async function decide(adminId: string, id: string, status: 'APPROVED' | 'REJECTE
     }
     await audit(tx, adminId, status === 'APPROVED' ? 'SHOP_APPROVE' : 'SHOP_REJECT', 'Shop', id, note ?? 'approve',
       { status: 'PENDING' }, { status, rejectNote: note });
+    // Hồ sơ được duyệt: bắt đầu tháng dùng thử Shop Professional (mỗi tài khoản một lần)
+    if (status === 'APPROVED') {
+      const { ownerId } = await tx.shop.findUniqueOrThrow({ where: { id }, select: { ownerId: true } });
+      await startProfessionalTrial(tx, ownerId, now);
+    }
     return tx.shop.findUniqueOrThrow({ where: { id }, select: adminShopSelect });
   });
   // Sau khi commit: báo chủ shop kết quả duyệt

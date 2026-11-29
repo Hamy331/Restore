@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../common/errors/app-error.js';
 import { prisma } from '../../lib/prisma.js';
+import { professionalOf } from '../commerce/services/professional.service.js';
 import { withQuotaTransaction } from '../commerce/services/quota.service.js';
 import { spendCredits } from '../credits/credit.hold.js';
 import { isMediaUrl } from '../media/media.service.js';
@@ -13,20 +14,29 @@ import {
 
 /**
  * Quyền theo cửa hàng cho tab Tài khoản và Bảng tin: shopStatus (PENDING | APPROVED | REJECTED | null = chưa đăng ký),
- * isPartner (shop đã duyệt / đã xác minh: có nhãn Đối tác), canPost (đối tác hoặc admin mới đăng bài lên Bảng tin)
+ * isPartner (shop đã duyệt / đã xác minh: có nhãn Đối tác),
+ * professional { status (NONE | TRIAL | PAID | EXPIRED), active, endsAt } (Shop Professional đang dùng thử / còn hạn),
+ * canPost (Shop Professional đang hiệu lực hoặc admin mới đăng bài lên Bảng tin)
  */
-export async function sellerAccess(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId }, select: { role: true, shop: { select: { status: true, verificationType: true } } },
-  });
+export async function sellerAccess(userId: string, now = new Date()) {
+  const [user, professional] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId }, select: { role: true, shop: { select: { status: true, verificationType: true } } },
+    }),
+    professionalOf(prisma, userId, now),
+  ]);
   const isPartner = !!user?.shop && (user.shop.status === 'APPROVED' || user.shop.verificationType !== null);
-  return { shopStatus: user?.shop?.status ?? null, isPartner, canPost: isPartner || user?.role === 'ADMIN' };
+  return {
+    shopStatus: user?.shop?.status ?? null, isPartner,
+    professional: { status: professional.status, active: professional.active, endsAt: professional.endsAt },
+    canPost: (isPartner && professional.active) || user?.role === 'ADMIN',
+  };
 }
 
-/** Bảng tin chỉ cho đối tác và admin đăng bài, người dùng thường chỉ xem, thả tim, bình luận. Lỗi 403 FEED_POST_FORBIDDEN */
+/** Bảng tin chỉ cho Shop Professional và admin đăng bài, người dùng thường chỉ xem, thả tim, bình luận. Lỗi 403 FEED_POST_FORBIDDEN */
 export async function assertCanPost(userId: string) {
   if ((await sellerAccess(userId)).canPost) return;
-  throw new AppError(403, 'FEED_POST_FORBIDDEN', 'Chỉ cửa hàng đối tác mới đăng bài lên Bảng tin.');
+  throw new AppError(403, 'FEED_POST_FORBIDDEN', 'Chỉ Shop Professional đang dùng thử hoặc còn hạn mới đăng bài lên Bảng tin.');
 }
 
 const findMine = (ownerId: string) => prisma.shop.findUnique({

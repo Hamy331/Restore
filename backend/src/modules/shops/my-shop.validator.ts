@@ -44,8 +44,8 @@ export function shopNameProblem(value: string): 'PHONE' | 'LINK' | 'WORDING' | n
 /** Phiên bản hợp đồng Cửa hàng hiện hành; đổi nội dung hợp đồng ở app thì tăng số này ở cả hai bên */
 export const SHOP_TERMS_VERSION = '2026-11';
 
-/** Phí đăng ký lên cửa hàng, trả một lần bằng xu (1 xu = 1.000đ) */
-export const SHOP_REGISTRATION_CREDITS = 199;
+/** Phí gửi hồ sơ cửa hàng (xu): miễn phí theo chính sách người bán; phí Shop Professional tính sau tháng dùng thử */
+export const SHOP_REGISTRATION_CREDITS = 0;
 
 /** Đăng ký lên cửa hàng: name, categoryId (danh mục duy nhất của tin cửa hàng), tagline?, description?, address?, termsVersion (hợp đồng hiện hành) */
 export const shopCreateBody = strictBody({

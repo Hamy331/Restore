@@ -3,6 +3,7 @@ import { audit } from '../../common/audit/admin-audit.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { emit } from '../../common/events/domain-events.js';
 import { prisma } from '../../lib/prisma.js';
+import { startProfessionalTrial } from '../commerce/services/professional.service.js';
 import { isMediaUrl } from '../media/media.service.js';
 import { getMyShop } from './my-shop.service.js';
 import { nextCertificateCode } from './shop-review.service.js';
@@ -75,6 +76,11 @@ async function decide(adminId: string, id: string, decision: { type: ShopVerific
     });
     // Shop đã được xác minh trực tiếp thì giữ nguyên nhãn và mã cũ. Shop còn chờ duyệt thì duyệt luôn (đã kiểm giấy phép)
     if (approved && !shop.verificationType) {
+      // Shop còn chờ duyệt được duyệt luôn: bắt đầu tháng dùng thử Shop Professional
+      if (shop.status === 'PENDING') {
+        const { ownerId } = await tx.shop.findUniqueOrThrow({ where: { id: shopId }, select: { ownerId: true } });
+        await startProfessionalTrial(tx, ownerId, now);
+      }
       await tx.shop.update({
         where: { id: shopId },
         data: {
