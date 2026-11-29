@@ -12,11 +12,17 @@ import 'package:restore/modules/auth/data/auth_mock_data.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/auth/views/welcome/welcome_view.dart';
 import 'package:restore/modules/auth/views/login/login_view.dart';
+import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
+import 'package:restore/modules/location/repositories/location_repository.dart';
 
 void main() {
   testWidgets(
     'mở app chưa đăng nhập → Welcome; vào trang cần tài khoản → Login; đăng nhập xong quay lại đúng trang',
     (tester) async {
+      // Bố cục điện thoại: luồng điều hướng không phụ thuộc khung desktop
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final values = <String, String>{};
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
@@ -33,8 +39,16 @@ void main() {
       await tester.runAsync(() => bloc.stream.first);
       final router = createAppRouter(bloc);
       await tester.pumpWidget(
-        BlocProvider.value(
-          value: bloc,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            // Khu vực của người dùng: app cung cấp ở main.dart
+            BlocProvider(
+              create: (_) =>
+                  UserAreaCubit(locationRepository: MockLocationRepository())
+                    ..selectNationwide(),
+            ),
+          ],
           child: ScreenUtilInit(
             designSize: const Size(375, 812),
             builder: (_, _) => MaterialApp.router(

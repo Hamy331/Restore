@@ -7,8 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/core/config/dev_plan_override.dart';
-import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/core/network/media_url.dart';
@@ -17,7 +15,6 @@ import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/account/views/account/account_mobile_view.dart';
 import 'package:restore/modules/account/bloc/account_listings/account_listings_cubit.dart';
 import 'package:restore/modules/account/repositories/account_listings_repository.dart';
-import 'package:restore/modules/account/widgets/profile_header.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
@@ -160,7 +157,7 @@ Future<void> _pumpPage(
       ),
     ),
   );
-  await tester.tap(find.byType(ProfileAvatar));
+  await tester.tap(find.byTooltip('Chỉnh sửa trang'));
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -173,36 +170,29 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  setUp(() => DevPlanOverride.plan.value = SubscriptionPlan.personal);
-  tearDown(() => DevPlanOverride.plan.value = SubscriptionPlan.personal);
-
-  for (final plan in SubscriptionPlan.values) {
-    testWidgets('profile details and shop entry match plan ${plan.name}', (
-      tester,
-    ) async {
-      DevPlanOverride.plan.value = plan;
-      final cubit = UserProfileCubit(_FakeRepository(), initial: _profile);
-      addTearDown(cubit.close);
-      await _pumpPage(tester, cubit, (_) async => Uint8List(0));
-      final email = find.byKey(const ValueKey('edit-profile-email-row'));
-      await tester.ensureVisible(email);
-      await _settle(tester);
-      expect(find.text('seller@example.test'), findsOneWidget);
-      expect(find.text('Email đăng ký · chỉ xem'), findsOneWidget);
-      expect(find.byType(TextField), findsNothing);
-      final planRow = find.byKey(const ValueKey('edit-profile-plan-row'));
-      await tester.ensureVisible(planRow);
-      await _settle(tester);
-      final l = AppLocalizations.of(tester.element(planRow))!;
-      expect(find.text(plan.label(l)), findsWidgets);
-      final shop = find.byKey(const ValueKey('edit-profile-shop-row'));
-      expect(
-        shop,
-        plan == SubscriptionPlan.shop ? findsOneWidget : findsNothing,
-      );
-      expect(tester.takeException(), isNull);
-    });
-  }
+  testWidgets('private details mask the email and lock business details', (
+    tester,
+  ) async {
+    final cubit = UserProfileCubit(_FakeRepository(), initial: _profile);
+    addTearDown(cubit.close);
+    await _pumpPage(tester, cubit, (_) async => Uint8List(0));
+    // Mục Thông tin riêng tư đóng sẵn: mở ra mới thấy email
+    final email = find.byKey(const ValueKey('edit-profile-email-row'));
+    expect(email, findsNothing);
+    await tester.ensureVisible(find.text('Thông tin riêng tư'));
+    await tester.tap(find.text('Thông tin riêng tư'));
+    await _settle(tester);
+    await tester.ensureVisible(email);
+    await _settle(tester);
+    expect(find.text('se****er@example.test'), findsOneWidget);
+    expect(find.text('seller@example.test'), findsNothing);
+    // Chưa lên Cửa hàng: thông tin doanh nghiệp bị khoá, có nút Lên Cửa hàng
+    final becomeShop = find.byKey(const ValueKey('edit-profile-become-shop'));
+    await tester.ensureVisible(becomeShop);
+    await _settle(tester);
+    expect(becomeShop, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   test(
     'an older profile read cannot restore the previous avatar after saving',
@@ -262,15 +252,10 @@ void main() {
     await _settle(tester);
     expect(find.text('Căn chỉnh ảnh đại diện'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('edit-profile-name-row')));
-    await _settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('edit-profile-name')),
-      'Samsung Official',
-    );
+    final name = find.byKey(const ValueKey('edit-profile-name'));
+    await tester.ensureVisible(name);
+    await tester.enterText(name, 'Samsung Official');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
-    await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
     await _settle(tester);
     expect(uploader.purpose, ImagePurpose.avatar);
@@ -307,46 +292,41 @@ void main() {
     );
     await _pumpPage(tester, cubit, (_) async => Uint8List(0));
 
-    await tester.tap(find.byKey(const ValueKey('edit-profile-name-row')));
-    await _settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('edit-profile-name')),
-      '  ',
-    );
+    final name = find.byKey(const ValueKey('edit-profile-name'));
+    final username = find.byKey(const ValueKey('edit-profile-username'));
+    final save = find.byKey(const ValueKey('edit-profile-save'));
+    await tester.ensureVisible(name);
+    await tester.enterText(name, '  ');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
+    await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Nhập tên hiển thị.'), findsOneWidget);
     expect(repository.saved, isNull);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('edit-profile-name')),
-      'Samsung',
-    );
+    await tester.enterText(name, 'Samsung');
+    await tester.enterText(username, 'Bad Name');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
-    await _settle(tester);
-    await tester.tap(find.byKey(const ValueKey('edit-profile-username-row')));
-    await _settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('edit-profile-username')),
-      'Bad Name',
-    );
-    await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
+    await tester.tap(save);
     await tester.pump();
     expect(
-      find.text('3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới.'),
+      find.text(
+        '3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất một '
+        'chữ cái; dấu chấm không đứng đầu, cuối hoặc liền nhau.',
+      ),
       findsOneWidget,
     );
-    await tester.enterText(
-      find.byKey(const ValueKey('edit-profile-username')),
-      'samsung.vn',
-    );
+    expect(repository.saved, isNull);
+    await tester.enterText(username, 'samsung.vn');
     await tester.pump();
-    await tester.tap(find.text('Áp dụng'));
+    // Cuộn về đầu trang để bấm ảnh đại diện
+    final avatar = find.byKey(const ValueKey('edit-profile-avatar'));
+    await tester.dragUntilVisible(
+      avatar,
+      find.byType(ListView),
+      const Offset(0, 300),
+    );
     await _settle(tester);
-    await tester.tap(find.byKey(const ValueKey('edit-profile-avatar')));
+    await tester.tap(avatar);
     await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('edit-profile-remove')));
     await _settle(tester);
