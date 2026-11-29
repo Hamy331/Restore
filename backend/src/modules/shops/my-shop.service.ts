@@ -12,10 +12,15 @@ import {
   SHOP_REGISTRATION_CREDITS, SHOP_TERMS_VERSION, shopNameProblem, type ShopCreateBody, type ShopUpdateBody,
 } from './my-shop.validator.js';
 
+const professionalSummary = (professional: Awaited<ReturnType<typeof professionalOf>>) => ({
+  status: professional.status, active: professional.active, endsAt: professional.endsAt,
+  trialEndsAt: professional.trialEndsAt, paidUntil: professional.paidUntil,
+});
+
 /**
  * Quyền theo cửa hàng cho tab Tài khoản và Bảng tin: shopStatus (PENDING | APPROVED | REJECTED | null = chưa đăng ký),
  * isPartner (shop đã duyệt / đã xác minh: có nhãn Đối tác),
- * professional { status (NONE | TRIAL | PAID | EXPIRED), active, endsAt } (Shop Professional đang dùng thử / còn hạn),
+ * professional { status (NONE | TRIAL | PAID | EXPIRED), active, endsAt, trialEndsAt, paidUntil } (Shop Professional đang dùng thử / còn hạn),
  * canPost (Shop Professional đang hiệu lực hoặc admin mới đăng bài lên Bảng tin)
  */
 export async function sellerAccess(userId: string, now = new Date()) {
@@ -28,7 +33,7 @@ export async function sellerAccess(userId: string, now = new Date()) {
   const isPartner = !!user?.shop && (user.shop.status === 'APPROVED' || user.shop.verificationType !== null);
   return {
     shopStatus: user?.shop?.status ?? null, isPartner,
-    professional: { status: professional.status, active: professional.active, endsAt: professional.endsAt },
+    professional: professionalSummary(professional),
     canPost: (isPartner && professional.active) || user?.role === 'ADMIN',
   };
 }
@@ -56,12 +61,15 @@ const findMine = (ownerId: string) => prisma.shop.findUnique({
  *   stats { followerCount, listingCount, runningPosters, pendingPosters } | null }
  */
 export async function getMyShop(userId: string, now = new Date()) {
-  const mine = await findMine(userId);
-  const base = { registration: { fee: SHOP_REGISTRATION_CREDITS, termsVersion: SHOP_TERMS_VERSION } };
+  const [mine, professional] = await Promise.all([findMine(userId), professionalOf(prisma, userId, now)]);
+  const base = {
+    registration: { fee: SHOP_REGISTRATION_CREDITS, termsVersion: SHOP_TERMS_VERSION },
+    professional: professionalSummary(professional),
+  };
   if (!mine) {
     // Danh mục để chọn khi đăng ký: mặt hàng chính của cửa hàng
     const categories = await prisma.category.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } });
-    return { registration: { ...base.registration, categories }, shop: null, review: null, verification: null,
+    return { ...base, registration: { ...base.registration, categories }, shop: null, review: null, verification: null,
       canCreate: true, nameLocked: false, stats: null };
   }
   const { status, rejectNote, reviewedAt, verification, ...shop } = mine;
@@ -96,8 +104,8 @@ function assertName(name: string | undefined) {
 }
 
 /**
- * Đăng ký lên cửa hàng (không phụ thuộc gói tài khoản): đồng ý hợp đồng, trả phí một lần bằng xu, shop vào hàng chờ duyệt.
- * Duyệt xong là Đối tác; xác minh giấy phép làm sau. Lỗi 409 SHOP_EXISTS | NOT_ENOUGH_CREDITS, 400 SHOP_NAME_NOT_ALLOWED
+ * Đăng ký lên cửa hàng miễn phí: đồng ý hợp đồng, shop vào hàng chờ duyệt.
+ * Duyệt xong là Đối tác; xác minh giấy phép làm sau. Lỗi 409 SHOP_EXISTS, 400 SHOP_NAME_NOT_ALLOWED
  */
 export async function createMyShop(userId: string, body: ShopCreateBody, now = new Date()) {
   assertName(body.name);
@@ -137,7 +145,7 @@ export async function updateMyShop(userId: string, body: ShopUpdateBody, now = n
     where: { ownerId: userId }, select: { id: true, name: true, verificationType: true, status: true },
   });
   if (!shop) throw new AppError(404, 'SHOP_REQUIRED', 'Bạn chưa có trang shop.');
-  const renamed = body.name !== undefined && body.name !== shop.name;
+  const renamed = body.name !== undefined && body.name !== shop.name.trim();
   if (renamed && (shop.status === 'APPROVED' || shop.verificationType !== null)) {
     throw new AppError(409, 'SHOP_NAME_LOCKED', 'Shop đã được duyệt, liên hệ ReStore để đổi tên.', 'name');
   }

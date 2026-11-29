@@ -221,14 +221,15 @@ test('listings show the partner badge for a public shop whatever the account pla
     paidCredits: 0, paidDays: 0, autoExtend: false,
     owner: { id: 'u', fullName: 'A', ratingAverage: 0, ratingCount: 0, _count: { listings: 0 }, storeSubscription, shop },
   } as unknown as Parameters<typeof toListingDto>[0]);
-  const approved = { id: 's', status: 'APPROVED', verificationType: null };
+  const approved = { id: 's', name: '', status: 'APPROVED', verificationType: null };
   assert.deepEqual([listing(pro, approved).isPartner, listing(pro, approved).shopId], [true, 's']);
-  assert.equal(listing(pro, { id: 's', status: 'PENDING', verificationType: 'CERTIFIED' }).isPartner, true, 'đã xác minh');
+  assert.equal(listing(pro, approved).shopSummary?.name, 'A', 'bỏ trống tên shop thì dùng tên hiển thị');
+  assert.equal(listing(pro, { id: 's', name: '', status: 'PENDING', verificationType: 'CERTIFIED' }).isPartner, true, 'đã xác minh');
   for (const shop of [null, { id: 's', status: 'PENDING', verificationType: null }, { id: 's', status: 'REJECTED', verificationType: null }]) {
     const dto = listing(pro, shop);
     assert.deepEqual([dto.isPartner, 'shopId' in dto], [false, false], JSON.stringify(shop));
   }
-  assert.equal(listing({ ...pro, package: { tier: 'BASIC' } }, approved).isPartner, true, 'gói Bán chuyên');
+  assert.equal(listing({ ...pro, package: { tier: 'BASIC' } }, approved).isPartner, true, 'gói Basic');
   assert.equal(listing(null, approved).isPartner, true, 'không có gói');
   assert.equal((listing(null, approved).owner as Record<string, unknown>).shop, undefined, 'không lộ shop trong owner');
 });

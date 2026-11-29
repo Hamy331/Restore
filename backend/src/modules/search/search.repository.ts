@@ -96,7 +96,8 @@ type Page = { limit: number; skip: number };
  */
 export async function findShopIds(words: string[], handle: string, usernameOnly: boolean, { limit, skip }: Page) {
   const phrase = words.join(' ');
-  const name = foldedText(Prisma.sql`s.name`);
+  const displayName = Prisma.sql`COALESCE(NULLIF(btrim(s.name), ''), u."fullName")`;
+  const name = foldedText(displayName);
   const byUsername = Prisma.sql`POSITION(${handle} IN ${usernameKey(Prisma.sql`u.username`)}) > 0`;
   const match = usernameOnly ? byUsername
     : Prisma.sql`(${containsAll(name, words)} OR ${containsAll(foldedText(Prisma.sql`u."fullName"`), words)} OR ${byUsername})`;
@@ -106,7 +107,7 @@ export async function findShopIds(words: string[], handle: string, usernameOnly:
       SELECT s.id FROM "Shop" s JOIN "User" u ON u.id = s."ownerId"
       WHERE ${where}
       ORDER BY (${name} = ${phrase}) DESC, (POSITION(${phrase} IN ${name}) = 1) DESC,
-        (SELECT COUNT(*) FROM "UserFollow" f WHERE f."followingId" = s."ownerId") DESC, s.name, s.id
+        (SELECT COUNT(*) FROM "UserFollow" f WHERE f."followingId" = s."ownerId") DESC, ${displayName}, s.id
       LIMIT ${limit} OFFSET ${skip}`,
     prisma.$queryRaw<{ count: bigint }[]>`
       SELECT COUNT(*) AS count FROM "Shop" s JOIN "User" u ON u.id = s."ownerId" WHERE ${where}`,

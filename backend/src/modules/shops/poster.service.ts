@@ -8,6 +8,7 @@ import * as posterRepository from './poster.repository.js';
 import type { AdminPosterRecord, PosterRecord } from './poster.repository.js';
 import { cooldownUntil, DAY, POSTER_RULES, posterState } from './poster.rules.js';
 import type { AdminPosterQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody } from './poster.validator.js';
+import { shopDisplayName } from './shop-name.js';
 
 type Db = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -49,7 +50,7 @@ export async function getMyPosters(userId: string, now = new Date()) {
   const q = await quota(prisma, userId, now);
   const posters = q.shop ? await posterRepository.findPosters(prisma, q.shop.id) : [];
   return {
-    shop: q.shop ? { id: q.shop.id, name: q.shop.name, logoUrl: q.shop.logoUrl, verified: q.shop.verificationType !== null } : null,
+    shop: q.shop ? { id: q.shop.id, name: shopDisplayName(q.shop.name, q.shop.owner.fullName), logoUrl: q.shop.logoUrl, verified: q.shop.verificationType !== null } : null,
     limits: {
       ...q.limits, usedThisMonth: q.usedThisMonth, slotsInUse: q.slotsInUse,
       minDays: POSTER_RULES.minDays, maxDays: POSTER_RULES.maxDays, maxLeadDays: POSTER_RULES.maxLeadDays,
@@ -182,7 +183,7 @@ function toAdminPosterDto(poster: AdminPosterRecord, now: Date) {
   return {
     ...toPosterDto(rest, now), reviewedById,
     shop: {
-      id: shop.id, name: shop.name, logoUrl: shop.logoUrl, accentColor: shop.accentColor, verified: shop.verificationType !== null,
+      id: shop.id, name: shopDisplayName(shop.name, shop.owner.fullName), logoUrl: shop.logoUrl, accentColor: shop.accentColor, verified: shop.verificationType !== null,
       ownerId: shop.ownerId, ownerEmail: shop.owner.email, ownerName: shop.owner.fullName,
       planTier: subscription && subscription.endsAt > now ? subscription.package.tier : 'PERSONAL',
       planEndsAt: subscription?.endsAt ?? null,

@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { shopNameProblem, shopUpdateBody, shopVerificationBody } from './my-shop.validator.js';
+import { SHOP_TERMS_VERSION, shopCreateBody, shopNameProblem, shopUpdateBody, shopVerificationBody } from './my-shop.validator.js';
+
+test('tên cửa hàng không bắt buộc, chỉ kiểm tra độ dài khi có tên tự đặt', () => {
+  const body = { categoryId: 'electronics', termsVersion: SHOP_TERMS_VERSION };
+  assert.equal(shopCreateBody.parse(body).name, '');
+  for (const name of ['', '   ', '\n\t']) {
+    assert.equal(shopCreateBody.parse({ ...body, name }).name, '');
+    assert.equal(shopUpdateBody.parse({ name }).name, '');
+  }
+  assert.equal(shopCreateBody.parse({ ...body, name: '  Đồ cũ nhà Lan  ' }).name, 'Đồ cũ nhà Lan');
+  assert.equal(shopUpdateBody.parse({}).name, undefined);
+  for (const name of ['a', 'a'.repeat(61), null, 12, true]) {
+    assert.equal(shopCreateBody.safeParse({ ...body, name }).success, false);
+    assert.equal(shopUpdateBody.safeParse({ name }).success, false);
+  }
+  assert.equal(shopCreateBody.safeParse({ ...body, termsVersion: '2026-11' }).success, false);
+});
 
 test('shopNameProblem chặn số điện thoại, đường dẫn và từ quảng cáo quá mức', () => {
   for (const name of ['Nội Thất Gỗ Việt', 'Điện thoại Minh Anh', 'Shop 2Hand Quận 10', 'Sổ tay xinh', 'Top 10 decor']) {

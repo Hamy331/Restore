@@ -8,6 +8,7 @@ import { isMediaUrl } from '../media/media.service.js';
 import { getMyShop } from './my-shop.service.js';
 import { nextCertificateCode } from './shop-review.service.js';
 import type { ShopVerificationBody } from './my-shop.validator.js';
+import { shopDisplayName } from './shop-name.js';
 
 /**
  * Xin xác minh shop (giấy phép kinh doanh), vào hàng chờ admin. Gửi lại sau khi bị từ chối thì ghi đè hồ sơ cũ.
@@ -44,6 +45,12 @@ const adminSelect = {
   },
 } as const satisfies Prisma.ShopVerificationSelect;
 
+type AdminVerificationRecord = Prisma.ShopVerificationGetPayload<{ select: typeof adminSelect }>;
+const toAdminVerificationDto = (record: AdminVerificationRecord) => ({
+  ...record,
+  shop: { ...record.shop, name: shopDisplayName(record.shop.name, record.shop.owner.fullName), nameOverride: record.shop.name },
+});
+
 /** Hồ sơ cho trang admin (100 hồ sơ), chờ duyệt thì gửi lâu nhất trước: { pendingCount, items } */
 export async function adminListVerifications(status: ShopStatus | 'ALL') {
   const [items, pendingCount] = await Promise.all([
@@ -55,7 +62,7 @@ export async function adminListVerifications(status: ShopStatus | 'ALL') {
     }),
     prisma.shopVerification.count({ where: { status: 'PENDING' } }),
   ]);
-  return { pendingCount, items };
+  return { pendingCount, items: items.map(toAdminVerificationDto) };
 }
 
 /** Duyệt / từ chối hồ sơ đang chờ, ghi AdminAudit, rồi báo chủ shop. Lỗi 404 VERIFICATION_NOT_FOUND, 409 VERIFICATION_NOT_PENDING */
@@ -95,10 +102,10 @@ async function decide(adminId: string, id: string, decision: { type: ShopVerific
   });
   // Sau khi commit: báo chủ shop kết quả
   await emit('shop.verificationReviewed', {
-    ownerId: record.shop.owner.id, shopId: record.shop.id, shopName: record.shop.name, approved,
+    ownerId: record.shop.owner.id, shopId: record.shop.id, shopName: shopDisplayName(record.shop.name, record.shop.owner.fullName), approved,
     note: approved ? null : decision.note, certificateCode: record.shop.certificateCode,
   });
-  return record;
+  return toAdminVerificationDto(record);
 }
 
 export const approveVerification = (adminId: string, id: string, type: ShopVerificationType, now = new Date()) =>

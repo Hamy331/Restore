@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
+import { shopDisplayName } from '../../shops/shop-name.js';
 
 export const profileSelect = {
   id: true, fullName: true, username: true, avatarUrl: true, bio: true, status: true,
@@ -43,7 +44,7 @@ export async function findStorefront(id: string, viewerId: string) {
   const shop = user.shop;
   // Cửa hàng (Đối tác) hiện lên trang cá nhân khi đã duyệt hoặc đã xác minh, không phụ thuộc gói tài khoản
   const branding = shop && (shop.verificationType || shop.status === 'APPROVED') ? {
-    id: shop.id, name: shop.name, address: shop.address, logoUrl: shop.logoUrl,
+    id: shop.id, name: shopDisplayName(shop.name, user.fullName), address: shop.address, logoUrl: shop.logoUrl,
     coverUrl: shop.coverUrl, description: shop.description, verified: !!shop.verificationType,
     verificationType: shop.verificationType, openingHours: shop.openingHours,
     businessEmail: shop.businessEmail, website: shop.website,

@@ -3,6 +3,7 @@ import { visible } from '../listings/repositories/listing.repository.js';
 import { cards, shopDtos } from './shop.service.js';
 import * as shopRepository from './shop.repository.js';
 import { shopSelect, trusted } from './shop.repository.js';
+import { shopDisplayName } from './shop-name.js';
 
 const DAY = 86_400_000;
 /** "Tin mới" của shop đang theo dõi: đăng trong 7 ngày gần đây */
@@ -126,7 +127,8 @@ export async function listSuggestedShops(userId: string, limit: number, now = ne
       return { shop, partner, score };
     })
     .sort((a, b) => b.score - a.score || Number(b.partner) - Number(a.partner)
-      || b.shop.owner._count.followers - a.shop.owner._count.followers || a.shop.name.localeCompare(b.shop.name))
+      || b.shop.owner._count.followers - a.shop.owner._count.followers
+      || shopDisplayName(a.shop.name, a.shop.owner.fullName).localeCompare(shopDisplayName(b.shop.name, b.shop.owner.fullName)))
     .slice(0, limit);
   const dtos = await shopDtos(userId, ranked.map((row) => row.shop));
   return Promise.all(dtos.map(async (dto, index) => {

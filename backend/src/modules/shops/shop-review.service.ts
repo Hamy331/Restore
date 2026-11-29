@@ -4,6 +4,7 @@ import { AppError } from '../../common/errors/app-error.js';
 import { emit } from '../../common/events/domain-events.js';
 import { prisma } from '../../lib/prisma.js';
 import { startProfessionalTrial } from '../commerce/services/professional.service.js';
+import { shopDisplayName } from './shop-name.js';
 
 const adminShopSelect = {
   id: true, name: true, tagline: true, description: true, address: true, logoUrl: true, coverUrl: true, accentColor: true,
@@ -23,7 +24,8 @@ type AdminShopRecord = Prisma.ShopGetPayload<{ select: typeof adminShopSelect }>
 function toAdminShopDto({ owner, verificationType, ...shop }: AdminShopRecord, now: Date) {
   const subscription = owner.storeSubscription;
   return {
-    ...shop, verified: verificationType !== null, verificationType,
+    ...shop, name: shopDisplayName(shop.name, owner.fullName), nameOverride: shop.name,
+    verified: verificationType !== null, verificationType,
     owner: { id: owner.id, email: owner.email, fullName: owner.fullName, status: owner.status },
     planTier: subscription && subscription.endsAt > now ? subscription.package.tier : 'PERSONAL',
     planEndsAt: subscription?.endsAt ?? null,
@@ -67,7 +69,7 @@ async function decide(adminId: string, id: string, status: 'APPROVED' | 'REJECTE
   });
   // Sau khi commit: báo chủ shop kết quả duyệt
   await emit('shop.reviewed', {
-    ownerId: shop.owner.id, shopId: id, shopName: shop.name, approved: status === 'APPROVED', note,
+    ownerId: shop.owner.id, shopId: id, shopName: shopDisplayName(shop.name, shop.owner.fullName), approved: status === 'APPROVED', note,
   });
   return toAdminShopDto(shop, now);
 }

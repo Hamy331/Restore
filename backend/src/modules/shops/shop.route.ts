@@ -31,8 +31,8 @@ const manageOwn = requirePermission(PERMISSION.LISTING_MANAGE_OWN);
  */
 shopRouter.get('/me', manageOwn, myShopController.get);
 
-/** Đăng ký lên cửa hàng (phí một lần, chờ admin duyệt, gói nào cũng được). Body: name, categoryId, termsVersion,
- *  tagline?, description?, address?. Lỗi 400 INVALID_CATEGORY | SHOP_NAME_NOT_ALLOWED, NOT_ENOUGH_CREDITS, 409 SHOP_EXISTS */
+/** Đăng ký lên cửa hàng miễn phí, chờ admin duyệt. Body: name?, categoryId, termsVersion,
+ *  tagline?, description?, address?. Lỗi 400 INVALID_CATEGORY | SHOP_NAME_NOT_ALLOWED, 409 SHOP_EXISTS */
 shopRouter.post('/me', manageOwn, requireJson, validate({ body: shopCreateBody }), myShopController.create);
 
 /**

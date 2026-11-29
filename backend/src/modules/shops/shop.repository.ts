@@ -11,7 +11,7 @@ export const shopSelect = {
   id: true, ownerId: true, name: true, tagline: true, description: true, logoUrl: true, coverUrl: true,
   accentColor: true, verificationType: true, verifiedAt: true, certificateCode: true, categoryIds: true,
   address: true, openingHours: true, contactPhone: true, businessEmail: true, website: true, createdAt: true,
-  owner: { select: { ratingAverage: true, ratingCount: true, status: true, username: true, _count: { select: { followers: true } } } },
+  owner: { select: { fullName: true, ratingAverage: true, ratingCount: true, status: true, username: true, _count: { select: { followers: true } } } },
 } as const satisfies Prisma.ShopSelect;
 
 export type ShopRecord = Prisma.ShopGetPayload<{ select: typeof shopSelect }>;

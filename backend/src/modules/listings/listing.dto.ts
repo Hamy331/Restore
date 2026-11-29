@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 import { publicLocation } from '../catalog/index.js';
 import { findSubcategory } from '../catalog/category-tree.js';
+import { shopDisplayName } from '../shops/shop-name.js';
 import type {
   adminDecisionBody, autoExtendBody, extendBody, adminListingQuery, createListingBody, decisionBody, draftBody, favoritesQuery, featureBody, feedQuery, mineQuery, recommendedQuery, searchQuery, statusBody,
 } from './listing.validator.js';
@@ -101,7 +102,7 @@ export function toListingDto(listing: ListingRecord, owner = false) {
   const location = owner ? listing.location : publicLocation(listing.location);
   const address = listing.location as { province?: { name?: string }; ward?: { name?: string } } | null;
   const shopSummary = isPartner ? {
-    id: shop!.id, ownerId: publicOwner.id, name: shop!.name, logoUrl: shop!.logoUrl,
+    id: shop!.id, ownerId: publicOwner.id, name: shopDisplayName(shop!.name, publicOwner.fullName), logoUrl: shop!.logoUrl,
     accentColor: shop!.accentColor, verificationType: shop!.verificationType,
     ratingAverage: publicOwner.ratingAverage, ratingCount: publicOwner.ratingCount,
     soldCount: _count?.listings ?? 0,
@@ -149,7 +150,7 @@ function toAdminOwner({ storeSubscription: plan, shop, ...owner }: AdminOwnerRec
   const active = plan && plan.startsAt <= now && plan.endsAt > now;
   return {
     ...owner, planTier: active ? plan.package.tier : 'PERSONAL',
-    shop: shop && { name: shop.name, status: shop.status, verified: shop.verificationType !== null },
+    shop: shop && { name: shopDisplayName(shop.name, owner.fullName), status: shop.status, verified: shop.verificationType !== null },
   };
 }
 
