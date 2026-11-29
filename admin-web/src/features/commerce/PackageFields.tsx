@@ -15,17 +15,19 @@ export function PackageName() {
 }
 export function PriceField({
   name,
+  label = 'Giá (đồng)',
   disabled = false,
   free = false,
 }: {
   name: string;
+  label?: string;
   disabled?: boolean;
   free?: boolean;
 }) {
   return (
     <Form.Item
       name={name}
-      label="Giá (đồng)"
+      label={label}
       rules={[
         {
           required: true,
