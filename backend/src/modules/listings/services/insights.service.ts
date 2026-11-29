@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { ListingStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { professionalOf } from '../../commerce/services/professional.service.js';
 import { insightCoverage, insightPeriod } from '../insight-period.js';
@@ -14,7 +14,7 @@ type FeedRow = { id: string; text: string; reach: number; likes: number; comment
 export async function getInsights(ownerId: string, _days = 7, now = new Date(), db: Db = prisma) {
   const [professional, listings] = await Promise.all([
     professionalOf(db, ownerId, now),
-    db.listing.findMany({ where: { ownerId }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    db.listing.findMany({ where: { ownerId, status: { not: ListingStatus.DRAFT } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       select: { id: true, title: true, price: true, images: true, viewCount: true } }),
   ]);
   const listingViews = listings.map(l => ({ id: l.id, title: l.title, totalViews: l.viewCount }));

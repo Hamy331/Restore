@@ -11,8 +11,8 @@ function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
     shop: { findUnique: async () => ({ status: 'APPROVED', verificationType: null }) },
     listing: { findMany: async (args: any) => {
       assert.equal(args.where.ownerId, 'seller');
-      // Tin đã bán / ẩn vẫn phải đóng góp vào tổng và xếp hạng.
-      assert.equal(args.where.status, undefined);
+      // Tin đã bán / ẩn vẫn phải đóng góp vào tổng và xếp hạng; chỉ bỏ tin nháp (chưa đăng, không có lượt mở).
+      assert.deepEqual(args.where.status, { not: 'DRAFT' });
       return Array.from({ length: 7 }, (_, i) => ({ id: `l${i}`, title: `Tin ${i}`, images: [], price: 1000, viewCount: 100 + i }));
     } },
     sellerInsightCoverage: { findUnique: async () => ({ startedAt: since }) },
