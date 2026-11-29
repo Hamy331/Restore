@@ -3,11 +3,11 @@ import 'package:restore/data/models/enums/subscription_plan.dart';
 
 import 'app_environment.dart';
 
-/// Gói đang giả lập, để đổi nhanh giữa Cá nhân / Bán chuyên / Cửa hàng Pro mà
-/// không cần đăng ký thật. Đang mở cho cả khi gọi API để demo giao diện;
+/// Gói Business đang giả lập: Miễn phí / Basic / Growing / Pro.
+/// Dùng để demo giao diện mà không cần đăng ký thật;
 /// đổi gói ở đây chỉ đổi giao diện trong app, backend vẫn tính theo gói
 /// thật. Chỉ bật khi cần demo: đặt `"DEV_PLAN_SWITCH": true` trong file env.
-/// Khi có API gói đăng ký, gói lấy từ tài khoản và nút này tắt hẳn.
+/// Trạng thái Shop Professional được quản lý riêng.
 class DevPlanOverride {
   DevPlanOverride._();
 
@@ -19,7 +19,7 @@ class DevPlanOverride {
     SubscriptionPlan.personal,
   );
 
-  /// Chuyển sang gói kế tiếp, hết vòng thì quay lại Cá nhân
+  /// Chuyển sang gói kế tiếp, hết vòng thì quay lại Miễn phí.
   static void next() {
     const plans = SubscriptionPlan.values;
     plan.value = plans[(plan.value.index + 1) % plans.length];

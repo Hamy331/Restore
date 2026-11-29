@@ -3799,10 +3799,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get plansTitle => 'Gói tài khoản';
+  String get plansTitle => 'Gói Business';
 
   @override
-  String get plansSubtitle => 'Trả bằng Xu, mỗi lần dùng 30 ngày';
+  String get plansSubtitle => 'Áp dụng cho mọi ngành · Thanh toán bằng xu';
 
   @override
   String get plansCurrent => 'Gói hiện tại';
@@ -3820,21 +3820,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý';
 
   @override
-  String get plansPersonalBenefitPay => 'Hết suất thì đăng thêm bằng Xu';
+  String get plansPersonalBenefitPay => 'Hết lượt thì đăng thêm bằng xu';
 
   @override
   String plansPrice(int price) {
-    return '$price xu / 30 ngày';
+    return '$price xu / tháng';
   }
 
   @override
   String plansBenefitActive(int count) {
-    return '$count tin đang hiển thị cùng lúc';
+    return 'Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý';
   }
 
   @override
   String plansBenefitDaily(int count) {
-    return '$count tin mới mỗi ngày';
+    return 'Tối đa $count tin gửi đăng mỗi ngày';
   }
 
   @override
@@ -3844,29 +3844,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String plansBenefitBoosts(int count) {
-    return '$count lượt đẩy tin miễn phí mỗi tháng';
+    return 'Giá Bump theo nhóm ngành và ưu đãi gói Business';
   }
 
   @override
   String plansBenefitBoostDiscount(int percent) {
-    return 'Giảm $percent% giá đẩy tin';
+    return 'Giảm $percent% giá Bump';
   }
 
   @override
-  String get plansBenefitPriority => 'Ưu tiên hiển thị trong chuyên mục chính';
+  String get plansBenefitPriority => 'Ưu đãi dịch vụ theo gói Business';
 
   @override
-  String get plansTaglinePersonal => 'Bán đồ của chính bạn, không mất phí';
+  String get plansTaglinePersonal => 'Lượt đăng miễn phí theo nhóm mặt hàng';
 
   @override
-  String get plansTaglineBasic =>
-      'Cho người bán thường xuyên, đăng nhiều tin hơn';
+  String get plansTaglineBasic => 'Cho người bán thường xuyên';
 
   @override
-  String get plansTaglineShop => 'Hạn mức đăng tin và lượt đẩy tin cao nhất';
+  String get plansTaglineShop =>
+      'Hạn mức và ưu đãi cao nhất trong gói Business';
 
   @override
-  String get plansPriceUnit => 'xu / 30 ngày';
+  String get plansPriceUnit => 'xu / tháng';
 
   @override
   String get plansFreeForever => 'Miễn phí mãi mãi';
@@ -3888,7 +3888,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansNote =>
-      'Nâng gói giữa kỳ được trừ phần còn lại của gói cũ. Gia hạn thì cộng thêm 30 ngày. Xu bị trừ ngay, gói có hiệu lực luôn.';
+      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.';
 
   @override
   String get plansCheckoutPrice => 'Giá gói';
@@ -3903,11 +3903,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansCheckoutUntil => 'Dùng đến';
 
   @override
-  String get plansCheckoutCategory => 'Chuyên mục chính';
+  String get plansCheckoutCategory => 'Phạm vi áp dụng';
 
   @override
-  String get plansCheckoutCategoryHint =>
-      'Tin ở chuyên mục này được ưu tiên hiển thị.';
+  String get plansCheckoutCategoryHint => 'Mọi ngành và nhóm mặt hàng.';
 
   @override
   String plansCredits(int count) {
@@ -6623,4 +6622,86 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get postingQuotaUsagePolicy =>
       'Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới.';
+
+  @override
+  String get planGrowing => 'Growing';
+
+  @override
+  String get plansMonth => 'Tháng';
+
+  @override
+  String get plansYear => 'Năm';
+
+  @override
+  String get plansYearValue => 'Bằng giá 10 tháng';
+
+  @override
+  String get plansYearPriceUnit => 'xu / năm';
+
+  @override
+  String get plansMonthPriceUnit => 'xu / tháng';
+
+  @override
+  String get plansAllCategories => 'Gói áp dụng cho mọi ngành';
+
+  @override
+  String plansBenefitQuota(String multiplier) {
+    return 'Lượt đăng ×$multiplier theo nhóm mặt hàng';
+  }
+
+  @override
+  String plansBenefitExtraListingDiscount(int percent) {
+    return 'Giảm $percent% giá đăng thêm tin';
+  }
+
+  @override
+  String plansBenefitSpotlightDiscount(int percent) {
+    return 'Giảm $percent% Spotlight · cần Shop Professional đang có hiệu lực';
+  }
+
+  @override
+  String plansBenefitDisplayDays(int percent) {
+    return 'Thêm $percent% ngày hiển thị';
+  }
+
+  @override
+  String plansBenefitExtendDiscount(int percent) {
+    return 'Giảm $percent% giá gia hạn hiển thị';
+  }
+
+  @override
+  String get plansBenefitNoDiscount => 'Giá tiêu chuẩn';
+
+  @override
+  String get plansBenefitNoExtraDays => 'Số ngày hiển thị tiêu chuẩn';
+
+  @override
+  String plansProfessionalDiscount(int percent) {
+    return 'Giảm $percent% Shop Professional';
+  }
+
+  @override
+  String get plansTaglineGrowing => 'Cho người bán đang phát triển';
+
+  @override
+  String get plansFreeBusiness => 'Miễn phí';
+
+  @override
+  String get plansDowngradeError =>
+      'Chưa thể hạ gói khi gói cao hơn còn hạn. Bạn có thể chọn gói thấp hơn sau ngày hết hạn.';
+
+  @override
+  String get plansCheckoutPeriod => 'Kỳ thanh toán';
+
+  @override
+  String get plansCheckoutMonthly => '1 tháng';
+
+  @override
+  String get plansCheckoutYearly => '12 tháng · bằng giá 10 tháng';
+
+  @override
+  String get plansDiscountApplied => 'Đã áp dụng';
+
+  @override
+  String get plansPeriodUnavailable => 'Gói này chưa bán theo kỳ đã chọn';
 }

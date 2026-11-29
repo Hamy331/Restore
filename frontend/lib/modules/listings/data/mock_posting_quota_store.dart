@@ -31,15 +31,21 @@ class MockPostingQuotaStore {
     final multiplier = switch (plan) {
       SubscriptionPlan.personal => 100,
       SubscriptionPlan.basic => 150,
+      SubscriptionPlan.growing => 200,
       SubscriptionPlan.shop => 300,
     };
     final discount = switch (plan) {
       SubscriptionPlan.personal => 0,
       SubscriptionPlan.basic => 5,
+      SubscriptionPlan.growing => 7,
       SubscriptionPlan.shop => 8,
     };
     final display = DisplayPricing(
-      freeDaysPercent: plan == SubscriptionPlan.shop ? 120 : 100,
+      freeDaysPercent: switch (plan) {
+        SubscriptionPlan.growing => 110,
+        SubscriptionPlan.shop => 120,
+        _ => 100,
+      },
       extendDiscountPercent: discount,
     );
     final seed = PostingQuotaMockData.quota;

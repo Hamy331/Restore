@@ -8,7 +8,7 @@ import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 /// Một gói trong trang Gói tài khoản: tên + mô tả ngắn, giá lớn, quyền lợi và
-/// nút hành động. Dùng chung cho mobile (xếp dọc) và desktop (3 cột ngang).
+/// nút hành động. Dùng chung cho màn hình một, hai hoặc bốn cột.
 ///
 /// [actionLabel] null thì không có nút (gói Cá nhân); [onAction] null thì nút
 /// bị khoá (hạ gói lúc gói cao hơn còn hạn). [fillHeight] đẩy nút xuống đáy
@@ -17,6 +17,7 @@ class PlanCard extends StatelessWidget {
   const PlanCard({
     super.key,
     required this.plan,
+    this.title,
     required this.priceAmount,
     required this.priceUnit,
     required this.benefits,
@@ -28,6 +29,7 @@ class PlanCard extends StatelessWidget {
   });
 
   final SubscriptionPlan plan;
+  final String? title;
 
   /// Số xu mỗi kỳ, VD "99" (gói Cá nhân là "0")
   final String priceAmount;
@@ -44,12 +46,14 @@ class PlanCard extends StatelessWidget {
   IconData get _icon => switch (plan) {
     SubscriptionPlan.personal => AppIcons.user,
     SubscriptionPlan.basic => AppIcons.pro,
+    SubscriptionPlan.growing => AppIcons.activity,
     SubscriptionPlan.shop => AppIcons.store,
   };
 
   String _tagline(AppLocalizations l10n) => switch (plan) {
     SubscriptionPlan.personal => l10n.plansTaglinePersonal,
     SubscriptionPlan.basic => l10n.plansTaglineBasic,
+    SubscriptionPlan.growing => l10n.plansTaglineGrowing,
     SubscriptionPlan.shop => l10n.plansTaglineShop,
   };
 
@@ -72,7 +76,7 @@ class PlanCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      plan.label(l10n),
+                      title ?? plan.label(l10n),
                       style: const TextStyle(
                         fontSize: 19,
                         height: 1.2,
@@ -100,14 +104,18 @@ class PlanCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Text(
-                  priceAmount,
-                  style: const TextStyle(
-                    fontSize: 34,
-                    height: 1.05,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
-                    color: AppColors.textPrimary,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    priceAmount,
+                    style: const TextStyle(
+                      fontSize: 34,
+                      height: 1.05,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ),

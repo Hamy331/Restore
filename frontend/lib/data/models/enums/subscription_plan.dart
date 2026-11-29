@@ -1,21 +1,20 @@
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Gói tài khoản. [tier] là giá trị `StoreTier` ở backend, tên hiển thị khớp
-/// với gói đang bán:
-/// - `PERSONAL`: Cá nhân / Personal (miễn phí)
-/// - `BASIC`: Bán chuyên / Basic
-/// - `PRO`: Cửa hàng Pro / Professional Shop
+/// Hạng gói Business, độc lập với trạng thái tài khoản Shop Professional.
+/// [tier] khớp `StoreTier` ở backend: PERSONAL (Miễn phí), BASIC, GROWING, PRO.
 ///
 /// Mọi chỗ đổi tier sang gói trong app đi qua [fromTier], không tự so chuỗi.
 enum SubscriptionPlan {
-  /// Miễn phí, hạn mức tin cá nhân
+  /// Gói Business miễn phí, áp dụng cho mọi loại tài khoản.
   personal('PERSONAL'),
 
-  /// Bán chuyên: nhiều tin hơn mỗi chuyên mục, không có trang cửa hàng
+  /// Gói Basic.
   basic('BASIC'),
 
-  /// Cửa hàng Pro: trang cửa hàng riêng có ảnh bìa (hiện sau khi ReStore
-  /// duyệt), xuất hiện ở Shop uy tín khi đã xác minh
+  /// Gói Growing.
+  growing('GROWING'),
+
+  /// Gói Pro; quyền Shop Professional được kiểm tra riêng.
   shop('PRO');
 
   const SubscriptionPlan(this.tier);
@@ -23,7 +22,7 @@ enum SubscriptionPlan {
   /// Giá trị `StoreTier` ở backend
   final String tier;
 
-  /// Tier không rõ hoặc null là gói Cá nhân
+  /// Tier không rõ hoặc null là gói Miễn phí.
   static SubscriptionPlan fromTier(String? tier) {
     for (final plan in values) {
       if (plan.tier == tier) return plan;
@@ -32,8 +31,9 @@ enum SubscriptionPlan {
   }
 
   String label(AppLocalizations l10n) => switch (this) {
-    personal => l10n.planPersonal,
+    personal => l10n.plansFreeBusiness,
     basic => l10n.planBasic,
+    growing => l10n.planGrowing,
     shop => l10n.planShop,
   };
 }

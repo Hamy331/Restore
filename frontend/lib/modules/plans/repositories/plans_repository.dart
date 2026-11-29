@@ -16,10 +16,10 @@ abstract class PlansRepository {
   Future<CurrentPlan> current();
 
   /// Lỗi 409 ném [PlanActionException]
-  Future<PlanQuote> quote(String packageId);
+  Future<PlanQuote> quote(String packageId, {int periodMonths = 1});
 
   /// Trả xu và kích hoạt gói ngay. Lỗi 409 / 400 ném [PlanActionException]
-  Future<void> subscribe(String packageId, {String? categoryId});
+  Future<void> subscribe(String packageId, {int periodMonths = 1});
 }
 
 class ApiPlansRepository implements PlansRepository {
@@ -36,7 +36,10 @@ class ApiPlansRepository implements PlansRepository {
 
   @override
   Future<List<PlanPackage>> packages() async {
-    final response = await _dio.get<Map<String, dynamic>>('/stores/packages');
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/stores/packages',
+      queryParameters: {'includeFree': true},
+    );
     final data = response.data?['data'];
     return [
       for (final item in data is List ? data : const [])
@@ -50,27 +53,29 @@ class ApiPlansRepository implements PlansRepository {
   );
 
   @override
-  Future<PlanQuote> quote(String packageId) => _conflicts(
-    () async => PlanQuote.fromJson(
-      _data(
-        await _dio.get<Map<String, dynamic>>(
-          '/stores/quote',
-          queryParameters: {'packageId': packageId},
+  Future<PlanQuote> quote(String packageId, {int periodMonths = 1}) =>
+      _conflicts(
+        () async => PlanQuote.fromJson(
+          _data(
+            await _dio.get<Map<String, dynamic>>(
+              '/stores/quote',
+              queryParameters: {
+                'packageId': packageId,
+                'periodMonths': periodMonths,
+              },
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   @override
-  Future<void> subscribe(String packageId, {String? categoryId}) => _conflicts(
-    () => _dio.post<void>(
-      '/stores/subscribe',
-      data: {
-        'packageId': packageId,
-        if (categoryId != null) 'categoryId': categoryId,
-      },
-    ),
-  );
+  Future<void> subscribe(String packageId, {int periodMonths = 1}) =>
+      _conflicts(
+        () => _dio.post<void>(
+          '/stores/subscribe',
+          data: {'packageId': packageId, 'periodMonths': periodMonths},
+        ),
+      );
 
   /// Đổi lỗi nghiệp vụ (400 / 409 có mã) thành [PlanActionException]
   Future<T> _conflicts<T>(Future<T> Function() call) async {
@@ -92,71 +97,199 @@ class ApiPlansRepository implements PlansRepository {
 
 /// Dữ liệu mẫu khi chạy không có backend
 class MockPlansRepository implements PlansRepository {
+  MockPlansRepository({
+    List<PlanPackage>? packages,
+    CurrentPlan? initialCurrent,
+    int available = 5000,
+    int? businessDiscountPercent,
+    DateTime Function()? now,
+  }) : _available = available,
+       _businessDiscountPercent =
+           (businessDiscountPercent ??
+                   initialCurrent?.businessDiscountPercent ??
+                   0)
+               .clamp(0, 100),
+       _now = now ?? DateTime.now {
+    _packages = List.unmodifiable(packages ?? _samplePackages);
+    _current =
+        initialCurrent ??
+        CurrentPlan(
+          package: _packages.firstWhere(
+            (item) => item.tier == 'PERSONAL',
+            orElse: () => _personal,
+          ),
+        );
+  }
+
+  /// Chỉ dùng ở chế độ dữ liệu mẫu. Bản thật đọc toàn bộ cấu hình từ API.
   static const _personal = PlanPackage(
     id: 'personal',
     tier: 'PERSONAL',
-    name: 'Cá nhân',
+    name: 'Miễn phí',
     priceCredits: 0,
     priorityLevel: 0,
     dailyListingLimit: 3,
     activeListingLimit: 5,
     draftLimit: 3,
   );
-  static const _packages = [
+  static const _samplePackages = [
+    _personal,
     PlanPackage(
       id: 'basic',
       tier: 'BASIC',
-      name: 'Bán chuyên',
-      priceCredits: 99,
+      name: 'Basic',
+      priceCredits: 49,
+      yearlyPriceCredits: 490,
+      quotaMultiplierPercent: 150,
       priorityLevel: 1,
       dailyListingLimit: 10,
       activeListingLimit: 30,
       draftLimit: 10,
-      monthlyPromotionQuota: 5,
-      boostDiscountPercent: 20,
+      extraListingDiscountPercent: 5,
+      boostDiscountPercent: 5,
+      spotlightDiscountPercent: 5,
+      extendDiscountPercent: 5,
+    ),
+    PlanPackage(
+      id: 'growing',
+      tier: 'GROWING',
+      name: 'Growing',
+      priceCredits: 99,
+      yearlyPriceCredits: 990,
+      quotaMultiplierPercent: 200,
+      priorityLevel: 2,
+      dailyListingLimit: 20,
+      activeListingLimit: 60,
+      draftLimit: 20,
+      freeDaysPercent: 110,
+      extraListingDiscountPercent: 7,
+      boostDiscountPercent: 7,
+      spotlightDiscountPercent: 7,
+      extendDiscountPercent: 7,
     ),
     PlanPackage(
       id: 'pro',
       tier: 'PRO',
-      name: 'Cửa hàng',
-      priceCredits: 299,
-      priorityLevel: 2,
+      name: 'Pro',
+      priceCredits: 179,
+      yearlyPriceCredits: 1790,
+      quotaMultiplierPercent: 300,
+      priorityLevel: 3,
       dailyListingLimit: 30,
       activeListingLimit: 100,
       draftLimit: 30,
-      monthlyPromotionQuota: 20,
-      boostDiscountPercent: 30,
+      freeDaysPercent: 120,
+      extraListingDiscountPercent: 8,
+      boostDiscountPercent: 8,
+      spotlightDiscountPercent: 10,
+      extendDiscountPercent: 8,
     ),
   ];
 
-  CurrentPlan _current = const CurrentPlan(package: _personal);
+  late final List<PlanPackage> _packages;
+  late CurrentPlan _current;
+  int _available;
+  final int _businessDiscountPercent;
+  final DateTime Function() _now;
 
   @override
   Future<List<PlanPackage>> packages() async => _packages;
 
   @override
-  Future<CurrentPlan> current() async => _current;
+  Future<CurrentPlan> current() async {
+    final expired =
+        !_current.package.isPersonal && !_current.isActiveAt(_now());
+    return CurrentPlan(
+      package: expired
+          ? _packages.firstWhere(
+              (item) => item.isPersonal,
+              orElse: () => _personal,
+            )
+          : _current.package,
+      endsAt: expired ? null : _current.endsAt,
+      periodMonths: expired ? 1 : _current.periodMonths,
+      businessDiscountPercent: _businessDiscountPercent,
+    );
+  }
 
-  @override
-  Future<PlanQuote> quote(String packageId) async {
-    final target = _packages.firstWhere((item) => item.id == packageId);
+  static Duration _period(int months) =>
+      Duration(days: months == 12 ? 365 : 30);
+
+  PlanPackage _target(String id) => _packages.firstWhere(
+    (item) => item.id == id && !item.isPersonal,
+    orElse: () => throw const PlanActionException('STORE_PACKAGE_NOT_FOUND'),
+  );
+
+  PlanQuote _quote(String packageId, int periodMonths, DateTime now) {
+    if (periodMonths != 1 && periodMonths != 12) {
+      throw const PlanActionException('INVALID_PLAN_PERIOD');
+    }
+    final target = _target(packageId);
+    final listedPrice = target.creditsForPeriod(periodMonths);
+    if (listedPrice <= 0) {
+      throw const PlanActionException('PLAN_PERIOD_UNAVAILABLE');
+    }
+    final price = (listedPrice * (100 - _businessDiscountPercent) + 99) ~/ 100;
+    final active = _current.isActiveAt(now);
+    final same = active && _current.package.id == target.id;
+    if (active &&
+        !same &&
+        target.priorityLevel <= _current.package.priorityLevel) {
+      throw PlanActionException(
+        PlanActionException.downgradeNotAllowed,
+        details: {'endsAt': _current.endsAt!.toIso8601String()},
+      );
+    }
+    var credit = 0;
+    if (active && !same) {
+      final remaining = _current.endsAt!.difference(now).inMilliseconds;
+      final length = _period(_current.periodMonths).inMilliseconds;
+      final previousPrice = _current.package.creditsForPeriod(
+        _current.periodMonths,
+      );
+      credit = previousPrice * remaining.clamp(0, length) ~/ length;
+      if (credit > price) credit = price;
+    }
     return PlanQuote(
       packageId: packageId,
-      mode: PlanChangeMode.newPlan,
-      price: target.priceCredits,
-      credit: 0,
-      amount: target.priceCredits,
-      endsAt: DateTime.now().add(const Duration(days: 30)),
-      available: 500,
+      mode: !active
+          ? PlanChangeMode.newPlan
+          : same
+          ? PlanChangeMode.renew
+          : PlanChangeMode.upgrade,
+      price: price,
+      credit: credit,
+      amount: price - credit,
+      periodMonths: periodMonths,
+      discountPercent: _businessDiscountPercent,
+      endsAt: (same ? _current.endsAt! : now).add(_period(periodMonths)),
+      available: _available,
     );
   }
 
   @override
-  Future<void> subscribe(String packageId, {String? categoryId}) async {
+  Future<PlanQuote> quote(String packageId, {int periodMonths = 1}) async =>
+      _quote(packageId, periodMonths, _now());
+
+  @override
+  Future<void> subscribe(String packageId, {int periodMonths = 1}) async {
+    final quote = _quote(packageId, periodMonths, _now());
+    if (!quote.enough) {
+      throw PlanActionException(
+        PlanActionException.notEnoughCredits,
+        details: {
+          'required': quote.amount,
+          'available': _available,
+          'missing': quote.amount - _available,
+        },
+      );
+    }
+    _available -= quote.amount;
     _current = CurrentPlan(
-      package: _packages.firstWhere((item) => item.id == packageId),
-      endsAt: DateTime.now().add(const Duration(days: 30)),
-      categoryId: categoryId ?? _current.categoryId,
+      package: _target(packageId),
+      endsAt: quote.endsAt,
+      periodMonths: periodMonths,
+      businessDiscountPercent: _businessDiscountPercent,
     );
   }
 }

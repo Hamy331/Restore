@@ -1965,8 +1965,8 @@
       }
     }
   },
-  "plansTitle": "Gói tài khoản",
-  "plansSubtitle": "Trả bằng Xu, mỗi lần dùng 30 ngày",
+  "plansTitle": "Gói Business",
+  "plansSubtitle": "Áp dụng cho mọi ngành · Thanh toán bằng xu",
   "plansCurrent": "Gói hiện tại",
   "plansCurrentUntil": "Dùng đến {date}",
   "@plansCurrentUntil": {
@@ -1978,8 +1978,8 @@
   },
   "plansFree": "Miễn phí",
   "plansPersonalBenefitFree": "Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý",
-  "plansPersonalBenefitPay": "Hết suất thì đăng thêm bằng Xu",
-  "plansPrice": "{price} xu / 30 ngày",
+  "plansPersonalBenefitPay": "Hết lượt thì đăng thêm bằng xu",
+  "plansPrice": "{price} xu / tháng",
   "@plansPrice": {
     "placeholders": {
       "price": {
@@ -1987,7 +1987,7 @@
       }
     }
   },
-  "plansBenefitActive": "{count} tin đang hiển thị cùng lúc",
+  "plansBenefitActive": "Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý",
   "@plansBenefitActive": {
     "placeholders": {
       "count": {
@@ -1995,7 +1995,7 @@
       }
     }
   },
-  "plansBenefitDaily": "{count} tin mới mỗi ngày",
+  "plansBenefitDaily": "Tối đa {count} tin gửi đăng mỗi ngày",
   "@plansBenefitDaily": {
     "placeholders": {
       "count": {
@@ -2011,7 +2011,7 @@
       }
     }
   },
-  "plansBenefitBoosts": "{count} lượt đẩy tin miễn phí mỗi tháng",
+  "plansBenefitBoosts": "Giá Bump theo nhóm ngành và ưu đãi gói Business",
   "@plansBenefitBoosts": {
     "placeholders": {
       "count": {
@@ -2019,7 +2019,7 @@
       }
     }
   },
-  "plansBenefitBoostDiscount": "Giảm {percent}% giá đẩy tin",
+  "plansBenefitBoostDiscount": "Giảm {percent}% giá Bump",
   "@plansBenefitBoostDiscount": {
     "placeholders": {
       "percent": {
@@ -2027,24 +2027,24 @@
       }
     }
   },
-  "plansBenefitPriority": "Ưu tiên hiển thị trong chuyên mục chính",
-  "plansTaglinePersonal": "Bán đồ của chính bạn, không mất phí",
-  "plansTaglineBasic": "Cho người bán thường xuyên, đăng nhiều tin hơn",
-  "plansTaglineShop": "Hạn mức đăng tin và lượt đẩy tin cao nhất",
-  "plansPriceUnit": "xu / 30 ngày",
+  "plansBenefitPriority": "Ưu đãi dịch vụ theo gói Business",
+  "plansTaglinePersonal": "Lượt đăng miễn phí theo nhóm mặt hàng",
+  "plansTaglineBasic": "Cho người bán thường xuyên",
+  "plansTaglineShop": "Hạn mức và ưu đãi cao nhất trong gói Business",
+  "plansPriceUnit": "xu / tháng",
   "plansFreeForever": "Miễn phí mãi mãi",
   "plansBuy": "Mua gói",
   "plansRenew": "Gia hạn",
   "plansUpgrade": "Nâng cấp",
   "plansInUse": "Đang dùng",
   "plansLowerLocked": "Chọn được khi gói hiện tại hết hạn",
-  "plansNote": "Nâng gói giữa kỳ được trừ phần còn lại của gói cũ. Gia hạn thì cộng thêm 30 ngày. Xu bị trừ ngay, gói có hiệu lực luôn.",
+  "plansNote": "Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.",
   "plansCheckoutPrice": "Giá gói",
   "plansCheckoutCredit": "Trừ phần còn lại của gói cũ",
   "plansCheckoutTotal": "Cần trả",
   "plansCheckoutUntil": "Dùng đến",
-  "plansCheckoutCategory": "Chuyên mục chính",
-  "plansCheckoutCategoryHint": "Tin ở chuyên mục này được ưu tiên hiển thị.",
+  "plansCheckoutCategory": "Phạm vi áp dụng",
+  "plansCheckoutCategoryHint": "Mọi ngành và nhóm mặt hàng.",
   "plansCredits": "{count} xu",
   "@plansCredits": {
     "placeholders": {
@@ -3665,5 +3665,70 @@
   "postingQuotaSelectAttributes": "Chọn loại phụ tùng ở bước tiếp theo để xem đúng nhóm hạn mức.",
   "postingQuotaCycleTip": "Chờ kỳ cấp lượt tiếp theo hoặc nâng gói Business.",
   "postingQuotaRejectedTip": "Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.",
-  "postingQuotaUsagePolicy": "Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới."
+  "postingQuotaUsagePolicy": "Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới.",
+  "planGrowing": "Growing",
+  "plansMonth": "Tháng",
+  "plansYear": "Năm",
+  "plansYearValue": "Bằng giá 10 tháng",
+  "plansYearPriceUnit": "xu / năm",
+  "plansMonthPriceUnit": "xu / tháng",
+  "plansAllCategories": "Gói áp dụng cho mọi ngành",
+  "plansBenefitQuota": "Lượt đăng ×{multiplier} theo nhóm mặt hàng",
+  "@plansBenefitQuota": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "plansBenefitExtraListingDiscount": "Giảm {percent}% giá đăng thêm tin",
+  "@plansBenefitExtraListingDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitSpotlightDiscount": "Giảm {percent}% Spotlight · cần Shop Professional đang có hiệu lực",
+  "@plansBenefitSpotlightDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitDisplayDays": "Thêm {percent}% ngày hiển thị",
+  "@plansBenefitDisplayDays": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitExtendDiscount": "Giảm {percent}% giá gia hạn hiển thị",
+  "@plansBenefitExtendDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitNoDiscount": "Giá tiêu chuẩn",
+  "plansBenefitNoExtraDays": "Số ngày hiển thị tiêu chuẩn",
+  "plansProfessionalDiscount": "Giảm {percent}% Shop Professional",
+  "@plansProfessionalDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansTaglineGrowing": "Cho người bán đang phát triển",
+  "plansFreeBusiness": "Miễn phí",
+  "plansDowngradeError": "Chưa thể hạ gói khi gói cao hơn còn hạn. Bạn có thể chọn gói thấp hơn sau ngày hết hạn.",
+  "plansCheckoutPeriod": "Kỳ thanh toán",
+  "plansCheckoutMonthly": "1 tháng",
+  "plansCheckoutYearly": "12 tháng · bằng giá 10 tháng",
+  "plansDiscountApplied": "Đã áp dụng",
+  "plansPeriodUnavailable": "Gói này chưa bán theo kỳ đã chọn"
 }

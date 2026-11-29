@@ -3878,10 +3878,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plansTitle => 'Account plans';
+  String get plansTitle => 'Business plans';
 
   @override
-  String get plansSubtitle => 'Paid with points, 30 days each time';
+  String get plansSubtitle => 'All categories · Pay with points';
 
   @override
   String get plansCurrent => 'Current plan';
@@ -3899,21 +3899,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Free submissions by item group, allocated monthly or quarterly';
 
   @override
-  String get plansPersonalBenefitPay => 'Out of slots? Post more with points';
+  String get plansPersonalBenefitPay =>
+      'Post extra listings with points when the allowance is used up';
 
   @override
   String plansPrice(int price) {
-    return '$price points / 30 days';
+    return '$price points / month';
   }
 
   @override
   String plansBenefitActive(int count) {
-    return '$count active listings at a time';
+    return 'Submissions are allocated by item group monthly or quarterly';
   }
 
   @override
   String plansBenefitDaily(int count) {
-    return '$count new listings per day';
+    return 'Up to $count listing submissions per day';
   }
 
   @override
@@ -3923,29 +3924,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plansBenefitBoosts(int count) {
-    return '$count free boosts every month';
+    return 'Bump pricing follows the category group and Business plan discounts';
   }
 
   @override
   String plansBenefitBoostDiscount(int percent) {
-    return '$percent% off boosts';
+    return '$percent% off Bump';
   }
 
   @override
-  String get plansBenefitPriority => 'Shown first in your main category';
+  String get plansBenefitPriority =>
+      'Service discounts with your Business plan';
 
   @override
-  String get plansTaglinePersonal => 'Sell your own things, free of charge';
+  String get plansTaglinePersonal => 'Free submissions by item group';
 
   @override
-  String get plansTaglineBasic => 'For regular sellers who post more';
+  String get plansTaglineBasic => 'For regular sellers';
 
   @override
   String get plansTaglineShop =>
-      'The highest listing limits and the most boosts';
+      'The highest Business plan allowances and discounts';
 
   @override
-  String get plansPriceUnit => 'points / 30 days';
+  String get plansPriceUnit => 'points / month';
 
   @override
   String get plansFreeForever => 'Free forever';
@@ -3967,7 +3969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansNote =>
-      'Upgrading mid-period credits the unused part of your old plan. Renewing adds 30 days. Points are spent right away and the plan starts immediately.';
+      'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.';
 
   @override
   String get plansCheckoutPrice => 'Plan price';
@@ -3982,11 +3984,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansCheckoutUntil => 'Active until';
 
   @override
-  String get plansCheckoutCategory => 'Main category';
+  String get plansCheckoutCategory => 'Applies to';
 
   @override
-  String get plansCheckoutCategoryHint =>
-      'Listings in this category are shown first.';
+  String get plansCheckoutCategoryHint => 'All categories and item groups.';
 
   @override
   String plansCredits(int count) {
@@ -6751,4 +6752,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get postingQuotaUsagePolicy =>
       'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.';
+
+  @override
+  String get planGrowing => 'Growing';
+
+  @override
+  String get plansMonth => 'Month';
+
+  @override
+  String get plansYear => 'Year';
+
+  @override
+  String get plansYearValue => 'Pay the price of 10 months';
+
+  @override
+  String get plansYearPriceUnit => 'points / year';
+
+  @override
+  String get plansMonthPriceUnit => 'points / month';
+
+  @override
+  String get plansAllCategories => 'Plans apply to all categories';
+
+  @override
+  String plansBenefitQuota(String multiplier) {
+    return '×$multiplier submissions by item group';
+  }
+
+  @override
+  String plansBenefitExtraListingDiscount(int percent) {
+    return '$percent% off extra listings';
+  }
+
+  @override
+  String plansBenefitSpotlightDiscount(int percent) {
+    return '$percent% off Spotlight · requires an active Shop Professional account';
+  }
+
+  @override
+  String plansBenefitDisplayDays(int percent) {
+    return '$percent% extra display days';
+  }
+
+  @override
+  String plansBenefitExtendDiscount(int percent) {
+    return '$percent% off display extensions';
+  }
+
+  @override
+  String get plansBenefitNoDiscount => 'Standard pricing';
+
+  @override
+  String get plansBenefitNoExtraDays => 'Standard display duration';
+
+  @override
+  String plansProfessionalDiscount(int percent) {
+    return '$percent% Shop Professional discount';
+  }
+
+  @override
+  String get plansTaglineGrowing => 'For growing sellers';
+
+  @override
+  String get plansFreeBusiness => 'Free';
+
+  @override
+  String get plansDowngradeError =>
+      'You cannot downgrade while a higher plan is active. Choose a lower plan after the current plan expires.';
+
+  @override
+  String get plansCheckoutPeriod => 'Billing period';
+
+  @override
+  String get plansCheckoutMonthly => '1 month';
+
+  @override
+  String get plansCheckoutYearly => '12 months · pay the price of 10';
+
+  @override
+  String get plansDiscountApplied => 'Applied';
+
+  @override
+  String get plansPeriodUnavailable =>
+      'This plan is not available for the selected billing period';
 }

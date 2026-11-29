@@ -2172,8 +2172,8 @@
       }
     }
   },
-  "plansTitle": "Account plans",
-  "plansSubtitle": "Paid with points, 30 days each time",
+  "plansTitle": "Business plans",
+  "plansSubtitle": "All categories · Pay with points",
   "plansCurrent": "Current plan",
   "plansCurrentUntil": "Active until {date}",
   "@plansCurrentUntil": {
@@ -2185,8 +2185,8 @@
   },
   "plansFree": "Free",
   "plansPersonalBenefitFree": "Free submissions by item group, allocated monthly or quarterly",
-  "plansPersonalBenefitPay": "Out of slots? Post more with points",
-  "plansPrice": "{price} points / 30 days",
+  "plansPersonalBenefitPay": "Post extra listings with points when the allowance is used up",
+  "plansPrice": "{price} points / month",
   "@plansPrice": {
     "placeholders": {
       "price": {
@@ -2194,7 +2194,7 @@
       }
     }
   },
-  "plansBenefitActive": "{count} active listings at a time",
+  "plansBenefitActive": "Submissions are allocated by item group monthly or quarterly",
   "@plansBenefitActive": {
     "placeholders": {
       "count": {
@@ -2202,7 +2202,7 @@
       }
     }
   },
-  "plansBenefitDaily": "{count} new listings per day",
+  "plansBenefitDaily": "Up to {count} listing submissions per day",
   "@plansBenefitDaily": {
     "placeholders": {
       "count": {
@@ -2218,7 +2218,7 @@
       }
     }
   },
-  "plansBenefitBoosts": "{count} free boosts every month",
+  "plansBenefitBoosts": "Bump pricing follows the category group and Business plan discounts",
   "@plansBenefitBoosts": {
     "placeholders": {
       "count": {
@@ -2226,7 +2226,7 @@
       }
     }
   },
-  "plansBenefitBoostDiscount": "{percent}% off boosts",
+  "plansBenefitBoostDiscount": "{percent}% off Bump",
   "@plansBenefitBoostDiscount": {
     "placeholders": {
       "percent": {
@@ -2234,24 +2234,24 @@
       }
     }
   },
-  "plansBenefitPriority": "Shown first in your main category",
-  "plansTaglinePersonal": "Sell your own things, free of charge",
-  "plansTaglineBasic": "For regular sellers who post more",
-  "plansTaglineShop": "The highest listing limits and the most boosts",
-  "plansPriceUnit": "points / 30 days",
+  "plansBenefitPriority": "Service discounts with your Business plan",
+  "plansTaglinePersonal": "Free submissions by item group",
+  "plansTaglineBasic": "For regular sellers",
+  "plansTaglineShop": "The highest Business plan allowances and discounts",
+  "plansPriceUnit": "points / month",
   "plansFreeForever": "Free forever",
   "plansBuy": "Get this plan",
   "plansRenew": "Renew",
   "plansUpgrade": "Upgrade",
   "plansInUse": "Current",
   "plansLowerLocked": "Available when your current plan ends",
-  "plansNote": "Upgrading mid-period credits the unused part of your old plan. Renewing adds 30 days. Points are spent right away and the plan starts immediately.",
+  "plansNote": "Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.",
   "plansCheckoutPrice": "Plan price",
   "plansCheckoutCredit": "Credit for unused days",
   "plansCheckoutTotal": "To pay",
   "plansCheckoutUntil": "Active until",
-  "plansCheckoutCategory": "Main category",
-  "plansCheckoutCategoryHint": "Listings in this category are shown first.",
+  "plansCheckoutCategory": "Applies to",
+  "plansCheckoutCategoryHint": "All categories and item groups.",
   "plansCredits": "{count} points",
   "@plansCredits": {
     "placeholders": {
@@ -3920,5 +3920,70 @@
   "postingQuotaSelectAttributes": "Select the part type in the next step to see the correct group allowance.",
   "postingQuotaCycleTip": "Wait for the next allocation or upgrade your Business plan.",
   "postingQuotaRejectedTip": "Rejected listings restore their submission; listings paid with points do not use one.",
-  "postingQuotaUsagePolicy": "Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission."
+  "postingQuotaUsagePolicy": "Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.",
+  "planGrowing": "Growing",
+  "plansMonth": "Month",
+  "plansYear": "Year",
+  "plansYearValue": "Pay the price of 10 months",
+  "plansYearPriceUnit": "points / year",
+  "plansMonthPriceUnit": "points / month",
+  "plansAllCategories": "Plans apply to all categories",
+  "plansBenefitQuota": "×{multiplier} submissions by item group",
+  "@plansBenefitQuota": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "plansBenefitExtraListingDiscount": "{percent}% off extra listings",
+  "@plansBenefitExtraListingDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitSpotlightDiscount": "{percent}% off Spotlight · requires an active Shop Professional account",
+  "@plansBenefitSpotlightDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitDisplayDays": "{percent}% extra display days",
+  "@plansBenefitDisplayDays": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitExtendDiscount": "{percent}% off display extensions",
+  "@plansBenefitExtendDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansBenefitNoDiscount": "Standard pricing",
+  "plansBenefitNoExtraDays": "Standard display duration",
+  "plansProfessionalDiscount": "{percent}% Shop Professional discount",
+  "@plansProfessionalDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansTaglineGrowing": "For growing sellers",
+  "plansFreeBusiness": "Free",
+  "plansDowngradeError": "You cannot downgrade while a higher plan is active. Choose a lower plan after the current plan expires.",
+  "plansCheckoutPeriod": "Billing period",
+  "plansCheckoutMonthly": "1 month",
+  "plansCheckoutYearly": "12 months · pay the price of 10",
+  "plansDiscountApplied": "Applied",
+  "plansPeriodUnavailable": "This plan is not available for the selected billing period"
 }

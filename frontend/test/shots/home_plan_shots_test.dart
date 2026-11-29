@@ -104,7 +104,8 @@ void main() {
     DevPlanOverride.next();
     await _settle(tester, 5);
     await _shot(tester, 'out/home_2_ban_chuyen.png');
-    DevPlanOverride.next();
+    // Giữ ba gói và nhịp chụp của bộ ảnh đối chiếu cũ.
+    DevPlanOverride.plan.value = SubscriptionPlan.shop;
     await _settle(tester, 5);
     await _shot(tester, 'out/home_3_cua_hang.png');
 

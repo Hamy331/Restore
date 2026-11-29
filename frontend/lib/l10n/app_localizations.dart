@@ -6797,13 +6797,13 @@ abstract class AppLocalizations {
   /// No description provided for @plansTitle.
   ///
   /// In en, this message translates to:
-  /// **'Account plans'**
+  /// **'Business plans'**
   String get plansTitle;
 
   /// No description provided for @plansSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Paid with points, 30 days each time'**
+  /// **'All categories · Pay with points'**
   String get plansSubtitle;
 
   /// No description provided for @plansCurrent.
@@ -6833,25 +6833,25 @@ abstract class AppLocalizations {
   /// No description provided for @plansPersonalBenefitPay.
   ///
   /// In en, this message translates to:
-  /// **'Out of slots? Post more with points'**
+  /// **'Post extra listings with points when the allowance is used up'**
   String get plansPersonalBenefitPay;
 
   /// No description provided for @plansPrice.
   ///
   /// In en, this message translates to:
-  /// **'{price} points / 30 days'**
+  /// **'{price} points / month'**
   String plansPrice(int price);
 
   /// No description provided for @plansBenefitActive.
   ///
   /// In en, this message translates to:
-  /// **'{count} active listings at a time'**
+  /// **'Submissions are allocated by item group monthly or quarterly'**
   String plansBenefitActive(int count);
 
   /// No description provided for @plansBenefitDaily.
   ///
   /// In en, this message translates to:
-  /// **'{count} new listings per day'**
+  /// **'Up to {count} listing submissions per day'**
   String plansBenefitDaily(int count);
 
   /// No description provided for @plansBenefitDrafts.
@@ -6863,43 +6863,43 @@ abstract class AppLocalizations {
   /// No description provided for @plansBenefitBoosts.
   ///
   /// In en, this message translates to:
-  /// **'{count} free boosts every month'**
+  /// **'Bump pricing follows the category group and Business plan discounts'**
   String plansBenefitBoosts(int count);
 
   /// No description provided for @plansBenefitBoostDiscount.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% off boosts'**
+  /// **'{percent}% off Bump'**
   String plansBenefitBoostDiscount(int percent);
 
   /// No description provided for @plansBenefitPriority.
   ///
   /// In en, this message translates to:
-  /// **'Shown first in your main category'**
+  /// **'Service discounts with your Business plan'**
   String get plansBenefitPriority;
 
   /// No description provided for @plansTaglinePersonal.
   ///
   /// In en, this message translates to:
-  /// **'Sell your own things, free of charge'**
+  /// **'Free submissions by item group'**
   String get plansTaglinePersonal;
 
   /// No description provided for @plansTaglineBasic.
   ///
   /// In en, this message translates to:
-  /// **'For regular sellers who post more'**
+  /// **'For regular sellers'**
   String get plansTaglineBasic;
 
   /// No description provided for @plansTaglineShop.
   ///
   /// In en, this message translates to:
-  /// **'The highest listing limits and the most boosts'**
+  /// **'The highest Business plan allowances and discounts'**
   String get plansTaglineShop;
 
   /// No description provided for @plansPriceUnit.
   ///
   /// In en, this message translates to:
-  /// **'points / 30 days'**
+  /// **'points / month'**
   String get plansPriceUnit;
 
   /// No description provided for @plansFreeForever.
@@ -6941,7 +6941,7 @@ abstract class AppLocalizations {
   /// No description provided for @plansNote.
   ///
   /// In en, this message translates to:
-  /// **'Upgrading mid-period credits the unused part of your old plan. Renewing adds 30 days. Points are spent right away and the plan starts immediately.'**
+  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.'**
   String get plansNote;
 
   /// No description provided for @plansCheckoutPrice.
@@ -6971,13 +6971,13 @@ abstract class AppLocalizations {
   /// No description provided for @plansCheckoutCategory.
   ///
   /// In en, this message translates to:
-  /// **'Main category'**
+  /// **'Applies to'**
   String get plansCheckoutCategory;
 
   /// No description provided for @plansCheckoutCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Listings in this category are shown first.'**
+  /// **'All categories and item groups.'**
   String get plansCheckoutCategoryHint;
 
   /// No description provided for @plansCredits.
@@ -11514,6 +11514,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.'**
   String get postingQuotaUsagePolicy;
+
+  /// No description provided for @planGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing'**
+  String get planGrowing;
+
+  /// No description provided for @plansMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get plansMonth;
+
+  /// No description provided for @plansYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get plansYear;
+
+  /// No description provided for @plansYearValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the price of 10 months'**
+  String get plansYearValue;
+
+  /// No description provided for @plansYearPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'points / year'**
+  String get plansYearPriceUnit;
+
+  /// No description provided for @plansMonthPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'points / month'**
+  String get plansMonthPriceUnit;
+
+  /// No description provided for @plansAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans apply to all categories'**
+  String get plansAllCategories;
+
+  /// No description provided for @plansBenefitQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'×{multiplier} submissions by item group'**
+  String plansBenefitQuota(String multiplier);
+
+  /// No description provided for @plansBenefitExtraListingDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off extra listings'**
+  String plansBenefitExtraListingDiscount(int percent);
+
+  /// No description provided for @plansBenefitSpotlightDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off Spotlight · requires an active Shop Professional account'**
+  String plansBenefitSpotlightDiscount(int percent);
+
+  /// No description provided for @plansBenefitDisplayDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% extra display days'**
+  String plansBenefitDisplayDays(int percent);
+
+  /// No description provided for @plansBenefitExtendDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off display extensions'**
+  String plansBenefitExtendDiscount(int percent);
+
+  /// No description provided for @plansBenefitNoDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard pricing'**
+  String get plansBenefitNoDiscount;
+
+  /// No description provided for @plansBenefitNoExtraDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard display duration'**
+  String get plansBenefitNoExtraDays;
+
+  /// No description provided for @plansProfessionalDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% Shop Professional discount'**
+  String plansProfessionalDiscount(int percent);
+
+  /// No description provided for @plansTaglineGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'For growing sellers'**
+  String get plansTaglineGrowing;
+
+  /// No description provided for @plansFreeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get plansFreeBusiness;
+
+  /// No description provided for @plansDowngradeError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot downgrade while a higher plan is active. Choose a lower plan after the current plan expires.'**
+  String get plansDowngradeError;
+
+  /// No description provided for @plansCheckoutPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing period'**
+  String get plansCheckoutPeriod;
+
+  /// No description provided for @plansCheckoutMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get plansCheckoutMonthly;
+
+  /// No description provided for @plansCheckoutYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months · pay the price of 10'**
+  String get plansCheckoutYearly;
+
+  /// No description provided for @plansDiscountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get plansDiscountApplied;
+
+  /// No description provided for @plansPeriodUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is not available for the selected billing period'**
+  String get plansPeriodUnavailable;
 }
 
 class _AppLocalizationsDelegate
