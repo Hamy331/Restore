@@ -23,7 +23,12 @@ Widget _app() {
   final router = GoRouter(
     initialLocation: FeedsView.path,
     routes: [
-      GoRoute(path: FeedsView.path, builder: (_, _) => const FeedsView()),
+      GoRoute(
+        path: FeedsView.path,
+        builder: (_, _) => FeedsView(
+          repository: MockFeedPostRepository(latency: Duration.zero),
+        ),
+      ),
       GoRoute(
         path: PostComposerView.path,
         builder: (_, state) => PostComposerView(

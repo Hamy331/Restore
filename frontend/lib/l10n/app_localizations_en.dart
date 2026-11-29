@@ -4017,14 +4017,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingUpgradeHint => 'Need more listings? Upgrade your plan';
 
   @override
-  String get hotSaleTitle => 'Hot sale';
+  String get hotSaleTitle => 'Spotlight';
 
   @override
-  String get featureAction => 'Put on Hot sale';
+  String get featureAction => 'Put on Spotlight';
 
   @override
   String get featureSheetMessage =>
-      'Your listing shows in Hot sale on the home page and at the top of its category, above other listings, for the time you choose.';
+      'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.';
 
   @override
   String featureDays(int days) {
@@ -4037,18 +4037,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get featureDone => 'Your listing is on Hot sale';
+  String get featureDone => 'Your listing is on Spotlight';
 
   @override
   String featureRunning(String date) {
-    return 'This listing is on Hot sale until $date.';
+    return 'This listing is on Spotlight until $date.';
   }
 
   @override
-  String get featureUnavailable => 'Only visible listings can go on Hot sale.';
+  String get featureUnavailable => 'Only visible listings can go on Spotlight.';
 
   @override
-  String get featureNoOptions => 'No Hot sale packages are on sale right now.';
+  String get featureNoOptions => 'No Spotlight packages are on sale right now.';
 
   @override
   String accExpiresOn(String date, int days) {
@@ -4065,17 +4065,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Listings sellers are promoting right now, updated all the time.';
 
   @override
-  String get hotSaleLoadError => 'Couldn\'t load Hot sale listings';
+  String get hotSaleLoadError => 'Couldn\'t load Spotlight listings';
 
   @override
-  String get hotSaleEmptyTitle => 'No Hot sale listings yet';
+  String get hotSaleEmptyTitle => 'No Spotlight listings yet';
 
   @override
   String get hotSaleEmptyBody =>
-      'Listings that sellers put on Hot sale will show up here.';
+      'Listings that sellers put on Spotlight will show up here.';
 
   @override
-  String get hotSaleEnd => 'You\'ve seen all Hot sale listings';
+  String get hotSaleEnd => 'You\'ve seen all Spotlight listings';
 
   @override
   String get displayDaysTitle => 'Display time';
@@ -4240,7 +4240,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String promoHistoryFeature(int days) {
-    return 'Hot sale $days days';
+    return 'Spotlight $days days';
   }
 
   @override
@@ -4262,7 +4262,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promoPickSubtitle =>
-      'Only visible listings can be boosted or put on Hot sale';
+      'Only visible listings can be boosted or put on Spotlight';
 
   @override
   String get promoPickEmpty => 'You have no visible listings yet.';
@@ -4277,7 +4277,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hubThisMonth(int boosts, int features) {
-    return 'This month: $boosts boosts · $features Hot sale';
+    return 'This month: $boosts boosts · $features Spotlight';
   }
 
   @override
@@ -4299,7 +4299,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hubFeaturedFor(String time) {
-    return 'Hot sale · $time left';
+    return 'Spotlight · $time left';
   }
 
   @override
@@ -4337,7 +4337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubEmptyRunning =>
-      'No listing is boosted or on Hot sale right now.';
+      'No listing is boosted or on Spotlight right now.';
 
   @override
   String get hubEmptyExpiring => 'No listing expires in the next 7 days.';
@@ -4442,7 +4442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insPromotions(int boosts, int features) {
-    return 'This period: $boosts boosts · $features Hot sale';
+    return 'This period: $boosts boosts · $features Spotlight';
   }
 
   @override
@@ -5243,7 +5243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editNoticeLive =>
-      'Buyers keep seeing the current version until your edit is approved. Boosts, Hot sale and applied discounts stay as they are.';
+      'Buyers keep seeing the current version until your edit is approved. Boosts, Spotlight and applied discounts stay as they are.';
 
   @override
   String get editNoticeCategoryLocked =>
@@ -5522,19 +5522,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifFeatureStartedTitle => 'Listing is in Hot sale';
+  String get notifFeatureStartedTitle => 'Listing is in Spotlight';
 
   @override
   String notifFeatureStartedBody(String title, int days) {
-    return '\"$title\" is in the Hot sale section for $days days.';
+    return '\"$title\" is in the Spotlight section for $days days.';
   }
 
   @override
-  String get notifFeatureEndedTitle => 'Hot sale has ended';
+  String get notifFeatureEndedTitle => 'Spotlight has ended';
 
   @override
   String notifFeatureEndedBody(String title) {
-    return '\"$title\" has left the Hot sale section.';
+    return '\"$title\" has left the Spotlight section.';
   }
 
   @override
@@ -6949,4 +6949,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalQuoteRetry => 'Reload quote';
+
+  @override
+  String bumpDuration(int hours) {
+    return 'Bump $hours hours';
+  }
+
+  @override
+  String spotlightExtendDays(int days) {
+    return 'Extend by $days days';
+  }
+
+  @override
+  String get spotlightProfessionalRequired =>
+      'Spotlight requires an active Shop Professional trial or subscription.';
+
+  @override
+  String get bumpSevenDays => 'Bump 7 days';
+
+  @override
+  String get spotlightStartDuration => '24 hours';
+
+  @override
+  String get feedProfessionalRequired =>
+      'You can view, like and comment. Posting as a Shop requires active Shop Professional access.';
+
+  @override
+  String insPeriod(String start, String end) {
+    return 'Period: $start – $end (Vietnam time)';
+  }
+
+  @override
+  String insPreviousPeriod(String start, String end) {
+    return 'Compared with: $start – $end';
+  }
+
+  @override
+  String get insProfessionalRequired =>
+      'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.';
+
+  @override
+  String get insLifetimeViews => 'Lifetime opens per listing';
+
+  @override
+  String insOpenCount(int count) {
+    return '$count opens';
+  }
+
+  @override
+  String insAbsoluteIncrease(int count) {
+    return 'Up $count opens from the previous period';
+  }
+
+  @override
+  String get insNotMeasured =>
+      'Not enough measured data to compare both periods.';
+
+  @override
+  String get insSearchTrends => 'Popular searches across Restore';
+
+  @override
+  String insSearchPeople(int count) {
+    return '$count searchers';
+  }
+
+  @override
+  String get insGrowing => 'Growing';
+
+  @override
+  String get insFeedPerformance => 'Feed performance';
+
+  @override
+  String insFeedMetrics(int reach, int likes, int comments) {
+    return '$reach accounts reached · $likes likes · $comments comments';
+  }
+
+  @override
+  String get insFeedMeasureNote =>
+      'Reach: distinct signed-in accounts during the period. Likes and comments: current totals.';
+
+  @override
+  String get insPartialPeriod =>
+      'This period is partially measured; figures start when collection began.';
+
+  @override
+  String get insNoData => 'No data recorded for this period.';
+
+  @override
+  String get insAskShop => 'Ask about my Shop';
+
+  @override
+  String insOpenDay(String date, int views) {
+    return '$date: $views opens';
+  }
+
+  @override
+  String get listingVideoTitle => 'Product video';
+
+  @override
+  String get listingVideoLimits =>
+      'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM';
+
+  @override
+  String get listingVideoProfessional =>
+      'Video requires active Shop Professional access.';
+
+  @override
+  String get listingVideoAdd => 'Add video';
+
+  @override
+  String get listingVideoRemove => 'Remove video from listing';
+
+  @override
+  String get listingVideoPlay => 'Play video';
+
+  @override
+  String get listingVideoPause => 'Pause video';
+
+  @override
+  String get listingVideoUnavailable => 'Could not play video. Retry';
+
+  @override
+  String get listingVideoTooLarge => 'Video must be 100 MB or smaller.';
+
+  @override
+  String get listingVideoTooLong => 'Video must be no longer than 60 seconds.';
+
+  @override
+  String get listingVideoUploadError =>
+      'Could not upload the video. Check the MP4, MOV or WebM file and retry.';
 }

@@ -11,7 +11,7 @@ import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 
 /// Thẻ tin dạng hàng ngang (trang danh mục, kết quả tìm kiếm): ảnh vuông bên
-/// trái kèm nhãn "Tin ưu tiên" và số ảnh; bên phải là tên, tình trạng, giá
+/// trái kèm nhãn "Spotlight" và số ảnh; bên phải là tên, tình trạng, giá
 /// đỏ, khu vực, thời gian đăng và nút lưu tin. Dùng chung cho điện thoại và
 /// web desktop ([imageSize] lớn hơn trên desktop).
 class AppListingRowCard extends StatelessWidget {
@@ -32,7 +32,6 @@ class AppListingRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
     final listing = item.listing;
     final cover = listing.coverImage;
     final price = listing.price;
@@ -120,7 +119,7 @@ class AppListingRowCard extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.all(4),
                             child: Text(
-                              vi ? 'Tin ưu tiên' : 'Featured',
+                              'Spotlight',
                               style: const TextStyle(fontSize: 9),
                             ),
                           ),

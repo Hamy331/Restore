@@ -57,7 +57,7 @@ void main() {
     expect(find.text('Đã đẩy tin lên đầu'), findsOneWidget);
     expect(find.byKey(const ValueKey('hub-chip-boost')), findsOneWidget);
     expect(
-      find.text('Tháng này: 1 lượt đẩy · 0 lượt Hot sale'),
+      find.text('Tháng này: 1 lượt đẩy · 0 lượt Spotlight'),
       findsOneWidget,
     );
 

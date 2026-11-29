@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:restore/modules/home/data/home_mock_data.dart';
 import 'package:restore/shared/models/geo_point.dart';
@@ -59,12 +60,12 @@ abstract class ListingsRepository {
 
   /// Đẩy tin đang hiển thị lên đầu 1 ngày: dùng lượt tặng của gói, hết lượt
   /// thì trả xu. Lỗi 409 ném [ListingBoostException].
-  Future<BoostResult> boost(String id);
+  Future<BoostResult> boost(String id, {int days = 1});
 
-  /// Báo giá tin ưu tiên (Hot sale) của tin đang hiển thị
+  /// Báo giá Spotlight (Spotlight) của tin đang hiển thị
   Future<FeatureQuote> featureQuote(String id);
 
-  /// Mua tin ưu tiên gói [packageId] bằng xu. Lỗi 409 ném
+  /// Mua Spotlight gói [packageId] bằng xu. Lỗi 409 ném
   /// [ListingBoostException] (FEATURE_ALREADY_ACTIVE, NOT_ENOUGH_CREDITS).
   Future<DateTime?> feature(String id, String packageId);
   Future<void> deleteDraft(String id);
@@ -102,6 +103,7 @@ class MockListingsRepository implements ListingsRepository {
         description: draft.description,
         price: draft.price,
         images: draft.images,
+        videoUrl: draft.videoUrl,
         categoryId: draft.categoryId,
         condition: draft.condition,
         status: draft.status,
@@ -169,7 +171,7 @@ class MockListingsRepository implements ListingsRepository {
   Future<void> setAutoExtend(String id, bool enabled) async {}
 
   @override
-  Future<BoostResult> boost(String id) async =>
+  Future<BoostResult> boost(String id, {int days = 1}) async =>
       const BoostResult(free: false, credits: 4, freeLeft: 0);
 
   @override
@@ -377,41 +379,50 @@ class BoostResult {
   );
 }
 
-/// Một gói tin ưu tiên: [credits] xu cho [durationDays] ngày ở mục Hot sale
-class FeatureOption {
+/// Một gói Spotlight: [credits] xu cho [durationDays] ngày ở mục Spotlight
+class FeatureOption extends Equatable {
   const FeatureOption({
     required this.packageId,
     required this.durationDays,
     required this.credits,
+    this.kind,
   });
+  final String? kind;
   final String packageId;
   final int durationDays;
   final int credits;
 
+  @override
+  List<Object?> get props => [packageId, durationDays, credits, kind];
+
   factory FeatureOption.fromJson(Map<String, dynamic> json) => FeatureOption(
+    kind: json['kind'] as String?,
     packageId: '${json['packageId']}',
     durationDays: (json['durationDays'] as num?)?.toInt() ?? 1,
     credits: (json['credits'] as num?)?.toInt() ?? 0,
   );
 }
 
-/// Báo giá tin ưu tiên: giá đã giảm theo gói ([discountPercent]), số xu
-/// đang có, [runningUntil] khác null khi tin đang ở Hot sale
+/// Báo giá Spotlight: giá đã giảm theo gói ([discountPercent]), số xu
+/// đang có, [runningUntil] khác null khi tin đang ở Spotlight
 class FeatureQuote {
   const FeatureQuote({
     required this.discountPercent,
     required this.available,
     required this.options,
     this.runningUntil,
+    this.professional = false,
   });
   final int discountPercent;
   final int available;
   final List<FeatureOption> options;
+  final bool professional;
   final DateTime? runningUntil;
 
   factory FeatureQuote.fromJson(Map<String, dynamic> json) => FeatureQuote(
     discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
     available: (json['available'] as num?)?.toInt() ?? 0,
+    professional: json['professional'] == true,
     runningUntil: DateTime.tryParse('${json['runningUntil']}')?.toLocal(),
     options: [
       for (final option in (json['options'] as List? ?? const []))
@@ -421,7 +432,7 @@ class FeatureQuote {
   );
 }
 
-/// Backend từ chối đẩy tin / tin ưu tiên (HTTP 409): [code] như
+/// Backend từ chối đẩy tin / Spotlight (HTTP 409): [code] như
 /// `BOOST_TOO_SOON`, `FEATURE_ALREADY_ACTIVE`, `NOT_ENOUGH_CREDITS`,
 /// `LISTING_NOT_BOOSTABLE`
 class ListingBoostException implements Exception {
@@ -901,11 +912,12 @@ class ApiListingsRepository implements ListingsRepository {
   );
 
   @override
-  Future<BoostResult> boost(String id) => _promotion(
+  Future<BoostResult> boost(String id, {int days = 1}) => _promotion(
     () async => BoostResult.fromJson(
       _data(
         await _dio.post<Map<String, dynamic>>(
           '/listings/${Uri.encodeComponent(id)}/boost',
+          data: {'days': days},
         ),
       ),
     ),
@@ -927,13 +939,15 @@ class ApiListingsRepository implements ListingsRepository {
     )?.toLocal(),
   );
 
-  /// Đổi lỗi 409 của đẩy tin / tin ưu tiên thành [ListingBoostException]
+  /// Đổi lỗi 409 của đẩy tin / Spotlight thành [ListingBoostException]
   Future<T> _promotion<T>(Future<T> Function() request) async {
     try {
       return await request();
     } on DioException catch (error) {
       final data = error.response?.data;
-      if (error.response?.statusCode != 409 || data is! Map) rethrow;
+      if (![403, 409].contains(error.response?.statusCode) || data is! Map) {
+        rethrow;
+      }
       final details = data['details'];
       throw ListingBoostException(
         '${data['code']}',

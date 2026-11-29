@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,10 +11,15 @@ import 'package:restore/modules/listings/repositories/listings_repository.dart';
 
 /// Đếm số lần gọi và cho chờ khi đẩy tin, để thử bấm liên tục
 class _CountingRepository extends MockPromotionRepository {
-  _CountingRepository({super.freeLeft, this.visible = true})
-    : super(latency: Duration.zero);
+  _CountingRepository({
+    super.freeLeft,
+    this.visible = true,
+    this.professional = true,
+  }) : super(latency: Duration.zero);
 
   final bool visible;
+  final bool professional;
+  final List<int> boostDays = [];
   int boosts = 0;
   final List<String> features = [];
   Duration boostDelay = Duration.zero;
@@ -20,21 +27,25 @@ class _CountingRepository extends MockPromotionRepository {
   @override
   Future<ListingPromotion> overview(String listingId) async {
     final value = await super.overview(listingId);
-    if (visible) return value;
+    if (visible && professional) return value;
     return ListingPromotion(
       listingId: value.listingId,
       title: value.title,
-      promotable: false,
+      promotable: visible,
+      featureProfessional: professional,
+      boostOptions: value.boostOptions,
+      featureOptions: value.featureOptions,
       available: value.available,
       boostCredits: value.boostCredits,
     );
   }
 
   @override
-  Future<BoostResult> boost(String listingId) async {
+  Future<BoostResult> boost(String listingId, {int days = 1}) async {
     boosts++;
+    boostDays.add(days);
     await Future<void>.delayed(boostDelay);
-    return super.boost(listingId);
+    return super.boost(listingId, days: days);
   }
 
   @override
@@ -51,8 +62,23 @@ Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            BoostListingView(listingId: 'l1', repository: repository),
+      ),
+      GoRoute(
+        path: ProfessionalView.path,
+        builder: (_, _) =>
+            const Scaffold(body: Text('professional-destination')),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    MaterialApp.router(
       locale: const Locale('vi'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -61,7 +87,7 @@ Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: BoostListingView(listingId: 'l1', repository: repository),
+      routerConfig: router,
     ),
   );
   await tester.pumpAndSettle();
@@ -87,7 +113,8 @@ void main() {
     expect(find.text('Đã đẩy tin lên đầu'), findsOneWidget);
     expect(find.textContaining('Đẩy lại sau'), findsOneWidget);
     expect(find.byKey(const ValueKey('promo-chip-boost')), findsOneWidget);
-    expect(find.text('Đẩy tin 24 giờ'), findsNWidgets(2));
+    expect(find.text('Đẩy tin 24 giờ'), findsOneWidget);
+    expect(find.text('Bump 24 giờ'), findsNWidgets(2));
     expect(find.text('Lượt tặng'), findsOneWidget);
     expect(find.text('Ví của bạn: 40 xu'), findsOneWidget);
 
@@ -98,28 +125,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Hot sale: pick 3 days, pay points, then locked while running', (
+  testWidgets(
+    'Spotlight starts at 24 hours, then permits appended extensions',
+    (tester) async {
+      final repository = _CountingRepository();
+      await _pump(tester, repository);
+      expect(
+        find.byKey(const ValueKey('promo-option-featured-1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('promo-option-featured-3')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('promo-feature-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ví còn 32 xu sau khi trả.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('promo-confirm')));
+      await tester.pumpAndSettle();
+      final firstEnd = (await tester.runAsync(
+        () => repository.overview('l1'),
+      ))!.featureRunningUntil!;
+      expect(find.text('Gia hạn thêm 3 ngày'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('promo-option-featured-3')),
+      );
+      await tester.tap(find.byKey(const ValueKey('promo-option-featured-3')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('promo-feature-button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('promo-feature-button')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Gia hạn thêm 3 ngày ·'), findsOneWidget);
+      expect(find.text('Ví còn 9 xu sau khi trả.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('promo-confirm')));
+      await tester.pumpAndSettle();
+      expect(repository.features, ['featured-1', 'featured-3']);
+      final value = (await tester.runAsync(() => repository.overview('l1')))!;
+      expect(value.featureRunningUntil, firstEnd.add(const Duration(days: 3)));
+      expect(value.available, 9);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('paid 72-hour Bump preserves the free 24-hour allowance', (
     tester,
   ) async {
     final repository = _CountingRepository();
     await _pump(tester, repository);
-    await tester.tap(find.byKey(const ValueKey('promo-option-featured-3')));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Bump 72 giờ'));
     await tester.pumpAndSettle();
-    expect(find.text('Mua · 23 xu'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('promo-feature-button')));
+    expect(find.text('Đẩy tin · 11 xu'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('promo-boost-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Ví còn 17 xu sau khi trả.'), findsOneWidget);
+    expect(find.textContaining('Bump 72 giờ ·'), findsOneWidget);
+    expect(find.text('Ví còn 29 xu sau khi trả.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('promo-confirm')));
     await tester.pumpAndSettle();
-
-    expect(repository.features, ['featured-3']);
-    expect(find.text('Tin đã lên Hot sale'), findsOneWidget);
-    expect(find.text('Ví của bạn: 17 xu'), findsOneWidget);
-    expect(find.text('Hot sale 3 ngày'), findsOneWidget);
-    expect(find.text('Đang chạy'), findsWidgets);
-    expect(find.byKey(const ValueKey('promo-chip-hot')), findsOneWidget);
+    expect(repository.boostDays, [3]);
+    final value = (await tester.runAsync(() => repository.overview('l1')))!;
+    expect(value.boostFreeLeft, 1);
+    expect(value.history.single.durationDays, 3);
+    expect(value.history.single.free, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Personal sees a Professional invitation and can still Bump', (
+    tester,
+  ) async {
+    final repository = _CountingRepository(professional: false);
+    await _pump(tester, repository);
+    expect(find.byKey(const ValueKey('promo-boost-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('promo-feature-button')), findsNothing);
+    expect(
+      find.textContaining('Spotlight chỉ dành cho Shop Professional'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Shop Professional'));
+    await tester.pumpAndSettle();
+    expect(find.text('professional-destination'), findsOneWidget);
+    expect(repository.features, isEmpty);
   });
 
   testWidgets('paid boost: tapping confirm twice sends one request', (
@@ -166,15 +252,27 @@ void main() {
       'discountPercent': 20,
       'boost': {
         'credits': 4,
+        'options': [
+          {'days': 1, 'credits': 4},
+          {'days': 3, 'credits': 17},
+          {'days': 7, 'credits': 39},
+        ],
         'free': false,
         'freeLeft': 0,
         'freePerMonth': 5,
         'runningUntil': '2026-11-12T09:00:00.000Z',
       },
       'feature': {
+        'professional': true,
+        'discountPercent': 7,
         'runningUntil': null,
         'options': [
-          {'packageId': 'featured-1', 'durationDays': 1, 'credits': 8},
+          {
+            'packageId': 'featured-1',
+            'durationDays': 1,
+            'credits': 8,
+            'kind': 'START',
+          },
         ],
       },
       'history': [
@@ -191,6 +289,10 @@ void main() {
     });
     expect(value.price, 900000);
     expect(value.boostCost, 4);
+    expect(value.boostOptions.map((o) => o.credits), [4, 17, 39]);
+    expect(value.featureProfessional, isTrue);
+    expect(value.featureDiscountPercent, 7);
+    expect(value.featureOptions.single.kind, 'START');
     expect(value.boostRunningUntil, isNotNull);
     expect(value.featureRunningUntil, isNull);
     expect(value.featureOptions.single.credits, 8);

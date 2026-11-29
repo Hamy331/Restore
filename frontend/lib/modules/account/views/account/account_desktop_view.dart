@@ -214,8 +214,8 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                                 fallback: AppIcons.wallet,
                                 title: l.accCoins,
                                 subtitle: t(
-                                  'Nạp xu, đẩy tin, Hot sale',
-                                  'Top up, boost, Hot sale',
+                                  'Nạp xu, đẩy tin, Spotlight',
+                                  'Top up, boost, Spotlight',
                                 ),
                                 onTap: () =>
                                     context.push(CreditWalletView.path),

@@ -6,14 +6,27 @@ import '../../../../../services/media_picker_service.dart';
 import '../../../../../shared/widgets/app_local_image.dart';
 import '../../../bloc/feeds/feeds_cubit.dart';
 import '../../../widgets/feed_shared.dart';
+import '../../../widgets/feed_professional_invitation.dart';
 
-Future<void> showFeedComposer(BuildContext context, FeedsCubit cubit) =>
-    Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => _Composer(cubit: cubit),
+Future<void> showFeedComposer(BuildContext context, FeedsCubit cubit) async {
+  await cubit.loadMe(refresh: true);
+  if (!context.mounted) return;
+  if (!(cubit.state.me?.canPost ?? false)) {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => FeedProfessionalInvitation(
+        onReturn: () => cubit.loadMe(refresh: true),
       ),
     );
+    return;
+  }
+  await Navigator.of(context, rootNavigator: true).push<void>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _Composer(cubit: cubit),
+    ),
+  );
+}
 
 class _Composer extends StatefulWidget {
   const _Composer({required this.cubit});

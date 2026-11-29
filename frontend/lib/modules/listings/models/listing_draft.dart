@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/modules/location/models/address_info.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
@@ -22,6 +23,7 @@ class ListingDraft extends Equatable {
 
   /// Đường dẫn ảnh trên máy hoặc URL đã tải lên. Ảnh đầu tiên là ảnh bìa.
   final List<String> images;
+  final String? videoUrl;
   final String title;
 
   /// Mô tả (không bắt buộc)
@@ -59,6 +61,7 @@ class ListingDraft extends Equatable {
     this.categoryId = '',
     this.subcategoryId = '',
     this.images = const [],
+    this.videoUrl,
     this.title = '',
     this.description = '',
     this.isFree = false,
@@ -81,6 +84,7 @@ class ListingDraft extends Equatable {
   /// Người dùng đã nhập gì đó đáng lưu nháp (chỉ chọn danh mục thì chưa tính)
   bool get hasContent =>
       images.isNotEmpty ||
+      videoUrl != null ||
       title.trim().isNotEmpty ||
       description.trim().isNotEmpty ||
       price != null ||
@@ -105,6 +109,7 @@ class ListingDraft extends Equatable {
       title: model.title,
       description: model.description,
       images: model.images,
+      videoUrl: model.videoUrl,
       isFree: model.isFree,
       price: hasPrice ? model.price : null,
       fixedPrice: model.allowSale && !model.isFree && !model.isNegotiable,
@@ -129,6 +134,7 @@ class ListingDraft extends Equatable {
     String? categoryId,
     String? subcategoryId,
     List<String>? images,
+    String? Function()? videoUrl,
     String? title,
     String? description,
     bool? isFree,
@@ -150,6 +156,7 @@ class ListingDraft extends Equatable {
       categoryId: categoryId ?? this.categoryId,
       subcategoryId: subcategoryId ?? this.subcategoryId,
       images: images ?? this.images,
+      videoUrl: videoUrl == null ? this.videoUrl : videoUrl(),
       title: title ?? this.title,
       description: description ?? this.description,
       isFree: isFree ?? this.isFree,
@@ -176,6 +183,7 @@ class ListingDraft extends Equatable {
           attribute.key: value,
     };
     return {
+      'videoUrl': _videoPath(videoUrl),
       'categoryId': categoryId,
       'subcategoryId': subcategoryId.isEmpty ? null : subcategoryId,
       'title': title.trim(),
@@ -205,6 +213,7 @@ class ListingDraft extends Equatable {
     categoryId,
     subcategoryId,
     images,
+    videoUrl,
     title,
     description,
     isFree,
@@ -230,6 +239,7 @@ class _ContentKey extends Equatable {
         draft.categoryId,
         draft.subcategoryId,
         draft.images,
+        draft.videoUrl,
         draft.title.trim(),
         draft.description.trim(),
         draft.isFree,
@@ -249,4 +259,14 @@ class _ContentKey extends Equatable {
 
   @override
   final List<Object?> props;
+}
+
+String? _videoPath(String? value) {
+  if (value == null || value.startsWith('/api/')) return value;
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+          uri.hasScheme &&
+          uri.origin == Uri.parse(AppEnvironment.apiBaseUrl).origin
+      ? uri.path
+      : value;
 }

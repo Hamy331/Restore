@@ -8,13 +8,14 @@ import '../bloc/ai_assistant_cubit.dart';
 import '../models/assistant_reply.dart';
 
 class AiAssistantView extends StatefulWidget {
-  const AiAssistantView({super.key});
+  const AiAssistantView({super.key, this.initialQuestion});
+  final String? initialQuestion;
   @override
   State<AiAssistantView> createState() => _AiAssistantViewState();
 }
 
 class _AiAssistantViewState extends State<AiAssistantView> {
-  final _input = TextEditingController();
+  late final _input = TextEditingController(text: widget.initialQuestion ?? '');
   final _scroll = ScrollController();
   bool _awayFromEnd = false;
   late int _historyLoads;

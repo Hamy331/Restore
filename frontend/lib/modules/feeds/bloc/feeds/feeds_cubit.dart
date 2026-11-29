@@ -11,6 +11,23 @@ class FeedsCubit extends Cubit<FeedsState> {
       super(const FeedsState());
   final FeedsRepository repository;
   final String? authorId;
+  final Set<String> _reached = {};
+
+  Future<void> recordReach(String postId) async {
+    if (state.me == null) return;
+    final day = DateTime.now()
+        .toUtc()
+        .add(const Duration(hours: 7))
+        .toIso8601String()
+        .substring(0, 10);
+    final key = '${state.me!.id}:$postId:$day';
+    if (!_reached.add(key)) return;
+    try {
+      await repository.recordReach(postId);
+    } catch (_) {
+      _reached.remove(key);
+    }
+  }
 
   /// Con trỏ trang tiếp theo của danh sách bài và số thế hệ của lần tải
   /// gần nhất (bỏ kết quả của lần tải cũ khi người dùng đã đổi tab).
@@ -331,6 +348,10 @@ class FeedsCubit extends Cubit<FeedsState> {
       return false;
     }
     try {
+      // Kiểm tra lại trước khi tải ảnh vì Professional có thể vừa hết hạn.
+      final me = await repository.me();
+      _emit(state.copyWith(me: me));
+      if (!me.canPost) return false;
       final url = image == null ? null : await repository.upload(image);
       final post = await repository.publish(text.trim(), url);
       // Bài của mình không thuộc tab "Đang theo dõi" nên chỉ chèn vào

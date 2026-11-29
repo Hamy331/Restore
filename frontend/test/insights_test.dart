@@ -7,7 +7,10 @@ import 'package:restore/modules/insights/repositories/insights_repository.dart';
 import 'package:restore/modules/insights/views/insights/insights_view.dart';
 import 'package:restore/modules/insights/views/insights/widgets/insight_views_chart.dart';
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  InsightsRepository? repository,
+}) async {
   tester.view.physicalSize = const Size(400, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(() {
@@ -25,7 +28,8 @@ Future<void> _pump(WidgetTester tester) async {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: InsightsView(
-        repository: MockInsightsRepository(latency: Duration.zero),
+        repository:
+            repository ?? MockInsightsRepository(latency: Duration.zero),
       ),
     ),
   );
@@ -34,31 +38,70 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows KPIs, chart, top listings and tips; switches range', (
+  testWidgets(
+    'shows fixed full-week periods, opens, top listings, keywords and Feeds',
+    (tester) async {
+      await _pump(tester);
+      expect(find.text('Thống kê'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-kpi-views')), findsOneWidget);
+      expect(find.textContaining('Tăng'), findsWidgets);
+      expect(find.byKey(const ValueKey('ins-bar-6')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-bar-7')), findsNothing);
+      expect(find.byKey(const ValueKey('ins-top-l1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-period')), findsOneWidget);
+      expect(find.text('Đang tăng'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-feed-p1')), findsOneWidget);
+
+      expect(find.text('Chạm vào cột để xem từng ngày'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('ins-bar-0')));
+      await tester.pump();
+      expect(find.textContaining('lượt mở'), findsWidgets);
+      expect(find.text('Chạm vào cột để xem từng ngày'), findsNothing);
+
+      expect(find.text('30 ngày'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Personal sees lifetime opens and Professional invitation only', (
     tester,
   ) async {
-    await _pump(tester);
-    expect(find.text('Thống kê'), findsOneWidget);
-    expect(find.byKey(const ValueKey('ins-kpi-views')), findsOneWidget);
-    expect(find.textContaining('Tăng'), findsWidgets);
-    expect(find.byKey(const ValueKey('ins-bar-6')), findsOneWidget);
-    expect(find.byKey(const ValueKey('ins-bar-7')), findsNothing);
-    expect(find.byKey(const ValueKey('ins-top-l1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('ins-tip-expiring')), findsOneWidget);
-    expect(find.byKey(const ValueKey('ins-tip-boost')), findsOneWidget);
-
-    expect(find.text('Chạm vào cột để xem từng ngày'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('ins-bar-0')));
-    await tester.pump();
-    expect(find.textContaining('lượt xem ·'), findsWidgets);
-    expect(find.text('Chạm vào cột để xem từng ngày'), findsNothing);
-
-    await tester.tap(find.text('30 ngày'));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const ValueKey('ins-bar-29')), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await _pump(
+      tester,
+      repository: _FixedInsights(
+        const SellerInsights(
+          days: 7,
+          listingViews: [
+            InsightListing(id: 'a', title: 'Tủ gỗ', totalViews: 81),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('81 lượt mở'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ins-period')), findsNothing);
+    expect(find.byKey(const ValueKey('ins-kpi-views')), findsNothing);
+    expect(find.text('Shop Professional'), findsWidgets);
   });
+  testWidgets(
+    'partial search collection hides growth and zero previous opens shows absolute gain',
+    (tester) async {
+      await _pump(
+        tester,
+        repository: _FixedInsights(
+          const SellerInsights(
+            days: 7,
+            professional: true,
+            views: InsightMetric(12, 0),
+            viewsComparisonAvailable: true,
+            keywords: [InsightKeyword(keyword: 'Ghế', users: 3, growing: true)],
+          ),
+        ),
+      );
+      expect(find.text('Đang tăng'), findsNothing);
+      expect(find.text('Tăng 12 lượt so với kỳ trước'), findsOneWidget);
+      expect(find.textContaining('Chưa đo đủ'), findsWidgets);
+    },
+  );
 
   test('change vs previous period and nice axis max', () {
     expect(const InsightMetric(120, 100).changePercent, 20);
@@ -111,4 +154,11 @@ void main() {
     expect(value.top.single.isPromotedAt(DateTime(2026, 11, 11)), isTrue);
     expect([value.sold, value.expiringSoon, value.boosts], [2, 1, 2]);
   });
+}
+
+class _FixedInsights implements InsightsRepository {
+  const _FixedInsights(this.value);
+  final SellerInsights value;
+  @override
+  Future<SellerInsights> load(int days) async => value;
 }

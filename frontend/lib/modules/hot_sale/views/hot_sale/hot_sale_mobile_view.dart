@@ -1,10 +1,10 @@
+import 'package:restore/shared/widgets/listing/spotlight_label.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_scroll.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
@@ -56,11 +56,8 @@ class HotSaleMobileView extends StatelessWidget {
         centerTitle: true,
         title: Semantics(
           label: l10n.hotSaleTitle,
-          child: Image.asset(
-            AppImages.coreImages.hotSale,
-            height: 38,
-            errorBuilder: (_, _, _) => Text(l10n.hotSaleTitle),
-          ),
+          excludeSemantics: true,
+          child: const SpotlightLabel(),
         ),
       ),
       body: BlocBuilder<HotSaleCubit, HotSaleState>(

@@ -2073,9 +2073,9 @@
   "plansActionError": "Không thực hiện được. Vui lòng thử lại.",
   "plansUpgradeAction": "Nâng cấp gói",
   "postingUpgradeHint": "Cần đăng nhiều hơn? Nâng cấp gói",
-  "hotSaleTitle": "Hot sale",
-  "featureAction": "Lên Hot sale",
-  "featureSheetMessage": "Tin hiện ở mục Hot sale trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.",
+  "hotSaleTitle": "Spotlight",
+  "featureAction": "Lên Spotlight",
+  "featureSheetMessage": "Tin hiện ở mục Spotlight trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.",
   "featureDays": "{days} ngày",
   "@featureDays": {
     "placeholders": {
@@ -2092,8 +2092,8 @@
       }
     }
   },
-  "featureDone": "Tin đã lên Hot sale",
-  "featureRunning": "Tin đang ở Hot sale đến {date}.",
+  "featureDone": "Tin đã lên Spotlight",
+  "featureRunning": "Tin đang ở Spotlight đến {date}.",
   "@featureRunning": {
     "placeholders": {
       "date": {
@@ -2101,8 +2101,8 @@
       }
     }
   },
-  "featureUnavailable": "Chỉ tin đang hiển thị mới lên được Hot sale.",
-  "featureNoOptions": "Hiện chưa có gói Hot sale nào đang bán.",
+  "featureUnavailable": "Chỉ tin đang hiển thị mới lên được Spotlight.",
+  "featureNoOptions": "Hiện chưa có gói Spotlight nào đang bán.",
   "accExpiresOn": "Hết hạn {date} · còn {days} ngày",
   "@accExpiresOn": {
     "placeholders": {
@@ -2123,10 +2123,10 @@
     }
   },
   "hotSaleSubtitle": "Tin đang được người bán ưu tiên hiển thị, cập nhật liên tục.",
-  "hotSaleLoadError": "Không tải được tin Hot sale",
-  "hotSaleEmptyTitle": "Chưa có tin Hot sale",
-  "hotSaleEmptyBody": "Các tin được người bán đưa lên Hot sale sẽ hiện ở đây.",
-  "hotSaleEnd": "Đã xem hết tin Hot sale",
+  "hotSaleLoadError": "Không tải được tin Spotlight",
+  "hotSaleEmptyTitle": "Chưa có tin Spotlight",
+  "hotSaleEmptyBody": "Các tin được người bán đưa lên Spotlight sẽ hiện ở đây.",
+  "hotSaleEnd": "Đã xem hết tin Spotlight",
   "displayDaysTitle": "Thời gian hiển thị",
   "displayDaysFree": "Miễn phí {days} ngày",
   "@displayDaysFree": {
@@ -2315,7 +2315,7 @@
   "promoRunning": "Đang chạy",
   "promoHistoryTitle": "Lượt quảng bá gần đây",
   "promoHistoryEmpty": "Tin này chưa được quảng bá lần nào.",
-  "promoHistoryFeature": "Hot sale {days} ngày",
+  "promoHistoryFeature": "Spotlight {days} ngày",
   "@promoHistoryFeature": {
     "placeholders": {
       "days": {
@@ -2335,7 +2335,7 @@
     }
   },
   "promoPickTitle": "Chọn tin để quảng bá",
-  "promoPickSubtitle": "Chỉ tin đang hiển thị mới đẩy hoặc lên Hot sale được",
+  "promoPickSubtitle": "Chỉ tin đang hiển thị mới đẩy hoặc lên Spotlight được",
   "promoPickEmpty": "Bạn chưa có tin nào đang hiển thị.",
   "hubTitle": "Quảng bá",
   "hubFreeBoosts": "Đẩy miễn phí còn {left}/{perMonth} lượt",
@@ -2349,7 +2349,7 @@
       }
     }
   },
-  "hubThisMonth": "Tháng này: {boosts} lượt đẩy · {features} lượt Hot sale",
+  "hubThisMonth": "Tháng này: {boosts} lượt đẩy · {features} lượt Spotlight",
   "@hubThisMonth": {
     "placeholders": {
       "boosts": {
@@ -2372,7 +2372,7 @@
       }
     }
   },
-  "hubFeaturedFor": "Hot sale · còn {time}",
+  "hubFeaturedFor": "Spotlight · còn {time}",
   "@hubFeaturedFor": {
     "placeholders": {
       "time": {
@@ -2406,7 +2406,7 @@
   },
   "hubAutoExtend": "Tự gia hạn",
   "hubDetails": "Chi tiết",
-  "hubEmptyRunning": "Chưa có tin nào đang được đẩy hoặc ở Hot sale.",
+  "hubEmptyRunning": "Chưa có tin nào đang được đẩy hoặc ở Spotlight.",
   "hubEmptyExpiring": "Không có tin nào hết hạn trong 7 ngày tới.",
   "hubEmptyIdle": "Tin nào của bạn cũng đang được quảng bá.",
   "hubExpiringTip": "{count} tin sắp hết hạn: gia hạn để tin không bị ẩn.",
@@ -2500,7 +2500,7 @@
     }
   },
   "insTipNoViews": "Tin chưa có lượt xem: thêm ảnh rõ, tiêu đề cụ thể và giá hợp lý để dễ được chú ý hơn.",
-  "insPromotions": "Trong kỳ: {boosts} lượt đẩy · {features} lượt Hot sale",
+  "insPromotions": "Trong kỳ: {boosts} lượt đẩy · {features} lượt Spotlight",
   "@insPromotions": {
     "placeholders": {
       "boosts": {
@@ -2872,7 +2872,7 @@
   "editSubmit": "Gửi duyệt lại",
   "editSubmittedLive": "Đã gửi bản sửa. Tin vẫn hiển thị bản cũ cho tới khi được duyệt",
   "editSubmitted": "Đã lưu thay đổi, tin đang chờ duyệt lại",
-  "editNoticeLive": "Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Hot sale và ưu đãi đã áp dụng giữ nguyên.",
+  "editNoticeLive": "Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Spotlight và ưu đãi đã áp dụng giữ nguyên.",
   "editNoticeCategoryLocked": "Tin đã duyệt không đổi được chuyên mục.",
   "editNoticeReview": "Sửa xong, tin sẽ được duyệt lại trước khi hiển thị.",
   "editRejectedReason": "Lần trước bị từ chối: {reason}",
@@ -3083,16 +3083,16 @@
       "title": {"type": "String"}
     }
   },
-  "notifFeatureStartedTitle": "Tin đã lên Hot sale",
-  "notifFeatureStartedBody": "Tin \"{title}\" nằm trong mục Hot sale {days} ngày.",
+  "notifFeatureStartedTitle": "Tin đã lên Spotlight",
+  "notifFeatureStartedBody": "Tin \"{title}\" nằm trong mục Spotlight {days} ngày.",
   "@notifFeatureStartedBody": {
     "placeholders": {
       "title": {"type": "String"},
       "days": {"type": "int"}
     }
   },
-  "notifFeatureEndedTitle": "Tin đã hết thời gian Hot sale",
-  "notifFeatureEndedBody": "Tin \"{title}\" đã rời mục Hot sale.",
+  "notifFeatureEndedTitle": "Tin đã hết thời gian Spotlight",
+  "notifFeatureEndedBody": "Tin \"{title}\" đã rời mục Spotlight.",
   "@notifFeatureEndedBody": {
     "placeholders": {
       "title": {"type": "String"}
@@ -3798,5 +3798,117 @@
     }
   },
   "professionalBusinessSeparate": "Gói Business có thời hạn riêng với Shop Professional.",
-  "professionalQuoteRetry": "Tải lại báo giá"
+  "professionalQuoteRetry": "Tải lại báo giá",
+  "bumpDuration": "Bump {hours} giờ",
+  "spotlightExtendDays": "Gia hạn thêm {days} ngày",
+  "spotlightProfessionalRequired": "Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.",
+  "@bumpDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@spotlightExtendDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bumpSevenDays": "Bump 7 ngày",
+  "spotlightStartDuration": "24 giờ",
+  "feedProfessionalRequired": "Bạn vẫn có thể xem, thích và bình luận. Đăng bài dưới tên Shop cần Shop Professional đang có hiệu lực.",
+  "insPeriod": "Kỳ: {start} – {end} (giờ Việt Nam)",
+  "@insPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "insPreviousPeriod": "So với: {start} – {end}",
+  "@insPreviousPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "insProfessionalRequired": "Shop Professional có thống kê theo kỳ, xu hướng tìm kiếm, hiệu quả Feeds và trợ lý về Shop.",
+  "insLifetimeViews": "Tổng lượt mở từng tin",
+  "insOpenCount": "{count} lượt mở",
+  "@insOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insAbsoluteIncrease": "Tăng {count} lượt so với kỳ trước",
+  "@insAbsoluteIncrease": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insNotMeasured": "Chưa đo đủ dữ liệu để so sánh hai kỳ.",
+  "insSearchTrends": "Từ khoá được quan tâm trên Restore",
+  "insSearchPeople": "{count} người tìm",
+  "@insSearchPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insGrowing": "Đang tăng",
+  "insFeedPerformance": "Hiệu quả bài Feeds",
+  "insFeedMetrics": "{reach} tài khoản tiếp cận · {likes} thích · {comments} bình luận",
+  "@insFeedMetrics": {
+    "placeholders": {
+      "reach": {
+        "type": "int"
+      },
+      "likes": {
+        "type": "int"
+      },
+      "comments": {
+        "type": "int"
+      }
+    }
+  },
+  "insFeedMeasureNote": "Tiếp cận: tài khoản đăng nhập khác nhau trong kỳ. Thích và bình luận: tổng hiện có.",
+  "insPartialPeriod": "Chưa đo đủ kỳ này; số liệu chỉ tính từ khi bắt đầu thu thập.",
+  "insNoData": "Chưa có số liệu trong kỳ.",
+  "insAskShop": "Hỏi về Shop của tôi",
+  "insOpenDay": "{date}: {views} lượt mở",
+  "@insOpenDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "views": {
+        "type": "int"
+      }
+    }
+  },
+  "listingVideoTitle": "Video sản phẩm",
+  "listingVideoLimits": "Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM",
+  "listingVideoProfessional": "Video chỉ dành cho Shop Professional đang có hiệu lực.",
+  "listingVideoAdd": "Thêm video",
+  "listingVideoRemove": "Xoá video khỏi tin",
+  "listingVideoPlay": "Phát video",
+  "listingVideoPause": "Tạm dừng video",
+  "listingVideoUnavailable": "Không phát được video. Thử lại",
+  "listingVideoTooLarge": "Video tối đa 100 MB.",
+  "listingVideoTooLong": "Video phải có thời lượng tối đa 60 giây.",
+  "listingVideoUploadError": "Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại."
 }

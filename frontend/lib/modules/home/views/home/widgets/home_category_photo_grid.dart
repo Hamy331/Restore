@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_category_circle.dart';
 import 'package:restore/shared/widgets/app_category_icon.dart';
 
 /// Hàng danh mục trên web desktop: cùng kiểu với hàng danh mục điện thoại
-/// (ô tròn, tên bên dưới, ô Hot sale đứng đầu), dàn đều hết bề ngang.
+/// (ô tròn, tên bên dưới, ô Spotlight đứng đầu), dàn đều hết bề ngang.
 /// Dùng chung [AppCategoryCircle] và bộ icon với bản điện thoại.
 class HomeCategoryPhotoGrid extends StatelessWidget {
   const HomeCategoryPhotoGrid({
@@ -35,13 +34,7 @@ class HomeCategoryPhotoGrid extends StatelessWidget {
         circle: AppCategoryCircle(
           size: 72,
           background: const Color(0xFFFFE9E4),
-          fallback: Image.asset(
-            AppImages.coreImages.hotSale,
-            width: 48,
-            height: 34,
-            errorBuilder: (_, _, _) =>
-                const Icon(AppIcons.hot, size: 24, color: AppColors.error),
-          ),
+          fallback: const Icon(AppIcons.hot, size: 34, color: AppColors.error),
         ),
       ),
       for (final category in categories)

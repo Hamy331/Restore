@@ -7025,19 +7025,19 @@ abstract class AppLocalizations {
   /// No description provided for @hotSaleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale'**
+  /// **'Spotlight'**
   String get hotSaleTitle;
 
   /// No description provided for @featureAction.
   ///
   /// In en, this message translates to:
-  /// **'Put on Hot sale'**
+  /// **'Put on Spotlight'**
   String get featureAction;
 
   /// No description provided for @featureSheetMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your listing shows in Hot sale on the home page and at the top of its category, above other listings, for the time you choose.'**
+  /// **'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.'**
   String get featureSheetMessage;
 
   /// No description provided for @featureDays.
@@ -7055,25 +7055,25 @@ abstract class AppLocalizations {
   /// No description provided for @featureDone.
   ///
   /// In en, this message translates to:
-  /// **'Your listing is on Hot sale'**
+  /// **'Your listing is on Spotlight'**
   String get featureDone;
 
   /// No description provided for @featureRunning.
   ///
   /// In en, this message translates to:
-  /// **'This listing is on Hot sale until {date}.'**
+  /// **'This listing is on Spotlight until {date}.'**
   String featureRunning(String date);
 
   /// No description provided for @featureUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Only visible listings can go on Hot sale.'**
+  /// **'Only visible listings can go on Spotlight.'**
   String get featureUnavailable;
 
   /// No description provided for @featureNoOptions.
   ///
   /// In en, this message translates to:
-  /// **'No Hot sale packages are on sale right now.'**
+  /// **'No Spotlight packages are on sale right now.'**
   String get featureNoOptions;
 
   /// No description provided for @accExpiresOn.
@@ -7097,25 +7097,25 @@ abstract class AppLocalizations {
   /// No description provided for @hotSaleLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load Hot sale listings'**
+  /// **'Couldn\'t load Spotlight listings'**
   String get hotSaleLoadError;
 
   /// No description provided for @hotSaleEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Hot sale listings yet'**
+  /// **'No Spotlight listings yet'**
   String get hotSaleEmptyTitle;
 
   /// No description provided for @hotSaleEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Listings that sellers put on Hot sale will show up here.'**
+  /// **'Listings that sellers put on Spotlight will show up here.'**
   String get hotSaleEmptyBody;
 
   /// No description provided for @hotSaleEnd.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve seen all Hot sale listings'**
+  /// **'You\'ve seen all Spotlight listings'**
   String get hotSaleEnd;
 
   /// No description provided for @displayDaysTitle.
@@ -7361,7 +7361,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoHistoryFeature.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale {days} days'**
+  /// **'Spotlight {days} days'**
   String promoHistoryFeature(int days);
 
   /// No description provided for @promoFree.
@@ -7397,7 +7397,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoPickSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Only visible listings can be boosted or put on Hot sale'**
+  /// **'Only visible listings can be boosted or put on Spotlight'**
   String get promoPickSubtitle;
 
   /// No description provided for @promoPickEmpty.
@@ -7421,7 +7421,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'This month: {boosts} boosts · {features} Hot sale'**
+  /// **'This month: {boosts} boosts · {features} Spotlight'**
   String hubThisMonth(int boosts, int features);
 
   /// No description provided for @hubFilterAll.
@@ -7457,7 +7457,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubFeaturedFor.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale · {time} left'**
+  /// **'Spotlight · {time} left'**
   String hubFeaturedFor(String time);
 
   /// No description provided for @hubExpiresIn.
@@ -7493,7 +7493,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubEmptyRunning.
   ///
   /// In en, this message translates to:
-  /// **'No listing is boosted or on Hot sale right now.'**
+  /// **'No listing is boosted or on Spotlight right now.'**
   String get hubEmptyRunning;
 
   /// No description provided for @hubEmptyExpiring.
@@ -7667,7 +7667,7 @@ abstract class AppLocalizations {
   /// No description provided for @insPromotions.
   ///
   /// In en, this message translates to:
-  /// **'This period: {boosts} boosts · {features} Hot sale'**
+  /// **'This period: {boosts} boosts · {features} Spotlight'**
   String insPromotions(int boosts, int features);
 
   /// No description provided for @insLoadError.
@@ -9089,7 +9089,7 @@ abstract class AppLocalizations {
   /// No description provided for @editNoticeLive.
   ///
   /// In en, this message translates to:
-  /// **'Buyers keep seeing the current version until your edit is approved. Boosts, Hot sale and applied discounts stay as they are.'**
+  /// **'Buyers keep seeing the current version until your edit is approved. Boosts, Spotlight and applied discounts stay as they are.'**
   String get editNoticeLive;
 
   /// No description provided for @editNoticeCategoryLocked.
@@ -9527,25 +9527,25 @@ abstract class AppLocalizations {
   /// No description provided for @notifFeatureStartedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Listing is in Hot sale'**
+  /// **'Listing is in Spotlight'**
   String get notifFeatureStartedTitle;
 
   /// No description provided for @notifFeatureStartedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" is in the Hot sale section for {days} days.'**
+  /// **'\"{title}\" is in the Spotlight section for {days} days.'**
   String notifFeatureStartedBody(String title, int days);
 
   /// No description provided for @notifFeatureEndedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale has ended'**
+  /// **'Spotlight has ended'**
   String get notifFeatureEndedTitle;
 
   /// No description provided for @notifFeatureEndedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" has left the Hot sale section.'**
+  /// **'\"{title}\" has left the Spotlight section.'**
   String notifFeatureEndedBody(String title);
 
   /// No description provided for @notifRefundIncluded.
@@ -11832,6 +11832,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload quote'**
   String get professionalQuoteRetry;
+
+  /// No description provided for @bumpDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Bump {hours} hours'**
+  String bumpDuration(int hours);
+
+  /// No description provided for @spotlightExtendDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend by {days} days'**
+  String spotlightExtendDays(int days);
+
+  /// No description provided for @spotlightProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotlight requires an active Shop Professional trial or subscription.'**
+  String get spotlightProfessionalRequired;
+
+  /// No description provided for @bumpSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Bump 7 days'**
+  String get bumpSevenDays;
+
+  /// No description provided for @spotlightStartDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get spotlightStartDuration;
+
+  /// No description provided for @feedProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view, like and comment. Posting as a Shop requires active Shop Professional access.'**
+  String get feedProfessionalRequired;
+
+  /// No description provided for @insPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {start} – {end} (Vietnam time)'**
+  String insPeriod(String start, String end);
+
+  /// No description provided for @insPreviousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with: {start} – {end}'**
+  String insPreviousPeriod(String start, String end);
+
+  /// No description provided for @insProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.'**
+  String get insProfessionalRequired;
+
+  /// No description provided for @insLifetimeViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime opens per listing'**
+  String get insLifetimeViews;
+
+  /// No description provided for @insOpenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} opens'**
+  String insOpenCount(int count);
+
+  /// No description provided for @insAbsoluteIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {count} opens from the previous period'**
+  String insAbsoluteIncrease(int count);
+
+  /// No description provided for @insNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough measured data to compare both periods.'**
+  String get insNotMeasured;
+
+  /// No description provided for @insSearchTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular searches across Restore'**
+  String get insSearchTrends;
+
+  /// No description provided for @insSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} searchers'**
+  String insSearchPeople(int count);
+
+  /// No description provided for @insGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing'**
+  String get insGrowing;
+
+  /// No description provided for @insFeedPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed performance'**
+  String get insFeedPerformance;
+
+  /// No description provided for @insFeedMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'{reach} accounts reached · {likes} likes · {comments} comments'**
+  String insFeedMetrics(int reach, int likes, int comments);
+
+  /// No description provided for @insFeedMeasureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach: distinct signed-in accounts during the period. Likes and comments: current totals.'**
+  String get insFeedMeasureNote;
+
+  /// No description provided for @insPartialPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This period is partially measured; figures start when collection began.'**
+  String get insPartialPeriod;
+
+  /// No description provided for @insNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data recorded for this period.'**
+  String get insNoData;
+
+  /// No description provided for @insAskShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about my Shop'**
+  String get insAskShop;
+
+  /// No description provided for @insOpenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {views} opens'**
+  String insOpenDay(String date, int views);
+
+  /// No description provided for @listingVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product video'**
+  String get listingVideoTitle;
+
+  /// No description provided for @listingVideoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM'**
+  String get listingVideoLimits;
+
+  /// No description provided for @listingVideoProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Video requires active Shop Professional access.'**
+  String get listingVideoProfessional;
+
+  /// No description provided for @listingVideoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get listingVideoAdd;
+
+  /// No description provided for @listingVideoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove video from listing'**
+  String get listingVideoRemove;
+
+  /// No description provided for @listingVideoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get listingVideoPlay;
+
+  /// No description provided for @listingVideoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get listingVideoPause;
+
+  /// No description provided for @listingVideoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play video. Retry'**
+  String get listingVideoUnavailable;
+
+  /// No description provided for @listingVideoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be 100 MB or smaller.'**
+  String get listingVideoTooLarge;
+
+  /// No description provided for @listingVideoTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be no longer than 60 seconds.'**
+  String get listingVideoTooLong;
+
+  /// No description provided for @listingVideoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the video. Check the MP4, MOV or WebM file and retry.'**
+  String get listingVideoUploadError;
 }
 
 class _AppLocalizationsDelegate

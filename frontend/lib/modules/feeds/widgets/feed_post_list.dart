@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../bloc/feeds/feeds_cubit.dart';
 import '../bloc/feeds/feeds_state.dart';
 import 'feed_post_card.dart';
+import 'feed_reach_observer.dart';
 
 /// Các sliver hiển thị bài viết, trạng thái tải thêm và nút thử lại.
 /// Dùng chung cho bảng tin và trang hồ sơ.
@@ -11,7 +12,10 @@ List<Widget> feedPostSlivers(FeedsCubit cubit, FeedsState state) => [
   SliverList(
     delegate: SliverChildBuilderDelegate(
       (context, index) => RepaintBoundary(
-        child: FeedPostCard(post: state.posts[index], cubit: cubit),
+        child: FeedReachObserver(
+          onVisible: () => cubit.recordReach(state.posts[index].id),
+          child: FeedPostCard(post: state.posts[index], cubit: cubit),
+        ),
       ),
       childCount: state.posts.length,
     ),

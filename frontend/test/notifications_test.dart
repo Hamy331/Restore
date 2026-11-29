@@ -182,10 +182,10 @@ void main() {
       'kind': 'FEATURED',
       'days': 3,
     });
-    expect(NotificationPresenter.title(vi, featured), 'Tin đã lên Hot sale');
+    expect(NotificationPresenter.title(vi, featured), 'Tin đã lên Spotlight');
     expect(
       NotificationPresenter.body(en, featured),
-      '"Tủ sách" is in the Hot sale section for 3 days.',
+      '"Tủ sách" is in the Spotlight section for 3 days.',
     );
     expect(
       NotificationPresenter.title(
@@ -196,14 +196,14 @@ void main() {
     );
     final rejected = item('ORDER_REJECTED', {
       'orderKind': 'PROMOTION_ORDER',
-      'packageName': 'Hot sale 3 ngày',
+      'packageName': 'Spotlight 3 ngày',
       'listingTitle': 'Tủ sách',
       'reason': 'Chưa nhận được thanh toán',
     });
     expect(rejected.group, NotificationGroup.wallet);
     expect(
       NotificationPresenter.body(vi, rejected),
-      'Đơn Hot sale 3 ngày cho tin "Tủ sách" không được xác nhận. '
+      'Đơn Spotlight 3 ngày cho tin "Tủ sách" không được xác nhận. '
       'Lý do: Chưa nhận được thanh toán',
     );
     final endsAt = DateTime(2026, 12, 18, 12).toUtc().toIso8601String();

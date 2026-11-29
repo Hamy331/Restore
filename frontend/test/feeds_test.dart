@@ -24,6 +24,32 @@ Widget host(Locale locale, Widget child) => MaterialApp(
 );
 
 void main() {
+  test(
+    'publishing rechecks expired access before uploading or creating a post',
+    () async {
+      final repository = FakeFeedsRepository();
+      final cubit = FeedsCubit(repository: repository);
+      await cubit.loadMe();
+      repository.canPost = false;
+      expect(await cubit.publish('Bài mới', null), isFalse);
+      expect(cubit.state.me?.canPost, isFalse);
+      expect(repository.rows.length, 2);
+      await cubit.close();
+    },
+  );
+  test(
+    'reach requires a signed-in profile and deduplicates repeated visibility',
+    () async {
+      final repository = FakeFeedsRepository();
+      final cubit = FeedsCubit(repository: repository);
+      await cubit.recordReach('p1');
+      expect(repository.reached, isEmpty);
+      await cubit.loadMe();
+      await Future.wait([cubit.recordReach('p1'), cubit.recordReach('p1')]);
+      expect(repository.reached, ['p1']);
+      await cubit.close();
+    },
+  );
   testWidgets('desktop feed uses the width of its content area', (
     tester,
   ) async {
@@ -498,6 +524,9 @@ Map<String, dynamic> fakePost(String name) => {
 };
 
 class FakeFeedsRepository implements FeedsRepository {
+  final List<String> reached = [];
+  @override
+  Future<void> recordReach(String postId) async => reached.add(postId);
   final rows = [fakePost('Minh Anh'), fakePost('Hoàng Huy')];
   final Map<String, List<FeedComment>> replies = {};
   final List<String> reports = [];

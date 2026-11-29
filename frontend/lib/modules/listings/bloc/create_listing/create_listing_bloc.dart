@@ -25,6 +25,15 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     on<PostingQuotaRequested>(_onPostingQuotaRequested);
     on<CategorySelected>(_onCategorySelected);
     on<PhotosAdded>(_onPhotosAdded);
+    on<VideoUploadChanged>(
+      (event, emit) => emit(state.copyWith(videoUploading: event.uploading)),
+    );
+    on<VideoChanged>(
+      (event, emit) => _updateDraft(
+        emit,
+        (draft) => draft.copyWith(videoUrl: () => event.url),
+      ),
+    );
     on<PhotoRemoved>(_onPhotoRemoved);
     on<CoverPhotoSet>(_onCoverPhotoSet);
     on<DescriptionChanged>(
@@ -233,7 +242,9 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     DraftSaveRequested event,
     Emitter<CreateListingState> emit,
   ) async {
-    if (state.saveDraftStatus == RequestStatus.loading) return;
+    if (state.videoUploading || state.saveDraftStatus == RequestStatus.loading) {
+      return;
+    }
     // Đã giữ đủ số tin nháp của gói: báo ngay, không gọi API
     if (state.savingAddsDraft && (state.draftQuota?.isFull ?? false)) {
       emit(
@@ -325,7 +336,9 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     PublishRequested event,
     Emitter<CreateListingState> emit,
   ) async {
-    if (state.publishStatus == RequestStatus.loading) return;
+    if (state.videoUploading || state.publishStatus == RequestStatus.loading) {
+      return;
+    }
     if (!state.isReadyToPublish) {
       emit(
         state.copyWith(

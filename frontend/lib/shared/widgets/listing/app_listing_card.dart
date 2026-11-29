@@ -1,9 +1,9 @@
+import 'package:restore/shared/widgets/listing/spotlight_label.dart';
 import 'listing_image_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/core/utils/formatters/distance_formatter.dart';
 import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
@@ -98,7 +98,7 @@ class AppListingCard extends StatelessWidget {
                         if (createdAt != null)
                           _Tag(label: TimeAgoFormatter.format(createdAt, l10n)),
                         if (item.isFeatured)
-                          _HotBadge(label: l10n.homeFeaturedTag),
+                          _HotBadge(label: l10n.hotSaleTitle),
                       ],
                     ),
                   ),
@@ -250,7 +250,7 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// Nhãn tin Hot sale: nguyên cụm icon (ngọn lửa + chữ HOT SALE)
+/// Nhãn Spotlight trên thẻ tin bán.
 class _HotBadge extends StatelessWidget {
   const _HotBadge({required this.label});
   final String label;
@@ -258,13 +258,8 @@ class _HotBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: label,
-    child: Image.asset(
-      AppImages.coreImages.hotSale,
-      height: 26,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) =>
-          const Icon(AppIcons.hot, size: 16, color: AppColors.error),
-    ),
+    excludeSemantics: true,
+    child: const SpotlightLabel(compact: true),
   );
 }
 

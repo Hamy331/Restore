@@ -355,14 +355,18 @@ GoRouter createAppRouter(
         GoRoute(
           path: '/ai-assistant',
           parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, _) => assistant != null
+          builder: (_, state) => assistant != null
               ? BlocProvider.value(
                   value: assistant(),
-                  child: const AiAssistantView(),
+                  child: AiAssistantView(
+                    initialQuestion: state.uri.queryParameters['question'],
+                  ),
                 )
               : BlocProvider(
                   create: (_) => AiAssistantCubit(),
-                  child: const AiAssistantView(),
+                  child: AiAssistantView(
+                    initialQuestion: state.uri.queryParameters['question'],
+                  ),
                 ),
         ),
         // Chi tiết sản phẩm; extra là ListingModel của thẻ vừa bấm (tuỳ chọn)

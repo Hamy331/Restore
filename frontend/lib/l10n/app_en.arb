@@ -2280,9 +2280,9 @@
   "plansActionError": "Something went wrong. Please try again.",
   "plansUpgradeAction": "Upgrade plan",
   "postingUpgradeHint": "Need more listings? Upgrade your plan",
-  "hotSaleTitle": "Hot sale",
-  "featureAction": "Put on Hot sale",
-  "featureSheetMessage": "Your listing shows in Hot sale on the home page and at the top of its category, above other listings, for the time you choose.",
+  "hotSaleTitle": "Spotlight",
+  "featureAction": "Put on Spotlight",
+  "featureSheetMessage": "Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.",
   "featureDays": "{days} days",
   "@featureDays": {
     "placeholders": {
@@ -2299,8 +2299,8 @@
       }
     }
   },
-  "featureDone": "Your listing is on Hot sale",
-  "featureRunning": "This listing is on Hot sale until {date}.",
+  "featureDone": "Your listing is on Spotlight",
+  "featureRunning": "This listing is on Spotlight until {date}.",
   "@featureRunning": {
     "placeholders": {
       "date": {
@@ -2308,8 +2308,8 @@
       }
     }
   },
-  "featureUnavailable": "Only visible listings can go on Hot sale.",
-  "featureNoOptions": "No Hot sale packages are on sale right now.",
+  "featureUnavailable": "Only visible listings can go on Spotlight.",
+  "featureNoOptions": "No Spotlight packages are on sale right now.",
   "accExpiresOn": "Expires {date} · {days} days left",
   "@accExpiresOn": {
     "placeholders": {
@@ -2330,10 +2330,10 @@
     }
   },
   "hotSaleSubtitle": "Listings sellers are promoting right now, updated all the time.",
-  "hotSaleLoadError": "Couldn't load Hot sale listings",
-  "hotSaleEmptyTitle": "No Hot sale listings yet",
-  "hotSaleEmptyBody": "Listings that sellers put on Hot sale will show up here.",
-  "hotSaleEnd": "You've seen all Hot sale listings",
+  "hotSaleLoadError": "Couldn't load Spotlight listings",
+  "hotSaleEmptyTitle": "No Spotlight listings yet",
+  "hotSaleEmptyBody": "Listings that sellers put on Spotlight will show up here.",
+  "hotSaleEnd": "You've seen all Spotlight listings",
   "displayDaysTitle": "Display time",
   "displayDaysFree": "Free · {days} days",
   "@displayDaysFree": {
@@ -2522,7 +2522,7 @@
   "promoRunning": "Running",
   "promoHistoryTitle": "Recent promotions",
   "promoHistoryEmpty": "This listing hasn't been promoted yet.",
-  "promoHistoryFeature": "Hot sale {days} days",
+  "promoHistoryFeature": "Spotlight {days} days",
   "@promoHistoryFeature": {
     "placeholders": {
       "days": {
@@ -2542,7 +2542,7 @@
     }
   },
   "promoPickTitle": "Pick a listing to promote",
-  "promoPickSubtitle": "Only visible listings can be boosted or put on Hot sale",
+  "promoPickSubtitle": "Only visible listings can be boosted or put on Spotlight",
   "promoPickEmpty": "You have no visible listings yet.",
   "hubTitle": "Promotions",
   "hubFreeBoosts": "{left}/{perMonth} free boosts left",
@@ -2556,7 +2556,7 @@
       }
     }
   },
-  "hubThisMonth": "This month: {boosts} boosts · {features} Hot sale",
+  "hubThisMonth": "This month: {boosts} boosts · {features} Spotlight",
   "@hubThisMonth": {
     "placeholders": {
       "boosts": {
@@ -2579,7 +2579,7 @@
       }
     }
   },
-  "hubFeaturedFor": "Hot sale · {time} left",
+  "hubFeaturedFor": "Spotlight · {time} left",
   "@hubFeaturedFor": {
     "placeholders": {
       "time": {
@@ -2613,7 +2613,7 @@
   },
   "hubAutoExtend": "Auto-extend",
   "hubDetails": "Details",
-  "hubEmptyRunning": "No listing is boosted or on Hot sale right now.",
+  "hubEmptyRunning": "No listing is boosted or on Spotlight right now.",
   "hubEmptyExpiring": "No listing expires in the next 7 days.",
   "hubEmptyIdle": "All your listings are being promoted.",
   "hubExpiringTip": "{count} listings expiring soon: extend them so they stay visible.",
@@ -2707,7 +2707,7 @@
     }
   },
   "insTipNoViews": "No views yet: clear photos, a specific title and a fair price help people notice your listings.",
-  "insPromotions": "This period: {boosts} boosts · {features} Hot sale",
+  "insPromotions": "This period: {boosts} boosts · {features} Spotlight",
   "@insPromotions": {
     "placeholders": {
       "boosts": {
@@ -3079,7 +3079,7 @@
   "editSubmit": "Submit for review",
   "editSubmittedLive": "Edit submitted. Buyers keep seeing the current version until it is approved",
   "editSubmitted": "Changes saved, your listing is waiting for review again",
-  "editNoticeLive": "Buyers keep seeing the current version until your edit is approved. Boosts, Hot sale and applied discounts stay as they are.",
+  "editNoticeLive": "Buyers keep seeing the current version until your edit is approved. Boosts, Spotlight and applied discounts stay as they are.",
   "editNoticeCategoryLocked": "The category of an approved listing can't be changed.",
   "editNoticeReview": "After editing, your listing is reviewed again before it shows.",
   "editRejectedReason": "Last time it was rejected: {reason}",
@@ -3290,16 +3290,16 @@
       "title": {"type": "String"}
     }
   },
-  "notifFeatureStartedTitle": "Listing is in Hot sale",
-  "notifFeatureStartedBody": "\"{title}\" is in the Hot sale section for {days} days.",
+  "notifFeatureStartedTitle": "Listing is in Spotlight",
+  "notifFeatureStartedBody": "\"{title}\" is in the Spotlight section for {days} days.",
   "@notifFeatureStartedBody": {
     "placeholders": {
       "title": {"type": "String"},
       "days": {"type": "int"}
     }
   },
-  "notifFeatureEndedTitle": "Hot sale has ended",
-  "notifFeatureEndedBody": "\"{title}\" has left the Hot sale section.",
+  "notifFeatureEndedTitle": "Spotlight has ended",
+  "notifFeatureEndedBody": "\"{title}\" has left the Spotlight section.",
   "@notifFeatureEndedBody": {
     "placeholders": {
       "title": {"type": "String"}
@@ -4053,5 +4053,117 @@
     }
   },
   "professionalBusinessSeparate": "Business plans have their own expiry dates, separate from Shop Professional.",
-  "professionalQuoteRetry": "Reload quote"
+  "professionalQuoteRetry": "Reload quote",
+  "bumpDuration": "Bump {hours} hours",
+  "spotlightExtendDays": "Extend by {days} days",
+  "spotlightProfessionalRequired": "Spotlight requires an active Shop Professional trial or subscription.",
+  "@bumpDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@spotlightExtendDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bumpSevenDays": "Bump 7 days",
+  "spotlightStartDuration": "24 hours",
+  "feedProfessionalRequired": "You can view, like and comment. Posting as a Shop requires active Shop Professional access.",
+  "insPeriod": "Period: {start} – {end} (Vietnam time)",
+  "@insPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "insPreviousPeriod": "Compared with: {start} – {end}",
+  "@insPreviousPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "insProfessionalRequired": "Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.",
+  "insLifetimeViews": "Lifetime opens per listing",
+  "insOpenCount": "{count} opens",
+  "@insOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insAbsoluteIncrease": "Up {count} opens from the previous period",
+  "@insAbsoluteIncrease": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insNotMeasured": "Not enough measured data to compare both periods.",
+  "insSearchTrends": "Popular searches across Restore",
+  "insSearchPeople": "{count} searchers",
+  "@insSearchPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insGrowing": "Growing",
+  "insFeedPerformance": "Feed performance",
+  "insFeedMetrics": "{reach} accounts reached · {likes} likes · {comments} comments",
+  "@insFeedMetrics": {
+    "placeholders": {
+      "reach": {
+        "type": "int"
+      },
+      "likes": {
+        "type": "int"
+      },
+      "comments": {
+        "type": "int"
+      }
+    }
+  },
+  "insFeedMeasureNote": "Reach: distinct signed-in accounts during the period. Likes and comments: current totals.",
+  "insPartialPeriod": "This period is partially measured; figures start when collection began.",
+  "insNoData": "No data recorded for this period.",
+  "insAskShop": "Ask about my Shop",
+  "insOpenDay": "{date}: {views} opens",
+  "@insOpenDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "views": {
+        "type": "int"
+      }
+    }
+  },
+  "listingVideoTitle": "Product video",
+  "listingVideoLimits": "Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM",
+  "listingVideoProfessional": "Video requires active Shop Professional access.",
+  "listingVideoAdd": "Add video",
+  "listingVideoRemove": "Remove video from listing",
+  "listingVideoPlay": "Play video",
+  "listingVideoPause": "Pause video",
+  "listingVideoUnavailable": "Could not play video. Retry",
+  "listingVideoTooLarge": "Video must be 100 MB or smaller.",
+  "listingVideoTooLong": "Video must be no longer than 60 seconds.",
+  "listingVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry."
 }

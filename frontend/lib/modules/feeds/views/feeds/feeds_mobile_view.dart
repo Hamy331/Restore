@@ -15,6 +15,7 @@ import './widgets/feed_composer.dart';
 import '../../widgets/feed_post_list.dart';
 import '../../widgets/feed_search_bar.dart';
 import '../../widgets/feed_shared.dart';
+import '../../widgets/feed_professional_invitation.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 
 class FeedsMobileView extends StatelessWidget {
@@ -102,11 +103,13 @@ class FeedsMobileView extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    // Chỉ cửa hàng Đối tác và admin đăng bài; người khác chỉ xem, thả tim, bình luận
+                                    // Quyền viết bài do hồ sơ hiện tại quyết định.
                                     if (state.me?.canPost ?? false)
-                                      _ComposePrompt(
-                                        cubit: cubit,
-                                        me: state.me,
+                                      _ComposePrompt(cubit: cubit, me: state.me)
+                                    else
+                                      FeedProfessionalInvitation(
+                                        onReturn: () =>
+                                            cubit.loadMe(refresh: true),
                                       ),
                                     if (state.posts.isEmpty)
                                       Padding(

@@ -6,6 +6,8 @@ import '../models/post_draft.dart';
 
 /// Nguồn dữ liệu đăng bài lên Bảng tin.
 abstract class FeedPostRepository {
+  Future<bool> canPost();
+
   /// Nền màu, chủ đề, người gắn thẻ được và tin đăng của mình
   Future<PostComposerOptions> getComposerOptions();
 
@@ -17,6 +19,9 @@ class MockFeedPostRepository implements FeedPostRepository {
   MockFeedPostRepository({this.latency = const Duration(milliseconds: 400)});
 
   final Duration latency;
+
+  @override
+  Future<bool> canPost() async => true;
 
   static int _nextId = 1;
 
@@ -42,6 +47,13 @@ class ApiFeedPostRepository implements FeedPostRepository {
     : _apiClient = apiClient ?? ApiClient();
 
   final ApiClient _apiClient;
+
+  @override
+  Future<bool> canPost() async =>
+      (await _apiClient.dio.get<Map<String, dynamic>>(
+        '/users/me',
+      )).data?['data']?['canPost'] ==
+      true;
 
   @override
   Future<PostComposerOptions> getComposerOptions() async {

@@ -51,6 +51,33 @@ class FakeAssistantRepository extends AssistantRepository {
 }
 
 void main() {
+  testWidgets(
+    'Shop question is prefilled without sending a request automatically',
+    (tester) async {
+      final repository = FakeAssistantRepository();
+      final cubit = AiAssistantCubit(repository: repository);
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: cubit,
+            child: const AiAssistantView(
+              initialQuestion: 'Hỏi về Shop của tôi',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Hỏi về Shop của tôi',
+      );
+      expect(repository.calls, isEmpty);
+    },
+  );
   test('suggestions are optional in old API replies', () {
     expect(
       AssistantReply.fromJson({

@@ -8,7 +8,7 @@ import 'boost_listing_state.dart';
 
 export 'boost_listing_state.dart';
 
-/// Trang quảng bá một tin: tải giá và trạng thái, đẩy tin 24 giờ, mua Hot sale
+/// Trang quảng bá một tin: tải giá và trạng thái, đẩy tin 24 giờ, mua Spotlight
 /// bằng xu. Mỗi lần chỉ chạy một yêu cầu (bấm liên tục thì bỏ qua).
 class BoostListingCubit extends Cubit<BoostListingState>
     with SafeEmit<BoostListingState> {
@@ -32,6 +32,16 @@ class BoostListingCubit extends Cubit<BoostListingState>
   void selectPackage(String packageId) =>
       emit(state.copyWith(selectedPackageId: packageId));
 
+  void selectBoost(int days) {
+    if (!state.busy) emit(state.copyWith(selectedBoostDays: days));
+  }
+
+  BoostOption? get selectedBoost =>
+      state.promotion?.bumpChoices
+          .where((o) => o.days == state.selectedBoostDays)
+          .firstOrNull ??
+      state.promotion?.bumpChoices.firstOrNull;
+
   FeatureOption? get selectedOption {
     final options = state.promotion?.featureOptions ?? const [];
     for (final option in options) {
@@ -41,13 +51,26 @@ class BoostListingCubit extends Cubit<BoostListingState>
   }
 
   /// Null khi đang có yêu cầu khác chạy
-  Future<PromotionOutcome?> boost() => _run(PromotionKind.bump, () async {
-    await _repository.boost(listingId);
-  });
+  Future<PromotionOutcome?> boost({int? days}) =>
+      _run(PromotionKind.bump, () async {
+        final option = days == null
+            ? selectedBoost
+            : state.promotion?.bumpChoices
+                  .where((o) => o.days == days)
+                  .firstOrNull;
+        if (option == null) throw StateError("Missing boost option");
+        await _repository.boost(listingId, days: option.days);
+      });
 
-  Future<PromotionOutcome?> feature() {
-    final option = selectedOption;
-    if (option == null) return Future.value(const PromotionFailed());
+  Future<PromotionOutcome?> feature({String? packageId}) {
+    final option = packageId == null
+        ? selectedOption
+        : state.promotion?.featureOptions
+              .where((o) => o.packageId == packageId)
+              .firstOrNull;
+    if (option == null || state.promotion?.featureProfessional != true) {
+      return Future.value(const PromotionFailed());
+    }
     return _run(PromotionKind.featured, () async {
       await _repository.feature(listingId, option.packageId);
     });

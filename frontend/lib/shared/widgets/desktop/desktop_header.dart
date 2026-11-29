@@ -420,20 +420,29 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                for (final (label, path, go) in [
-                  (l10n.feedsTitle, '/feeds', true),
-                  (l10n.hotSaleTitle, '/hot-sale', false),
-                  (l10n.homeQuickTrustedShops, '/trusted-shops', false),
-                ])
-                  _NavLink(
-                    label: label,
-                    active:
-                        widget.location == path ||
-                        widget.location.startsWith('$path/'),
-                    onTap: () => go ? context.go(path) : context.push(path),
-                    color: _onNav,
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final (label, path, go) in [
+                          (l10n.feedsTitle, '/feeds', true),
+                          (l10n.hotSaleTitle, '/hot-sale', false),
+                          (l10n.homeQuickTrustedShops, '/trusted-shops', false),
+                        ])
+                          _NavLink(
+                            label: label,
+                            active:
+                                widget.location == path ||
+                                widget.location.startsWith('$path/'),
+                            onTap: () =>
+                                go ? context.go(path) : context.push(path),
+                            color: _onNav,
+                          ),
+                      ],
+                    ),
                   ),
-                const Spacer(),
+                ),
                 _AccountMenu(location: widget.location),
                 const SizedBox(width: 4),
                 _iconAction(

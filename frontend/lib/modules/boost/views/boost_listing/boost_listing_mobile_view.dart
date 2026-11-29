@@ -37,11 +37,14 @@ class BoostListingMobileView extends StatelessWidget {
   Future<void> _boost(BuildContext context, ListingPromotion promotion) async {
     final l = AppLocalizations.of(context)!;
     final cubit = context.read<BoostListingCubit>();
-    final cost = promotion.boostCost;
+    final selectedBoost = cubit.selectedBoost;
+    if (selectedBoost == null) return;
+    final cost = selectedBoost.credits;
     if (cost > promotion.available) {
       return _topUp(context, need: cost - promotion.available);
     }
-    final note = promotion.boostFree
+    final free = selectedBoost.days == 1 && promotion.boostFree;
+    final note = free
         ? l.boostFreeNote(promotion.boostFreeLeft, promotion.boostFreePerMonth)
         : l.boostPayNote(cost);
     final ok = await showPromotionConfirmSheet(
@@ -49,12 +52,13 @@ class BoostListingMobileView extends StatelessWidget {
       title: l.accBoost,
       subtitle: promotion.title,
       icon: AppIcons.boost,
-      message: '${l.boostSheetMessage} $note',
-      balanceAfter: promotion.boostFree ? null : promotion.available - cost,
-      confirmLabel: promotion.boostFree ? l.boostUseFree : l.boostPay(cost),
+      message:
+          '${(selectedBoost.days == 7 ? l.bumpSevenDays : l.bumpDuration(selectedBoost.days * 24))} · $note',
+      balanceAfter: free ? null : promotion.available - cost,
+      confirmLabel: free ? l.boostUseFree : l.boostPay(cost),
     );
     if (!ok || !context.mounted) return;
-    final outcome = await cubit.boost();
+    final outcome = await cubit.boost(days: selectedBoost.days);
     if (context.mounted) _report(context, outcome);
   }
 
@@ -75,13 +79,13 @@ class BoostListingMobileView extends StatelessWidget {
       subtitle: promotion.title,
       icon: AppIcons.hot,
       message:
-          '${l.promoHistoryFeature(option.durationDays)} · '
+          '${option.kind == 'EXTEND' ? l.spotlightExtendDays(option.durationDays) : l.promoHistoryFeature(option.durationDays)} · '
           '${CreditFormat.points(context, option.credits)}',
       balanceAfter: promotion.available - option.credits,
       confirmLabel: l.featurePay(option.credits),
     );
     if (!ok || !context.mounted) return;
-    final outcome = await cubit.feature();
+    final outcome = await cubit.feature(packageId: option.packageId);
     if (context.mounted) _report(context, outcome);
   }
 
@@ -121,18 +125,21 @@ class BoostListingMobileView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: isDesktopLayout(context)
-          ? DesktopSectionBar(title: l.promoTitle, onBack: () => _close(context))
-          : AppBar(
-          backgroundColor: AppColors.background,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
-            onPressed: () => _close(context),
-          ),
-          centerTitle: true,
-          title: Text(l.promoTitle),
-        ),
+            ? DesktopSectionBar(
+                title: l.promoTitle,
+                onBack: () => _close(context),
+              )
+            : AppBar(
+                backgroundColor: AppColors.background,
+                surfaceTintColor: Colors.transparent,
+                leading: IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
+                  onPressed: () => _close(context),
+                ),
+                centerTitle: true,
+                title: Text(l.promoTitle),
+              ),
         body: BlocBuilder<BoostListingCubit, BoostListingState>(
           builder: (context, state) {
             final cubit = context.read<BoostListingCubit>();
@@ -168,6 +175,8 @@ class BoostListingMobileView extends StatelessWidget {
                       now: now,
                       busy: state.busy,
                       onBoost: () => _boost(context, promotion),
+                      selectedDays: state.selectedBoostDays,
+                      onSelect: cubit.selectBoost,
                     ),
                     const SizedBox(height: 14),
                     FeatureCard(
@@ -176,6 +185,7 @@ class BoostListingMobileView extends StatelessWidget {
                       busy: state.busy,
                       selectedPackageId: state.selectedPackageId,
                       onSelect: cubit.selectPackage,
+                      onProfessionalReturn: cubit.refresh,
                       onBuy: () => _feature(context, promotion),
                     ),
                   ],

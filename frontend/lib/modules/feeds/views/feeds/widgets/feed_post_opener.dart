@@ -47,6 +47,9 @@ class _FeedPostOpenerState extends State<FeedPostOpener> {
     try {
       final post = await cubit.repository.post(id);
       if (!mounted) return;
+      await cubit.loadMe();
+      await cubit.recordReach(id);
+      if (!mounted) return;
       await showFeedComments(context, cubit, post);
     } catch (_) {
       if (mounted) feedNotice(context, l10n.feedPostUnavailable);

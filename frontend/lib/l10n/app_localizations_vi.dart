@@ -3936,14 +3936,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingUpgradeHint => 'Cần đăng nhiều hơn? Nâng cấp gói';
 
   @override
-  String get hotSaleTitle => 'Hot sale';
+  String get hotSaleTitle => 'Spotlight';
 
   @override
-  String get featureAction => 'Lên Hot sale';
+  String get featureAction => 'Lên Spotlight';
 
   @override
   String get featureSheetMessage =>
-      'Tin hiện ở mục Hot sale trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.';
+      'Tin hiện ở mục Spotlight trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.';
 
   @override
   String featureDays(int days) {
@@ -3956,19 +3956,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get featureDone => 'Tin đã lên Hot sale';
+  String get featureDone => 'Tin đã lên Spotlight';
 
   @override
   String featureRunning(String date) {
-    return 'Tin đang ở Hot sale đến $date.';
+    return 'Tin đang ở Spotlight đến $date.';
   }
 
   @override
   String get featureUnavailable =>
-      'Chỉ tin đang hiển thị mới lên được Hot sale.';
+      'Chỉ tin đang hiển thị mới lên được Spotlight.';
 
   @override
-  String get featureNoOptions => 'Hiện chưa có gói Hot sale nào đang bán.';
+  String get featureNoOptions => 'Hiện chưa có gói Spotlight nào đang bán.';
 
   @override
   String accExpiresOn(String date, int days) {
@@ -3985,17 +3985,17 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tin đang được người bán ưu tiên hiển thị, cập nhật liên tục.';
 
   @override
-  String get hotSaleLoadError => 'Không tải được tin Hot sale';
+  String get hotSaleLoadError => 'Không tải được tin Spotlight';
 
   @override
-  String get hotSaleEmptyTitle => 'Chưa có tin Hot sale';
+  String get hotSaleEmptyTitle => 'Chưa có tin Spotlight';
 
   @override
   String get hotSaleEmptyBody =>
-      'Các tin được người bán đưa lên Hot sale sẽ hiện ở đây.';
+      'Các tin được người bán đưa lên Spotlight sẽ hiện ở đây.';
 
   @override
-  String get hotSaleEnd => 'Đã xem hết tin Hot sale';
+  String get hotSaleEnd => 'Đã xem hết tin Spotlight';
 
   @override
   String get displayDaysTitle => 'Thời gian hiển thị';
@@ -4159,7 +4159,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String promoHistoryFeature(int days) {
-    return 'Hot sale $days ngày';
+    return 'Spotlight $days ngày';
   }
 
   @override
@@ -4181,7 +4181,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get promoPickSubtitle =>
-      'Chỉ tin đang hiển thị mới đẩy hoặc lên Hot sale được';
+      'Chỉ tin đang hiển thị mới đẩy hoặc lên Spotlight được';
 
   @override
   String get promoPickEmpty => 'Bạn chưa có tin nào đang hiển thị.';
@@ -4196,7 +4196,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String hubThisMonth(int boosts, int features) {
-    return 'Tháng này: $boosts lượt đẩy · $features lượt Hot sale';
+    return 'Tháng này: $boosts lượt đẩy · $features lượt Spotlight';
   }
 
   @override
@@ -4218,7 +4218,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String hubFeaturedFor(String time) {
-    return 'Hot sale · còn $time';
+    return 'Spotlight · còn $time';
   }
 
   @override
@@ -4244,7 +4244,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hubEmptyRunning =>
-      'Chưa có tin nào đang được đẩy hoặc ở Hot sale.';
+      'Chưa có tin nào đang được đẩy hoặc ở Spotlight.';
 
   @override
   String get hubEmptyExpiring => 'Không có tin nào hết hạn trong 7 ngày tới.';
@@ -4349,7 +4349,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String insPromotions(int boosts, int features) {
-    return 'Trong kỳ: $boosts lượt đẩy · $features lượt Hot sale';
+    return 'Trong kỳ: $boosts lượt đẩy · $features lượt Spotlight';
   }
 
   @override
@@ -5147,7 +5147,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editNoticeLive =>
-      'Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Hot sale và ưu đãi đã áp dụng giữ nguyên.';
+      'Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Spotlight và ưu đãi đã áp dụng giữ nguyên.';
 
   @override
   String get editNoticeCategoryLocked =>
@@ -5425,19 +5425,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifFeatureStartedTitle => 'Tin đã lên Hot sale';
+  String get notifFeatureStartedTitle => 'Tin đã lên Spotlight';
 
   @override
   String notifFeatureStartedBody(String title, int days) {
-    return 'Tin \"$title\" nằm trong mục Hot sale $days ngày.';
+    return 'Tin \"$title\" nằm trong mục Spotlight $days ngày.';
   }
 
   @override
-  String get notifFeatureEndedTitle => 'Tin đã hết thời gian Hot sale';
+  String get notifFeatureEndedTitle => 'Tin đã hết thời gian Spotlight';
 
   @override
   String notifFeatureEndedBody(String title) {
-    return 'Tin \"$title\" đã rời mục Hot sale.';
+    return 'Tin \"$title\" đã rời mục Spotlight.';
   }
 
   @override
@@ -6816,4 +6816,132 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalQuoteRetry => 'Tải lại báo giá';
+
+  @override
+  String bumpDuration(int hours) {
+    return 'Bump $hours giờ';
+  }
+
+  @override
+  String spotlightExtendDays(int days) {
+    return 'Gia hạn thêm $days ngày';
+  }
+
+  @override
+  String get spotlightProfessionalRequired =>
+      'Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.';
+
+  @override
+  String get bumpSevenDays => 'Bump 7 ngày';
+
+  @override
+  String get spotlightStartDuration => '24 giờ';
+
+  @override
+  String get feedProfessionalRequired =>
+      'Bạn vẫn có thể xem, thích và bình luận. Đăng bài dưới tên Shop cần Shop Professional đang có hiệu lực.';
+
+  @override
+  String insPeriod(String start, String end) {
+    return 'Kỳ: $start – $end (giờ Việt Nam)';
+  }
+
+  @override
+  String insPreviousPeriod(String start, String end) {
+    return 'So với: $start – $end';
+  }
+
+  @override
+  String get insProfessionalRequired =>
+      'Shop Professional có thống kê theo kỳ, xu hướng tìm kiếm, hiệu quả Feeds và trợ lý về Shop.';
+
+  @override
+  String get insLifetimeViews => 'Tổng lượt mở từng tin';
+
+  @override
+  String insOpenCount(int count) {
+    return '$count lượt mở';
+  }
+
+  @override
+  String insAbsoluteIncrease(int count) {
+    return 'Tăng $count lượt so với kỳ trước';
+  }
+
+  @override
+  String get insNotMeasured => 'Chưa đo đủ dữ liệu để so sánh hai kỳ.';
+
+  @override
+  String get insSearchTrends => 'Từ khoá được quan tâm trên Restore';
+
+  @override
+  String insSearchPeople(int count) {
+    return '$count người tìm';
+  }
+
+  @override
+  String get insGrowing => 'Đang tăng';
+
+  @override
+  String get insFeedPerformance => 'Hiệu quả bài Feeds';
+
+  @override
+  String insFeedMetrics(int reach, int likes, int comments) {
+    return '$reach tài khoản tiếp cận · $likes thích · $comments bình luận';
+  }
+
+  @override
+  String get insFeedMeasureNote =>
+      'Tiếp cận: tài khoản đăng nhập khác nhau trong kỳ. Thích và bình luận: tổng hiện có.';
+
+  @override
+  String get insPartialPeriod =>
+      'Chưa đo đủ kỳ này; số liệu chỉ tính từ khi bắt đầu thu thập.';
+
+  @override
+  String get insNoData => 'Chưa có số liệu trong kỳ.';
+
+  @override
+  String get insAskShop => 'Hỏi về Shop của tôi';
+
+  @override
+  String insOpenDay(String date, int views) {
+    return '$date: $views lượt mở';
+  }
+
+  @override
+  String get listingVideoTitle => 'Video sản phẩm';
+
+  @override
+  String get listingVideoLimits =>
+      'Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM';
+
+  @override
+  String get listingVideoProfessional =>
+      'Video chỉ dành cho Shop Professional đang có hiệu lực.';
+
+  @override
+  String get listingVideoAdd => 'Thêm video';
+
+  @override
+  String get listingVideoRemove => 'Xoá video khỏi tin';
+
+  @override
+  String get listingVideoPlay => 'Phát video';
+
+  @override
+  String get listingVideoPause => 'Tạm dừng video';
+
+  @override
+  String get listingVideoUnavailable => 'Không phát được video. Thử lại';
+
+  @override
+  String get listingVideoTooLarge => 'Video tối đa 100 MB.';
+
+  @override
+  String get listingVideoTooLong => 'Video phải có thời lượng tối đa 60 giây.';
+
+  @override
+  String get listingVideoUploadError =>
+      'Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.';
 }
