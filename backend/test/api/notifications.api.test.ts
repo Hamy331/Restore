@@ -114,8 +114,8 @@ test('notifications: expiring listings are reminded once per expiry', async () =
   assert.equal(await remindExpiringListings(hours(24 * 21)), 0);
 });
 
-/** 1.9 tin hết hạn bị ẩn; 1.10 tự gia hạn thành công (báo số xu) / thiếu xu (báo nạp, một lần mỗi lần hết hạn) */
-test('notifications: expired and auto-extended listings', async () => {
+/** Tin hết hạn bị ẩn; cờ tự gia hạn cũ được dọn mà không thu phí. */
+test('notifications: expired listings and disabled legacy auto-renewal', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   const lifecycle = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
@@ -132,30 +132,13 @@ test('notifications: expired and auto-extended listings', async () => {
   assert.deepEqual([expired[0].link, (expired[0].data as { listingId: string }).listingId], ['/account', listing.id]);
   expect('list after expired', await api.get('/notifications?group=listing&limit=1', { token: tokens.seller }));
 
-  // 1.10: gói bật tự gia hạn; ví trống → báo thiếu xu một lần dù job chạy lại
-  await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: true } });
-  try {
-    await prisma.creditTransaction.deleteMany({ where: { userId: 'user-seller' } });
-    await prisma.listing.update({ where: { id: listing.id }, data: { status: 'AVAILABLE', expiresAt: hours(12), autoExtend: true } });
-    assert.equal(await lifecycle.autoExtendDueListings(), 0);
-    assert.equal(await lifecycle.autoExtendDueListings(), 0);
-    const failed = await latest('LISTING_AUTO_EXTEND_FAILED');
-    assert.equal(failed.length, 1);
-    assert.equal(failed[0].link, '/credits/topup');
-
-    // Nạp xu → lần chạy sau gia hạn được, báo số xu đã trừ
-    await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 50, note: 'test' } });
-    assert.equal(await lifecycle.autoExtendDueListings(), 1);
-    const extended = await latest('LISTING_AUTO_EXTENDED');
-    assert.equal(extended.length, 1);
-    const data = extended[0].data as { days: number; amount: number };
-    assert.equal(data.days, 30);
-    assert.ok(data.amount > 0);
-    assert.equal(extended[0].link, '/credits/history');
-    expect('list after auto extend', await api.get('/notifications?group=listing&limit=2', { token: tokens.seller }));
-  } finally {
-    await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: false } });
-  }
+  // Cờ tự gia hạn cũ được dọn mà không phát sinh thông báo thu phí.
+  await prisma.listing.update({ where: { id: listing.id }, data: { status: 'AVAILABLE', expiresAt: hours(12), autoExtend: true } });
+  assert.equal(await lifecycle.autoExtendDueListings(), 0);
+  assert.equal(await lifecycle.autoExtendDueListings(), 0);
+  assert.equal((await latest('LISTING_AUTO_EXTEND_FAILED')).length, 0);
+  assert.equal((await latest('LISTING_AUTO_EXTENDED')).length, 0);
+  assert.equal((await prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).autoExtend, false);
 });
 
 /** Push FCM: lưu / gỡ token thiết bị; thông báo ghi xong được gửi tới mọi máy của người nhận, token hỏng bị xoá */

@@ -2,7 +2,7 @@ import { ListingStatus, Prisma } from '@prisma/client';
 import { hasPermission, PERMISSION } from '../../../common/auth/permissions.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertProfessional, createPromotion, findActivePackage, findActivePackagesOfKind, findListingPromotions, findPromotionKindsSince,
-  findRunningPromotion, findRunningPromotionsOf, professionalOf, promotionEvent, utcMonthStart, storePackageForUser, storeUsage,
+  findRunningPromotion, findRunningPromotionsOf, professionalOf, promotionEvent, utcMonthStart, storeUsage,
   withQuotaTransaction, type PriceBook } from '../../commerce/index.js';
 import { serviceCredits } from '../../commerce/seller-pricing.js';
 import { emit } from '../../../common/events/domain-events.js';
@@ -295,12 +295,12 @@ export async function extendListing(ownerId: string, id: string, days: number) {
   return toOwnerListingDto(listing);
 }
 
-/** Bật / tắt tự gia hạn 30 ngày khi tin sắp hết hạn; chỉ gói có StorePackage.autoExtend (Cửa hàng) mới bật được */
+/** Giữ API tắt tự gia hạn cho app cũ; chính sách mới chỉ gia hạn thủ công. */
 export async function setAutoExtend(ownerId: string, id: string, enabled: boolean) {
   const listing = await withQuotaTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
-    if (enabled && !(await storePackageForUser(tx, ownerId, new Date())).package.autoExtend) {
-      throw new AppError(403, 'AUTO_EXTEND_NOT_AVAILABLE', 'Tự gia hạn chỉ có ở gói Cửa hàng Pro.');
+    if (enabled) {
+      throw new AppError(403, 'AUTO_EXTEND_NOT_AVAILABLE', 'Chính sách hiện tại chỉ hỗ trợ gia hạn thủ công.');
     }
     await updateOwnedListing(tx, id, ownerId, current.status, { autoExtend: enabled });
     return listingRepository.findSelected(tx, id);

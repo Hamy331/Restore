@@ -16,18 +16,18 @@ export const CONDITION_POLICIES: { condition: ListingCondition; name: string }[]
  * Bump lẻ / gia hạn hiển thị / đăng thêm / Spotlight lẻ.
  */
 export const STORE_PACKAGES: { id: string; tier: StoreTier; name: string; monthlyPrice: number; yearlyPrice: number;
-  quotaMultiplierPercent: number; dailyListingLimit: number; activeListingLimit: number; draftLimit: number;
+  quotaMultiplierPercent: number; dailyListingLimit: number; draftLimit: number;
   monthlyPromotionQuota: number; extraListingDiscountPercent: number; boostDiscountPercent: number; spotlightDiscountPercent: number;
-  priorityLevel: number; freeDaysPercent: number; extendDiscountPercent: number; autoExtend: boolean;
-  posterActiveLimit?: number; posterMonthlyLimit?: number }[] = [
-  { id: 'personal', tier: 'PERSONAL', name: 'Miễn phí', monthlyPrice: 0, yearlyPrice: 0, quotaMultiplierPercent: 100, dailyListingLimit: 3, activeListingLimit: 5, draftLimit: 3, monthlyPromotionQuota: 0, extraListingDiscountPercent: 0, boostDiscountPercent: 0, spotlightDiscountPercent: 0, priorityLevel: 0, freeDaysPercent: 100, extendDiscountPercent: 0, autoExtend: false },
-  { id: 'basic', tier: 'BASIC', name: 'Basic', monthlyPrice: 49000, yearlyPrice: 490000, quotaMultiplierPercent: 150, dailyListingLimit: 10, activeListingLimit: 30, draftLimit: 10, monthlyPromotionQuota: 0, extraListingDiscountPercent: 5, boostDiscountPercent: 5, spotlightDiscountPercent: 5, priorityLevel: 1, freeDaysPercent: 100, extendDiscountPercent: 5, autoExtend: false },
-  { id: 'growing', tier: 'GROWING', name: 'Growing', monthlyPrice: 99000, yearlyPrice: 990000, quotaMultiplierPercent: 200, dailyListingLimit: 20, activeListingLimit: 60, draftLimit: 20, monthlyPromotionQuota: 0, extraListingDiscountPercent: 7, boostDiscountPercent: 7, spotlightDiscountPercent: 7, priorityLevel: 2, freeDaysPercent: 110, extendDiscountPercent: 7, autoExtend: false },
-  { id: 'pro', tier: 'PRO', name: 'Pro', monthlyPrice: 179000, yearlyPrice: 1790000, quotaMultiplierPercent: 300, dailyListingLimit: 30, activeListingLimit: 100, draftLimit: 30, monthlyPromotionQuota: 0, extraListingDiscountPercent: 8, boostDiscountPercent: 8, spotlightDiscountPercent: 10, priorityLevel: 3, freeDaysPercent: 120, extendDiscountPercent: 8, autoExtend: false, posterActiveLimit: 2, posterMonthlyLimit: 4 },
+  priorityLevel: number; freeDaysPercent: number; extendDiscountPercent: number;
+}[] = [
+  { id: 'personal', tier: 'PERSONAL', name: 'Miễn phí', monthlyPrice: 0, yearlyPrice: 0, quotaMultiplierPercent: 100, dailyListingLimit: 3, draftLimit: 3, monthlyPromotionQuota: 0, extraListingDiscountPercent: 0, boostDiscountPercent: 0, spotlightDiscountPercent: 0, priorityLevel: 0, freeDaysPercent: 100, extendDiscountPercent: 0 },
+  { id: 'basic', tier: 'BASIC', name: 'Basic', monthlyPrice: 49000, yearlyPrice: 490000, quotaMultiplierPercent: 150, dailyListingLimit: 10, draftLimit: 10, monthlyPromotionQuota: 0, extraListingDiscountPercent: 5, boostDiscountPercent: 5, spotlightDiscountPercent: 5, priorityLevel: 1, freeDaysPercent: 100, extendDiscountPercent: 5 },
+  { id: 'growing', tier: 'GROWING', name: 'Growing', monthlyPrice: 99000, yearlyPrice: 990000, quotaMultiplierPercent: 200, dailyListingLimit: 20, draftLimit: 20, monthlyPromotionQuota: 0, extraListingDiscountPercent: 7, boostDiscountPercent: 7, spotlightDiscountPercent: 7, priorityLevel: 2, freeDaysPercent: 110, extendDiscountPercent: 7 },
+  { id: 'pro', tier: 'PRO', name: 'Pro', monthlyPrice: 179000, yearlyPrice: 1790000, quotaMultiplierPercent: 300, dailyListingLimit: 30, draftLimit: 30, monthlyPromotionQuota: 0, extraListingDiscountPercent: 8, boostDiscountPercent: 8, spotlightDiscountPercent: 10, priorityLevel: 3, freeDaysPercent: 120, extendDiscountPercent: 8 },
 ];
 
 /** Shop Professional: dùng thử 30 ngày, 99.000đ/tháng, trả trước tối thiểu 3 tháng, giảm 3% khi mua gói Business */
-export const PROFESSIONAL_CONFIG = { id: 'default', monthlyPrice: 99000, minMonths: 3, trialDays: 30, businessDiscountPercent: 3 };
+export const PROFESSIONAL_CONFIG = { id: 'default', monthlyPrice: 99000, minMonths: 3, trialDays: 30, businessDiscountPercent: 3, posterActiveLimit: 2, posterMonthlyLimit: 4 };
 
 /** Nhóm ngành tính giá dịch vụ và chuyên mục thuộc từng nhóm */
 export const PRICING_GROUPS: { id: string; name: string; sortOrder: number; categoryIds: string[] }[] = [
@@ -86,27 +86,16 @@ export const CREDIT_PACKAGES: { id: string; priceVnd: number; credits: number; b
   { id: 'p500', priceVnd: 500000, credits: 500, bonusCredits: 100, popular: false, sortOrder: 5 },
 ];
 
-/**
- * Hạn mức tài khoản Cá nhân theo chuyên mục: số tin miễn phí đang hiển thị và giá (xu) mỗi tin vượt.
- * Tổng toàn tài khoản là activeListingLimit của gói PERSONAL (5).
- */
-/** Hạn mức đăng tin, ngày hiển thị (miễn phí / tối đa / giá 30 ngày thêm) và giá đẩy tin theo chuyên mục */
-export const POSTING_LIMITS: Record<string, { freeListingLimit: number; extraListingCredits: number; displayDays: number;
-  maxDisplayDays: number; dayPackCredits: number; boostCredits: number }> = {
-  vehicles: { freeListingLimit: 1, extraListingCredits: 15, displayDays: 30, maxDisplayDays: 180, dayPackCredits: 15, boostCredits: 10 },
-  electronics: { freeListingLimit: 1, extraListingCredits: 15, displayDays: 45, maxDisplayDays: 180, dayPackCredits: 12, boostCredits: 10 },
-  appliances: { freeListingLimit: 1, extraListingCredits: 10, displayDays: 45, maxDisplayDays: 180, dayPackCredits: 8, boostCredits: 6 },
-  pets: { freeListingLimit: 1, extraListingCredits: 10, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 8, boostCredits: 6 },
-  furniture: { freeListingLimit: 2, extraListingCredits: 10, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 6, boostCredits: 6 },
-  fashion: { freeListingLimit: 2, extraListingCredits: 5, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 4, boostCredits: 4 },
-  office: { freeListingLimit: 2, extraListingCredits: 10, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 6, boostCredits: 6 },
-  hobbies: { freeListingLimit: 2, extraListingCredits: 5, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 4, boostCredits: 4 },
-  'mom-baby': { freeListingLimit: 2, extraListingCredits: 5, displayDays: 45, maxDisplayDays: 120, dayPackCredits: 4, boostCredits: 4 },
+/** Ngày hiển thị miễn phí và tối đa theo chuyên mục; giá lấy từ PriceBook. */
+export const POSTING_LIMITS: Record<string, { displayDays: number;
+  maxDisplayDays: number; }> = {
+  vehicles: { displayDays: 30, maxDisplayDays: 180 },
+  electronics: { displayDays: 45, maxDisplayDays: 180 },
+  appliances: { displayDays: 45, maxDisplayDays: 180 },
+  pets: { displayDays: 45, maxDisplayDays: 120 },
+  furniture: { displayDays: 45, maxDisplayDays: 120 },
+  fashion: { displayDays: 45, maxDisplayDays: 120 },
+  office: { displayDays: 45, maxDisplayDays: 120 },
+  hobbies: { displayDays: 45, maxDisplayDays: 120 },
+  'mom-baby': { displayDays: 45, maxDisplayDays: 120 },
 };
-
-/** Mốc mua ngày hiển thị rẻ hơn */
-export const DISPLAY_DAY_PACKS: { days: number; discountPercent: number }[] = [
-  { days: 30, discountPercent: 10 },
-  { days: 60, discountPercent: 20 },
-  { days: 90, discountPercent: 30 },
-];

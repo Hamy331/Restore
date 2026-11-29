@@ -588,18 +588,10 @@ model Category {
   id             String              @id
   name           String
   metadata       Json                @default("{}")
-  /// Tài khoản Cá nhân: số tin miễn phí đang hiển thị/chờ duyệt trong chuyên mục
-  freeListingLimit    Int            @default(2)
-  /// Giá (xu) một tin vượt hạn mức, hiển thị 60 ngày
-  extraListingCredits Int            @default(5)
   /// Số ngày hiển thị miễn phí của gói Cá nhân (gói cao nhân theo StorePackage.freeDaysPercent)
   displayDays         Int            @default(60)
   /// Thời gian hiển thị tối đa (ngày, tính từ hôm nay) khi chọn ngày đăng hoặc gia hạn
   maxDisplayDays      Int            @default(120)
-  /// Giá (xu) cho 30 ngày hiển thị thêm; giá một ngày = giá này / 30, làm tròn lên
-  dayPackCredits      Int            @default(4)
-  /// Giá (xu) một lần đẩy tin lên đầu, trước khi giảm theo gói
-  boostCredits        Int            @default(5)
   /// Nhóm ngành tính giá dịch vụ (đăng thêm, Bump, Spotlight, gia hạn hiển thị)
   pricingGroupId String?
   pricingGroup   PricingGroup?       @relation(fields: [pricingGroupId], references: [id])
@@ -633,7 +625,6 @@ model StorePackage {
   spotlightDiscountPercent Int              @default(0)
   active                Boolean             @default(true)
   dailyListingLimit     Int
-  activeListingLimit    Int
   /// Số tin nháp được giữ cùng lúc
   draftLimit            Int                 @default(3)
   monthlyPromotionQuota Int
@@ -643,12 +634,6 @@ model StorePackage {
   freeDaysPercent       Int                 @default(100)
   /// Giảm giá (%) khi mua thêm ngày hiển thị
   extendDiscountPercent Int                 @default(0)
-  /// Được bật tự gia hạn tin 30 ngày khi sắp hết hạn
-  autoExtend            Boolean             @default(false)
-  /// Poster shop chạy (hoặc chờ duyệt) cùng lúc; 0 = gói không được đăng poster
-  posterActiveLimit     Int                 @default(0)
-  /// Poster gửi duyệt mỗi tháng (tính theo ngày tạo)
-  posterMonthlyLimit    Int                 @default(0)
   priorityLevel         Int
   subscriptions         StoreSubscription[]
   orders                StoreOrder[]
@@ -1150,13 +1135,6 @@ model CreditHold {
   @@index([listingId, status])
 }
 
-/// Mốc mua ngày hiển thị rẻ hơn (30 / 60 / 90 ngày), admin sửa được
-model DisplayDayPack {
-  days            Int     @id
-  discountPercent Int
-  active          Boolean @default(true)
-}
-
 /// Nhóm ngành tính giá dịch vụ: Xe cộ / Điện tử – Điện lạnh / Các ngành còn lại
 model PricingGroup {
   id         String         @id
@@ -1230,6 +1208,10 @@ model ProfessionalConfig {
   trialDays               Int      @default(30)
   /// Giảm giá (%) khi Shop Professional mua gói Business
   businessDiscountPercent Int      @default(0)
+  /// Poster chạy hoặc chờ duyệt cùng lúc cho mỗi Shop Professional
+  posterActiveLimit       Int      @default(2)
+  /// Poster gửi duyệt mỗi tháng cho mỗi Shop Professional
+  posterMonthlyLimit      Int      @default(4)
   updatedAt               DateTime @updatedAt
 }
 

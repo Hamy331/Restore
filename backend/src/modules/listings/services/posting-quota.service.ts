@@ -70,7 +70,7 @@ export async function postingQuota(tx: Db, ownerId: string, now: Date, excludeId
   const first = displayRules.values().next().value;
   const display = {
     packs: first ? legacyPacks(first).packs : [], freeDaysPercent: pkg.freeDaysPercent,
-    extendDiscountPercent: pkg.extendDiscountPercent, autoExtend: pkg.autoExtend, maxStartDelayDays: MAX_START_DELAY_DAYS,
+    extendDiscountPercent: pkg.extendDiscountPercent, autoExtend: false, maxStartDelayDays: MAX_START_DELAY_DAYS,
   };
 
   const categoryItems = rules.map((rule) => {

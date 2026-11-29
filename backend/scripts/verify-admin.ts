@@ -102,12 +102,12 @@ try{
   assert.equal((await request('/admin/store-orders?status=CONFIRMED')).total,1);
   const promotionPackage=await request('/promotions/packages','POST',{name:'Gói 14 ngày',kind:'BUMP',durationDays:14,price:'40000',priority:0,active:true},adminToken,201);
   listing=await prisma.listing.update({where:{id:listing.id},data:{status:'AVAILABLE'}});
-  const promotionOrder=await request('/promotions/orders','POST',{listingId:listing.id,packageId:promotionPackage.id},sellerToken,201);
-  await request(`/promotions/packages/${promotionPackage.id}`,'PUT',{name:'Gói 14 ngày',kind:'BUMP',durationDays:7,price:'40000',priority:0,active:true},adminToken,409);
-  await request(`/promotions/admin/orders/${promotionOrder.id}/confirm`,'POST',{reason:'Đã kiểm tra tiền quảng cáo'});
-  const promotion=await prisma.promotion.findUniqueOrThrow({where:{orderId:promotionOrder.id}});assert.equal(+promotion.endsAt-+promotion.startsAt,14*86400000);
-  await request('/admin/store-packages/basic','PUT',{name:'Cửa hàng Basic',monthlyPrice:'99000',dailyListingLimit:11,activeListingLimit:30,monthlyPromotionQuota:2,priorityLevel:1});
-  await request('/admin/store-packages/personal','PUT',{name:'Cá nhân',monthlyPrice:'99000',dailyListingLimit:3,activeListingLimit:10,monthlyPromotionQuota:0,priorityLevel:0},adminToken,400);
+  await request('/promotions/orders','POST',{listingId:listing.id,packageId:promotionPackage.id},sellerToken,404);
+  await request('/promotions/redeem','POST',{listingId:listing.id,packageId:promotionPackage.id},sellerToken,404);
+  await request('/promotions/admin/orders/old/confirm','POST',{},adminToken,404);
+  await request('/admin/promotion-orders');
+  await request('/admin/store-packages/basic','PUT',{name:'Cửa hàng Basic',monthlyPrice:'99000',dailyListingLimit:11,monthlyPromotionQuota:2,priorityLevel:1});
+  await request('/admin/store-packages/personal','PUT',{name:'Cá nhân',monthlyPrice:'99000',dailyListingLimit:3,monthlyPromotionQuota:0,priorityLevel:0},adminToken,400);
   assert.equal((await request('/stores/me','GET',undefined,sellerToken)).package.dailyListingLimit,11);
   let person=await prisma.user.findUniqueOrThrow({where:{id:seller.id}});
   await request(`/admin/users/${seller.id}/action`,'POST',{action:'SUSPEND',reason:'Vi phạm quy định đăng tin',days:1,updatedAt:person.updatedAt.toISOString()});

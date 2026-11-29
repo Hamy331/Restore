@@ -51,7 +51,8 @@ export async function getMyStore(userId: string) {
       usage,
       remaining: {
         listingsToday: Math.max(0, current.package.dailyListingLimit - usage.today),
-        activeListings: Math.max(0, current.package.activeListingLimit - usage.active),
+        // Không giới hạn tổng tin đang hiển thị; lượt đăng tính theo nhóm và chu kỳ.
+        activeListings: null,
         drafts: Math.max(0, current.package.draftLimit - usage.drafts),
         promotionsThisMonth: Math.max(0, current.package.monthlyPromotionQuota - usage.promotionsThisMonth),
       },

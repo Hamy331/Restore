@@ -2,7 +2,7 @@ import { Prisma, PrismaClient, type ServiceCode } from '@prisma/client';
 import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
 import { CATEGORIES } from './seed/categories.js';
 import {
-  CONDITION_POLICIES, CREDIT_PACKAGES, DISPLAY_DAY_PACKS, POSTING_LIMITS, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,
+  CONDITION_POLICIES, CREDIT_PACKAGES, POSTING_LIMITS, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,
   QUOTA_GROUPS, SERVICE_PRICES, STORE_PACKAGES,
 } from './seed/reference.js';
 
@@ -50,7 +50,6 @@ async function main() {
   for (const item of PROMOTION_PACKAGES) {
     counts.promotionPackages += (await prisma.promotionPackage.createMany({ data: [{ ...item, active: true }], skipDuplicates: true })).count;
   }
-  for (const item of DISPLAY_DAY_PACKS) await prisma.displayDayPack.createMany({ data: [item], skipDuplicates: true });
   await prisma.professionalConfig.createMany({ data: [PROFESSIONAL_CONFIG], skipDuplicates: true });
   for (const [service, prices] of Object.entries(SERVICE_PRICES) as [ServiceCode, number[]][]) {
     const data = PRICING_GROUPS.map((group, index) => ({ service, pricingGroupId: group.id, price: prices[index] }));

@@ -6,7 +6,7 @@ import { listingBody, PNG } from './support/fixtures.js';
 const { ctx } = useApi('display-days');
 const DAY = 86_400_000;
 
-/** Chọn số ngày hiển thị và ngày hẹn bắt đầu khi đăng; ngày thêm trả xu (giữ khi gửi, trừ khi duyệt); tự gia hạn gói Cửa hàng */
+/** Chọn số ngày hiển thị và ngày hẹn bắt đầu khi đăng; ngày thêm trả xu (giữ khi gửi, trừ khi duyệt); tắt tự gia hạn cũ */
 test('display days: choose days and start, pay for extra days, scheduled start, auto-extend', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
@@ -52,22 +52,16 @@ test('display days: choose days and start, pay for extra days, scheduled start, 
   const shown = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;
   assert.deepEqual([shown.status, shown.startsAt], ['AVAILABLE', null]);
 
-  // Tự gia hạn: gói Cá nhân không bật được; gói Cửa hàng bật được, sắp hết hạn thì trừ mốc 30 ngày (giảm 10% rồi 30%)
+  // Chính sách mới từ chối bật; dọn cờ app cũ mà không gia hạn hay trừ xu.
   const id = created.body.data.id;
   const denied = await api.patch(`/listings/${id}/auto-extend`, { token, body: { enabled: true } });
   assert.equal(denied.body.code, 'AUTO_EXTEND_NOT_AVAILABLE');
-  await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: true, extendDiscountPercent: 30 } });
-  try {
-    const on = await api.patch(`/listings/${id}/auto-extend`, { token, body: { enabled: true } });
-    assert.equal(on.body.data.autoExtend, true);
-    const soon = new Date(Date.now() + 12 * 3_600_000);
-    await prisma.listing.update({ where: { id }, data: { expiresAt: soon } });
-    assert.equal(await autoExtendDueListings(), 1);
-    const after = (await api.get(`/listings/mine/${id}`, { token })).body.data;
-    assert.equal(new Date(after.expiresAt).getTime(), soon.getTime() + 30 * DAY);
-    assert.equal((await wallet()).available, 13);
-    assert.equal(await autoExtendDueListings(), 0, 'đã gia hạn thì không gia hạn lần nữa');
-  } finally {
-    await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: false, extendDiscountPercent: 0 } });
-  }
+  const soon = new Date(Date.now() + 12 * 3_600_000);
+  const before = (await wallet()).available;
+  await prisma.listing.update({ where: { id }, data: { autoExtend: true, expiresAt: soon } });
+  assert.equal(await autoExtendDueListings(), 0);
+  const after = (await api.get(`/listings/mine/${id}`, { token })).body.data;
+  assert.equal(after.autoExtend, false);
+  assert.equal(new Date(after.expiresAt).getTime(), soon.getTime());
+  assert.equal((await wallet()).available, before);
 });

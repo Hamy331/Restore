@@ -16,8 +16,6 @@ export type PlanDisplay = { freeDaysPercent: number; extendDiscountPercent: numb
 
 /** Ngày hẹn bắt đầu xa nhất (tính từ hôm nay) */
 export const MAX_START_DELAY_DAYS = 14;
-/** Số ngày mỗi lần tự gia hạn */
-export const AUTO_EXTEND_DAYS = 30;
 
 const percent = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
 
