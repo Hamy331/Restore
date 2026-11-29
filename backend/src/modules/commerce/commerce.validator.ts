@@ -1,7 +1,7 @@
 import { PromotionKind } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
-import { choice, integer, object, page, text } from '../../common/validation/admin-input.js';
+import { boolean, choice, integer, object, page, text } from '../../common/validation/admin-input.js';
 import { PLAN_PERIODS } from './commerce.type.js';
 
 /* ---------- Gói cửa hàng ---------- */
@@ -100,18 +100,49 @@ export const adminOrderQuery = z.record(z.string(), z.unknown()).transform((quer
   return { page: current, status: query.status ? choice(query.status, ['PENDING', 'CONFIRMED', 'REJECTED'] as const) : undefined };
 });
 
-/** Body PUT /admin/store-packages/:id */
+/** Giá VND dạng chuỗi số nguyên, tối đa 12 chữ số */
+export function vndPrice(value: unknown, name: string) {
+  const price = text(value, name, 1, 12);
+  if (!/^(0|[1-9]\d{0,11})$/.test(price)) throw new AppError(400, 'INVALID_PRICE', 'Giá không hợp lệ.', name);
+  return price;
+}
+
+/** Phần trăm giảm giá 0-100 */
+export const discount = (value: unknown) => integer(value, 0, 100);
+
+const PACKAGE_KEYS = [
+  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'dailyListingLimit', 'activeListingLimit', 'draftLimit',
+  'monthlyPromotionQuota', 'priorityLevel', 'extraListingDiscountPercent', 'boostDiscountPercent', 'spotlightDiscountPercent',
+  'extendDiscountPercent', 'freeDaysPercent', 'active',
+];
+
+/**
+ * Body PUT /admin/store-packages/:id (gói Business). Bắt buộc: name, monthlyPrice, dailyListingLimit, priorityLevel.
+ * Trường mới của chính sách người bán không gửi thì giữ nguyên giá trị hiện tại.
+ */
 export const storePackageBody = z.unknown().transform((value) => {
-  const body = object(value, ['name', 'monthlyPrice', 'dailyListingLimit', 'activeListingLimit', 'draftLimit', 'monthlyPromotionQuota', 'priorityLevel']);
-  const name = text(body.name, 'name', 3, 80), monthlyPrice = text(body.monthlyPrice, 'monthlyPrice', 1, 12);
-  if (!/^(0|[1-9]\d{0,11})$/.test(monthlyPrice)) throw new AppError(400, 'INVALID_PRICE', 'Giá không hợp lệ.');
+  const body = object(value, PACKAGE_KEYS);
+  const optional = <T>(key: string, read: (v: unknown) => T) => (body[key] === undefined ? {} : { [key]: read(body[key]) });
   return {
-    name, monthlyPrice,
+    name: text(body.name, 'name', 3, 80),
+    monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
     dailyListingLimit: integer(body.dailyListingLimit, 1, 10000),
-    activeListingLimit: integer(body.activeListingLimit, 1, 100000),
-    // Không gửi thì giữ nguyên giới hạn tin nháp hiện tại
-    ...(body.draftLimit === undefined ? {} : { draftLimit: integer(body.draftLimit, 1, 1000) }),
-    monthlyPromotionQuota: integer(body.monthlyPromotionQuota, 0, 10000),
     priorityLevel: integer(body.priorityLevel, 0, 10),
+    ...optional('yearlyPrice', (v) => vndPrice(v, 'yearlyPrice')),
+    ...optional('quotaMultiplierPercent', (v) => integer(v, 0, 1000)),
+    ...optional('activeListingLimit', (v) => integer(v, 1, 100000)),
+    ...optional('draftLimit', (v) => integer(v, 1, 1000)),
+    ...optional('monthlyPromotionQuota', (v) => integer(v, 0, 10000)),
+    ...optional('extraListingDiscountPercent', discount),
+    ...optional('boostDiscountPercent', discount),
+    ...optional('spotlightDiscountPercent', discount),
+    ...optional('extendDiscountPercent', discount),
+    ...optional('freeDaysPercent', (v) => integer(v, 100, 300)),
+    ...optional('active', boolean),
+  } as {
+    name: string; monthlyPrice: string; dailyListingLimit: number; priorityLevel: number; yearlyPrice?: string;
+    quotaMultiplierPercent?: number; activeListingLimit?: number; draftLimit?: number; monthlyPromotionQuota?: number;
+    extraListingDiscountPercent?: number; boostDiscountPercent?: number; spotlightDiscountPercent?: number;
+    extendDiscountPercent?: number; freeDaysPercent?: number; active?: boolean;
   };
 });

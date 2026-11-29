@@ -200,12 +200,27 @@ export async function listOrders({ page, status }: AdminOrderQuery) {
   return { items, total, page };
 }
 
-/** Sửa gói cửa hàng; gói PERSONAL phải miễn phí, không ưu tiên, không kèm lượt đẩy tin. Ghi AdminAudit. */
+/**
+ * Sửa gói Business, ghi AdminAudit. Gói Miễn phí (PERSONAL): giá 0, ưu tiên 0, không kèm lượt đẩy tin, luôn bật.
+ * Gói trả phí: giá tháng > 0, giá năm không vượt 12 tháng. Lỗi 400 INVALID_PERSONAL_PACKAGE | INVALID_PACKAGE_PRICE
+ */
 export function updatePackage(actorId: string, id: string, data: StorePackageInput) {
   return withQuotaTransaction(async (tx) => {
     const old = await storeRepository.findPackageOrThrow(tx, id);
-    if (old.tier === StoreTier.PERSONAL && (data.monthlyPrice !== '0' || data.priorityLevel !== 0 || data.monthlyPromotionQuota !== 0)) {
-      throw new AppError(400, 'INVALID_PERSONAL_PACKAGE', 'Gói cá nhân phải miễn phí, không có ưu tiên hoặc quảng cáo kèm gói.');
+    const next = {
+      yearlyPrice: data.yearlyPrice ?? old.yearlyPrice.toString(),
+      monthlyPromotionQuota: data.monthlyPromotionQuota ?? old.monthlyPromotionQuota,
+      active: data.active ?? old.active,
+    };
+    if (old.tier === StoreTier.PERSONAL && (data.monthlyPrice !== '0' || next.yearlyPrice !== '0' || data.priorityLevel !== 0 ||
+        next.monthlyPromotionQuota !== 0 || !next.active)) {
+      throw new AppError(400, 'INVALID_PERSONAL_PACKAGE', 'Gói Miễn phí phải giá 0, không có ưu tiên, không kèm lượt đẩy tin và luôn bật.');
+    }
+    if (old.tier !== StoreTier.PERSONAL) {
+      if (Number(data.monthlyPrice) <= 0) throw new AppError(400, 'INVALID_PACKAGE_PRICE', 'Gói trả phí cần giá tháng lớn hơn 0.', 'monthlyPrice');
+      if (Number(next.yearlyPrice) > Number(data.monthlyPrice) * 12) {
+        throw new AppError(400, 'INVALID_PACKAGE_PRICE', 'Giá năm không được cao hơn 12 lần giá tháng.', 'yearlyPrice');
+      }
     }
     const item = await storeRepository.updatePackage(tx, id, data);
     await audit(tx, actorId, 'UPDATE', 'STORE_PACKAGE', id, data.name, old, item);
