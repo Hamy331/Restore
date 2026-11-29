@@ -22,8 +22,11 @@ const withCredits = <T extends PackageRow>(item: T) => ({
   ...item, priceCredits: planPriceCredits(item.monthlyPrice), yearlyPriceCredits: planPriceCredits(item.yearlyPrice),
 });
 
-export const listPackages = async () =>
-  (await storeRepository.findPackagesByTier([...PURCHASABLE_STORE_TIERS])).map(withCredits);
+/** includeFree dùng cho bảng so sánh mới; mặc định giữ danh sách trả phí của app cũ. */
+export const listPackages = async (includeFree = false) =>
+  (await storeRepository.findPackagesByTier(includeFree
+    ? [StoreTier.PERSONAL, ...PURCHASABLE_STORE_TIERS]
+    : [...PURCHASABLE_STORE_TIERS])).map(withCredits);
 
 /** % giảm khi mua gói Business: Shop Professional đang hiệu lực được ProfessionalConfig.businessDiscountPercent */
 async function businessDiscount(tx: Db, userId: string, now: Date) {

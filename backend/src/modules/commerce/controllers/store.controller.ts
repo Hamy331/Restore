@@ -12,8 +12,8 @@ export async function listCategories(_req: AuthRequest, res: Response) {
   ok(res, await storeService.listCategories());
 }
 
-export async function listPackages(_req: AuthRequest, res: Response) {
-  ok(res, await storeService.listPackages());
+export async function listPackages(req: AuthRequest, res: Response) {
+  ok(res, await storeService.listPackages(req.query.includeFree === 'true'));
 }
 
 export async function getMine(req: AuthRequest, res: Response) {

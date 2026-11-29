@@ -17,6 +17,7 @@ storeRouter.get('/categories', storeController.listCategories);
 
 /**
  * Gói Business đang bán (Basic, Growing, Pro), ưu tiên thấp trước; kèm priceCredits (tháng) và yearlyPriceCredits (năm)
+ * Query includeFree=true: kèm cấu hình gói Miễn phí để so sánh quyền lợi.
  */
 storeRouter.get('/packages', storeController.listPackages);
 
