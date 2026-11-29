@@ -1,7 +1,10 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient, type ServiceCode } from '@prisma/client';
 import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
 import { CATEGORIES } from './seed/categories.js';
-import { CONDITION_POLICIES, CREDIT_PACKAGES, DISPLAY_DAY_PACKS, POSTING_LIMITS, PROMOTION_PACKAGES, STORE_PACKAGES } from './seed/reference.js';
+import {
+  CONDITION_POLICIES, CREDIT_PACKAGES, DISPLAY_DAY_PACKS, POSTING_LIMITS, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,
+  QUOTA_GROUPS, SERVICE_PRICES, STORE_PACKAGES,
+} from './seed/reference.js';
 
 /**
  * Seed dữ liệu tham chiếu: danh mục, tình trạng sản phẩm, gói cửa hàng, gói đẩy tin.
@@ -22,8 +25,15 @@ async function main() {
   }
   const counts = { categories: 0, conditions: 0, storePackages: 0, promotionPackages: 0, creditPackages: 0 };
 
+  for (const { categoryIds, ...group } of PRICING_GROUPS) {
+    await prisma.pricingGroup.createMany({ data: [group], skipDuplicates: true });
+  }
+  const pricingGroupOf = (categoryId: string) => PRICING_GROUPS.find((group) => group.categoryIds.includes(categoryId))?.id ?? 'other';
   for (const category of CATEGORIES) {
-    const data = { name: category.name.vi, metadata: category as Prisma.InputJsonObject, ...POSTING_LIMITS[category.id] };
+    const data = {
+      name: category.name.vi, metadata: category as Prisma.InputJsonObject, ...POSTING_LIMITS[category.id],
+      pricingGroupId: pricingGroupOf(category.id),
+    };
     const existing = await prisma.category.findUnique({ where: { id: category.id }, select: { id: true } });
     if (!existing) await prisma.category.create({ data: { id: category.id, ...data } });
     else if (sync) await prisma.category.update({ where: { id: category.id }, data });
@@ -41,6 +51,20 @@ async function main() {
     counts.promotionPackages += (await prisma.promotionPackage.createMany({ data: [{ ...item, active: true }], skipDuplicates: true })).count;
   }
   for (const item of DISPLAY_DAY_PACKS) await prisma.displayDayPack.createMany({ data: [item], skipDuplicates: true });
+  await prisma.professionalConfig.createMany({ data: [PROFESSIONAL_CONFIG], skipDuplicates: true });
+  for (const [service, prices] of Object.entries(SERVICE_PRICES) as [ServiceCode, number[]][]) {
+    const data = PRICING_GROUPS.map((group, index) => ({ service, pricingGroupId: group.id, price: prices[index] }));
+    await prisma.servicePrice.createMany({ data, skipDuplicates: true });
+  }
+  for (const { members, ...group } of QUOTA_GROUPS) {
+    await prisma.quotaGroup.createMany({ data: [group], skipDuplicates: true });
+    const data = members.map((member) => {
+      const [subcategoryId, match = ''] = member.split(':');
+      const [attributeKey = '', attributeValue = ''] = match.split('=');
+      return { groupId: group.id, subcategoryId, attributeKey, attributeValue };
+    });
+    await prisma.quotaGroupMember.createMany({ data, skipDuplicates: true });
+  }
   for (const item of CREDIT_PACKAGES) {
     counts.creditPackages += (await prisma.creditPackage.createMany({ data: [item], skipDuplicates: true })).count;
   }

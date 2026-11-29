@@ -70,6 +70,8 @@ model User {
   chatMessages   Message[]
   storeSubscription StoreSubscription?
   storeOrders    StoreOrder[]
+  professionalSubscription ProfessionalSubscription?
+  professionalOrders ProfessionalOrder[]
   promotions     Promotion[]
   promotionOrders PromotionOrder[]
   wantedAlerts   WantedAlert[]
@@ -593,23 +595,38 @@ model Category {
   dayPackCredits      Int            @default(4)
   /// Giá (xu) một lần đẩy tin lên đầu, trước khi giảm theo gói
   boostCredits        Int            @default(5)
+  /// Nhóm ngành tính giá dịch vụ (đăng thêm, Bump, Spotlight, gia hạn hiển thị)
+  pricingGroupId String?
+  pricingGroup   PricingGroup?       @relation(fields: [pricingGroupId], references: [id])
   listings       Listing[]
   subscriptions  StoreSubscription[]
   storeOrders    StoreOrder[]
   wantedAlerts   WantedAlert[]
 }
 
+/// Hạng gói Business; PERSONAL là gói Miễn phí
 enum StoreTier {
   PERSONAL
   BASIC
+  GROWING
   PRO
 }
 
+/// Gói Business (Miễn phí / Basic / Growing / Pro), áp dụng cho mọi ngành hàng. Admin sửa giá và thông số
 model StorePackage {
   id                    String              @id
   tier                  StoreTier           @unique
   name                  String
   monthlyPrice          Decimal
+  /// Giá gói năm (12 tháng), VND
+  yearlyPrice           Decimal             @default(0)
+  /// Hệ số lượt đăng theo phần trăm: 100 = ×1, 150 = ×1,5
+  quotaMultiplierPercent Int                @default(100)
+  /// Giảm giá (%) khi đăng thêm 1 tin lúc hết lượt
+  extraListingDiscountPercent Int           @default(0)
+  /// Giảm giá (%) Spotlight lẻ, chỉ áp dụng khi Shop Professional có hiệu lực
+  spotlightDiscountPercent Int              @default(0)
+  active                Boolean             @default(true)
   dailyListingLimit     Int
   activeListingLimit    Int
   /// Số tin nháp được giữ cùng lúc
@@ -638,8 +655,11 @@ model StoreSubscription {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageId String
   package   StorePackage @relation(fields: [packageId], references: [id])
-  categoryId String
-  category   Category     @relation(fields: [categoryId], references: [id])
+  /// Gói cũ theo chuyên mục; gói Business mới để trống (áp dụng mọi ngành)
+  categoryId String?
+  category   Category?    @relation(fields: [categoryId], references: [id])
+  /// Kỳ đang dùng: 1 = tháng, 12 = năm
+  periodMonths Int        @default(1)
   startsAt  DateTime     @default(now())
   endsAt    DateTime
   updatedAt DateTime     @updatedAt
@@ -657,8 +677,12 @@ model StoreOrder {
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageId  String
   package    StorePackage     @relation(fields: [packageId], references: [id])
-  categoryId String
-  category   Category         @relation(fields: [categoryId], references: [id])
+  categoryId String?
+  category   Category?        @relation(fields: [categoryId], references: [id])
+  /// Kỳ mua: 1 = tháng, 12 = năm
+  periodMonths Int            @default(1)
+  /// Giảm giá (%) đã áp dụng lúc mua (VD 3% cho Shop Professional)
+  discountPercent Int         @default(0)
   amount     Decimal
   status     PurchaseStatus @default(PENDING)
   createdAt  DateTime         @default(now())
@@ -1125,6 +1149,117 @@ model DisplayDayPack {
   days            Int     @id
   discountPercent Int
   active          Boolean @default(true)
+}
+
+/// Nhóm ngành tính giá dịch vụ: Xe cộ / Điện tử – Điện lạnh / Các ngành còn lại
+model PricingGroup {
+  id         String         @id
+  name       String
+  sortOrder  Int            @default(0)
+  categories Category[]
+  prices     ServicePrice[]
+}
+
+/// Dịch vụ mua lẻ cho 1 tin
+enum ServiceCode {
+  /// Đăng thêm 1 tin khi hết lượt
+  EXTRA_LISTING
+  BUMP_1D
+  BUMP_3D
+  BUMP_7D
+  /// Đăng vào Spotlight 24 giờ (chỉ Shop Professional)
+  SPOTLIGHT_1D
+  SPOTLIGHT_EXTEND_1D
+  SPOTLIGHT_EXTEND_3D
+  SPOTLIGHT_EXTEND_7D
+  /// Gia hạn hiển thị tin
+  DISPLAY_30D
+  DISPLAY_60D
+}
+
+/// Giá niêm yết (VND) của một dịch vụ theo nhóm ngành, trước ưu đãi Business. Admin sửa được
+model ServicePrice {
+  service        ServiceCode
+  pricingGroupId String
+  pricingGroup   PricingGroup @relation(fields: [pricingGroupId], references: [id], onDelete: Cascade)
+  price          Decimal
+  active         Boolean      @default(true)
+  updatedAt      DateTime     @updatedAt
+
+  @@id([service, pricingGroupId])
+}
+
+/// Nhóm mặt hàng có hạn mức đăng riêng. Hạn mức = baseLimit × hệ số gói Business / 100, làm tròn xuống
+model QuotaGroup {
+  id         String              @id
+  name       String
+  baseLimit  Int
+  /// Chu kỳ cấp lượt (tháng): 1 hoặc 3
+  cycleMonths Int                @default(1)
+  sortOrder  Int                 @default(0)
+  members    QuotaGroupMember[]
+}
+
+/// Danh mục con thuộc nhóm hạn mức. attributeKey/attributeValue rỗng = cả danh mục con;
+/// có giá trị (VD part_type = car) thì khớp riêng và được ưu tiên hơn dòng rỗng
+model QuotaGroupMember {
+  id             String     @id @default(uuid())
+  groupId        String
+  group          QuotaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  subcategoryId  String
+  attributeKey   String     @default("")
+  attributeValue String     @default("")
+
+  @@unique([subcategoryId, attributeKey, attributeValue])
+  @@index([groupId])
+}
+
+/// Cấu hình Shop Professional (một dòng id = "default"). Admin sửa giá và thời hạn
+model ProfessionalConfig {
+  id                      String   @id @default("default")
+  /// Phí mỗi tháng sau dùng thử, VND
+  monthlyPrice            Decimal
+  /// Số tháng trả trước tối thiểu mỗi lần
+  minMonths               Int      @default(3)
+  trialDays               Int      @default(30)
+  /// Giảm giá (%) khi Shop Professional mua gói Business
+  businessDiscountPercent Int      @default(0)
+  updatedAt               DateTime @updatedAt
+}
+
+/// Quyền Shop Professional của một tài khoản. Có hiệu lực khi đang dùng thử hoặc paidUntil còn hạn
+model ProfessionalSubscription {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Dùng thử bắt đầu từ ngày hồ sơ cửa hàng được duyệt; mỗi tài khoản một lần
+  trialStartsAt DateTime?
+  trialEndsAt   DateTime?
+  /// Hạn kỳ trả phí; kỳ đầu tính nối tiếp sau trialEndsAt
+  paidUntil     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([paidUntil])
+  @@index([trialEndsAt])
+}
+
+/// Đơn trả phí Shop Professional (tối thiểu ProfessionalConfig.minMonths tháng)
+model ProfessionalOrder {
+  id          String         @id @default(uuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  months      Int
+  /// Giá tháng lúc mua, VND
+  monthlyPrice Decimal
+  amount      Decimal
+  startsAt    DateTime
+  endsAt      DateTime
+  status      PurchaseStatus @default(PENDING)
+  createdAt   DateTime       @default(now())
+  decidedAt   DateTime?
+
+  @@index([userId, status])
 }
 
 /// Cách shop được xác minh: shop gốc của thương hiệu, hoặc ReStore kiểm tra giấy tờ và cấp chứng nhận
