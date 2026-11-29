@@ -16,14 +16,16 @@ const slug = (value: unknown, name: string) => {
   return id;
 };
 
-/** Body PUT /admin/professional-config: { monthlyPrice, minMonths, trialDays, businessDiscountPercent } */
+/** Body PUT /admin/professional-config: { monthlyPrice, minMonths, trialDays, businessDiscountPercent, posterActiveLimit?, posterMonthlyLimit? } */
 export const professionalConfigBody = z.unknown().transform((value) => {
-  const body = object(value, ['monthlyPrice', 'minMonths', 'trialDays', 'businessDiscountPercent']);
+  const body = object(value, ['monthlyPrice', 'minMonths', 'trialDays', 'businessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit']);
   return {
     monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
     minMonths: integer(body.minMonths, 1, 36),
     trialDays: integer(body.trialDays, 0, 365),
     businessDiscountPercent: discount(body.businessDiscountPercent),
+    ...(body.posterActiveLimit === undefined ? {} : { posterActiveLimit: integer(body.posterActiveLimit, 0, 1000) }),
+    ...(body.posterMonthlyLimit === undefined ? {} : { posterMonthlyLimit: integer(body.posterMonthlyLimit, 0, 10000) }),
   };
 });
 

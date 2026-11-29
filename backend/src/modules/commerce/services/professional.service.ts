@@ -82,6 +82,7 @@ export function getMyProfessional(userId: string) {
       config: {
         monthlyPrice: config.monthlyPrice, minMonths: config.minMonths, maxMonths: PROFESSIONAL_MAX_MONTHS,
         trialDays: config.trialDays, businessDiscountPercent: config.businessDiscountPercent,
+        posterActiveLimit: config.posterActiveLimit, posterMonthlyLimit: config.posterMonthlyLimit,
       },
       quote: { months: config.minMonths, amount, startsAt, endsAt },
       available: wallet,

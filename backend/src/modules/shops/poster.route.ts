@@ -27,7 +27,7 @@ posterRouter.get('/', manageOwn, posterController.mine);
  * Body: title (1-80), imageUrl (từ POST /media/images?purpose=poster), listingId? (tin đang bán của mình),
  *   startsAt? (ISO, mặc định bây giờ), days (3-14)
  *
- * Lỗi: 409 SHOP_REQUIRED | POSTER_COOLDOWN {until} | POSTER_MONTHLY_LIMIT | POSTER_SLOT_FULL, 403 POSTER_PARTNER_REQUIRED,
+ * Lỗi: 409 SHOP_REQUIRED | POSTER_COOLDOWN {until} | POSTER_MONTHLY_LIMIT | POSTER_SLOT_FULL, 403 PROFESSIONAL_REQUIRED | POSTER_DISABLED,
  *   400 POSTER_START_TOO_LATE | INVALID_IMAGE_URL | POSTER_LISTING_INVALID
  */
 posterRouter.post('/', manageOwn, requireJson, validate({ body: posterCreateBody }), posterController.create);

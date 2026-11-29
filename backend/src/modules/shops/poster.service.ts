@@ -2,7 +2,7 @@ import { audit } from '../../common/audit/admin-audit.js';
 import { AppError } from '../../common/errors/app-error.js';
 import { emit } from '../../common/events/domain-events.js';
 import { prisma } from '../../lib/prisma.js';
-import { utcMonthStart } from '../commerce/index.js';
+import { professionalConfig, professionalOf, utcMonthStart } from '../commerce/index.js';
 import { isMediaUrl } from '../media/media.service.js';
 import * as posterRepository from './poster.repository.js';
 import type { AdminPosterRecord, PosterRecord } from './poster.repository.js';
@@ -25,24 +25,26 @@ export function toPosterDto(poster: PosterRecord, now: Date) {
   };
 }
 
-/** Shop, hạn mức, lượt đã dùng và hạn khóa của chủ shop. Hạn mức chỉ có khi shop là Đối tác (đã duyệt / đã xác minh) */
+/** Quyền Professional và hạn mức admin cấu hình; shop hết hạn vẫn xem và dừng poster cũ. */
 async function quota(db: Db, userId: string, now: Date) {
-  const shop = await posterRepository.findOwnShop(db, userId);
-  const partner = !!shop && (shop.status === 'APPROVED' || shop.verificationType !== null);
-  const limits = partner
-    ? { activeLimit: POSTER_RULES.activeLimit, monthlyLimit: POSTER_RULES.monthlyLimit }
+  const [shop, professional, config] = await Promise.all([
+    posterRepository.findOwnShop(db, userId), professionalOf(db, userId, now), professionalConfig(db),
+  ]);
+  const professionalActive = professional.active;
+  const limits = professionalActive
+    ? { activeLimit: config.posterActiveLimit, monthlyLimit: config.posterMonthlyLimit }
     : { activeLimit: 0, monthlyLimit: 0 };
-  if (!shop) return { shop, limits, usedThisMonth: 0, slotsInUse: 0, cooldownUntil: null };
+  if (!shop) return { shop, professionalActive, limits, usedThisMonth: 0, slotsInUse: 0, cooldownUntil: null };
   const [usedThisMonth, slotsInUse, rejections] = await Promise.all([
     posterRepository.countCreatedSince(db, shop.id, utcMonthStart(now)),
     posterRepository.countHoldingSlots(db, shop.id, now),
     posterRepository.findRejectionTimes(db, shop.id, new Date(now.getTime() - POSTER_RULES.rejectWindowDays * DAY)),
   ]);
-  return { shop, limits, usedThisMonth, slotsInUse, cooldownUntil: cooldownUntil(rejections, now) };
+  return { shop, professionalActive, limits, usedThisMonth, slotsInUse, cooldownUntil: cooldownUntil(rejections, now) };
 }
 
 /**
- * Trang quản lý poster: { shop { id, name, logoUrl, verified } | null,
+ * Trang quản lý poster: { professionalActive, shop { id, name, logoUrl, verified } | null,
  *   limits { activeLimit, monthlyLimit, usedThisMonth, slotsInUse, minDays, maxDays, maxLeadDays, cooldownUntil },
  *   posters [50 poster mới nhất] }
  */
@@ -50,6 +52,7 @@ export async function getMyPosters(userId: string, now = new Date()) {
   const q = await quota(prisma, userId, now);
   const posters = q.shop ? await posterRepository.findPosters(prisma, q.shop.id) : [];
   return {
+    professionalActive: q.professionalActive,
     shop: q.shop ? { id: q.shop.id, name: shopDisplayName(q.shop.name, q.shop.owner.fullName), logoUrl: q.shop.logoUrl, verified: q.shop.verificationType !== null } : null,
     limits: {
       ...q.limits, usedThisMonth: q.usedThisMonth, slotsInUse: q.slotsInUse,
@@ -60,11 +63,14 @@ export async function getMyPosters(userId: string, now = new Date()) {
   };
 }
 
-/** Kiểm tra quyền gửi: có shop, shop là Đối tác, không bị khóa */
+/** Kiểm tra quyền gửi: Professional còn hạn, tính năng được bật và không bị khóa. */
 function assertCanSubmit(q: Awaited<ReturnType<typeof quota>>) {
   if (!q.shop) throw new AppError(409, 'SHOP_REQUIRED', 'Bạn cần có trang shop để đăng poster.');
-  if (q.limits.activeLimit <= 0) {
-    throw new AppError(403, 'POSTER_PARTNER_REQUIRED', 'Cửa hàng cần được duyệt thành Đối tác để đăng poster.');
+  if (!q.professionalActive) {
+    throw new AppError(403, 'PROFESSIONAL_REQUIRED', 'Poster chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.');
+  }
+  if (q.limits.activeLimit <= 0 || q.limits.monthlyLimit <= 0) {
+    throw new AppError(403, 'POSTER_DISABLED', 'Tính năng gửi poster hiện đang tạm dừng.');
   }
   if (q.cooldownUntil) {
     throw new AppError(409, 'POSTER_COOLDOWN', 'Poster bị từ chối nhiều lần, tạm khóa gửi poster.', undefined,
@@ -101,7 +107,7 @@ async function assertSlot(db: Db, shopId: string, activeLimit: number, from: Dat
   }
 }
 
-/** Gửi poster mới, vào trạng thái chờ duyệt. Lỗi: SHOP_REQUIRED, POSTER_PARTNER_REQUIRED, POSTER_COOLDOWN,
+/** Gửi poster mới, vào trạng thái chờ duyệt. Lỗi: SHOP_REQUIRED, PROFESSIONAL_REQUIRED | POSTER_DISABLED, POSTER_COOLDOWN,
  *  POSTER_MONTHLY_LIMIT, POSTER_SLOT_FULL, POSTER_START_TOO_LATE, INVALID_IMAGE_URL, POSTER_LISTING_INVALID */
 export async function createPoster(userId: string, body: PosterCreateBody, now = new Date()) {
   assertOwnImage(userId, body.imageUrl);

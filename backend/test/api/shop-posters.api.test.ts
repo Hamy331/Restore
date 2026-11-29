@@ -11,7 +11,7 @@ const { ctx } = useApi('shop-posters');
 const DAY = 86_400_000;
 const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
 
-/** Poster shop: chỉ cửa hàng Đối tác (gói nào cũng được), hạn mức cùng lúc và theo tháng, admin duyệt / từ chối, dừng, khóa khi bị từ chối nhiều */
+/** Poster shop: chỉ Shop Professional còn hiệu lực (không phụ thuộc gói Business), hạn mức cùng lúc và theo tháng, admin duyệt / từ chối, dừng, khóa khi bị từ chối nhiều */
 test('shop posters: partner shops, quota, review, stop, cooldown', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
@@ -48,9 +48,11 @@ test('shop posters: partner shops, quota, review, stop, cooldown', async () => {
     id: 'shop-seller', ownerId, name: 'Nội Thất Test', categoryIds: ['furniture'],
   } });
   const pending = await send();
-  assert.deepEqual([pending.status, pending.body.code], [403, 'POSTER_PARTNER_REQUIRED'], 'shop chờ duyệt chưa đăng poster');
+  assert.deepEqual([pending.status, pending.body.code], [403, 'PROFESSIONAL_REQUIRED'], 'shop chờ duyệt chưa đăng poster');
 
   await prisma.shop.update({ where: { id: 'shop-seller' }, data: { verificationType: 'CERTIFIED', verifiedAt: new Date() } });
+
+  await prisma.professionalSubscription.create({ data: { userId: ownerId, paidUntil: new Date(Date.now() + 30 * DAY) } });
 
   assert.equal((await send({ imageUrl: await upload(other) })).body.code, 'INVALID_IMAGE_URL', 'ảnh của người khác');
   assert.equal((await send({ listingId: 'nope' })).body.code, 'POSTER_LISTING_INVALID');
@@ -84,6 +86,13 @@ test('shop posters: partner shops, quota, review, stop, cooldown', async () => {
   const live = await api.get('/shops/shop-seller/banners');
   assert.deepEqual(live.body.data.map((item: { id: string }) => item.id), [a.body.data.id]);
   assert.equal(live.body.data[0].rejectNote, undefined, 'không lộ cột duyệt ra ngoài');
+
+  // Professional hết hạn: poster đã duyệt vẫn công khai, nhưng không gửi mới hay gửi lại.
+  await prisma.professionalSubscription.update({ where: { userId: ownerId }, data: { paidUntil: new Date(0) } });
+  assert.deepEqual((await api.get('/shops/shop-seller/banners')).body.data.map((item: { id: string }) => item.id), [a.body.data.id]);
+  assert.equal((await send()).body.code, 'PROFESSIONAL_REQUIRED');
+  assert.equal((await api.patch(`/shops/me/posters/${a.body.data.id}`, { token: seller, body: { title: 'Gửi lại' } })).body.code, 'PROFESSIONAL_REQUIRED');
+  await prisma.professionalSubscription.update({ where: { userId: ownerId }, data: { paidUntil: new Date(Date.now() + 30 * DAY) } });
 
   const reject = (id: string, payload: Record<string, unknown>) => api.post(`/admin/shop-posters/${id}/reject`, { token: tokens.admin, body: payload });
   assert.equal((await reject(b.body.data.id, { reason: 'OTHER' })).body.code, 'REJECT_NOTE_REQUIRED');

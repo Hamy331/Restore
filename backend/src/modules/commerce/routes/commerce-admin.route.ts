@@ -55,7 +55,6 @@ commerceAdminRouter.get('/promotion-orders', managePromotions, validate({ query:
  *  - yearlyPrice?: string - giá gói năm (12 tháng), VND
  *  - quotaMultiplierPercent?: number (0-1000) - hệ số lượt đăng, 150 = ×1,5
  *  - dailyListingLimit: number (1-10000)
- *  - activeListingLimit?: number (1-100000)
  *  - draftLimit?: number (1-1000) - số tin nháp giữ cùng lúc
  *  - monthlyPromotionQuota?: number (0-10000) - lượt đẩy tin tặng mỗi tháng
  *  - priorityLevel: number (0-10)
@@ -74,12 +73,14 @@ commerceAdminRouter.put('/store-packages/:id', manageStores, validate({ params: 
 commerceAdminRouter.get('/professional-config', manageStores, pricingController.getProfessionalConfig);
 
 /**
- * Sửa cấu hình Shop Professional, ghi AdminAudit. Chỉ áp dụng cho lần dùng thử / trả phí mới.
+ * Sửa cấu hình Shop Professional, ghi AdminAudit. Giá và thời hạn áp dụng cho lần mua mới; hạn mức poster áp dụng cho lần gửi tiếp theo.
  *
  * Body:
  *  - monthlyPrice: string - VND mỗi tháng
  *  - minMonths: number (1-36) - số tháng trả trước tối thiểu
  *  - trialDays: number (0-365) - số ngày dùng thử
+ *  - posterActiveLimit?: number (0-1000) - poster cùng lúc, 0 = tắt gửi
+ *  - posterMonthlyLimit?: number (0-10000) - poster gửi mỗi tháng, 0 = tắt gửi
  *  - businessDiscountPercent: number (0-100) - % giảm khi mua gói Business
  */
 commerceAdminRouter.put('/professional-config', manageStores, validate({ body: professionalConfigBody }), pricingController.updateProfessionalConfig);
