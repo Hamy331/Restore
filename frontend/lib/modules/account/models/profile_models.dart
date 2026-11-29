@@ -1,6 +1,7 @@
 import '../../../core/network/media_url.dart';
 import 'package:restore/data/models/shop_opening_hours.dart';
 import 'package:equatable/equatable.dart';
+import '../../my_shop/models/professional_subscription.dart';
 
 class SellerStorefront extends Equatable {
   const SellerStorefront({
@@ -128,6 +129,9 @@ class ProfileData extends Equatable {
     this.lastActive,
     this.online = false,
     this.shopStatus,
+    this.professional,
+    this.isPartner = false,
+    this.canPost = false,
     this.phoneVerified = false,
   });
   final SellerStorefront storefront;
@@ -138,6 +142,9 @@ class ProfileData extends Equatable {
 
   /// Chỉ có ở /users/me: PENDING | APPROVED | REJECTED, null = chưa lên Cửa hàng
   final String? shopStatus;
+  final ProfessionalAccess? professional;
+  final bool isPartner;
+  final bool canPost;
   final DateTime? joined, lastActive;
   final bool online;
   final String id;
@@ -181,6 +188,13 @@ class ProfileData extends Equatable {
     isFollowing: json['isFollowing'] == true,
     followingShopCount: (json['followingShopCount'] as num?)?.toInt() ?? 0,
     shopStatus: json['shopStatus'] as String?,
+    professional: json['professional'] is Map
+        ? ProfessionalAccess.fromJson(
+            Map<String, dynamic>.from(json['professional'] as Map),
+          )
+        : null,
+    isPartner: json['isPartner'] == true,
+    canPost: json['canPost'] == true,
     phoneVerified: json['phoneVerified'] == true,
   );
 
@@ -216,6 +230,9 @@ class ProfileData extends Equatable {
     isFollowing: isFollowing ?? this.isFollowing,
     followingShopCount: followingShopCount,
     shopStatus: shopStatus,
+    professional: professional,
+    isPartner: isPartner,
+    canPost: canPost,
     phoneVerified: phoneVerified ?? this.phoneVerified,
   );
 
@@ -240,6 +257,9 @@ class ProfileData extends Equatable {
     online,
     phoneVerified,
     shopStatus,
+    professional,
+    isPartner,
+    canPost,
   ];
 }
 

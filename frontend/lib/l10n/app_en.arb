@@ -2885,7 +2885,7 @@
   "accNotProvided": "Not provided",
   "accRegisteredEmailHint": "Registration email · read only",
   "accContactReadOnly": "Account contact information · read only",
-  "accShopDetailsHint": "Shop name, logo and address",
+  "accShopDetailsHint": "Shop application and Shop Professional status",
   "accDisplayNameHint": "e.g. Jane Doe or your shop name",
   "accUsernameHelper": "3–30 characters: lowercase letters, numbers, dots or underscores. Can be changed once every 14 days.",
   "accBioHint": "A few lines about you or your shop",
@@ -2905,7 +2905,7 @@
   "msCreated": "Your shop page is open",
   "msName": "Shop name",
   "msNameHint": "e.g. Cozy Home Decor",
-  "msNameRequired": "Shop name must be 2 to 60 characters.",
+  "msNameRequired": "If you set a name, use 2 to 60 characters.",
   "msNameLocked": "Approved shops can't change their name. Contact ReStore if you need to.",
   "msTagline": "Short tagline",
   "msTaglineHint": "e.g. Handmade decor, fast local delivery",
@@ -3661,8 +3661,8 @@
   "searchCategorySuggestion": "Category",
   "searchSubcategorySuggestion": "In {parent}",
   "@searchSubcategorySuggestion": {"placeholders":{"parent":{"type":"String"}}},
-  "bsIntroTitle": "Switch to a Shop account",
-  "bsIntroLead": "Consider switching if any of these apply to you:",
+  "bsIntroTitle": "Apply for Shop Professional",
+  "bsIntroLead": "Suitable if you want a shop page and Shop Professional features:",
   "bsIntroResell": "You buy items to resell them for a regular income or profit",
   "bsIntroNew": "You take pre-orders, or mostly sell brand-new or many similar items",
   "bsIntroVolume": "You regularly list or sell large quantities",
@@ -3670,59 +3670,59 @@
   "bsIntroBusiness": "You have a registered household business or company",
   "bsIntroStore": "You sell on several platforms or have a physical store",
   "bsIntroAction": "Find out how it works",
-  "bsBenefitsTitle": "Benefits of a Shop account",
+  "bsBenefitsTitle": "Shop Professional benefits",
   "bsBenefitPageTitle": "Your own shop page",
-  "bsBenefitPageBody": "A cover photo, logo, address, opening hours and an introduction.",
-  "bsBenefitBadgeTitle": "Build trust with the Partner badge",
-  "bsBenefitBadgeBody": "The Partner badge shows on your profile and every listing. Verify your business licence to add a tick.",
-  "bsBenefitFeedTitle": "Post on the Feed",
-  "bsBenefitFeedBody": "Share new arrivals and offers with your followers. Other members can only view, react and comment.",
-  "bsBenefitPosterTitle": "Shop posters",
-  "bsBenefitPosterBody": "Run up to 2 posters at a time on your shop page, and send 4 a month.",
+  "bsBenefitPageBody": "Cover image, logo, address, opening hours and introduction. A shop name is optional.",
+  "bsBenefitBadgeTitle": "Partner badge",
+  "bsBenefitBadgeBody": "The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.",
+  "bsBenefitFeedTitle": "Post on Feeds",
+  "bsBenefitFeedBody": "Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.",
+  "bsBenefitPosterTitle": "Spotlight and analytics",
+  "bsBenefitPosterBody": "Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.",
   "bsAgreeLead": "By proceeding, you agree to the ",
-  "bsTermsLink": "Shop Agreement",
+  "bsTermsLink": "Shop Professional Agreement",
   "bsAgreeTail": " of ReStore.",
-  "bsSwitchAction": "Switch to a Shop account",
-  "bsRegisterTitle": "Register your shop",
-  "bsRegisterBody": "Name your shop. ReStore checks the name before your shop goes public.",
-  "bsFeeTitle": "Registration fee",
-  "bsFeeBody": "{fee} credits, paid once from your credit wallet. Account plans (boosts, listing quota) are separate.",
+  "bsSwitchAction": "Apply for Shop Professional",
+  "bsRegisterTitle": "Shop Professional application",
+  "bsRegisterBody": "You can leave the shop name blank. ReStore reviews the application before making the shop page public.",
+  "bsFeeTitle": "Free application",
+  "bsFeeBody": "Apply for free · Try Shop Professional for 1 month upon approval",
   "@bsFeeBody": {
     "placeholders": {
       "fee": {"type": "int"}
     }
   },
-  "bsAgree": "I have read and agree to the ReStore Shop Agreement",
+  "bsAgree": "I have read and accept the ReStore Shop Professional Agreement",
   "bsAgreeRequired": "You need to accept the agreement to register.",
-  "bsPayAction": "Pay {fee} credits",
+  "bsPayAction": "Submit free application",
   "@bsPayAction": {
     "placeholders": {
       "fee": {"type": "int"}
     }
   },
-  "bsNotEnoughCredits": "You need {fee} credits. Top up and try again.",
+  "bsNotEnoughCredits": "Your application could not be submitted. Applying is free; please try again.",
   "@bsNotEnoughCredits": {
     "placeholders": {
       "fee": {"type": "int"}
     }
   },
   "bsTopUp": "Top up",
-  "bsDoneTitle": "You are now a Shop!",
-  "bsDoneBadge": "Shop account",
-  "bsDoneFeatures": "New features",
-  "bsDoneReview": "ReStore is reviewing your shop, usually within one working day. Once approved you get the Partner badge and can post on the Feed.",
+  "bsDoneTitle": "Shop application submitted!",
+  "bsDoneBadge": "Awaiting approval",
+  "bsDoneFeatures": "While waiting for approval",
+  "bsDoneReview": "ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.",
   "bsDonePage": "Add a cover photo, logo, address and opening hours to your shop page",
-  "bsDoneSuccess": "Switched to a Shop account",
+  "bsDoneSuccess": "Free application submitted",
   "bsVerifyAction": "Verify your licence to get the tick",
   "bsLater": "Later",
-  "bsTermsTitle": "Shop Agreement",
+  "bsTermsTitle": "Shop Professional Agreement",
   "bsTermsVersion": "Version {version}",
   "@bsTermsVersion": {
     "placeholders": {
       "version": {"type": "String"}
     }
   },
-  "accSwitchToShop": "Become a Shop",
+  "accSwitchToShop": "Shop Professional",
   "profAbout": "About",
   "profOnRestore": "on ReStore",
   "profYears": "{count, plural, =1{1 year} other{{count} years}}",
@@ -3985,5 +3985,73 @@
   "plansCheckoutMonthly": "1 month",
   "plansCheckoutYearly": "12 months · pay the price of 10",
   "plansDiscountApplied": "Applied",
-  "plansPeriodUnavailable": "This plan is not available for the selected billing period"
+  "plansPeriodUnavailable": "This plan is not available for the selected billing period",
+  "professionalTitle": "Shop Professional",
+  "professionalTrialRemaining": "Trial · {days} days left",
+  "@professionalTrialRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "professionalPaidUntil": "Paid until {date}",
+  "@professionalPaidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "professionalExpiredPersonal": "Shop Professional expired · Your account is now Personal",
+  "professionalActivate": "Prepay",
+  "professionalRenew": "Renew",
+  "professionalManage": "Manage Shop Professional",
+  "professionalNameOptional": "Shop name (optional)",
+  "professionalNameFallbackHint": "Leave blank to use your display name.",
+  "professionalFreeRegistration": "Apply for free · Try Shop Professional for 1 month upon approval",
+  "professionalSubmitRegistration": "Submit free application",
+  "professionalRegistrationError": "Your application could not be submitted. Please try again.",
+  "professionalPersonalAccount": "Personal account",
+  "professionalPrepayTitle": "Prepay for Shop Professional",
+  "professionalMonthlyPrice": "{price}/month",
+  "@professionalMonthlyPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "professionalMonthsLabel": "Prepaid months",
+  "professionalMonthsRange": "Choose {min} to {max} months",
+  "@professionalMonthsRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "professionalStartsAt": "Paid period starts",
+  "professionalEndsAt": "Paid period ends",
+  "professionalTrialPrepayHint": "The paid period follows any trial or paid period, as shown in the quote below.",
+  "professionalApprovalRequired": "Your shop application must be approved before prepaying for Shop Professional.",
+  "professionalOpenShop": "Shop application",
+  "professionalLoadError": "Could not load Shop Professional.",
+  "professionalQuoteError": "Could not load the quote. Please try again.",
+  "professionalPaymentError": "Payment could not be completed. Please try again.",
+  "professionalInvalidMonths": "The number of months no longer matches the configuration. Please reload.",
+  "professionalPaymentDone": "Shop Professional prepayment completed.",
+  "professionalTrialPolicy": "Each account receives one {days}-day trial when its application is approved.",
+  "@professionalTrialPolicy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "professionalBusinessSeparate": "Business plans have their own expiry dates, separate from Shop Professional.",
+  "professionalQuoteRetry": "Reload quote"
 }

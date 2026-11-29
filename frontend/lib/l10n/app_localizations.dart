@@ -8285,7 +8285,7 @@ abstract class AppLocalizations {
   /// No description provided for @accShopDetailsHint.
   ///
   /// In en, this message translates to:
-  /// **'Shop name, logo and address'**
+  /// **'Shop application and Shop Professional status'**
   String get accShopDetailsHint;
 
   /// No description provided for @accDisplayNameHint.
@@ -8405,7 +8405,7 @@ abstract class AppLocalizations {
   /// No description provided for @msNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Shop name must be 2 to 60 characters.'**
+  /// **'If you set a name, use 2 to 60 characters.'**
   String get msNameRequired;
 
   /// No description provided for @msNameLocked.
@@ -10667,13 +10667,13 @@ abstract class AppLocalizations {
   /// No description provided for @bsIntroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Switch to a Shop account'**
+  /// **'Apply for Shop Professional'**
   String get bsIntroTitle;
 
   /// No description provided for @bsIntroLead.
   ///
   /// In en, this message translates to:
-  /// **'Consider switching if any of these apply to you:'**
+  /// **'Suitable if you want a shop page and Shop Professional features:'**
   String get bsIntroLead;
 
   /// No description provided for @bsIntroResell.
@@ -10721,7 +10721,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsBenefitsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Benefits of a Shop account'**
+  /// **'Shop Professional benefits'**
   String get bsBenefitsTitle;
 
   /// No description provided for @bsBenefitPageTitle.
@@ -10733,43 +10733,43 @@ abstract class AppLocalizations {
   /// No description provided for @bsBenefitPageBody.
   ///
   /// In en, this message translates to:
-  /// **'A cover photo, logo, address, opening hours and an introduction.'**
+  /// **'Cover image, logo, address, opening hours and introduction. A shop name is optional.'**
   String get bsBenefitPageBody;
 
   /// No description provided for @bsBenefitBadgeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Build trust with the Partner badge'**
+  /// **'Partner badge'**
   String get bsBenefitBadgeTitle;
 
   /// No description provided for @bsBenefitBadgeBody.
   ///
   /// In en, this message translates to:
-  /// **'The Partner badge shows on your profile and every listing. Verify your business licence to add a tick.'**
+  /// **'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.'**
   String get bsBenefitBadgeBody;
 
   /// No description provided for @bsBenefitFeedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post on the Feed'**
+  /// **'Post on Feeds'**
   String get bsBenefitFeedTitle;
 
   /// No description provided for @bsBenefitFeedBody.
   ///
   /// In en, this message translates to:
-  /// **'Share new arrivals and offers with your followers. Other members can only view, react and comment.'**
+  /// **'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.'**
   String get bsBenefitFeedBody;
 
   /// No description provided for @bsBenefitPosterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop posters'**
+  /// **'Spotlight and analytics'**
   String get bsBenefitPosterTitle;
 
   /// No description provided for @bsBenefitPosterBody.
   ///
   /// In en, this message translates to:
-  /// **'Run up to 2 posters at a time on your shop page, and send 4 a month.'**
+  /// **'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.'**
   String get bsBenefitPosterBody;
 
   /// No description provided for @bsAgreeLead.
@@ -10781,7 +10781,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsTermsLink.
   ///
   /// In en, this message translates to:
-  /// **'Shop Agreement'**
+  /// **'Shop Professional Agreement'**
   String get bsTermsLink;
 
   /// No description provided for @bsAgreeTail.
@@ -10793,37 +10793,37 @@ abstract class AppLocalizations {
   /// No description provided for @bsSwitchAction.
   ///
   /// In en, this message translates to:
-  /// **'Switch to a Shop account'**
+  /// **'Apply for Shop Professional'**
   String get bsSwitchAction;
 
   /// No description provided for @bsRegisterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Register your shop'**
+  /// **'Shop Professional application'**
   String get bsRegisterTitle;
 
   /// No description provided for @bsRegisterBody.
   ///
   /// In en, this message translates to:
-  /// **'Name your shop. ReStore checks the name before your shop goes public.'**
+  /// **'You can leave the shop name blank. ReStore reviews the application before making the shop page public.'**
   String get bsRegisterBody;
 
   /// No description provided for @bsFeeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Registration fee'**
+  /// **'Free application'**
   String get bsFeeTitle;
 
   /// No description provided for @bsFeeBody.
   ///
   /// In en, this message translates to:
-  /// **'{fee} credits, paid once from your credit wallet. Account plans (boosts, listing quota) are separate.'**
+  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
   String bsFeeBody(int fee);
 
   /// No description provided for @bsAgree.
   ///
   /// In en, this message translates to:
-  /// **'I have read and agree to the ReStore Shop Agreement'**
+  /// **'I have read and accept the ReStore Shop Professional Agreement'**
   String get bsAgree;
 
   /// No description provided for @bsAgreeRequired.
@@ -10835,13 +10835,13 @@ abstract class AppLocalizations {
   /// No description provided for @bsPayAction.
   ///
   /// In en, this message translates to:
-  /// **'Pay {fee} credits'**
+  /// **'Submit free application'**
   String bsPayAction(int fee);
 
   /// No description provided for @bsNotEnoughCredits.
   ///
   /// In en, this message translates to:
-  /// **'You need {fee} credits. Top up and try again.'**
+  /// **'Your application could not be submitted. Applying is free; please try again.'**
   String bsNotEnoughCredits(int fee);
 
   /// No description provided for @bsTopUp.
@@ -10853,25 +10853,25 @@ abstract class AppLocalizations {
   /// No description provided for @bsDoneTitle.
   ///
   /// In en, this message translates to:
-  /// **'You are now a Shop!'**
+  /// **'Shop application submitted!'**
   String get bsDoneTitle;
 
   /// No description provided for @bsDoneBadge.
   ///
   /// In en, this message translates to:
-  /// **'Shop account'**
+  /// **'Awaiting approval'**
   String get bsDoneBadge;
 
   /// No description provided for @bsDoneFeatures.
   ///
   /// In en, this message translates to:
-  /// **'New features'**
+  /// **'While waiting for approval'**
   String get bsDoneFeatures;
 
   /// No description provided for @bsDoneReview.
   ///
   /// In en, this message translates to:
-  /// **'ReStore is reviewing your shop, usually within one working day. Once approved you get the Partner badge and can post on the Feed.'**
+  /// **'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.'**
   String get bsDoneReview;
 
   /// No description provided for @bsDonePage.
@@ -10883,7 +10883,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsDoneSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Switched to a Shop account'**
+  /// **'Free application submitted'**
   String get bsDoneSuccess;
 
   /// No description provided for @bsVerifyAction.
@@ -10901,7 +10901,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsTermsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop Agreement'**
+  /// **'Shop Professional Agreement'**
   String get bsTermsTitle;
 
   /// No description provided for @bsTermsVersion.
@@ -10913,7 +10913,7 @@ abstract class AppLocalizations {
   /// No description provided for @accSwitchToShop.
   ///
   /// In en, this message translates to:
-  /// **'Become a Shop'**
+  /// **'Shop Professional'**
   String get accSwitchToShop;
 
   /// No description provided for @profAbout.
@@ -11652,6 +11652,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This plan is not available for the selected billing period'**
   String get plansPeriodUnavailable;
+
+  /// No description provided for @professionalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional'**
+  String get professionalTitle;
+
+  /// No description provided for @professionalTrialRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial · {days} days left'**
+  String professionalTrialRemaining(int days);
+
+  /// No description provided for @professionalPaidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid until {date}'**
+  String professionalPaidUntil(String date);
+
+  /// No description provided for @professionalExpiredPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional expired · Your account is now Personal'**
+  String get professionalExpiredPersonal;
+
+  /// No description provided for @professionalActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepay'**
+  String get professionalActivate;
+
+  /// No description provided for @professionalRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get professionalRenew;
+
+  /// No description provided for @professionalManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Shop Professional'**
+  String get professionalManage;
+
+  /// No description provided for @professionalNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name (optional)'**
+  String get professionalNameOptional;
+
+  /// No description provided for @professionalNameFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use your display name.'**
+  String get professionalNameFallbackHint;
+
+  /// No description provided for @professionalFreeRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
+  String get professionalFreeRegistration;
+
+  /// No description provided for @professionalSubmitRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit free application'**
+  String get professionalSubmitRegistration;
+
+  /// No description provided for @professionalRegistrationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application could not be submitted. Please try again.'**
+  String get professionalRegistrationError;
+
+  /// No description provided for @professionalPersonalAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal account'**
+  String get professionalPersonalAccount;
+
+  /// No description provided for @professionalPrepayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepay for Shop Professional'**
+  String get professionalPrepayTitle;
+
+  /// No description provided for @professionalMonthlyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String professionalMonthlyPrice(String price);
+
+  /// No description provided for @professionalMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepaid months'**
+  String get professionalMonthsLabel;
+
+  /// No description provided for @professionalMonthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {min} to {max} months'**
+  String professionalMonthsRange(int min, int max);
+
+  /// No description provided for @professionalStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid period starts'**
+  String get professionalStartsAt;
+
+  /// No description provided for @professionalEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid period ends'**
+  String get professionalEndsAt;
+
+  /// No description provided for @professionalTrialPrepayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The paid period follows any trial or paid period, as shown in the quote below.'**
+  String get professionalTrialPrepayHint;
+
+  /// No description provided for @professionalApprovalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop application must be approved before prepaying for Shop Professional.'**
+  String get professionalApprovalRequired;
+
+  /// No description provided for @professionalOpenShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop application'**
+  String get professionalOpenShop;
+
+  /// No description provided for @professionalLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Shop Professional.'**
+  String get professionalLoadError;
+
+  /// No description provided for @professionalQuoteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the quote. Please try again.'**
+  String get professionalQuoteError;
+
+  /// No description provided for @professionalPaymentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment could not be completed. Please try again.'**
+  String get professionalPaymentError;
+
+  /// No description provided for @professionalInvalidMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of months no longer matches the configuration. Please reload.'**
+  String get professionalInvalidMonths;
+
+  /// No description provided for @professionalPaymentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional prepayment completed.'**
+  String get professionalPaymentDone;
+
+  /// No description provided for @professionalTrialPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Each account receives one {days}-day trial when its application is approved.'**
+  String professionalTrialPolicy(int days);
+
+  /// No description provided for @professionalBusinessSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Business plans have their own expiry dates, separate from Shop Professional.'**
+  String get professionalBusinessSeparate;
+
+  /// No description provided for @professionalQuoteRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload quote'**
+  String get professionalQuoteRetry;
 }
 
 class _AppLocalizationsDelegate

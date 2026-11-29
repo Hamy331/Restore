@@ -4688,7 +4688,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accContactReadOnly => 'Thông tin liên hệ tài khoản · chỉ xem';
 
   @override
-  String get accShopDetailsHint => 'Tên shop, logo và địa chỉ cửa hàng';
+  String get accShopDetailsHint =>
+      'Hồ sơ cửa hàng và trạng thái Shop Professional';
 
   @override
   String get accDisplayNameHint => 'VD: Nguyễn Văn A hoặc tên cửa hàng';
@@ -4750,7 +4751,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get msNameHint => 'VD: Góc Nhà Decor';
 
   @override
-  String get msNameRequired => 'Tên shop từ 2 đến 60 ký tự.';
+  String get msNameRequired => 'Nếu đặt tên, dùng từ 2 đến 60 ký tự.';
 
   @override
   String get msNameLocked =>
@@ -6132,11 +6133,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Chuyển sang tài khoản Cửa hàng';
+  String get bsIntroTitle => 'Đăng ký Shop Professional';
 
   @override
   String get bsIntroLead =>
-      'Nên chuyển nếu bạn thuộc một trong các trường hợp sau:';
+      'Phù hợp nếu bạn muốn có trang cửa hàng và các tính năng dành cho Shop Professional:';
 
   @override
   String get bsIntroResell =>
@@ -6164,101 +6165,102 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bsIntroAction => 'Tìm hiểu cách hoạt động';
 
   @override
-  String get bsBenefitsTitle => 'Quyền lợi của tài khoản Cửa hàng';
+  String get bsBenefitsTitle => 'Quyền lợi Shop Professional';
 
   @override
   String get bsBenefitPageTitle => 'Trang cửa hàng riêng';
 
   @override
   String get bsBenefitPageBody =>
-      'Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu cửa hàng.';
+      'Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu. Tên cửa hàng không bắt buộc.';
 
   @override
-  String get bsBenefitBadgeTitle => 'Nhãn Đối tác tạo niềm tin';
+  String get bsBenefitBadgeTitle => 'Nhãn Đối tác';
 
   @override
   String get bsBenefitBadgeBody =>
-      'Nhãn Đối tác hiện trên hồ sơ và mọi tin đăng của bạn. Xác minh giấy phép kinh doanh để có thêm dấu tick.';
+      'Nhãn Đối tác hiện trên hồ sơ và tin đăng khi Shop Professional có hiệu lực. Có thể gửi giấy phép kinh doanh để xác minh.';
 
   @override
-  String get bsBenefitFeedTitle => 'Đăng bài lên Bảng tin';
+  String get bsBenefitFeedTitle => 'Đăng bài lên Feeds';
 
   @override
   String get bsBenefitFeedBody =>
-      'Giới thiệu hàng mới và khuyến mãi tới người theo dõi. Người dùng thường chỉ xem, thả tim và bình luận.';
+      'Đăng bài dưới tên Shop khi Professional có hiệu lực. Bài Feeds không trừ lượt đăng tin; tài khoản Personal vẫn xem, thích và bình luận.';
 
   @override
-  String get bsBenefitPosterTitle => 'Poster quảng bá shop';
+  String get bsBenefitPosterTitle => 'Spotlight và thống kê';
 
   @override
   String get bsBenefitPosterBody =>
-      'Chạy tối đa 2 poster cùng lúc trên trang shop, 4 poster mỗi tháng.';
+      'Dùng Spotlight và thống kê theo kỳ khi Shop Professional có hiệu lực. Dịch vụ quảng bá thanh toán riêng.';
 
   @override
   String get bsAgreeLead => 'Khi tiếp tục, bạn đồng ý với ';
 
   @override
-  String get bsTermsLink => 'Hợp đồng Cửa hàng';
+  String get bsTermsLink => 'Hợp đồng Shop Professional';
 
   @override
   String get bsAgreeTail => ' của ReStore.';
 
   @override
-  String get bsSwitchAction => 'Chuyển sang Cửa hàng';
+  String get bsSwitchAction => 'Gửi hồ sơ Shop Professional';
 
   @override
-  String get bsRegisterTitle => 'Đăng ký Cửa hàng';
+  String get bsRegisterTitle => 'Hồ sơ Shop Professional';
 
   @override
   String get bsRegisterBody =>
-      'Đặt tên cửa hàng. ReStore duyệt tên trước khi cửa hàng hiện công khai.';
+      'Tên cửa hàng có thể để trống. ReStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.';
 
   @override
-  String get bsFeeTitle => 'Phí đăng ký';
+  String get bsFeeTitle => 'Gửi hồ sơ miễn phí';
 
   @override
   String bsFeeBody(int fee) {
-    return '$fee xu, trả một lần, trừ vào ví xu của bạn. Gói tài khoản (đẩy tin, số tin đăng) mua riêng.';
+    return 'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
   }
 
   @override
-  String get bsAgree => 'Tôi đã đọc và đồng ý Hợp đồng Cửa hàng ReStore';
+  String get bsAgree =>
+      'Tôi đã đọc và đồng ý Hợp đồng Shop Professional ReStore';
 
   @override
   String get bsAgreeRequired => 'Bạn cần đồng ý hợp đồng để đăng ký.';
 
   @override
   String bsPayAction(int fee) {
-    return 'Thanh toán $fee xu';
+    return 'Gửi hồ sơ miễn phí';
   }
 
   @override
   String bsNotEnoughCredits(int fee) {
-    return 'Ví chưa đủ $fee xu. Nạp thêm xu rồi đăng ký lại.';
+    return 'Chưa gửi được hồ sơ. Gửi hồ sơ miễn phí, vui lòng thử lại.';
   }
 
   @override
   String get bsTopUp => 'Nạp xu';
 
   @override
-  String get bsDoneTitle => 'Bạn đã lên Cửa hàng!';
+  String get bsDoneTitle => 'Đã gửi hồ sơ cửa hàng!';
 
   @override
-  String get bsDoneBadge => 'Tài khoản Cửa hàng';
+  String get bsDoneBadge => 'Đang chờ duyệt';
 
   @override
-  String get bsDoneFeatures => 'Tính năng mới';
+  String get bsDoneFeatures => 'Trong lúc chờ duyệt';
 
   @override
   String get bsDoneReview =>
-      'ReStore đang duyệt cửa hàng, thường trong 1 ngày làm việc. Duyệt xong bạn có nhãn Đối tác và đăng bài lên Bảng tin được.';
+      'ReStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.';
 
   @override
   String get bsDonePage =>
       'Thêm ảnh bìa, logo, địa chỉ và giờ mở cửa cho trang cửa hàng';
 
   @override
-  String get bsDoneSuccess => 'Đã chuyển sang tài khoản Cửa hàng';
+  String get bsDoneSuccess => 'Đã gửi hồ sơ miễn phí';
 
   @override
   String get bsVerifyAction => 'Xác minh giấy phép để nhận dấu tick';
@@ -6267,7 +6269,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bsLater => 'Để sau';
 
   @override
-  String get bsTermsTitle => 'Hợp đồng Cửa hàng';
+  String get bsTermsTitle => 'Hợp đồng Shop Professional';
 
   @override
   String bsTermsVersion(String version) {
@@ -6275,7 +6277,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get accSwitchToShop => 'Lên Cửa hàng';
+  String get accSwitchToShop => 'Shop Professional';
 
   @override
   String get profAbout => 'Giới thiệu';
@@ -6704,4 +6706,114 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansPeriodUnavailable => 'Gói này chưa bán theo kỳ đã chọn';
+
+  @override
+  String get professionalTitle => 'Shop Professional';
+
+  @override
+  String professionalTrialRemaining(int days) {
+    return 'Đang dùng thử · còn $days ngày';
+  }
+
+  @override
+  String professionalPaidUntil(String date) {
+    return 'Đã trả phí đến $date';
+  }
+
+  @override
+  String get professionalExpiredPersonal =>
+      'Shop Professional đã hết hạn · Tài khoản trở về Personal';
+
+  @override
+  String get professionalActivate => 'Trả trước';
+
+  @override
+  String get professionalRenew => 'Gia hạn';
+
+  @override
+  String get professionalManage => 'Quản lý Shop Professional';
+
+  @override
+  String get professionalNameOptional => 'Tên cửa hàng (không bắt buộc)';
+
+  @override
+  String get professionalNameFallbackHint =>
+      'Bỏ trống để dùng tên hiển thị của bạn.';
+
+  @override
+  String get professionalFreeRegistration =>
+      'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
+
+  @override
+  String get professionalSubmitRegistration => 'Gửi hồ sơ miễn phí';
+
+  @override
+  String get professionalRegistrationError =>
+      'Chưa gửi được hồ sơ. Vui lòng thử lại.';
+
+  @override
+  String get professionalPersonalAccount => 'Tài khoản Personal';
+
+  @override
+  String get professionalPrepayTitle => 'Trả trước Shop Professional';
+
+  @override
+  String professionalMonthlyPrice(String price) {
+    return '$price/tháng';
+  }
+
+  @override
+  String get professionalMonthsLabel => 'Số tháng trả trước';
+
+  @override
+  String professionalMonthsRange(int min, int max) {
+    return 'Chọn từ $min đến $max tháng';
+  }
+
+  @override
+  String get professionalStartsAt => 'Bắt đầu kỳ trả phí';
+
+  @override
+  String get professionalEndsAt => 'Hết hạn kỳ trả phí';
+
+  @override
+  String get professionalTrialPrepayHint =>
+      'Kỳ trả phí bắt đầu sau thời gian dùng thử hoặc kỳ đã trả, theo báo giá bên dưới.';
+
+  @override
+  String get professionalApprovalRequired =>
+      'Hồ sơ cửa hàng cần được duyệt trước khi trả phí Shop Professional.';
+
+  @override
+  String get professionalOpenShop => 'Hồ sơ cửa hàng';
+
+  @override
+  String get professionalLoadError => 'Không tải được Shop Professional.';
+
+  @override
+  String get professionalQuoteError =>
+      'Không tải được báo giá. Vui lòng thử lại.';
+
+  @override
+  String get professionalPaymentError =>
+      'Chưa thanh toán được. Vui lòng thử lại.';
+
+  @override
+  String get professionalInvalidMonths =>
+      'Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.';
+
+  @override
+  String get professionalPaymentDone => 'Đã trả trước Shop Professional.';
+
+  @override
+  String professionalTrialPolicy(int days) {
+    return 'Mỗi tài khoản được dùng thử $days ngày một lần khi hồ sơ được duyệt.';
+  }
+
+  @override
+  String get professionalBusinessSeparate =>
+      'Gói Business có thời hạn riêng với Shop Professional.';
+
+  @override
+  String get professionalQuoteRetry => 'Tải lại báo giá';
 }

@@ -6,7 +6,6 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/shared/widgets/app_bottom_action_bar.dart';
 import 'package:restore/shared/widgets/app_labeled_text_field.dart';
 
@@ -19,23 +18,22 @@ import 'my_shop_section.dart';
 /// thì cuộn tới đó
 final myShopVerifyKey = GlobalKey(debugLabel: 'my-shop-verify');
 
-/// Lên Cửa hàng (chưa có shop): giới thiệu → quyền lợi → đăng ký (tên, hợp
-/// đồng, phí xu). Xong thì trang Quản lý shop hiện shop mới và màn hình chúc
-/// mừng mời xác minh giấy phép (làm sau cũng được).
+/// Gửi hồ sơ Shop Professional miễn phí: giới thiệu → quyền lợi → hồ sơ.
+/// Tên cửa hàng không bắt buộc; thời gian dùng thử bắt đầu khi được duyệt.
 class BecomeShopFlow extends StatefulWidget {
   const BecomeShopFlow({
     super.key,
     required this.saving,
-    required this.fee,
+    this.fee = 0,
     this.categories = const [],
   });
 
   final bool saving;
 
-  /// Danh mục để chọn: tin của cửa hàng chỉ đăng trong một danh mục
+  /// Mặt hàng chính của cửa hàng, không giới hạn chuyên mục đăng tin.
   final List<({String id, String name})> categories;
 
-  /// Phí đăng ký (xu)
+  /// Giữ tương thích dữ liệu cũ; gửi hồ sơ luôn miễn phí.
   final int fee;
 
   @override
@@ -61,7 +59,7 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
 
   bool get _nameValid {
     final length = _name.text.trim().length;
-    return length >= 2 && length <= 60;
+    return length == 0 || (length >= 2 && length <= 60);
   }
 
   void _back() {
@@ -106,19 +104,12 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
       return;
     }
     if (!mounted) return;
-    if (error == 'NOT_ENOUGH_CREDITS') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l.bsNotEnoughCredits(widget.fee)),
-          action: SnackBarAction(
-            label: l.bsTopUp,
-            onPressed: () => context.push(CreditTopupView.path),
-          ),
-        ),
-      );
-    } else {
-      TSnackBarHelper.showError(context, message: myShopError(l, error));
-    }
+    TSnackBarHelper.showError(
+      context,
+      message: error == 'NOT_ENOUGH_CREDITS'
+          ? l.professionalRegistrationError
+          : myShopError(l, error),
+    );
   }
 
   @override
@@ -146,7 +137,7 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
         _form(l),
         AppBottomActionBar(
           key: const ValueKey('my-shop-create'),
-          primaryLabel: l.bsPayAction(widget.fee),
+          primaryLabel: l.professionalSubmitRegistration,
           primaryIcon: AppIcons.store,
           isLoading: widget.saving,
           onPrimary: widget.saving ? null : _register,
@@ -198,6 +189,11 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
     padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
     children: [
       _title(l.bsIntroTitle),
+      const SizedBox(height: 12),
+      Text(
+        l.professionalFreeRegistration,
+        style: const TextStyle(fontSize: 14, color: AppColors.primaryDark),
+      ),
       const SizedBox(height: 24),
       const Center(child: _StoreArt()),
       const SizedBox(height: 28),
@@ -243,6 +239,10 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
     children: [
       _title(l.bsBenefitsTitle),
       const SizedBox(height: 12),
+      Text(
+        l.professionalFreeRegistration,
+        style: const TextStyle(fontSize: 14, color: AppColors.primaryDark),
+      ),
       _Benefit(
         icon: AppIcons.store,
         title: l.bsBenefitPageTitle,
@@ -259,7 +259,7 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
         body: l.bsBenefitFeedBody,
       ),
       _Benefit(
-        icon: AppIcons.posterPromo,
+        icon: AppIcons.stats,
         title: l.bsBenefitPosterTitle,
         body: l.bsBenefitPosterBody,
       ),
@@ -296,11 +296,11 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
           children: [
             AppLabeledTextField(
               key: const ValueKey('my-shop-name'),
-              label: l.msName,
-              isRequired: true,
+              label: l.professionalNameOptional,
               controller: _name,
               maxLength: 60,
               hintText: l.msNameHint,
+              helperText: l.professionalNameFallbackHint,
               errorText: _showErrors && !_nameValid ? l.msNameRequired : null,
               onChanged: (_) => setState(() {}),
             ),
@@ -358,7 +358,7 @@ class _BecomeShopFlowState extends State<BecomeShopFlow> {
       ),
       MyShopSection(
         title: l.bsFeeTitle,
-        subtitle: l.bsFeeBody(widget.fee),
+        subtitle: l.professionalFreeRegistration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

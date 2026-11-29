@@ -15,6 +15,10 @@ class ShopModel extends Equatable {
   final String? ownerUsername;
   final String name;
 
+  /// Tên tự đặt; chuỗi rỗng nghĩa là dùng tên hiển thị của chủ shop.
+  /// Null dành cho API cũ chưa gửi trường này.
+  final String? nameOverride;
+
   /// Câu giới thiệu ngắn hiện trên thẻ shop
   final String tagline;
   final String description;
@@ -56,6 +60,7 @@ class ShopModel extends Equatable {
   const ShopModel({
     required this.id,
     required this.name,
+    this.nameOverride,
     this.ownerId = '',
     this.ownerUsername,
     this.tagline = '',
@@ -87,6 +92,7 @@ class ShopModel extends Equatable {
     ownerId: '${json['ownerId'] ?? ''}',
     ownerUsername: json['ownerUsername'] as String?,
     name: json['name'] as String? ?? '',
+    nameOverride: json['nameOverride'] as String?,
     tagline: json['tagline'] as String? ?? '',
     description: json['description'] as String? ?? '',
     logoUrl: json['logoUrl'] as String?,
@@ -118,6 +124,7 @@ class ShopModel extends Equatable {
     ownerId: ownerId,
     ownerUsername: ownerUsername,
     name: name,
+    nameOverride: nameOverride,
     tagline: tagline,
     description: description,
     logoUrl: logoUrl,
@@ -146,6 +153,7 @@ class ShopModel extends Equatable {
     ownerId,
     ownerUsername,
     name,
+    nameOverride,
     tagline,
     description,
     logoUrl,

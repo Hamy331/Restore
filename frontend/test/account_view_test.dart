@@ -106,6 +106,8 @@ void main() {
     await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Ẩn tin').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ẩn tin').first);
     await tester.pumpAndSettle();
     expect(find.text('ĐANG HIỂN THỊ (2)'), findsOneWidget);

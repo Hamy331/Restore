@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:restore/data/models/shop_model.dart';
+import 'professional_subscription.dart';
 
 /// Số liệu nhanh của shop trên trang Quản lý shop
 class MyShopStats extends Equatable {
@@ -43,7 +44,8 @@ class MyShopOverview extends Equatable {
     this.verificationNote,
     this.businessName,
     this.taxCode,
-    this.registrationFee = 199,
+    this.registrationFee = 0,
+    this.professional,
     this.registrationCategories = const [],
     this.canCreate = false,
     this.nameLocked = false,
@@ -51,6 +53,7 @@ class MyShopOverview extends Equatable {
   });
 
   final ShopModel? shop;
+  final ProfessionalAccess? professional;
 
   /// `review.status`: PENDING | APPROVED | REJECTED (null khi chưa có shop)
   final String? reviewStatus;
@@ -67,11 +70,10 @@ class MyShopOverview extends Equatable {
   /// Tên doanh nghiệp và mã số thuế trên hồ sơ xác minh (chỉ chủ shop thấy)
   final String? businessName, taxCode;
 
-  /// Phí đăng ký lên Cửa hàng (xu, trả một lần)
+  /// Phí gửi hồ sơ; hiện miễn phí theo chính sách.
   final int registrationFee;
 
-  /// Danh mục chọn khi đăng ký (chỉ có khi chưa lên Cửa hàng): tin cửa hàng
-  /// chỉ đăng trong danh mục này
+  /// Ngành hàng chính để giới thiệu shop; gói Business áp dụng mọi ngành.
   final List<({String id, String name})> registrationCategories;
   final bool canCreate;
   final bool nameLocked;
@@ -96,7 +98,12 @@ class MyShopOverview extends Equatable {
           ? verification['businessName'] as String?
           : null,
       taxCode: verification is Map ? verification['taxCode'] as String? : null,
-      registrationFee: (json['registration']?['fee'] as num?)?.toInt() ?? 199,
+      registrationFee: (json['registration']?['fee'] as num?)?.toInt() ?? 0,
+      professional: json['professional'] is Map
+          ? ProfessionalAccess.fromJson(
+              Map<String, dynamic>.from(json['professional'] as Map),
+            )
+          : null,
       registrationCategories: [
         for (final item
             in json['registration']?['categories'] as List? ?? const [])
@@ -125,6 +132,7 @@ class MyShopOverview extends Equatable {
   @override
   List<Object?> get props => [
     shop,
+    professional,
     reviewStatus,
     rejectNote,
     verificationStatus,

@@ -4783,7 +4783,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accContactReadOnly => 'Account contact information · read only';
 
   @override
-  String get accShopDetailsHint => 'Shop name, logo and address';
+  String get accShopDetailsHint =>
+      'Shop application and Shop Professional status';
 
   @override
   String get accDisplayNameHint => 'e.g. Jane Doe or your shop name';
@@ -4845,7 +4846,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msNameHint => 'e.g. Cozy Home Decor';
 
   @override
-  String get msNameRequired => 'Shop name must be 2 to 60 characters.';
+  String get msNameRequired => 'If you set a name, use 2 to 60 characters.';
 
   @override
   String get msNameLocked =>
@@ -6238,10 +6239,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Switch to a Shop account';
+  String get bsIntroTitle => 'Apply for Shop Professional';
 
   @override
-  String get bsIntroLead => 'Consider switching if any of these apply to you:';
+  String get bsIntroLead =>
+      'Suitable if you want a shop page and Shop Professional features:';
 
   @override
   String get bsIntroResell =>
@@ -6269,101 +6271,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsIntroAction => 'Find out how it works';
 
   @override
-  String get bsBenefitsTitle => 'Benefits of a Shop account';
+  String get bsBenefitsTitle => 'Shop Professional benefits';
 
   @override
   String get bsBenefitPageTitle => 'Your own shop page';
 
   @override
   String get bsBenefitPageBody =>
-      'A cover photo, logo, address, opening hours and an introduction.';
+      'Cover image, logo, address, opening hours and introduction. A shop name is optional.';
 
   @override
-  String get bsBenefitBadgeTitle => 'Build trust with the Partner badge';
+  String get bsBenefitBadgeTitle => 'Partner badge';
 
   @override
   String get bsBenefitBadgeBody =>
-      'The Partner badge shows on your profile and every listing. Verify your business licence to add a tick.';
+      'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.';
 
   @override
-  String get bsBenefitFeedTitle => 'Post on the Feed';
+  String get bsBenefitFeedTitle => 'Post on Feeds';
 
   @override
   String get bsBenefitFeedBody =>
-      'Share new arrivals and offers with your followers. Other members can only view, react and comment.';
+      'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.';
 
   @override
-  String get bsBenefitPosterTitle => 'Shop posters';
+  String get bsBenefitPosterTitle => 'Spotlight and analytics';
 
   @override
   String get bsBenefitPosterBody =>
-      'Run up to 2 posters at a time on your shop page, and send 4 a month.';
+      'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.';
 
   @override
   String get bsAgreeLead => 'By proceeding, you agree to the ';
 
   @override
-  String get bsTermsLink => 'Shop Agreement';
+  String get bsTermsLink => 'Shop Professional Agreement';
 
   @override
   String get bsAgreeTail => ' of ReStore.';
 
   @override
-  String get bsSwitchAction => 'Switch to a Shop account';
+  String get bsSwitchAction => 'Apply for Shop Professional';
 
   @override
-  String get bsRegisterTitle => 'Register your shop';
+  String get bsRegisterTitle => 'Shop Professional application';
 
   @override
   String get bsRegisterBody =>
-      'Name your shop. ReStore checks the name before your shop goes public.';
+      'You can leave the shop name blank. ReStore reviews the application before making the shop page public.';
 
   @override
-  String get bsFeeTitle => 'Registration fee';
+  String get bsFeeTitle => 'Free application';
 
   @override
   String bsFeeBody(int fee) {
-    return '$fee credits, paid once from your credit wallet. Account plans (boosts, listing quota) are separate.';
+    return 'Apply for free · Try Shop Professional for 1 month upon approval';
   }
 
   @override
-  String get bsAgree => 'I have read and agree to the ReStore Shop Agreement';
+  String get bsAgree =>
+      'I have read and accept the ReStore Shop Professional Agreement';
 
   @override
   String get bsAgreeRequired => 'You need to accept the agreement to register.';
 
   @override
   String bsPayAction(int fee) {
-    return 'Pay $fee credits';
+    return 'Submit free application';
   }
 
   @override
   String bsNotEnoughCredits(int fee) {
-    return 'You need $fee credits. Top up and try again.';
+    return 'Your application could not be submitted. Applying is free; please try again.';
   }
 
   @override
   String get bsTopUp => 'Top up';
 
   @override
-  String get bsDoneTitle => 'You are now a Shop!';
+  String get bsDoneTitle => 'Shop application submitted!';
 
   @override
-  String get bsDoneBadge => 'Shop account';
+  String get bsDoneBadge => 'Awaiting approval';
 
   @override
-  String get bsDoneFeatures => 'New features';
+  String get bsDoneFeatures => 'While waiting for approval';
 
   @override
   String get bsDoneReview =>
-      'ReStore is reviewing your shop, usually within one working day. Once approved you get the Partner badge and can post on the Feed.';
+      'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.';
 
   @override
   String get bsDonePage =>
       'Add a cover photo, logo, address and opening hours to your shop page';
 
   @override
-  String get bsDoneSuccess => 'Switched to a Shop account';
+  String get bsDoneSuccess => 'Free application submitted';
 
   @override
   String get bsVerifyAction => 'Verify your licence to get the tick';
@@ -6372,7 +6375,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsLater => 'Later';
 
   @override
-  String get bsTermsTitle => 'Shop Agreement';
+  String get bsTermsTitle => 'Shop Professional Agreement';
 
   @override
   String bsTermsVersion(String version) {
@@ -6380,7 +6383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accSwitchToShop => 'Become a Shop';
+  String get accSwitchToShop => 'Shop Professional';
 
   @override
   String get profAbout => 'About';
@@ -6835,4 +6838,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plansPeriodUnavailable =>
       'This plan is not available for the selected billing period';
+
+  @override
+  String get professionalTitle => 'Shop Professional';
+
+  @override
+  String professionalTrialRemaining(int days) {
+    return 'Trial · $days days left';
+  }
+
+  @override
+  String professionalPaidUntil(String date) {
+    return 'Paid until $date';
+  }
+
+  @override
+  String get professionalExpiredPersonal =>
+      'Shop Professional expired · Your account is now Personal';
+
+  @override
+  String get professionalActivate => 'Prepay';
+
+  @override
+  String get professionalRenew => 'Renew';
+
+  @override
+  String get professionalManage => 'Manage Shop Professional';
+
+  @override
+  String get professionalNameOptional => 'Shop name (optional)';
+
+  @override
+  String get professionalNameFallbackHint =>
+      'Leave blank to use your display name.';
+
+  @override
+  String get professionalFreeRegistration =>
+      'Apply for free · Try Shop Professional for 1 month upon approval';
+
+  @override
+  String get professionalSubmitRegistration => 'Submit free application';
+
+  @override
+  String get professionalRegistrationError =>
+      'Your application could not be submitted. Please try again.';
+
+  @override
+  String get professionalPersonalAccount => 'Personal account';
+
+  @override
+  String get professionalPrepayTitle => 'Prepay for Shop Professional';
+
+  @override
+  String professionalMonthlyPrice(String price) {
+    return '$price/month';
+  }
+
+  @override
+  String get professionalMonthsLabel => 'Prepaid months';
+
+  @override
+  String professionalMonthsRange(int min, int max) {
+    return 'Choose $min to $max months';
+  }
+
+  @override
+  String get professionalStartsAt => 'Paid period starts';
+
+  @override
+  String get professionalEndsAt => 'Paid period ends';
+
+  @override
+  String get professionalTrialPrepayHint =>
+      'The paid period follows any trial or paid period, as shown in the quote below.';
+
+  @override
+  String get professionalApprovalRequired =>
+      'Your shop application must be approved before prepaying for Shop Professional.';
+
+  @override
+  String get professionalOpenShop => 'Shop application';
+
+  @override
+  String get professionalLoadError => 'Could not load Shop Professional.';
+
+  @override
+  String get professionalQuoteError =>
+      'Could not load the quote. Please try again.';
+
+  @override
+  String get professionalPaymentError =>
+      'Payment could not be completed. Please try again.';
+
+  @override
+  String get professionalInvalidMonths =>
+      'The number of months no longer matches the configuration. Please reload.';
+
+  @override
+  String get professionalPaymentDone =>
+      'Shop Professional prepayment completed.';
+
+  @override
+  String professionalTrialPolicy(int days) {
+    return 'Each account receives one $days-day trial when its application is approved.';
+  }
+
+  @override
+  String get professionalBusinessSeparate =>
+      'Business plans have their own expiry dates, separate from Shop Professional.';
+
+  @override
+  String get professionalQuoteRetry => 'Reload quote';
 }
