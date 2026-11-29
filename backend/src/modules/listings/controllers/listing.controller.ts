@@ -56,8 +56,8 @@ export async function autoExtend(req: AuthRequest, res: Response) {
 }
 
 export async function boost(req: AuthRequest, res: Response) {
-  const { params } = getInput<ValidatedInput<undefined, ListingIdParams, undefined>>(res);
-  ok(res, await listingService.boostListing(req.user!.userId, params.id));
+  const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, { days: 1 | 3 | 7 }>>(res);
+  ok(res, await listingService.boostListing(req.user!.userId, params.id, body?.days ?? 1));
 }
 
 export async function insights(req: AuthRequest, res: Response) {

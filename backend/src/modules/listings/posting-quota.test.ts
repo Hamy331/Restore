@@ -1,35 +1,72 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { splitSpend } from '../credits/credit.hold.js';
-import { blockOf, personalQuota } from './posting-quota.js';
+import { cycleWindow, earliestCycleStart, groupFor, groupQuotas, quotaLimit, serviceCredits } from '../commerce/seller-pricing.js';
+import { categorySummaries } from './posting-quota.js';
 
-const rules = [
-  { id: 'phones', freeListingLimit: 1, extraListingCredits: 15, displayDays: 30 },
-  { id: 'fashion', freeListingLimit: 2, extraListingCredits: 5, displayDays: 60 },
-  { id: 'books', freeListingLimit: 3, extraListingCredits: 5, displayDays: 60 },
+const member = (subcategoryId: string, attributeKey = '', attributeValue = '') => ({ subcategoryId, attributeKey, attributeValue });
+const groups = [
+  { id: 'vehicles-main', name: 'Ô tô · Xe máy', baseLimit: 1, cycleMonths: 1, members: [member('o-to'), member('xe-may')] },
+  { id: 'car-parts', name: 'Phụ tùng ô tô', baseLimit: 25, cycleMonths: 1, members: [member('phu-tung-xe', 'part_type', 'car')] },
+  { id: 'other-parts', name: 'Phụ tùng xe còn lại', baseLimit: 12, cycleMonths: 3, members: [member('phu-tung-xe')] },
+  { id: 'phones', name: 'Điện thoại', baseLimit: 2, cycleMonths: 1, members: [member('dien-thoai')] },
 ];
+// 15/11/2026 10:00 giờ Việt Nam
+const now = new Date('2026-11-15T03:00:00Z');
+const posted = (subcategoryId: string, iso: string, attributes: unknown = {}) => ({ subcategoryId, attributes, publishedAt: new Date(iso) });
 
-test('category limit is reached before the account total', () => {
-  const quota = personalQuota(rules, [{ categoryId: 'phones', used: 1, recent: 1 }], 5);
-  const phones = quota.categories.find((c) => c.categoryId === 'phones')!;
-  assert.equal(phones.freeAvailable, false);
-  assert.equal(phones.blockedBy, 'CATEGORY');
-  assert.equal(phones.extraCredits, 15);
-  assert.equal(quota.categories.find((c) => c.categoryId === 'fashion')!.freeAvailable, true);
-  assert.deepEqual(quota.total, { used: 1, limit: 5 });
+test('limit = base x Business multiplier, rounded down', () => {
+  assert.deepEqual([100, 150, 200, 300].map((m) => quotaLimit(1, m)), [1, 1, 2, 3]);
+  assert.deepEqual([100, 150, 200, 300].map((m) => quotaLimit(25, m)), [25, 37, 50, 75]);
+  assert.deepEqual([100, 150, 200, 300].map((m) => quotaLimit(15, m)), [15, 22, 30, 45]);
 });
 
-test('account total of 5 free listings blocks every category', () => {
-  const usage = [{ categoryId: 'fashion', used: 2, recent: 2 }, { categoryId: 'books', used: 3, recent: 3 }];
-  const quota = personalQuota(rules, usage, 5);
-  assert.deepEqual(quota.categories.map((c) => c.blockedBy), ['TOTAL', 'CATEGORY', 'CATEGORY']);
+test('cycles follow Vietnam time: calendar month, or quarter for 3-month groups', () => {
+  assert.deepEqual(cycleWindow(now, 1), { start: new Date('2026-10-31T17:00:00Z'), end: new Date('2026-11-30T17:00:00Z') });
+  assert.deepEqual(cycleWindow(now, 3), { start: new Date('2026-09-30T17:00:00Z'), end: new Date('2026-12-31T17:00:00Z') });
+  // 23:30 ngày 31/10 UTC đã là ngày 1/11 ở Việt Nam
+  assert.equal(cycleWindow(new Date('2026-10-31T17:30:00Z'), 1).start.toISOString(), '2026-10-31T17:00:00.000Z');
+  assert.equal(earliestCycleStart(groups, now).toISOString(), '2026-09-30T17:00:00.000Z');
 });
 
-test('posting and hiding repeatedly is capped at twice the slots per 30 days', () => {
-  assert.equal(blockOf(0, 1, 1, 0, 5), null);
-  assert.equal(blockOf(0, 1, 2, 0, 5), 'RECENT');
-  assert.equal(blockOf(1, 2, 3, 1, 5), null);
-  assert.equal(blockOf(1, 2, 4, 1, 5), 'RECENT');
+test('a part matching an attribute goes to its own group, other parts to the general one', () => {
+  assert.equal(groupFor(groups, 'phu-tung-xe', { part_type: 'car' })?.id, 'car-parts');
+  assert.equal(groupFor(groups, 'phu-tung-xe', { part_type: 'motorbike' })?.id, 'other-parts');
+  assert.equal(groupFor(groups, 'phu-tung-xe', null)?.id, 'other-parts');
+  assert.equal(groupFor(groups, 'sach', {}), null);
+  assert.equal(groupFor(groups, null, {}), null);
+});
+
+test('posts in the current cycle use the group quota; older posts do not', () => {
+  const listings = [
+    posted('o-to', '2026-11-02T00:00:00Z'),
+    posted('xe-may', '2026-10-20T00:00:00Z'), // tháng trước
+    posted('phu-tung-xe', '2026-10-05T00:00:00Z', { part_type: 'truck' }), // cùng quý
+    posted('phu-tung-xe', '2026-11-03T00:00:00Z', { part_type: 'car' }),
+  ];
+  const free = groupQuotas(groups, listings, 100, now);
+  const byId = Object.fromEntries(free.map((item) => [item.groupId, item]));
+  assert.deepEqual([byId['vehicles-main'].used, byId['vehicles-main'].limit, byId['vehicles-main'].freeAvailable], [1, 1, false]);
+  assert.deepEqual([byId['car-parts'].used, byId['other-parts'].used, byId['other-parts'].cycleMonths], [1, 1, 3]);
+  const pro = groupQuotas(groups, listings, 300, now);
+  assert.equal(pro.find((item) => item.groupId === 'vehicles-main')!.freeAvailable, true, 'Pro có 3 lượt');
+});
+
+test('category summary adds up its groups and stays open while any group has room', () => {
+  const quotas = groupQuotas(groups, [posted('o-to', '2026-11-02T00:00:00Z')], 100, now);
+  const [vehicles, books] = categorySummaries(
+    [{ id: 'vehicles', subcategoryIds: ['o-to', 'xe-may', 'phu-tung-xe'] }, { id: 'books', subcategoryIds: ['sach'] }], groups, quotas);
+  assert.deepEqual([vehicles.used, vehicles.limit, vehicles.freeAvailable, vehicles.groupIds],
+    [1, 38, true, ['vehicles-main', 'car-parts', 'other-parts']]);
+  assert.deepEqual([books.limit, books.freeAvailable, books.blockedBy], [0, true, null], 'không thuộc nhóm nào thì không giới hạn');
+});
+
+test('service price: VND to points after the plan discount', () => {
+  assert.equal(serviceCredits(20000), 20);
+  assert.equal(serviceCredits(13000, 5), 13, '12.350đ làm tròn lên 13 xu');
+  assert.equal(serviceCredits(9000, 8), 9, '8.280đ làm tròn lên 9 xu');
+  assert.equal(serviceCredits(50000, 10), 45);
+  assert.equal(serviceCredits(0, 5), 0);
 });
 
 test('spending takes bonus credits first', () => {

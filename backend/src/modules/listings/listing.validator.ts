@@ -280,6 +280,15 @@ export const autoExtendBody = z.unknown().transform((body) => {
 });
 
 /** Body POST /:id/feature: { packageId } là gói FEATURED đang bán */
+/** Body POST /:id/boost: { days?: 1 | 3 | 7 } (mặc định 1 ngày) */
+export const boostBody = z.unknown().transform((body) => {
+  const days = (body as { days?: unknown } | undefined)?.days ?? 1;
+  if (days !== 1 && days !== 3 && days !== 7) {
+    throw new AppError(400, 'INVALID_INPUT', 'Thời gian đẩy tin chỉ là 1, 3 hoặc 7 ngày.', 'days');
+  }
+  return { days: days as 1 | 3 | 7 };
+});
+
 export const featureBody = z.unknown().transform((body) => {
   const packageId = (body as { packageId?: unknown } | undefined)?.packageId;
   if (typeof packageId !== 'string' || !packageId.trim() || packageId.length > 100) {
@@ -413,7 +422,7 @@ export const adminListingQuery = z.record(z.string(), z.unknown()).transform((qu
   /** Tìm trong tiêu đề, họ tên hoặc email người đăng */
   q: query.q ? text(query.q, 'q', 1, 100) : undefined,
   /** Gói đang dùng của người đăng; gói hết hạn tính là PERSONAL */
-  tier: query.tier ? choice(query.tier, ['PERSONAL', 'BASIC', 'PRO'] as const) : undefined,
+  tier: query.tier ? choice(query.tier, ['PERSONAL', 'BASIC', 'GROWING', 'PRO'] as const) : undefined,
   /** flagged=1: chỉ tin bị gắn cờ nội dung (số điện thoại, link, hàng cấm), tính cả bản sửa chờ duyệt */
   flagged: query.flagged === '1',
   /** offender=1: chỉ tin của người đăng tái phạm (từ 3 lần bị từ chối / gỡ trong 30 ngày) */

@@ -2,12 +2,12 @@ import { ListingStatus } from '@prisma/client';
 import { emit } from '../../../common/events/domain-events.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { prisma } from '../../../lib/prisma.js';
-import { storePackageForUser, withQuotaTransaction } from '../../commerce/index.js';
+import { withQuotaTransaction } from '../../commerce/index.js';
 import { captureListingHold, holdForListing } from '../../credits/index.js';
 import { AUTO_EXTEND_DAYS, extraDaysCredits } from '../display-pricing.js';
 import { addableDays, addDays, isExpired, normalizeTitle } from '../listing-lifecycle.js';
 import type { Db } from '../repositories/listing.repository.js';
-import { findDayPacks } from '../repositories/posting-quota.repository.js';
+import { displayRuleOf, listingPricing } from './posting-quota.service.js';
 
 /** Ẩn các tin đang hiển thị đã quá hạn; trả về số tin vừa ẩn */
 export async function expireDueListings(now = new Date()) {
@@ -87,13 +87,13 @@ export async function autoExtendDueListings(now = new Date()) {
         if (!listing?.autoExtend || listing.status !== ListingStatus.AVAILABLE || !listing.expiresAt || !listing.category) return false;
         if (listing.expiresAt.getTime() > addDays(now, 1).getTime()) return false;
         target = { id, ownerId: listing.ownerId, title: listing.title, images: listing.images, expiresAt: listing.expiresAt };
-        const [plan, packs] = await Promise.all([storePackageForUser(tx, listing.ownerId, now), findDayPacks(tx)]);
-        if (!plan.package.autoExtend) {
+        const { plan, book } = await listingPricing(tx, listing.ownerId, now);
+        if (!plan.autoExtend) {
           await tx.listing.update({ where: { id }, data: { autoExtend: false } });
           return false;
         }
         if (addableDays(listing.expiresAt, now, listing.category.maxDisplayDays) < AUTO_EXTEND_DAYS) return false;
-        const credits = extraDaysCredits(AUTO_EXTEND_DAYS, listing.category, packs, plan.package);
+        const credits = extraDaysCredits(AUTO_EXTEND_DAYS, displayRuleOf(listing.category, book), plan);
         await spendForListing(tx, listing.ownerId, id, credits, `Tự gia hạn tin ${AUTO_EXTEND_DAYS} ngày · ${listing.title}`);
         await tx.listing.update({ where: { id }, data: { expiresAt: addDays(listing.expiresAt, AUTO_EXTEND_DAYS) } });
         return credits;

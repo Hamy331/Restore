@@ -77,7 +77,9 @@ export async function publishDraft(ownerId: string, id: string, payWithCredits =
     const now = new Date();
     assertNoContentFlags(acceptFlags, data.title, data.description);
     await assertNotDuplicate(tx, ownerId, data, { excludeId: id, allowDuplicate, now });
-    const price = await assertPostingSlot(tx, ownerId, now, { categoryId: data.categoryId, daily: true, payWithCredits, excludeId: id });
+    const price = await assertPostingSlot(tx, ownerId, now, {
+      categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, daily: true, payWithCredits, excludeId: id,
+    });
     const display = await resolveDisplay(tx, ownerId, now, category, data);
     await updateOwnedListing(tx, id, ownerId, ListingStatus.DRAFT, { status: ListingStatus.PENDING, publishedAt: now, paidCredits: price,
       condition: data.condition, flagged: isFlagged(data.title, data.description), displayDays: display.displayDays, startsAt: display.startsAt, paidDays: display.paidDays });

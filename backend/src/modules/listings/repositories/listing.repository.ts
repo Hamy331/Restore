@@ -192,7 +192,7 @@ export const adminCompareSelect = {
 function sellerTierWhere(tier: StoreTier, now: Date): Prisma.ListingWhereInput {
   const active = { startsAt: { lte: now }, endsAt: { gt: now } };
   if (tier !== 'PERSONAL') return { owner: { storeSubscription: { is: { ...active, package: { tier } } } } };
-  return { owner: { NOT: { storeSubscription: { is: { ...active, package: { tier: { in: ['BASIC', 'PRO'] } } } } } } };
+  return { owner: { NOT: { storeSubscription: { is: { ...active, package: { tier: { in: ['BASIC', 'GROWING', 'PRO'] } } } } } } };
 }
 
 export type AdminListingFilters = { status?: ListingStatus; q?: string; tier?: StoreTier; edit?: 'PENDING'; flagged?: boolean; ownerIds?: string[] };

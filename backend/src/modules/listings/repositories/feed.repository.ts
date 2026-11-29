@@ -126,7 +126,7 @@ function sellerMatch(sellers: SellerKind[]) {
   return Prisma.sql`(CASE
     WHEN EXISTS (SELECT 1 FROM "Shop" s WHERE s."ownerId" = l."ownerId"
       AND (s.status = 'APPROVED' OR s."verificationType" IS NOT NULL)) THEN 'PRO'
-    WHEN sp.tier::text IN ('BASIC', 'PRO') THEN 'BASIC'
+    WHEN sp.tier::text IN ('BASIC', 'GROWING', 'PRO') THEN 'BASIC'
     ELSE 'PERSONAL' END) = ANY(${tiers}::text[])`;
 }
 
