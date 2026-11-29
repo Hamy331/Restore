@@ -3962,6 +3962,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansUpgrade => 'Upgrade';
 
   @override
+  String get plansDowngrade => 'Downgrade';
+
+  @override
   String get plansInUse => 'Current';
 
   @override
@@ -6993,12 +6996,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insOpenCount(int count) {
-    return '$count opens';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opens',
+      one: '1 open',
+    );
+    return '$_temp0';
   }
 
   @override
   String insAbsoluteIncrease(int count) {
-    return 'Up $count opens from the previous period';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opens',
+      one: '1 open',
+    );
+    return 'Up $_temp0 from the previous period';
   }
 
   @override
@@ -7040,7 +7055,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insOpenDay(String date, int views) {
-    return '$date: $views opens';
+    String _temp0 = intl.Intl.pluralLogic(
+      views,
+      locale: localeName,
+      other: '$views opens',
+      one: '1 open',
+    );
+    return '$date: $_temp0';
   }
 
   @override

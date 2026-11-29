@@ -6926,6 +6926,12 @@ abstract class AppLocalizations {
   /// **'Upgrade'**
   String get plansUpgrade;
 
+  /// No description provided for @plansDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Downgrade'**
+  String get plansDowngrade;
+
   /// No description provided for @plansInUse.
   ///
   /// In en, this message translates to:
@@ -11896,13 +11902,13 @@ abstract class AppLocalizations {
   /// No description provided for @insOpenCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} opens'**
+  /// **'{count, plural, =1{1 open} other{{count} opens}}'**
   String insOpenCount(int count);
 
   /// No description provided for @insAbsoluteIncrease.
   ///
   /// In en, this message translates to:
-  /// **'Up {count} opens from the previous period'**
+  /// **'Up {count, plural, =1{1 open} other{{count} opens}} from the previous period'**
   String insAbsoluteIncrease(int count);
 
   /// No description provided for @insNotMeasured.
@@ -11968,7 +11974,7 @@ abstract class AppLocalizations {
   /// No description provided for @insOpenDay.
   ///
   /// In en, this message translates to:
-  /// **'{date}: {views} opens'**
+  /// **'{date}: {views, plural, =1{1 open} other{{views} opens}}'**
   String insOpenDay(String date, int views);
 
   /// No description provided for @listingVideoTitle.

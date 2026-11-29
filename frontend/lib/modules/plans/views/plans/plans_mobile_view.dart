@@ -374,6 +374,8 @@ class _PlanList extends StatelessWidget {
           ? l10n.plansRenew
           : active == null
           ? l10n.plansBuy
+          : lower
+          ? l10n.plansDowngrade
           : l10n.plansUpgrade,
       onAction: free || lower || unavailable || busy
           ? null

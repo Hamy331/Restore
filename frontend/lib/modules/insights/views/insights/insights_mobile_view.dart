@@ -90,7 +90,9 @@ class InsightsMobileView extends StatelessWidget {
               ListTile(
                 key: ValueKey('ins-lifetime-${item.id}'),
                 contentPadding: EdgeInsets.zero,
-                title: Text(item.title),
+                title: Text(
+                  item.title.trim().isEmpty ? l.draftUntitled : item.title,
+                ),
                 subtitle: Text(l.insOpenCount(item.totalViews)),
                 onTap: () =>
                     _push(context, ProductDetailView.location(item.id)),

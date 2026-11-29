@@ -3881,6 +3881,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansUpgrade => 'Nâng cấp';
 
   @override
+  String get plansDowngrade => 'Hạ gói';
+
+  @override
   String get plansInUse => 'Đang dùng';
 
   @override

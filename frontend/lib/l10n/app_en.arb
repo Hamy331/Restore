@@ -2243,6 +2243,7 @@
   "plansBuy": "Get this plan",
   "plansRenew": "Renew",
   "plansUpgrade": "Upgrade",
+  "plansDowngrade": "Downgrade",
   "plansInUse": "Current",
   "plansLowerLocked": "Available when your current plan ends",
   "plansNote": "Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.",
@@ -4098,7 +4099,7 @@
   },
   "insProfessionalRequired": "Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.",
   "insLifetimeViews": "Lifetime opens per listing",
-  "insOpenCount": "{count} opens",
+  "insOpenCount": "{count, plural, =1{1 open} other{{count} opens}}",
   "@insOpenCount": {
     "placeholders": {
       "count": {
@@ -4106,7 +4107,7 @@
       }
     }
   },
-  "insAbsoluteIncrease": "Up {count} opens from the previous period",
+  "insAbsoluteIncrease": "Up {count, plural, =1{1 open} other{{count} opens}} from the previous period",
   "@insAbsoluteIncrease": {
     "placeholders": {
       "count": {
@@ -4144,7 +4145,7 @@
   "insPartialPeriod": "This period is partially measured; figures start when collection began.",
   "insNoData": "No data recorded for this period.",
   "insAskShop": "Ask about my Shop",
-  "insOpenDay": "{date}: {views} opens",
+  "insOpenDay": "{date}: {views, plural, =1{1 open} other{{views} opens}}",
   "@insOpenDay": {
     "placeholders": {
       "date": {

@@ -38,6 +38,7 @@ Future<void> _pump(
 }
 
 void main() {
+  _englishPlurals();
   testWidgets(
     'shows fixed full-week periods, opens, top listings, keywords and Feeds',
     (tester) async {
@@ -73,11 +74,13 @@ void main() {
           days: 7,
           listingViews: [
             InsightListing(id: 'a', title: 'Tủ gỗ', totalViews: 81),
+            InsightListing(id: 'b', title: ' ', totalViews: 1),
           ],
         ),
       ),
     );
     expect(find.text('81 lượt mở'), findsOneWidget);
+    expect(find.text('Chưa có tiêu đề'), findsOneWidget);
     expect(find.byKey(const ValueKey('ins-period')), findsNothing);
     expect(find.byKey(const ValueKey('ins-kpi-views')), findsNothing);
     expect(find.text('Shop Professional'), findsWidgets);
@@ -161,4 +164,13 @@ class _FixedInsights implements InsightsRepository {
   final SellerInsights value;
   @override
   Future<SellerInsights> load(int days) async => value;
+}
+
+void _englishPlurals() {
+  test('English open counts use the singular for one', () async {
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(l.insOpenCount(1), '1 open');
+    expect(l.insOpenCount(5), '5 opens');
+    expect(l.insAbsoluteIncrease(1), 'Up 1 open from the previous period');
+  });
 }

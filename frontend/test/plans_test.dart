@@ -282,7 +282,9 @@ void main() {
     expect(basic.onAction, isNull);
     expect(find.text('Chọn được khi gói hiện tại hết hạn'), findsOneWidget);
     expect(find.text('Gia hạn'), findsOneWidget);
-    expect(find.text('Nâng cấp'), findsNWidgets(2));
+    // Basic thấp hơn gói đang dùng: ghi "Hạ gói", không ghi "Nâng cấp"
+    expect(find.text('Hạ gói'), findsOneWidget);
+    expect(find.text('Nâng cấp'), findsOneWidget);
     await tester.tap(find.text('Năm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gia hạn'));

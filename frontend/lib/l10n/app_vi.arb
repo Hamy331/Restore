@@ -2036,6 +2036,7 @@
   "plansBuy": "Mua gói",
   "plansRenew": "Gia hạn",
   "plansUpgrade": "Nâng cấp",
+  "plansDowngrade": "Hạ gói",
   "plansInUse": "Đang dùng",
   "plansLowerLocked": "Chọn được khi gói hiện tại hết hạn",
   "plansNote": "Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.",
