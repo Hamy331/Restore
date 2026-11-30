@@ -52,7 +52,8 @@ Future<PostingLimitAction?> showPostingLimitSheet(
   final price = categoryQuota.extraCredits ?? 0;
   final canPay = categoryQuota.canPayWithCredits;
   final enough = quota.walletAvailable >= price;
-  final categoryName = categoryQuota.groupName ?? category.name.of(context);
+  final categoryName =
+      categoryQuota.groupLabel(l10n.localeName) ?? category.name.of(context);
 
   final message = switch (block) {
     PostingQuotaBlock.category => l10n.postingLimitMessage(

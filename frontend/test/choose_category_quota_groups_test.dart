@@ -119,17 +119,79 @@ class _NoListings implements ListingsRepository {
       throw UnsupportedError('Không được gọi kho tin đăng trong test này');
 }
 
+const _home = CategoryModel(
+  id: 'home',
+  name: LocalizedText({'vi': 'Nhà cửa'}),
+  description: LocalizedText({}),
+  subcategories: [
+    SubcategoryModel(id: 'ban-ghe', name: LocalizedText({'vi': 'Bàn ghế'})),
+    SubcategoryModel(id: 'quat', name: LocalizedText({'vi': 'Quạt'})),
+  ],
+);
+
+final _homeQuota = PostingQuota.fromJson({
+  'tier': 'PERSONAL',
+  'accountType': 'personal',
+  'wallet': {'available': 0},
+  'total': {'used': 1, 'limit': 30},
+  'categories': [
+    {
+      'categoryId': 'home',
+      'used': 1,
+      'limit': 30,
+      'freeAvailable': true,
+      'extraCredits': 9,
+      'displayDays': 45,
+    },
+  ],
+  'groups': [
+    {
+      'groupId': 'home-accessories',
+      'name': 'Nội thất',
+      'names': {'vi': 'Nội thất', 'en': 'Home & garden'},
+      'categoryId': 'home',
+      'used': 1,
+      'limit': 30,
+      'extraCredits': 9,
+      'cycleEndsAt': '2026-11-30T17:00:00Z',
+      'members': [
+        {'subcategoryId': 'ban-ghe'},
+        {'subcategoryId': 'quat'},
+      ],
+    },
+  ],
+});
+
+class _FixedCategories implements CategoryRepository {
+  final List<CategoryModel> value;
+  _FixedCategories(this.value);
+  @override
+  Future<List<CategoryModel>> getCategories() async => value;
+}
+
+class _FixedQuota implements PostingQuotaRepository {
+  final PostingQuota value;
+  _FixedQuota(this.value);
+  @override
+  Future<PostingQuota> getQuota() async => value;
+}
+
 Future<({CreateListingBloc bloc, GoRouter router})> _open(
-  WidgetTester tester,
-) async {
+  WidgetTester tester, {
+  List<CategoryModel>? categories,
+  PostingQuota? quota,
+  Locale locale = const Locale('vi'),
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final bloc =
       CreateListingBloc(
           listingsRepository: _NoListings(),
-          categoryRepository: _Categories(),
-          postingQuotaRepository: _Quota(),
+          categoryRepository: categories == null
+              ? _Categories()
+              : _FixedCategories(categories),
+          postingQuotaRepository: quota == null ? _Quota() : _FixedQuota(quota),
         )
         ..add(const CategoriesRequested())
         ..add(const PostingQuotaRequested());
@@ -156,7 +218,7 @@ Future<({CreateListingBloc bloc, GoRouter router})> _open(
         builder: (_, _) => MaterialApp.router(
           routerConfig: router,
           theme: AppTheme.lightTheme,
-          locale: const Locale('vi'),
+          locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
         ),
@@ -177,12 +239,63 @@ void main() {
     await tester.tap(find.text('Xe cộ'));
     await tester.pumpAndSettle();
 
+    // Thẻ tóm tắt ghi tên nhóm và ngày cấp lại một lần; nhóm phụ tùng chờ chọn loại nên chưa hiện
+    final summary = find.byKey(const ValueKey('group-quota-summary'));
+    expect(summary, findsOneWidget);
+    Finder inSummary(String text) =>
+        find.descendant(of: summary, matching: find.text(text));
+    expect(inSummary('Lượt đăng miễn phí kỳ này'), findsOneWidget);
+    expect(inSummary('Ô tô · Xe máy'), findsOneWidget);
+    expect(inSummary('Xe đạp'), findsOneWidget);
+    expect(inSummary('Cấp lại 1/12'), findsNWidgets(2));
+    expect(inSummary('Phụ tùng xe khác'), findsNothing);
+    // Danh mục có nhiều nhóm: mỗi dòng có nhãn ngắn, không lặp tên nhóm
+    expect(find.text('Đã dùng hết 1 lượt'), findsNWidgets(2));
+    expect(find.text('Còn 3/5 lượt'), findsNWidgets(2));
+    expect(find.textContaining('lượt · cấp lại'), findsNothing);
+    expect(find.byIcon(AppIcons.lock), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tiếng Anh dùng tên nhóm tiếng Anh, không trộn tiếng Việt', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      categories: [_home],
+      quota: _homeQuota,
+      locale: const Locale('en'),
+    );
+    await tester.tap(find.text('Nhà cửa'));
+    await tester.pumpAndSettle();
+
+    final summary = find.byKey(const ValueKey('group-quota-summary'));
     expect(
-      find.text('Ô tô · Xe máy: còn 0/1 lượt · cấp lại 1/12'),
+      find.descendant(of: summary, matching: find.text('Home & garden')),
       findsOneWidget,
     );
-    expect(find.text('Xe đạp: còn 3/5 lượt · cấp lại 1/12'), findsOneWidget);
-    expect(find.byIcon(AppIcons.lock), findsOneWidget);
+    expect(find.text('Nội thất'), findsNothing);
+    expect(find.text('Free submissions this period'), findsOneWidget);
+    expect(find.text('29/30 left'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('danh mục chỉ có một nhóm thì dòng con không lặp nhãn', (
+    tester,
+  ) async {
+    await _open(tester, categories: [_home], quota: _homeQuota);
+    await tester.tap(find.text('Nhà cửa'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('group-quota-summary')), findsOneWidget);
+    expect(find.text('Nội thất'), findsOneWidget);
+    expect(
+      find.text('Còn 29/30 lượt'),
+      findsOneWidget,
+      reason: 'chỉ ở thẻ tóm tắt',
+    );
+    expect(find.text('Bàn ghế'), findsOneWidget);
+    expect(find.text('Quạt'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

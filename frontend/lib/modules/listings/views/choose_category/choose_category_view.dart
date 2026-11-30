@@ -278,6 +278,27 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
 
     final parent = _parent;
     if (parent != null) {
+      // Các nhóm hạn mức trong danh mục cha: tên nhóm và ngày cấp lại hiện một lần
+      // ở thẻ tóm tắt, từng dòng chỉ hiện nhãn ngắn khi cần phân biệt nhóm hoặc đã hết lượt
+      final groups = <String, CategoryPostingQuota>{};
+      for (final sub in parent.subcategories) {
+        final rule = quotaOf(parent, sub.id);
+        if (rule?.groupId != null) {
+          groups.putIfAbsent(rule!.groupId!, () => rule);
+        }
+      }
+      Widget? subFooter(String subId) {
+        if (state.quota?.needsAttributes(subId) ?? false) {
+          return footerOf(parent, subId);
+        }
+        final rule = quotaOf(parent, subId);
+        if (rule == null) return null;
+        if (rule.groupId != null && groups.length <= 1 && !rule.isFull) {
+          return null;
+        }
+        return CategoryQuotaLabel(quota: rule);
+      }
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -289,6 +310,8 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
             emphasized: true,
             onTap: () => setState(() => _parent = null),
           ),
+          if (groups.isNotEmpty)
+            GroupQuotaSummary(groups: groups.values.toList()),
           for (final sub in parent.subcategories)
             _CategoryRow(
               title: sub.name.of(context),
@@ -297,7 +320,7 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
                   draft.categoryId == parent.id &&
                   draft.subcategoryId == sub.id,
               isLocked: locked(parent, sub.id),
-              footer: footerOf(parent, sub.id),
+              footer: subFooter(sub.id),
               onTap: () => _select(parent, sub.id),
             ),
         ],

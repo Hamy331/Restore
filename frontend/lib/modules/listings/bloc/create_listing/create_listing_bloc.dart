@@ -242,7 +242,8 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     DraftSaveRequested event,
     Emitter<CreateListingState> emit,
   ) async {
-    if (state.videoUploading || state.saveDraftStatus == RequestStatus.loading) {
+    if (state.videoUploading ||
+        state.saveDraftStatus == RequestStatus.loading) {
       return;
     }
     // Đã giữ đủ số tin nháp của gói: báo ngay, không gọi API

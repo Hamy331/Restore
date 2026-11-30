@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:restore/shared/models/localized_text.dart';
 import 'display_pricing.dart';
 import 'listing_enums.dart';
 
@@ -53,10 +54,18 @@ class CategoryPostingQuota extends Equatable {
   final List<String> groupIds;
   final String? groupId;
   final String? groupName;
+
+  /// Tên nhóm theo ngôn ngữ (vi do admin đặt, en ghép từ danh mục)
+  final LocalizedText? groupNames;
   final int? cycleMonths;
   final DateTime? cycleStartsAt;
   final DateTime? cycleEndsAt;
   final bool? freeAvailable;
+
+  /// Tên nhóm theo ngôn ngữ [languageCode]; API cũ chỉ có tên tiếng Việt
+  String? groupLabel(String languageCode) =>
+      groupNames?.resolve(languageCode.split(RegExp(r'[_-]')).first) ??
+      groupName;
 
   const CategoryPostingQuota({
     required this.categoryId,
@@ -73,6 +82,7 @@ class CategoryPostingQuota extends Equatable {
     this.groupIds = const [],
     this.groupId,
     this.groupName,
+    this.groupNames,
     this.cycleMonths,
     this.cycleStartsAt,
     this.cycleEndsAt,
@@ -143,6 +153,7 @@ class CategoryPostingQuota extends Equatable {
     groupIds,
     groupId,
     groupName,
+    groupNames,
     cycleMonths,
     cycleStartsAt,
     cycleEndsAt,
@@ -187,6 +198,9 @@ class QuotaGroupMember extends Equatable {
 class GroupPostingQuota extends Equatable {
   final String groupId;
   final String name;
+
+  /// Tên theo ngôn ngữ; thiếu bản dịch thì dùng [name]
+  final LocalizedText? names;
   final String? categoryId;
   final int cycleMonths;
   final int used;
@@ -200,6 +214,7 @@ class GroupPostingQuota extends Equatable {
   const GroupPostingQuota({
     required this.groupId,
     required this.name,
+    this.names,
     this.categoryId,
     this.cycleMonths = 1,
     required this.used,
@@ -224,6 +239,9 @@ class GroupPostingQuota extends Equatable {
     return GroupPostingQuota(
       groupId: '${json['groupId']}',
       name: '${json['name'] ?? json['groupName'] ?? ''}',
+      names: json['names'] is Map
+          ? LocalizedText.fromJson(json['names'])
+          : null,
       categoryId: json['categoryId'] as String?,
       cycleMonths: (json['cycleMonths'] as num?)?.toInt() ?? 1,
       used: used,
@@ -243,6 +261,7 @@ class GroupPostingQuota extends Equatable {
       GroupPostingQuota(
         groupId: groupId,
         name: details['groupName'] as String? ?? name,
+        names: names,
         categoryId: details['categoryId'] as String? ?? categoryId,
         cycleMonths: cycleMonths,
         used: (details['used'] as num?)?.toInt() ?? used,
@@ -259,6 +278,7 @@ class GroupPostingQuota extends Equatable {
       GroupPostingQuota(
         groupId: groupId,
         name: name,
+        names: names,
         categoryId: categoryId,
         cycleMonths: cycleMonths,
         used: used,
@@ -274,6 +294,7 @@ class GroupPostingQuota extends Equatable {
   List<Object?> get props => [
     groupId,
     name,
+    names,
     categoryId,
     cycleMonths,
     used,
@@ -414,6 +435,7 @@ class PostingQuota extends Equatable {
       groupIds: category.groupIds,
       groupId: group?.groupId,
       groupName: group?.name,
+      groupNames: group?.names,
       cycleMonths: group?.cycleMonths,
       cycleStartsAt: group?.cycleStartsAt,
       cycleEndsAt: group?.cycleEndsAt,

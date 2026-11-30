@@ -12,7 +12,7 @@ String postingQuotaRemainingText(
   CategoryPostingQuota quota,
 ) {
   final end = quota.cycleEndsAt;
-  final name = quota.groupName;
+  final name = quota.groupLabel(l10n.localeName);
   if (end != null && name != null) {
     return l10n.postingQuotaGroupRemaining(
       name,

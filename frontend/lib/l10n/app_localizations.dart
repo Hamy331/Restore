@@ -12108,6 +12108,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI couldn\'t write a suggestion. Please try again.'**
   String get aiComposeFailed;
+
+  /// No description provided for @postingQuotaLeftShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining}/{limit} left'**
+  String postingQuotaLeftShort(int remaining, int limit);
+
+  /// No description provided for @postingQuotaResetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets {date}'**
+  String postingQuotaResetShort(String date);
+
+  /// No description provided for @postingQuotaFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free submissions this period'**
+  String get postingQuotaFreeTitle;
 }
 
 class _AppLocalizationsDelegate

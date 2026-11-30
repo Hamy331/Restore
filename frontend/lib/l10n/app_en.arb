@@ -4184,5 +4184,25 @@
   "aiComposeCategory": "Category",
   "aiComposeApply": "Use this",
   "aiComposeUnavailable": "Writing with AI isn't available right now.",
-  "aiComposeFailed": "AI couldn't write a suggestion. Please try again."
+  "aiComposeFailed": "AI couldn't write a suggestion. Please try again.",
+  "postingQuotaLeftShort": "{remaining}/{limit} left",
+  "@postingQuotaLeftShort": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "postingQuotaResetShort": "Resets {date}",
+  "@postingQuotaResetShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "postingQuotaFreeTitle": "Free submissions this period"
 }

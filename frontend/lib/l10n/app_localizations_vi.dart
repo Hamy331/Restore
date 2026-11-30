@@ -6985,4 +6985,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiComposeFailed => 'AI chưa soạn được nội dung. Bạn thử lại nhé.';
+
+  @override
+  String postingQuotaLeftShort(int remaining, int limit) {
+    return 'Còn $remaining/$limit lượt';
+  }
+
+  @override
+  String postingQuotaResetShort(String date) {
+    return 'Cấp lại $date';
+  }
+
+  @override
+  String get postingQuotaFreeTitle => 'Lượt đăng miễn phí kỳ này';
 }

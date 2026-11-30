@@ -7139,4 +7139,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiComposeFailed =>
       'AI couldn\'t write a suggestion. Please try again.';
+
+  @override
+  String postingQuotaLeftShort(int remaining, int limit) {
+    return '$remaining/$limit left';
+  }
+
+  @override
+  String postingQuotaResetShort(String date) {
+    return 'Resets $date';
+  }
+
+  @override
+  String get postingQuotaFreeTitle => 'Free submissions this period';
 }
