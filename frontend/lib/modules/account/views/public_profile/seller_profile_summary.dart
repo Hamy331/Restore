@@ -46,7 +46,6 @@ class SellerProfileSummary extends StatelessWidget {
     required this.following,
     required this.onFollow,
     required this.onReviews,
-    this.onCall,
     this.onChat,
     this.onBack,
     this.onShare,
@@ -57,7 +56,7 @@ class SellerProfileSummary extends StatelessWidget {
   final ProfileData profile;
   final bool showShopLogo;
   final bool following;
-  final VoidCallback? onFollow, onCall;
+  final VoidCallback? onFollow;
 
   /// Desktop: nút Nhắn tin nằm cạnh nút Gọi trong thẻ (không có thanh dưới)
   final VoidCallback? onChat;
@@ -592,15 +591,6 @@ class _WideShopCard extends StatelessWidget {
                   label: Text(l.productChat),
                 ),
               ),
-            if (w.onCall != null)
-              action(
-                _CircleButton(
-                  key: const ValueKey('profile-call'),
-                  icon: Icons.phone_outlined,
-                  tooltip: l.listingCall,
-                  onPressed: w.onCall!,
-                ),
-              ),
             if (w.onShare != null)
               action(
                 _CircleButton(
@@ -702,7 +692,7 @@ class _ContactButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (w.onChat == null && w.onCall == null) return const SizedBox.shrink();
+    if (w.onChat == null) return const SizedBox.shrink();
     return Padding(
       padding: EdgeInsets.fromLTRB(0, 8, rightPadding, 0),
       child: Row(
@@ -721,9 +711,6 @@ class _ContactButtons extends StatelessWidget {
                 label: Text(l.productChat),
               ),
             ),
-          if (w.onChat != null && w.onCall != null) const SizedBox(width: 8),
-          if (w.onCall != null)
-            Expanded(child: SellerCallButton(onPressed: w.onCall!)),
         ],
       ),
     );
@@ -883,22 +870,6 @@ class _HeaderStat extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class SellerCallButton extends StatelessWidget {
-  const SellerCallButton({super.key, required this.onPressed});
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => FilledButton.icon(
-    style: FilledButton.styleFrom(
-      backgroundColor: storefrontOrange,
-      foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-    ),
-    onPressed: onPressed,
-    icon: const Icon(Icons.phone_in_talk_outlined, size: 18),
-    label: Text(AppLocalizations.of(context)!.listingCall),
   );
 }
 

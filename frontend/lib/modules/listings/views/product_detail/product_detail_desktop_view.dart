@@ -48,7 +48,6 @@ class ProductDetailDesktopView extends StatefulWidget {
 class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
   final _scrollController = ScrollController();
   late final AppLifecycleListener _lifecycle;
-  (String, String)? _visiblePhone;
 
   ProductDetailCubit get _cubit => context.read<ProductDetailCubit>();
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
@@ -85,6 +84,13 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
     final id = await showProductChatSheet(context, detail);
     if (!mounted || id == null) return;
     openListingConversation(context, id);
+  }
+
+  /// Trả giá: mở form đề nghị giá, gửi xong báo bằng toast kèm nút mở cuộc trò chuyện
+  Future<void> _onOffer(ProductDetail detail) async {
+    if (!_signedIn()) return;
+    final id = await showProductOfferSheet(context, detail);
+    if (mounted && id != null) showOfferSentToast(context, id);
   }
 
   Future<void> _onPromote(ProductDetail detail) async {
@@ -179,13 +185,6 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
   }) {
     final category = detail.category;
     final categoryId = detail.listing.categoryId ?? category?.id;
-    final phone = detail.seller.phone?.trim() ?? '';
-    final canShowPhone = RegExp(
-      r'^\+?[0-9]{7,15}$',
-    ).hasMatch(phone.replaceAll(RegExp(r'[\s().-]'), ''));
-    final phoneKey = (detail.listing.id, phone);
-    final phoneVisible = canShowPhone && _visiblePhone == phoneKey;
-
     final details = <Widget>[
       if (detail.listing.videoUrl case final url?) ListingVideoPlayer(url: url),
       ProductDetailDescription(description: detail.listing.description),
@@ -195,7 +194,9 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
           values: detail.listing.attributes,
         ),
       ProductDetailSafetyTips(
-        onReport: () => reportListing(context, detail.listing.id),
+        onReport: detail.isOwner
+            ? null
+            : () => reportListing(context, detail.listing.id),
       ),
     ];
 
@@ -210,7 +211,10 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
               onPressed: () =>
                   context.canPop() ? context.pop() : context.go('/home'),
             ),
-            ProductDetailActions(listingId: detail.listing.id),
+            ProductDetailActions(
+              listingId: detail.listing.id,
+              canReport: !detail.isOwner,
+            ),
           ],
         ),
       ),
@@ -283,16 +287,7 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
                               isSubmitting: submitting,
                               onChat: () => _onChat(detail),
                               onSave: _save,
-                              callLabel: phoneVisible
-                                  ? phone
-                                  : _l10n.listingShowPhone,
-                              onCall: canShowPhone
-                                  ? () => setState(() {
-                                      _visiblePhone = phoneVisible
-                                          ? null
-                                          : phoneKey;
-                                    })
-                                  : null,
+                              onOffer: () => _onOffer(detail),
                               onEdit: () => _onEdit(detail),
                               onBoost: () => _onPromote(detail),
                               onFeature: () => _onPromote(detail),

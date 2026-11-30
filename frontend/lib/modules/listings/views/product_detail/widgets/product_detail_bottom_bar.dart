@@ -13,8 +13,7 @@ class ProductDetailBottomBar extends StatelessWidget {
   final bool isSubmitting;
   final VoidCallback onChat;
   final VoidCallback onSave;
-  final VoidCallback? onCall;
-  final String? callLabel;
+  final VoidCallback onOffer;
   final VoidCallback onEdit;
   final VoidCallback onBoost;
   final VoidCallback onFeature;
@@ -25,8 +24,7 @@ class ProductDetailBottomBar extends StatelessWidget {
     required this.isSubmitting,
     required this.onChat,
     required this.onSave,
-    required this.onCall,
-    this.callLabel,
+    required this.onOffer,
     required this.onEdit,
     required this.onBoost,
     required this.onFeature,
@@ -90,9 +88,11 @@ class ProductDetailBottomBar extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: AppCompactActionButton(
-                  label: callLabel ?? l10n.listingCall,
+                  label: l10n.productMakeOffer,
                   secondary: true,
-                  onPressed: onCall,
+                  onPressed: detail.canMakeOffer && detail.isAvailable
+                      ? onOffer
+                      : null,
                 ),
               ),
               const SizedBox(width: 8),

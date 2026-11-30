@@ -30,7 +30,7 @@ class _SlowRepository implements ProductDetailRepository {
 
 void main() {
   testWidgets(
-    'desktop places offers above the shop and reveals the phone in place',
+    'desktop places offers above the shop and never shows the seller phone',
     (tester) async {
       tester.view.physicalSize = const Size(1024, 1000);
       tester.view.devicePixelRatio = 1;
@@ -91,11 +91,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final phone = find.text('Show phone number');
+      final makeOffer = find.text('Make offer');
       final offer = find.text('Negotiate price');
       final seller = find.text('Camera Shop');
       expect(
-        tester.getTopLeft(phone).dy,
+        tester.getTopLeft(makeOffer).dy,
         lessThan(tester.getTopLeft(offer).dy),
       );
       expect(
@@ -106,10 +106,8 @@ void main() {
       expect(find.text('Quick chat'), findsOneWidget);
       expect(find.text('ReStore partner'), findsOneWidget);
       expect(find.text('0912 345 678'), findsNothing);
-      await tester.tap(phone);
-      await tester.pumpAndSettle();
-      expect(find.text('0912 345 678'), findsOneWidget);
-      expect(phone, findsNothing);
+      expect(find.text('Show phone number'), findsNothing);
+      expect(find.text('Call'), findsNothing);
       expect(tester.takeException(), isNull);
       cubit.pauseLiveUpdates();
     },
