@@ -7069,7 +7069,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingVideoLimits =>
-      'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM';
+      '1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String get listingVideoCancel => 'Cancel';
+
+  @override
+  String get listingVideoRetry => 'Retry';
 
   @override
   String get listingVideoProfessional =>

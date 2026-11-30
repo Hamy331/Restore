@@ -3902,7 +3902,9 @@
     }
   },
   "listingVideoTitle": "Video sản phẩm",
-  "listingVideoLimits": "Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM",
+  "listingVideoLimits": "1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM",
+  "listingVideoCancel": "Huỷ",
+  "listingVideoRetry": "Thử lại",
   "listingVideoProfessional": "Video chỉ dành cho Shop Professional đang có hiệu lực.",
   "listingVideoAdd": "Thêm video",
   "listingVideoRemove": "Xoá video khỏi tin",

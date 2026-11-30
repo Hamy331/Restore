@@ -11986,8 +11986,20 @@ abstract class AppLocalizations {
   /// No description provided for @listingVideoLimits.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM'**
+  /// **'1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM'**
   String get listingVideoLimits;
+
+  /// No description provided for @listingVideoCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get listingVideoCancel;
+
+  /// No description provided for @listingVideoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get listingVideoRetry;
 
   /// No description provided for @listingVideoProfessional.
   ///

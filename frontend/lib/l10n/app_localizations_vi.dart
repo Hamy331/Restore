@@ -6917,7 +6917,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingVideoLimits =>
-      'Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM';
+      '1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String get listingVideoCancel => 'Huỷ';
+
+  @override
+  String get listingVideoRetry => 'Thử lại';
 
   @override
   String get listingVideoProfessional =>
