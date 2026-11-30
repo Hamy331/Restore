@@ -1,47 +1,154 @@
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 
+import '../models/display_pricing.dart';
+import '../models/posting_quota.dart';
 import 'posting_quota_mock_data.dart';
 
-/// Số tin đã dùng của từng chuyên mục khi chạy dữ liệu mẫu, giữ trong bộ
-/// nhớ suốt phiên. Đăng tin mẫu xong thì tăng lên để giao diện hạn mức
-/// cập nhật giống khi có API.
+/// Lượt đã gửi đăng theo nhóm trong kỳ của dữ liệu mẫu.
+/// Ẩn hoặc bán tin không trả lượt; tin trả xu không gọi recordPublished.
 class MockPostingQuotaStore {
   MockPostingQuotaStore._();
 
-  static List<Map> get _seed =>
-      (PostingQuotaMockData.quota['categories'] as List).cast<Map>();
-
   static final Map<String, int> used = {
-    for (final item in _seed) item['categoryId'] as String: item['used'] as int,
+    for (final group in PostingQuotaMockData.groups)
+      group['groupId'] as String: group['used'] as int,
+  };
+  static final Map<String, String> _cycleStarts = {
+    for (final group in PostingQuotaMockData.groups)
+      group['groupId'] as String: PostingQuotaMockData.cycle(
+        DateTime.now(),
+        group['cycleMonths'] as int,
+      )['cycleStartsAt']!,
   };
 
-  /// Giới hạn theo gói đang test: Bán chuyên 15, Cửa hàng 30 tin mỗi
-  /// chuyên mục; Cá nhân theo bảng từng chuyên mục
-  static int limitOf(String categoryId) {
-    switch (DevPlanOverride.plan.value) {
-      case SubscriptionPlan.basic:
-        return PostingQuotaMockData.proLimit;
-      case SubscriptionPlan.shop:
-        return PostingQuotaMockData.shopLimit;
-      case SubscriptionPlan.personal:
-        break;
+  static int _discount(int credits, int discount) =>
+      (credits * (100 - discount) + 99) ~/ 100;
+
+  static PostingQuota quota({DateTime? now}) {
+    final current = now ?? DateTime.now();
+    final plan = DevPlanOverride.plan.value;
+    final multiplier = switch (plan) {
+      SubscriptionPlan.personal => 100,
+      SubscriptionPlan.basic => 150,
+      SubscriptionPlan.growing => 200,
+      SubscriptionPlan.shop => 300,
+    };
+    final discount = switch (plan) {
+      SubscriptionPlan.personal => 0,
+      SubscriptionPlan.basic => 5,
+      SubscriptionPlan.growing => 7,
+      SubscriptionPlan.shop => 8,
+    };
+    final display = DisplayPricing(
+      freeDaysPercent: switch (plan) {
+        SubscriptionPlan.growing => 110,
+        SubscriptionPlan.shop => 120,
+        _ => 100,
+      },
+      extendDiscountPercent: discount,
+    );
+    final seed = PostingQuotaMockData.quota;
+    final groups = [
+      for (final raw in seed['groups'] as List)
+        Map<String, dynamic>.from(raw as Map),
+    ];
+    for (final group in groups) {
+      final id = group['groupId'] as String;
+      final cycle = PostingQuotaMockData.cycle(
+        current,
+        group['cycleMonths'] as int,
+      );
+      if (_cycleStarts[id] != cycle['cycleStartsAt']) {
+        used[id] = 0;
+        _cycleStarts[id] = cycle['cycleStartsAt']!;
+      }
+      group.addAll(cycle);
+      group['used'] = used[id] ?? 0;
+      group['limit'] = (group['baseLimit'] as int) * multiplier ~/ 100;
+      group['freeAvailable'] = (group['used'] as int) < (group['limit'] as int);
+      group['extraCredits'] = _discount(group['extraCredits'] as int, discount);
     }
-    for (final item in _seed) {
-      if (item['categoryId'] == categoryId) return item['limit'] as int;
-    }
-    return PostingQuotaMockData.personalLimit;
+    return PostingQuota.fromJson({
+      ...seed,
+      'tier': plan.tier,
+      'accountType': plan == SubscriptionPlan.personal
+          ? 'personal'
+          : 'business',
+      'quotaMultiplierPercent': multiplier,
+      'defaultLimit': groups.first['limit'],
+      'total': {
+        'used': groups.fold<int>(
+          0,
+          (sum, group) => sum + (group['used'] as int),
+        ),
+        'limit': groups.fold<int>(
+          0,
+          (sum, group) => sum + (group['limit'] as int),
+        ),
+      },
+      'boost': {'freePerMonth': 0, 'freeLeft': 0, 'discountPercent': discount},
+      'display': {
+        ...Map<String, dynamic>.from(seed['display'] as Map),
+        'freeDaysPercent': display.freeDaysPercent,
+        'extendDiscountPercent': display.extendDiscountPercent,
+      },
+      'categories': [
+        for (final raw in seed['categories'] as List)
+          _category(
+            Map<String, dynamic>.from(raw as Map),
+            groups,
+            display,
+            discount,
+          ),
+      ],
+      'groups': groups,
+    });
   }
 
-  /// Giá xu một tin vượt hạn mức của chuyên mục
-  static int? extraCreditsOf(String categoryId) {
-    if (DevPlanOverride.plan.value != SubscriptionPlan.personal) return null;
-    for (final item in _seed) {
-      if (item['categoryId'] == categoryId) return item['extraCredits'] as int?;
-    }
-    return 5;
+  static Map<String, dynamic> _category(
+    Map<String, dynamic> category,
+    List<Map<String, dynamic>> groups,
+    DisplayPricing display,
+    int discount,
+  ) {
+    final groupIds = category['groupIds'] as List;
+    final selected = groups.where(
+      (group) => groupIds.contains(group['groupId']),
+    );
+    return {
+      ...category,
+      'used': selected.fold<int>(
+        0,
+        (sum, group) => sum + (group['used'] as int),
+      ),
+      'limit': selected.fold<int>(
+        0,
+        (sum, group) => sum + (group['limit'] as int),
+      ),
+      'freeAvailable': selected.any((group) => group['freeAvailable'] == true),
+      'displayDays': display.freeDaysFor(
+        category['displayDays'] as int,
+        maxDisplayDays: category['maxDisplayDays'] as int,
+      ),
+      'extraCredits': _discount(category['extraCredits'] as int, discount),
+      'boostCredits': _discount(category['boostCredits'] as int, discount),
+      'extendCredits': _discount(category['extendCredits'] as int, discount),
+    };
   }
 
-  static void recordPublished(String categoryId) =>
-      used[categoryId] = (used[categoryId] ?? 0) + 1;
+  static int limitOf(String categoryId) =>
+      quota().forCategory(categoryId).limit;
+  static int? extraCreditsOf(String categoryId) =>
+      quota().forCategory(categoryId).extraCredits;
+
+  static void recordPublished(
+    String categoryId, {
+    String? subcategoryId,
+    Map<String, dynamic> attributes = const {},
+  }) {
+    final group = quota().groupFor(subcategoryId, attributes);
+    if (group == null) return;
+    used[group.groupId] = (used[group.groupId] ?? 0) + 1;
+  }
 }

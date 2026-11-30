@@ -6,6 +6,7 @@ import { sanctionUser } from '../../users/index.js';
 import type { UserActionInput, UserListQuery } from '../admin.dto.js';
 import type { AuthUser } from '../../auth/repositories/auth.repository.js';
 import * as userRepository from '../repositories/user.repository.js';
+import { shopDisplayName } from '../../shops/shop-name.js';
 
 /** Hồ sơ của admin đang đăng nhập, từ bản ghi middleware xác thực đã đọc (không truy vấn lại) */
 export function getSelf({ id, email, fullName, username, role, status, suspendedUntil, updatedAt, createdAt }: AuthUser) {
@@ -29,7 +30,7 @@ export async function listMembers({ q, status, page, details, type }: UserListQu
         ...member,
         planTier: active ? storeSubscription!.package.tier : 'PERSONAL',
         planEndsAt: active ? storeSubscription!.endsAt : null,
-        shop: shop ? { name: shop.name, verified: shop.verificationType !== null } : null,
+        shop: shop ? { name: shopDisplayName(shop.name, member.fullName), verified: shop.verificationType !== null } : null,
       };
     }),
     total, page, counts,

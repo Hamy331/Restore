@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_category_circle.dart';
 import 'package:restore/shared/widgets/app_category_icon.dart';
 
 /// Hàng danh mục cuộn ngang: icon trong vòng tròn kem, tên bên dưới
-/// [onHotSaleTap] khác null thì thêm ô Hot sale (icon ngọn lửa) đứng đầu.
+/// [onHotSaleTap] khác null thì thêm ô Spotlight (icon ngọn lửa) đứng đầu.
 class HomeCategoryStrip extends StatelessWidget {
   final List<CategoryModel> categories;
   final ValueChanged<CategoryModel> onTap;
@@ -37,13 +36,7 @@ class HomeCategoryStrip extends StatelessWidget {
             return _StripItem(
               label: AppLocalizations.of(context)!.hotSaleTitle,
               onTap: hot,
-              icon: Image.asset(
-                AppImages.coreImages.hotSale,
-                width: 44,
-                height: 30,
-                errorBuilder: (_, _, _) =>
-                    const Icon(AppIcons.hot, size: 24, color: AppColors.error),
-              ),
+              icon: const Icon(AppIcons.hot, size: 30, color: AppColors.error),
             );
           }
           final category = categories[index - (hot == null ? 0 : 1)];

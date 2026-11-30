@@ -19,7 +19,7 @@ export const PERMISSION = {
 
   /** Mua gói cửa hàng: GET /stores/me, POST /stores/orders */
   STORE_PURCHASE: 'store:purchase',
-  /** Mua và dùng gói đẩy tin: GET /promotions/my, POST /promotions/redeem, POST /promotions/orders */
+  /** Xem lịch sử lượt quảng bá: GET /promotions/my */
   PROMOTION_PURCHASE: 'promotion:purchase',
   /** Ví Xu ReStore: /credits/wallet, /credits/transactions, /credits/topups */
   CREDIT_PURCHASE: 'credit:purchase',
@@ -45,7 +45,7 @@ export const PERMISSION = {
   LISTING_MODERATE: 'listing:moderate',
   /** Gói cửa hàng và đơn mua gói: /stores/admin/orders, /admin/store-packages, /admin/store-orders */
   STORE_ORDER_MANAGE: 'store:order-manage',
-  /** Quản lý gói và đơn đẩy tin: /promotions/packages, /promotions/admin/orders, /admin/promotion-orders */
+  /** Quản lý gói và xem lịch sử đơn đẩy tin: /promotions/packages, /admin/promotion-orders */
   PROMOTION_MANAGE: 'promotion:manage',
   /** Quản lý nội dung: ảnh bài viết, /admin/knowledge, /admin/tickets */
   CONTENT_MANAGE: 'content:manage',

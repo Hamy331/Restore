@@ -7,7 +7,7 @@ const orderUser = { select: { id: true, email: true, fullName: true } } as const
 export const findAllCategories = () => prisma.category.findMany({ orderBy: { name: 'asc' } });
 
 export const findPackagesByTier = (tiers: StoreTier[]) =>
-  prisma.storePackage.findMany({ where: { tier: { in: tiers } }, orderBy: { priorityLevel: 'asc' } });
+  prisma.storePackage.findMany({ where: { tier: { in: tiers }, active: true }, orderBy: { priorityLevel: 'asc' } });
 
 export const findPackage = (tx: Db, id: string) => tx.storePackage.findUnique({ where: { id } });
 
@@ -46,7 +46,7 @@ export async function decidePendingOrder(tx: Db, id: string, status: 'CONFIRMED'
 
 export const findSubscription = (tx: Db, userId: string) => tx.storeSubscription.findUnique({ where: { userId } });
 
-export const upsertSubscription = (tx: Db, userId: string, data: { packageId: string; categoryId: string; startsAt: Date; endsAt: Date }) =>
+export const upsertSubscription = (tx: Db, userId: string, data: { packageId: string; categoryId: string | null; periodMonths: number; startsAt: Date; endsAt: Date }) =>
   tx.storeSubscription.upsert({
     where: { userId },
     create: { userId, ...data },

@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 import { publicLocation } from '../catalog/index.js';
 import { findSubcategory } from '../catalog/category-tree.js';
+import { shopDisplayName } from '../shops/shop-name.js';
 import type {
   adminDecisionBody, autoExtendBody, extendBody, adminListingQuery, createListingBody, decisionBody, draftBody, favoritesQuery, featureBody, feedQuery, mineQuery, recommendedQuery, searchQuery, statusBody,
 } from './listing.validator.js';
@@ -42,6 +43,7 @@ export const listingSelect = {
   allowSale: true, allowExchange: true, exchangeWish: true, sellerType: true, attributes: true, location: true, reviewReason: true,
   condition: true,
   category: { select: { id: true, name: true } },
+  videoUrl: true,
   images: true,
   createdAt: true,
   viewCount: true,
@@ -66,7 +68,7 @@ export type ListingRecord = Prisma.ListingGetPayload<{ select: typeof listingSel
 export const revisionSelect = {
   status: true, title: true, description: true, price: true, isNegotiable: true,
   isFree: true, multipleUnits: true, meetUp: true, condition: true,
-  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true,
+  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true, videoUrl: true,
   reviewReason: true, submittedAt: true, updatedAt: true,
 } as const satisfies Prisma.ListingRevisionSelect;
 
@@ -101,7 +103,7 @@ export function toListingDto(listing: ListingRecord, owner = false) {
   const location = owner ? listing.location : publicLocation(listing.location);
   const address = listing.location as { province?: { name?: string }; ward?: { name?: string } } | null;
   const shopSummary = isPartner ? {
-    id: shop!.id, ownerId: publicOwner.id, name: shop!.name, logoUrl: shop!.logoUrl,
+    id: shop!.id, ownerId: publicOwner.id, name: shopDisplayName(shop!.name, publicOwner.fullName), logoUrl: shop!.logoUrl,
     accentColor: shop!.accentColor, verificationType: shop!.verificationType,
     ratingAverage: publicOwner.ratingAverage, ratingCount: publicOwner.ratingCount,
     soldCount: _count?.listings ?? 0,
@@ -130,7 +132,7 @@ export type ListingDto = ReturnType<typeof toListingDto>;
 
 /** Cột tin trả cho trang quản trị (/admin/listings, đối tượng của báo cáo); trả nguyên bản ghi, không qua DTO */
 export const adminListingSelect = {
-  id: true, title: true, description: true, price: true, status: true, images: true, reviewReason: true,
+  id: true, title: true, description: true, price: true, status: true, images: true, videoUrl: true, reviewReason: true,
   updatedAt: true, categoryId: true, subcategoryId: true, ownerId: true, condition: true, flagged: true, aiReview: true,
   owner: {
     select: {
@@ -149,7 +151,7 @@ function toAdminOwner({ storeSubscription: plan, shop, ...owner }: AdminOwnerRec
   const active = plan && plan.startsAt <= now && plan.endsAt > now;
   return {
     ...owner, planTier: active ? plan.package.tier : 'PERSONAL',
-    shop: shop && { name: shop.name, status: shop.status, verified: shop.verificationType !== null },
+    shop: shop && { name: shopDisplayName(shop.name, owner.fullName), status: shop.status, verified: shop.verificationType !== null },
   };
 }
 

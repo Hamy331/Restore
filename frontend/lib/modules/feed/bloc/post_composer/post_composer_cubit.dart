@@ -145,6 +145,10 @@ class PostComposerCubit extends Cubit<PostComposerState> {
     if (!state.canSubmit) return null;
     emit(state.copyWith(isSubmitting: true));
     try {
+      if (!await _repository.canPost()) {
+        emit(state.copyWith(isSubmitting: false));
+        return null;
+      }
       final id = await _repository.createPost(state.draft);
       emit(state.copyWith(isSubmitting: false));
       return id;

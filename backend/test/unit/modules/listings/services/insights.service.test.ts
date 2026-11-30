@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { insightCoverage, insightPeriod, vietnamDay } from '../../../../../src/modules/listings/insight-period.js';
+import { getInsights } from '../../../../../src/modules/listings/services/insights.service.js';
+
+const now = new Date('2026-11-29T17:00:00Z');
+function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
+  const queries: { text: string; values: unknown[] }[] = [];
+  const db = {
+    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2027-01-01'), trialStartsAt: null, trialEndsAt: null } : null },
+    shop: { findUnique: async () => ({ status: 'APPROVED', verificationType: null }) },
+    listing: { findMany: async (args: any) => {
+      assert.equal(args.where.ownerId, 'seller');
+      // Tin đã bán / ẩn vẫn phải đóng góp vào tổng và xếp hạng; chỉ bỏ tin nháp (chưa đăng, không có lượt mở).
+      assert.deepEqual(args.where.status, { not: 'DRAFT' });
+      return Array.from({ length: 7 }, (_, i) => ({ id: `l${i}`, title: `Tin ${i}`, images: [], price: 1000, viewCount: 100 + i }));
+    } },
+    sellerInsightCoverage: { findUnique: async () => ({ startedAt: since }) },
+    $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const text = strings.join('?'); queries.push({ text, values });
+      if (text.includes('ListingViewDaily')) return [
+        ...Array.from({ length: 7 }, (_, i) => ({ listingId: `l${i}`, day: '2026-11-29', views: i + 1 })),
+        { listingId: 'l0', day: '2026-11-16', views: 999 },
+      ].filter(row => row.day >= '2026-11-16');
+      if (text.includes('SearchKeywordDaily')) return [{ normalized: 'ghe go', keyword: 'Ghế gỗ', users: 3, previousUsers: 1 }];
+      return [{ id: 'p1', text: 'Bài', reach: 2, likes: 7, comments: 4 }];
+    },
+  };
+  return { db, queries };
+}
+
+test('periods close at Vietnam midnight and span month/year boundaries', () => {
+  assert.deepEqual(insightPeriod(now), {
+    periodStart: '2026-11-23', periodEnd: '2026-11-29', previousStart: '2026-11-16',
+    previousEnd: '2026-11-22', untilDay: '2026-11-30', timezone: 'Asia/Ho_Chi_Minh',
+  });
+  assert.equal(insightPeriod(new Date(+now - 1)).periodEnd, '2026-11-28');
+  assert.equal(vietnamDay(new Date('2026-12-31T17:00:00Z')), '2027-01-01');
+  assert.equal(insightCoverage(new Date('2026-11-15T17:00:00Z'), now).comparisonAvailable, true);
+  assert.equal(insightCoverage(new Date('2026-11-15T17:00:00.001Z'), now).comparisonAvailable, false);
+});
+
+test('Personal receives only lifetime opens per listing without querying Professional analytics', async () => {
+  const { db, queries } = database(false);
+  const result = await getInsights('seller', 7, now, db as never);
+  assert.deepEqual(Object.keys(result).sort(), ['listingViews', 'professional']);
+  assert.equal(result.listingViews.length, 7);
+  assert.equal(result.listingViews[6]?.totalViews, 106);
+  assert.equal(queries.length, 0);
+});
+
+test('Professional totals include every listing, with top five and bounded distinct-account queries', async () => {
+  const { db, queries } = database();
+  const result = await getInsights('seller', 7, now, db as never);
+  assert.ok(result.professional);
+  assert.equal(result.totals.views, 28);
+  assert.equal(result.totals.viewsPrev, 999);
+  assert.deepEqual(result.top.map(row => row.id), ['l6', 'l5', 'l4', 'l3', 'l2']);
+  assert.equal(result.daily.length, 7);
+  assert.equal(result.daily[6]?.views, 28);
+  assert.equal(result.keywords[0]?.growing, true);
+  assert.equal(result.feeds[0]?.reach, 2);
+  assert.ok(queries.every(q => q.values.includes('2026-11-30') || q.text.includes('FeedPostReach')));
+  assert.match(queries[1]!.text, /COUNT\(DISTINCT CASE/);
+  assert.match(queries[2]!.text, /COUNT\(DISTINCT r\."userId"\)/);
+});
+
+test('new collections never advertise growth before both full periods are measured', async () => {
+  const { db } = database(true, new Date('2026-11-25T03:00:00Z'));
+  const result = await getInsights('seller', 7, now, db as never);
+  assert.ok(result.professional);
+  assert.equal(result.coverage.keywords.currentComplete, false);
+  assert.equal(result.keywords[0]?.previousUsers, null);
+  assert.equal(result.keywords[0]?.growing, false);
+});

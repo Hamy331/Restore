@@ -24,6 +24,8 @@ import '../../widgets/profile_header.dart';
 import '../../widgets/profile_posts.dart';
 import '../../../plans/views/plans/plans_view.dart';
 import '../../../my_shop/views/my_shop/my_shop_view.dart';
+import '../../../my_shop/views/my_shop/widgets/professional_status_card.dart';
+import '../../../my_shop/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import '../../../auth/bloc/auth/auth_bloc.dart';
 import '../../../auth/bloc/auth/auth_event.dart';
@@ -234,6 +236,18 @@ class _AccountMobileViewState extends State<AccountMobileView> {
                                   ],
                                 ),
                                 const SizedBox(height: 22),
+                                if (profile != null)
+                                  ProfessionalStatusCard(
+                                    key: const ValueKey('account-professional'),
+                                    access: profile.professional,
+                                    hasShop: profile.shopStatus != null,
+                                    onOpen: () async {
+                                      await context.push(ProfessionalView.path);
+                                      if (context.mounted) {
+                                        await userCubit.load();
+                                      }
+                                    },
+                                  ),
                                 Row(
                                   children: [
                                     _SectionTab(

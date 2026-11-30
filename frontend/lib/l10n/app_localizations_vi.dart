@@ -2852,11 +2852,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shopDetailLoadErrorTitle => 'Chưa tải được trang shop';
 
   @override
-  String get postingQuotaPersonalTitle => 'Tài khoản cá nhân';
+  String get postingQuotaPersonalTitle => 'Lượt đăng tin';
 
   @override
   String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Mỗi chuyên mục được $min đến $max tin miễn phí đang hiển thị. Mỗi tin hiển thị $days ngày.';
+    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ. Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục.';
   }
 
   @override
@@ -2864,12 +2864,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingQuotaUsage(int used, int limit) {
-    return 'Đã đăng $used/$limit tin';
+    return 'Đã dùng $used/$limit lượt';
   }
 
   @override
   String postingQuotaFull(int limit) {
-    return 'Đã đủ $limit tin';
+    return 'Đã dùng hết $limit lượt';
   }
 
   @override
@@ -2877,29 +2877,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
-    return 'Còn $remaining/$limit lượt đăng trong chuyên mục này';
+    return 'Còn $remaining/$limit lượt đăng trong nhóm này';
   }
 
   @override
-  String get postingLimitTitle => 'Chuyên mục đã đủ số tin';
+  String get postingLimitTitle => 'Nhóm mặt hàng đã hết lượt';
 
   @override
   String postingLimitMessage(int limit, String category) {
-    return 'Tài khoản cá nhân được đăng tối đa $limit tin đang hiển thị trong mục $category. Hãy giải phóng một suất để đăng tin mới.';
+    return 'Bạn đã dùng hết $limit lượt miễn phí của nhóm $category trong kỳ này. Bạn có thể đăng thêm bằng xu hoặc chờ kỳ cấp lượt tiếp theo.';
   }
 
   @override
-  String get postingLimitWaysTitle => 'Cách giải phóng suất đăng';
+  String get postingLimitWaysTitle => 'Cách có thêm lượt đăng';
 
   @override
-  String get postingLimitTipSold => 'Đánh dấu “Đã bán” cho món đã bán xong';
+  String get postingLimitTipSold =>
+      'Đánh dấu đã bán không trả lượt đăng trong kỳ.';
 
   @override
-  String get postingLimitTipHide => 'Ẩn tin bạn không còn muốn bán';
+  String get postingLimitTipHide =>
+      'Ẩn tin không trả lượt. Hiện lại tin đã ẩn không tốn thêm lượt.';
 
   @override
   String postingLimitTipExpire(int days) {
-    return 'Tin hết hạn sau $days ngày cũng được trả lại suất';
+    return 'Tin hết hạn sau $days ngày tự ẩn; kích hoạt lại tính như đăng mới.';
   }
 
   @override
@@ -2912,38 +2914,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingRulesTitle => 'Quy định đăng tin';
 
   @override
-  String get postingRulesSubtitle => 'Áp dụng cho người bán cá nhân';
+  String get postingRulesSubtitle =>
+      'Áp dụng theo nhóm mặt hàng và gói Business';
 
   @override
   String postingRuleLimit(int min, int max) {
-    return 'Mỗi chuyên mục được $min đến $max tin miễn phí đang hiển thị. Món giá trị cao như điện thoại, xe cộ chỉ được 1 tin.';
+    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ, tùy gói Business. Lượt được cấp mỗi tháng hoặc mỗi quý theo giờ Việt Nam.';
   }
 
   @override
   String get postingRuleCounted =>
-      'Chỉ tính tin đang hiển thị và đang chờ duyệt. Tin đã bán, đã ẩn hoặc hết hạn không bị tính.';
+      'Mỗi lần gửi đăng trong kỳ tốn 1 lượt. Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.';
 
   @override
   String postingRuleDuration(int days) {
-    return 'Mỗi tin hiển thị $days ngày kể từ khi được duyệt.';
+    return 'Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục, tính từ khi được duyệt. Tin hẹn lịch tính từ giờ hiển thị hoặc lúc duyệt nếu duyệt muộn hơn.';
   }
 
   @override
   String get postingRuleFree =>
-      'Đăng tin miễn phí. Mỗi tin được kiểm duyệt trước khi hiển thị.';
+      'Đăng miễn phí trong hạn mức của nhóm; hết lượt có thể đăng thêm bằng xu. Mỗi tin được duyệt trước khi hiển thị.';
 
   @override
   String get postingRulePersonalUse =>
-      'Tài khoản cá nhân dành cho việc bán đồ của chính bạn. Nếu đăng bán nhiều và thường xuyên như kinh doanh, ReStore có thể chuyển bạn sang tài khoản bán chuyên.';
+      'Cả tài khoản Personal và Shop Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
 
   @override
   String postingRuleBusiness(int limit) {
-    return 'Gói Bán chuyên: tối đa $limit tin mỗi chuyên mục.';
+    return 'Nâng gói Business để có thêm lượt đăng theo từng nhóm mặt hàng.';
   }
 
   @override
   String homeGreetingPro(String name) {
-    return 'Chào nhà bán chuyên $name 👋';
+    return 'Chào người bán $name 👋';
   }
 
   @override
@@ -2955,10 +2958,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planPersonal => 'Cá nhân';
 
   @override
-  String get planBasic => 'Bán chuyên';
+  String get planBasic => 'Basic';
 
   @override
-  String get planShop => 'Cửa hàng Pro';
+  String get planShop => 'Pro';
 
   @override
   String get devPlanTag => 'TEST';
@@ -3609,16 +3612,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditPackagesError => 'Không tải được gói nạp';
 
   @override
-  String get postingLimitTotalTitle => 'Đã đủ số tin miễn phí';
+  String get postingLimitTotalTitle => 'Đã hết lượt miễn phí';
 
   @override
   String postingLimitTotalMessage(int limit) {
-    return 'Tài khoản cá nhân được đăng tối đa $limit tin miễn phí cùng lúc trên tất cả chuyên mục.';
+    return 'Bạn đã dùng hết $limit lượt miễn phí trong kỳ. Xem nhóm mặt hàng để biết ngày cấp lượt tiếp theo.';
   }
 
   @override
   String postingLimitRecentMessage(String category, int days) {
-    return 'Bạn đã đăng miễn phí nhiều lần ở mục $category trong $days ngày qua. Mỗi chuyên mục được đăng miễn phí tối đa gấp đôi số suất trong $days ngày.';
+    return 'Nhóm $category đã hết lượt miễn phí trong kỳ. Xem ngày cấp lượt tiếp theo hoặc đăng thêm bằng xu.';
   }
 
   @override
@@ -3654,16 +3657,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingTopUp => 'Nạp xu';
 
   @override
-  String get postingFreeWaysTitle => 'Hoặc giải phóng suất miễn phí';
+  String get postingFreeWaysTitle => 'Hoặc chờ thêm lượt miễn phí';
 
   @override
   String postingQuotaTotalUsage(int used, int limit) {
-    return 'Đã dùng $used/$limit tin miễn phí của tài khoản';
+    return 'Đã dùng $used/$limit lượt miễn phí trong kỳ';
   }
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Hết suất? Đăng thêm bằng xu, từ $credits xu một tin.';
+    return 'Hết lượt? Đăng thêm bằng xu, từ $credits xu một tin.';
   }
 
   @override
@@ -3796,10 +3799,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get plansTitle => 'Gói tài khoản';
+  String get plansTitle => 'Gói Business';
 
   @override
-  String get plansSubtitle => 'Trả bằng Xu, mỗi lần dùng 30 ngày';
+  String get plansSubtitle => 'Áp dụng cho mọi ngành · Thanh toán bằng xu';
 
   @override
   String get plansCurrent => 'Gói hiện tại';
@@ -3814,24 +3817,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansPersonalBenefitFree =>
-      '1 đến 3 tin miễn phí mỗi chuyên mục, tối đa 5 tin';
+      'Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý';
 
   @override
-  String get plansPersonalBenefitPay => 'Hết suất thì đăng thêm bằng Xu';
+  String get plansPersonalBenefitPay => 'Hết lượt thì đăng thêm bằng xu';
 
   @override
   String plansPrice(int price) {
-    return '$price xu / 30 ngày';
+    return '$price xu / tháng';
   }
 
   @override
   String plansBenefitActive(int count) {
-    return '$count tin đang hiển thị cùng lúc';
+    return 'Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý';
   }
 
   @override
   String plansBenefitDaily(int count) {
-    return '$count tin mới mỗi ngày';
+    return 'Tối đa $count tin gửi đăng mỗi ngày';
   }
 
   @override
@@ -3841,29 +3844,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String plansBenefitBoosts(int count) {
-    return '$count lượt đẩy tin miễn phí mỗi tháng';
+    return 'Giá Bump theo nhóm ngành và ưu đãi gói Business';
   }
 
   @override
   String plansBenefitBoostDiscount(int percent) {
-    return 'Giảm $percent% giá đẩy tin';
+    return 'Giảm $percent% giá Bump';
   }
 
   @override
-  String get plansBenefitPriority => 'Ưu tiên hiển thị trong chuyên mục chính';
+  String get plansBenefitPriority => 'Ưu đãi dịch vụ theo gói Business';
 
   @override
-  String get plansTaglinePersonal => 'Bán đồ của chính bạn, không mất phí';
+  String get plansTaglinePersonal => 'Lượt đăng miễn phí theo nhóm mặt hàng';
 
   @override
-  String get plansTaglineBasic =>
-      'Cho người bán thường xuyên, đăng nhiều tin hơn';
+  String get plansTaglineBasic => 'Cho người bán thường xuyên';
 
   @override
-  String get plansTaglineShop => 'Hạn mức đăng tin và lượt đẩy tin cao nhất';
+  String get plansTaglineShop =>
+      'Hạn mức và ưu đãi cao nhất trong gói Business';
 
   @override
-  String get plansPriceUnit => 'xu / 30 ngày';
+  String get plansPriceUnit => 'xu / tháng';
 
   @override
   String get plansFreeForever => 'Miễn phí mãi mãi';
@@ -3878,6 +3881,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansUpgrade => 'Nâng cấp';
 
   @override
+  String get plansDowngrade => 'Hạ gói';
+
+  @override
   String get plansInUse => 'Đang dùng';
 
   @override
@@ -3885,7 +3891,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansNote =>
-      'Nâng gói giữa kỳ được trừ phần còn lại của gói cũ. Gia hạn thì cộng thêm 30 ngày. Xu bị trừ ngay, gói có hiệu lực luôn.';
+      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.';
 
   @override
   String get plansCheckoutPrice => 'Giá gói';
@@ -3900,11 +3906,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansCheckoutUntil => 'Dùng đến';
 
   @override
-  String get plansCheckoutCategory => 'Chuyên mục chính';
+  String get plansCheckoutCategory => 'Phạm vi áp dụng';
 
   @override
-  String get plansCheckoutCategoryHint =>
-      'Tin ở chuyên mục này được ưu tiên hiển thị.';
+  String get plansCheckoutCategoryHint => 'Mọi ngành và nhóm mặt hàng.';
 
   @override
   String plansCredits(int count) {
@@ -3934,14 +3939,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingUpgradeHint => 'Cần đăng nhiều hơn? Nâng cấp gói';
 
   @override
-  String get hotSaleTitle => 'Hot sale';
+  String get hotSaleTitle => 'Spotlight';
 
   @override
-  String get featureAction => 'Lên Hot sale';
+  String get featureAction => 'Lên Spotlight';
 
   @override
   String get featureSheetMessage =>
-      'Tin hiện ở mục Hot sale trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.';
+      'Tin hiện ở mục Spotlight trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.';
 
   @override
   String featureDays(int days) {
@@ -3954,19 +3959,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get featureDone => 'Tin đã lên Hot sale';
+  String get featureDone => 'Tin đã lên Spotlight';
 
   @override
   String featureRunning(String date) {
-    return 'Tin đang ở Hot sale đến $date.';
+    return 'Tin đang ở Spotlight đến $date.';
   }
 
   @override
   String get featureUnavailable =>
-      'Chỉ tin đang hiển thị mới lên được Hot sale.';
+      'Chỉ tin đang hiển thị mới lên được Spotlight.';
 
   @override
-  String get featureNoOptions => 'Hiện chưa có gói Hot sale nào đang bán.';
+  String get featureNoOptions => 'Hiện chưa có gói Spotlight nào đang bán.';
 
   @override
   String accExpiresOn(String date, int days) {
@@ -3983,17 +3988,17 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tin đang được người bán ưu tiên hiển thị, cập nhật liên tục.';
 
   @override
-  String get hotSaleLoadError => 'Không tải được tin Hot sale';
+  String get hotSaleLoadError => 'Không tải được tin Spotlight';
 
   @override
-  String get hotSaleEmptyTitle => 'Chưa có tin Hot sale';
+  String get hotSaleEmptyTitle => 'Chưa có tin Spotlight';
 
   @override
   String get hotSaleEmptyBody =>
-      'Các tin được người bán đưa lên Hot sale sẽ hiện ở đây.';
+      'Các tin được người bán đưa lên Spotlight sẽ hiện ở đây.';
 
   @override
-  String get hotSaleEnd => 'Đã xem hết tin Hot sale';
+  String get hotSaleEnd => 'Đã xem hết tin Spotlight';
 
   @override
   String get displayDaysTitle => 'Thời gian hiển thị';
@@ -4157,7 +4162,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String promoHistoryFeature(int days) {
-    return 'Hot sale $days ngày';
+    return 'Spotlight $days ngày';
   }
 
   @override
@@ -4179,7 +4184,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get promoPickSubtitle =>
-      'Chỉ tin đang hiển thị mới đẩy hoặc lên Hot sale được';
+      'Chỉ tin đang hiển thị mới đẩy hoặc lên Spotlight được';
 
   @override
   String get promoPickEmpty => 'Bạn chưa có tin nào đang hiển thị.';
@@ -4194,7 +4199,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String hubThisMonth(int boosts, int features) {
-    return 'Tháng này: $boosts lượt đẩy · $features lượt Hot sale';
+    return 'Tháng này: $boosts lượt đẩy · $features lượt Spotlight';
   }
 
   @override
@@ -4216,7 +4221,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String hubFeaturedFor(String time) {
-    return 'Hot sale · còn $time';
+    return 'Spotlight · còn $time';
   }
 
   @override
@@ -4242,7 +4247,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hubEmptyRunning =>
-      'Chưa có tin nào đang được đẩy hoặc ở Hot sale.';
+      'Chưa có tin nào đang được đẩy hoặc ở Spotlight.';
 
   @override
   String get hubEmptyExpiring => 'Không có tin nào hết hạn trong 7 ngày tới.';
@@ -4347,7 +4352,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String insPromotions(int boosts, int features) {
-    return 'Trong kỳ: $boosts lượt đẩy · $features lượt Hot sale';
+    return 'Trong kỳ: $boosts lượt đẩy · $features lượt Spotlight';
   }
 
   @override
@@ -4373,11 +4378,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Poster hiện ở trang shop và trang Shop uy tín, nên cần có trang shop trước.';
 
   @override
-  String get spPartnerTitle => 'Poster dành cho cửa hàng Đối tác';
+  String get spPartnerTitle => 'Poster dành cho Shop Professional';
 
   @override
   String get spPartnerBody =>
-      'Poster chạy được sau khi ReStore duyệt cửa hàng của bạn thành Đối tác. Xem trạng thái duyệt ở trang Quản lý shop.';
+      'Kích hoạt hoặc gia hạn Shop Professional để gửi poster. Poster đã duyệt vẫn chạy đến hết lịch.';
 
   @override
   String get spSlots => 'Poster cùng lúc';
@@ -4605,7 +4610,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spErrPartner =>
-      'Cửa hàng cần được duyệt thành Đối tác để đăng poster.';
+      'Bạn cần Shop Professional đang dùng thử hoặc còn hạn để gửi poster.';
 
   @override
   String get spErrShop => 'Bạn cần có trang shop để đăng poster.';
@@ -4686,7 +4691,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accContactReadOnly => 'Thông tin liên hệ tài khoản · chỉ xem';
 
   @override
-  String get accShopDetailsHint => 'Tên shop, logo và địa chỉ cửa hàng';
+  String get accShopDetailsHint =>
+      'Hồ sơ cửa hàng và trạng thái Shop Professional';
 
   @override
   String get accDisplayNameHint => 'VD: Nguyễn Văn A hoặc tên cửa hàng';
@@ -4748,7 +4754,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get msNameHint => 'VD: Góc Nhà Decor';
 
   @override
-  String get msNameRequired => 'Tên shop từ 2 đến 60 ký tự.';
+  String get msNameRequired => 'Nếu đặt tên, dùng từ 2 đến 60 ký tự.';
 
   @override
   String get msNameLocked =>
@@ -5144,7 +5150,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editNoticeLive =>
-      'Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Hot sale và ưu đãi đã áp dụng giữ nguyên.';
+      'Người mua vẫn thấy bản hiện tại cho tới khi bản sửa được duyệt. Đẩy tin, Spotlight và ưu đãi đã áp dụng giữ nguyên.';
 
   @override
   String get editNoticeCategoryLocked =>
@@ -5422,19 +5428,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifFeatureStartedTitle => 'Tin đã lên Hot sale';
+  String get notifFeatureStartedTitle => 'Tin đã lên Spotlight';
 
   @override
   String notifFeatureStartedBody(String title, int days) {
-    return 'Tin \"$title\" nằm trong mục Hot sale $days ngày.';
+    return 'Tin \"$title\" nằm trong mục Spotlight $days ngày.';
   }
 
   @override
-  String get notifFeatureEndedTitle => 'Tin đã hết thời gian Hot sale';
+  String get notifFeatureEndedTitle => 'Tin đã hết thời gian Spotlight';
 
   @override
   String notifFeatureEndedBody(String title) {
-    return 'Tin \"$title\" đã rời mục Hot sale.';
+    return 'Tin \"$title\" đã rời mục Spotlight.';
   }
 
   @override
@@ -6059,7 +6065,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingSellerPersonal => 'Cá nhân';
 
   @override
-  String get listingSellerPro => 'Bán chuyên';
+  String get listingSellerPro => 'Basic';
 
   @override
   String get listingSellerPartner => 'Đối tác';
@@ -6130,11 +6136,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Chuyển sang tài khoản Cửa hàng';
+  String get bsIntroTitle => 'Đăng ký Shop Professional';
 
   @override
   String get bsIntroLead =>
-      'Nên chuyển nếu bạn thuộc một trong các trường hợp sau:';
+      'Phù hợp nếu bạn muốn có trang cửa hàng và các tính năng dành cho Shop Professional:';
 
   @override
   String get bsIntroResell =>
@@ -6162,101 +6168,102 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bsIntroAction => 'Tìm hiểu cách hoạt động';
 
   @override
-  String get bsBenefitsTitle => 'Quyền lợi của tài khoản Cửa hàng';
+  String get bsBenefitsTitle => 'Quyền lợi Shop Professional';
 
   @override
   String get bsBenefitPageTitle => 'Trang cửa hàng riêng';
 
   @override
   String get bsBenefitPageBody =>
-      'Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu cửa hàng.';
+      'Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu. Tên cửa hàng không bắt buộc.';
 
   @override
-  String get bsBenefitBadgeTitle => 'Nhãn Đối tác tạo niềm tin';
+  String get bsBenefitBadgeTitle => 'Nhãn Đối tác';
 
   @override
   String get bsBenefitBadgeBody =>
-      'Nhãn Đối tác hiện trên hồ sơ và mọi tin đăng của bạn. Xác minh giấy phép kinh doanh để có thêm dấu tick.';
+      'Nhãn Đối tác hiện trên hồ sơ và tin đăng khi Shop Professional có hiệu lực. Có thể gửi giấy phép kinh doanh để xác minh.';
 
   @override
-  String get bsBenefitFeedTitle => 'Đăng bài lên Bảng tin';
+  String get bsBenefitFeedTitle => 'Đăng bài lên Feeds';
 
   @override
   String get bsBenefitFeedBody =>
-      'Giới thiệu hàng mới và khuyến mãi tới người theo dõi. Người dùng thường chỉ xem, thả tim và bình luận.';
+      'Đăng bài dưới tên Shop khi Professional có hiệu lực. Bài Feeds không trừ lượt đăng tin; tài khoản Personal vẫn xem, thích và bình luận.';
 
   @override
-  String get bsBenefitPosterTitle => 'Poster quảng bá shop';
+  String get bsBenefitPosterTitle => 'Spotlight và thống kê';
 
   @override
   String get bsBenefitPosterBody =>
-      'Chạy tối đa 2 poster cùng lúc trên trang shop, 4 poster mỗi tháng.';
+      'Dùng Spotlight và thống kê theo kỳ khi Shop Professional có hiệu lực. Dịch vụ quảng bá thanh toán riêng.';
 
   @override
   String get bsAgreeLead => 'Khi tiếp tục, bạn đồng ý với ';
 
   @override
-  String get bsTermsLink => 'Hợp đồng Cửa hàng';
+  String get bsTermsLink => 'Hợp đồng Shop Professional';
 
   @override
   String get bsAgreeTail => ' của ReStore.';
 
   @override
-  String get bsSwitchAction => 'Chuyển sang Cửa hàng';
+  String get bsSwitchAction => 'Gửi hồ sơ Shop Professional';
 
   @override
-  String get bsRegisterTitle => 'Đăng ký Cửa hàng';
+  String get bsRegisterTitle => 'Hồ sơ Shop Professional';
 
   @override
   String get bsRegisterBody =>
-      'Đặt tên cửa hàng. ReStore duyệt tên trước khi cửa hàng hiện công khai.';
+      'Tên cửa hàng có thể để trống. ReStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.';
 
   @override
-  String get bsFeeTitle => 'Phí đăng ký';
+  String get bsFeeTitle => 'Gửi hồ sơ miễn phí';
 
   @override
   String bsFeeBody(int fee) {
-    return '$fee xu, trả một lần, trừ vào ví xu của bạn. Gói tài khoản (đẩy tin, số tin đăng) mua riêng.';
+    return 'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
   }
 
   @override
-  String get bsAgree => 'Tôi đã đọc và đồng ý Hợp đồng Cửa hàng ReStore';
+  String get bsAgree =>
+      'Tôi đã đọc và đồng ý Hợp đồng Shop Professional ReStore';
 
   @override
   String get bsAgreeRequired => 'Bạn cần đồng ý hợp đồng để đăng ký.';
 
   @override
   String bsPayAction(int fee) {
-    return 'Thanh toán $fee xu';
+    return 'Gửi hồ sơ miễn phí';
   }
 
   @override
   String bsNotEnoughCredits(int fee) {
-    return 'Ví chưa đủ $fee xu. Nạp thêm xu rồi đăng ký lại.';
+    return 'Chưa gửi được hồ sơ. Gửi hồ sơ miễn phí, vui lòng thử lại.';
   }
 
   @override
   String get bsTopUp => 'Nạp xu';
 
   @override
-  String get bsDoneTitle => 'Bạn đã lên Cửa hàng!';
+  String get bsDoneTitle => 'Đã gửi hồ sơ cửa hàng!';
 
   @override
-  String get bsDoneBadge => 'Tài khoản Cửa hàng';
+  String get bsDoneBadge => 'Đang chờ duyệt';
 
   @override
-  String get bsDoneFeatures => 'Tính năng mới';
+  String get bsDoneFeatures => 'Trong lúc chờ duyệt';
 
   @override
   String get bsDoneReview =>
-      'ReStore đang duyệt cửa hàng, thường trong 1 ngày làm việc. Duyệt xong bạn có nhãn Đối tác và đăng bài lên Bảng tin được.';
+      'ReStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.';
 
   @override
   String get bsDonePage =>
       'Thêm ảnh bìa, logo, địa chỉ và giờ mở cửa cho trang cửa hàng';
 
   @override
-  String get bsDoneSuccess => 'Đã chuyển sang tài khoản Cửa hàng';
+  String get bsDoneSuccess => 'Đã gửi hồ sơ miễn phí';
 
   @override
   String get bsVerifyAction => 'Xác minh giấy phép để nhận dấu tick';
@@ -6265,7 +6272,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bsLater => 'Để sau';
 
   @override
-  String get bsTermsTitle => 'Hợp đồng Cửa hàng';
+  String get bsTermsTitle => 'Hợp đồng Shop Professional';
 
   @override
   String bsTermsVersion(String version) {
@@ -6273,7 +6280,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get accSwitchToShop => 'Lên Cửa hàng';
+  String get accSwitchToShop => 'Shop Professional';
 
   @override
   String get profAbout => 'Giới thiệu';
@@ -6582,6 +6589,370 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profProfileLinkCopied => 'Đã sao chép liên kết trang cá nhân';
 
   @override
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  ) {
+    return '$name: còn $remaining/$limit lượt · cấp lại $resetDate';
+  }
+
+  @override
+  String postingQuotaGroupUsage(int used, int limit) {
+    return 'Đã dùng $used/$limit lượt';
+  }
+
+  @override
+  String postingQuotaGroupReset(String date) {
+    return 'Lượt được cấp lại ngày $date';
+  }
+
+  @override
+  String get postingQuotaGroupsHint =>
+      'Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý. Hạn hiển thị tính từ khi tin được duyệt.';
+
+  @override
+  String get postingQuotaSelectAttributes =>
+      'Chọn loại phụ tùng ở bước tiếp theo để xem đúng nhóm hạn mức.';
+
+  @override
+  String get postingQuotaCycleTip =>
+      'Chờ kỳ cấp lượt tiếp theo hoặc nâng gói Business.';
+
+  @override
+  String get postingQuotaRejectedTip =>
+      'Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.';
+
+  @override
+  String get postingQuotaUsagePolicy =>
+      'Ẩn tin hoặc đánh dấu đã bán không trả lượt. Hiện lại tin đã ẩn không tốn lượt; kích hoạt tin hết hạn tính như đăng mới.';
+
+  @override
+  String get planGrowing => 'Growing';
+
+  @override
+  String get plansMonth => 'Tháng';
+
+  @override
+  String get plansYear => 'Năm';
+
+  @override
+  String get plansYearValue => 'Bằng giá 10 tháng';
+
+  @override
+  String get plansYearPriceUnit => 'xu / năm';
+
+  @override
+  String get plansMonthPriceUnit => 'xu / tháng';
+
+  @override
+  String get plansAllCategories => 'Gói áp dụng cho mọi ngành';
+
+  @override
+  String plansBenefitQuota(String multiplier) {
+    return 'Lượt đăng ×$multiplier theo nhóm mặt hàng';
+  }
+
+  @override
+  String plansBenefitExtraListingDiscount(int percent) {
+    return 'Giảm $percent% giá đăng thêm tin';
+  }
+
+  @override
+  String plansBenefitSpotlightDiscount(int percent) {
+    return 'Giảm $percent% Spotlight · cần Shop Professional đang có hiệu lực';
+  }
+
+  @override
+  String plansBenefitDisplayDays(int percent) {
+    return 'Thêm $percent% ngày hiển thị';
+  }
+
+  @override
+  String plansBenefitExtendDiscount(int percent) {
+    return 'Giảm $percent% giá gia hạn hiển thị';
+  }
+
+  @override
+  String get plansBenefitNoDiscount => 'Giá tiêu chuẩn';
+
+  @override
+  String get plansBenefitNoExtraDays => 'Số ngày hiển thị tiêu chuẩn';
+
+  @override
+  String plansProfessionalDiscount(int percent) {
+    return 'Giảm $percent% Shop Professional';
+  }
+
+  @override
+  String get plansTaglineGrowing => 'Cho người bán đang phát triển';
+
+  @override
+  String get plansFreeBusiness => 'Miễn phí';
+
+  @override
+  String get plansDowngradeError =>
+      'Chưa thể hạ gói khi gói cao hơn còn hạn. Bạn có thể chọn gói thấp hơn sau ngày hết hạn.';
+
+  @override
+  String get plansCheckoutPeriod => 'Kỳ thanh toán';
+
+  @override
+  String get plansCheckoutMonthly => '1 tháng';
+
+  @override
+  String get plansCheckoutYearly => '12 tháng · bằng giá 10 tháng';
+
+  @override
+  String get plansDiscountApplied => 'Đã áp dụng';
+
+  @override
+  String get plansPeriodUnavailable => 'Gói này chưa bán theo kỳ đã chọn';
+
+  @override
+  String get professionalTitle => 'Shop Professional';
+
+  @override
+  String professionalTrialRemaining(int days) {
+    return 'Đang dùng thử · còn $days ngày';
+  }
+
+  @override
+  String professionalPaidUntil(String date) {
+    return 'Đã trả phí đến $date';
+  }
+
+  @override
+  String get professionalExpiredPersonal =>
+      'Shop Professional đã hết hạn · Tài khoản trở về Personal';
+
+  @override
+  String get professionalActivate => 'Trả trước';
+
+  @override
+  String get professionalRenew => 'Gia hạn';
+
+  @override
+  String get professionalManage => 'Quản lý Shop Professional';
+
+  @override
+  String get professionalNameOptional => 'Tên cửa hàng (không bắt buộc)';
+
+  @override
+  String get professionalNameFallbackHint =>
+      'Bỏ trống để dùng tên hiển thị của bạn.';
+
+  @override
+  String get professionalFreeRegistration =>
+      'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
+
+  @override
+  String get professionalSubmitRegistration => 'Gửi hồ sơ miễn phí';
+
+  @override
+  String get professionalRegistrationError =>
+      'Chưa gửi được hồ sơ. Vui lòng thử lại.';
+
+  @override
+  String get professionalPersonalAccount => 'Tài khoản Personal';
+
+  @override
+  String get professionalPrepayTitle => 'Trả trước Shop Professional';
+
+  @override
+  String professionalMonthlyPrice(String price) {
+    return '$price/tháng';
+  }
+
+  @override
+  String get professionalMonthsLabel => 'Số tháng trả trước';
+
+  @override
+  String professionalMonthsRange(int min, int max) {
+    return 'Chọn từ $min đến $max tháng';
+  }
+
+  @override
+  String get professionalStartsAt => 'Bắt đầu kỳ trả phí';
+
+  @override
+  String get professionalEndsAt => 'Hết hạn kỳ trả phí';
+
+  @override
+  String get professionalTrialPrepayHint =>
+      'Kỳ trả phí bắt đầu sau thời gian dùng thử hoặc kỳ đã trả, theo báo giá bên dưới.';
+
+  @override
+  String get professionalApprovalRequired =>
+      'Hồ sơ cửa hàng cần được duyệt trước khi trả phí Shop Professional.';
+
+  @override
+  String get professionalOpenShop => 'Hồ sơ cửa hàng';
+
+  @override
+  String get professionalLoadError => 'Không tải được Shop Professional.';
+
+  @override
+  String get professionalQuoteError =>
+      'Không tải được báo giá. Vui lòng thử lại.';
+
+  @override
+  String get professionalPaymentError =>
+      'Chưa thanh toán được. Vui lòng thử lại.';
+
+  @override
+  String get professionalInvalidMonths =>
+      'Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.';
+
+  @override
+  String get professionalPaymentDone => 'Đã trả trước Shop Professional.';
+
+  @override
+  String professionalTrialPolicy(int days) {
+    return 'Mỗi tài khoản được dùng thử $days ngày một lần khi hồ sơ được duyệt.';
+  }
+
+  @override
+  String get professionalBusinessSeparate =>
+      'Gói Business có thời hạn riêng với Shop Professional.';
+
+  @override
+  String get professionalQuoteRetry => 'Tải lại báo giá';
+
+  @override
+  String bumpDuration(int hours) {
+    return 'Bump $hours giờ';
+  }
+
+  @override
+  String spotlightExtendDays(int days) {
+    return 'Gia hạn thêm $days ngày';
+  }
+
+  @override
+  String get spotlightProfessionalRequired =>
+      'Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.';
+
+  @override
+  String get bumpSevenDays => 'Bump 7 ngày';
+
+  @override
+  String get spotlightStartDuration => '24 giờ';
+
+  @override
+  String get feedProfessionalRequired =>
+      'Bạn vẫn có thể xem, thích và bình luận. Đăng bài dưới tên Shop cần Shop Professional đang có hiệu lực.';
+
+  @override
+  String insPeriod(String start, String end) {
+    return 'Kỳ: $start – $end (giờ Việt Nam)';
+  }
+
+  @override
+  String insPreviousPeriod(String start, String end) {
+    return 'So với: $start – $end';
+  }
+
+  @override
+  String get insProfessionalRequired =>
+      'Shop Professional có thống kê theo kỳ, xu hướng tìm kiếm, hiệu quả Feeds và trợ lý về Shop.';
+
+  @override
+  String get insLifetimeViews => 'Tổng lượt mở từng tin';
+
+  @override
+  String insOpenCount(int count) {
+    return '$count lượt mở';
+  }
+
+  @override
+  String insAbsoluteIncrease(int count) {
+    return 'Tăng $count lượt so với kỳ trước';
+  }
+
+  @override
+  String get insNotMeasured => 'Chưa đo đủ dữ liệu để so sánh hai kỳ.';
+
+  @override
+  String get insSearchTrends => 'Từ khoá được quan tâm trên Restore';
+
+  @override
+  String insSearchPeople(int count) {
+    return '$count người tìm';
+  }
+
+  @override
+  String get insGrowing => 'Đang tăng';
+
+  @override
+  String get insFeedPerformance => 'Hiệu quả bài Feeds';
+
+  @override
+  String insFeedMetrics(int reach, int likes, int comments) {
+    return '$reach tài khoản tiếp cận · $likes thích · $comments bình luận';
+  }
+
+  @override
+  String get insFeedMeasureNote =>
+      'Tiếp cận: tài khoản đăng nhập khác nhau trong kỳ. Thích và bình luận: tổng hiện có.';
+
+  @override
+  String get insPartialPeriod =>
+      'Chưa đo đủ kỳ này; số liệu chỉ tính từ khi bắt đầu thu thập.';
+
+  @override
+  String get insNoData => 'Chưa có số liệu trong kỳ.';
+
+  @override
+  String get insAskShop => 'Hỏi về Shop của tôi';
+
+  @override
+  String insOpenDay(String date, int views) {
+    return '$date: $views lượt mở';
+  }
+
+  @override
+  String get listingVideoTitle => 'Video sản phẩm';
+
+  @override
+  String get listingVideoLimits =>
+      'Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM';
+
+  @override
+  String get listingVideoProfessional =>
+      'Video chỉ dành cho Shop Professional đang có hiệu lực.';
+
+  @override
+  String get listingVideoAdd => 'Thêm video';
+
+  @override
+  String get listingVideoRemove => 'Xoá video khỏi tin';
+
+  @override
+  String get listingVideoPlay => 'Phát video';
+
+  @override
+  String get listingVideoPause => 'Tạm dừng video';
+
+  @override
+  String get listingVideoUnavailable => 'Không phát được video. Thử lại';
+
+  @override
+  String get listingVideoTooLarge => 'Video tối đa 100 MB.';
+
+  @override
+  String get listingVideoTooLong => 'Video phải có thời lượng tối đa 60 giây.';
+
+  @override
+  String get listingVideoUploadError =>
+      'Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.';
+
+  @override
+  String get spDisabled =>
+      'Tính năng gửi poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.';
+
+  @override
   String get aiComposeButton => 'Soạn bằng AI';
 
   @override
@@ -6614,4 +6985,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiComposeFailed => 'AI chưa soạn được nội dung. Bạn thử lại nhé.';
+
+  @override
+  String postingQuotaLeftShort(int remaining, int limit) {
+    return 'Còn $remaining/$limit lượt';
+  }
+
+  @override
+  String postingQuotaResetShort(String date) {
+    return 'Cấp lại $date';
+  }
+
+  @override
+  String get postingQuotaFreeTitle => 'Lượt đăng miễn phí kỳ này';
 }

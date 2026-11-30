@@ -79,7 +79,7 @@ class PromotionHeader extends StatelessWidget {
                           if (featured)
                             const PromotionChip(
                               key: ValueKey('promo-chip-hot'),
-                              label: 'Hot sale',
+                              label: 'Spotlight',
                               color: AppColors.error,
                               background: AppColors.errorBg,
                             ),

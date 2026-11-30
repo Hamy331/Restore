@@ -20,14 +20,14 @@ class DisplayDaysChoice {
 }
 
 /// Các mốc chọn nhanh (ngày thêm)
-const List<int> _quickDays = [7, 15, 30, 60, 90];
+const List<int> _quickDays = [7, 15, 30, 60];
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 
 /// Sheet chọn thời gian hiển thị. Giá tính ngay theo chuyên mục và gói
 /// ([pricing]); backend tính lại khi đăng / gia hạn.
 ///
-/// - Đăng tin: chip "Miễn phí N ngày" và "+7 … +90 ngày", nút −/+ từng ngày,
+/// - Đăng tin: chip "Miễn phí N ngày" và "+7 … +60 ngày", nút −/+ từng ngày,
 ///   chọn ngày bắt đầu (hôm nay tới [DisplayPricing.maxStartDelayDays] ngày
 ///   tới) và ngày kết thúc trên lịch.
 /// - Gia hạn: chọn số ngày thêm hoặc ngày hết hạn mới, không quá thời gian
@@ -122,8 +122,11 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
 
   int get _extraDays => _posting ? (_days - _free).clamp(0, 365) : _days;
 
-  int get _credits =>
-      widget.pricing.extraDaysCredits(_extraDays, widget.rule.dayPackCredits);
+  int get _credits => widget.pricing.extraDaysCredits(
+    _extraDays,
+    widget.rule.dayPackCredits,
+    categoryPacks: widget.rule.dayPacks,
+  );
 
   DateTime get _startDay => _start ?? _now;
   DateTime get _endDate => _posting
@@ -176,11 +179,16 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
     final date = DateFormat('dd/MM/yyyy');
     final max = _maxDays;
     final pricing = widget.pricing;
-    final saving = pricing.packSaving(_extraDays, widget.rule.dayPackCredits);
+    final saving = pricing.packSaving(
+      _extraDays,
+      widget.rule.dayPackCredits,
+      categoryPacks: widget.rule.dayPacks,
+    );
     final suggestion = pricing.suggestedPack(
       _extraDays,
       _posting ? max - _free : max,
       widget.rule.dayPackCredits,
+      categoryPacks: widget.rule.dayPacks,
     );
     final credits = _credits;
     final missing = credits - widget.walletAvailable;
@@ -252,7 +260,12 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
                 _DayChip(
                   label: l.displayDaysPlus(extra),
                   selected: _extraDays == extra,
-                  highlighted: pricing.packFor(extra) != null,
+                  highlighted:
+                      pricing.packFor(
+                        extra,
+                        categoryPacks: widget.rule.dayPacks,
+                      ) !=
+                      null,
                   onTap: () => _setDays(_free + extra),
                 ),
           ],

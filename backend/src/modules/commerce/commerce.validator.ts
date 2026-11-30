@@ -1,31 +1,53 @@
 import { PromotionKind } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
-import { choice, integer, object, page, text } from '../../common/validation/admin-input.js';
+import { boolean, choice, integer, object, page, text } from '../../common/validation/admin-input.js';
+import { PLAN_PERIODS } from './commerce.type.js';
 
 /* ---------- Gói cửa hàng ---------- */
 
-/** Body POST /stores/orders: { packageId, categoryId } */
-export const storeOrderBody = z.unknown().transform((body) => {
-  const { packageId, categoryId } = (body ?? {}) as Record<string, unknown>;
-  if (typeof packageId !== 'string' || typeof categoryId !== 'string' || packageId.length > 100 || categoryId.length > 100) {
-    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói hoặc danh mục không hợp lệ.');
+/** Kỳ mua 1 | 12 (tháng), không gửi thì 1; chuỗi "12" từ query cũng nhận */
+function periodMonths(value: unknown) {
+  if (value === undefined || value === null || value === '') return 1;
+  const months = Number(value);
+  if (!(PLAN_PERIODS as readonly number[]).includes(months)) {
+    throw new AppError(400, 'INVALID_PLAN_PERIOD', 'Kỳ gói chỉ là 1 tháng hoặc 12 tháng.', 'periodMonths');
   }
-  return { packageId, categoryId };
-});
+  return months as (typeof PLAN_PERIODS)[number];
+}
 
-/** Body POST /stores/subscribe: { packageId, categoryId? } */
-export const subscribeBody = z.unknown().transform((body) => {
-  const { packageId, categoryId } = (body ?? {}) as Record<string, unknown>;
-  if (typeof packageId !== 'string' || packageId.length > 100 ||
-      (categoryId !== undefined && (typeof categoryId !== 'string' || categoryId.length > 100))) {
-    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói hoặc danh mục không hợp lệ.');
+/** Gói Business: { packageId, periodMonths? }. categoryId của app cũ được bỏ qua (gói áp dụng mọi ngành) */
+function planBody(body: unknown) {
+  const { packageId, periodMonths: period } = (body ?? {}) as Record<string, unknown>;
+  if (typeof packageId !== 'string' || !packageId || packageId.length > 100) {
+    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói không hợp lệ.');
   }
-  return { packageId, categoryId: categoryId as string | undefined };
-});
+  return { packageId, periodMonths: periodMonths(period) };
+}
 
-/** Query GET /stores/quote: { packageId } */
-export const quoteQuery = z.object({ packageId: z.string().min(1).max(100) });
+/** Body POST /stores/orders: { packageId, periodMonths? } */
+export const storeOrderBody = z.unknown().transform(planBody);
+
+/** Body POST /stores/subscribe: { packageId, periodMonths? } */
+export const subscribeBody = z.unknown().transform(planBody);
+
+/** Query GET /stores/quote: { packageId, periodMonths? } */
+export const quoteQuery = z.record(z.string(), z.unknown()).transform(planBody);
+
+/** Số tháng trả trước Shop Professional (kiểm tra tối thiểu / tối đa ở service theo cấu hình) */
+function professionalMonths(value: unknown) {
+  const months = Number(value);
+  if (!Number.isInteger(months) || months < 1 || months > 120) {
+    throw new AppError(400, 'INVALID_PROFESSIONAL_MONTHS', 'Số tháng không hợp lệ.', 'months');
+  }
+  return months;
+}
+
+/** Body POST /stores/professional/subscribe: { months } */
+export const professionalBody = z.unknown().transform((body) => ({ months: professionalMonths((body as { months?: unknown } | null)?.months) }));
+
+/** Query GET /stores/professional/quote: { months } */
+export const professionalQuery = z.record(z.string(), z.unknown()).transform((query) => ({ months: professionalMonths(query.months) }));
 
 /* ---------- Gói đẩy tin ---------- */
 
@@ -52,19 +74,6 @@ export function promotionPackageInput(value: unknown) {
 
 export const promotionPackageBody = z.unknown().transform(promotionPackageInput);
 
-/** Body redeem / mua đẩy tin: { listingId, packageId } */
-export const purchaseBody = z.unknown().transform((body) => {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    throw new AppError(400, 'INVALID_PROMOTION', 'Tin đăng hoặc gói quảng cáo không hợp lệ.');
-  }
-  const { listingId, packageId } = body as Record<string, unknown>;
-  if (typeof listingId !== 'string' || typeof packageId !== 'string' ||
-      !listingId || !packageId || listingId.length > 100 || packageId.length > 100) {
-    throw new AppError(400, 'INVALID_PROMOTION', 'Tin đăng hoặc gói quảng cáo không hợp lệ.');
-  }
-  return { listingId, packageId };
-});
-
 /* ---------- Chung ---------- */
 
 /** Params `:id` (gói hoặc đơn) */
@@ -78,18 +87,48 @@ export const adminOrderQuery = z.record(z.string(), z.unknown()).transform((quer
   return { page: current, status: query.status ? choice(query.status, ['PENDING', 'CONFIRMED', 'REJECTED'] as const) : undefined };
 });
 
-/** Body PUT /admin/store-packages/:id */
+/** Giá VND dạng chuỗi số nguyên, tối đa 12 chữ số */
+export function vndPrice(value: unknown, name: string) {
+  const price = text(value, name, 1, 12);
+  if (!/^(0|[1-9]\d{0,11})$/.test(price)) throw new AppError(400, 'INVALID_PRICE', 'Giá không hợp lệ.', name);
+  return price;
+}
+
+/** Phần trăm giảm giá 0-100 */
+export const discount = (value: unknown) => integer(value, 0, 100);
+
+const PACKAGE_KEYS = [
+  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'dailyListingLimit', 'draftLimit',
+  'monthlyPromotionQuota', 'priorityLevel', 'extraListingDiscountPercent', 'boostDiscountPercent', 'spotlightDiscountPercent',
+  'extendDiscountPercent', 'freeDaysPercent', 'active',
+];
+
+/**
+ * Body PUT /admin/store-packages/:id (gói Business). Bắt buộc: name, monthlyPrice, dailyListingLimit, priorityLevel.
+ * Trường mới của chính sách người bán không gửi thì giữ nguyên giá trị hiện tại.
+ */
 export const storePackageBody = z.unknown().transform((value) => {
-  const body = object(value, ['name', 'monthlyPrice', 'dailyListingLimit', 'activeListingLimit', 'draftLimit', 'monthlyPromotionQuota', 'priorityLevel']);
-  const name = text(body.name, 'name', 3, 80), monthlyPrice = text(body.monthlyPrice, 'monthlyPrice', 1, 12);
-  if (!/^(0|[1-9]\d{0,11})$/.test(monthlyPrice)) throw new AppError(400, 'INVALID_PRICE', 'Giá không hợp lệ.');
+  const body = object(value, PACKAGE_KEYS);
+  const optional = <T>(key: string, read: (v: unknown) => T) => (body[key] === undefined ? {} : { [key]: read(body[key]) });
   return {
-    name, monthlyPrice,
+    name: text(body.name, 'name', 3, 80),
+    monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
     dailyListingLimit: integer(body.dailyListingLimit, 1, 10000),
-    activeListingLimit: integer(body.activeListingLimit, 1, 100000),
-    // Không gửi thì giữ nguyên giới hạn tin nháp hiện tại
-    ...(body.draftLimit === undefined ? {} : { draftLimit: integer(body.draftLimit, 1, 1000) }),
-    monthlyPromotionQuota: integer(body.monthlyPromotionQuota, 0, 10000),
     priorityLevel: integer(body.priorityLevel, 0, 10),
+    ...optional('yearlyPrice', (v) => vndPrice(v, 'yearlyPrice')),
+    ...optional('quotaMultiplierPercent', (v) => integer(v, 0, 1000)),
+    ...optional('draftLimit', (v) => integer(v, 1, 1000)),
+    ...optional('monthlyPromotionQuota', (v) => integer(v, 0, 10000)),
+    ...optional('extraListingDiscountPercent', discount),
+    ...optional('boostDiscountPercent', discount),
+    ...optional('spotlightDiscountPercent', discount),
+    ...optional('extendDiscountPercent', discount),
+    ...optional('freeDaysPercent', (v) => integer(v, 100, 300)),
+    ...optional('active', boolean),
+  } as {
+    name: string; monthlyPrice: string; dailyListingLimit: number; priorityLevel: number; yearlyPrice?: string;
+    quotaMultiplierPercent?: number; draftLimit?: number; monthlyPromotionQuota?: number;
+    extraListingDiscountPercent?: number; boostDiscountPercent?: number; spotlightDiscountPercent?: number;
+    extendDiscountPercent?: number; freeDaysPercent?: number; active?: boolean;
   };
 });

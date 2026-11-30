@@ -2916,11 +2916,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopDetailLoadErrorTitle => 'Couldn\'t load this shop';
 
   @override
-  String get postingQuotaPersonalTitle => 'Personal account';
+  String get postingQuotaPersonalTitle => 'Posting allowance';
 
   @override
   String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Free listings per category: $min to $max active at a time. Each listing stays up for $days days.';
+    return 'Each item group has $min to $max free submissions per period. Base display time is $days days, depending on the category.';
   }
 
   @override
@@ -2928,12 +2928,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingQuotaUsage(int used, int limit) {
-    return '$used/$limit used';
+    return '$used/$limit submissions used';
   }
 
   @override
   String postingQuotaFull(int limit) {
-    return 'Limit of $limit reached';
+    return 'All $limit submissions used';
   }
 
   @override
@@ -2941,29 +2941,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
-    return '$remaining/$limit slots left in this category';
+    return '$remaining/$limit submissions left in this group';
   }
 
   @override
-  String get postingLimitTitle => 'Category limit reached';
+  String get postingLimitTitle => 'Item group allowance used up';
 
   @override
   String postingLimitMessage(int limit, String category) {
-    return 'Personal accounts can have up to $limit active listings in $category. Free up a slot to post a new one.';
+    return 'You have used all $limit free submissions for $category this period. Post more with points or wait for the next allocation.';
   }
 
   @override
-  String get postingLimitWaysTitle => 'How to free a slot';
+  String get postingLimitWaysTitle => 'How to get more submissions';
 
   @override
-  String get postingLimitTipSold => 'Mark items you have sold as Sold';
+  String get postingLimitTipSold =>
+      'Marking a listing as sold does not restore a submission.';
 
   @override
-  String get postingLimitTipHide => 'Hide listings you no longer want to sell';
+  String get postingLimitTipHide =>
+      'Hiding a listing does not restore a submission. Showing it again uses no extra submission.';
 
   @override
   String postingLimitTipExpire(int days) {
-    return 'Listings expire after $days days and free their slot';
+    return 'Listings expire after $days days and are hidden; reactivating one counts as a new submission.';
   }
 
   @override
@@ -2976,38 +2978,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingRulesTitle => 'Posting rules';
 
   @override
-  String get postingRulesSubtitle => 'For personal sellers';
+  String get postingRulesSubtitle => 'Based on item group and Business plan';
 
   @override
   String postingRuleLimit(int min, int max) {
-    return '$min to $max free active listings per category, depending on the category. High-value items such as phones and vehicles get 1.';
+    return 'Each item group has $min to $max free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.';
   }
 
   @override
   String get postingRuleCounted =>
-      'Only active and pending listings count. Sold, hidden or expired listings do not.';
+      'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.';
 
   @override
   String postingRuleDuration(int days) {
-    return 'Each listing is shown for $days days after it is approved.';
+    return 'Base display time is $days days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.';
   }
 
   @override
   String get postingRuleFree =>
-      'Posting is free. Every listing is reviewed before it goes live.';
+      'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.';
 
   @override
   String get postingRulePersonalUse =>
-      'Personal accounts are for selling your own used items. If you post many items regularly like a business, ReStore may move you to a business account.';
+      'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.';
 
   @override
   String postingRuleBusiness(int limit) {
-    return 'Basic plan: up to $limit listings per category.';
+    return 'Upgrade your Business plan for more submissions in each item group.';
   }
 
   @override
   String homeGreetingPro(String name) {
-    return 'Hi seller $name 👋';
+    return 'Hello seller $name 👋';
   }
 
   @override
@@ -3022,7 +3024,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planBasic => 'Basic';
 
   @override
-  String get planShop => 'Professional Shop';
+  String get planShop => 'Pro';
 
   @override
   String get devPlanTag => 'TEST';
@@ -3689,16 +3691,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditPackagesError => 'Couldn\'t load point packs';
 
   @override
-  String get postingLimitTotalTitle => 'Free listings used up';
+  String get postingLimitTotalTitle => 'Free submissions used up';
 
   @override
   String postingLimitTotalMessage(int limit) {
-    return 'A personal account can have at most $limit free listings at once across all categories.';
+    return 'You have used all $limit free submissions for this period. Check the item group for its next reset date.';
   }
 
   @override
   String postingLimitRecentMessage(String category, int days) {
-    return 'You have posted for free in $category many times in the last $days days. Each category allows up to twice its free slots every $days days.';
+    return 'The free allowance for $category has been used this period. Check the next reset date or post more with points.';
   }
 
   @override
@@ -3734,16 +3736,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingTopUp => 'Buy points';
 
   @override
-  String get postingFreeWaysTitle => 'Or free up a free slot';
+  String get postingFreeWaysTitle => 'Or wait for more free submissions';
 
   @override
   String postingQuotaTotalUsage(int used, int limit) {
-    return '$used/$limit free listings used on your account';
+    return '$used/$limit free submissions used this period';
   }
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Out of slots? Post more with points, from $credits points per listing.';
+    return 'Out of submissions? Post more with points, from $credits points per listing.';
   }
 
   @override
@@ -3876,10 +3878,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plansTitle => 'Account plans';
+  String get plansTitle => 'Business plans';
 
   @override
-  String get plansSubtitle => 'Paid with points, 30 days each time';
+  String get plansSubtitle => 'All categories · Pay with points';
 
   @override
   String get plansCurrent => 'Current plan';
@@ -3894,24 +3896,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansPersonalBenefitFree =>
-      '1 to 3 free listings per category, up to 5 in total';
+      'Free submissions by item group, allocated monthly or quarterly';
 
   @override
-  String get plansPersonalBenefitPay => 'Out of slots? Post more with points';
+  String get plansPersonalBenefitPay =>
+      'Post extra listings with points when the allowance is used up';
 
   @override
   String plansPrice(int price) {
-    return '$price points / 30 days';
+    return '$price points / month';
   }
 
   @override
   String plansBenefitActive(int count) {
-    return '$count active listings at a time';
+    return 'Submissions are allocated by item group monthly or quarterly';
   }
 
   @override
   String plansBenefitDaily(int count) {
-    return '$count new listings per day';
+    return 'Up to $count listing submissions per day';
   }
 
   @override
@@ -3921,29 +3924,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plansBenefitBoosts(int count) {
-    return '$count free boosts every month';
+    return 'Bump pricing follows the category group and Business plan discounts';
   }
 
   @override
   String plansBenefitBoostDiscount(int percent) {
-    return '$percent% off boosts';
+    return '$percent% off Bump';
   }
 
   @override
-  String get plansBenefitPriority => 'Shown first in your main category';
+  String get plansBenefitPriority =>
+      'Service discounts with your Business plan';
 
   @override
-  String get plansTaglinePersonal => 'Sell your own things, free of charge';
+  String get plansTaglinePersonal => 'Free submissions by item group';
 
   @override
-  String get plansTaglineBasic => 'For regular sellers who post more';
+  String get plansTaglineBasic => 'For regular sellers';
 
   @override
   String get plansTaglineShop =>
-      'The highest listing limits and the most boosts';
+      'The highest Business plan allowances and discounts';
 
   @override
-  String get plansPriceUnit => 'points / 30 days';
+  String get plansPriceUnit => 'points / month';
 
   @override
   String get plansFreeForever => 'Free forever';
@@ -3958,6 +3962,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansUpgrade => 'Upgrade';
 
   @override
+  String get plansDowngrade => 'Downgrade';
+
+  @override
   String get plansInUse => 'Current';
 
   @override
@@ -3965,7 +3972,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansNote =>
-      'Upgrading mid-period credits the unused part of your old plan. Renewing adds 30 days. Points are spent right away and the plan starts immediately.';
+      'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.';
 
   @override
   String get plansCheckoutPrice => 'Plan price';
@@ -3980,11 +3987,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansCheckoutUntil => 'Active until';
 
   @override
-  String get plansCheckoutCategory => 'Main category';
+  String get plansCheckoutCategory => 'Applies to';
 
   @override
-  String get plansCheckoutCategoryHint =>
-      'Listings in this category are shown first.';
+  String get plansCheckoutCategoryHint => 'All categories and item groups.';
 
   @override
   String plansCredits(int count) {
@@ -4014,14 +4020,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingUpgradeHint => 'Need more listings? Upgrade your plan';
 
   @override
-  String get hotSaleTitle => 'Hot sale';
+  String get hotSaleTitle => 'Spotlight';
 
   @override
-  String get featureAction => 'Put on Hot sale';
+  String get featureAction => 'Put on Spotlight';
 
   @override
   String get featureSheetMessage =>
-      'Your listing shows in Hot sale on the home page and at the top of its category, above other listings, for the time you choose.';
+      'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.';
 
   @override
   String featureDays(int days) {
@@ -4034,18 +4040,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get featureDone => 'Your listing is on Hot sale';
+  String get featureDone => 'Your listing is on Spotlight';
 
   @override
   String featureRunning(String date) {
-    return 'This listing is on Hot sale until $date.';
+    return 'This listing is on Spotlight until $date.';
   }
 
   @override
-  String get featureUnavailable => 'Only visible listings can go on Hot sale.';
+  String get featureUnavailable => 'Only visible listings can go on Spotlight.';
 
   @override
-  String get featureNoOptions => 'No Hot sale packages are on sale right now.';
+  String get featureNoOptions => 'No Spotlight packages are on sale right now.';
 
   @override
   String accExpiresOn(String date, int days) {
@@ -4062,17 +4068,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Listings sellers are promoting right now, updated all the time.';
 
   @override
-  String get hotSaleLoadError => 'Couldn\'t load Hot sale listings';
+  String get hotSaleLoadError => 'Couldn\'t load Spotlight listings';
 
   @override
-  String get hotSaleEmptyTitle => 'No Hot sale listings yet';
+  String get hotSaleEmptyTitle => 'No Spotlight listings yet';
 
   @override
   String get hotSaleEmptyBody =>
-      'Listings that sellers put on Hot sale will show up here.';
+      'Listings that sellers put on Spotlight will show up here.';
 
   @override
-  String get hotSaleEnd => 'You\'ve seen all Hot sale listings';
+  String get hotSaleEnd => 'You\'ve seen all Spotlight listings';
 
   @override
   String get displayDaysTitle => 'Display time';
@@ -4237,7 +4243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String promoHistoryFeature(int days) {
-    return 'Hot sale $days days';
+    return 'Spotlight $days days';
   }
 
   @override
@@ -4259,7 +4265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promoPickSubtitle =>
-      'Only visible listings can be boosted or put on Hot sale';
+      'Only visible listings can be boosted or put on Spotlight';
 
   @override
   String get promoPickEmpty => 'You have no visible listings yet.';
@@ -4274,7 +4280,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hubThisMonth(int boosts, int features) {
-    return 'This month: $boosts boosts · $features Hot sale';
+    return 'This month: $boosts boosts · $features Spotlight';
   }
 
   @override
@@ -4296,7 +4302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hubFeaturedFor(String time) {
-    return 'Hot sale · $time left';
+    return 'Spotlight · $time left';
   }
 
   @override
@@ -4334,7 +4340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubEmptyRunning =>
-      'No listing is boosted or on Hot sale right now.';
+      'No listing is boosted or on Spotlight right now.';
 
   @override
   String get hubEmptyExpiring => 'No listing expires in the next 7 days.';
@@ -4439,7 +4445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insPromotions(int boosts, int features) {
-    return 'This period: $boosts boosts · $features Hot sale';
+    return 'This period: $boosts boosts · $features Spotlight';
   }
 
   @override
@@ -4465,11 +4471,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Posters appear on your shop page and on Trusted shops, so you need a shop page first.';
 
   @override
-  String get spPartnerTitle => 'Posters are for Partner shops';
+  String get spPartnerTitle => 'Posters for Shop Professional';
 
   @override
   String get spPartnerBody =>
-      'You can run posters once ReStore approves your shop as a Partner. Check the review status in Manage shop.';
+      'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.';
 
   @override
   String get spSlots => 'Posters at once';
@@ -4698,7 +4704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spErrPartner =>
-      'Your shop needs to be approved as a Partner to run posters.';
+      'An active trial or paid Shop Professional subscription is required to submit posters.';
 
   @override
   String get spErrShop => 'You need a shop page to run posters.';
@@ -4780,7 +4786,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accContactReadOnly => 'Account contact information · read only';
 
   @override
-  String get accShopDetailsHint => 'Shop name, logo and address';
+  String get accShopDetailsHint =>
+      'Shop application and Shop Professional status';
 
   @override
   String get accDisplayNameHint => 'e.g. Jane Doe or your shop name';
@@ -4842,7 +4849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msNameHint => 'e.g. Cozy Home Decor';
 
   @override
-  String get msNameRequired => 'Shop name must be 2 to 60 characters.';
+  String get msNameRequired => 'If you set a name, use 2 to 60 characters.';
 
   @override
   String get msNameLocked =>
@@ -5239,7 +5246,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editNoticeLive =>
-      'Buyers keep seeing the current version until your edit is approved. Boosts, Hot sale and applied discounts stay as they are.';
+      'Buyers keep seeing the current version until your edit is approved. Boosts, Spotlight and applied discounts stay as they are.';
 
   @override
   String get editNoticeCategoryLocked =>
@@ -5518,19 +5525,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifFeatureStartedTitle => 'Listing is in Hot sale';
+  String get notifFeatureStartedTitle => 'Listing is in Spotlight';
 
   @override
   String notifFeatureStartedBody(String title, int days) {
-    return '\"$title\" is in the Hot sale section for $days days.';
+    return '\"$title\" is in the Spotlight section for $days days.';
   }
 
   @override
-  String get notifFeatureEndedTitle => 'Hot sale has ended';
+  String get notifFeatureEndedTitle => 'Spotlight has ended';
 
   @override
   String notifFeatureEndedBody(String title) {
-    return '\"$title\" has left the Hot sale section.';
+    return '\"$title\" has left the Spotlight section.';
   }
 
   @override
@@ -6164,7 +6171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingSellerPersonal => 'Individual';
 
   @override
-  String get listingSellerPro => 'Semi-pro';
+  String get listingSellerPro => 'Basic';
 
   @override
   String get listingSellerPartner => 'Partner';
@@ -6235,10 +6242,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Switch to a Shop account';
+  String get bsIntroTitle => 'Apply for Shop Professional';
 
   @override
-  String get bsIntroLead => 'Consider switching if any of these apply to you:';
+  String get bsIntroLead =>
+      'Suitable if you want a shop page and Shop Professional features:';
 
   @override
   String get bsIntroResell =>
@@ -6266,101 +6274,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsIntroAction => 'Find out how it works';
 
   @override
-  String get bsBenefitsTitle => 'Benefits of a Shop account';
+  String get bsBenefitsTitle => 'Shop Professional benefits';
 
   @override
   String get bsBenefitPageTitle => 'Your own shop page';
 
   @override
   String get bsBenefitPageBody =>
-      'A cover photo, logo, address, opening hours and an introduction.';
+      'Cover image, logo, address, opening hours and introduction. A shop name is optional.';
 
   @override
-  String get bsBenefitBadgeTitle => 'Build trust with the Partner badge';
+  String get bsBenefitBadgeTitle => 'Partner badge';
 
   @override
   String get bsBenefitBadgeBody =>
-      'The Partner badge shows on your profile and every listing. Verify your business licence to add a tick.';
+      'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.';
 
   @override
-  String get bsBenefitFeedTitle => 'Post on the Feed';
+  String get bsBenefitFeedTitle => 'Post on Feeds';
 
   @override
   String get bsBenefitFeedBody =>
-      'Share new arrivals and offers with your followers. Other members can only view, react and comment.';
+      'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.';
 
   @override
-  String get bsBenefitPosterTitle => 'Shop posters';
+  String get bsBenefitPosterTitle => 'Spotlight and analytics';
 
   @override
   String get bsBenefitPosterBody =>
-      'Run up to 2 posters at a time on your shop page, and send 4 a month.';
+      'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.';
 
   @override
   String get bsAgreeLead => 'By proceeding, you agree to the ';
 
   @override
-  String get bsTermsLink => 'Shop Agreement';
+  String get bsTermsLink => 'Shop Professional Agreement';
 
   @override
   String get bsAgreeTail => ' of ReStore.';
 
   @override
-  String get bsSwitchAction => 'Switch to a Shop account';
+  String get bsSwitchAction => 'Apply for Shop Professional';
 
   @override
-  String get bsRegisterTitle => 'Register your shop';
+  String get bsRegisterTitle => 'Shop Professional application';
 
   @override
   String get bsRegisterBody =>
-      'Name your shop. ReStore checks the name before your shop goes public.';
+      'You can leave the shop name blank. ReStore reviews the application before making the shop page public.';
 
   @override
-  String get bsFeeTitle => 'Registration fee';
+  String get bsFeeTitle => 'Free application';
 
   @override
   String bsFeeBody(int fee) {
-    return '$fee credits, paid once from your credit wallet. Account plans (boosts, listing quota) are separate.';
+    return 'Apply for free · Try Shop Professional for 1 month upon approval';
   }
 
   @override
-  String get bsAgree => 'I have read and agree to the ReStore Shop Agreement';
+  String get bsAgree =>
+      'I have read and accept the ReStore Shop Professional Agreement';
 
   @override
   String get bsAgreeRequired => 'You need to accept the agreement to register.';
 
   @override
   String bsPayAction(int fee) {
-    return 'Pay $fee credits';
+    return 'Submit free application';
   }
 
   @override
   String bsNotEnoughCredits(int fee) {
-    return 'You need $fee credits. Top up and try again.';
+    return 'Your application could not be submitted. Applying is free; please try again.';
   }
 
   @override
   String get bsTopUp => 'Top up';
 
   @override
-  String get bsDoneTitle => 'You are now a Shop!';
+  String get bsDoneTitle => 'Shop application submitted!';
 
   @override
-  String get bsDoneBadge => 'Shop account';
+  String get bsDoneBadge => 'Awaiting approval';
 
   @override
-  String get bsDoneFeatures => 'New features';
+  String get bsDoneFeatures => 'While waiting for approval';
 
   @override
   String get bsDoneReview =>
-      'ReStore is reviewing your shop, usually within one working day. Once approved you get the Partner badge and can post on the Feed.';
+      'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.';
 
   @override
   String get bsDonePage =>
       'Add a cover photo, logo, address and opening hours to your shop page';
 
   @override
-  String get bsDoneSuccess => 'Switched to a Shop account';
+  String get bsDoneSuccess => 'Free application submitted';
 
   @override
   String get bsVerifyAction => 'Verify your licence to get the tick';
@@ -6369,7 +6378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsLater => 'Later';
 
   @override
-  String get bsTermsTitle => 'Shop Agreement';
+  String get bsTermsTitle => 'Shop Professional Agreement';
 
   @override
   String bsTermsVersion(String version) {
@@ -6377,7 +6386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accSwitchToShop => 'Become a Shop';
+  String get accSwitchToShop => 'Shop Professional';
 
   @override
   String get profAbout => 'About';
@@ -6711,6 +6720,391 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profProfileLinkCopied => 'Profile link copied';
 
   @override
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  ) {
+    return '$name: $remaining/$limit submissions left · resets $resetDate';
+  }
+
+  @override
+  String postingQuotaGroupUsage(int used, int limit) {
+    return '$used/$limit submissions used';
+  }
+
+  @override
+  String postingQuotaGroupReset(String date) {
+    return 'Allowance resets on $date';
+  }
+
+  @override
+  String get postingQuotaGroupsHint =>
+      'Submissions are allocated by item group monthly or quarterly. Display time starts when a listing is approved.';
+
+  @override
+  String get postingQuotaSelectAttributes =>
+      'Select the part type in the next step to see the correct group allowance.';
+
+  @override
+  String get postingQuotaCycleTip =>
+      'Wait for the next allocation or upgrade your Business plan.';
+
+  @override
+  String get postingQuotaRejectedTip =>
+      'Rejected listings restore their submission; listings paid with points do not use one.';
+
+  @override
+  String get postingQuotaUsagePolicy =>
+      'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.';
+
+  @override
+  String get planGrowing => 'Growing';
+
+  @override
+  String get plansMonth => 'Month';
+
+  @override
+  String get plansYear => 'Year';
+
+  @override
+  String get plansYearValue => 'Pay the price of 10 months';
+
+  @override
+  String get plansYearPriceUnit => 'points / year';
+
+  @override
+  String get plansMonthPriceUnit => 'points / month';
+
+  @override
+  String get plansAllCategories => 'Plans apply to all categories';
+
+  @override
+  String plansBenefitQuota(String multiplier) {
+    return '×$multiplier submissions by item group';
+  }
+
+  @override
+  String plansBenefitExtraListingDiscount(int percent) {
+    return '$percent% off extra listings';
+  }
+
+  @override
+  String plansBenefitSpotlightDiscount(int percent) {
+    return '$percent% off Spotlight · requires an active Shop Professional account';
+  }
+
+  @override
+  String plansBenefitDisplayDays(int percent) {
+    return '$percent% extra display days';
+  }
+
+  @override
+  String plansBenefitExtendDiscount(int percent) {
+    return '$percent% off display extensions';
+  }
+
+  @override
+  String get plansBenefitNoDiscount => 'Standard pricing';
+
+  @override
+  String get plansBenefitNoExtraDays => 'Standard display duration';
+
+  @override
+  String plansProfessionalDiscount(int percent) {
+    return '$percent% Shop Professional discount';
+  }
+
+  @override
+  String get plansTaglineGrowing => 'For growing sellers';
+
+  @override
+  String get plansFreeBusiness => 'Free';
+
+  @override
+  String get plansDowngradeError =>
+      'You cannot downgrade while a higher plan is active. Choose a lower plan after the current plan expires.';
+
+  @override
+  String get plansCheckoutPeriod => 'Billing period';
+
+  @override
+  String get plansCheckoutMonthly => '1 month';
+
+  @override
+  String get plansCheckoutYearly => '12 months · pay the price of 10';
+
+  @override
+  String get plansDiscountApplied => 'Applied';
+
+  @override
+  String get plansPeriodUnavailable =>
+      'This plan is not available for the selected billing period';
+
+  @override
+  String get professionalTitle => 'Shop Professional';
+
+  @override
+  String professionalTrialRemaining(int days) {
+    return 'Trial · $days days left';
+  }
+
+  @override
+  String professionalPaidUntil(String date) {
+    return 'Paid until $date';
+  }
+
+  @override
+  String get professionalExpiredPersonal =>
+      'Shop Professional expired · Your account is now Personal';
+
+  @override
+  String get professionalActivate => 'Prepay';
+
+  @override
+  String get professionalRenew => 'Renew';
+
+  @override
+  String get professionalManage => 'Manage Shop Professional';
+
+  @override
+  String get professionalNameOptional => 'Shop name (optional)';
+
+  @override
+  String get professionalNameFallbackHint =>
+      'Leave blank to use your display name.';
+
+  @override
+  String get professionalFreeRegistration =>
+      'Apply for free · Try Shop Professional for 1 month upon approval';
+
+  @override
+  String get professionalSubmitRegistration => 'Submit free application';
+
+  @override
+  String get professionalRegistrationError =>
+      'Your application could not be submitted. Please try again.';
+
+  @override
+  String get professionalPersonalAccount => 'Personal account';
+
+  @override
+  String get professionalPrepayTitle => 'Prepay for Shop Professional';
+
+  @override
+  String professionalMonthlyPrice(String price) {
+    return '$price/month';
+  }
+
+  @override
+  String get professionalMonthsLabel => 'Prepaid months';
+
+  @override
+  String professionalMonthsRange(int min, int max) {
+    return 'Choose $min to $max months';
+  }
+
+  @override
+  String get professionalStartsAt => 'Paid period starts';
+
+  @override
+  String get professionalEndsAt => 'Paid period ends';
+
+  @override
+  String get professionalTrialPrepayHint =>
+      'The paid period follows any trial or paid period, as shown in the quote below.';
+
+  @override
+  String get professionalApprovalRequired =>
+      'Your shop application must be approved before prepaying for Shop Professional.';
+
+  @override
+  String get professionalOpenShop => 'Shop application';
+
+  @override
+  String get professionalLoadError => 'Could not load Shop Professional.';
+
+  @override
+  String get professionalQuoteError =>
+      'Could not load the quote. Please try again.';
+
+  @override
+  String get professionalPaymentError =>
+      'Payment could not be completed. Please try again.';
+
+  @override
+  String get professionalInvalidMonths =>
+      'The number of months no longer matches the configuration. Please reload.';
+
+  @override
+  String get professionalPaymentDone =>
+      'Shop Professional prepayment completed.';
+
+  @override
+  String professionalTrialPolicy(int days) {
+    return 'Each account receives one $days-day trial when its application is approved.';
+  }
+
+  @override
+  String get professionalBusinessSeparate =>
+      'Business plans have their own expiry dates, separate from Shop Professional.';
+
+  @override
+  String get professionalQuoteRetry => 'Reload quote';
+
+  @override
+  String bumpDuration(int hours) {
+    return 'Bump $hours hours';
+  }
+
+  @override
+  String spotlightExtendDays(int days) {
+    return 'Extend by $days days';
+  }
+
+  @override
+  String get spotlightProfessionalRequired =>
+      'Spotlight requires an active Shop Professional trial or subscription.';
+
+  @override
+  String get bumpSevenDays => 'Bump 7 days';
+
+  @override
+  String get spotlightStartDuration => '24 hours';
+
+  @override
+  String get feedProfessionalRequired =>
+      'You can view, like and comment. Posting as a Shop requires active Shop Professional access.';
+
+  @override
+  String insPeriod(String start, String end) {
+    return 'Period: $start – $end (Vietnam time)';
+  }
+
+  @override
+  String insPreviousPeriod(String start, String end) {
+    return 'Compared with: $start – $end';
+  }
+
+  @override
+  String get insProfessionalRequired =>
+      'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.';
+
+  @override
+  String get insLifetimeViews => 'Lifetime opens per listing';
+
+  @override
+  String insOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opens',
+      one: '1 open',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insAbsoluteIncrease(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opens',
+      one: '1 open',
+    );
+    return 'Up $_temp0 from the previous period';
+  }
+
+  @override
+  String get insNotMeasured =>
+      'Not enough measured data to compare both periods.';
+
+  @override
+  String get insSearchTrends => 'Popular searches across Restore';
+
+  @override
+  String insSearchPeople(int count) {
+    return '$count searchers';
+  }
+
+  @override
+  String get insGrowing => 'Growing';
+
+  @override
+  String get insFeedPerformance => 'Feed performance';
+
+  @override
+  String insFeedMetrics(int reach, int likes, int comments) {
+    return '$reach accounts reached · $likes likes · $comments comments';
+  }
+
+  @override
+  String get insFeedMeasureNote =>
+      'Reach: distinct signed-in accounts during the period. Likes and comments: current totals.';
+
+  @override
+  String get insPartialPeriod =>
+      'This period is partially measured; figures start when collection began.';
+
+  @override
+  String get insNoData => 'No data recorded for this period.';
+
+  @override
+  String get insAskShop => 'Ask about my Shop';
+
+  @override
+  String insOpenDay(String date, int views) {
+    String _temp0 = intl.Intl.pluralLogic(
+      views,
+      locale: localeName,
+      other: '$views opens',
+      one: '1 open',
+    );
+    return '$date: $_temp0';
+  }
+
+  @override
+  String get listingVideoTitle => 'Product video';
+
+  @override
+  String get listingVideoLimits =>
+      'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM';
+
+  @override
+  String get listingVideoProfessional =>
+      'Video requires active Shop Professional access.';
+
+  @override
+  String get listingVideoAdd => 'Add video';
+
+  @override
+  String get listingVideoRemove => 'Remove video from listing';
+
+  @override
+  String get listingVideoPlay => 'Play video';
+
+  @override
+  String get listingVideoPause => 'Pause video';
+
+  @override
+  String get listingVideoUnavailable => 'Could not play video. Retry';
+
+  @override
+  String get listingVideoTooLarge => 'Video must be 100 MB or smaller.';
+
+  @override
+  String get listingVideoTooLong => 'Video must be no longer than 60 seconds.';
+
+  @override
+  String get listingVideoUploadError =>
+      'Could not upload the video. Check the MP4, MOV or WebM file and retry.';
+
+  @override
+  String get spDisabled =>
+      'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.';
+
+  @override
   String get aiComposeButton => 'Write with AI';
 
   @override
@@ -6745,4 +7139,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiComposeFailed =>
       'AI couldn\'t write a suggestion. Please try again.';
+
+  @override
+  String postingQuotaLeftShort(int remaining, int limit) {
+    return '$remaining/$limit left';
+  }
+
+  @override
+  String postingQuotaResetShort(String date) {
+    return 'Resets $date';
+  }
+
+  @override
+  String get postingQuotaFreeTitle => 'Free submissions this period';
 }

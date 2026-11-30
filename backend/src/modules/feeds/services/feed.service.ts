@@ -4,7 +4,7 @@ import { id, input, page, searchQuery } from '../feed.validator.js';
 import { setPostLike } from '../repositories/feed.repository.js';
 import { serialize, slice } from '../feed.dto.js';
 import { emit } from '../../../common/events/domain-events.js';
-import { assertCanPost } from '../../shops/my-shop.service.js';
+import { assertCanPost } from '../../shops/services/my-shop.service.js';
 export { slice } from '../feed.dto.js';
 export { followingFilter, setPostLike } from '../repositories/feed.repository.js';
 
@@ -27,6 +27,13 @@ export async function getPost(userId: string, postId: string) {
   const row = await repository.findPostDetail(id(postId), userId);
   if (!row) throw new AppError(404, 'POST_NOT_FOUND', 'Post unavailable');
   return serialize(row, userId);
+}
+
+/** Chỉ nhận tài khoản từ phiên đăng nhập, không nhận userId trong body. */
+export async function recordPostReach(userId: string, postId: string) {
+  const existing = await post(postId);
+  await repository.recordReach(existing.id, userId);
+  return { recorded: true };
 }
 
 /** Đăng bài: chỉ cửa hàng Đối tác và admin (403 FEED_POST_FORBIDDEN); ai cũng xem, thả tim, bình luận được */

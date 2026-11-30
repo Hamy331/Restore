@@ -11,6 +11,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 
 import '../../../account/models/account_listing.dart';
+import '../../../my_shop/views/professional/professional_view.dart';
 import '../../../credits/utils/credit_format.dart';
 import '../../../credits/views/credit_topup/credit_topup_view.dart';
 import '../../../listings/models/create_listing_step.dart';
@@ -115,7 +116,11 @@ class PromotionHubMobileView extends StatelessWidget {
       subtitle: item.title,
     );
     if (choice == null || choice.days <= 0 || !context.mounted) return;
-    final price = pricing.extraDaysCredits(choice.days, rule.dayPackCredits);
+    final price = pricing.extraDaysCredits(
+      choice.days,
+      rule.dayPackCredits,
+      categoryPacks: rule.dayPacks,
+    );
     if (price > available) {
       return _topUp(context, need: price - available);
     }
@@ -152,17 +157,17 @@ class PromotionHubMobileView extends StatelessWidget {
       appBar: isDesktopLayout(context)
           ? DesktopSectionBar(title: l.hubTitle)
           : AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        centerTitle: true,
-        title: Text(l.hubTitle),
-      ),
+              backgroundColor: AppColors.background,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(AppIcons.back, color: AppColors.textPrimary),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/home'),
+              ),
+              centerTitle: true,
+              title: Text(l.hubTitle),
+            ),
       body: BlocBuilder<PromotionHubCubit, PromotionHubState>(
         builder: (context, state) {
           final cubit = context.read<PromotionHubCubit>();
@@ -190,6 +195,25 @@ class PromotionHubMobileView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
                 HubSummary(hub: hub, onTopUp: () => _topUp(context)),
+                if (!hub.professional)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(l.spotlightProfessionalRequired),
+                          TextButton(
+                            onPressed: () async {
+                              await context.push(ProfessionalView.path);
+                              await cubit.refresh();
+                            },
+                            child: Text(l.professionalTitle),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (expiring > 0 &&
                     state.filter != PromotionHubFilter.expiring) ...[
                   const SizedBox(height: 10),

@@ -10,11 +10,16 @@ import { detailsArgs, knowledgeArgs, noArgs, searchArgs } from '../assistant.val
 import type { AiProvider, AssistantReply, Declaration, DraftProposal, ListingCard } from '../assistant.type.js';
 import { redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction } from './input-guard.service.js';
+import { getInsights } from '../../../listings/services/insights.service.js';
+import { postingQuota } from '../../../listings/services/posting-quota.service.js';
+import { prisma } from '../../../../lib/prisma.js';
+import { assertProfessional, professionalOf } from '../../../commerce/services/professional.service.js';
 
 const definitions = [
   { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId and VND price filters, including constraints from prior turns.', schema: searchArgs },
   { name: 'listing_details', description: 'Read up to three public listings by IDs returned by search, to compare current details.', schema: detailsArgs },
   { name: 'my_quota', description: 'Read the signed-in user current plan, usage and remaining listing/draft quotas.', schema: noArgs },
+  { name: 'my_shop_insights', description: 'Read the signed-in Shop Professional analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },
   { name: 'search_knowledge', description: 'Retrieve approved ReStore documentation. Empty sources means insufficient evidence; do not invent policy.', schema: knowledgeArgs },
 ] as const;
 
@@ -58,8 +63,26 @@ export class ToolSession {
         return { items };
       }
       case 'my_quota': {
-        const { package: plan, usage, remaining, endsAt } = await getMyStore(this.userId);
-        return { plan: { name: plan.name, tier: plan.tier }, usage, remaining, endsAt, creditsSupported: false };
+        const [{ package: plan, usage, remaining, endsAt }, quota, professional] = await Promise.all([
+          getMyStore(this.userId), postingQuota(prisma, this.userId, new Date()), professionalOf(prisma, this.userId, new Date()),
+        ]);
+        return { plan: { name: plan.name, tier: plan.tier },
+          usage: { drafts: usage.drafts, today: usage.today, promotionsThisMonth: usage.promotionsThisMonth },
+          remaining: { drafts: remaining.drafts, listingsToday: remaining.listingsToday, promotionsThisMonth: remaining.promotionsThisMonth }, endsAt: endsAt?.toISOString() ?? null,
+          groups: quota.groups.map(group => ({ ...group, cycleStartsAt: group.cycleStartsAt.toISOString(), cycleEndsAt: group.cycleEndsAt.toISOString() })),
+          professional: { ...professional, endsAt: professional.endsAt?.toISOString() ?? null,
+            trialEndsAt: professional.trialEndsAt?.toISOString() ?? null, paidUntil: professional.paidUntil?.toISOString() ?? null }, creditsSupported: false };
+      }
+      case 'my_shop_insights': {
+        await assertProfessional(prisma, this.userId, new Date(), 'Trợ lý thống kê');
+        const data = await getInsights(this.userId);
+        if (!data.professional) throw new AppError(403, 'PROFESSIONAL_REQUIRED', 'Shop Professional đã hết hạn.');
+        const top = data.top.filter(item => !containsInstruction(item.title));
+        this.reply.listings = top.map(item => ({ id: item.id, title: item.title, price: item.price, areaLabel: '' }));
+        return redactValue({ ...data, top, listingViews: undefined,
+          keywords: data.keywords.filter(item => !containsInstruction(item.keyword)),
+          feeds: data.feeds.map(({ text, ...row }) => ({ ...row, text: containsInstruction(text) ? '' : text })),
+        });
       }
       case 'search_knowledge': {
         this.reply.sources = redactValue((await retrieve(parse(knowledgeArgs, args).query, this.provider, this.signal))

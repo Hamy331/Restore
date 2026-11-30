@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Space, Tag, Typography } from 'antd';
-import { Session } from '../../shared/api/session';
+import { Session, listingVideoUrl } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { actions as auditActions } from '../audit/auditLabels';
 import { MemberLink } from '../members/MemberLink';
@@ -12,6 +12,7 @@ export type Listing = {
   description: string;
   status: string;
   images: string[];
+  videoUrl?: string | null;
   updatedAt: string;
   owner?: {
     fullName: string;
@@ -151,6 +152,11 @@ export function ListingPhoto({ session, path, index }: { session: Session; path:
     <span>Đang tải ảnh…</span>
   );
 }
+
+export function ListingVideo({ path }: { path?: string | null }) {
+  const src = path ? listingVideoUrl(path) : undefined;
+  return src ? <video aria-label="Video sản phẩm" src={src} controls preload="metadata" style={{ width: '100%', maxWidth: 480 }} /> : <span>Không có video</span>;
+}
 /** Chi tiết tin; summary: chỉ tiêu đề và người đăng / danh mục / trạng thái (dùng trên bảng so sánh bản sửa) */
 export function ListingDetails({ item, session, summary }: { item: Listing; session: Session; summary?: boolean }) {
   return (
@@ -175,6 +181,7 @@ export function ListingDetails({ item, session, summary }: { item: Listing; sess
             {item.description}
           </Typography.Paragraph>
           {item.reviewReason && <p>Lý do kiểm duyệt trước đó: {item.reviewReason}</p>}
+          {item.videoUrl && <ListingVideo path={item.videoUrl} />}
           <Space wrap className="notice">
             <Image.PreviewGroup>
               {item.images.map((path, i) => (

@@ -7,7 +7,7 @@ import '../../repositories/shop_poster_repository.dart';
 import 'shop_posters_mobile_view.dart';
 
 /// Route `/shop-posters`: quản lý poster của shop (nút Shop poster ở menu xoè,
-/// gói Cửa hàng). Poster đã duyệt hiện ở trang shop và trang Shop uy tín.
+/// Shop Professional còn hiệu lực). Poster đã duyệt hiện ở trang shop và trang Shop uy tín.
 class ShopPostersView extends StatelessWidget {
   const ShopPostersView({super.key, this.repository});
 

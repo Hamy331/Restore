@@ -6,9 +6,9 @@ import { MEMBER_TYPES, type MemberType } from '../admin.type.js';
 /** Điều kiện lọc theo phân loại; gói hết hạn tính là Cá nhân */
 function typeWhere(type: MemberType | undefined, now: Date): Prisma.UserWhereInput {
   if (type === 'ADMIN') return { role: 'ADMIN' };
-  if (type === 'BASIC' || type === 'PRO') return { role: 'USER', storeSubscription: { is: { endsAt: { gt: now }, package: { tier: type } } } };
+  if (type === 'BASIC' || type === 'GROWING' || type === 'PRO') return { role: 'USER', storeSubscription: { is: { endsAt: { gt: now }, package: { tier: type } } } };
   if (type === 'PERSONAL') {
-    return { role: 'USER', NOT: { storeSubscription: { is: { endsAt: { gt: now }, package: { tier: { in: ['BASIC', 'PRO'] } } } } } };
+    return { role: 'USER', NOT: { storeSubscription: { is: { endsAt: { gt: now }, package: { tier: { in: ['BASIC', 'GROWING', 'PRO'] } } } } } };
   }
   return { role: 'USER' };
 }

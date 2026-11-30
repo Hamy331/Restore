@@ -28,7 +28,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Lên Hot sale in the more menu opens the same page', (
+  testWidgets('Lên Spotlight in the more menu opens the same page', (
     tester,
   ) async {
     final (_, rowAction, opened) = await _pumpAccount(tester);
@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(more);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lên Hot sale'));
+    await tester.tap(find.text('Lên Spotlight'));
     await tester.pumpAndSettle();
     expect(opened, ['301']);
     expect(tester.takeException(), isNull);

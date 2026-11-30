@@ -13,7 +13,7 @@ import 'package:restore/shared/widgets/listing/app_hot_sale_section.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 
 void main() {
-  test('category page loads Hot sale listings of its own category', () async {
+  test('category page loads Spotlight listings of its own category', () async {
     final cubit = CategoryDetailCubit(
       repository: MockCategoryListingsRepository(latency: Duration.zero),
       categoryId: 'electronics',
@@ -29,7 +29,7 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('Hot sale section shows the badge and hides when empty', (
+  testWidgets('Spotlight section shows the badge and hides when empty', (
     tester,
   ) async {
     final cubit = CategoryDetailCubit(
@@ -62,7 +62,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(Image), findsWidgets);
-    expect(find.bySemanticsLabel('Hot'), findsWidgets);
+    expect(find.bySemanticsLabel('Spotlight'), findsWidgets);
     await tester.tap(find.text(cubit.state.hotItems.first.listing.title));
     expect(opened, [cubit.state.hotItems.first.listing.id]);
 
@@ -91,7 +91,7 @@ void main() {
     home: home,
   );
 
-  testWidgets('category strip starts with Hot sale when it has a handler', (
+  testWidgets('category strip starts with Spotlight when it has a handler', (
     tester,
   ) async {
     var hotTaps = 0;
@@ -116,14 +116,14 @@ void main() {
         .whereType<String>()
         .toList();
     expect(
-      labels.indexOf('Hot sale'),
+      labels.indexOf('Spotlight'),
       lessThan(labels.indexOf(categories.first.name.resolve('vi'))),
     );
-    await tester.tap(find.text('Hot sale'));
+    await tester.tap(find.text('Spotlight'));
     expect(hotTaps, 1);
   });
 
-  testWidgets('Hot sale page lists featured listings', (tester) async {
+  testWidgets('Spotlight page lists featured listings', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -137,7 +137,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(AppListingCard), findsWidgets);
-    expect(find.text('Chưa có tin Hot sale'), findsNothing);
+    expect(find.text('Chưa có tin Spotlight'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

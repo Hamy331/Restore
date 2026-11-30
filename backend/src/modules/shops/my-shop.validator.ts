@@ -23,7 +23,12 @@ const clearable = (field: string, max: number, pattern?: { regex: RegExp; messag
     return text;
   });
 
-const name = () => str('name', { min: SHOP_LIMITS.name[0], max: SHOP_LIMITS.name[1] });
+/** Bỏ trống tên thì lưu chuỗi rỗng để dùng tên hiển thị của chủ shop. */
+const name = () => z.unknown().optional().transform((value, ctx): string => {
+  if (value === undefined || (typeof value === 'string' && !value.trim())) return '';
+  const result = str('name', { min: SHOP_LIMITS.name[0], max: SHOP_LIMITS.name[1] }).safeParse(value);
+  return result.success ? result.data : fail(ctx, 'name', result.error.issues[0].message);
+});
 
 /** Chữ thường, bỏ dấu tiếng Việt (kể cả đ) */
 const fold = (input: string) => input.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
@@ -42,12 +47,12 @@ export function shopNameProblem(value: string): 'PHONE' | 'LINK' | 'WORDING' | n
 }
 
 /** Phiên bản hợp đồng Cửa hàng hiện hành; đổi nội dung hợp đồng ở app thì tăng số này ở cả hai bên */
-export const SHOP_TERMS_VERSION = '2026-11';
+export const SHOP_TERMS_VERSION = '2026-12-professional';
 
-/** Phí đăng ký lên cửa hàng, trả một lần bằng xu (1 xu = 1.000đ) */
-export const SHOP_REGISTRATION_CREDITS = 199;
+/** Phí gửi hồ sơ cửa hàng (xu): miễn phí theo chính sách người bán; phí Shop Professional tính sau tháng dùng thử */
+export const SHOP_REGISTRATION_CREDITS = 0;
 
-/** Đăng ký lên cửa hàng: name, categoryId (danh mục duy nhất của tin cửa hàng), tagline?, description?, address?, termsVersion (hợp đồng hiện hành) */
+/** Đăng ký lên cửa hàng: name?, categoryId (danh mục chính), tagline?, description?, address?, termsVersion (hợp đồng hiện hành) */
 export const shopCreateBody = strictBody({
   name: name(),
   categoryId: str('categoryId', { max: 100 }),
@@ -77,7 +82,7 @@ const openingHours = z.unknown().optional().transform((value, ctx) => {
 
 /**
  * Sửa shop: mọi trường không bắt buộc. logoUrl / coverUrl là ảnh tải lên qua /media/images?purpose=shop;
- * accentColor dạng "#RRGGBB"; openingHours [{ day, open, close }]. Gửi null hoặc "" để xoá (riêng name không xoá được).
+ * accentColor dạng "#RRGGBB"; openingHours [{ day, open, close }]. Gửi null hoặc "" để xoá; name chỉ nhận chuỗi, "" dùng tên chủ shop.
  */
 export const shopUpdateBody = strictBody({
   name: z.unknown().optional().transform((value, ctx): string | undefined => {

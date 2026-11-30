@@ -9,6 +9,7 @@ class BoostListingState extends Equatable {
     this.status = BoostListingStatus.loading,
     this.promotion,
     this.selectedPackageId,
+    this.selectedBoostDays = 1,
     this.busy = false,
     this.changed = false,
   });
@@ -16,25 +17,28 @@ class BoostListingState extends Equatable {
   final BoostListingStatus status;
   final ListingPromotion? promotion;
 
-  /// Gói Hot sale đang chọn (mặc định gói ngắn nhất)
+  /// Gói Spotlight đang chọn (mặc định gói ngắn nhất)
   final String? selectedPackageId;
+  final int selectedBoostDays;
 
-  /// Đang gửi yêu cầu đẩy tin / mua Hot sale: khoá nút, chặn bấm liên tục
+  /// Đang gửi yêu cầu đẩy tin / mua Spotlight: khoá nút, chặn bấm liên tục
   final bool busy;
 
-  /// Đã đẩy hoặc mua Hot sale trong lần mở trang này: trang trước cần tải lại
+  /// Đã đẩy hoặc mua Spotlight trong lần mở trang này: trang trước cần tải lại
   final bool changed;
 
   BoostListingState copyWith({
     BoostListingStatus? status,
     ListingPromotion? promotion,
     String? selectedPackageId,
+    int? selectedBoostDays,
     bool? busy,
     bool? changed,
   }) => BoostListingState(
     status: status ?? this.status,
     promotion: promotion ?? this.promotion,
     selectedPackageId: selectedPackageId ?? this.selectedPackageId,
+    selectedBoostDays: selectedBoostDays ?? this.selectedBoostDays,
     busy: busy ?? this.busy,
     changed: changed ?? this.changed,
   );
@@ -44,12 +48,13 @@ class BoostListingState extends Equatable {
     status,
     promotion,
     selectedPackageId,
+    selectedBoostDays,
     busy,
     changed,
   ];
 }
 
-/// Kết quả một lần đẩy tin / mua Hot sale, để trang báo người dùng
+/// Kết quả một lần đẩy tin / mua Spotlight, để trang báo người dùng
 sealed class PromotionOutcome {
   const PromotionOutcome();
 }

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 
 /// Số tin nháp đang giữ so với giới hạn của gói, nhận từ API
-/// `GET /listings/drafts/quota`. Gói Cá nhân 3, Cửa hàng Basic 10, Pro 30
+/// `GET /listings/drafts/quota`. Gói Miễn phí 3, Basic 10, Growing 20, Pro 30
 /// (backend quyết định, admin chỉnh được trong gói).
 class DraftQuota extends Equatable {
   final int used;
@@ -13,10 +13,11 @@ class DraftQuota extends Equatable {
   /// Giới hạn mặc định của tài khoản cá nhân (dữ liệu mẫu)
   static const int personalLimit = 3;
 
-  /// Giới hạn mẫu theo gói: Cá nhân 3, Bán chuyên 10, Cửa hàng 30
+  /// Giới hạn mẫu theo gói Business.
   static int mockLimitFor(SubscriptionPlan plan) => switch (plan) {
     SubscriptionPlan.personal => personalLimit,
     SubscriptionPlan.basic => 10,
+    SubscriptionPlan.growing => 20,
     SubscriptionPlan.shop => 30,
   };
 

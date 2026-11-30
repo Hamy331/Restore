@@ -6,7 +6,7 @@ import '../models/seller_insights.dart';
 /// Nguồn dữ liệu trang Thống kê
 abstract class InsightsRepository {
   /// Các khoảng thời gian chọn được (ngày)
-  static const List<int> ranges = [7, 30];
+  static const List<int> ranges = [7];
 
   factory InsightsRepository() => AppEnvironment.useMockData
       ? MockInsightsRepository()
@@ -26,7 +26,7 @@ class ApiInsightsRepository implements InsightsRepository {
   Future<SellerInsights> load(int days) async {
     final response = await _apiClient.dio.get<Map<String, dynamic>>(
       '/listings/insights',
-      queryParameters: {'days': days},
+      queryParameters: {'days': 7},
     );
     final data = response.data?['data'];
     if (data is! Map) throw const FormatException('Missing insights data');
@@ -43,8 +43,13 @@ class MockInsightsRepository implements InsightsRepository {
   @override
   Future<SellerInsights> load(int days) async {
     await Future<void>.delayed(latency);
-    final today = DateTime.now();
-    final start = DateTime(today.year, today.month, today.day);
+    days = 7;
+    final today = DateTime.now().toUtc().add(const Duration(hours: 7));
+    final start = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).subtract(const Duration(days: 1));
     final daily = [
       for (var i = 0; i < days; i++)
         InsightDay(
@@ -56,7 +61,33 @@ class MockInsightsRepository implements InsightsRepository {
     final views = daily.fold<int>(0, (sum, d) => sum + d.views);
     final saves = daily.fold<int>(0, (sum, d) => sum + d.saves);
     return SellerInsights(
-      days: days,
+      days: 7,
+      professional: true,
+      periodStart: start.subtract(const Duration(days: 6)),
+      periodEnd: start,
+      previousStart: start.subtract(const Duration(days: 13)),
+      previousEnd: start.subtract(const Duration(days: 7)),
+      viewsComparisonAvailable: true,
+      keywordsComplete: true,
+      keywordsComparisonAvailable: true,
+      feedsComplete: true,
+      keywords: const [
+        InsightKeyword(
+          keyword: 'Ghế gỗ',
+          users: 12,
+          previousUsers: 8,
+          growing: true,
+        ),
+      ],
+      feeds: const [
+        InsightFeed(
+          id: 'p1',
+          text: 'Góc nội thất mới',
+          reach: 17,
+          likes: 4,
+          comments: 2,
+        ),
+      ],
       views: InsightMetric(views, (views * 0.8).round()),
       saves: InsightMetric(saves, saves + 2),
       chats: InsightMetric(days == 7 ? 4 : 13, days == 7 ? 4 : 9),

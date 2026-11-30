@@ -54,7 +54,7 @@ class InsightsCubit extends Cubit<InsightsState> with SafeEmit<InsightsState> {
   Future<void> refresh() => _load();
 
   Future<void> setDays(int days) async {
-    if (days == state.days) return;
+    if (days != 7 || days == state.days) return;
     emit(state.copyWith(days: days, selectedDay: () => null));
     await _load(showLoading: true);
   }

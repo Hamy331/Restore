@@ -3,23 +3,20 @@ import { audit } from '../../../common/audit/admin-audit.js';
 import { text as adminText } from '../../../common/validation/admin-input.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { emit } from '../../../common/events/domain-events.js';
-import * as promotionRepository from '../repositories/promotion.repository.js';
 import type { Db } from '../repositories/quota.repository.js';
 import * as storeRepository from '../repositories/store.repository.js';
 import { withQuotaTransaction } from './quota.service.js';
 
 /**
- * Quy trình duyệt đơn dùng chung cho đơn gói cửa hàng và đơn đẩy tin:
+ * Quy trình duyệt đơn gói cửa hàng:
  * chỉ đơn PENDING mới được xử lý, đổi trạng thái có điều kiện để hai admin không duyệt trùng,
  * và mỗi quyết định ghi một dòng AdminAudit.
  */
-export type OrderKind = 'STORE_ORDER' | 'PROMOTION_ORDER';
+export type OrderKind = 'STORE_ORDER';
 
 const ORDERS = {
   STORE_ORDER: { decide: storeRepository.decidePendingOrder, notPending: 'STORE_ORDER_NOT_PENDING', userUnavailable: 'STORE_USER_UNAVAILABLE',
     userMessage: 'Tài khoản mua gói không còn hoạt động.' },
-  PROMOTION_ORDER: { decide: promotionRepository.decidePendingOrder, notPending: 'PROMOTION_ORDER_NOT_PENDING', userUnavailable: 'PROMOTION_USER_UNAVAILABLE',
-    userMessage: 'Tài khoản mua quảng cáo không còn hoạt động.' },
 } as const;
 
 const DEFAULT_REASON = { CONFIRM: 'Đã đối soát thanh toán', REJECT: 'Đơn không đủ điều kiện xác nhận' } as const;
@@ -46,13 +43,9 @@ export function auditDecision(tx: Db, kind: OrderKind, actorId: string, id: stri
 }
 
 /** Người mua, tên gói và tin của đơn (để báo khi bị từ chối) */
-async function orderSummary(tx: Db, kind: OrderKind, id: string) {
-  if (kind === 'STORE_ORDER') {
-    const order = await storeRepository.findOrderSummary(tx, id);
-    return order && { userId: order.userId, packageName: order.package.name, listingId: null, listingTitle: null };
-  }
-  const order = await promotionRepository.findOrderSummary(tx, id);
-  return order && { userId: order.userId, packageName: order.package.name, listingId: order.listing.id, listingTitle: order.listing.title };
+async function orderSummary(tx: Db, id: string) {
+  const order = await storeRepository.findOrderSummary(tx, id);
+  return order && { userId: order.userId, packageName: order.package.name, listingId: null, listingTitle: null };
 }
 
 /** Từ chối đơn đang chờ, rồi báo người mua kèm lý do (2.7) */
@@ -62,7 +55,7 @@ export async function rejectOrder(kind: OrderKind, actorId: string, id: string, 
       throw new AppError(409, ORDERS[kind].notPending, 'Đơn không còn ở trạng thái chờ.');
     }
     const audited = await auditDecision(tx, kind, actorId, id, 'REJECT', reason);
-    const summary = await orderSummary(tx, kind, id);
+    const summary = await orderSummary(tx, id);
     return summary && { ...summary, orderId: id, kind, reason: audited.reason ?? '' };
   });
   if (event) await emit('order.rejected', event);

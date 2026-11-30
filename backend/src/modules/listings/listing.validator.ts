@@ -1,3 +1,4 @@
+import { isListingVideoUrl } from '../media/services/listing-video.service.js';
 import { ListingCondition, ListingStatus, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
@@ -20,11 +21,13 @@ export function listingInput(value: unknown, draft = false) {
   const fail = (message: string, field?: string): never => { throw new AppError(400, draft ? 'INVALID_DRAFT' : 'INVALID_LISTING', message, field); };
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Dữ liệu tin không hợp lệ.');
   const body = value as Record<string, unknown>;
-  const allowed = ['title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','allowExchange','exchangeWish','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp'];
+  const allowed = ['videoUrl','title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','allowExchange','exchangeWish','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp'];
   // Cờ của thao tác đăng (trả xu, vẫn đăng dù trùng, vẫn gửi dù bị gắn cờ nội dung): controller đọc riêng, không thuộc nội dung tin
   const flags = draft ? [] : ['payWithCredits', 'allowDuplicate', 'acceptFlags'];
   if (Object.keys(body).some((key) => !allowed.includes(key) && !flags.includes(key))) fail('Tin có trường không được hỗ trợ.');
   if (flags.some((key) => body[key] !== undefined && typeof body[key] !== 'boolean')) fail('Dữ liệu tin không hợp lệ.');
+  const videoUrl = body.videoUrl;
+  if (videoUrl !== undefined && videoUrl !== null && !isListingVideoUrl(videoUrl)) fail('Video không hợp lệ.', 'videoUrl');
   const title = body.title ?? '', description = body.description ?? '';
   if (typeof title !== 'string' || title.trim().length > 70 || (!draft && title.trim().length < 5)) fail('Tiêu đề cần từ 5 đến 70 ký tự.', 'title');
   // Mô tả không bắt buộc, tối đa 1500 ký tự
@@ -63,7 +66,7 @@ export function listingInput(value: unknown, draft = false) {
   const rawStart = body.startsAt ?? null;
   const startsAt = typeof rawStart === 'string' && rawStart.length <= 40 ? new Date(rawStart) : null;
   if (rawStart !== null && (!startsAt || Number.isNaN(startsAt.getTime()))) fail('Ngày bắt đầu không hợp lệ.', 'startsAt');
-  return { title: (title as string).trim(), description: (description as string).trim(), categoryId: categoryId as string | null,
+  return { videoUrl: videoUrl as string | null | undefined, title: (title as string).trim(), description: (description as string).trim(), categoryId: categoryId as string | null,
     subcategoryId: categoryId ? subcategoryId as string | null : null,
     condition: condition as ListingCondition | null, price: allowSale ? rawPrice : '0',
     // Giá cố định (isNegotiable = false) chỉ có nghĩa với tin bán có giá
@@ -280,6 +283,15 @@ export const autoExtendBody = z.unknown().transform((body) => {
 });
 
 /** Body POST /:id/feature: { packageId } là gói FEATURED đang bán */
+/** Body POST /:id/boost: { days?: 1 | 3 | 7 } (mặc định 1 ngày) */
+export const boostBody = z.unknown().transform((body) => {
+  const days = (body as { days?: unknown } | undefined)?.days ?? 1;
+  if (days !== 1 && days !== 3 && days !== 7) {
+    throw new AppError(400, 'INVALID_INPUT', 'Thời gian đẩy tin chỉ là 1, 3 hoặc 7 ngày.', 'days');
+  }
+  return { days: days as 1 | 3 | 7 };
+});
+
 export const featureBody = z.unknown().transform((body) => {
   const packageId = (body as { packageId?: unknown } | undefined)?.packageId;
   if (typeof packageId !== 'string' || !packageId.trim() || packageId.length > 100) {
@@ -331,11 +343,11 @@ export const mineQuery = z.record(z.string(), z.unknown()).transform((query) => 
   return { page, pageSize, status: status as ListingStatus | undefined };
 });
 
-/** Query GET /listings/insights: days = 7 (mặc định) hoặc 30 */
+/** Query GET /listings/insights: kỳ cố định 7 ngày trọn vẹn */
 export const insightsQuery = z.record(z.string(), z.unknown()).transform((query) => {
   const days = query.days === undefined ? 7 : Number(query.days);
-  if (days !== 7 && days !== 30) throw new AppError(400, 'INVALID_QUERY', 'Chỉ xem được 7 hoặc 30 ngày.');
-  return { days: days as 7 | 30 };
+  if (days !== 7) throw new AppError(400, 'INVALID_QUERY', 'Thống kê theo kỳ 7 ngày trọn vẹn.');
+  return { days: days as 7 };
 });
 
 /** Body duyệt tin: { decision: APPROVED | REJECTED, reason?, updatedAt } */
@@ -416,7 +428,7 @@ export const adminListingQuery = z.record(z.string(), z.unknown()).transform((qu
   /** Tìm trong tiêu đề, họ tên hoặc email người đăng */
   q: query.q ? text(query.q, 'q', 1, 100) : undefined,
   /** Gói đang dùng của người đăng; gói hết hạn tính là PERSONAL */
-  tier: query.tier ? choice(query.tier, ['PERSONAL', 'BASIC', 'PRO'] as const) : undefined,
+  tier: query.tier ? choice(query.tier, ['PERSONAL', 'BASIC', 'GROWING', 'PRO'] as const) : undefined,
   /** flagged=1: chỉ tin bị gắn cờ nội dung (số điện thoại, link, hàng cấm), tính cả bản sửa chờ duyệt */
   flagged: query.flagged === '1',
   /** offender=1: chỉ tin của người đăng tái phạm (từ 3 lần bị từ chối / gỡ trong 30 ngày) */

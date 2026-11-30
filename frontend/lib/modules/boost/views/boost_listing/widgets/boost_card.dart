@@ -19,22 +19,32 @@ class BoostCard extends StatelessWidget {
     required this.now,
     required this.busy,
     required this.onBoost,
+    this.selectedDays = 1,
+    this.onSelect,
   });
 
   final ListingPromotion promotion;
   final DateTime now;
   final bool busy;
   final VoidCallback onBoost;
+  final int selectedDays;
+  final ValueChanged<int>? onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final until = promotion.boostRunningUntil;
     final running = until != null && until.isAfter(now);
-    final cost = promotion.boostCost;
+    final choice =
+        promotion.bumpChoices
+            .where((o) => o.days == selectedDays)
+            .firstOrNull ??
+        promotion.bumpChoices.first;
+    final cost = choice.credits;
+    final free = choice.days == 1 && promotion.boostFree;
     final enough = cost <= promotion.available;
     final discount = promotion.discountPercent;
-    final note = promotion.boostFree
+    final note = free
         ? l.boostFreeNote(promotion.boostFreeLeft, promotion.boostFreePerMonth)
         : discount > 0
         ? '${l.boostPayNote(cost)} ${l.boostDiscountNote(discount)}'
@@ -47,8 +57,10 @@ class BoostCard extends StatelessWidget {
         size: 36,
         fallback: AppIcons.boost,
       ),
-      title: l.boost24Hours,
-      trailing: promotion.boostFree
+      title: (choice.days == 7
+          ? l.bumpSevenDays
+          : l.bumpDuration(choice.days * 24)),
+      trailing: free
           ? PromotionChip(label: l.promoFree)
           : Text(
               CreditFormat.points(context, cost),
@@ -61,8 +73,26 @@ class BoostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (promotion.bumpChoices.length > 1)
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final option in promotion.bumpChoices)
+                  ChoiceChip(
+                    label: Text(
+                      (option.days == 7
+                          ? l.bumpSevenDays
+                          : l.bumpDuration(option.days * 24)),
+                    ),
+                    selected: choice.days == option.days,
+                    onSelected: busy || running
+                        ? null
+                        : (_) => onSelect?.call(option.days),
+                  ),
+              ],
+            ),
           Text(
-            '${l.boostSheetMessage} $note',
+            note,
             style: const TextStyle(
               fontSize: 14,
               height: 1.45,
@@ -80,7 +110,7 @@ class BoostCard extends StatelessWidget {
             key: const ValueKey('promo-boost-button'),
             label: running
                 ? l.promoBoostAgainAt(CreditFormat.dateTime(context, until))
-                : promotion.boostFree
+                : free
                 ? l.boostUseFree
                 : enough
                 ? l.boostPay(cost)

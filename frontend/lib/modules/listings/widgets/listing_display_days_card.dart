@@ -67,6 +67,7 @@ class ListingDisplayDaysCard extends StatelessWidget {
         final credits = quota.display.extraDaysCredits(
           extra,
           rule.dayPackCredits,
+          categoryPacks: rule.dayPacks,
         );
         final range = l.displayDaysRange(
           start == now ? l.displayDaysTodayShort : date.format(start),

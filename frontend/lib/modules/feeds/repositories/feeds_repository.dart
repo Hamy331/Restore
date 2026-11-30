@@ -7,6 +7,7 @@ typedef LikeResult = ({bool liked, int likes});
 
 /// Hợp đồng dữ liệu bảng tin
 abstract class FeedsRepository {
+  Future<void> recordReach(String postId);
   Future<FeedUser> me();
 
   /// [authorId] khác null thì chỉ lấy bài của tác giả đó (trang hồ sơ).
@@ -42,6 +43,11 @@ class ApiFeedsRepository implements FeedsRepository {
       _uploader = uploader;
   final Dio _dio;
   final ImageUploadService? _uploader;
+
+  @override
+  Future<void> recordReach(String postId) async {
+    await _dio.post('/feeds/${Uri.encodeComponent(postId)}/reach');
+  }
 
   Future<Map<String, dynamic>> _get(
     String path, [

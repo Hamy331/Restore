@@ -1,8 +1,5 @@
-import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/data/models/enums/subscription_plan.dart';
 import '../data/mock_posting_quota_store.dart';
-import '../data/posting_quota_mock_data.dart';
 import '../models/posting_quota.dart';
 
 /// Hạn mức đăng tin của người dùng hiện tại
@@ -21,47 +18,12 @@ class MockPostingQuotaRepository implements PostingQuotaRepository {
   @override
   Future<PostingQuota> getQuota() async {
     await Future<void>.delayed(latency);
-    // Loại tài khoản và giới hạn đi theo gói đang chọn ở nút test đổi gói
-    final plan = DevPlanOverride.plan.value;
-    final totalUsed = MockPostingQuotaStore.used.values.fold(
-      0,
-      (a, b) => a + b,
-    );
-    return PostingQuota.fromJson({
-      ...PostingQuotaMockData.quota,
-      'tier': plan.tier,
-      if (plan != SubscriptionPlan.personal) ...{
-        'accountType': 'business',
-        'defaultLimit': plan == SubscriptionPlan.shop
-            ? PostingQuotaMockData.shopLimit
-            : PostingQuotaMockData.proLimit,
-      },
-      'total': {
-        'used': totalUsed,
-        if (plan == SubscriptionPlan.personal)
-          'limit': PostingQuotaMockData.personalTotal,
-      },
-      'categories': [
-        for (final entry in MockPostingQuotaStore.used.entries)
-          {
-            'categoryId': entry.key,
-            'used': entry.value,
-            'limit': MockPostingQuotaStore.limitOf(entry.key),
-            'extraCredits': MockPostingQuotaStore.extraCreditsOf(entry.key),
-            'blockedBy': entry.value >= MockPostingQuotaStore.limitOf(entry.key)
-                ? 'CATEGORY'
-                : (plan == SubscriptionPlan.personal &&
-                          totalUsed >= PostingQuotaMockData.personalTotal
-                      ? 'TOTAL'
-                      : null),
-          },
-      ],
-    });
+    return MockPostingQuotaStore.quota();
   }
 }
 
-/// Gọi `GET /listings/posting-quota`. Không giữ cache vì số tin thay đổi mỗi lần
-/// đăng, ẩn hoặc bán tin.
+/// Gọi `GET /listings/posting-quota`. Không giữ cache vì lượt thay đổi sau khi
+/// gửi đăng, bị từ chối hoặc bắt đầu kỳ cấp lượt mới.
 class ApiPostingQuotaRepository implements PostingQuotaRepository {
   ApiPostingQuotaRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();

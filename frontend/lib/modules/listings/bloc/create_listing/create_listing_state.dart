@@ -22,6 +22,7 @@ class CreateListingState extends Equatable {
   /// Trạng thái tải hạn mức (lỗi vẫn cho chọn chuyên mục, backend kiểm tra)
   final RequestStatus quotaStatus;
   final ListingDraft draft;
+  final bool videoUploading;
 
   /// Đã bấm Tiếp / Đăng tin khi còn thiếu: hiện lỗi dưới các trường
   final bool showErrors;
@@ -100,6 +101,7 @@ class CreateListingState extends Equatable {
     this.quota,
     this.quotaStatus = RequestStatus.idle,
     this.draft = const ListingDraft(),
+    this.videoUploading = false,
     this.showErrors = false,
     this.saveDraftStatus = RequestStatus.idle,
     this.publishStatus = RequestStatus.idle,
@@ -166,10 +168,14 @@ class CreateListingState extends Equatable {
     return null;
   }
 
-  /// Hạn mức của chuyên mục đang chọn
+  /// Hạn mức của nhóm mặt hàng theo danh mục con và thuộc tính đang chọn.
   CategoryPostingQuota? get categoryQuota {
     if (draft.categoryId.isEmpty) return null;
-    return quota?.forCategory(draft.categoryId);
+    return quota?.forListing(
+      draft.categoryId,
+      subcategoryId: draft.subcategoryId,
+      attributes: draft.attributes,
+    );
   }
 
   /// Lỗi đang hiện trên form (rỗng khi chưa bấm Tiếp / Đăng tin)
@@ -186,6 +192,7 @@ class CreateListingState extends Equatable {
     PostingQuota? quota,
     RequestStatus? quotaStatus,
     ListingDraft? draft,
+    bool? videoUploading,
     bool? showErrors,
     RequestStatus? saveDraftStatus,
     RequestStatus? publishStatus,
@@ -220,6 +227,7 @@ class CreateListingState extends Equatable {
       quota: quota ?? this.quota,
       quotaStatus: quotaStatus ?? this.quotaStatus,
       draft: draft ?? this.draft,
+      videoUploading: videoUploading ?? this.videoUploading,
       showErrors: showErrors ?? this.showErrors,
       saveDraftStatus: saveDraftStatus ?? this.saveDraftStatus,
       publishStatus: publishStatus ?? this.publishStatus,
@@ -259,6 +267,7 @@ class CreateListingState extends Equatable {
     quota,
     quotaStatus,
     draft,
+    videoUploading,
     showErrors,
     saveDraftStatus,
     publishStatus,

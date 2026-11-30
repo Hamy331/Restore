@@ -20,6 +20,7 @@ import 'package:restore/modules/policies/views/policies_view.dart';
 import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/modules/my_shop/views/my_shop/my_shop_view.dart';
+import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
 import 'package:restore/modules/my_shop/views/shop_followers/shop_followers_view.dart';
 import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
 import 'package:restore/modules/trusted_shop/views/following_shops/following_shops_view.dart';
@@ -354,14 +355,18 @@ GoRouter createAppRouter(
         GoRoute(
           path: '/ai-assistant',
           parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, _) => assistant != null
+          builder: (_, state) => assistant != null
               ? BlocProvider.value(
                   value: assistant(),
-                  child: const AiAssistantView(),
+                  child: AiAssistantView(
+                    initialQuestion: state.uri.queryParameters['question'],
+                  ),
                 )
               : BlocProvider(
                   create: (_) => AiAssistantCubit(),
-                  child: const AiAssistantView(),
+                  child: AiAssistantView(
+                    initialQuestion: state.uri.queryParameters['question'],
+                  ),
                 ),
         ),
         // Chi tiết sản phẩm; extra là ListingModel của thẻ vừa bấm (tuỳ chọn)
@@ -582,6 +587,14 @@ GoRouter createAppRouter(
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
             state: state,
             child: const PlansView(),
+          ),
+        ),
+        GoRoute(
+          path: ProfessionalView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
+            state: state,
+            child: const ProfessionalView(),
           ),
         ),
         GoRoute(

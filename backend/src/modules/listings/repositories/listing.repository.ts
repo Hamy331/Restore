@@ -192,7 +192,7 @@ export const adminCompareSelect = {
 function sellerTierWhere(tier: StoreTier, now: Date): Prisma.ListingWhereInput {
   const active = { startsAt: { lte: now }, endsAt: { gt: now } };
   if (tier !== 'PERSONAL') return { owner: { storeSubscription: { is: { ...active, package: { tier } } } } };
-  return { owner: { NOT: { storeSubscription: { is: { ...active, package: { tier: { in: ['BASIC', 'PRO'] } } } } } } };
+  return { owner: { NOT: { storeSubscription: { is: { ...active, package: { tier: { in: ['BASIC', 'GROWING', 'PRO'] } } } } } } };
 }
 
 /** aiReview AI nghi là hàng cấm */

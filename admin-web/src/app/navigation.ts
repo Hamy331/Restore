@@ -26,6 +26,9 @@ const Catalog = lazy(() =>
 const Stores = lazy(() =>
   import('../features/commerce/Commerce').then((m) => ({ default: m.Stores })),
 );
+const Pricing = lazy(() =>
+  import('../features/pricing/Pricing').then((m) => ({ default: m.Pricing })),
+);
 const Promotions = lazy(() =>
   import('../features/commerce/Commerce').then((m) => ({ default: m.Promotions })),
 );
@@ -44,6 +47,7 @@ const ShopVerifications = lazy(() =>
 
 import {
   AppstoreOutlined,
+  DollarOutlined,
   SafetyCertificateOutlined,
   FlagOutlined,
   ShopOutlined,
@@ -119,16 +123,25 @@ export const sections = [
     label: 'Cửa hàng',
     group: 'Vận hành',
     icon: ShopOutlined,
-    detail: 'Xét duyệt đơn đăng ký và quản lý gói cửa hàng.',
+    detail: 'Đối soát đơn mua gói Business.',
     permission: 'store:order-manage',
     View: Stores,
+  },
+  {
+    key: 'pricing',
+    label: 'Gói và giá bán',
+    group: 'Vận hành',
+    icon: DollarOutlined,
+    detail: 'Chỉnh giá gói Business, Shop Professional, giá dịch vụ và hạn mức đăng tin.',
+    permission: 'store:order-manage',
+    View: Pricing,
   },
   {
     key: 'promotions',
     label: 'Đẩy tin',
     group: 'Vận hành',
     icon: RocketOutlined,
-    detail: 'Đối soát đơn mua và quản lý gói đẩy tin.',
+    detail: 'Xem lịch sử đơn quảng bá cũ và quản lý gói đẩy tin.',
     permission: 'promotion:manage',
     View: Promotions,
   },

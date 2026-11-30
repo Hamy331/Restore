@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:restore/modules/home/data/home_mock_data.dart';
 import 'package:restore/shared/models/geo_point.dart';
@@ -59,12 +60,12 @@ abstract class ListingsRepository {
 
   /// Đẩy tin đang hiển thị lên đầu 1 ngày: dùng lượt tặng của gói, hết lượt
   /// thì trả xu. Lỗi 409 ném [ListingBoostException].
-  Future<BoostResult> boost(String id);
+  Future<BoostResult> boost(String id, {int days = 1});
 
-  /// Báo giá tin ưu tiên (Hot sale) của tin đang hiển thị
+  /// Báo giá Spotlight (Spotlight) của tin đang hiển thị
   Future<FeatureQuote> featureQuote(String id);
 
-  /// Mua tin ưu tiên gói [packageId] bằng xu. Lỗi 409 ném
+  /// Mua Spotlight gói [packageId] bằng xu. Lỗi 409 ném
   /// [ListingBoostException] (FEATURE_ALREADY_ACTIVE, NOT_ENOUGH_CREDITS).
   Future<DateTime?> feature(String id, String packageId);
   Future<void> deleteDraft(String id);
@@ -102,6 +103,7 @@ class MockListingsRepository implements ListingsRepository {
         description: draft.description,
         price: draft.price,
         images: draft.images,
+        videoUrl: draft.videoUrl,
         categoryId: draft.categoryId,
         condition: draft.condition,
         status: draft.status,
@@ -169,7 +171,7 @@ class MockListingsRepository implements ListingsRepository {
   Future<void> setAutoExtend(String id, bool enabled) async {}
 
   @override
-  Future<BoostResult> boost(String id) async =>
+  Future<BoostResult> boost(String id, {int days = 1}) async =>
       const BoostResult(free: false, credits: 4, freeLeft: 0);
 
   @override
@@ -297,15 +299,26 @@ class MockListingsRepository implements ListingsRepository {
     }
     final categoryId = draft.categoryId;
     var alreadyCounted = _store[draft.id]?.status == ListingStatus.pending;
-    // Backend cũng chặn khi chuyên mục đã đủ số tin của tài khoản cá nhân;
-    // đồng ý trả xu thì tin không chiếm suất miễn phí
+    // Dùng đúng nhóm mặt hàng; tin trả xu không chiếm lượt miễn phí.
     if (categoryId.isNotEmpty && !alreadyCounted) {
-      final used = MockPostingQuotaStore.used[categoryId] ?? 0;
-      if (used >= MockPostingQuotaStore.limitOf(categoryId)) {
+      final quota = MockPostingQuotaStore.quota();
+      final group = quota.groupFor(draft.subcategoryId, draft.attributes);
+      if (group?.isFull == true) {
         if (!payWithCredits) {
           throw ListingSaveException(
             draft,
-            const PostingLimitReachedException(),
+            PostingLimitReachedException(
+              details: {
+                'categoryId': categoryId,
+                'groupId': group!.groupId,
+                'groupName': group.name,
+                'used': group.used,
+                'limit': group.limit,
+                'cycleEndsAt': group.cycleEndsAt?.toIso8601String(),
+                'extraCredits': group.extraCredits,
+                'available': quota.walletAvailable,
+              },
+            ),
           );
         }
         alreadyCounted = true;
@@ -319,7 +332,11 @@ class MockListingsRepository implements ListingsRepository {
     );
     _store[published.id!] = published;
     if (categoryId.isNotEmpty && !alreadyCounted) {
-      MockPostingQuotaStore.recordPublished(categoryId);
+      MockPostingQuotaStore.recordPublished(
+        categoryId,
+        subcategoryId: draft.subcategoryId,
+        attributes: draft.attributes,
+      );
     }
     return published;
   }
@@ -362,41 +379,50 @@ class BoostResult {
   );
 }
 
-/// Một gói tin ưu tiên: [credits] xu cho [durationDays] ngày ở mục Hot sale
-class FeatureOption {
+/// Một gói Spotlight: [credits] xu cho [durationDays] ngày ở mục Spotlight
+class FeatureOption extends Equatable {
   const FeatureOption({
     required this.packageId,
     required this.durationDays,
     required this.credits,
+    this.kind,
   });
+  final String? kind;
   final String packageId;
   final int durationDays;
   final int credits;
 
+  @override
+  List<Object?> get props => [packageId, durationDays, credits, kind];
+
   factory FeatureOption.fromJson(Map<String, dynamic> json) => FeatureOption(
+    kind: json['kind'] as String?,
     packageId: '${json['packageId']}',
     durationDays: (json['durationDays'] as num?)?.toInt() ?? 1,
     credits: (json['credits'] as num?)?.toInt() ?? 0,
   );
 }
 
-/// Báo giá tin ưu tiên: giá đã giảm theo gói ([discountPercent]), số xu
-/// đang có, [runningUntil] khác null khi tin đang ở Hot sale
+/// Báo giá Spotlight: giá đã giảm theo gói ([discountPercent]), số xu
+/// đang có, [runningUntil] khác null khi tin đang ở Spotlight
 class FeatureQuote {
   const FeatureQuote({
     required this.discountPercent,
     required this.available,
     required this.options,
     this.runningUntil,
+    this.professional = false,
   });
   final int discountPercent;
   final int available;
   final List<FeatureOption> options;
+  final bool professional;
   final DateTime? runningUntil;
 
   factory FeatureQuote.fromJson(Map<String, dynamic> json) => FeatureQuote(
     discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
     available: (json['available'] as num?)?.toInt() ?? 0,
+    professional: json['professional'] == true,
     runningUntil: DateTime.tryParse('${json['runningUntil']}')?.toLocal(),
     options: [
       for (final option in (json['options'] as List? ?? const []))
@@ -406,7 +432,7 @@ class FeatureQuote {
   );
 }
 
-/// Backend từ chối đẩy tin / tin ưu tiên (HTTP 409): [code] như
+/// Backend từ chối đẩy tin / Spotlight (HTTP 409): [code] như
 /// `BOOST_TOO_SOON`, `FEATURE_ALREADY_ACTIVE`, `NOT_ENOUGH_CREDITS`,
 /// `LISTING_NOT_BOOSTABLE`
 class ListingBoostException implements Exception {
@@ -497,6 +523,16 @@ class ListingSaveException implements Exception {
     final code = _conflictCode;
     return code == PostingLimitReachedException.code ||
         code == PostingLimitReachedException.notEnoughCredits;
+  }
+
+  /// Số liệu nhóm và ví tại lúc máy chủ từ chối, kể cả khi không tải lại được.
+  Map<String, dynamic> get postingLimitDetails {
+    final error = cause;
+    if (error is PostingLimitReachedException) return error.details;
+    if (!isPostingLimitReached || error is! DioException) return const {};
+    final data = error.response?.data;
+    final details = data is Map ? data['details'] : null;
+    return details is Map ? Map<String, dynamic>.from(details) : const {};
   }
 
   /// Ví không đủ xu (`NOT_ENOUGH_CREDITS`): số xu còn thiếu, null nếu không phải lỗi này
@@ -877,11 +913,12 @@ class ApiListingsRepository implements ListingsRepository {
   );
 
   @override
-  Future<BoostResult> boost(String id) => _promotion(
+  Future<BoostResult> boost(String id, {int days = 1}) => _promotion(
     () async => BoostResult.fromJson(
       _data(
         await _dio.post<Map<String, dynamic>>(
           '/listings/${Uri.encodeComponent(id)}/boost',
+          data: {'days': days},
         ),
       ),
     ),
@@ -903,13 +940,15 @@ class ApiListingsRepository implements ListingsRepository {
     )?.toLocal(),
   );
 
-  /// Đổi lỗi 409 của đẩy tin / tin ưu tiên thành [ListingBoostException]
+  /// Đổi lỗi 409 của đẩy tin / Spotlight thành [ListingBoostException]
   Future<T> _promotion<T>(Future<T> Function() request) async {
     try {
       return await request();
     } on DioException catch (error) {
       final data = error.response?.data;
-      if (error.response?.statusCode != 409 || data is! Map) rethrow;
+      if (![403, 409].contains(error.response?.statusCode) || data is! Map) {
+        rethrow;
+      }
       final details = data['details'];
       throw ListingBoostException(
         '${data['code']}',

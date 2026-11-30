@@ -7,38 +7,62 @@
         {
           "id": "basic",
           "tier": "BASIC",
-          "name": "Bán chuyên",
-          "monthlyPrice": "99000",
+          "name": "Basic",
+          "monthlyPrice": "49000",
+          "yearlyPrice": "490000",
+          "quotaMultiplierPercent": 150,
+          "extraListingDiscountPercent": 5,
+          "spotlightDiscountPercent": 5,
+          "active": true,
           "dailyListingLimit": 10,
-          "activeListingLimit": 30,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 5,
-          "boostDiscountPercent": 20,
-          "freeDaysPercent": 150,
-          "extendDiscountPercent": 20,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 5,
+          "freeDaysPercent": 100,
+          "extendDiscountPercent": 5,
           "priorityLevel": 1,
-          "priceCredits": 99
+          "priceCredits": 49,
+          "yearlyPriceCredits": 490
+        },
+        {
+          "id": "growing",
+          "tier": "GROWING",
+          "name": "Growing",
+          "monthlyPrice": "99000",
+          "yearlyPrice": "990000",
+          "quotaMultiplierPercent": 200,
+          "extraListingDiscountPercent": 7,
+          "spotlightDiscountPercent": 7,
+          "active": true,
+          "dailyListingLimit": 20,
+          "draftLimit": 20,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 7,
+          "freeDaysPercent": 110,
+          "extendDiscountPercent": 7,
+          "priorityLevel": 2,
+          "priceCredits": 99,
+          "yearlyPriceCredits": 990
         },
         {
           "id": "pro",
           "tier": "PRO",
-          "name": "Cửa hàng Pro",
-          "monthlyPrice": "299000",
+          "name": "Pro",
+          "monthlyPrice": "179000",
+          "yearlyPrice": "1790000",
+          "quotaMultiplierPercent": 300,
+          "extraListingDiscountPercent": 8,
+          "spotlightDiscountPercent": 10,
+          "active": true,
           "dailyListingLimit": 30,
-          "activeListingLimit": 100,
           "draftLimit": 30,
-          "monthlyPromotionQuota": 20,
-          "boostDiscountPercent": 30,
-          "freeDaysPercent": 200,
-          "extendDiscountPercent": 30,
-          "autoExtend": true,
-          "posterActiveLimit": 2,
-          "posterMonthlyLimit": 4,
-          "priorityLevel": 2,
-          "priceCredits": 299
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 8,
+          "freeDaysPercent": 120,
+          "extendDiscountPercent": 8,
+          "priorityLevel": 3,
+          "priceCredits": 179,
+          "yearlyPriceCredits": 1790
         }
       ]
     }
@@ -50,10 +74,29 @@
       "data": {
         "packageId": "basic",
         "mode": "NEW",
-        "price": 99,
+        "price": 49,
+        "periodMonths": 1,
         "credit": 0,
-        "amount": 99,
+        "amount": 49,
         "endsAt": "<date>",
+        "discountPercent": 0,
+        "available": 0
+      }
+    }
+  },
+  "quote new yearly": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "packageId": "basic",
+        "mode": "NEW",
+        "price": 490,
+        "periodMonths": 12,
+        "credit": 0,
+        "amount": 490,
+        "endsAt": "<date>",
+        "discountPercent": 0,
         "available": 0
       }
     }
@@ -62,22 +105,13 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 99 xu, ví của bạn còn 0 xu.",
+      "error": "Cần 49 xu, ví của bạn còn 0 xu.",
       "code": "NOT_ENOUGH_CREDITS",
       "details": {
-        "required": 99,
+        "required": 49,
         "available": 0,
-        "missing": 99
+        "missing": 49
       }
-    }
-  },
-  "buy without category": {
-    "status": 400,
-    "body": {
-      "success": false,
-      "error": "Chọn chuyên mục chính của bạn.",
-      "code": "STORE_CATEGORY_REQUIRED",
-      "field": "categoryId"
     }
   },
   "buy basic": {
@@ -86,311 +120,41 @@
       "success": true,
       "data": {
         "mode": "NEW",
-        "price": 99,
+        "price": 49,
+        "periodMonths": 1,
         "credit": 0,
-        "amount": 99,
+        "amount": 49,
         "endsAt": "<date>",
+        "discountPercent": 0,
         "packageId": "basic",
-        "categoryId": "phones",
         "subscription": {
           "id": "<uuid>",
           "userId": "user-buyer",
           "packageId": "basic",
-          "categoryId": "phones",
+          "categoryId": null,
+          "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
           "updatedAt": "<date>",
           "package": {
             "id": "basic",
             "tier": "BASIC",
-            "name": "Bán chuyên",
-            "monthlyPrice": "99000",
+            "name": "Basic",
+            "monthlyPrice": "49000",
+            "yearlyPrice": "490000",
+            "quotaMultiplierPercent": 150,
+            "extraListingDiscountPercent": 5,
+            "spotlightDiscountPercent": 5,
+            "active": true,
             "dailyListingLimit": 10,
-            "activeListingLimit": 30,
             "draftLimit": 10,
-            "monthlyPromotionQuota": 5,
-            "boostDiscountPercent": 20,
-            "freeDaysPercent": 150,
-            "extendDiscountPercent": 20,
-            "autoExtend": false,
-            "posterActiveLimit": 0,
-            "posterMonthlyLimit": 0,
+            "monthlyPromotionQuota": 0,
+            "boostDiscountPercent": 5,
+            "freeDaysPercent": 100,
+            "extendDiscountPercent": 5,
             "priorityLevel": 1
           },
-          "category": {
-            "active": true,
-            "id": "phones",
-            "name": "Điện thoại",
-            "metadata": {
-              "id": "phones",
-              "icon": "phone",
-              "name": {
-                "en": "Phones",
-                "vi": "Điện thoại"
-              },
-              "imageUrl": null,
-              "attributes": [
-                {
-                  "key": "brand",
-                  "type": "select",
-                  "label": {
-                    "en": "Brand",
-                    "vi": "Hãng"
-                  },
-                  "options": [
-                    {
-                      "value": "Apple"
-                    },
-                    {
-                      "value": "Samsung"
-                    },
-                    {
-                      "value": "Xiaomi"
-                    },
-                    {
-                      "value": "OPPO"
-                    },
-                    {
-                      "value": "vivo"
-                    },
-                    {
-                      "value": "realme"
-                    },
-                    {
-                      "value": "Nokia"
-                    },
-                    {
-                      "value": "Google"
-                    },
-                    {
-                      "value": "Sony"
-                    },
-                    {
-                      "value": "ASUS"
-                    },
-                    {
-                      "label": {
-                        "en": "Other",
-                        "vi": "Hãng khác"
-                      },
-                      "value": "other"
-                    }
-                  ],
-                  "required": true
-                },
-                {
-                  "key": "model",
-                  "hint": {
-                    "en": "e.g. iPhone 14 Pro Max",
-                    "vi": "VD: iPhone 14 Pro Max"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Model",
-                    "vi": "Dòng máy"
-                  },
-                  "required": true,
-                  "maxLength": 60
-                },
-                {
-                  "key": "storage",
-                  "type": "select",
-                  "label": {
-                    "en": "Storage",
-                    "vi": "Dung lượng"
-                  },
-                  "options": [
-                    {
-                      "value": "32 GB"
-                    },
-                    {
-                      "value": "64 GB"
-                    },
-                    {
-                      "value": "128 GB"
-                    },
-                    {
-                      "value": "256 GB"
-                    },
-                    {
-                      "value": "512 GB"
-                    },
-                    {
-                      "value": "1 TB"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "color",
-                  "type": "select",
-                  "label": {
-                    "en": "Color",
-                    "vi": "Màu sắc"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Black",
-                        "vi": "Đen"
-                      },
-                      "value": "black"
-                    },
-                    {
-                      "label": {
-                        "en": "White",
-                        "vi": "Trắng"
-                      },
-                      "value": "white"
-                    },
-                    {
-                      "label": {
-                        "en": "Silver",
-                        "vi": "Bạc"
-                      },
-                      "value": "silver"
-                    },
-                    {
-                      "label": {
-                        "en": "Gold",
-                        "vi": "Vàng"
-                      },
-                      "value": "gold"
-                    },
-                    {
-                      "label": {
-                        "en": "Gray",
-                        "vi": "Xám"
-                      },
-                      "value": "gray"
-                    },
-                    {
-                      "label": {
-                        "en": "Blue",
-                        "vi": "Xanh dương"
-                      },
-                      "value": "blue"
-                    },
-                    {
-                      "label": {
-                        "en": "Green",
-                        "vi": "Xanh lá"
-                      },
-                      "value": "green"
-                    },
-                    {
-                      "label": {
-                        "en": "Red",
-                        "vi": "Đỏ"
-                      },
-                      "value": "red"
-                    },
-                    {
-                      "label": {
-                        "en": "Purple",
-                        "vi": "Tím"
-                      },
-                      "value": "purple"
-                    },
-                    {
-                      "label": {
-                        "en": "Pink",
-                        "vi": "Hồng"
-                      },
-                      "value": "pink"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "origin",
-                  "type": "select",
-                  "label": {
-                    "en": "Origin",
-                    "vi": "Xuất xứ"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Official VN/A",
-                        "vi": "Chính hãng VN/A"
-                      },
-                      "value": "vn_a"
-                    },
-                    {
-                      "label": {
-                        "en": "International",
-                        "vi": "Quốc tế"
-                      },
-                      "value": "international"
-                    },
-                    {
-                      "label": {
-                        "en": "Carrier locked",
-                        "vi": "Bản lock"
-                      },
-                      "value": "lock"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "battery_health",
-                  "max": 100,
-                  "min": 1,
-                  "type": "number",
-                  "unit": "%",
-                  "label": {
-                    "en": "Battery health",
-                    "vi": "Tình trạng pin"
-                  },
-                  "required": false
-                },
-                {
-                  "key": "warranty",
-                  "type": "select",
-                  "label": {
-                    "en": "Warranty",
-                    "vi": "Bảo hành"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "No warranty",
-                        "vi": "Hết bảo hành"
-                      },
-                      "value": "none"
-                    },
-                    {
-                      "label": {
-                        "en": "Manufacturer warranty",
-                        "vi": "Còn bảo hành hãng"
-                      },
-                      "value": "manufacturer"
-                    },
-                    {
-                      "label": {
-                        "en": "Store warranty",
-                        "vi": "Bảo hành cửa hàng"
-                      },
-                      "value": "store"
-                    }
-                  ],
-                  "required": false
-                }
-              ],
-              "description": {
-                "en": "iPhone, Samsung, Xiaomi, OPPO...",
-                "vi": "iPhone, Samsung, Xiaomi, OPPO..."
-              }
-            },
-            "freeListingLimit": 1,
-            "extraListingCredits": 15,
-            "displayDays": 30,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 15,
-            "boostCredits": 10
-          }
+          "category": null
         }
       }
     }
@@ -403,296 +167,27 @@
         "package": {
           "id": "basic",
           "tier": "BASIC",
-          "name": "Bán chuyên",
-          "monthlyPrice": "99000",
-          "dailyListingLimit": 10,
-          "activeListingLimit": 30,
-          "draftLimit": 10,
-          "monthlyPromotionQuota": 5,
-          "boostDiscountPercent": 20,
-          "freeDaysPercent": 150,
-          "extendDiscountPercent": 20,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
-          "priorityLevel": 1,
-          "priceCredits": 99
-        },
-        "category": {
+          "name": "Basic",
+          "monthlyPrice": "49000",
+          "yearlyPrice": "490000",
+          "quotaMultiplierPercent": 150,
+          "extraListingDiscountPercent": 5,
+          "spotlightDiscountPercent": 5,
           "active": true,
-          "id": "phones",
-          "name": "Điện thoại",
-          "metadata": {
-            "id": "phones",
-            "icon": "phone",
-            "name": {
-              "en": "Phones",
-              "vi": "Điện thoại"
-            },
-            "imageUrl": null,
-            "attributes": [
-              {
-                "key": "brand",
-                "type": "select",
-                "label": {
-                  "en": "Brand",
-                  "vi": "Hãng"
-                },
-                "options": [
-                  {
-                    "value": "Apple"
-                  },
-                  {
-                    "value": "Samsung"
-                  },
-                  {
-                    "value": "Xiaomi"
-                  },
-                  {
-                    "value": "OPPO"
-                  },
-                  {
-                    "value": "vivo"
-                  },
-                  {
-                    "value": "realme"
-                  },
-                  {
-                    "value": "Nokia"
-                  },
-                  {
-                    "value": "Google"
-                  },
-                  {
-                    "value": "Sony"
-                  },
-                  {
-                    "value": "ASUS"
-                  },
-                  {
-                    "label": {
-                      "en": "Other",
-                      "vi": "Hãng khác"
-                    },
-                    "value": "other"
-                  }
-                ],
-                "required": true
-              },
-              {
-                "key": "model",
-                "hint": {
-                  "en": "e.g. iPhone 14 Pro Max",
-                  "vi": "VD: iPhone 14 Pro Max"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Model",
-                  "vi": "Dòng máy"
-                },
-                "required": true,
-                "maxLength": 60
-              },
-              {
-                "key": "storage",
-                "type": "select",
-                "label": {
-                  "en": "Storage",
-                  "vi": "Dung lượng"
-                },
-                "options": [
-                  {
-                    "value": "32 GB"
-                  },
-                  {
-                    "value": "64 GB"
-                  },
-                  {
-                    "value": "128 GB"
-                  },
-                  {
-                    "value": "256 GB"
-                  },
-                  {
-                    "value": "512 GB"
-                  },
-                  {
-                    "value": "1 TB"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "color",
-                "type": "select",
-                "label": {
-                  "en": "Color",
-                  "vi": "Màu sắc"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Black",
-                      "vi": "Đen"
-                    },
-                    "value": "black"
-                  },
-                  {
-                    "label": {
-                      "en": "White",
-                      "vi": "Trắng"
-                    },
-                    "value": "white"
-                  },
-                  {
-                    "label": {
-                      "en": "Silver",
-                      "vi": "Bạc"
-                    },
-                    "value": "silver"
-                  },
-                  {
-                    "label": {
-                      "en": "Gold",
-                      "vi": "Vàng"
-                    },
-                    "value": "gold"
-                  },
-                  {
-                    "label": {
-                      "en": "Gray",
-                      "vi": "Xám"
-                    },
-                    "value": "gray"
-                  },
-                  {
-                    "label": {
-                      "en": "Blue",
-                      "vi": "Xanh dương"
-                    },
-                    "value": "blue"
-                  },
-                  {
-                    "label": {
-                      "en": "Green",
-                      "vi": "Xanh lá"
-                    },
-                    "value": "green"
-                  },
-                  {
-                    "label": {
-                      "en": "Red",
-                      "vi": "Đỏ"
-                    },
-                    "value": "red"
-                  },
-                  {
-                    "label": {
-                      "en": "Purple",
-                      "vi": "Tím"
-                    },
-                    "value": "purple"
-                  },
-                  {
-                    "label": {
-                      "en": "Pink",
-                      "vi": "Hồng"
-                    },
-                    "value": "pink"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "origin",
-                "type": "select",
-                "label": {
-                  "en": "Origin",
-                  "vi": "Xuất xứ"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Official VN/A",
-                      "vi": "Chính hãng VN/A"
-                    },
-                    "value": "vn_a"
-                  },
-                  {
-                    "label": {
-                      "en": "International",
-                      "vi": "Quốc tế"
-                    },
-                    "value": "international"
-                  },
-                  {
-                    "label": {
-                      "en": "Carrier locked",
-                      "vi": "Bản lock"
-                    },
-                    "value": "lock"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "battery_health",
-                "max": 100,
-                "min": 1,
-                "type": "number",
-                "unit": "%",
-                "label": {
-                  "en": "Battery health",
-                  "vi": "Tình trạng pin"
-                },
-                "required": false
-              },
-              {
-                "key": "warranty",
-                "type": "select",
-                "label": {
-                  "en": "Warranty",
-                  "vi": "Bảo hành"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "No warranty",
-                      "vi": "Hết bảo hành"
-                    },
-                    "value": "none"
-                  },
-                  {
-                    "label": {
-                      "en": "Manufacturer warranty",
-                      "vi": "Còn bảo hành hãng"
-                    },
-                    "value": "manufacturer"
-                  },
-                  {
-                    "label": {
-                      "en": "Store warranty",
-                      "vi": "Bảo hành cửa hàng"
-                    },
-                    "value": "store"
-                  }
-                ],
-                "required": false
-              }
-            ],
-            "description": {
-              "en": "iPhone, Samsung, Xiaomi, OPPO...",
-              "vi": "iPhone, Samsung, Xiaomi, OPPO..."
-            }
-          },
-          "freeListingLimit": 1,
-          "extraListingCredits": 15,
-          "displayDays": 30,
-          "maxDisplayDays": 120,
-          "dayPackCredits": 15,
-          "boostCredits": 10
+          "dailyListingLimit": 10,
+          "draftLimit": 10,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 5,
+          "freeDaysPercent": 100,
+          "extendDiscountPercent": 5,
+          "priorityLevel": 1,
+          "priceCredits": 49,
+          "yearlyPriceCredits": 490
         },
+        "category": null,
         "endsAt": "<date>",
+        "periodMonths": 1,
+        "businessDiscountPercent": 0,
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -702,9 +197,9 @@
         },
         "remaining": {
           "listingsToday": 10,
-          "activeListings": 30,
+          "activeListings": null,
           "drafts": 10,
-          "promotionsThisMonth": 5
+          "promotionsThisMonth": 0
         }
       }
     }
@@ -716,11 +211,13 @@
       "data": {
         "packageId": "pro",
         "mode": "UPGRADE",
-        "price": 299,
-        "credit": 98,
-        "amount": 201,
+        "price": 179,
+        "periodMonths": 1,
+        "credit": 48,
+        "amount": 131,
         "endsAt": "<date>",
-        "available": 401
+        "discountPercent": 0,
+        "available": 451
       }
     }
   },
@@ -730,311 +227,41 @@
       "success": true,
       "data": {
         "mode": "UPGRADE",
-        "price": 299,
-        "credit": 98,
-        "amount": 201,
+        "price": 179,
+        "periodMonths": 1,
+        "credit": 48,
+        "amount": 131,
         "endsAt": "<date>",
+        "discountPercent": 0,
         "packageId": "pro",
-        "categoryId": "phones",
         "subscription": {
           "id": "<uuid>",
           "userId": "user-buyer",
           "packageId": "pro",
-          "categoryId": "phones",
+          "categoryId": null,
+          "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
           "updatedAt": "<date>",
           "package": {
             "id": "pro",
             "tier": "PRO",
-            "name": "Cửa hàng Pro",
-            "monthlyPrice": "299000",
-            "dailyListingLimit": 30,
-            "activeListingLimit": 100,
-            "draftLimit": 30,
-            "monthlyPromotionQuota": 20,
-            "boostDiscountPercent": 30,
-            "freeDaysPercent": 200,
-            "extendDiscountPercent": 30,
-            "autoExtend": true,
-            "posterActiveLimit": 2,
-            "posterMonthlyLimit": 4,
-            "priorityLevel": 2
-          },
-          "category": {
+            "name": "Pro",
+            "monthlyPrice": "179000",
+            "yearlyPrice": "1790000",
+            "quotaMultiplierPercent": 300,
+            "extraListingDiscountPercent": 8,
+            "spotlightDiscountPercent": 10,
             "active": true,
-            "id": "phones",
-            "name": "Điện thoại",
-            "metadata": {
-              "id": "phones",
-              "icon": "phone",
-              "name": {
-                "en": "Phones",
-                "vi": "Điện thoại"
-              },
-              "imageUrl": null,
-              "attributes": [
-                {
-                  "key": "brand",
-                  "type": "select",
-                  "label": {
-                    "en": "Brand",
-                    "vi": "Hãng"
-                  },
-                  "options": [
-                    {
-                      "value": "Apple"
-                    },
-                    {
-                      "value": "Samsung"
-                    },
-                    {
-                      "value": "Xiaomi"
-                    },
-                    {
-                      "value": "OPPO"
-                    },
-                    {
-                      "value": "vivo"
-                    },
-                    {
-                      "value": "realme"
-                    },
-                    {
-                      "value": "Nokia"
-                    },
-                    {
-                      "value": "Google"
-                    },
-                    {
-                      "value": "Sony"
-                    },
-                    {
-                      "value": "ASUS"
-                    },
-                    {
-                      "label": {
-                        "en": "Other",
-                        "vi": "Hãng khác"
-                      },
-                      "value": "other"
-                    }
-                  ],
-                  "required": true
-                },
-                {
-                  "key": "model",
-                  "hint": {
-                    "en": "e.g. iPhone 14 Pro Max",
-                    "vi": "VD: iPhone 14 Pro Max"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Model",
-                    "vi": "Dòng máy"
-                  },
-                  "required": true,
-                  "maxLength": 60
-                },
-                {
-                  "key": "storage",
-                  "type": "select",
-                  "label": {
-                    "en": "Storage",
-                    "vi": "Dung lượng"
-                  },
-                  "options": [
-                    {
-                      "value": "32 GB"
-                    },
-                    {
-                      "value": "64 GB"
-                    },
-                    {
-                      "value": "128 GB"
-                    },
-                    {
-                      "value": "256 GB"
-                    },
-                    {
-                      "value": "512 GB"
-                    },
-                    {
-                      "value": "1 TB"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "color",
-                  "type": "select",
-                  "label": {
-                    "en": "Color",
-                    "vi": "Màu sắc"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Black",
-                        "vi": "Đen"
-                      },
-                      "value": "black"
-                    },
-                    {
-                      "label": {
-                        "en": "White",
-                        "vi": "Trắng"
-                      },
-                      "value": "white"
-                    },
-                    {
-                      "label": {
-                        "en": "Silver",
-                        "vi": "Bạc"
-                      },
-                      "value": "silver"
-                    },
-                    {
-                      "label": {
-                        "en": "Gold",
-                        "vi": "Vàng"
-                      },
-                      "value": "gold"
-                    },
-                    {
-                      "label": {
-                        "en": "Gray",
-                        "vi": "Xám"
-                      },
-                      "value": "gray"
-                    },
-                    {
-                      "label": {
-                        "en": "Blue",
-                        "vi": "Xanh dương"
-                      },
-                      "value": "blue"
-                    },
-                    {
-                      "label": {
-                        "en": "Green",
-                        "vi": "Xanh lá"
-                      },
-                      "value": "green"
-                    },
-                    {
-                      "label": {
-                        "en": "Red",
-                        "vi": "Đỏ"
-                      },
-                      "value": "red"
-                    },
-                    {
-                      "label": {
-                        "en": "Purple",
-                        "vi": "Tím"
-                      },
-                      "value": "purple"
-                    },
-                    {
-                      "label": {
-                        "en": "Pink",
-                        "vi": "Hồng"
-                      },
-                      "value": "pink"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "origin",
-                  "type": "select",
-                  "label": {
-                    "en": "Origin",
-                    "vi": "Xuất xứ"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Official VN/A",
-                        "vi": "Chính hãng VN/A"
-                      },
-                      "value": "vn_a"
-                    },
-                    {
-                      "label": {
-                        "en": "International",
-                        "vi": "Quốc tế"
-                      },
-                      "value": "international"
-                    },
-                    {
-                      "label": {
-                        "en": "Carrier locked",
-                        "vi": "Bản lock"
-                      },
-                      "value": "lock"
-                    }
-                  ],
-                  "required": false
-                },
-                {
-                  "key": "battery_health",
-                  "max": 100,
-                  "min": 1,
-                  "type": "number",
-                  "unit": "%",
-                  "label": {
-                    "en": "Battery health",
-                    "vi": "Tình trạng pin"
-                  },
-                  "required": false
-                },
-                {
-                  "key": "warranty",
-                  "type": "select",
-                  "label": {
-                    "en": "Warranty",
-                    "vi": "Bảo hành"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "No warranty",
-                        "vi": "Hết bảo hành"
-                      },
-                      "value": "none"
-                    },
-                    {
-                      "label": {
-                        "en": "Manufacturer warranty",
-                        "vi": "Còn bảo hành hãng"
-                      },
-                      "value": "manufacturer"
-                    },
-                    {
-                      "label": {
-                        "en": "Store warranty",
-                        "vi": "Bảo hành cửa hàng"
-                      },
-                      "value": "store"
-                    }
-                  ],
-                  "required": false
-                }
-              ],
-              "description": {
-                "en": "iPhone, Samsung, Xiaomi, OPPO...",
-                "vi": "iPhone, Samsung, Xiaomi, OPPO..."
-              }
-            },
-            "freeListingLimit": 1,
-            "extraListingCredits": 15,
-            "displayDays": 30,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 15,
-            "boostCredits": 10
-          }
+            "dailyListingLimit": 30,
+            "draftLimit": 30,
+            "monthlyPromotionQuota": 0,
+            "boostDiscountPercent": 8,
+            "freeDaysPercent": 120,
+            "extendDiscountPercent": 8,
+            "priorityLevel": 3
+          },
+          "category": null
         }
       }
     }
@@ -1047,296 +274,27 @@
         "package": {
           "id": "pro",
           "tier": "PRO",
-          "name": "Cửa hàng Pro",
-          "monthlyPrice": "299000",
-          "dailyListingLimit": 30,
-          "activeListingLimit": 100,
-          "draftLimit": 30,
-          "monthlyPromotionQuota": 20,
-          "boostDiscountPercent": 30,
-          "freeDaysPercent": 200,
-          "extendDiscountPercent": 30,
-          "autoExtend": true,
-          "posterActiveLimit": 2,
-          "posterMonthlyLimit": 4,
-          "priorityLevel": 2,
-          "priceCredits": 299
-        },
-        "category": {
+          "name": "Pro",
+          "monthlyPrice": "179000",
+          "yearlyPrice": "1790000",
+          "quotaMultiplierPercent": 300,
+          "extraListingDiscountPercent": 8,
+          "spotlightDiscountPercent": 10,
           "active": true,
-          "id": "phones",
-          "name": "Điện thoại",
-          "metadata": {
-            "id": "phones",
-            "icon": "phone",
-            "name": {
-              "en": "Phones",
-              "vi": "Điện thoại"
-            },
-            "imageUrl": null,
-            "attributes": [
-              {
-                "key": "brand",
-                "type": "select",
-                "label": {
-                  "en": "Brand",
-                  "vi": "Hãng"
-                },
-                "options": [
-                  {
-                    "value": "Apple"
-                  },
-                  {
-                    "value": "Samsung"
-                  },
-                  {
-                    "value": "Xiaomi"
-                  },
-                  {
-                    "value": "OPPO"
-                  },
-                  {
-                    "value": "vivo"
-                  },
-                  {
-                    "value": "realme"
-                  },
-                  {
-                    "value": "Nokia"
-                  },
-                  {
-                    "value": "Google"
-                  },
-                  {
-                    "value": "Sony"
-                  },
-                  {
-                    "value": "ASUS"
-                  },
-                  {
-                    "label": {
-                      "en": "Other",
-                      "vi": "Hãng khác"
-                    },
-                    "value": "other"
-                  }
-                ],
-                "required": true
-              },
-              {
-                "key": "model",
-                "hint": {
-                  "en": "e.g. iPhone 14 Pro Max",
-                  "vi": "VD: iPhone 14 Pro Max"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Model",
-                  "vi": "Dòng máy"
-                },
-                "required": true,
-                "maxLength": 60
-              },
-              {
-                "key": "storage",
-                "type": "select",
-                "label": {
-                  "en": "Storage",
-                  "vi": "Dung lượng"
-                },
-                "options": [
-                  {
-                    "value": "32 GB"
-                  },
-                  {
-                    "value": "64 GB"
-                  },
-                  {
-                    "value": "128 GB"
-                  },
-                  {
-                    "value": "256 GB"
-                  },
-                  {
-                    "value": "512 GB"
-                  },
-                  {
-                    "value": "1 TB"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "color",
-                "type": "select",
-                "label": {
-                  "en": "Color",
-                  "vi": "Màu sắc"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Black",
-                      "vi": "Đen"
-                    },
-                    "value": "black"
-                  },
-                  {
-                    "label": {
-                      "en": "White",
-                      "vi": "Trắng"
-                    },
-                    "value": "white"
-                  },
-                  {
-                    "label": {
-                      "en": "Silver",
-                      "vi": "Bạc"
-                    },
-                    "value": "silver"
-                  },
-                  {
-                    "label": {
-                      "en": "Gold",
-                      "vi": "Vàng"
-                    },
-                    "value": "gold"
-                  },
-                  {
-                    "label": {
-                      "en": "Gray",
-                      "vi": "Xám"
-                    },
-                    "value": "gray"
-                  },
-                  {
-                    "label": {
-                      "en": "Blue",
-                      "vi": "Xanh dương"
-                    },
-                    "value": "blue"
-                  },
-                  {
-                    "label": {
-                      "en": "Green",
-                      "vi": "Xanh lá"
-                    },
-                    "value": "green"
-                  },
-                  {
-                    "label": {
-                      "en": "Red",
-                      "vi": "Đỏ"
-                    },
-                    "value": "red"
-                  },
-                  {
-                    "label": {
-                      "en": "Purple",
-                      "vi": "Tím"
-                    },
-                    "value": "purple"
-                  },
-                  {
-                    "label": {
-                      "en": "Pink",
-                      "vi": "Hồng"
-                    },
-                    "value": "pink"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "origin",
-                "type": "select",
-                "label": {
-                  "en": "Origin",
-                  "vi": "Xuất xứ"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Official VN/A",
-                      "vi": "Chính hãng VN/A"
-                    },
-                    "value": "vn_a"
-                  },
-                  {
-                    "label": {
-                      "en": "International",
-                      "vi": "Quốc tế"
-                    },
-                    "value": "international"
-                  },
-                  {
-                    "label": {
-                      "en": "Carrier locked",
-                      "vi": "Bản lock"
-                    },
-                    "value": "lock"
-                  }
-                ],
-                "required": false
-              },
-              {
-                "key": "battery_health",
-                "max": 100,
-                "min": 1,
-                "type": "number",
-                "unit": "%",
-                "label": {
-                  "en": "Battery health",
-                  "vi": "Tình trạng pin"
-                },
-                "required": false
-              },
-              {
-                "key": "warranty",
-                "type": "select",
-                "label": {
-                  "en": "Warranty",
-                  "vi": "Bảo hành"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "No warranty",
-                      "vi": "Hết bảo hành"
-                    },
-                    "value": "none"
-                  },
-                  {
-                    "label": {
-                      "en": "Manufacturer warranty",
-                      "vi": "Còn bảo hành hãng"
-                    },
-                    "value": "manufacturer"
-                  },
-                  {
-                    "label": {
-                      "en": "Store warranty",
-                      "vi": "Bảo hành cửa hàng"
-                    },
-                    "value": "store"
-                  }
-                ],
-                "required": false
-              }
-            ],
-            "description": {
-              "en": "iPhone, Samsung, Xiaomi, OPPO...",
-              "vi": "iPhone, Samsung, Xiaomi, OPPO..."
-            }
-          },
-          "freeListingLimit": 1,
-          "extraListingCredits": 15,
-          "displayDays": 30,
-          "maxDisplayDays": 120,
-          "dayPackCredits": 15,
-          "boostCredits": 10
+          "dailyListingLimit": 30,
+          "draftLimit": 30,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 8,
+          "freeDaysPercent": 120,
+          "extendDiscountPercent": 8,
+          "priorityLevel": 3,
+          "priceCredits": 179,
+          "yearlyPriceCredits": 1790
         },
+        "category": null,
         "endsAt": "<date>",
+        "periodMonths": 1,
+        "businessDiscountPercent": 0,
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -1346,9 +304,9 @@
         },
         "remaining": {
           "listingsToday": 30,
-          "activeListings": 100,
+          "activeListings": null,
           "drafts": 30,
-          "promotionsThisMonth": 20
+          "promotionsThisMonth": 0
         }
       }
     }
@@ -1364,26 +322,107 @@
       }
     }
   },
-  "renew pro without points": {
-    "status": 409,
+  "quote renew": {
+    "status": 200,
     "body": {
-      "success": false,
-      "error": "Cần 299 xu, ví của bạn còn 200 xu.",
-      "code": "NOT_ENOUGH_CREDITS",
-      "details": {
-        "required": 299,
-        "available": 200,
-        "missing": 99
+      "success": true,
+      "data": {
+        "packageId": "pro",
+        "mode": "RENEW",
+        "price": 179,
+        "periodMonths": 1,
+        "credit": 0,
+        "amount": 179,
+        "endsAt": "<date>",
+        "discountPercent": 0,
+        "available": 320
       }
     }
   },
-  "quota as shop": {
+  "renew pro": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "mode": "RENEW",
+        "price": 179,
+        "periodMonths": 1,
+        "credit": 0,
+        "amount": 179,
+        "endsAt": "<date>",
+        "discountPercent": 0,
+        "packageId": "pro",
+        "subscription": {
+          "id": "<uuid>",
+          "userId": "user-buyer",
+          "packageId": "pro",
+          "categoryId": null,
+          "periodMonths": 1,
+          "startsAt": "<date>",
+          "endsAt": "<date>",
+          "updatedAt": "<date>",
+          "package": {
+            "id": "pro",
+            "tier": "PRO",
+            "name": "Pro",
+            "monthlyPrice": "179000",
+            "yearlyPrice": "1790000",
+            "quotaMultiplierPercent": 300,
+            "extraListingDiscountPercent": 8,
+            "spotlightDiscountPercent": 10,
+            "active": true,
+            "dailyListingLimit": 30,
+            "draftLimit": 30,
+            "monthlyPromotionQuota": 0,
+            "boostDiscountPercent": 8,
+            "freeDaysPercent": 120,
+            "extendDiscountPercent": 8,
+            "priorityLevel": 3
+          },
+          "category": null
+        }
+      }
+    }
+  },
+  "quote renew yearly with Professional": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "packageId": "pro",
+        "mode": "RENEW",
+        "price": 1737,
+        "periodMonths": 12,
+        "credit": 0,
+        "amount": 1737,
+        "endsAt": "<date>",
+        "discountPercent": 3,
+        "available": 141
+      }
+    }
+  },
+  "renew yearly without points": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "Cần 1737 xu, ví của bạn còn 141 xu.",
+      "code": "NOT_ENOUGH_CREDITS",
+      "details": {
+        "required": 1737,
+        "available": 141,
+        "missing": 1596
+      }
+    }
+  },
+  "quota as Business Pro": {
     "status": 200,
     "body": {
       "success": true,
       "data": {
         "tier": "PRO",
-        "displayDays": 60,
+        "accountType": "business",
+        "quotaMultiplierPercent": 300,
+        "displayDays": 45,
         "recentWindowDays": 30,
         "businessLimit": 30,
         "daily": {
@@ -1391,141 +430,229 @@
           "limit": 30
         },
         "wallet": {
-          "available": 200
+          "available": 141
         },
         "boost": {
-          "freePerMonth": 20,
-          "freeLeft": 20,
-          "discountPercent": 30
+          "freePerMonth": 0,
+          "freeLeft": 0,
+          "discountPercent": 8
         },
         "display": {
           "packs": [
             {
               "days": 30,
-              "discountPercent": 10
+              "discountPercent": 0,
+              "vnd": 12000
             },
             {
               "days": 60,
-              "discountPercent": 20
-            },
-            {
-              "days": 90,
-              "discountPercent": 30
+              "discountPercent": 13,
+              "vnd": 21000
             }
           ],
-          "freeDaysPercent": 200,
-          "extendDiscountPercent": 30,
-          "autoExtend": true,
+          "freeDaysPercent": 120,
+          "extendDiscountPercent": 8,
+          "autoExtend": false,
           "maxStartDelayDays": 14
         },
-        "accountType": "business",
-        "defaultLimit": 100,
+        "defaultLimit": 3,
         "total": {
           "used": 0,
-          "limit": 100
+          "limit": 366
         },
         "categories": [
           {
             "categoryId": "appliances",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 4,
-            "displayDays": 90,
+            "groupIds": [],
+            "extraCredits": 12,
+            "boostCredits": 12,
+            "displayDays": 54,
             "maxDisplayDays": 180,
-            "dayPackCredits": 8,
-            "extendCredits": 6,
+            "dayPackCredits": 12,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "books",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 3,
-            "displayDays": 120,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 3,
-            "extendCredits": 2,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "electronics",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 7,
-            "displayDays": 90,
-            "maxDisplayDays": 120,
+            "groupIds": [],
+            "extraCredits": 12,
+            "boostCredits": 12,
+            "displayDays": 54,
+            "maxDisplayDays": 180,
             "dayPackCredits": 12,
-            "extendCredits": 8,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "fashion",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 3,
-            "displayDays": 60,
-            "maxDisplayDays": 90,
-            "dayPackCredits": 4,
-            "extendCredits": 3,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "furniture",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 4,
-            "displayDays": 120,
-            "maxDisplayDays": 180,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
+            "maxDisplayDays": 120,
             "dayPackCredits": 6,
-            "extendCredits": 4,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "other",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 3,
-            "displayDays": 90,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4,
-            "extendCredits": 3,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "pets",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 4,
-            "displayDays": 42,
-            "maxDisplayDays": 60,
-            "dayPackCredits": 8,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
             "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
@@ -1533,47 +660,542 @@
           {
             "categoryId": "phones",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 7,
-            "displayDays": 60,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
             "maxDisplayDays": 120,
-            "dayPackCredits": 15,
-            "extendCredits": 10,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "sports",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 3,
-            "displayDays": 90,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 54,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4,
-            "extendCredits": 3,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
             "blockedBy": null
           },
           {
             "categoryId": "vehicles",
             "used": 0,
-            "limit": 100,
+            "limit": 0,
             "recentUsed": 0,
             "recentLimit": 0,
-            "extraCredits": null,
-            "boostCredits": 7,
-            "displayDays": 60,
+            "groupIds": [],
+            "extraCredits": 19,
+            "boostCredits": 19,
+            "displayDays": 36,
             "maxDisplayDays": 180,
             "dayPackCredits": 15,
-            "extendCredits": 10,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 15000
+              },
+              {
+                "days": 60,
+                "discountPercent": 10,
+                "vnd": 27000
+              }
+            ],
+            "extendCredits": 14,
             "freeAvailable": true,
             "blockedBy": null
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "vehicles-main",
+            "name": "Ô tô · Xe máy · Xe tải và phương tiện khác",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 3,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Ô tô · Xe máy · Xe tải và phương tiện khác"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "o-to",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-may",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-tai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phuong-tien-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "bicycles",
+            "name": "Xe đạp",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Xe đạp"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "xe-dap",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "car-parts",
+            "name": "Phụ tùng ô tô",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 75,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng ô tô"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "part_type",
+                "attributeValue": "car"
+              }
+            ]
+          },
+          {
+            "groupId": "other-vehicle-parts",
+            "name": "Phụ tùng xe máy · Phụ tùng xe còn lại",
+            "cycleMonths": 3,
+            "used": 0,
+            "limit": 36,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng xe máy · Phụ tùng xe còn lại"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "phones",
+            "name": "Điện thoại · Máy tính bảng · Thiết bị đeo",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 6,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Điện thoại · Máy tính bảng · Thiết bị đeo"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "dien-thoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-bang",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-deo",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "computers",
+            "name": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 45,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "laptop",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-de-ban",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "linh-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "media-appliances",
+            "name": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 30,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "may-anh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tivi-am-thanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-giat",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "live-pets",
+            "name": "Thú cưng sống",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 6,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Thú cưng sống"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ga",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "chim",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "meo",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thu-cung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "instruments-equipment",
+            "name": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "nhac-cu",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-chuyen-dung",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "home-accessories",
+            "name": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 30,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ban-ghe",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-ke",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giuong-nem",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "bep-do-dien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dung-cu-bep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quat",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "den",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cay-canh-trang-tri",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-ve-sinh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "gia-dung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dong-ho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "nuoc-hoa",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thoi-trang",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "office-gaming-pet-supplies",
+            "name": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 45,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "do-dung-van-phong",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-game",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thuc-an",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "hobbies-fashion",
+            "name": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 60,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "names": {
+              "vi": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé"
+            },
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "sach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "the-thao-da-ngoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-suu-tam",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "so-thich-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quan-ao",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giay-dep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tui-xach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "me-va-be",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
           }
         ]
       }

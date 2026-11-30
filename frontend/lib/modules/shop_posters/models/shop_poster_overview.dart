@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'shop_poster.dart';
 
-/// Hạn mức poster theo gói và lượt đã dùng
+/// Hạn mức poster của Shop Professional và lượt đã dùng
 class PosterLimits extends Equatable {
   const PosterLimits({
     required this.activeLimit,
@@ -15,7 +15,7 @@ class PosterLimits extends Equatable {
     this.cooldownUntil,
   });
 
-  /// Poster chạy hoặc chờ duyệt cùng lúc; 0 = gói không được đăng poster
+  /// Poster chạy hoặc chờ duyệt cùng lúc; 0 = không được gửi poster
   final int activeLimit;
 
   /// Poster gửi mỗi tháng
@@ -33,7 +33,7 @@ class PosterLimits extends Equatable {
   /// Bị từ chối nhiều lần: khóa gửi tới lúc này
   final DateTime? cooldownUntil;
 
-  bool get allowed => activeLimit > 0;
+  bool get allowed => activeLimit > 0 && monthlyLimit > 0;
   int get monthlyLeft =>
       (monthlyLimit - usedThisMonth).clamp(0, monthlyLimit).toInt();
 
@@ -91,14 +91,17 @@ class ShopPosterOverview extends Equatable {
     required this.shop,
     required this.limits,
     required this.posters,
+    this.professionalActive = true,
   });
 
   final PosterShop? shop;
   final PosterLimits limits;
   final List<ShopPoster> posters;
+  final bool professionalActive;
 
   factory ShopPosterOverview.fromJson(Map<String, dynamic> json) =>
       ShopPosterOverview(
+        professionalActive: json['professionalActive'] as bool? ?? false,
         shop: json['shop'] is Map
             ? PosterShop.fromJson(
                 Map<String, dynamic>.from(json['shop'] as Map),
@@ -118,10 +121,11 @@ class ShopPosterOverview extends Equatable {
     PosterLimits? limits,
   }) => ShopPosterOverview(
     shop: shop,
+    professionalActive: professionalActive,
     limits: limits ?? this.limits,
     posters: posters ?? this.posters,
   );
 
   @override
-  List<Object?> get props => [shop, limits, posters];
+  List<Object?> get props => [shop, limits, posters, professionalActive];
 }

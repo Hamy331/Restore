@@ -100,6 +100,18 @@ class InsightMetric extends Equatable {
 class SellerInsights extends Equatable {
   const SellerInsights({
     required this.days,
+    this.professional = false,
+    this.periodStart,
+    this.periodEnd,
+    this.previousStart,
+    this.previousEnd,
+    this.viewsComparisonAvailable = false,
+    this.keywordsComplete = false,
+    this.keywordsComparisonAvailable = false,
+    this.feedsComplete = false,
+    this.listingViews = const [],
+    this.keywords = const [],
+    this.feeds = const [],
     this.views = const InsightMetric(0, 0),
     this.saves = const InsightMetric(0, 0),
     this.chats = const InsightMetric(0, 0),
@@ -114,6 +126,15 @@ class SellerInsights extends Equatable {
     this.top = const [],
   });
 
+  final bool professional;
+  final DateTime? periodStart, periodEnd, previousStart, previousEnd;
+  final bool viewsComparisonAvailable,
+      keywordsComplete,
+      keywordsComparisonAvailable,
+      feedsComplete;
+  final List<InsightListing> listingViews;
+  final List<InsightKeyword> keywords;
+  final List<InsightFeed> feeds;
   final int days;
   final InsightMetric views;
   final InsightMetric saves;
@@ -135,10 +156,35 @@ class SellerInsights extends Equatable {
         Map<String, dynamic>.from(json[key] as Map? ?? const {});
     int n(Map<String, dynamic> m, String key) => (m[key] as num?)?.toInt() ?? 0;
     final totals = map('totals');
+    final coverage = map('coverage');
+    Map<String, dynamic> source(String name) =>
+        Map<String, dynamic>.from(coverage[name] as Map? ?? const {});
     final listings = map('listings');
     final promotions = map('promotions');
     return SellerInsights(
-      days: (json['days'] as num?)?.toInt() ?? 7,
+      days: 7,
+      professional: json['professional'] == true,
+      periodStart: _date(json['periodStart']),
+      periodEnd: _date(json['periodEnd']),
+      previousStart: _date(json['previousStart']),
+      previousEnd: _date(json['previousEnd']),
+      viewsComparisonAvailable: source('views')['comparisonAvailable'] == true,
+      keywordsComplete: source('keywords')['currentComplete'] == true,
+      keywordsComparisonAvailable:
+          source('keywords')['comparisonAvailable'] == true,
+      feedsComplete: source('feeds')['currentComplete'] == true,
+      listingViews: [
+        for (final row in json['listingViews'] as List? ?? const [])
+          InsightListing.fromJson(Map<String, dynamic>.from(row as Map)),
+      ],
+      keywords: [
+        for (final row in json['keywords'] as List? ?? const [])
+          InsightKeyword.fromJson(Map<String, dynamic>.from(row as Map)),
+      ],
+      feeds: [
+        for (final row in json['feeds'] as List? ?? const [])
+          InsightFeed.fromJson(Map<String, dynamic>.from(row as Map)),
+      ],
       views: InsightMetric(n(totals, 'views'), n(totals, 'viewsPrev')),
       saves: InsightMetric(n(totals, 'saves'), n(totals, 'savesPrev')),
       chats: InsightMetric(n(totals, 'chats'), n(totals, 'chatsPrev')),
@@ -163,6 +209,18 @@ class SellerInsights extends Equatable {
 
   @override
   List<Object?> get props => [
+    professional,
+    periodStart,
+    periodEnd,
+    previousStart,
+    previousEnd,
+    viewsComparisonAvailable,
+    keywordsComplete,
+    keywordsComparisonAvailable,
+    feedsComplete,
+    listingViews,
+    keywords,
+    feeds,
     days,
     views,
     saves,
@@ -181,3 +239,45 @@ class SellerInsights extends Equatable {
 
 DateTime? _date(Object? value) =>
     value == null ? null : DateTime.tryParse('$value')?.toLocal();
+
+class InsightKeyword extends Equatable {
+  const InsightKeyword({
+    required this.keyword,
+    required this.users,
+    this.previousUsers,
+    this.growing = false,
+  });
+  final String keyword;
+  final int users;
+  final int? previousUsers;
+  final bool growing;
+  factory InsightKeyword.fromJson(Map<String, dynamic> json) => InsightKeyword(
+    keyword: '${json['keyword'] ?? ''}',
+    users: (json['users'] as num?)?.toInt() ?? 0,
+    previousUsers: (json['previousUsers'] as num?)?.toInt(),
+    growing: json['growing'] == true,
+  );
+  @override
+  List<Object?> get props => [keyword, users, previousUsers, growing];
+}
+
+class InsightFeed extends Equatable {
+  const InsightFeed({
+    required this.id,
+    required this.text,
+    this.reach = 0,
+    this.likes = 0,
+    this.comments = 0,
+  });
+  final String id, text;
+  final int reach, likes, comments;
+  factory InsightFeed.fromJson(Map<String, dynamic> json) => InsightFeed(
+    id: '${json['id']}',
+    text: '${json['text'] ?? ''}',
+    reach: (json['reach'] as num?)?.toInt() ?? 0,
+    likes: (json['likes'] as num?)?.toInt() ?? 0,
+    comments: (json['comments'] as num?)?.toInt() ?? 0,
+  );
+  @override
+  List<Object?> get props => [id, text, reach, likes, comments];
+}

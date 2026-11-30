@@ -8,7 +8,7 @@ import '../../listings/repositories/posting_quota_repository.dart';
 import '../models/listing_promotion.dart';
 import '../models/promotion_hub.dart';
 
-/// Nguồn dữ liệu trang quảng bá một tin. Lỗi 409 khi đẩy tin / lên Hot sale
+/// Nguồn dữ liệu trang quảng bá một tin. Lỗi 409 khi đẩy tin / lên Spotlight
 /// ném [ListingBoostException] (BOOST_TOO_SOON, FEATURE_ALREADY_ACTIVE,
 /// NOT_ENOUGH_CREDITS, LISTING_NOT_BOOSTABLE / LISTING_NOT_FEATURABLE).
 abstract class PromotionRepository {
@@ -29,9 +29,9 @@ abstract class PromotionRepository {
   Future<PostingQuota> postingQuota();
 
   /// Đẩy tin lên đầu 24 giờ
-  Future<BoostResult> boost(String listingId);
+  Future<BoostResult> boost(String listingId, {int days = 1});
 
-  /// Mua gói Hot sale [packageId], trả về hạn kết thúc
+  /// Mua gói Spotlight [packageId], trả về hạn kết thúc
   Future<DateTime?> feature(String listingId, String packageId);
 }
 
@@ -81,7 +81,8 @@ class ApiPromotionRepository implements PromotionRepository {
   }
 
   @override
-  Future<BoostResult> boost(String listingId) => _listings.boost(listingId);
+  Future<BoostResult> boost(String listingId, {int days = 1}) =>
+      _listings.boost(listingId, days: days);
 
   @override
   Future<DateTime?> feature(String listingId, String packageId) =>
@@ -89,7 +90,7 @@ class ApiPromotionRepository implements PromotionRepository {
 }
 
 /// Dữ liệu mẫu giữ trong bộ nhớ, theo đúng luật của backend: mỗi tin đẩy
-/// 1 lần / 24 giờ, một lượt Hot sale chạy tại một thời điểm, thiếu xu thì lỗi
+/// 1 lần / 24 giờ, một lượt Spotlight chạy tại một thời điểm, thiếu xu thì lỗi
 class MockPromotionRepository implements PromotionRepository {
   MockPromotionRepository({
     this.latency = const Duration(milliseconds: 300),
@@ -150,6 +151,7 @@ class MockPromotionRepository implements PromotionRepository {
   Future<PromotionHub> hub() async {
     await Future<void>.delayed(latency);
     return PromotionHub(
+      professional: true,
       available: _available,
       freeLeft: _freeLeft,
       freePerMonth: 1,
@@ -222,17 +224,36 @@ class MockPromotionRepository implements PromotionRepository {
       promotable: true,
       available: _available,
       boostCredits: _boostCredits,
+      boostOptions: [
+        for (final days in [1, 3, 7])
+          BoostOption(
+            days: days,
+            credits: days == 1 && _freeLeft > 0 ? 0 : overviewPrice(days),
+          ),
+      ],
       boostFreeLeft: _freeLeft,
       boostFreePerMonth: 1,
       boostRunningUntil: _running(PromotionKind.bump),
       featureRunningUntil: _running(PromotionKind.featured),
-      featureOptions: _options,
+      featureProfessional: true,
+      featureOptions: [
+        for (final option
+            in (_running(PromotionKind.featured) == null
+                ? _options.take(1)
+                : _options))
+          FeatureOption(
+            packageId: option.packageId,
+            durationDays: option.durationDays,
+            credits: option.credits,
+            kind: _running(PromotionKind.featured) == null ? 'START' : 'EXTEND',
+          ),
+      ],
       history: List.unmodifiable(_history),
     );
   }
 
   @override
-  Future<BoostResult> boost(String listingId) async {
+  Future<BoostResult> boost(String listingId, {int days = 1}) async {
     await Future<void>.delayed(latency);
     final running = _running(PromotionKind.bump);
     if (running != null) {
@@ -241,11 +262,11 @@ class MockPromotionRepository implements PromotionRepository {
         details: {'availableAt': running.toUtc().toIso8601String()},
       );
     }
-    final free = _freeLeft > 0;
-    final credits = free ? 0 : _boostCredits;
+    final free = days == 1 && _freeLeft > 0;
+    final credits = free && days == 1 ? 0 : overviewPrice(days);
     _spend(credits);
-    if (free) _freeLeft--;
-    _add(PromotionKind.bump, 1, free: free);
+    if (free && days == 1) _freeLeft--;
+    _add(PromotionKind.bump, days, free: free && days == 1);
     return BoostResult(free: free, credits: credits, freeLeft: _freeLeft);
   }
 
@@ -253,16 +274,20 @@ class MockPromotionRepository implements PromotionRepository {
   Future<DateTime?> feature(String listingId, String packageId) async {
     await Future<void>.delayed(latency);
     final running = _running(PromotionKind.featured);
-    if (running != null) {
-      throw ListingBoostException(
-        ListingBoostException.featureActive,
-        details: {'availableAt': running.toUtc().toIso8601String()},
-      );
+    if (running == null && packageId != 'featured-1') {
+      throw const ListingBoostException('SPOTLIGHT_START_REQUIRED');
     }
     final option = _options.firstWhere((o) => o.packageId == packageId);
     _spend(option.credits);
     return _add(PromotionKind.featured, option.durationDays, free: false);
   }
+
+  int overviewPrice(int days) => switch (days) {
+    1 => _boostCredits,
+    3 => 11,
+    7 => 24,
+    _ => throw ArgumentError.value(days),
+  };
 
   void _spend(int credits) {
     if (credits > _available) {
@@ -276,7 +301,10 @@ class MockPromotionRepository implements PromotionRepository {
 
   DateTime _add(PromotionKind kind, int days, {required bool free}) {
     final now = DateTime.now();
-    final endsAt = now.add(Duration(days: days));
+    final start = kind == PromotionKind.featured
+        ? (_running(kind) ?? now)
+        : now;
+    final endsAt = start.add(Duration(days: days));
     _history.insert(
       0,
       PromotionRecord(
@@ -284,7 +312,7 @@ class MockPromotionRepository implements PromotionRepository {
         kind: kind,
         durationDays: days,
         free: free,
-        startsAt: now,
+        startsAt: start,
         endsAt: endsAt,
       ),
     );

@@ -1,4 +1,10 @@
 const base = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+
+/** Video tin đăng do backend lưu; giữ origin của API khi admin chạy ở tên miền riêng. */
+export function listingVideoUrl(path: string) {
+  if (!/^\/api\/v1\/media\/listing-videos\/[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(path)) return undefined;
+  return new URL(base, window.location.href).origin + path;
+}
 export class ApiError extends Error {
   constructor(
     readonly status: number,

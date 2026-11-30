@@ -13,6 +13,8 @@ import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/credits/views/credit_wallet/credit_wallet_view.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
 import 'package:restore/modules/plans/views/plans/plans_view.dart';
+import 'package:restore/modules/my_shop/views/my_shop/widgets/professional_status_card.dart';
+import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_image_icon.dart';
 
 import '../../../feeds/bloc/feeds/feeds_cubit.dart';
@@ -165,7 +167,12 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                             profile: profile,
                             onViewProfile: profile == null
                                 ? null
-                                : () => context.push(profilePath(id: profile.id, username: profile.username)),
+                                : () => context.push(
+                                    profilePath(
+                                      id: profile.id,
+                                      username: profile.username,
+                                    ),
+                                  ),
                             onRatingTap: () =>
                                 context.push(MyReviewsView.ratingsPath),
                             onBioTap: _openEditProfile,
@@ -207,8 +214,8 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                                 fallback: AppIcons.wallet,
                                 title: l.accCoins,
                                 subtitle: t(
-                                  'Nạp xu, đẩy tin, Hot sale',
-                                  'Top up, boost, Hot sale',
+                                  'Nạp xu, đẩy tin, Spotlight',
+                                  'Top up, boost, Spotlight',
                                 ),
                                 onTap: () =>
                                     context.push(CreditWalletView.path),
@@ -263,6 +270,16 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                           },
                         ),
                         const SizedBox(height: 26),
+                        if (profile != null)
+                          ProfessionalStatusCard(
+                            key: const ValueKey('account-professional'),
+                            access: profile.professional,
+                            hasShop: profile.shopStatus != null,
+                            onOpen: () async {
+                              await context.push(ProfessionalView.path);
+                              if (context.mounted) await userCubit.load();
+                            },
+                          ),
                         Row(
                           children: [
                             _SectionTab(

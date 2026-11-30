@@ -114,8 +114,8 @@ test('notifications: expiring listings are reminded once per expiry', async () =
   assert.equal(await remindExpiringListings(hours(24 * 21)), 0);
 });
 
-/** 1.9 tin hết hạn bị ẩn; 1.10 tự gia hạn thành công (báo số xu) / thiếu xu (báo nạp, một lần mỗi lần hết hạn) */
-test('notifications: expired and auto-extended listings', async () => {
+/** Tin hết hạn bị ẩn; cờ tự gia hạn cũ được dọn mà không thu phí. */
+test('notifications: expired listings and disabled legacy auto-renewal', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   const lifecycle = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
@@ -132,30 +132,13 @@ test('notifications: expired and auto-extended listings', async () => {
   assert.deepEqual([expired[0].link, (expired[0].data as { listingId: string }).listingId], ['/account', listing.id]);
   expect('list after expired', await api.get('/notifications?group=listing&limit=1', { token: tokens.seller }));
 
-  // 1.10: gói bật tự gia hạn; ví trống → báo thiếu xu một lần dù job chạy lại
-  await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: true } });
-  try {
-    await prisma.creditTransaction.deleteMany({ where: { userId: 'user-seller' } });
-    await prisma.listing.update({ where: { id: listing.id }, data: { status: 'AVAILABLE', expiresAt: hours(12), autoExtend: true } });
-    assert.equal(await lifecycle.autoExtendDueListings(), 0);
-    assert.equal(await lifecycle.autoExtendDueListings(), 0);
-    const failed = await latest('LISTING_AUTO_EXTEND_FAILED');
-    assert.equal(failed.length, 1);
-    assert.equal(failed[0].link, '/credits/topup');
-
-    // Nạp xu → lần chạy sau gia hạn được, báo số xu đã trừ
-    await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 50, note: 'test' } });
-    assert.equal(await lifecycle.autoExtendDueListings(), 1);
-    const extended = await latest('LISTING_AUTO_EXTENDED');
-    assert.equal(extended.length, 1);
-    const data = extended[0].data as { days: number; amount: number };
-    assert.equal(data.days, 30);
-    assert.ok(data.amount > 0);
-    assert.equal(extended[0].link, '/credits/history');
-    expect('list after auto extend', await api.get('/notifications?group=listing&limit=2', { token: tokens.seller }));
-  } finally {
-    await prisma.storePackage.update({ where: { id: 'personal' }, data: { autoExtend: false } });
-  }
+  // Cờ tự gia hạn cũ được dọn mà không phát sinh thông báo thu phí.
+  await prisma.listing.update({ where: { id: listing.id }, data: { status: 'AVAILABLE', expiresAt: hours(12), autoExtend: true } });
+  assert.equal(await lifecycle.autoExtendDueListings(), 0);
+  assert.equal(await lifecycle.autoExtendDueListings(), 0);
+  assert.equal((await latest('LISTING_AUTO_EXTEND_FAILED')).length, 0);
+  assert.equal((await latest('LISTING_AUTO_EXTENDED')).length, 0);
+  assert.equal((await prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).autoExtend, false);
 });
 
 /** Push FCM: lưu / gỡ token thiết bị; thông báo ghi xong được gửi tới mọi máy của người nhận, token hỏng bị xoá */
@@ -187,7 +170,7 @@ test('notifications: push devices and FCM dispatch', async () => {
     return token === 'seller-old-phone' ? 'invalid' : 'ok';
   });
   try {
-    const { notify } = await import('../../src/modules/notifications/notification.service.js');
+    const { notify } = await import('../../src/modules/notifications/services/notification.service.js');
     const listing = { id: 'listing-push-test' };
     await prisma.$transaction((tx) => notify({ userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt',
       body: 'Tin "Đèn bàn" đã hiển thị với người mua.', link: `/listings/${listing.id}` }, tx));
@@ -220,11 +203,10 @@ test('notifications: push devices and FCM dispatch', async () => {
 test('notifications: wallet, boost, plan and poster flows', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const credits = await import('../../src/modules/credits/credit.service.js');
+  const credits = await import('../../src/modules/credits/services/credit.service.js');
   const commerce = await import('../../src/modules/commerce/index.js');
-  const promotions = await import('../../src/modules/commerce/services/promotion.service.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
-  const posters = await import('../../src/modules/shops/poster.service.js');
+  const posters = await import('../../src/modules/shops/services/poster.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
   const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
   const DAY = 86_400_000;
@@ -294,14 +276,6 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   assert.equal(ended.length, 1);
   assert.deepEqual([ended[0].body, ended[0].link], ['Tin "Tủ sách gỗ" đã hết thời gian đẩy.', `/boost/${listing.id}`]);
 
-  // 2.7 admin từ chối đơn đẩy tin
-  const promoOrder = await prisma.promotionOrder.create({ data: { userId: 'user-buyer', listingId: listing.id, packageId: 'featured-3', amount: 30_000 } });
-  await promotions.rejectPromotionOrder('user-admin', promoOrder.id, 'Chưa nhận được thanh toán');
-  const orderRejected = await of('user-buyer', 'ORDER_REJECTED');
-  assert.equal(orderRejected.length, 1);
-  assert.deepEqual([data(orderRejected[0]).orderKind, data(orderRejected[0]).reason, orderRejected[0].link],
-    ['PROMOTION_ORDER', 'Chưa nhận được thanh toán', '/boost']);
-
   // 2.8 mua gói bằng xu; 2.9 gói sắp hết hạn, đã hết hạn (mỗi mốc một lần)
   const plan = await prisma.storePackage.findFirstOrThrow({ where: { tier: { not: 'PERSONAL' } }, orderBy: { monthlyPrice: 'asc' } });
   await store.subscribeWithCredits('user-buyer', { packageId: plan.id, categoryId: 'furniture' });
@@ -331,7 +305,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
 
   // Tất cả nằm ở nhóm Ví Xu (trừ thông báo từ chối tin)
   const wallet = await api.get('/notifications?group=wallet&limit=50', { token: tokens.buyer });
-  assert.equal(wallet.body.data.length, 12);
+  // Đơn đẩy tin chờ duyệt đã bỏ nên không còn thông báo từ chối đơn đẩy tin
+  assert.equal(wallet.body.data.length, 11);
   assert.ok(wallet.body.data.every((item: { group: string }) => item.group === 'wallet'));
 });
 
@@ -344,7 +319,7 @@ test('notifications: activity flows between users', async () => {
   const { prisma } = await import('../../src/lib/prisma.js');
   const push = await import('../../src/modules/notifications/notification.push.js');
   const profile = await import('../../src/modules/users/services/profile.service.js');
-  const shops = await import('../../src/modules/shops/shop.service.js');
+  const shops = await import('../../src/modules/shops/services/shop.service.js');
   const favorites = await import('../../src/modules/listings/services/favorite.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
   const feed = await import('../../src/modules/feeds/services/feed.service.js');

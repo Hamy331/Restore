@@ -3491,12 +3491,9 @@
               "vi": "Các món đồ chưa có danh mục phù hợp"
             }
           },
-          "freeListingLimit": 2,
-          "extraListingCredits": 5,
           "displayDays": 45,
           "maxDisplayDays": 120,
-          "dayPackCredits": 4,
-          "boostCredits": 4
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -3591,12 +3588,9 @@
               "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
             }
           },
-          "freeListingLimit": 2,
-          "extraListingCredits": 10,
-          "displayDays": 60,
-          "maxDisplayDays": 180,
-          "dayPackCredits": 6,
-          "boostCredits": 6
+          "displayDays": 45,
+          "maxDisplayDays": 120,
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -3688,12 +3682,9 @@
               "vi": "Sách giáo khoa, truyện, giáo trình..."
             }
           },
-          "freeListingLimit": 3,
-          "extraListingCredits": 5,
-          "displayDays": 60,
-          "maxDisplayDays": 180,
-          "dayPackCredits": 3,
-          "boostCredits": 4
+          "displayDays": 45,
+          "maxDisplayDays": 120,
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -3841,12 +3832,9 @@
             },
             "hasCondition": false
           },
-          "freeListingLimit": 1,
-          "extraListingCredits": 10,
-          "displayDays": 21,
-          "maxDisplayDays": 60,
-          "dayPackCredits": 8,
-          "boostCredits": 6
+          "displayDays": 45,
+          "maxDisplayDays": 120,
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -3902,12 +3890,9 @@
               "vi": "Dụng cụ tập, xe đạp thể thao, đồ cắm trại..."
             }
           },
-          "freeListingLimit": 2,
-          "extraListingCredits": 5,
           "displayDays": 45,
           "maxDisplayDays": 120,
-          "dayPackCredits": 4,
-          "boostCredits": 4
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -4055,12 +4040,9 @@
               "vi": "Quần áo, giày dép, túi xách..."
             }
           },
-          "freeListingLimit": 2,
-          "extraListingCredits": 5,
-          "displayDays": 30,
-          "maxDisplayDays": 90,
-          "dayPackCredits": 4,
-          "boostCredits": 4
+          "displayDays": 45,
+          "maxDisplayDays": 120,
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -4199,12 +4181,9 @@
               "vi": "Xe máy, xe đạp, ô tô, phụ tùng..."
             }
           },
-          "freeListingLimit": 1,
-          "extraListingCredits": 15,
           "displayDays": 30,
           "maxDisplayDays": 180,
-          "dayPackCredits": 15,
-          "boostCredits": 10
+          "pricingGroupId": "vehicles"
         },
         {
           "active": true,
@@ -4473,12 +4452,9 @@
               "vi": "iPhone, Samsung, Xiaomi, OPPO..."
             }
           },
-          "freeListingLimit": 1,
-          "extraListingCredits": 15,
-          "displayDays": 30,
+          "displayDays": 45,
           "maxDisplayDays": 120,
-          "dayPackCredits": 15,
-          "boostCredits": 10
+          "pricingGroupId": "other"
         },
         {
           "active": true,
@@ -4624,12 +4600,9 @@
               "vi": "Tủ lạnh, máy giặt, điều hoà..."
             }
           },
-          "freeListingLimit": 1,
-          "extraListingCredits": 10,
           "displayDays": 45,
           "maxDisplayDays": 180,
-          "dayPackCredits": 8,
-          "boostCredits": 6
+          "pricingGroupId": "electronics"
         },
         {
           "active": true,
@@ -4785,12 +4758,9 @@
               "vi": "Laptop, máy ảnh, tai nghe, máy tính bảng..."
             }
           },
-          "freeListingLimit": 1,
-          "extraListingCredits": 15,
           "displayDays": 45,
-          "maxDisplayDays": 120,
-          "dayPackCredits": 12,
-          "boostCredits": 10
+          "maxDisplayDays": 180,
+          "pricingGroupId": "electronics"
         }
       ]
     }
@@ -4803,38 +4773,62 @@
         {
           "id": "basic",
           "tier": "BASIC",
-          "name": "Bán chuyên",
-          "monthlyPrice": "99000",
+          "name": "Basic",
+          "monthlyPrice": "49000",
+          "yearlyPrice": "490000",
+          "quotaMultiplierPercent": 150,
+          "extraListingDiscountPercent": 5,
+          "spotlightDiscountPercent": 5,
+          "active": true,
           "dailyListingLimit": 10,
-          "activeListingLimit": 30,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 5,
-          "boostDiscountPercent": 20,
-          "freeDaysPercent": 150,
-          "extendDiscountPercent": 20,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 5,
+          "freeDaysPercent": 100,
+          "extendDiscountPercent": 5,
           "priorityLevel": 1,
-          "priceCredits": 99
+          "priceCredits": 49,
+          "yearlyPriceCredits": 490
+        },
+        {
+          "id": "growing",
+          "tier": "GROWING",
+          "name": "Growing",
+          "monthlyPrice": "99000",
+          "yearlyPrice": "990000",
+          "quotaMultiplierPercent": 200,
+          "extraListingDiscountPercent": 7,
+          "spotlightDiscountPercent": 7,
+          "active": true,
+          "dailyListingLimit": 20,
+          "draftLimit": 20,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 7,
+          "freeDaysPercent": 110,
+          "extendDiscountPercent": 7,
+          "priorityLevel": 2,
+          "priceCredits": 99,
+          "yearlyPriceCredits": 990
         },
         {
           "id": "pro",
           "tier": "PRO",
-          "name": "Cửa hàng Pro",
-          "monthlyPrice": "299000",
+          "name": "Pro",
+          "monthlyPrice": "179000",
+          "yearlyPrice": "1790000",
+          "quotaMultiplierPercent": 300,
+          "extraListingDiscountPercent": 8,
+          "spotlightDiscountPercent": 10,
+          "active": true,
           "dailyListingLimit": 30,
-          "activeListingLimit": 100,
           "draftLimit": 30,
-          "monthlyPromotionQuota": 20,
-          "boostDiscountPercent": 30,
-          "freeDaysPercent": 200,
-          "extendDiscountPercent": 30,
-          "autoExtend": true,
-          "posterActiveLimit": 2,
-          "posterMonthlyLimit": 4,
-          "priorityLevel": 2,
-          "priceCredits": 299
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 8,
+          "freeDaysPercent": 120,
+          "extendDiscountPercent": 8,
+          "priorityLevel": 3,
+          "priceCredits": 179,
+          "yearlyPriceCredits": 1790
         }
       ]
     }

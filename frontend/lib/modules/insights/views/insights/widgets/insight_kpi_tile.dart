@@ -15,19 +15,23 @@ class InsightKpiTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.metric,
+    this.comparisonAvailable = true,
   });
 
   final IconData icon;
   final String label;
   final InsightMetric metric;
+  final bool comparisonAvailable;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final percent = metric.changePercent;
-    final (String change, IconData? arrow, Color color) = percent == null
+    final (String change, IconData? arrow, Color color) = !comparisonAvailable
+        ? (l.insNotMeasured, null, AppColors.textSecondary)
+        : percent == null
         ? (
-            metric.value == 0 ? l.insSame : l.insNew,
+            metric.value == 0 ? l.insSame : l.insAbsoluteIncrease(metric.value),
             null,
             AppColors.textSecondary,
           )

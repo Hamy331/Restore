@@ -1,5 +1,13 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
+import { vietnamDay } from '../../listings/insight-period.js';
+
+/** Ghi nhận theo tài khoản và ngày; gửi lặp không tăng số tiếp cận. */
+export const recordReach = (postId: string, userId: string, now = new Date()) =>
+  prisma.feedPostReach.createMany({
+    data: [{ postId, userId, day: new Date(`${vietnamDay(now)}T00:00:00Z`) }],
+    skipDuplicates: true,
+  });
 
 export const author = { id: true, fullName: true, avatarUrl: true } as const;
 export const available = { author: { status: 'ACTIVE' as const } };

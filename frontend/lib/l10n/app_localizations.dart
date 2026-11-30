@@ -5219,13 +5219,13 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaPersonalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Personal account'**
+  /// **'Posting allowance'**
   String get postingQuotaPersonalTitle;
 
   /// No description provided for @postingQuotaBannerMessage.
   ///
   /// In en, this message translates to:
-  /// **'Free listings per category: {min} to {max} active at a time. Each listing stays up for {days} days.'**
+  /// **'Each item group has {min} to {max} free submissions per period. Base display time is {days} days, depending on the category.'**
   String postingQuotaBannerMessage(int min, int max, int days);
 
   /// No description provided for @postingRulesAction.
@@ -5237,13 +5237,13 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaUsage.
   ///
   /// In en, this message translates to:
-  /// **'{used}/{limit} used'**
+  /// **'{used}/{limit} submissions used'**
   String postingQuotaUsage(int used, int limit);
 
   /// No description provided for @postingQuotaFull.
   ///
   /// In en, this message translates to:
-  /// **'Limit of {limit} reached'**
+  /// **'All {limit} submissions used'**
   String postingQuotaFull(int limit);
 
   /// No description provided for @postingQuotaLastSlot.
@@ -5255,43 +5255,43 @@ abstract class AppLocalizations {
   /// No description provided for @postingQuotaRemainingInCategory.
   ///
   /// In en, this message translates to:
-  /// **'{remaining}/{limit} slots left in this category'**
+  /// **'{remaining}/{limit} submissions left in this group'**
   String postingQuotaRemainingInCategory(int remaining, int limit);
 
   /// No description provided for @postingLimitTitle.
   ///
   /// In en, this message translates to:
-  /// **'Category limit reached'**
+  /// **'Item group allowance used up'**
   String get postingLimitTitle;
 
   /// No description provided for @postingLimitMessage.
   ///
   /// In en, this message translates to:
-  /// **'Personal accounts can have up to {limit} active listings in {category}. Free up a slot to post a new one.'**
+  /// **'You have used all {limit} free submissions for {category} this period. Post more with points or wait for the next allocation.'**
   String postingLimitMessage(int limit, String category);
 
   /// No description provided for @postingLimitWaysTitle.
   ///
   /// In en, this message translates to:
-  /// **'How to free a slot'**
+  /// **'How to get more submissions'**
   String get postingLimitWaysTitle;
 
   /// No description provided for @postingLimitTipSold.
   ///
   /// In en, this message translates to:
-  /// **'Mark items you have sold as Sold'**
+  /// **'Marking a listing as sold does not restore a submission.'**
   String get postingLimitTipSold;
 
   /// No description provided for @postingLimitTipHide.
   ///
   /// In en, this message translates to:
-  /// **'Hide listings you no longer want to sell'**
+  /// **'Hiding a listing does not restore a submission. Showing it again uses no extra submission.'**
   String get postingLimitTipHide;
 
   /// No description provided for @postingLimitTipExpire.
   ///
   /// In en, this message translates to:
-  /// **'Listings expire after {days} days and free their slot'**
+  /// **'Listings expire after {days} days and are hidden; reactivating one counts as a new submission.'**
   String postingLimitTipExpire(int days);
 
   /// No description provided for @manageMyListings.
@@ -5315,49 +5315,49 @@ abstract class AppLocalizations {
   /// No description provided for @postingRulesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'For personal sellers'**
+  /// **'Based on item group and Business plan'**
   String get postingRulesSubtitle;
 
   /// No description provided for @postingRuleLimit.
   ///
   /// In en, this message translates to:
-  /// **'{min} to {max} free active listings per category, depending on the category. High-value items such as phones and vehicles get 1.'**
+  /// **'Each item group has {min} to {max} free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.'**
   String postingRuleLimit(int min, int max);
 
   /// No description provided for @postingRuleCounted.
   ///
   /// In en, this message translates to:
-  /// **'Only active and pending listings count. Sold, hidden or expired listings do not.'**
+  /// **'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.'**
   String get postingRuleCounted;
 
   /// No description provided for @postingRuleDuration.
   ///
   /// In en, this message translates to:
-  /// **'Each listing is shown for {days} days after it is approved.'**
+  /// **'Base display time is {days} days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.'**
   String postingRuleDuration(int days);
 
   /// No description provided for @postingRuleFree.
   ///
   /// In en, this message translates to:
-  /// **'Posting is free. Every listing is reviewed before it goes live.'**
+  /// **'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.'**
   String get postingRuleFree;
 
   /// No description provided for @postingRulePersonalUse.
   ///
   /// In en, this message translates to:
-  /// **'Personal accounts are for selling your own used items. If you post many items regularly like a business, ReStore may move you to a business account.'**
+  /// **'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.'**
   String get postingRulePersonalUse;
 
   /// No description provided for @postingRuleBusiness.
   ///
   /// In en, this message translates to:
-  /// **'Basic plan: up to {limit} listings per category.'**
+  /// **'Upgrade your Business plan for more submissions in each item group.'**
   String postingRuleBusiness(int limit);
 
   /// No description provided for @homeGreetingPro.
   ///
   /// In en, this message translates to:
-  /// **'Hi seller {name} 👋'**
+  /// **'Hello seller {name} 👋'**
   String homeGreetingPro(String name);
 
   /// No description provided for @homeGreetingShop.
@@ -5381,7 +5381,7 @@ abstract class AppLocalizations {
   /// No description provided for @planShop.
   ///
   /// In en, this message translates to:
-  /// **'Professional Shop'**
+  /// **'Pro'**
   String get planShop;
 
   /// No description provided for @devPlanTag.
@@ -6515,19 +6515,19 @@ abstract class AppLocalizations {
   /// No description provided for @postingLimitTotalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Free listings used up'**
+  /// **'Free submissions used up'**
   String get postingLimitTotalTitle;
 
   /// No description provided for @postingLimitTotalMessage.
   ///
   /// In en, this message translates to:
-  /// **'A personal account can have at most {limit} free listings at once across all categories.'**
+  /// **'You have used all {limit} free submissions for this period. Check the item group for its next reset date.'**
   String postingLimitTotalMessage(int limit);
 
   /// No description provided for @postingLimitRecentMessage.
   ///
   /// In en, this message translates to:
-  /// **'You have posted for free in {category} many times in the last {days} days. Each category allows up to twice its free slots every {days} days.'**
+  /// **'The free allowance for {category} has been used this period. Check the next reset date or post more with points.'**
   String postingLimitRecentMessage(String category, int days);
 
   /// No description provided for @postingPayTitle.
@@ -6575,19 +6575,19 @@ abstract class AppLocalizations {
   /// No description provided for @postingFreeWaysTitle.
   ///
   /// In en, this message translates to:
-  /// **'Or free up a free slot'**
+  /// **'Or wait for more free submissions'**
   String get postingFreeWaysTitle;
 
   /// No description provided for @postingQuotaTotalUsage.
   ///
   /// In en, this message translates to:
-  /// **'{used}/{limit} free listings used on your account'**
+  /// **'{used}/{limit} free submissions used this period'**
   String postingQuotaTotalUsage(int used, int limit);
 
   /// No description provided for @postingQuotaPaidHint.
   ///
   /// In en, this message translates to:
-  /// **'Out of slots? Post more with points, from {credits} points per listing.'**
+  /// **'Out of submissions? Post more with points, from {credits} points per listing.'**
   String postingQuotaPaidHint(int credits);
 
   /// No description provided for @accExpiresIn.
@@ -6797,13 +6797,13 @@ abstract class AppLocalizations {
   /// No description provided for @plansTitle.
   ///
   /// In en, this message translates to:
-  /// **'Account plans'**
+  /// **'Business plans'**
   String get plansTitle;
 
   /// No description provided for @plansSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Paid with points, 30 days each time'**
+  /// **'All categories · Pay with points'**
   String get plansSubtitle;
 
   /// No description provided for @plansCurrent.
@@ -6827,31 +6827,31 @@ abstract class AppLocalizations {
   /// No description provided for @plansPersonalBenefitFree.
   ///
   /// In en, this message translates to:
-  /// **'1 to 3 free listings per category, up to 5 in total'**
+  /// **'Free submissions by item group, allocated monthly or quarterly'**
   String get plansPersonalBenefitFree;
 
   /// No description provided for @plansPersonalBenefitPay.
   ///
   /// In en, this message translates to:
-  /// **'Out of slots? Post more with points'**
+  /// **'Post extra listings with points when the allowance is used up'**
   String get plansPersonalBenefitPay;
 
   /// No description provided for @plansPrice.
   ///
   /// In en, this message translates to:
-  /// **'{price} points / 30 days'**
+  /// **'{price} points / month'**
   String plansPrice(int price);
 
   /// No description provided for @plansBenefitActive.
   ///
   /// In en, this message translates to:
-  /// **'{count} active listings at a time'**
+  /// **'Submissions are allocated by item group monthly or quarterly'**
   String plansBenefitActive(int count);
 
   /// No description provided for @plansBenefitDaily.
   ///
   /// In en, this message translates to:
-  /// **'{count} new listings per day'**
+  /// **'Up to {count} listing submissions per day'**
   String plansBenefitDaily(int count);
 
   /// No description provided for @plansBenefitDrafts.
@@ -6863,43 +6863,43 @@ abstract class AppLocalizations {
   /// No description provided for @plansBenefitBoosts.
   ///
   /// In en, this message translates to:
-  /// **'{count} free boosts every month'**
+  /// **'Bump pricing follows the category group and Business plan discounts'**
   String plansBenefitBoosts(int count);
 
   /// No description provided for @plansBenefitBoostDiscount.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% off boosts'**
+  /// **'{percent}% off Bump'**
   String plansBenefitBoostDiscount(int percent);
 
   /// No description provided for @plansBenefitPriority.
   ///
   /// In en, this message translates to:
-  /// **'Shown first in your main category'**
+  /// **'Service discounts with your Business plan'**
   String get plansBenefitPriority;
 
   /// No description provided for @plansTaglinePersonal.
   ///
   /// In en, this message translates to:
-  /// **'Sell your own things, free of charge'**
+  /// **'Free submissions by item group'**
   String get plansTaglinePersonal;
 
   /// No description provided for @plansTaglineBasic.
   ///
   /// In en, this message translates to:
-  /// **'For regular sellers who post more'**
+  /// **'For regular sellers'**
   String get plansTaglineBasic;
 
   /// No description provided for @plansTaglineShop.
   ///
   /// In en, this message translates to:
-  /// **'The highest listing limits and the most boosts'**
+  /// **'The highest Business plan allowances and discounts'**
   String get plansTaglineShop;
 
   /// No description provided for @plansPriceUnit.
   ///
   /// In en, this message translates to:
-  /// **'points / 30 days'**
+  /// **'points / month'**
   String get plansPriceUnit;
 
   /// No description provided for @plansFreeForever.
@@ -6926,6 +6926,12 @@ abstract class AppLocalizations {
   /// **'Upgrade'**
   String get plansUpgrade;
 
+  /// No description provided for @plansDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Downgrade'**
+  String get plansDowngrade;
+
   /// No description provided for @plansInUse.
   ///
   /// In en, this message translates to:
@@ -6941,7 +6947,7 @@ abstract class AppLocalizations {
   /// No description provided for @plansNote.
   ///
   /// In en, this message translates to:
-  /// **'Upgrading mid-period credits the unused part of your old plan. Renewing adds 30 days. Points are spent right away and the plan starts immediately.'**
+  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.'**
   String get plansNote;
 
   /// No description provided for @plansCheckoutPrice.
@@ -6971,13 +6977,13 @@ abstract class AppLocalizations {
   /// No description provided for @plansCheckoutCategory.
   ///
   /// In en, this message translates to:
-  /// **'Main category'**
+  /// **'Applies to'**
   String get plansCheckoutCategory;
 
   /// No description provided for @plansCheckoutCategoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Listings in this category are shown first.'**
+  /// **'All categories and item groups.'**
   String get plansCheckoutCategoryHint;
 
   /// No description provided for @plansCredits.
@@ -7025,19 +7031,19 @@ abstract class AppLocalizations {
   /// No description provided for @hotSaleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale'**
+  /// **'Spotlight'**
   String get hotSaleTitle;
 
   /// No description provided for @featureAction.
   ///
   /// In en, this message translates to:
-  /// **'Put on Hot sale'**
+  /// **'Put on Spotlight'**
   String get featureAction;
 
   /// No description provided for @featureSheetMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your listing shows in Hot sale on the home page and at the top of its category, above other listings, for the time you choose.'**
+  /// **'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.'**
   String get featureSheetMessage;
 
   /// No description provided for @featureDays.
@@ -7055,25 +7061,25 @@ abstract class AppLocalizations {
   /// No description provided for @featureDone.
   ///
   /// In en, this message translates to:
-  /// **'Your listing is on Hot sale'**
+  /// **'Your listing is on Spotlight'**
   String get featureDone;
 
   /// No description provided for @featureRunning.
   ///
   /// In en, this message translates to:
-  /// **'This listing is on Hot sale until {date}.'**
+  /// **'This listing is on Spotlight until {date}.'**
   String featureRunning(String date);
 
   /// No description provided for @featureUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Only visible listings can go on Hot sale.'**
+  /// **'Only visible listings can go on Spotlight.'**
   String get featureUnavailable;
 
   /// No description provided for @featureNoOptions.
   ///
   /// In en, this message translates to:
-  /// **'No Hot sale packages are on sale right now.'**
+  /// **'No Spotlight packages are on sale right now.'**
   String get featureNoOptions;
 
   /// No description provided for @accExpiresOn.
@@ -7097,25 +7103,25 @@ abstract class AppLocalizations {
   /// No description provided for @hotSaleLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load Hot sale listings'**
+  /// **'Couldn\'t load Spotlight listings'**
   String get hotSaleLoadError;
 
   /// No description provided for @hotSaleEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Hot sale listings yet'**
+  /// **'No Spotlight listings yet'**
   String get hotSaleEmptyTitle;
 
   /// No description provided for @hotSaleEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Listings that sellers put on Hot sale will show up here.'**
+  /// **'Listings that sellers put on Spotlight will show up here.'**
   String get hotSaleEmptyBody;
 
   /// No description provided for @hotSaleEnd.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve seen all Hot sale listings'**
+  /// **'You\'ve seen all Spotlight listings'**
   String get hotSaleEnd;
 
   /// No description provided for @displayDaysTitle.
@@ -7361,7 +7367,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoHistoryFeature.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale {days} days'**
+  /// **'Spotlight {days} days'**
   String promoHistoryFeature(int days);
 
   /// No description provided for @promoFree.
@@ -7397,7 +7403,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoPickSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Only visible listings can be boosted or put on Hot sale'**
+  /// **'Only visible listings can be boosted or put on Spotlight'**
   String get promoPickSubtitle;
 
   /// No description provided for @promoPickEmpty.
@@ -7421,7 +7427,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'This month: {boosts} boosts · {features} Hot sale'**
+  /// **'This month: {boosts} boosts · {features} Spotlight'**
   String hubThisMonth(int boosts, int features);
 
   /// No description provided for @hubFilterAll.
@@ -7457,7 +7463,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubFeaturedFor.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale · {time} left'**
+  /// **'Spotlight · {time} left'**
   String hubFeaturedFor(String time);
 
   /// No description provided for @hubExpiresIn.
@@ -7493,7 +7499,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubEmptyRunning.
   ///
   /// In en, this message translates to:
-  /// **'No listing is boosted or on Hot sale right now.'**
+  /// **'No listing is boosted or on Spotlight right now.'**
   String get hubEmptyRunning;
 
   /// No description provided for @hubEmptyExpiring.
@@ -7667,7 +7673,7 @@ abstract class AppLocalizations {
   /// No description provided for @insPromotions.
   ///
   /// In en, this message translates to:
-  /// **'This period: {boosts} boosts · {features} Hot sale'**
+  /// **'This period: {boosts} boosts · {features} Spotlight'**
   String insPromotions(int boosts, int features);
 
   /// No description provided for @insLoadError.
@@ -7715,13 +7721,13 @@ abstract class AppLocalizations {
   /// No description provided for @spPartnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Posters are for Partner shops'**
+  /// **'Posters for Shop Professional'**
   String get spPartnerTitle;
 
   /// No description provided for @spPartnerBody.
   ///
   /// In en, this message translates to:
-  /// **'You can run posters once ReStore approves your shop as a Partner. Check the review status in Manage shop.'**
+  /// **'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.'**
   String get spPartnerBody;
 
   /// No description provided for @spSlots.
@@ -8129,7 +8135,7 @@ abstract class AppLocalizations {
   /// No description provided for @spErrPartner.
   ///
   /// In en, this message translates to:
-  /// **'Your shop needs to be approved as a Partner to run posters.'**
+  /// **'An active trial or paid Shop Professional subscription is required to submit posters.'**
   String get spErrPartner;
 
   /// No description provided for @spErrShop.
@@ -8285,7 +8291,7 @@ abstract class AppLocalizations {
   /// No description provided for @accShopDetailsHint.
   ///
   /// In en, this message translates to:
-  /// **'Shop name, logo and address'**
+  /// **'Shop application and Shop Professional status'**
   String get accShopDetailsHint;
 
   /// No description provided for @accDisplayNameHint.
@@ -8405,7 +8411,7 @@ abstract class AppLocalizations {
   /// No description provided for @msNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Shop name must be 2 to 60 characters.'**
+  /// **'If you set a name, use 2 to 60 characters.'**
   String get msNameRequired;
 
   /// No description provided for @msNameLocked.
@@ -9089,7 +9095,7 @@ abstract class AppLocalizations {
   /// No description provided for @editNoticeLive.
   ///
   /// In en, this message translates to:
-  /// **'Buyers keep seeing the current version until your edit is approved. Boosts, Hot sale and applied discounts stay as they are.'**
+  /// **'Buyers keep seeing the current version until your edit is approved. Boosts, Spotlight and applied discounts stay as they are.'**
   String get editNoticeLive;
 
   /// No description provided for @editNoticeCategoryLocked.
@@ -9527,25 +9533,25 @@ abstract class AppLocalizations {
   /// No description provided for @notifFeatureStartedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Listing is in Hot sale'**
+  /// **'Listing is in Spotlight'**
   String get notifFeatureStartedTitle;
 
   /// No description provided for @notifFeatureStartedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" is in the Hot sale section for {days} days.'**
+  /// **'\"{title}\" is in the Spotlight section for {days} days.'**
   String notifFeatureStartedBody(String title, int days);
 
   /// No description provided for @notifFeatureEndedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hot sale has ended'**
+  /// **'Spotlight has ended'**
   String get notifFeatureEndedTitle;
 
   /// No description provided for @notifFeatureEndedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" has left the Hot sale section.'**
+  /// **'\"{title}\" has left the Spotlight section.'**
   String notifFeatureEndedBody(String title);
 
   /// No description provided for @notifRefundIncluded.
@@ -10541,7 +10547,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingSellerPro.
   ///
   /// In en, this message translates to:
-  /// **'Semi-pro'**
+  /// **'Basic'**
   String get listingSellerPro;
 
   /// No description provided for @listingSellerPartner.
@@ -10667,13 +10673,13 @@ abstract class AppLocalizations {
   /// No description provided for @bsIntroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Switch to a Shop account'**
+  /// **'Apply for Shop Professional'**
   String get bsIntroTitle;
 
   /// No description provided for @bsIntroLead.
   ///
   /// In en, this message translates to:
-  /// **'Consider switching if any of these apply to you:'**
+  /// **'Suitable if you want a shop page and Shop Professional features:'**
   String get bsIntroLead;
 
   /// No description provided for @bsIntroResell.
@@ -10721,7 +10727,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsBenefitsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Benefits of a Shop account'**
+  /// **'Shop Professional benefits'**
   String get bsBenefitsTitle;
 
   /// No description provided for @bsBenefitPageTitle.
@@ -10733,43 +10739,43 @@ abstract class AppLocalizations {
   /// No description provided for @bsBenefitPageBody.
   ///
   /// In en, this message translates to:
-  /// **'A cover photo, logo, address, opening hours and an introduction.'**
+  /// **'Cover image, logo, address, opening hours and introduction. A shop name is optional.'**
   String get bsBenefitPageBody;
 
   /// No description provided for @bsBenefitBadgeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Build trust with the Partner badge'**
+  /// **'Partner badge'**
   String get bsBenefitBadgeTitle;
 
   /// No description provided for @bsBenefitBadgeBody.
   ///
   /// In en, this message translates to:
-  /// **'The Partner badge shows on your profile and every listing. Verify your business licence to add a tick.'**
+  /// **'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.'**
   String get bsBenefitBadgeBody;
 
   /// No description provided for @bsBenefitFeedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post on the Feed'**
+  /// **'Post on Feeds'**
   String get bsBenefitFeedTitle;
 
   /// No description provided for @bsBenefitFeedBody.
   ///
   /// In en, this message translates to:
-  /// **'Share new arrivals and offers with your followers. Other members can only view, react and comment.'**
+  /// **'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.'**
   String get bsBenefitFeedBody;
 
   /// No description provided for @bsBenefitPosterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop posters'**
+  /// **'Spotlight and analytics'**
   String get bsBenefitPosterTitle;
 
   /// No description provided for @bsBenefitPosterBody.
   ///
   /// In en, this message translates to:
-  /// **'Run up to 2 posters at a time on your shop page, and send 4 a month.'**
+  /// **'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.'**
   String get bsBenefitPosterBody;
 
   /// No description provided for @bsAgreeLead.
@@ -10781,7 +10787,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsTermsLink.
   ///
   /// In en, this message translates to:
-  /// **'Shop Agreement'**
+  /// **'Shop Professional Agreement'**
   String get bsTermsLink;
 
   /// No description provided for @bsAgreeTail.
@@ -10793,37 +10799,37 @@ abstract class AppLocalizations {
   /// No description provided for @bsSwitchAction.
   ///
   /// In en, this message translates to:
-  /// **'Switch to a Shop account'**
+  /// **'Apply for Shop Professional'**
   String get bsSwitchAction;
 
   /// No description provided for @bsRegisterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Register your shop'**
+  /// **'Shop Professional application'**
   String get bsRegisterTitle;
 
   /// No description provided for @bsRegisterBody.
   ///
   /// In en, this message translates to:
-  /// **'Name your shop. ReStore checks the name before your shop goes public.'**
+  /// **'You can leave the shop name blank. ReStore reviews the application before making the shop page public.'**
   String get bsRegisterBody;
 
   /// No description provided for @bsFeeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Registration fee'**
+  /// **'Free application'**
   String get bsFeeTitle;
 
   /// No description provided for @bsFeeBody.
   ///
   /// In en, this message translates to:
-  /// **'{fee} credits, paid once from your credit wallet. Account plans (boosts, listing quota) are separate.'**
+  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
   String bsFeeBody(int fee);
 
   /// No description provided for @bsAgree.
   ///
   /// In en, this message translates to:
-  /// **'I have read and agree to the ReStore Shop Agreement'**
+  /// **'I have read and accept the ReStore Shop Professional Agreement'**
   String get bsAgree;
 
   /// No description provided for @bsAgreeRequired.
@@ -10835,13 +10841,13 @@ abstract class AppLocalizations {
   /// No description provided for @bsPayAction.
   ///
   /// In en, this message translates to:
-  /// **'Pay {fee} credits'**
+  /// **'Submit free application'**
   String bsPayAction(int fee);
 
   /// No description provided for @bsNotEnoughCredits.
   ///
   /// In en, this message translates to:
-  /// **'You need {fee} credits. Top up and try again.'**
+  /// **'Your application could not be submitted. Applying is free; please try again.'**
   String bsNotEnoughCredits(int fee);
 
   /// No description provided for @bsTopUp.
@@ -10853,25 +10859,25 @@ abstract class AppLocalizations {
   /// No description provided for @bsDoneTitle.
   ///
   /// In en, this message translates to:
-  /// **'You are now a Shop!'**
+  /// **'Shop application submitted!'**
   String get bsDoneTitle;
 
   /// No description provided for @bsDoneBadge.
   ///
   /// In en, this message translates to:
-  /// **'Shop account'**
+  /// **'Awaiting approval'**
   String get bsDoneBadge;
 
   /// No description provided for @bsDoneFeatures.
   ///
   /// In en, this message translates to:
-  /// **'New features'**
+  /// **'While waiting for approval'**
   String get bsDoneFeatures;
 
   /// No description provided for @bsDoneReview.
   ///
   /// In en, this message translates to:
-  /// **'ReStore is reviewing your shop, usually within one working day. Once approved you get the Partner badge and can post on the Feed.'**
+  /// **'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.'**
   String get bsDoneReview;
 
   /// No description provided for @bsDonePage.
@@ -10883,7 +10889,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsDoneSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Switched to a Shop account'**
+  /// **'Free application submitted'**
   String get bsDoneSuccess;
 
   /// No description provided for @bsVerifyAction.
@@ -10901,7 +10907,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsTermsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop Agreement'**
+  /// **'Shop Professional Agreement'**
   String get bsTermsTitle;
 
   /// No description provided for @bsTermsVersion.
@@ -10913,7 +10919,7 @@ abstract class AppLocalizations {
   /// No description provided for @accSwitchToShop.
   ///
   /// In en, this message translates to:
-  /// **'Become a Shop'**
+  /// **'Shop Professional'**
   String get accSwitchToShop;
 
   /// No description provided for @profAbout.
@@ -11462,6 +11468,587 @@ abstract class AppLocalizations {
   /// **'Profile link copied'**
   String get profProfileLinkCopied;
 
+  /// No description provided for @postingQuotaGroupRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {remaining}/{limit} submissions left · resets {resetDate}'**
+  String postingQuotaGroupRemaining(
+    String name,
+    int remaining,
+    int limit,
+    String resetDate,
+  );
+
+  /// No description provided for @postingQuotaGroupUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used}/{limit} submissions used'**
+  String postingQuotaGroupUsage(int used, int limit);
+
+  /// No description provided for @postingQuotaGroupReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance resets on {date}'**
+  String postingQuotaGroupReset(String date);
+
+  /// No description provided for @postingQuotaGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions are allocated by item group monthly or quarterly. Display time starts when a listing is approved.'**
+  String get postingQuotaGroupsHint;
+
+  /// No description provided for @postingQuotaSelectAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the part type in the next step to see the correct group allowance.'**
+  String get postingQuotaSelectAttributes;
+
+  /// No description provided for @postingQuotaCycleTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the next allocation or upgrade your Business plan.'**
+  String get postingQuotaCycleTip;
+
+  /// No description provided for @postingQuotaRejectedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected listings restore their submission; listings paid with points do not use one.'**
+  String get postingQuotaRejectedTip;
+
+  /// No description provided for @postingQuotaUsagePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiding a listing or marking it sold does not restore a submission. Showing a hidden listing again uses none; reactivating an expired listing counts as a new submission.'**
+  String get postingQuotaUsagePolicy;
+
+  /// No description provided for @planGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing'**
+  String get planGrowing;
+
+  /// No description provided for @plansMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get plansMonth;
+
+  /// No description provided for @plansYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get plansYear;
+
+  /// No description provided for @plansYearValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the price of 10 months'**
+  String get plansYearValue;
+
+  /// No description provided for @plansYearPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'points / year'**
+  String get plansYearPriceUnit;
+
+  /// No description provided for @plansMonthPriceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'points / month'**
+  String get plansMonthPriceUnit;
+
+  /// No description provided for @plansAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans apply to all categories'**
+  String get plansAllCategories;
+
+  /// No description provided for @plansBenefitQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'×{multiplier} submissions by item group'**
+  String plansBenefitQuota(String multiplier);
+
+  /// No description provided for @plansBenefitExtraListingDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off extra listings'**
+  String plansBenefitExtraListingDiscount(int percent);
+
+  /// No description provided for @plansBenefitSpotlightDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off Spotlight · requires an active Shop Professional account'**
+  String plansBenefitSpotlightDiscount(int percent);
+
+  /// No description provided for @plansBenefitDisplayDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% extra display days'**
+  String plansBenefitDisplayDays(int percent);
+
+  /// No description provided for @plansBenefitExtendDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off display extensions'**
+  String plansBenefitExtendDiscount(int percent);
+
+  /// No description provided for @plansBenefitNoDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard pricing'**
+  String get plansBenefitNoDiscount;
+
+  /// No description provided for @plansBenefitNoExtraDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard display duration'**
+  String get plansBenefitNoExtraDays;
+
+  /// No description provided for @plansProfessionalDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% Shop Professional discount'**
+  String plansProfessionalDiscount(int percent);
+
+  /// No description provided for @plansTaglineGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'For growing sellers'**
+  String get plansTaglineGrowing;
+
+  /// No description provided for @plansFreeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get plansFreeBusiness;
+
+  /// No description provided for @plansDowngradeError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot downgrade while a higher plan is active. Choose a lower plan after the current plan expires.'**
+  String get plansDowngradeError;
+
+  /// No description provided for @plansCheckoutPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing period'**
+  String get plansCheckoutPeriod;
+
+  /// No description provided for @plansCheckoutMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get plansCheckoutMonthly;
+
+  /// No description provided for @plansCheckoutYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months · pay the price of 10'**
+  String get plansCheckoutYearly;
+
+  /// No description provided for @plansDiscountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get plansDiscountApplied;
+
+  /// No description provided for @plansPeriodUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is not available for the selected billing period'**
+  String get plansPeriodUnavailable;
+
+  /// No description provided for @professionalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional'**
+  String get professionalTitle;
+
+  /// No description provided for @professionalTrialRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial · {days} days left'**
+  String professionalTrialRemaining(int days);
+
+  /// No description provided for @professionalPaidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid until {date}'**
+  String professionalPaidUntil(String date);
+
+  /// No description provided for @professionalExpiredPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional expired · Your account is now Personal'**
+  String get professionalExpiredPersonal;
+
+  /// No description provided for @professionalActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepay'**
+  String get professionalActivate;
+
+  /// No description provided for @professionalRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get professionalRenew;
+
+  /// No description provided for @professionalManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Shop Professional'**
+  String get professionalManage;
+
+  /// No description provided for @professionalNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name (optional)'**
+  String get professionalNameOptional;
+
+  /// No description provided for @professionalNameFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use your display name.'**
+  String get professionalNameFallbackHint;
+
+  /// No description provided for @professionalFreeRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
+  String get professionalFreeRegistration;
+
+  /// No description provided for @professionalSubmitRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit free application'**
+  String get professionalSubmitRegistration;
+
+  /// No description provided for @professionalRegistrationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application could not be submitted. Please try again.'**
+  String get professionalRegistrationError;
+
+  /// No description provided for @professionalPersonalAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal account'**
+  String get professionalPersonalAccount;
+
+  /// No description provided for @professionalPrepayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepay for Shop Professional'**
+  String get professionalPrepayTitle;
+
+  /// No description provided for @professionalMonthlyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String professionalMonthlyPrice(String price);
+
+  /// No description provided for @professionalMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepaid months'**
+  String get professionalMonthsLabel;
+
+  /// No description provided for @professionalMonthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {min} to {max} months'**
+  String professionalMonthsRange(int min, int max);
+
+  /// No description provided for @professionalStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid period starts'**
+  String get professionalStartsAt;
+
+  /// No description provided for @professionalEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid period ends'**
+  String get professionalEndsAt;
+
+  /// No description provided for @professionalTrialPrepayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The paid period follows any trial or paid period, as shown in the quote below.'**
+  String get professionalTrialPrepayHint;
+
+  /// No description provided for @professionalApprovalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop application must be approved before prepaying for Shop Professional.'**
+  String get professionalApprovalRequired;
+
+  /// No description provided for @professionalOpenShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop application'**
+  String get professionalOpenShop;
+
+  /// No description provided for @professionalLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Shop Professional.'**
+  String get professionalLoadError;
+
+  /// No description provided for @professionalQuoteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the quote. Please try again.'**
+  String get professionalQuoteError;
+
+  /// No description provided for @professionalPaymentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment could not be completed. Please try again.'**
+  String get professionalPaymentError;
+
+  /// No description provided for @professionalInvalidMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of months no longer matches the configuration. Please reload.'**
+  String get professionalInvalidMonths;
+
+  /// No description provided for @professionalPaymentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional prepayment completed.'**
+  String get professionalPaymentDone;
+
+  /// No description provided for @professionalTrialPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Each account receives one {days}-day trial when its application is approved.'**
+  String professionalTrialPolicy(int days);
+
+  /// No description provided for @professionalBusinessSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Business plans have their own expiry dates, separate from Shop Professional.'**
+  String get professionalBusinessSeparate;
+
+  /// No description provided for @professionalQuoteRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload quote'**
+  String get professionalQuoteRetry;
+
+  /// No description provided for @bumpDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Bump {hours} hours'**
+  String bumpDuration(int hours);
+
+  /// No description provided for @spotlightExtendDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend by {days} days'**
+  String spotlightExtendDays(int days);
+
+  /// No description provided for @spotlightProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotlight requires an active Shop Professional trial or subscription.'**
+  String get spotlightProfessionalRequired;
+
+  /// No description provided for @bumpSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Bump 7 days'**
+  String get bumpSevenDays;
+
+  /// No description provided for @spotlightStartDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get spotlightStartDuration;
+
+  /// No description provided for @feedProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view, like and comment. Posting as a Shop requires active Shop Professional access.'**
+  String get feedProfessionalRequired;
+
+  /// No description provided for @insPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: {start} – {end} (Vietnam time)'**
+  String insPeriod(String start, String end);
+
+  /// No description provided for @insPreviousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with: {start} – {end}'**
+  String insPreviousPeriod(String start, String end);
+
+  /// No description provided for @insProfessionalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.'**
+  String get insProfessionalRequired;
+
+  /// No description provided for @insLifetimeViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime opens per listing'**
+  String get insLifetimeViews;
+
+  /// No description provided for @insOpenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open} other{{count} opens}}'**
+  String insOpenCount(int count);
+
+  /// No description provided for @insAbsoluteIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {count, plural, =1{1 open} other{{count} opens}} from the previous period'**
+  String insAbsoluteIncrease(int count);
+
+  /// No description provided for @insNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough measured data to compare both periods.'**
+  String get insNotMeasured;
+
+  /// No description provided for @insSearchTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular searches across Restore'**
+  String get insSearchTrends;
+
+  /// No description provided for @insSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} searchers'**
+  String insSearchPeople(int count);
+
+  /// No description provided for @insGrowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing'**
+  String get insGrowing;
+
+  /// No description provided for @insFeedPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed performance'**
+  String get insFeedPerformance;
+
+  /// No description provided for @insFeedMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'{reach} accounts reached · {likes} likes · {comments} comments'**
+  String insFeedMetrics(int reach, int likes, int comments);
+
+  /// No description provided for @insFeedMeasureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach: distinct signed-in accounts during the period. Likes and comments: current totals.'**
+  String get insFeedMeasureNote;
+
+  /// No description provided for @insPartialPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This period is partially measured; figures start when collection began.'**
+  String get insPartialPeriod;
+
+  /// No description provided for @insNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data recorded for this period.'**
+  String get insNoData;
+
+  /// No description provided for @insAskShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about my Shop'**
+  String get insAskShop;
+
+  /// No description provided for @insOpenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {views, plural, =1{1 open} other{{views} opens}}'**
+  String insOpenDay(String date, int views);
+
+  /// No description provided for @listingVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product video'**
+  String get listingVideoTitle;
+
+  /// No description provided for @listingVideoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM'**
+  String get listingVideoLimits;
+
+  /// No description provided for @listingVideoProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Video requires active Shop Professional access.'**
+  String get listingVideoProfessional;
+
+  /// No description provided for @listingVideoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get listingVideoAdd;
+
+  /// No description provided for @listingVideoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove video from listing'**
+  String get listingVideoRemove;
+
+  /// No description provided for @listingVideoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get listingVideoPlay;
+
+  /// No description provided for @listingVideoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get listingVideoPause;
+
+  /// No description provided for @listingVideoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play video. Retry'**
+  String get listingVideoUnavailable;
+
+  /// No description provided for @listingVideoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be 100 MB or smaller.'**
+  String get listingVideoTooLarge;
+
+  /// No description provided for @listingVideoTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be no longer than 60 seconds.'**
+  String get listingVideoTooLong;
+
+  /// No description provided for @listingVideoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the video. Check the MP4, MOV or WebM file and retry.'**
+  String get listingVideoUploadError;
+
+  /// No description provided for @spDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.'**
+  String get spDisabled;
+
   /// No description provided for @aiComposeButton.
   ///
   /// In en, this message translates to:
@@ -11521,6 +12108,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI couldn\'t write a suggestion. Please try again.'**
   String get aiComposeFailed;
+
+  /// No description provided for @postingQuotaLeftShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining}/{limit} left'**
+  String postingQuotaLeftShort(int remaining, int limit);
+
+  /// No description provided for @postingQuotaResetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets {date}'**
+  String postingQuotaResetShort(String date);
+
+  /// No description provided for @postingQuotaFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free submissions this period'**
+  String get postingQuotaFreeTitle;
 }
 
 class _AppLocalizationsDelegate

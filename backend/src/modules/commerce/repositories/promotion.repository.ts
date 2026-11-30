@@ -28,9 +28,6 @@ export const findPackage = (tx: Db, id: string) => tx.promotionPackage.findUniqu
 
 /* ---------- Đẩy tin ---------- */
 
-export const findAvailableListingOf = (tx: Db, id: string, ownerId: string) =>
-  tx.listing.findFirst({ where: { id, ownerId, status: 'AVAILABLE' } });
-
 export const findMyPromotions = (userId: string) =>
   prisma.promotion.findMany({
     where: { userId },
@@ -71,36 +68,6 @@ export const createPromotion = (tx: Db, data: Prisma.PromotionUncheckedCreateInp
 
 /* ---------- Đơn mua đẩy tin ---------- */
 
-export const findPendingOrderFor = (tx: Db, userId: string, listingId: string) =>
-  tx.promotionOrder.findFirst({ where: { userId, listingId, status: 'PENDING' } });
-
-export const createOrder = (tx: Db, data: Prisma.PromotionOrderUncheckedCreateInput) =>
-  tx.promotionOrder.create({ data, include: { package: true, listing: { select: { id: true, title: true } } } });
-
-export const findPendingOrders = () =>
-  prisma.promotionOrder.findMany({
-    where: { status: 'PENDING' },
-    include: {
-      user: { select: { id: true, email: true, fullName: true } },
-      listing: { select: { id: true, title: true, status: true } },
-      package: true,
-    },
-    orderBy: { createdAt: 'asc' },
-    take: 100,
-  });
-
-export const findOrderForApproval = (tx: Db, id: string) =>
-  tx.promotionOrder.findUnique({
-    where: { id },
-    include: { package: true, user: { select: { role: true, status: true } },
-      listing: { select: { id: true, ownerId: true, status: true, title: true, images: true } } },
-  });
-
-/** Đổi trạng thái đơn khi còn PENDING; trả về số dòng đổi */
-export async function decidePendingOrder(tx: Db, id: string, status: 'CONFIRMED' | 'REJECTED', decidedAt: Date) {
-  return (await tx.promotionOrder.updateMany({ where: { id, status: 'PENDING' }, data: { status, decidedAt } })).count;
-}
-
 /** Đơn đẩy tin cho trang quản trị, mới trước, kèm người mua, gói, tin */
 export function findOrderPage(status: Prisma.PromotionOrderWhereInput['status'] | undefined, skip: number, take: number) {
   const where: Prisma.PromotionOrderWhereInput = status ? { status } : {};
@@ -110,13 +77,6 @@ export function findOrderPage(status: Prisma.PromotionOrderWhereInput['status'] 
     prisma.promotionOrder.count({ where }),
   ]);
 }
-
-/** Đơn kèm tên gói và tin, để báo người mua khi đơn bị từ chối */
-export const findOrderSummary = (tx: Db, id: string) =>
-  tx.promotionOrder.findUnique({
-    where: { id },
-    select: { userId: true, package: { select: { name: true } }, listing: { select: { id: true, title: true } } },
-  });
 
 /**
  * Lượt quảng bá đã kết thúc trong [since, now] của tin còn hiển thị, kèm gói và tin

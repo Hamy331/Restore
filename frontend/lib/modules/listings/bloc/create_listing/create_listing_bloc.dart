@@ -25,6 +25,15 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     on<PostingQuotaRequested>(_onPostingQuotaRequested);
     on<CategorySelected>(_onCategorySelected);
     on<PhotosAdded>(_onPhotosAdded);
+    on<VideoUploadChanged>(
+      (event, emit) => emit(state.copyWith(videoUploading: event.uploading)),
+    );
+    on<VideoChanged>(
+      (event, emit) => _updateDraft(
+        emit,
+        (draft) => draft.copyWith(videoUrl: () => event.url),
+      ),
+    );
     on<PhotoRemoved>(_onPhotoRemoved);
     on<CoverPhotoSet>(_onCoverPhotoSet);
     on<DescriptionChanged>(
@@ -233,7 +242,10 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     DraftSaveRequested event,
     Emitter<CreateListingState> emit,
   ) async {
-    if (state.saveDraftStatus == RequestStatus.loading) return;
+    if (state.videoUploading ||
+        state.saveDraftStatus == RequestStatus.loading) {
+      return;
+    }
     // Đã giữ đủ số tin nháp của gói: báo ngay, không gọi API
     if (state.savingAddsDraft && (state.draftQuota?.isFull ?? false)) {
       emit(
@@ -325,7 +337,9 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     PublishRequested event,
     Emitter<CreateListingState> emit,
   ) async {
-    if (state.publishStatus == RequestStatus.loading) return;
+    if (state.videoUploading || state.publishStatus == RequestStatus.loading) {
+      return;
+    }
     if (!state.isReadyToPublish) {
       emit(
         state.copyWith(
@@ -340,7 +354,7 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
     // Sửa tin đã đăng thì tin đã có suất (backend báo nếu cần suất mới)
     if (!event.payWithCredits &&
         !state.isEditing &&
-        (state.quota?.isFull(state.draft.categoryId) ?? false)) {
+        (state.categoryQuota?.isFull ?? false)) {
       emit(state.copyWith(postingLimitHits: state.postingLimitHits + 1));
       return;
     }
@@ -419,14 +433,26 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
       // Thiếu xu mà không phải do hết suất (hoặc đã đồng ý trả phí vượt hạn
       // mức): là do ngày hiển thị thêm, hỏi nạp xu hay dùng ngày miễn phí
       final missing = error.missingCredits;
-      final quota = fresh ?? state.quota;
+      final quota = (fresh ?? state.quota ?? PostingQuota.fromJson(const {}))
+          .withLimitDetails(
+            error.postingLimitDetails,
+            subcategoryId: sent.subcategoryId,
+            attributes: sent.attributes,
+          );
       if (missing != null &&
           sent.displayDays != null &&
           (event.payWithCredits ||
-              !(quota?.isFull(sent.categoryId) ?? false))) {
+              !quota
+                  .forListing(
+                    sent.categoryId,
+                    subcategoryId: sent.subcategoryId,
+                    attributes: sent.attributes,
+                  )
+                  .isFull)) {
         emit(
           state.copyWith(
             quota: quota,
+            draft: _keepProgress(sent, error),
             publishStatus: RequestStatus.idle,
             creditsMissing: missing,
             creditsShortHits: state.creditsShortHits + 1,
@@ -436,7 +462,8 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
       }
       emit(
         state.copyWith(
-          quota: fresh ?? state.quota,
+          quota: quota,
+          draft: _keepProgress(sent, error),
           publishStatus: RequestStatus.idle,
           postingLimitHits: state.postingLimitHits + 1,
         ),

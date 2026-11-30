@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { boolean, choice, object, text } from '../../common/validation/admin-input.js';
 import { int, optionalStr, parse, str } from '../../common/validation/schemas.js';
-import { findProvince, findWard } from './catalog.service.js';
+import { findProvince, findWard } from './services/catalog.service.js';
 import { LOCATION_KEYS } from './catalog.type.js';
 
 /* ---------- Tọa độ, địa chỉ tin (dùng chung với listings, home) ---------- */

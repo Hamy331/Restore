@@ -6,7 +6,7 @@ import { getRequiredEnv } from '../../../config/env.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { prisma } from '../../../lib/prisma.js';
 import { putObject, getObject, removeObject, contentTypeOf } from '../../../services/storage.service.js';
-import { imageExtension } from '../../media/media.service.js';
+import { imageExtension } from '../../media/services/media.service.js';
 import { parseId } from '../chat.validator.js';
 import * as chat from '../repositories/chat.repository.js';
 import { publishChange } from '../services/chat.service.js';

@@ -7,23 +7,27 @@
         "package": {
           "id": "personal",
           "tier": "PERSONAL",
-          "name": "Cá nhân",
+          "name": "Miễn phí",
           "monthlyPrice": "0",
+          "yearlyPrice": "0",
+          "quotaMultiplierPercent": 100,
+          "extraListingDiscountPercent": 0,
+          "spotlightDiscountPercent": 0,
+          "active": true,
           "dailyListingLimit": 3,
-          "activeListingLimit": 5,
           "draftLimit": 3,
           "monthlyPromotionQuota": 0,
           "boostDiscountPercent": 0,
           "freeDaysPercent": 100,
           "extendDiscountPercent": 0,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
           "priorityLevel": 0,
-          "priceCredits": 0
+          "priceCredits": 0,
+          "yearlyPriceCredits": 0
         },
         "category": null,
         "endsAt": null,
+        "periodMonths": 1,
+        "businessDiscountPercent": 0,
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -33,7 +37,7 @@
         },
         "remaining": {
           "listingsToday": 3,
-          "activeListings": 2,
+          "activeListings": null,
           "drafts": 3,
           "promotionsThisMonth": 0
         }
@@ -52,7 +56,7 @@
     "status": 404,
     "body": {
       "success": false,
-      "error": "Gói cửa hàng hoặc danh mục không tồn tại.",
+      "error": "Gói không tồn tại.",
       "code": "STORE_PACKAGE_NOT_FOUND"
     }
   },
@@ -64,128 +68,32 @@
         "id": "<uuid>",
         "userId": "user-seller",
         "packageId": "basic",
-        "categoryId": "furniture",
-        "amount": "99000",
+        "categoryId": null,
+        "periodMonths": 1,
+        "discountPercent": 0,
+        "amount": "49000",
         "status": "PENDING",
         "createdAt": "<date>",
         "decidedAt": null,
         "package": {
           "id": "basic",
           "tier": "BASIC",
-          "name": "Bán chuyên",
-          "monthlyPrice": "99000",
+          "name": "Basic",
+          "monthlyPrice": "49000",
+          "yearlyPrice": "490000",
+          "quotaMultiplierPercent": 150,
+          "extraListingDiscountPercent": 5,
+          "spotlightDiscountPercent": 5,
+          "active": true,
           "dailyListingLimit": 10,
-          "activeListingLimit": 30,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 5,
-          "boostDiscountPercent": 20,
-          "freeDaysPercent": 150,
-          "extendDiscountPercent": 20,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 5,
+          "freeDaysPercent": 100,
+          "extendDiscountPercent": 5,
           "priorityLevel": 1
         },
-        "category": {
-          "active": true,
-          "id": "furniture",
-          "name": "Nội thất, trang trí",
-          "metadata": {
-            "id": "furniture",
-            "icon": "home",
-            "name": {
-              "en": "Furniture & decor",
-              "vi": "Nội thất, trang trí"
-            },
-            "imageUrl": "assets/images/marketplace/listing-lamp.png",
-            "attributes": [
-              {
-                "key": "home_type",
-                "type": "select",
-                "label": {
-                  "en": "Product type",
-                  "vi": "Loại sản phẩm"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Furniture",
-                      "vi": "Bàn ghế, tủ kệ"
-                    },
-                    "value": "furniture"
-                  },
-                  {
-                    "label": {
-                      "en": "Lighting",
-                      "vi": "Đèn"
-                    },
-                    "value": "lighting"
-                  },
-                  {
-                    "label": {
-                      "en": "Kitchenware",
-                      "vi": "Đồ bếp"
-                    },
-                    "value": "kitchenware"
-                  },
-                  {
-                    "label": {
-                      "en": "Decor",
-                      "vi": "Đồ trang trí"
-                    },
-                    "value": "decor"
-                  },
-                  {
-                    "label": {
-                      "en": "Bedding",
-                      "vi": "Chăn ga gối"
-                    },
-                    "value": "bedding"
-                  }
-                ],
-                "required": true
-              },
-              {
-                "key": "material",
-                "hint": {
-                  "en": "e.g. Oak, rattan",
-                  "vi": "VD: Gỗ sồi, mây tre"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Material",
-                  "vi": "Chất liệu"
-                },
-                "required": false,
-                "maxLength": 60
-              },
-              {
-                "key": "dimensions",
-                "hint": {
-                  "en": "e.g. 120 x 60 x 75 cm",
-                  "vi": "VD: 120 x 60 x 75 cm"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Dimensions",
-                  "vi": "Kích thước"
-                },
-                "required": false,
-                "maxLength": 60
-              }
-            ],
-            "description": {
-              "en": "Furniture, lamps, kitchenware, decor...",
-              "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
-            }
-          },
-          "freeListingLimit": 2,
-          "extraListingCredits": 10,
-          "displayDays": 60,
-          "maxDisplayDays": 180,
-          "dayPackCredits": 6,
-          "boostCredits": 6
-        }
+        "category": null
       }
     }
   },
@@ -193,7 +101,7 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Bạn đã có đơn gói cửa hàng đang chờ xác nhận.",
+      "error": "Bạn đã có đơn gói đang chờ xác nhận.",
       "code": "STORE_ORDER_PENDING"
     }
   },
@@ -214,8 +122,10 @@
           "id": "<uuid>",
           "userId": "user-seller",
           "packageId": "basic",
-          "categoryId": "furniture",
-          "amount": "99000",
+          "categoryId": null,
+          "periodMonths": 1,
+          "discountPercent": 0,
+          "amount": "49000",
           "status": "PENDING",
           "createdAt": "<date>",
           "decidedAt": null,
@@ -227,120 +137,22 @@
           "package": {
             "id": "basic",
             "tier": "BASIC",
-            "name": "Bán chuyên",
-            "monthlyPrice": "99000",
+            "name": "Basic",
+            "monthlyPrice": "49000",
+            "yearlyPrice": "490000",
+            "quotaMultiplierPercent": 150,
+            "extraListingDiscountPercent": 5,
+            "spotlightDiscountPercent": 5,
+            "active": true,
             "dailyListingLimit": 10,
-            "activeListingLimit": 30,
             "draftLimit": 10,
-            "monthlyPromotionQuota": 5,
-            "boostDiscountPercent": 20,
-            "freeDaysPercent": 150,
-            "extendDiscountPercent": 20,
-            "autoExtend": false,
-            "posterActiveLimit": 0,
-            "posterMonthlyLimit": 0,
+            "monthlyPromotionQuota": 0,
+            "boostDiscountPercent": 5,
+            "freeDaysPercent": 100,
+            "extendDiscountPercent": 5,
             "priorityLevel": 1
           },
-          "category": {
-            "active": true,
-            "id": "furniture",
-            "name": "Nội thất, trang trí",
-            "metadata": {
-              "id": "furniture",
-              "icon": "home",
-              "name": {
-                "en": "Furniture & decor",
-                "vi": "Nội thất, trang trí"
-              },
-              "imageUrl": "assets/images/marketplace/listing-lamp.png",
-              "attributes": [
-                {
-                  "key": "home_type",
-                  "type": "select",
-                  "label": {
-                    "en": "Product type",
-                    "vi": "Loại sản phẩm"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Furniture",
-                        "vi": "Bàn ghế, tủ kệ"
-                      },
-                      "value": "furniture"
-                    },
-                    {
-                      "label": {
-                        "en": "Lighting",
-                        "vi": "Đèn"
-                      },
-                      "value": "lighting"
-                    },
-                    {
-                      "label": {
-                        "en": "Kitchenware",
-                        "vi": "Đồ bếp"
-                      },
-                      "value": "kitchenware"
-                    },
-                    {
-                      "label": {
-                        "en": "Decor",
-                        "vi": "Đồ trang trí"
-                      },
-                      "value": "decor"
-                    },
-                    {
-                      "label": {
-                        "en": "Bedding",
-                        "vi": "Chăn ga gối"
-                      },
-                      "value": "bedding"
-                    }
-                  ],
-                  "required": true
-                },
-                {
-                  "key": "material",
-                  "hint": {
-                    "en": "e.g. Oak, rattan",
-                    "vi": "VD: Gỗ sồi, mây tre"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Material",
-                    "vi": "Chất liệu"
-                  },
-                  "required": false,
-                  "maxLength": 60
-                },
-                {
-                  "key": "dimensions",
-                  "hint": {
-                    "en": "e.g. 120 x 60 x 75 cm",
-                    "vi": "VD: 120 x 60 x 75 cm"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Dimensions",
-                    "vi": "Kích thước"
-                  },
-                  "required": false,
-                  "maxLength": 60
-                }
-              ],
-              "description": {
-                "en": "Furniture, lamps, kitchenware, decor...",
-                "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
-              }
-            },
-            "freeListingLimit": 2,
-            "extraListingCredits": 10,
-            "displayDays": 60,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 6,
-            "boostCredits": 6
-          }
+          "category": null
         }
       ]
     }
@@ -355,127 +167,30 @@
           "id": "<uuid>",
           "userId": "user-seller",
           "packageId": "basic",
-          "categoryId": "furniture",
+          "categoryId": null,
+          "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
           "updatedAt": "<date>",
           "package": {
             "id": "basic",
             "tier": "BASIC",
-            "name": "Bán chuyên",
-            "monthlyPrice": "99000",
+            "name": "Basic",
+            "monthlyPrice": "49000",
+            "yearlyPrice": "490000",
+            "quotaMultiplierPercent": 150,
+            "extraListingDiscountPercent": 5,
+            "spotlightDiscountPercent": 5,
+            "active": true,
             "dailyListingLimit": 10,
-            "activeListingLimit": 30,
             "draftLimit": 10,
-            "monthlyPromotionQuota": 5,
-            "boostDiscountPercent": 20,
-            "freeDaysPercent": 150,
-            "extendDiscountPercent": 20,
-            "autoExtend": false,
-            "posterActiveLimit": 0,
-            "posterMonthlyLimit": 0,
+            "monthlyPromotionQuota": 0,
+            "boostDiscountPercent": 5,
+            "freeDaysPercent": 100,
+            "extendDiscountPercent": 5,
             "priorityLevel": 1
           },
-          "category": {
-            "active": true,
-            "id": "furniture",
-            "name": "Nội thất, trang trí",
-            "metadata": {
-              "id": "furniture",
-              "icon": "home",
-              "name": {
-                "en": "Furniture & decor",
-                "vi": "Nội thất, trang trí"
-              },
-              "imageUrl": "assets/images/marketplace/listing-lamp.png",
-              "attributes": [
-                {
-                  "key": "home_type",
-                  "type": "select",
-                  "label": {
-                    "en": "Product type",
-                    "vi": "Loại sản phẩm"
-                  },
-                  "options": [
-                    {
-                      "label": {
-                        "en": "Furniture",
-                        "vi": "Bàn ghế, tủ kệ"
-                      },
-                      "value": "furniture"
-                    },
-                    {
-                      "label": {
-                        "en": "Lighting",
-                        "vi": "Đèn"
-                      },
-                      "value": "lighting"
-                    },
-                    {
-                      "label": {
-                        "en": "Kitchenware",
-                        "vi": "Đồ bếp"
-                      },
-                      "value": "kitchenware"
-                    },
-                    {
-                      "label": {
-                        "en": "Decor",
-                        "vi": "Đồ trang trí"
-                      },
-                      "value": "decor"
-                    },
-                    {
-                      "label": {
-                        "en": "Bedding",
-                        "vi": "Chăn ga gối"
-                      },
-                      "value": "bedding"
-                    }
-                  ],
-                  "required": true
-                },
-                {
-                  "key": "material",
-                  "hint": {
-                    "en": "e.g. Oak, rattan",
-                    "vi": "VD: Gỗ sồi, mây tre"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Material",
-                    "vi": "Chất liệu"
-                  },
-                  "required": false,
-                  "maxLength": 60
-                },
-                {
-                  "key": "dimensions",
-                  "hint": {
-                    "en": "e.g. 120 x 60 x 75 cm",
-                    "vi": "VD: 120 x 60 x 75 cm"
-                  },
-                  "type": "text",
-                  "label": {
-                    "en": "Dimensions",
-                    "vi": "Kích thước"
-                  },
-                  "required": false,
-                  "maxLength": 60
-                }
-              ],
-              "description": {
-                "en": "Furniture, lamps, kitchenware, decor...",
-                "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
-              }
-            },
-            "freeListingLimit": 2,
-            "extraListingCredits": 10,
-            "displayDays": 60,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 6,
-            "boostCredits": 6
-          }
+          "category": null
         }
       }
     }
@@ -496,122 +211,27 @@
         "package": {
           "id": "basic",
           "tier": "BASIC",
-          "name": "Bán chuyên",
-          "monthlyPrice": "99000",
-          "dailyListingLimit": 10,
-          "activeListingLimit": 30,
-          "draftLimit": 10,
-          "monthlyPromotionQuota": 5,
-          "boostDiscountPercent": 20,
-          "freeDaysPercent": 150,
-          "extendDiscountPercent": 20,
-          "autoExtend": false,
-          "posterActiveLimit": 0,
-          "posterMonthlyLimit": 0,
-          "priorityLevel": 1,
-          "priceCredits": 99
-        },
-        "category": {
+          "name": "Basic",
+          "monthlyPrice": "49000",
+          "yearlyPrice": "490000",
+          "quotaMultiplierPercent": 150,
+          "extraListingDiscountPercent": 5,
+          "spotlightDiscountPercent": 5,
           "active": true,
-          "id": "furniture",
-          "name": "Nội thất, trang trí",
-          "metadata": {
-            "id": "furniture",
-            "icon": "home",
-            "name": {
-              "en": "Furniture & decor",
-              "vi": "Nội thất, trang trí"
-            },
-            "imageUrl": "assets/images/marketplace/listing-lamp.png",
-            "attributes": [
-              {
-                "key": "home_type",
-                "type": "select",
-                "label": {
-                  "en": "Product type",
-                  "vi": "Loại sản phẩm"
-                },
-                "options": [
-                  {
-                    "label": {
-                      "en": "Furniture",
-                      "vi": "Bàn ghế, tủ kệ"
-                    },
-                    "value": "furniture"
-                  },
-                  {
-                    "label": {
-                      "en": "Lighting",
-                      "vi": "Đèn"
-                    },
-                    "value": "lighting"
-                  },
-                  {
-                    "label": {
-                      "en": "Kitchenware",
-                      "vi": "Đồ bếp"
-                    },
-                    "value": "kitchenware"
-                  },
-                  {
-                    "label": {
-                      "en": "Decor",
-                      "vi": "Đồ trang trí"
-                    },
-                    "value": "decor"
-                  },
-                  {
-                    "label": {
-                      "en": "Bedding",
-                      "vi": "Chăn ga gối"
-                    },
-                    "value": "bedding"
-                  }
-                ],
-                "required": true
-              },
-              {
-                "key": "material",
-                "hint": {
-                  "en": "e.g. Oak, rattan",
-                  "vi": "VD: Gỗ sồi, mây tre"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Material",
-                  "vi": "Chất liệu"
-                },
-                "required": false,
-                "maxLength": 60
-              },
-              {
-                "key": "dimensions",
-                "hint": {
-                  "en": "e.g. 120 x 60 x 75 cm",
-                  "vi": "VD: 120 x 60 x 75 cm"
-                },
-                "type": "text",
-                "label": {
-                  "en": "Dimensions",
-                  "vi": "Kích thước"
-                },
-                "required": false,
-                "maxLength": 60
-              }
-            ],
-            "description": {
-              "en": "Furniture, lamps, kitchenware, decor...",
-              "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
-            }
-          },
-          "freeListingLimit": 2,
-          "extraListingCredits": 10,
-          "displayDays": 60,
-          "maxDisplayDays": 180,
-          "dayPackCredits": 6,
-          "boostCredits": 6
+          "dailyListingLimit": 10,
+          "draftLimit": 10,
+          "monthlyPromotionQuota": 0,
+          "boostDiscountPercent": 5,
+          "freeDaysPercent": 100,
+          "extendDiscountPercent": 5,
+          "priorityLevel": 1,
+          "priceCredits": 49,
+          "yearlyPriceCredits": 490
         },
+        "category": null,
         "endsAt": "<date>",
+        "periodMonths": 1,
+        "businessDiscountPercent": 0,
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -621,9 +241,9 @@
         },
         "remaining": {
           "listingsToday": 10,
-          "activeListings": 27,
+          "activeListings": null,
           "drafts": 10,
-          "promotionsThisMonth": 4
+          "promotionsThisMonth": 0
         }
       }
     }
@@ -632,368 +252,6 @@
     "status": 200,
     "body": {
       "success": true
-    }
-  },
-  "redeem listing of other user": {
-    "status": 404,
-    "body": {
-      "success": false,
-      "error": "Không tìm thấy tin đang hiển thị của bạn.",
-      "code": "LISTING_NOT_FOUND"
-    }
-  },
-  "redeem": {
-    "status": 201,
-    "body": {
-      "success": true,
-      "data": {
-        "id": "<uuid>",
-        "userId": "user-seller",
-        "listingId": "listing-1",
-        "packageId": "bump-1",
-        "source": "INCLUDED",
-        "orderId": null,
-        "startsAt": "<date>",
-        "endsAt": "<date>",
-        "createdAt": "<date>",
-        "package": {
-          "id": "bump-1",
-          "name": "Đẩy tin 1 ngày",
-          "kind": "BUMP",
-          "durationDays": 1,
-          "price": "10000",
-          "priority": 0,
-          "active": true
-        }
-      }
-    }
-  },
-  "redeem quota exhausted": {
-    "status": 409,
-    "body": {
-      "success": false,
-      "error": "Tin đang có quảng cáo cùng loại.",
-      "code": "PROMOTION_ALREADY_ACTIVE"
-    }
-  },
-  "promotions mine": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "<uuid>",
-          "userId": "user-seller",
-          "listingId": "listing-1",
-          "packageId": "bump-1",
-          "source": "INCLUDED",
-          "orderId": null,
-          "startsAt": "<date>",
-          "endsAt": "<date>",
-          "createdAt": "<date>",
-          "package": {
-            "id": "bump-1",
-            "name": "Đẩy tin 1 ngày",
-            "kind": "BUMP",
-            "durationDays": 1,
-            "price": "10000",
-            "priority": 0,
-            "active": true
-          },
-          "listing": {
-            "id": "listing-1",
-            "title": "Bàn gỗ sồi thật",
-            "status": "AVAILABLE"
-          }
-        },
-        {
-          "id": "promotion-1",
-          "userId": "user-seller",
-          "listingId": "listing-3",
-          "packageId": "featured-1",
-          "source": "INCLUDED",
-          "orderId": null,
-          "startsAt": "2026-10-01T00:00:00.000Z",
-          "endsAt": "2099-01-01T00:00:00.000Z",
-          "createdAt": "<date>",
-          "package": {
-            "id": "featured-1",
-            "name": "Tin ưu tiên 1 ngày",
-            "kind": "FEATURED",
-            "durationDays": 1,
-            "price": "20000",
-            "priority": 3,
-            "active": true
-          },
-          "listing": {
-            "id": "listing-3",
-            "title": "Đèn bàn học cũ",
-            "status": "AVAILABLE"
-          }
-        }
-      ]
-    }
-  },
-  "order invalid body": {
-    "status": 400,
-    "body": {
-      "success": false,
-      "error": "Tin đăng hoặc gói quảng cáo không hợp lệ.",
-      "code": "INVALID_PROMOTION"
-    }
-  },
-  "order featured": {
-    "status": 201,
-    "body": {
-      "success": true,
-      "data": {
-        "id": "<uuid>",
-        "userId": "user-seller",
-        "listingId": "listing-2",
-        "packageId": "featured-3",
-        "amount": "57000",
-        "status": "PENDING",
-        "createdAt": "<date>",
-        "decidedAt": null,
-        "package": {
-          "id": "featured-3",
-          "name": "Tin ưu tiên 3 ngày",
-          "kind": "FEATURED",
-          "durationDays": 3,
-          "price": "57000",
-          "priority": 3,
-          "active": true
-        },
-        "listing": {
-          "id": "listing-2",
-          "title": "Ghế xoay văn phòng"
-        }
-      }
-    }
-  },
-  "order duplicate": {
-    "status": 409,
-    "body": {
-      "success": false,
-      "error": "Tin này đã có đơn quảng cáo chờ xác nhận.",
-      "code": "PROMOTION_ORDER_PENDING"
-    }
-  },
-  "admin promotion orders": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "<uuid>",
-          "userId": "user-seller",
-          "listingId": "listing-2",
-          "packageId": "featured-3",
-          "amount": "57000",
-          "status": "PENDING",
-          "createdAt": "<date>",
-          "decidedAt": null,
-          "user": {
-            "id": "user-seller",
-            "email": "user-seller@restore.test",
-            "fullName": "user-seller"
-          },
-          "listing": {
-            "id": "listing-2",
-            "title": "Ghế xoay văn phòng",
-            "status": "AVAILABLE"
-          },
-          "package": {
-            "id": "featured-3",
-            "name": "Tin ưu tiên 3 ngày",
-            "kind": "FEATURED",
-            "durationDays": 3,
-            "price": "57000",
-            "priority": 3,
-            "active": true
-          }
-        }
-      ]
-    }
-  },
-  "confirm promotion order": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "id": "<uuid>",
-        "userId": "user-seller",
-        "listingId": "listing-2",
-        "packageId": "featured-3",
-        "source": "PURCHASED",
-        "orderId": "<uuid>",
-        "startsAt": "<date>",
-        "endsAt": "<date>",
-        "createdAt": "<date>",
-        "package": {
-          "id": "featured-3",
-          "name": "Tin ưu tiên 3 ngày",
-          "kind": "FEATURED",
-          "durationDays": 3,
-          "price": "57000",
-          "priority": 3,
-          "active": true
-        }
-      }
-    }
-  },
-  "reject promotion order": {
-    "status": 200,
-    "body": {
-      "success": true
-    }
-  },
-  "recommended after featured": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "listing-3",
-          "shortId": 3,
-          "title": "Đèn bàn học cũ",
-          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
-          "price": "1200000",
-          "isNegotiable": true,
-          "isFree": false,
-          "multipleUnits": false,
-          "meetUp": true,
-          "ownerId": "user-seller",
-          "categoryId": "furniture",
-          "subcategoryId": null,
-          "status": "AVAILABLE",
-          "updatedAt": "<date>",
-          "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
-          "sellerType": "PERSONAL",
-          "attributes": {},
-          "location": {
-            "provinceCode": "79",
-            "wardCode": "26740",
-            "province": {
-              "code": "79",
-              "name": "Thành phố Hồ Chí Minh",
-              "level": "province"
-            },
-            "ward": {
-              "code": "26740",
-              "name": "Phường Sài Gòn",
-              "level": "ward",
-              "center": {
-                "latitude": 10.7769,
-                "longitude": 106.7009
-              },
-              "parentCode": "79"
-            },
-            "latitude": 10.7769,
-            "longitude": 106.7009,
-            "geoSource": "ward_center"
-          },
-          "reviewReason": null,
-          "condition": "USED_GOOD",
-          "category": {
-            "id": "furniture",
-            "name": "Nội thất, trang trí"
-          },
-          "images": [],
-          "createdAt": "2026-10-01T00:30:00.000Z",
-          "viewCount": 0,
-          "publishedAt": "2026-10-01T00:30:00.000Z",
-          "expiresAt": null,
-          "startsAt": null,
-          "displayDays": null,
-          "owner": {
-            "id": "user-seller",
-            "fullName": "user-seller",
-            "avatarUrl": null,
-            "ratingAverage": 0,
-            "ratingCount": 0,
-            "soldCount": 0
-          },
-          "isPartner": false,
-          "shopSummary": null,
-          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
-          "distanceKm": null,
-          "isFeatured": true,
-          "isFavorite": false
-        },
-        {
-          "id": "listing-2",
-          "shortId": 2,
-          "title": "Ghế xoay văn phòng",
-          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
-          "price": "1200000",
-          "isNegotiable": true,
-          "isFree": false,
-          "multipleUnits": false,
-          "meetUp": true,
-          "ownerId": "user-seller",
-          "categoryId": "furniture",
-          "subcategoryId": null,
-          "status": "AVAILABLE",
-          "updatedAt": "<date>",
-          "allowSale": true,
-          "allowExchange": true,
-          "exchangeWish": "",
-          "sellerType": "PERSONAL",
-          "attributes": {},
-          "location": {
-            "provinceCode": "79",
-            "wardCode": "26740",
-            "province": {
-              "code": "79",
-              "name": "Thành phố Hồ Chí Minh",
-              "level": "province"
-            },
-            "ward": {
-              "code": "26740",
-              "name": "Phường Sài Gòn",
-              "level": "ward",
-              "center": {
-                "latitude": 10.7769,
-                "longitude": 106.7009
-              },
-              "parentCode": "79"
-            },
-            "latitude": 10.7769,
-            "longitude": 106.7009,
-            "geoSource": "ward_center"
-          },
-          "reviewReason": null,
-          "condition": "USED_GOOD",
-          "category": {
-            "id": "furniture",
-            "name": "Nội thất, trang trí"
-          },
-          "images": [],
-          "createdAt": "2026-10-01T00:20:00.000Z",
-          "viewCount": 0,
-          "publishedAt": "2026-10-01T00:20:00.000Z",
-          "expiresAt": null,
-          "startsAt": null,
-          "displayDays": null,
-          "owner": {
-            "id": "user-seller",
-            "fullName": "user-seller",
-            "avatarUrl": null,
-            "ratingAverage": 0,
-            "ratingCount": 0,
-            "soldCount": 0
-          },
-          "isPartner": false,
-          "shopSummary": null,
-          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
-          "distanceKm": null,
-          "isFeatured": true,
-          "isFavorite": false
-        }
-      ]
     }
   },
   "create package as user": {

@@ -34,9 +34,9 @@ abstract class AccountListingsRepository {
 
   /// Đẩy tin lên đầu: lượt tặng của gói hoặc trả xu. Lỗi 409 ném
   /// [ListingBoostException].
-  Future<BoostResult> boost(String id);
+  Future<BoostResult> boost(String id, {int days = 1});
 
-  /// Báo giá và mua tin ưu tiên (Hot sale), xem [ListingsRepository.feature]
+  /// Báo giá và mua Spotlight (Spotlight), xem [ListingsRepository.feature]
   Future<FeatureQuote> featureQuote(String id);
   Future<DateTime?> feature(String id, String packageId);
 
@@ -85,6 +85,8 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
             image: item.coverImage ?? '',
             status: status,
             categoryId: item.categoryId,
+            subcategoryId: item.subcategoryId,
+            attributes: item.attributes,
             expiresAt: item.expiresAt,
             paidCredits: item.paidCredits,
             startsAt: item.startsAt,
@@ -121,7 +123,8 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
       _conflicts(() => _repository.setAutoExtend(id, enabled));
 
   @override
-  Future<BoostResult> boost(String id) => _repository.boost(id);
+  Future<BoostResult> boost(String id, {int days = 1}) =>
+      _repository.boost(id, days: days);
 
   @override
   Future<FeatureQuote> featureQuote(String id) => _repository.featureQuote(id);

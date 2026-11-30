@@ -16,7 +16,6 @@ class StorePackage {
     required this.tier,
     required this.name,
     required this.dailyListingLimit,
-    required this.activeListingLimit,
     required this.monthlyPromotionQuota,
     required this.priorityLevel,
     required this.monthlyPrice,
@@ -26,7 +25,6 @@ class StorePackage {
   final String tier;
   final String name;
   final int dailyListingLimit;
-  final int activeListingLimit;
   final int monthlyPromotionQuota;
   final int priorityLevel;
   final String monthlyPrice;
@@ -36,7 +34,6 @@ class StorePackage {
     tier: json['tier'] as String,
     name: json['name'] as String,
     dailyListingLimit: json['dailyListingLimit'] as int,
-    activeListingLimit: json['activeListingLimit'] as int,
     monthlyPromotionQuota: json['monthlyPromotionQuota'] as int,
     priorityLevel: json['priorityLevel'] as int,
     monthlyPrice: json['monthlyPrice'] as String,
@@ -150,17 +147,6 @@ class StoreRepository {
         .toList();
   }
 
-
-  Future<void> redeem({
-    required String listingId,
-    required String packageId,
-  }) async {
-    await _dio.post<Map<String, dynamic>>(
-      '/promotions/redeem',
-      data: {'listingId': listingId, 'packageId': packageId},
-    );
-  }
-
   Future<String> orderStorePackage({
     required String packageId,
     required String categoryId,
@@ -171,16 +157,4 @@ class StoreRepository {
     );
     return (response.data!['data'] as Map<String, dynamic>)['id'] as String;
   }
-
-  Future<String> orderPromotion({
-    required String listingId,
-    required String packageId,
-  }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/promotions/orders',
-      data: {'listingId': listingId, 'packageId': packageId},
-    );
-    return (response.data!['data'] as Map<String, dynamic>)['id'] as String;
-  }
-
 }

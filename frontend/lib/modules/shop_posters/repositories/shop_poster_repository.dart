@@ -139,12 +139,14 @@ class MockShopPosterRepository implements ShopPosterRepository {
     this.activeLimit = 2,
     this.monthlyLimit = 4,
     this.hasShop = true,
+    this.professionalActive = true,
   }) : _posters = posters ?? _seed();
 
   final Duration latency;
   final int activeLimit;
   final int monthlyLimit;
   final bool hasShop;
+  final bool professionalActive;
   final List<ShopPoster> _posters;
   var _next = 0;
 
@@ -189,8 +191,8 @@ class MockShopPosterRepository implements ShopPosterRepository {
     final now = DateTime.now();
     final monthStart = DateTime(now.year, now.month);
     return PosterLimits(
-      activeLimit: activeLimit,
-      monthlyLimit: monthlyLimit,
+      activeLimit: professionalActive ? activeLimit : 0,
+      monthlyLimit: professionalActive ? monthlyLimit : 0,
       usedThisMonth: _posters
           .where(
             (p) => p.createdAt != null && !p.createdAt!.isBefore(monthStart),
@@ -207,6 +209,7 @@ class MockShopPosterRepository implements ShopPosterRepository {
       shop: hasShop
           ? const PosterShop(id: 'shop-samsung', name: 'Samsung Official Store')
           : null,
+      professionalActive: professionalActive,
       limits: _limits(),
       posters: List.unmodifiable(_posters),
     );
@@ -251,6 +254,13 @@ class MockShopPosterRepository implements ShopPosterRepository {
   Future<ShopPoster> create(PosterDraft draft) async {
     await Future<void>.delayed(latency);
     if (!hasShop) throw const ShopPosterException('SHOP_REQUIRED');
+    if (!professionalActive) {
+      throw const ShopPosterException('PROFESSIONAL_REQUIRED');
+    }
+    if (activeLimit <= 0 || monthlyLimit <= 0) {
+      throw const ShopPosterException('POSTER_DISABLED');
+    }
+
     final limits = _limits();
     if (limits.usedThisMonth >= monthlyLimit) {
       throw const ShopPosterException('POSTER_MONTHLY_LIMIT');
@@ -269,6 +279,13 @@ class MockShopPosterRepository implements ShopPosterRepository {
   @override
   Future<ShopPoster> update(String id, PosterDraft draft) async {
     await Future<void>.delayed(latency);
+    if (!professionalActive) {
+      throw const ShopPosterException('PROFESSIONAL_REQUIRED');
+    }
+    if (activeLimit <= 0 || monthlyLimit <= 0) {
+      throw const ShopPosterException('POSTER_DISABLED');
+    }
+
     final index = _posters.indexWhere((poster) => poster.id == id);
     if (index < 0) throw const ShopPosterException('POSTER_NOT_FOUND');
     final old = _posters[index];

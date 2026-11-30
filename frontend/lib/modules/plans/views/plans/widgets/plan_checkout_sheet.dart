@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
+import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 import '../../../models/plan_package.dart';
 
@@ -13,10 +13,10 @@ sealed class PlanCheckoutResult {
   const PlanCheckoutResult();
 }
 
-/// Trả xu, kèm chuyên mục chính đã chọn
+/// Trả xu cho đúng kỳ được báo giá, áp dụng trên mọi ngành.
 class PlanCheckoutPay extends PlanCheckoutResult {
-  const PlanCheckoutPay(this.categoryId);
-  final String? categoryId;
+  const PlanCheckoutPay({required this.periodMonths});
+  final int periodMonths;
 }
 
 /// Ví không đủ xu: mở trang nạp
@@ -24,43 +24,60 @@ class PlanCheckoutTopUp extends PlanCheckoutResult {
   const PlanCheckoutTopUp();
 }
 
-/// Nội dung sheet thanh toán gói: giá, phần trừ khi nâng gói, số phải trả,
-/// hạn mới, chuyên mục chính và số xu trong ví.
+/// Mở xác nhận cho báo giá từ server; chọn kỳ và mua gói do màn gọi xử lý.
+Future<PlanCheckoutResult?> showPlanCheckoutSheet(
+  BuildContext context, {
+  required PlanQuote quote,
+  required String planName,
+}) => showAppGlassSheet<PlanCheckoutResult>(
+  context,
+  title: planName,
+  icon: AppIcons.pro,
+  builder: (_) => PlanCheckoutSheet(quote: quote),
+);
+
+/// Giá và số xu phải trả lấy nguyên báo giá của server, không giảm lần hai.
 class PlanCheckoutSheet extends StatefulWidget {
-  const PlanCheckoutSheet({
-    super.key,
-    required this.quote,
-    required this.categories,
-    this.initialCategoryId,
-  });
+  const PlanCheckoutSheet({super.key, required this.quote});
 
   final PlanQuote quote;
-  final List<CategoryModel> categories;
-  final String? initialCategoryId;
 
   @override
   State<PlanCheckoutSheet> createState() => _PlanCheckoutSheetState();
 }
 
 class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
-  late String? _categoryId =
-      widget.categories.any((item) => item.id == widget.initialCategoryId)
-      ? widget.initialCategoryId
-      : null;
+  bool _resolved = false;
+
+  void _finish([PlanCheckoutResult? result]) {
+    if (_resolved || !mounted) return;
+    _resolved = true;
+    Navigator.of(context).pop(result);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final quote = widget.quote;
     final missing = quote.amount - quote.available;
-    final canPay = _categoryId != null || widget.categories.isEmpty;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _Line(
+            l10n.plansCheckoutPeriod,
+            quote.periodMonths == 12
+                ? l10n.plansCheckoutYearly
+                : l10n.plansCheckoutMonthly,
+          ),
           _Line(l10n.plansCheckoutPrice, l10n.plansCredits(quote.price)),
-          if (quote.credit > 0)
+          if (quote.discountPercent > 0)
+            _Line(
+              l10n.plansProfessionalDiscount(quote.discountPercent),
+              l10n.plansDiscountApplied,
+            ),
+          if (quote.mode == PlanChangeMode.upgrade || quote.credit > 0)
             _Line(
               l10n.plansCheckoutCredit,
               '-${l10n.plansCredits(quote.credit)}',
@@ -74,25 +91,14 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
             l10n.plansCheckoutUntil,
             DateFormat('dd/MM/yyyy').format(quote.endsAt),
           ),
-          if (widget.categories.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _categoryId,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: l10n.plansCheckoutCategory,
-                helperText: l10n.plansCheckoutCategoryHint,
-              ),
-              items: [
-                for (final category in widget.categories)
-                  DropdownMenuItem(
-                    value: category.id,
-                    child: Text(category.name.of(context)),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _categoryId = value),
+          const SizedBox(height: 8),
+          Text(
+            l10n.plansAllCategories,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
             ),
-          ],
+          ),
           const SizedBox(height: 12),
           Text(
             missing > 0
@@ -111,7 +117,7 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
               Expanded(
                 child: AppSecondaryActionButton(
                   label: l10n.postingLater,
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => _finish(),
                 ),
               ),
               const SizedBox(width: 10),
@@ -120,18 +126,14 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
                     ? AppPrimaryActionButton(
                         label: l10n.plansPay(quote.amount),
                         icon: AppIcons.wallet,
-                        onPressed: canPay
-                            ? () => Navigator.of(
-                                context,
-                              ).pop(PlanCheckoutPay(_categoryId))
-                            : null,
+                        onPressed: () => _finish(
+                          PlanCheckoutPay(periodMonths: quote.periodMonths),
+                        ),
                       )
                     : AppPrimaryActionButton(
                         label: l10n.postingTopUp,
                         icon: AppIcons.wallet,
-                        onPressed: () => Navigator.of(
-                          context,
-                        ).pop(const PlanCheckoutTopUp()),
+                        onPressed: () => _finish(const PlanCheckoutTopUp()),
                       ),
               ),
             ],
@@ -162,12 +164,16 @@ class _Line extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: strong ? 16 : 14,
-            fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-            color: strong ? AppColors.primaryDark : AppColors.textPrimary,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: strong ? 16 : 14,
+              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+              color: strong ? AppColors.primaryDark : AppColors.textPrimary,
+            ),
           ),
         ),
       ],

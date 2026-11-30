@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../common/errors/app-error.js';
 // Không đi qua notifications/index.js: index đăng ký hook của module listings khi nạp (vòng import)
-import { notify, type NotificationInput } from '../../notifications/notification.service.js';
+import { notify, type NotificationInput } from '../../notifications/services/notification.service.js';
 import { writableThread, touchThread } from '../repositories/chat.repository.js';
 import { publishChange } from './chat.service.js';
 import {

@@ -282,6 +282,7 @@
         "price": "1200000",
         "status": "AVAILABLE",
         "images": [],
+        "videoUrl": null,
         "reviewReason": null,
         "updatedAt": "<date>",
         "categoryId": "furniture",

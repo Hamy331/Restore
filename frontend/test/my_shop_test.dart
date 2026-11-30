@@ -32,8 +32,10 @@ class _Repo extends MockMyShopRepository {
     String? tagline,
     String? address,
   }) async {
+    createCalls++;
     if (createError != null) throw MyShopException(createError!);
     createdCategory = categoryId;
+    createdName = name;
     return super.create(
       name: name,
       categoryId: categoryId,
@@ -43,6 +45,8 @@ class _Repo extends MockMyShopRepository {
   }
 
   String? createdCategory;
+  String? createdName;
+  int createCalls = 0;
 
   @override
   Future<MyShopOverview> update(Map<String, dynamic> changes) {
@@ -150,7 +154,7 @@ Finder _field(String key) => find.descendant(
 void main() {
   _approvedShopTests();
 
-  testWidgets('regular account becomes a shop: intro, benefits, agreement, pay', (
+  testWidgets('regular account submits a free shop application', (
     tester,
   ) async {
     final repository = _Repo(
@@ -164,27 +168,37 @@ void main() {
     );
     await _pump(tester, repository);
     // không cần gói tài khoản: vào thẳng luồng lên Cửa hàng
-    expect(find.text('Chuyển sang tài khoản Cửa hàng'), findsOneWidget);
+    expect(find.text('Đăng ký Shop Professional'), findsOneWidget);
+    expect(
+      find.text(
+        'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Bạn cung cấp dịch vụ'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('become-shop-next')));
     await _settle(tester);
-    expect(find.text('Quyền lợi của tài khoản Cửa hàng'), findsOneWidget);
-    expect(find.text('Đăng bài lên Bảng tin'), findsOneWidget);
+    expect(find.text('Quyền lợi Shop Professional'), findsOneWidget);
+    expect(find.text('Đăng bài lên Feeds'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('become-shop-switch')));
     await _settle(tester);
 
-    // thiếu tên và chưa đồng ý hợp đồng thì chưa gửi
-    expect(find.text('Thanh toán 199 xu'), findsOneWidget);
+    // Tên không bắt buộc; vẫn phải chọn mặt hàng chính và đồng ý hợp đồng.
+    expect(find.text('Gửi hồ sơ miễn phí'), findsWidgets);
+    expect(find.textContaining('199'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('my-shop-create')));
     await tester.pump();
-    expect(find.text('Tên shop từ 2 đến 60 ký tự.'), findsOneWidget);
+    expect(find.text('Nếu đặt tên, dùng từ 2 đến 60 ký tự.'), findsNothing);
     expect(find.text('Chọn một danh mục cho cửa hàng'), findsOneWidget);
     expect(find.text('Bạn cần đồng ý hợp đồng để đăng ký.'), findsOneWidget);
 
     // xem toàn văn hợp đồng rồi quay lại
     await tester.tap(find.byKey(const ValueKey('become-shop-terms')));
     await _settle(tester);
-    expect(find.text('Điều 3. Phí đăng ký'), findsOneWidget);
+    expect(
+      find.text('Điều 3. Dùng thử và thanh toán Shop Professional'),
+      findsOneWidget,
+    );
     Navigator.of(
       tester.element(find.byKey(const ValueKey('shop-terms'))),
     ).pop();
@@ -192,7 +206,7 @@ void main() {
 
     await tester.enterText(_field('my-shop-name'), 'Góc Gỗ');
     await tester.enterText(_field('my-shop-address'), 'Quận 3, TP.HCM');
-    // tin cửa hàng chỉ đăng trong một danh mục
+    // Mặt hàng chính không giới hạn chuyên mục đăng tin.
     await tester.ensureVisible(
       find.byKey(const ValueKey('shop-category-furniture')),
     );
@@ -206,7 +220,7 @@ void main() {
     expect(repository.createdCategory, 'furniture');
     // chúc mừng, mời xác minh (làm sau cũng được)
     expect(find.byKey(const ValueKey('become-shop-done')), findsOneWidget);
-    expect(find.text('Bạn đã lên Cửa hàng!'), findsOneWidget);
+    expect(find.text('Đã gửi hồ sơ cửa hàng!'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('become-shop-later')));
     await _settle(tester);
     expect(find.text('Thông tin shop'), findsOneWidget);
@@ -221,6 +235,11 @@ void main() {
 
     await tester.enterText(_field('my-shop-tagline'), 'Đồ gỗ thủ công');
     await tester.enterText(_field('my-shop-address'), '');
+    await tester.drag(
+      find.byKey(const ValueKey('my-shop-list')),
+      const Offset(0, -400),
+    );
+    await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('my-shop-color-1428A0')));
     await tester.pump();
     await tester.tap(find.text('Lưu thay đổi'));
@@ -234,7 +253,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('not enough credits offers a top-up', (tester) async {
+  testWidgets('free registration never asks for a top-up on a legacy error', (
+    tester,
+  ) async {
     final repository = _Repo(
       const MyShopOverview(
         canCreate: true,
@@ -255,13 +276,46 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('my-shop-create')));
     await _settle(tester);
-    expect(
-      find.text('Ví chưa đủ 199 xu. Nạp thêm xu rồi đăng ký lại.'),
-      findsOneWidget,
-    );
-    expect(find.text('Nạp xu'), findsOneWidget);
+    expect(find.text('Chưa gửi được hồ sơ. Vui lòng thử lại.'), findsOneWidget);
+    expect(find.text('Nạp xu'), findsNothing);
+    expect(find.textContaining('199'), findsNothing);
     expect(find.byKey(const ValueKey('become-shop-done')), findsNothing);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('shop name can be blank but a custom name needs two characters', (
+    tester,
+  ) async {
+    final repository = _Repo(
+      const MyShopOverview(
+        canCreate: true,
+        registrationCategories: [(id: 'furniture', name: 'Nội thất')],
+      ),
+    );
+    await _pump(tester, repository);
+    await tester.tap(find.byKey(const ValueKey('become-shop-next')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('become-shop-switch')));
+    await _settle(tester);
+    expect(find.text('Tên cửa hàng (không bắt buộc)'), findsOneWidget);
+    expect(find.text('Bỏ trống để dùng tên hiển thị của bạn.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('shop-category-furniture')));
+    await tester.tap(find.byKey(const ValueKey('become-shop-agree')));
+    await tester.enterText(_field('my-shop-name'), 'A');
+    await tester.tap(find.byKey(const ValueKey('my-shop-create')));
+    await _settle(tester);
+    expect(find.text('Nếu đặt tên, dùng từ 2 đến 60 ký tự.'), findsOneWidget);
+    expect(repository.createCalls, 0);
+
+    await tester.enterText(_field('my-shop-name'), '   ');
+    await tester.tap(find.byKey(const ValueKey('my-shop-create')));
+    await _settle(tester);
+    expect(repository.createdName, '');
+    expect(repository.createdCategory, 'furniture');
+    expect(repository.createCalls, 1);
+    expect(find.byKey(const ValueKey('become-shop-done')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('become-shop-later')));
+    await _settle(tester);
   });
 
   testWidgets('verified shop: name locked, verified card, stats', (

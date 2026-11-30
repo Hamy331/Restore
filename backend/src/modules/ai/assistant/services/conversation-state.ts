@@ -9,13 +9,13 @@ export const slotsSchema = z.object({
   attributes: z.record(z.string().min(1).max(60), value).refine(v => Object.keys(v).length <= 12).optional(),
 }).strict();
 export const extractionSchema = z.object({
-  intent: z.enum(['shopping', 'knowledge', 'quota', 'unclear', 'offscope']),
+  intent: z.enum(['shopping', 'knowledge', 'quota', 'insights', 'unclear', 'offscope']),
   slots: slotsSchema,
   newSearch: z.boolean(), searchNow: z.boolean(),
 }).strict();
 export type Extraction = z.infer<typeof extractionSchema>;
 const stateSchema = z.object({
-  version: z.literal(1), intent: z.enum(['shopping', 'knowledge', 'quota']).nullable(),
+  version: z.literal(1), intent: z.enum(['shopping', 'knowledge', 'quota', 'insights']).nullable(),
   slots: slotsSchema, pending: z.enum(['query', 'budget']).nullable(),
   results: z.array(z.string().min(1).max(100)).max(5),
   selected: z.array(z.string().min(1).max(100)).max(3),

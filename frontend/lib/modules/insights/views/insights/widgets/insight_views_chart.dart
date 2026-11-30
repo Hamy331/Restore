@@ -43,11 +43,7 @@ class InsightViewsChart extends StatelessWidget {
     final top = niceMax(days.fold<int>(0, (m, d) => math.max(m, d.views)));
     final pick = selected;
     final caption = pick != null && pick < days.length
-        ? l.insChartDay(
-            format.format(days[pick].date),
-            days[pick].views,
-            days[pick].saves,
-          )
+        ? l.insOpenDay(format.format(days[pick].date), days[pick].views)
         : l.insChartHint;
     final axis = const TextStyle(fontSize: 11, color: AppColors.textSecondary);
     return Column(
@@ -107,10 +103,9 @@ class InsightViewsChart extends StatelessWidget {
                               key: ValueKey('ins-bar-$index'),
                               fraction: day.views / top,
                               selected: index == pick,
-                              label: l.insChartDay(
+                              label: l.insOpenDay(
                                 format.format(day.date),
                                 day.views,
-                                day.saves,
                               ),
                               onTap: () => onSelect(index),
                             ),

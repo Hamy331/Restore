@@ -4,7 +4,7 @@ import 'package:restore/core/network/media_url.dart';
 import '../../listings/repositories/listings_repository.dart'
     show FeatureOption;
 
-/// Loại quảng bá: đẩy tin 24 giờ hoặc Hot sale (tin ưu tiên) nhiều ngày
+/// Loại quảng bá: đẩy tin 24 giờ hoặc Spotlight (Spotlight) nhiều ngày
 enum PromotionKind { bump, featured }
 
 /// Một lượt quảng bá đã mua / dùng lượt tặng của tin
@@ -46,7 +46,7 @@ class PromotionRecord extends Equatable {
 }
 
 /// Thông tin trang quảng bá một tin (`GET /listings/:id/promotion`):
-/// giá đẩy tin và các gói Hot sale đã giảm theo gói tài khoản, lượt đẩy tặng
+/// giá đẩy tin và các gói Spotlight đã giảm theo gói tài khoản, lượt đẩy tặng
 /// còn lại, số xu trong ví, hạn đang chạy và các lượt gần đây
 class ListingPromotion extends Equatable {
   const ListingPromotion({
@@ -64,6 +64,9 @@ class ListingPromotion extends Equatable {
     this.featureRunningUntil,
     this.featureOptions = const [],
     this.history = const [],
+    this.boostOptions = const [],
+    this.featureProfessional = false,
+    this.featureDiscountPercent = 0,
   });
 
   final String listingId;
@@ -71,7 +74,7 @@ class ListingPromotion extends Equatable {
   final int? price;
   final String? image;
 
-  /// Tin đang hiển thị nên đẩy / lên Hot sale được
+  /// Tin đang hiển thị nên đẩy / lên Spotlight được
   final bool promotable;
 
   /// Số xu đang dùng được trong ví
@@ -80,6 +83,17 @@ class ListingPromotion extends Equatable {
 
   /// Giá đẩy tin khi hết lượt tặng (đã giảm theo gói)
   final int boostCredits;
+  final List<BoostOption> boostOptions;
+  final bool featureProfessional;
+  final int featureDiscountPercent;
+  List<BoostOption> get bumpChoices => boostOptions.isEmpty
+      ? [BoostOption(days: 1, credits: boostCost)]
+      : [
+          for (final option in boostOptions)
+            option.days == 1 && boostFree
+                ? BoostOption(days: 1, credits: 0)
+                : option,
+        ];
   final int boostFreeLeft;
   final int boostFreePerMonth;
   final DateTime? boostRunningUntil;
@@ -109,6 +123,13 @@ class ListingPromotion extends Equatable {
       available: (json['available'] as num?)?.toInt() ?? 0,
       discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
       boostCredits: (boost['credits'] as num?)?.toInt() ?? 0,
+      boostOptions: [
+        for (final row in boost['options'] as List? ?? const [])
+          BoostOption.fromJson(Map<String, dynamic>.from(row as Map)),
+      ],
+      featureProfessional: feature['professional'] == true,
+      featureDiscountPercent:
+          (feature['discountPercent'] as num?)?.toInt() ?? 0,
       boostFreeLeft: (boost['freeLeft'] as num?)?.toInt() ?? 0,
       boostFreePerMonth: (boost['freePerMonth'] as num?)?.toInt() ?? 0,
       boostRunningUntil: _date(boost['runningUntil']),
@@ -136,14 +157,28 @@ class ListingPromotion extends Equatable {
     available,
     discountPercent,
     boostCredits,
+    boostOptions,
+    featureProfessional,
+    featureDiscountPercent,
     boostFreeLeft,
     boostFreePerMonth,
     boostRunningUntil,
     featureRunningUntil,
-    featureOptions.map((o) => o.packageId).toList(),
+    featureOptions,
     history,
   ];
 }
 
 DateTime? _date(Object? value) =>
     value == null ? null : DateTime.tryParse('$value')?.toLocal();
+
+class BoostOption extends Equatable {
+  const BoostOption({required this.days, required this.credits});
+  final int days, credits;
+  factory BoostOption.fromJson(Map<String, dynamic> json) => BoostOption(
+    days: (json['days'] as num).toInt(),
+    credits: (json['credits'] as num).toInt(),
+  );
+  @override
+  List<Object?> get props => [days, credits];
+}

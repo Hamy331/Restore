@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { PERMISSION } from '../../../common/auth/permissions.js';
 import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
-import { idParams, quoteQuery, storeOrderBody, subscribeBody } from '../commerce.validator.js';
+import { idParams, professionalBody, professionalQuery, quoteQuery, storeOrderBody, subscribeBody } from '../commerce.validator.js';
 import * as storeController from '../controllers/store.controller.js';
 
 /** Gói cửa hàng và đơn mua gói, gắn tại /api/v1/stores */
@@ -16,51 +16,81 @@ const manageOrders = requirePermission(PERMISSION.STORE_ORDER_MANAGE);
 storeRouter.get('/categories', storeController.listCategories);
 
 /**
- * Gói cửa hàng đang bán (BASIC, PRO), ưu tiên thấp trước
+ * Gói Business đang bán (Basic, Growing, Pro), ưu tiên thấp trước; kèm priceCredits (tháng) và yearlyPriceCredits (năm)
+ * Query includeFree=true: kèm cấu hình gói Miễn phí để so sánh quyền lợi.
  */
 storeRouter.get('/packages', storeController.listPackages);
 
 /**
- * Gói đang dùng, lượt đã dùng và còn lại, đơn đang chờ
+ * Gói đang dùng, kỳ gói, % giảm Shop Professional, lượt đã dùng và còn lại, đơn đang chờ
  *
- * Trả về: { package, category, endsAt, pendingOrder, usage, remaining }
+ * Trả về: { package, category (gói cũ), endsAt, periodMonths, businessDiscountPercent, pendingOrder, usage, remaining }
  */
 storeRouter.get('/me', purchase, storeController.getMine);
 
 /**
- * Báo giá mua / gia hạn / nâng cấp sang gói, trả bằng xu (1 xu = 1.000 đ)
+ * Báo giá mua / gia hạn / nâng cấp gói Business, trả bằng xu (1 xu = 1.000 đ). Shop Professional được giảm theo cấu hình.
  *
  * Query:
- *  - packageId: string - gói BASIC hoặc PRO
+ *  - packageId: string - gói Basic, Growing hoặc Pro
+ *  - periodMonths?: 1 | 12 - kỳ tháng (mặc định) hoặc năm
  *
- * Trả về: { packageId, mode: NEW | RENEW | UPGRADE, price, credit (phần còn lại của gói cũ), amount, endsAt, available }
- * Lỗi: 409 STORE_DOWNGRADE_NOT_ALLOWED { details: { endsAt } } khi hạ gói lúc gói cao hơn còn hạn
+ * Trả về: { packageId, mode: NEW | RENEW | UPGRADE, price, credit (phần còn lại của gói cũ), amount, periodMonths,
+ *   discountPercent, endsAt, available }
+ * Lỗi: 409 STORE_DOWNGRADE_NOT_ALLOWED { details: { endsAt } } khi hạ gói lúc gói cao hơn còn hạn, 400 INVALID_PLAN_PERIOD
  */
 storeRouter.get('/quote', purchase, validate({ query: quoteQuery }), storeController.quote);
 
 /**
- * Mua / gia hạn / nâng cấp gói bằng xu, có hiệu lực ngay (không cần admin duyệt)
+ * Mua / gia hạn / nâng cấp gói Business bằng xu, có hiệu lực ngay (không cần admin duyệt). Gói áp dụng cho mọi ngành.
  *
  * Body:
- *  - packageId: string - gói BASIC hoặc PRO
- *  - categoryId?: string - chuyên mục chính; mua mới thì bắt buộc, không gửi thì giữ chuyên mục đang dùng
+ *  - packageId: string - gói Basic, Growing hoặc Pro
+ *  - periodMonths?: 1 | 12 - kỳ tháng (mặc định) hoặc năm
  *
- * Trả về: { packageId, categoryId, mode, price, credit, amount, endsAt, subscription }
- * Lỗi: 409 NOT_ENOUGH_CREDITS { details: { required, available, missing } }, 409 STORE_DOWNGRADE_NOT_ALLOWED,
- *      400 STORE_CATEGORY_REQUIRED
+ * Trả về: { packageId, mode, price, credit, amount, periodMonths, discountPercent, endsAt, subscription }
+ * Lỗi: 409 NOT_ENOUGH_CREDITS { details: { required, available, missing } }, 409 STORE_DOWNGRADE_NOT_ALLOWED
  */
 storeRouter.post('/subscribe', purchase, validate({ body: subscribeBody }), storeController.subscribe);
 
 /**
- * Đặt mua gói cửa hàng; mỗi người chỉ có một đơn chờ
+ * Đặt mua gói Business chờ admin đối soát; mỗi người chỉ có một đơn chờ
  *
  * Body:
- *  - packageId: string - gói BASIC hoặc PRO
- *  - categoryId: string - danh mục cửa hàng
+ *  - packageId: string
+ *  - periodMonths?: 1 | 12
  *
- * Trả về: 201 StoreOrder (kèm package, category)
+ * Trả về: 201 StoreOrder (kèm package)
  */
 storeRouter.post('/orders', purchase, validate({ body: storeOrderBody }), storeController.createOrder);
+
+/**
+ * Shop Professional của tôi: status (NONE | TRIAL | PAID | EXPIRED), active, endsAt, trialEndsAt, paidUntil, shopApproved,
+ * config { monthlyPrice, minMonths, maxMonths, trialDays, businessDiscountPercent }, quote { months, amount, startsAt, endsAt }, available
+ */
+storeRouter.get('/professional', purchase, storeController.getProfessional);
+
+/**
+ * Báo giá trả trước Shop Professional
+ *
+ * Query:
+ *  - months: number - tối thiểu ProfessionalConfig.minMonths
+ *
+ * Trả về: { months, amount (xu), startsAt (nối tiếp hạn dùng thử / hạn đã trả), endsAt, available }
+ * Lỗi: 400 INVALID_PROFESSIONAL_MONTHS { details: { minMonths, maxMonths } }
+ */
+storeRouter.get('/professional/quote', purchase, validate({ query: professionalQuery }), storeController.professionalQuote);
+
+/**
+ * Trả trước Shop Professional bằng xu, có hiệu lực ngay. Cần hồ sơ cửa hàng đã duyệt.
+ *
+ * Body:
+ *  - months: number - tối thiểu ProfessionalConfig.minMonths
+ *
+ * Trả về: { orderId, months, amount, startsAt, endsAt }
+ * Lỗi: 409 SHOP_NOT_APPROVED | NOT_ENOUGH_CREDITS, 400 INVALID_PROFESSIONAL_MONTHS
+ */
+storeRouter.post('/professional/subscribe', purchase, validate({ body: professionalBody }), storeController.subscribeProfessional);
 
 /**
  * Tối đa 100 đơn đang chờ, cũ trước

@@ -33,6 +33,8 @@ import 'widgets/my_shop_hours_field.dart';
 import 'widgets/my_shop_section.dart';
 import 'widgets/my_shop_stats.dart';
 import 'widgets/my_shop_status_card.dart';
+import 'widgets/professional_status_card.dart';
+import '../professional/professional_view.dart';
 import 'widgets/my_shop_verification_form.dart';
 import '../shop_followers/shop_followers_view.dart';
 
@@ -154,7 +156,9 @@ class _MyShopEditor extends StatefulWidget {
 }
 
 class _MyShopEditorState extends State<_MyShopEditor> {
-  late final _name = TextEditingController(text: widget.shop.name);
+  late final _name = TextEditingController(
+    text: widget.shop.nameOverride ?? widget.shop.name,
+  );
   late final _tagline = TextEditingController(text: widget.shop.tagline);
   late final _description = TextEditingController(
     text: widget.shop.description,
@@ -209,7 +213,7 @@ class _MyShopEditorState extends State<_MyShopEditor> {
 
   bool get _nameValid {
     final length = _name.text.trim().length;
-    return length >= 2 && length <= 60;
+    return length == 0 || (length >= 2 && length <= 60);
   }
 
   /// Trường đã đổi so với shop đang lưu (ảnh mới gửi riêng qua cubit)
@@ -217,7 +221,8 @@ class _MyShopEditorState extends State<_MyShopEditor> {
     final shop = widget.shop;
     String? orNull(String text) => text.trim().isEmpty ? null : text.trim();
     return {
-      if (_name.text.trim() != shop.name) 'name': _name.text.trim(),
+      if (_name.text.trim() != (shop.nameOverride ?? shop.name))
+        'name': _name.text.trim(),
       if (_tagline.text.trim() != shop.tagline) 'tagline': _tagline.text.trim(),
       if (_description.text.trim() != shop.description)
         'description': _description.text.trim(),
@@ -435,6 +440,16 @@ class _MyShopEditorState extends State<_MyShopEditor> {
             const Center(child: AppLoadingIndicator(dotSize: 6)),
           ],
           const SizedBox(height: 16),
+          ProfessionalStatusCard(
+            key: const ValueKey('my-shop-professional'),
+            access: overview.professional,
+            hasShop: true,
+            onOpen: () async {
+              final cubit = context.read<MyShopCubit>();
+              await context.push(ProfessionalView.path);
+              if (context.mounted && !cubit.isClosed) await cubit.load();
+            },
+          ),
           if (stats != null) ...[
             MyShopStatsRow(
               stats: stats,
@@ -511,12 +526,14 @@ class _MyShopEditorState extends State<_MyShopEditor> {
                 AppLabeledTextField(
                   key: const ValueKey('my-shop-name'),
                   label: l.msName,
-                  isRequired: true,
+                  isRequired: false,
                   enabled: !overview.nameLocked,
                   controller: _name,
                   maxLength: 60,
-                  hintText: l.msNameHint,
-                  helperText: overview.nameLocked ? l.msNameLocked : null,
+                  hintText: l.professionalNameOptional,
+                  helperText: overview.nameLocked
+                      ? l.msNameLocked
+                      : l.professionalNameFallbackHint,
                   errorText: _showErrors && !_nameValid
                       ? l.msNameRequired
                       : null,

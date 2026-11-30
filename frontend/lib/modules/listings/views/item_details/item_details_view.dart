@@ -25,6 +25,7 @@ import 'widgets/listing_condition_field.dart';
 import 'widgets/listing_form_widgets.dart';
 import 'widgets/listing_meet_up_section.dart';
 import 'widgets/listing_photos_section.dart';
+import 'widgets/listing_video_section.dart';
 import 'widgets/listing_price_section.dart';
 import 'widgets/posting_quota_note.dart';
 
@@ -206,7 +207,7 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
               : l10n.itemDetailsTitle,
           bottomBar: CreateListingBottomBar(
             primaryLabel: l10n.createListingNext,
-            onPrimary: _onNext,
+            onPrimary: state.videoUploading ? null : _onNext,
             onBack: _onBack,
           ),
           children: [
@@ -221,6 +222,8 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
               ),
               const SizedBox(height: 24),
             ],
+            ListingVideoSection(videoUrl: draft.videoUrl),
+            const SizedBox(height: 24),
             ListingPhotosSection(
               images: draft.images,
               errorText: errors.has(ListingField.photos)
@@ -318,7 +321,13 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
                   ? l10n.fieldSelectRequiredError
                   : null,
             ),
-            if (state.categoryQuota != null && !state.isEditing) ...[
+            if (state.categoryQuota != null &&
+                !state.isEditing &&
+                !(state.quota?.needsAttributes(
+                      draft.subcategoryId,
+                      draft.attributes,
+                    ) ??
+                    false)) ...[
               const SizedBox(height: 24),
               PostingQuotaNote(quota: state.categoryQuota!),
             ],

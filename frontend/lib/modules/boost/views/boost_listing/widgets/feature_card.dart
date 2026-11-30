@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../my_shop/views/professional/professional_view.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
@@ -11,8 +12,7 @@ import '../../../../listings/repositories/listings_repository.dart'
 import '../../../models/listing_promotion.dart';
 import 'promotion_section.dart';
 
-/// Hot sale (tin ưu tiên) 1/3/7 ngày: chọn gói, giá xu đã giảm theo gói
-/// tài khoản. Đang chạy thì khoá chọn và báo ngày kết thúc.
+/// Spotlight: mua mới 24 giờ hoặc gia hạn nối tiếp theo báo giá từ API.
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     super.key,
@@ -22,6 +22,7 @@ class FeatureCard extends StatelessWidget {
     required this.selectedPackageId,
     required this.onSelect,
     required this.onBuy,
+    this.onProfessionalReturn,
   });
 
   final ListingPromotion promotion;
@@ -30,10 +31,33 @@ class FeatureCard extends StatelessWidget {
   final String? selectedPackageId;
   final ValueChanged<String> onSelect;
   final VoidCallback onBuy;
+  final Future<void> Function()? onProfessionalReturn;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    if (!promotion.featureProfessional) {
+      return PromotionSection(
+        key: const ValueKey('promo-feature-card'),
+        icon: AppIcons.hot,
+        title: l.featureAction,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.spotlightProfessionalRequired),
+            TextButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      await context.push(ProfessionalView.path);
+                      await onProfessionalReturn?.call();
+                    },
+              child: Text(l.professionalTitle),
+            ),
+          ],
+        ),
+      );
+    }
     final until = promotion.featureRunningUntil;
     final running = until != null && until.isAfter(now);
     final options = promotion.featureOptions;
@@ -43,17 +67,11 @@ class FeatureCard extends StatelessWidget {
     }
     selected ??= options.isEmpty ? null : options.first;
     final enough = (selected?.credits ?? 0) <= promotion.available;
-    final discount = promotion.discountPercent;
+    final discount = promotion.featureDiscountPercent;
     return PromotionSection(
       key: const ValueKey('promo-feature-card'),
       icon: AppIcons.hot,
       title: l.featureAction,
-      leading: Image.asset(
-        AppImages.coreImages.hotSale,
-        height: 30,
-        errorBuilder: (_, _, _) =>
-            const Icon(AppIcons.hot, color: AppColors.error),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -84,16 +102,14 @@ class FeatureCard extends StatelessWidget {
               _OptionTile(
                 option: option,
                 selected: option.packageId == selected?.packageId,
-                onTap: running ? null : () => onSelect(option.packageId),
+                onTap: busy ? null : () => onSelect(option.packageId),
               ),
               const SizedBox(height: 8),
             ],
           const SizedBox(height: 6),
           AppPrimaryActionButton(
             key: const ValueKey('promo-feature-button'),
-            label: running
-                ? l.promoRunning
-                : selected == null
+            label: selected == null
                 ? l.featureAction
                 : enough
                 ? l.featurePay(selected.credits)
@@ -104,7 +120,7 @@ class FeatureCard extends StatelessWidget {
                 ? AppIcons.hot
                 : AppIcons.wallet,
             isLoading: busy,
-            onPressed: running || busy || selected == null ? null : onBuy,
+            onPressed: busy || selected == null ? null : onBuy,
           ),
         ],
       ),
@@ -153,7 +169,11 @@ class _OptionTile extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  l.featureDays(option.durationDays),
+                  option.kind == 'EXTEND'
+                      ? l.spotlightExtendDays(option.durationDays)
+                      : option.kind == 'START'
+                      ? l.spotlightStartDuration
+                      : l.featureDays(option.durationDays),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

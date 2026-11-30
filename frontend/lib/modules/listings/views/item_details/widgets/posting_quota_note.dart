@@ -5,6 +5,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_quota_indicator.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import '../../../models/posting_quota.dart';
+import '../../../utils/posting_quota_text.dart';
 
 /// Số lượt đăng miễn phí còn lại trong chuyên mục đang chọn
 class PostingQuotaNote extends StatelessWidget {
@@ -26,10 +27,7 @@ class PostingQuotaNote extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              l10n.postingQuotaRemainingInCategory(
-                quota.remaining,
-                quota.limit,
-              ),
+              postingQuotaRemainingText(l10n, quota),
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,

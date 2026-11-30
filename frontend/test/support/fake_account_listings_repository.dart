@@ -96,7 +96,7 @@ class FakeAccountListingsRepository implements AccountListingsRepository {
   final boosted = <String>[];
 
   @override
-  Future<BoostResult> boost(String id) async {
+  Future<BoostResult> boost(String id, {int days = 1}) async {
     boosted.add(id);
     if (boostDelay > Duration.zero) await Future<void>.delayed(boostDelay);
     return const BoostResult(free: false, credits: 6, freeLeft: 0);
@@ -105,7 +105,7 @@ class FakeAccountListingsRepository implements AccountListingsRepository {
   /// Độ trễ giả lập của API đẩy tin, để test bấm liên tục
   Duration boostDelay = Duration.zero;
 
-  /// Tin đã mua tin ưu tiên: (id, packageId)
+  /// Tin đã mua Spotlight: (id, packageId)
   final featured = <(String, String)>[];
 
   FeatureQuote featureQuoteResult = const FeatureQuote(

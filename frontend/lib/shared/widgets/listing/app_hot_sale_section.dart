@@ -1,13 +1,13 @@
+import 'package:restore/shared/widgets/listing/spotlight_label.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 
 import 'app_listing_card.dart';
 
-/// Mục Hot sale: nhãn Hot sale và dải tin ưu tiên (FEATURED) cuộn ngang.
+/// Mục Spotlight: nhãn Spotlight và dải Spotlight (FEATURED) cuộn ngang.
 /// Dùng ở trang chủ và đầu trang chuyên mục. Không có tin thì ẩn hẳn.
 class AppHotSaleSection extends StatelessWidget {
   const AppHotSaleSection({
@@ -45,19 +45,8 @@ class AppHotSaleSection extends StatelessWidget {
               children: [
                 Semantics(
                   label: l10n.hotSaleTitle,
-                  child: Image.asset(
-                    AppImages.coreImages.hotSale,
-                    height: 40,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Text(
-                      l10n.hotSaleTitle,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ),
+                  excludeSemantics: true,
+                  child: const SpotlightLabel(),
                 ),
                 const Spacer(),
                 if (onSeeAll != null)

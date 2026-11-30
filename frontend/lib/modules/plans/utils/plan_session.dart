@@ -5,8 +5,8 @@ import 'package:restore/data/models/enums/subscription_plan.dart';
 import '../models/plan_package.dart';
 import '../repositories/plans_repository.dart';
 
-/// Giữ gói đang dùng cho toàn app (menu nút giữa, lời chào trang chủ, hạn mức
-/// mẫu) theo gói thật của tài khoản. Dùng chung [DevPlanOverride.plan].
+/// Giữ gói Business đang dùng cho toàn app theo gói thật của tài khoản.
+/// Dùng chung [DevPlanOverride.plan], không đổi trạng thái Shop Professional.
 class PlanSession {
   PlanSession._();
 

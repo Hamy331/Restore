@@ -2,12 +2,9 @@ import { ListingStatus } from '@prisma/client';
 import { emit } from '../../../common/events/domain-events.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { prisma } from '../../../lib/prisma.js';
-import { storePackageForUser, withQuotaTransaction } from '../../commerce/index.js';
 import { captureListingHold, holdForListing } from '../../credits/index.js';
-import { AUTO_EXTEND_DAYS, extraDaysCredits } from '../display-pricing.js';
-import { addableDays, addDays, isExpired, normalizeTitle } from '../listing-lifecycle.js';
+import { addDays, isExpired, normalizeTitle } from '../listing-lifecycle.js';
 import type { Db } from '../repositories/listing.repository.js';
-import { findDayPacks } from '../repositories/posting-quota.repository.js';
 
 /** Ẩn các tin đang hiển thị đã quá hạn; trả về số tin vừa ẩn */
 export async function expireDueListings(now = new Date()) {
@@ -31,8 +28,7 @@ const listingRef = (listing: { id: string; ownerId: string; title: string; image
 export const EXPIRY_REMINDER_DAYS = 2;
 
 /**
- * Nhắc người bán các tin đang hiển thị còn dưới EXPIRY_REMINDER_DAYS ngày (1.8). Tin bật tự gia hạn thì bỏ qua
- * (job tự gia hạn lo, thiếu xu thì báo riêng). Job chạy mỗi 10 phút; mỗi lần hết hạn chỉ nhắc một lần
+ * Nhắc người bán các tin đang hiển thị còn dưới EXPIRY_REMINDER_DAYS ngày (1.8). Cờ tự gia hạn cũ được dọn trước khi nhắc. Job chạy mỗi 10 phút; mỗi lần hết hạn chỉ nhắc một lần
  * (thông báo chống trùng theo tin + ngày hết hạn, gia hạn xong thì lần hết hạn sau lại được nhắc).
  * Trả về số tin trong khoảng cần nhắc.
  */
@@ -69,46 +65,10 @@ export async function publishScheduledListings(now = new Date()) {
   return published;
 }
 
-/**
- * Tự gia hạn AUTO_EXTEND_DAYS ngày cho tin bật autoExtend còn dưới 1 ngày: gói vẫn có tự gia hạn và đủ xu thì trừ xu,
- * thiếu xu thì để tin hết hạn như thường; gói không còn tự gia hạn thì tắt cờ. Trả về số tin đã gia hạn.
- */
-export async function autoExtendDueListings(now = new Date()) {
-  const due = await prisma.listing.findMany({
-    where: { status: ListingStatus.AVAILABLE, autoExtend: true, expiresAt: { gt: now, lte: addDays(now, 1) } },
-    select: { id: true },
-  });
-  let extended = 0;
-  for (const { id } of due) {
-    let target: { id: string; ownerId: string; title: string; images: string[]; expiresAt: Date } | null = null;
-    try {
-      const done = await withQuotaTransaction(async (tx) => {
-        const listing = await tx.listing.findUnique({ where: { id }, include: { category: true } });
-        if (!listing?.autoExtend || listing.status !== ListingStatus.AVAILABLE || !listing.expiresAt || !listing.category) return false;
-        if (listing.expiresAt.getTime() > addDays(now, 1).getTime()) return false;
-        target = { id, ownerId: listing.ownerId, title: listing.title, images: listing.images, expiresAt: listing.expiresAt };
-        const [plan, packs] = await Promise.all([storePackageForUser(tx, listing.ownerId, now), findDayPacks(tx)]);
-        if (!plan.package.autoExtend) {
-          await tx.listing.update({ where: { id }, data: { autoExtend: false } });
-          return false;
-        }
-        if (addableDays(listing.expiresAt, now, listing.category.maxDisplayDays) < AUTO_EXTEND_DAYS) return false;
-        const credits = extraDaysCredits(AUTO_EXTEND_DAYS, listing.category, packs, plan.package);
-        await spendForListing(tx, listing.ownerId, id, credits, `Tự gia hạn tin ${AUTO_EXTEND_DAYS} ngày · ${listing.title}`);
-        await tx.listing.update({ where: { id }, data: { expiresAt: addDays(listing.expiresAt, AUTO_EXTEND_DAYS) } });
-        return credits;
-      });
-      if (done !== false && target) {
-        extended++;
-        await emit('listing.autoExtended', { ...listingRef(target), credits: done, days: AUTO_EXTEND_DAYS });
-      }
-    } catch (error) {
-      // Thiếu xu: tin hết hạn như thường, báo chủ tin nạp thêm (mỗi lần hết hạn báo một lần)
-      if ((error as { code?: string }).code !== 'NOT_ENOUGH_CREDITS') throw error;
-      if (target) await emit('listing.autoExtendFailed', { ...listingRef(target), expiresAt: (target as { expiresAt: Date }).expiresAt });
-    }
-  }
-  return extended;
+/** Tắt cờ tự gia hạn còn sót từ app cũ; không tự động trừ xu theo chính sách mới. */
+export async function autoExtendDueListings() {
+  await prisma.listing.updateMany({ where: { autoExtend: true }, data: { autoExtend: false } });
+  return 0;
 }
 
 /** Trừ hẳn [price] xu cho tin không cần duyệt lại (kích hoạt lại, gia hạn) */

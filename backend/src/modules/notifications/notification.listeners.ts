@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { DomainEvents, ListingRef, PlanRef } from '../../common/events/domain-events.js';
 import type { ListingModeration } from '../listings/index.js';
-import { notify, NotificationInput } from './notification.service.js';
+import { notify, NotificationInput } from './services/notification.service.js';
 import type { NotificationType } from './notification.type.js';
 
 /** Câu tiếng Việt dự phòng và route khi bấm, theo quyết định của admin */

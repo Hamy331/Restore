@@ -1,3 +1,4 @@
+import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
 import 'package:restore/modules/my_shop/views/my_shop/my_shop_view.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -71,6 +72,7 @@ class ShopPostersMobileView extends StatelessWidget {
         final canManage =
             overview != null &&
             overview.shop != null &&
+            overview.professionalActive &&
             overview.limits.allowed;
         final limits = overview?.limits;
         final canCreate =
@@ -136,17 +138,6 @@ class ShopPostersMobileView extends StatelessWidget {
         ),
       );
     }
-    if (!overview.limits.allowed) {
-      return FeedbackView(
-        icon: AppIcons.posterPromo,
-        title: l.spPartnerTitle,
-        message: l.spPartnerBody,
-        action: FilledButton(
-          onPressed: () => context.push(MyShopView.path),
-          child: Text(l.msTitle),
-        ),
-      );
-    }
     final posters = state.visible;
     return AppPullToRefresh(
       onRefresh: cubit.refresh,
@@ -154,8 +145,23 @@ class ShopPostersMobileView extends StatelessWidget {
         key: const ValueKey('shop-posters-list'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          PosterQuotaCard(overview: overview),
-          if (overview.limits.monthlyLeft == 0)
+          if (!overview.professionalActive)
+            FeedbackView(
+              icon: AppIcons.posterPromo,
+              title: l.spPartnerTitle,
+              message: l.spPartnerBody,
+              action: FilledButton(
+                onPressed: () => context.push(ProfessionalView.path),
+                child: Text(l.professionalTitle),
+              ),
+            )
+          else if (!overview.limits.allowed)
+            _Hint(text: l.spDisabled)
+          else
+            PosterQuotaCard(overview: overview),
+          if (overview.professionalActive &&
+              overview.limits.allowed &&
+              overview.limits.monthlyLeft == 0)
             _Hint(text: l.spMonthlyFull(overview.limits.monthlyLimit)),
           const SizedBox(height: 16),
           if (overview.posters.isNotEmpty) ...[
@@ -166,9 +172,11 @@ class ShopPostersMobileView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          if (overview.posters.isEmpty)
+          if (overview.posters.isEmpty &&
+              overview.professionalActive &&
+              overview.limits.allowed)
             _Empty(title: l.spEmpty, body: l.spEmptyBody)
-          else if (posters.isEmpty)
+          else if (overview.posters.isNotEmpty && posters.isEmpty)
             _Empty(body: l.spEmptyFilter)
           else
             for (final poster in posters)
@@ -178,7 +186,9 @@ class ShopPostersMobileView extends StatelessWidget {
                   key: ValueKey('poster-${poster.id}'),
                   poster: poster,
                   busy: state.busyId == poster.id,
-                  onEdit: () => _openEditor(context, poster: poster),
+                  onEdit: overview.professionalActive && overview.limits.allowed
+                      ? () => _openEditor(context, poster: poster)
+                      : null,
                   onStop: () => _stop(context, poster),
                 ),
               ),

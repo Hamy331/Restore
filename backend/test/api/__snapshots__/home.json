@@ -9,7 +9,6 @@
         "fullName": "user-buyer",
         "username": "user_buyer",
         "phone": null,
-        "phoneVerified": false,
         "avatarUrl": null,
         "role": "USER",
         "status": "ACTIVE",
@@ -25,8 +24,16 @@
           "isOnline": false,
           "lastActiveAt": null
         },
+        "phoneVerified": false,
         "shopStatus": null,
         "isPartner": false,
+        "professional": {
+          "status": "NONE",
+          "active": false,
+          "endsAt": null,
+          "trialEndsAt": null,
+          "paidUntil": null
+        },
         "canPost": false
       }
     }
@@ -41,7 +48,6 @@
         "fullName": "user-admin",
         "username": "user_admin",
         "phone": null,
-        "phoneVerified": false,
         "avatarUrl": null,
         "role": "ADMIN",
         "status": "ACTIVE",
@@ -57,8 +63,16 @@
           "isOnline": false,
           "lastActiveAt": null
         },
+        "phoneVerified": false,
         "shopStatus": null,
         "isPartner": false,
+        "professional": {
+          "status": "NONE",
+          "active": false,
+          "endsAt": null,
+          "trialEndsAt": null,
+          "paidUntil": null
+        },
         "canPost": true
       }
     }

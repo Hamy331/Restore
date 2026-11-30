@@ -9,6 +9,7 @@ import 'package:restore/services/image_upload_service.dart';
 
 import '../models/my_shop_overview.dart';
 import '../models/shop_terms.dart';
+import '../models/professional_subscription.dart';
 
 /// Lỗi nghiệp vụ backend trả về (SHOP_NAME_LOCKED, NOT_ENOUGH_CREDITS...)
 class MyShopException implements Exception {
@@ -28,9 +29,8 @@ abstract class MyShopRepository {
 
   Future<MyShopOverview> load();
 
-  /// Lên Cửa hàng: đồng ý Hợp đồng Cửa hàng [shopTermsVersion] và trả phí đăng
-  /// ký bằng xu; name và [categoryId] (danh mục duy nhất của tin cửa hàng) bắt
-  /// buộc, các trường khác tuỳ chọn
+  /// Gửi hồ sơ miễn phí, đồng ý [shopTermsVersion]. Tên được bỏ trống;
+  /// [categoryId] là ngành hàng chính để giới thiệu shop.
   Future<MyShopOverview> create({
     required String name,
     required String categoryId,
@@ -150,12 +150,19 @@ class ApiMyShopRepository implements MyShopRepository {
 class MockMyShopRepository implements MyShopRepository {
   MockMyShopRepository({
     MyShopOverview? initial,
+    this.ownerDisplayName = 'Nguyễn Hoàng Huy',
     this.latency = const Duration(milliseconds: 300),
   }) : _overview =
            initial ??
-           const MyShopOverview(
+           MyShopOverview(
              reviewStatus: 'APPROVED',
-             shop: ShopModel(
+             professional: ProfessionalAccess(
+               status: ProfessionalStatus.trial,
+               active: true,
+               endsAt: DateTime.now().add(const Duration(days: 30)),
+               trialEndsAt: DateTime.now().add(const Duration(days: 30)),
+             ),
+             shop: const ShopModel(
                id: 'shop-mock',
                ownerId: 'me',
                name: 'Góc Nhà Decor',
@@ -166,7 +173,7 @@ class MockMyShopRepository implements MyShopRepository {
                accentColor: '#C2410C',
                address: 'Quận 3, TP. Hồ Chí Minh',
              ),
-             stats: MyShopStats(
+             stats: const MyShopStats(
                followerCount: 128,
                listingCount: 24,
                runningPosters: 1,
@@ -175,6 +182,7 @@ class MockMyShopRepository implements MyShopRepository {
            );
 
   final Duration latency;
+  final String ownerDisplayName;
   MyShopOverview _overview;
   int _uploads = 0;
 
@@ -200,7 +208,8 @@ class MockMyShopRepository implements MyShopRepository {
       shop: ShopModel(
         id: 'shop-mock',
         ownerId: 'me',
-        name: name,
+        name: name.trim().isEmpty ? ownerDisplayName : name.trim(),
+        nameOverride: name.trim(),
         tagline: tagline ?? '',
         address: address == null || address.isEmpty ? null : address,
       ),
@@ -215,7 +224,7 @@ class MockMyShopRepository implements MyShopRepository {
     if (shop == null) throw const MyShopException('SHOP_REQUIRED');
     if (_overview.nameLocked &&
         changes.containsKey('name') &&
-        changes['name'] != shop.name) {
+        changes['name'] != (shop.nameOverride ?? shop.name)) {
       throw const MyShopException('SHOP_NAME_LOCKED');
     }
     String? pick(String key, String? old) =>
@@ -231,11 +240,17 @@ class MockMyShopRepository implements MyShopRepository {
       verificationStatus: _overview.verificationStatus,
       verificationNote: _overview.verificationNote,
       nameLocked: _overview.nameLocked,
+      professional: _overview.professional,
       stats: _overview.stats,
       shop: ShopModel(
         id: shop.id,
         ownerId: shop.ownerId,
-        name: pick('name', shop.name) ?? shop.name,
+        name:
+            (pick('name', shop.nameOverride ?? shop.name) ?? '').trim().isEmpty
+            ? ownerDisplayName
+            : pick('name', shop.nameOverride ?? shop.name)!.trim(),
+        nameOverride:
+            pick('name', shop.nameOverride ?? shop.name)?.trim() ?? '',
         tagline: pick('tagline', shop.tagline) ?? '',
         description: pick('description', shop.description) ?? '',
         address: pick('address', shop.address),
@@ -285,6 +300,7 @@ class MockMyShopRepository implements MyShopRepository {
       rejectNote: _overview.rejectNote,
       verificationStatus: 'PENDING',
       nameLocked: _overview.nameLocked,
+      professional: _overview.professional,
       stats: _overview.stats,
     );
   }

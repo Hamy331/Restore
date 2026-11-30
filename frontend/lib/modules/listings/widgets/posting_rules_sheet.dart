@@ -6,7 +6,7 @@ import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 import '../models/posting_quota.dart';
 
-/// Quy định đăng tin cho người bán cá nhân (giới hạn số tin, cách tính,
+/// Quy định đăng tin theo nhóm mặt hàng (lượt trong kỳ, cách tính,
 /// thời gian hiển thị). Số liệu lấy từ [quota] do backend trả về.
 Future<void> showPostingRulesSheet(
   BuildContext context, {
@@ -25,25 +25,23 @@ Future<void> showPostingRulesSheet(
         children: [
           PostingRuleTile(
             icon: AppIcons.listings,
-            text: l10n.postingRuleLimit(quota.minLimit, quota.maxLimit),
+            text: l10n.postingQuotaGroupsHint,
           ),
           PostingRuleTile(
             icon: AppIcons.checkCircle,
-            text: l10n.postingRuleCounted,
+            text: l10n.postingQuotaUsagePolicy,
           ),
           PostingRuleTile(
             icon: AppIcons.clock,
-            text: l10n.postingRuleDuration(quota.displayDays),
+            text: l10n.postingQuotaCycleTip,
           ),
-          PostingRuleTile(icon: AppIcons.verified, text: l10n.postingRuleFree),
+          PostingRuleTile(
+            icon: AppIcons.verified,
+            text: l10n.postingQuotaRejectedTip,
+          ),
           PostingRuleTile(
             icon: AppIcons.user,
             text: l10n.postingRulePersonalUse,
-          ),
-          PostingRuleTile(
-            icon: AppIcons.shop,
-            text: l10n.postingRuleBusiness(quota.businessLimit),
-            muted: true,
           ),
           const SizedBox(height: 12),
           AppSecondaryActionButton(

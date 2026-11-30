@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/feed_professional_invitation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -232,6 +233,10 @@ class _FeedTop extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        if (!(state.me?.canPost ?? false))
+          FeedProfessionalInvitation(
+            onReturn: () => cubit.loadMe(refresh: true),
           ),
         const Divider(height: 1, color: AppColors.border),
       ],
