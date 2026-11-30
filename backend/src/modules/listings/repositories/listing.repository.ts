@@ -117,7 +117,7 @@ export const findDetailExtras = (ownerId: string, categoryId: string | null, lis
     prisma.user.findUnique({
       where: { id: ownerId },
       select: {
-        id: true, fullName: true, username: true, avatarUrl: true, status: true, phone: true,
+        id: true, fullName: true, username: true, avatarUrl: true, status: true,
         ratingAverage: true, ratingCount: true, createdAt: true, lastActiveAt: true,
         _count: { select: { listings: { where: { status: 'SOLD' } } } },
       },
