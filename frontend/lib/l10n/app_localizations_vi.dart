@@ -3939,6 +3939,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get hotSaleTitle => 'Spotlight';
 
   @override
+  String get homeLikesTitle => 'Yêu thích';
+
+  @override
   String get featureAction => 'Lên Spotlight';
 
   @override

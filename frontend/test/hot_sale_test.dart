@@ -91,7 +91,7 @@ void main() {
     home: home,
   );
 
-  testWidgets('category strip starts with Spotlight when it has a handler', (
+  testWidgets('category strip starts with Likes when it has a handler', (
     tester,
   ) async {
     var hotTaps = 0;
@@ -105,7 +105,7 @@ void main() {
           body: HomeCategoryStrip(
             categories: categories,
             onTap: (_) {},
-            onHotSaleTap: () => hotTaps++,
+            onLikesTap: () => hotTaps++,
           ),
         ),
       ),
@@ -116,10 +116,10 @@ void main() {
         .whereType<String>()
         .toList();
     expect(
-      labels.indexOf('Spotlight'),
+      labels.indexOf('Yêu thích'),
       lessThan(labels.indexOf(categories.first.name.resolve('vi'))),
     );
-    await tester.tap(find.text('Spotlight'));
+    await tester.tap(find.text('Yêu thích'));
     expect(hotTaps, 1);
   });
 

@@ -67,6 +67,7 @@ class _HomeMobileViewState extends State<HomeMobileView> {
   void _openSearch() => context.push(_searchPath);
 
   void _openHotSale() => context.push(HotSaleView.path);
+  void _openLikes() => context.push(SavedListingsView.path);
 
   void _openCategory(CategoryModel category) =>
       context.push(CategoryDetailView.location(category.id), extra: category);
@@ -255,7 +256,7 @@ class _HomeMobileViewState extends State<HomeMobileView> {
         child: HomeCategoryStrip(
           categories: state.categories,
           onTap: _openCategory,
-          onHotSaleTap: _openHotSale,
+          onLikesTap: _openLikes,
         ),
       ),
       if (state.recommended.isNotEmpty) ...[

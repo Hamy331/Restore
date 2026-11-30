@@ -4020,6 +4020,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hotSaleTitle => 'Spotlight';
 
   @override
+  String get homeLikesTitle => 'Likes';
+
+  @override
   String get featureAction => 'Put on Spotlight';
 
   @override

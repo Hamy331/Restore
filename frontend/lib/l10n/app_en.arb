@@ -2281,6 +2281,7 @@
   "plansUpgradeAction": "Upgrade plan",
   "postingUpgradeHint": "Need more listings? Upgrade your plan",
   "hotSaleTitle": "Spotlight",
+  "homeLikesTitle": "Likes",
   "featureAction": "Put on Spotlight",
   "featureSheetMessage": "Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.",
   "featureDays": "{days} days",

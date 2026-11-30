@@ -7028,6 +7028,12 @@ abstract class AppLocalizations {
   /// **'Spotlight'**
   String get hotSaleTitle;
 
+  /// No description provided for @homeLikesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get homeLikesTitle;
+
   /// No description provided for @featureAction.
   ///
   /// In en, this message translates to:

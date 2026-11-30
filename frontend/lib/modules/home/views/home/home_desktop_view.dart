@@ -13,6 +13,7 @@ import 'package:restore/modules/auth/utils/auth_route_guard.dart';
 import 'package:restore/modules/category_detail/views/category_detail/category_detail_view.dart';
 import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
 import 'package:restore/modules/hot_sale/views/hot_sale/hot_sale_view.dart';
+import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
@@ -176,7 +177,7 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
               child: HomeCategoryPhotoGrid(
                 categories: state.categories,
                 onTap: _openCategory,
-                onHotSaleTap: () => context.push(HotSaleView.path),
+                onLikesTap: () => context.push(SavedListingsView.path),
               ),
             ),
           ),
