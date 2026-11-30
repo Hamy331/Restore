@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js';
@@ -30,6 +31,19 @@ export function createApp() {
   if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
 
   app.use(requestId);
+  // Tài liệu API chỉ bật ngoài production (ở production không lộ danh sách endpoint).
+  // Gắn trước helmet vì Swagger UI cần script/style nội tuyến mà CSP mặc định chặn.
+  if (process.env.NODE_ENV !== 'production') {
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  }
+  app.use(
+    helmet({
+      // API trả JSON và ảnh, không có trang HTML nên CSP không cần thiết
+      contentSecurityPolicy: false,
+      // Web app (origin khác) tải ảnh/video từ API qua thẻ img/video, nên phải cho phép cross-origin
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(cors(corsOptions()));
   // Giữ body gốc cho webhook cổng thanh toán (SePay ký HMAC trên đúng các byte nhận được)
   app.use(express.json({
@@ -40,7 +54,6 @@ export function createApp() {
   }));
   app.use(apiLogger);
 
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.use('/api/v1', apiRouter);
 
   app.use(notFoundHandler);
