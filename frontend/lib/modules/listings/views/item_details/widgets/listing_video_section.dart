@@ -27,12 +27,14 @@ class _ListingVideoSectionState extends State<ListingVideoSection> {
   bool _busy = false;
   double _progress = 0;
   String? _error;
+  bool _needsUpgrade = false;
 
   Future<void> _add() async {
     if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
+      _needsUpgrade = false;
       _cancel = CancelToken();
     });
     _bloc.add(const VideoUploadChanged(true));
@@ -61,11 +63,15 @@ class _ListingVideoSectionState extends State<ListingVideoSection> {
           : error is DioException
           ? (error.response?.data is Map ? error.response?.data['code'] : null)
           : null;
+      // Không có phản hồi từ máy chủ: lỗi mạng, không phải lỗi file
+      final offline = error is DioException && error.response == null;
       setState(() {
+        _needsUpgrade = code == 'PROFESSIONAL_REQUIRED';
         _error = switch (code) {
           'VIDEO_TOO_LARGE' => l.listingVideoTooLarge,
           'VIDEO_TOO_LONG' => l.listingVideoTooLong,
           'PROFESSIONAL_REQUIRED' => l.listingVideoProfessional,
+          _ when offline => l.listingVideoNetworkError,
           _ => l.listingVideoUploadError,
         };
       });
@@ -216,11 +222,18 @@ class _ListingVideoSectionState extends State<ListingVideoSection> {
                       ),
                     ),
                   ),
-                  TextButton(
-                    key: const ValueKey('listing-video-retry'),
-                    onPressed: _busy ? null : _add,
-                    child: Text(l.listingVideoRetry),
-                  ),
+                  if (_needsUpgrade)
+                    TextButton(
+                      key: const ValueKey('listing-video-upgrade'),
+                      onPressed: () => context.push(ProfessionalView.path),
+                      child: Text(l.listingVideoUpgrade),
+                    )
+                  else
+                    TextButton(
+                      key: const ValueKey('listing-video-retry'),
+                      onPressed: _busy ? null : _add,
+                      child: Text(l.listingVideoRetry),
+                    ),
                 ],
               ),
             ),

@@ -6924,7 +6924,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingVideoProfessional =>
-      'Video chỉ dành cho Shop Professional đang có hiệu lực.';
+      'Video chỉ dành cho tài khoản Shop Professional đã được duyệt cửa hàng. Nâng cấp để thêm video.';
+
+  @override
+  String get listingVideoUpgrade => 'Nâng cấp';
+
+  @override
+  String get listingVideoNetworkError =>
+      'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
 
   @override
   String get listingVideoAdd => 'Thêm video';

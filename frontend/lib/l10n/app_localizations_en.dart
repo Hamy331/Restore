@@ -7076,7 +7076,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingVideoProfessional =>
-      'Video requires active Shop Professional access.';
+      'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.';
+
+  @override
+  String get listingVideoUpgrade => 'Upgrade';
+
+  @override
+  String get listingVideoNetworkError =>
+      'Couldn\'t reach the server. Check your connection and retry.';
 
   @override
   String get listingVideoAdd => 'Add video';

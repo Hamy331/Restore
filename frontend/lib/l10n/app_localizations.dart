@@ -11998,8 +11998,20 @@ abstract class AppLocalizations {
   /// No description provided for @listingVideoProfessional.
   ///
   /// In en, this message translates to:
-  /// **'Video requires active Shop Professional access.'**
+  /// **'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.'**
   String get listingVideoProfessional;
+
+  /// No description provided for @listingVideoUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get listingVideoUpgrade;
+
+  /// No description provided for @listingVideoNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your connection and retry.'**
+  String get listingVideoNetworkError;
 
   /// No description provided for @listingVideoAdd.
   ///
