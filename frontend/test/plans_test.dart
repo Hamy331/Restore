@@ -79,7 +79,7 @@ class _CheckoutCreditConflict extends MockPlansRepository {
 void main() {
   testWidgets('buy a plan with points from the plans page', (tester) async {
     final repository = await _pumpPlans(tester, const Size(1280, 1000));
-    expect(find.text('Miễn phí'), findsOneWidget);
+    expect(find.text('Miễn phí'), findsNothing);
     expect(find.text('Basic'), findsOneWidget);
     expect(find.text('Growing'), findsOneWidget);
     expect(find.text('Pro'), findsOneWidget);
@@ -103,24 +103,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop shows four Business plans side by side', (tester) async {
+  testWidgets('desktop shows three paid Business plans side by side', (tester) async {
     await _pumpPlans(tester, const Size(1280, 900));
     final cards = find.byType(PlanCard);
-    expect(cards, findsNWidgets(4));
+    expect(cards, findsNWidgets(3));
     final first = tester.getRect(cards.at(0));
     final second = tester.getRect(cards.at(1));
     final third = tester.getRect(cards.at(2));
-    final fourth = tester.getRect(cards.at(3));
     // Cùng hàng, cùng chiều cao, trái sang phải
     expect(second.top, first.top);
     expect(third.top, first.top);
-    expect(fourth.top, first.top);
     expect(second.height, first.height);
     expect(third.height, first.height);
-    expect(fourth.height, first.height);
     expect(second.left, greaterThan(first.right));
     expect(third.left, greaterThan(second.right));
-    expect(fourth.left, greaterThan(third.right));
     // Nút của ba gói trả phí thẳng hàng ở đáy thẻ.
     final buttons = find.text('Mua gói');
     expect(
@@ -216,7 +212,7 @@ void main() {
   );
 
   testWidgets(
-    'comparison reads configured benefits and prices including free',
+    'comparison reads configured benefits and prices and hides free',
     (tester) async {
       const free = PlanPackage(
         id: 'free',
@@ -247,7 +243,7 @@ void main() {
         repository: MockPlansRepository(packages: [configured, free]),
       );
       expect(find.text('77'), findsOneWidget);
-      expect(find.text('Giữ 8 tin nháp'), findsOneWidget);
+      expect(find.text('Giữ 8 tin nháp'), findsNothing);
       expect(find.text('Giữ 14 tin nháp'), findsOneWidget);
       expect(find.text('Lượt đăng ×1,75 theo nhóm mặt hàng'), findsOneWidget);
       expect(find.text('Giảm 11% giá đăng thêm tin'), findsOneWidget);
