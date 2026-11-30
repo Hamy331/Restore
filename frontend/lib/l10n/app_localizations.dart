@@ -3830,12 +3830,6 @@ abstract class AppLocalizations {
   /// **'The seller just edited this listing.'**
   String get productLiveInfo;
 
-  /// No description provided for @productLiveIndicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Live updates on'**
-  String get productLiveIndicator;
-
   /// No description provided for @productBuySent.
   ///
   /// In en, this message translates to:

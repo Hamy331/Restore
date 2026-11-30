@@ -124,8 +124,6 @@ class ProductDetailSummary extends StatelessWidget {
                 icon: AppIcons.visible,
                 text: l10n.productViewCount(listing.viewCount),
               ),
-              if (detail.isAvailable)
-                _LiveBadge(label: l10n.productLiveIndicator),
             ],
           ),
         ],
@@ -148,43 +146,6 @@ class _Meta extends StatelessWidget {
         Icon(icon, size: 15, color: AppColors.textSecondary),
         const SizedBox(width: 5),
         Flexible(child: Text(text, style: ProductDetailSummary._metaStyle)),
-      ],
-    );
-  }
-}
-
-/// Chấm xanh: trang đang tự cập nhật trạng thái tin
-class _LiveBadge extends StatelessWidget {
-  final String label;
-
-  const _LiveBadge({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox.square(
-          dimension: 15,
-          child: Center(
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: AppColors.success,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.success.withValues(alpha: 0.3),
-                    spreadRadius: 3,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 5),
-        Text(label, style: ProductDetailSummary._metaStyle),
       ],
     );
   }

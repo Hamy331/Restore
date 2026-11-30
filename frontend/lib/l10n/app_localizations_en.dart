@@ -2066,9 +2066,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productLiveInfo => 'The seller just edited this listing.';
 
   @override
-  String get productLiveIndicator => 'Live updates on';
-
-  @override
   String get productBuySent =>
       'Purchase request sent. The seller will reply in chat.';
 

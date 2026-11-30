@@ -2027,9 +2027,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productLiveInfo => 'Người bán vừa sửa thông tin tin đăng.';
 
   @override
-  String get productLiveIndicator => 'Đang cập nhật trực tiếp';
-
-  @override
   String get productBuySent =>
       'Đã gửi yêu cầu mua, người bán sẽ phản hồi qua tin nhắn.';
 
