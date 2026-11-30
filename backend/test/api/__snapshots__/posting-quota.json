@@ -339,6 +339,10 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Đồ cổ",
+              "en": "Other"
+            },
             "categoryId": "other",
             "extraCredits": 9,
             "members": [
@@ -358,6 +362,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Ô tô · Xe máy · Xe tải và phương tiện khác"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -392,6 +399,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Xe đạp"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -411,6 +421,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng ô tô"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -430,6 +443,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng xe máy · Phụ tùng xe còn lại"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -449,6 +465,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Điện thoại · Máy tính bảng · Thiết bị đeo"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -478,6 +497,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -512,6 +534,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -551,6 +576,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Thú cưng sống"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -590,6 +618,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -614,6 +645,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -693,6 +727,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -722,6 +759,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2002,6 +2042,10 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": false,
+            "names": {
+              "vi": "Đồ cổ",
+              "en": "Other"
+            },
             "categoryId": "other",
             "extraCredits": 9,
             "members": [
@@ -2021,6 +2065,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Ô tô · Xe máy · Xe tải và phương tiện khác"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2055,6 +2102,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Xe đạp"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2074,6 +2124,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng ô tô"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2093,6 +2146,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Phụ tùng xe máy · Phụ tùng xe còn lại"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2112,6 +2168,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Điện thoại · Máy tính bảng · Thiết bị đeo"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2141,6 +2200,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2175,6 +2237,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2214,6 +2279,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Thú cưng sống"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2253,6 +2321,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2277,6 +2348,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2356,6 +2430,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [
@@ -2385,6 +2462,9 @@
             "cycleStartsAt": "<date>",
             "cycleEndsAt": "<date>",
             "freeAvailable": true,
+            "names": {
+              "vi": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé"
+            },
             "categoryId": null,
             "extraCredits": null,
             "members": [

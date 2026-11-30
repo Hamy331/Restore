@@ -8,6 +8,7 @@ import { extraDaysCredits, freeDaysFor, legacyPacks, MAX_START_DELAY_DAYS, type 
 import { categorySummaries } from '../posting-quota.js';
 import type { Db } from '../repositories/listing.repository.js';
 import * as quotaRepository from '../repositories/posting-quota.repository.js';
+import { quotaGroupNames } from '../quota-group-names.js';
 
 /** Thời hạn hiển thị mặc định để app cũ hiển thị khi chưa chọn chuyên mục */
 const DEFAULT_DISPLAY_DAYS = 45;
@@ -88,11 +89,12 @@ export async function postingQuota(tx: Db, ownerId: string, now: Date, excludeId
       freeAvailable: summary.freeAvailable, blockedBy: summary.blockedBy,
     };
   });
+  const names = quotaGroupNames(groups, rules);
   const groupItems = quotas.map((quota) => {
     const group = groups.find((item) => item.id === quota.groupId)!;
     const categoryId = group.members.map((member) => categoryOfSub.get(member.subcategoryId)).find(Boolean) ?? null;
     return {
-      ...quota, categoryId, extraCredits: categoryId ? extra(categoryId) : null,
+      ...quota, names: names.get(group.id) ?? { vi: group.name }, categoryId, extraCredits: categoryId ? extra(categoryId) : null,
       members: group.members.map(({ subcategoryId, attributeKey, attributeValue }) => ({ subcategoryId, attributeKey, attributeValue })),
     };
   });
