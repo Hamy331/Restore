@@ -5,7 +5,7 @@ import { fullName as parseFullName, username as parseUsername } from '../../auth
 import { USERNAME_CHANGE_COOLDOWN_DAYS } from '../../auth/auth.type.js';
 import { publish } from '../../chat/services/chat.events.js';
 import { heartbeat as chatHeartbeat } from '../../chat/services/chat.service.js';
-import { isMediaUrl } from '../../media/media.service.js';
+import { isMediaUrl } from '../../media/services/media.service.js';
 import { FirebaseTokenError, verifyFirebaseIdToken, type FirebaseTokenClaims } from '../../../services/firebase-token.service.js';
 
 import { profileSelect } from '../repositories/profile.repository.js';

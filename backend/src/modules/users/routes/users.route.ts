@@ -5,7 +5,7 @@ import { ok } from '../../../common/http/response.js';
 import { AuthRequest, requirePermission, verifyToken } from '../../../middlewares/auth.middleware.js';
 import * as profile from '../services/profile.service.js';
 import * as usersService from '../services/users.service.js';
-import { sellerAccess } from '../../shops/my-shop.service.js';
+import { sellerAccess } from '../../shops/services/my-shop.service.js';
 import * as savedAddresses from '../services/saved-address.service.js';
 import * as recentAreas from '../services/recent-area.service.js';
 import { emailChange } from '../services/email-change.service.js';

@@ -45,7 +45,7 @@ on('feed.postLiked', notifyPostLiked);
 on('feed.commentLiked', notifyCommentLiked);
 on('feed.commented', notifyFeedCommented);
 
-export { default as notificationRouter } from './notification.route.js';
-export { notify } from './notification.service.js';
-export type { NotificationInput } from './notification.service.js';
+export { default as notificationRouter } from './routes/notification.route.js';
+export { notify } from './services/notification.service.js';
+export type { NotificationInput } from './services/notification.service.js';
 export type { NotificationGroup, NotificationType } from './notification.type.js';

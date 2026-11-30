@@ -1,4 +1,4 @@
-import { assertListingVideo } from '../../media/listing-video.service.js';
+import { assertListingVideo } from '../../media/services/listing-video.service.js';
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertDraftQuota, draftQuota } from '../../commerce/index.js';

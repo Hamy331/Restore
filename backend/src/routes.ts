@@ -13,7 +13,7 @@ import { wantedAlertRouter } from './modules/wanted-alerts/index.js';
 import { notificationRouter } from './modules/notifications/index.js';
 import { chatRouter } from './modules/chat/index.js';
 import { feedRouter } from './modules/feeds/index.js';
-import { mediaRouter } from './modules/media/media.route.js';
+import { mediaRouter } from './modules/media/routes/media.route.js';
 import { shopRouter } from './modules/shops/index.js';
 import { assistantRouter, ragRouter } from './modules/ai/index.js';
 

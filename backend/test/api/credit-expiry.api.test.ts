@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 test('credits: expired bonus points are deducted once, oldest first', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const { expireBonusCredits } = await import('../../src/modules/credits/credit.service.js');
+  const { expireBonusCredits } = await import('../../src/modules/credits/services/credit.service.js');
   const token = tokens.buyer;
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data;
   const grant = (amount: number, expiresInDays: number) => ({ userId: 'user-buyer', type: 'BONUS' as const, bucket: 'BONUS' as const,

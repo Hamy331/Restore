@@ -19,7 +19,7 @@ import { addableDays, addDays, categoryHasCondition, isExpired } from '../listin
 import { extraDaysCredits, freeDaysFor, MAX_START_DELAY_DAYS, postingDisplayQuote } from '../display-pricing.js';
 import { COUNTED_STATUSES } from '../repositories/posting-quota.repository.js';
 import { assertNotDuplicate, spendForListing } from './listing-lifecycle.service.js';
-import { assertListingVideo } from '../../media/listing-video.service.js';
+import { assertListingVideo } from '../../media/services/listing-video.service.js';
 import { removeStoredImages, revisionOnlyImages } from './image.service.js';
 import { assertPostingSlot, chargeListing, displayRuleOf, listingPricing, postingQuota } from './posting-quota.service.js';
 import { recordRecentView } from './favorite.service.js';

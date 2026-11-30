@@ -170,7 +170,7 @@ test('notifications: push devices and FCM dispatch', async () => {
     return token === 'seller-old-phone' ? 'invalid' : 'ok';
   });
   try {
-    const { notify } = await import('../../src/modules/notifications/notification.service.js');
+    const { notify } = await import('../../src/modules/notifications/services/notification.service.js');
     const listing = { id: 'listing-push-test' };
     await prisma.$transaction((tx) => notify({ userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt',
       body: 'Tin "Đèn bàn" đã hiển thị với người mua.', link: `/listings/${listing.id}` }, tx));
@@ -203,10 +203,10 @@ test('notifications: push devices and FCM dispatch', async () => {
 test('notifications: wallet, boost, plan and poster flows', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const credits = await import('../../src/modules/credits/credit.service.js');
+  const credits = await import('../../src/modules/credits/services/credit.service.js');
   const commerce = await import('../../src/modules/commerce/index.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
-  const posters = await import('../../src/modules/shops/poster.service.js');
+  const posters = await import('../../src/modules/shops/services/poster.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
   const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
   const DAY = 86_400_000;
@@ -319,7 +319,7 @@ test('notifications: activity flows between users', async () => {
   const { prisma } = await import('../../src/lib/prisma.js');
   const push = await import('../../src/modules/notifications/notification.push.js');
   const profile = await import('../../src/modules/users/services/profile.service.js');
-  const shops = await import('../../src/modules/shops/shop.service.js');
+  const shops = await import('../../src/modules/shops/services/shop.service.js');
   const favorites = await import('../../src/modules/listings/services/favorite.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
   const feed = await import('../../src/modules/feeds/services/feed.service.js');

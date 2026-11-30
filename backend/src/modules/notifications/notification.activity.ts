@@ -2,8 +2,8 @@ import type { Prisma } from '@prisma/client';
 import type { DomainEvents } from '../../common/events/domain-events.js';
 import type { ListingModeration } from '../listings/index.js';
 import { pushToUsers } from './notification.push.js';
-import * as repository from './notification.repository.js';
-import { notify, notifyGrouped } from './notification.service.js';
+import * as repository from './repositories/notification.repository.js';
+import { notify, notifyGrouped } from './services/notification.service.js';
 
 /**
  * Mục 3: hoạt động giữa người dùng. Các loại không push (theo cột Push của tài liệu luồng) nằm trong IN_APP_ONLY_TYPES.

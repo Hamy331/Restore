@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { findWard } from '../src/modules/catalog/catalog.service.js';
+import { findWard } from '../src/modules/catalog/services/catalog.service.js';
 import { listingLocation } from '../src/modules/catalog/catalog.validator.js';
 import { DEMO_PASSWORD, demoImages } from './seed/demo.js';
 import { seedUuid } from './seed/seed-id.js';

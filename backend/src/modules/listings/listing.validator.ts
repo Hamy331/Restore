@@ -1,4 +1,4 @@
-import { isListingVideoUrl } from '../media/listing-video.service.js';
+import { isListingVideoUrl } from '../media/services/listing-video.service.js';
 import { ListingCondition, ListingStatus, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';

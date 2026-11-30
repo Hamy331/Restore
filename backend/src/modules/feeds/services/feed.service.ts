@@ -4,7 +4,7 @@ import { id, input, page, searchQuery } from '../feed.validator.js';
 import { setPostLike } from '../repositories/feed.repository.js';
 import { serialize, slice } from '../feed.dto.js';
 import { emit } from '../../../common/events/domain-events.js';
-import { assertCanPost } from '../../shops/my-shop.service.js';
+import { assertCanPost } from '../../shops/services/my-shop.service.js';
 export { slice } from '../feed.dto.js';
 export { followingFilter, setPostLike } from '../repositories/feed.repository.js';
 

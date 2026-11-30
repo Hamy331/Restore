@@ -1,6 +1,6 @@
 import { CreditBucket, CreditHoldStatus, CreditTxnType } from '@prisma/client';
 import { AppError } from '../../common/errors/app-error.js';
-import type { Db } from './credit.repository.js';
+import type { Db } from './repositories/credit.repository.js';
 import { BONUS_TTL_MS, PAID_TTL_MS, summarizeWallet } from './credit.type.js';
 
 /**

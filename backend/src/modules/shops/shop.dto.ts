@@ -1,5 +1,5 @@
 import type { ShopBanner } from '@prisma/client';
-import type { ShopRecord } from './shop.repository.js';
+import type { ShopRecord } from './repositories/shop.repository.js';
 import { shopDisplayName } from './shop-name.js';
 
 /**
