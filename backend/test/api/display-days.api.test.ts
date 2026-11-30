@@ -22,8 +22,8 @@ test('display days: choose days and start, pay for extra days, scheduled start, 
 
   const quota = (await api.get('/listings/posting-quota', { token })).body.data;
   const other = quota.categories.find((item: { categoryId: string }) => item.categoryId === 'other');
-  assert.deepEqual([other.displayDays, other.maxDisplayDays, other.dayPackCredits, other.extendCredits], [45, 120, 4, 4]);
-  assert.deepEqual(quota.display.packs.map((p: { days: number }) => p.days), [30, 60, 90]);
+  assert.deepEqual([other.displayDays, other.maxDisplayDays, other.dayPackCredits, other.extendCredits], [45, 120, 6, 6]);
+  assert.deepEqual(quota.display.packs.map((p: { days: number }) => p.days), [30, 60]);
   assert.equal(quota.display.autoExtend, false);
 
   const tooMany = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), displayDays: 121 } });
@@ -35,18 +35,18 @@ test('display days: choose days and start, pay for extra days, scheduled start, 
   assert.equal(poor.body.code, 'NOT_ENOUGH_CREDITS');
   await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 20, note: 'test' } });
 
-  // 75 ngày = 45 miễn phí + mốc 30 ngày (4 xu), hẹn bắt đầu sau 3 ngày
+  // 75 ngày = 45 miễn phí + mốc 30 ngày (6 xu, nhóm giá "khác"), hẹn bắt đầu sau 3 ngày
   const startsAt = new Date(Date.now() + 3 * DAY);
   const created = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), displayDays: 75, startsAt: startsAt.toISOString() } });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   assert.deepEqual([created.body.data.displayDays, created.body.data.paidDays, created.body.data.paidCredits], [75, 30, 0]);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [16, 4]);
+  assert.deepEqual([(await wallet()).available, (await wallet()).held], [14, 6]);
 
   assert.equal((await approve(created.body.data.id)).status, 200);
   const waiting = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;
   assert.equal(waiting.status, 'HIDDEN', 'chưa tới ngày hẹn thì chờ');
   assert.equal(new Date(waiting.expiresAt).getTime(), startsAt.getTime() + 75 * DAY);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [16, 0]);
+  assert.deepEqual([(await wallet()).available, (await wallet()).held], [14, 0]);
 
   assert.equal(await publishScheduledListings(new Date(startsAt.getTime() + 1000)), 1);
   const shown = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;

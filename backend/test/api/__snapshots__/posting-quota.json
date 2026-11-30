@@ -5,7 +5,9 @@
       "success": true,
       "data": {
         "tier": "PERSONAL",
-        "displayDays": 60,
+        "accountType": "personal",
+        "quotaMultiplierPercent": 100,
+        "displayDays": 45,
         "recentWindowDays": 30,
         "businessLimit": 30,
         "daily": {
@@ -24,15 +26,13 @@
           "packs": [
             {
               "days": 30,
-              "discountPercent": 10
+              "discountPercent": 0,
+              "vnd": 12000
             },
             {
               "days": 60,
-              "discountPercent": 20
-            },
-            {
-              "days": 90,
-              "discountPercent": 30
+              "discountPercent": 13,
+              "vnd": 21000
             }
           ],
           "freeDaysPercent": 100,
@@ -40,162 +40,732 @@
           "autoExtend": false,
           "maxStartDelayDays": 14
         },
-        "accountType": "personal",
         "defaultLimit": 2,
         "total": {
           "used": 0,
-          "limit": 5
+          "limit": 124
         },
         "categories": [
           {
             "categoryId": "appliances",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 10,
-            "extendCredits": 8,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 13,
+            "boostCredits": 13,
             "displayDays": 45,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
             "maxDisplayDays": 180,
-            "dayPackCredits": 8
+            "dayPackCredits": 12,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "books",
             "used": 0,
-            "limit": 3,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 6,
-            "extraCredits": 5,
-            "extendCredits": 3,
-            "displayDays": 60,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 3
+            "blockedBy": null
           },
           {
             "categoryId": "electronics",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 11,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 13,
+            "boostCredits": 13,
             "displayDays": 45,
+            "maxDisplayDays": 180,
+            "dayPackCredits": 12,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 12
+            "blockedBy": null
           },
           {
             "categoryId": "fashion",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
-            "displayDays": 30,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
-            "maxDisplayDays": 90,
-            "dayPackCredits": 4
+            "blockedBy": null
           },
           {
             "categoryId": "furniture",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 10,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
             "extendCredits": 6,
-            "displayDays": 60,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 6
+            "blockedBy": null
           },
           {
             "categoryId": "other",
             "used": 0,
             "limit": 2,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
+            "recentLimit": 0,
+            "groupIds": [
+              "test-antiques"
+            ],
+            "extraCredits": 9,
+            "boostCredits": 9,
             "displayDays": 45,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "pets",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 10,
-            "extendCredits": 8,
-            "displayDays": 21,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
-            "maxDisplayDays": 60,
-            "dayPackCredits": 8
+            "blockedBy": null
           },
           {
             "categoryId": "phones",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 14,
-            "displayDays": 30,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
             "maxDisplayDays": 120,
-            "dayPackCredits": 15
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "sports",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
             "displayDays": 45,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "vehicles",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 14,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 20,
+            "boostCredits": 20,
             "displayDays": 30,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
             "maxDisplayDays": 180,
-            "dayPackCredits": 15
+            "dayPackCredits": 15,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 15000
+              },
+              {
+                "days": 60,
+                "discountPercent": 10,
+                "vnd": 27000
+              }
+            ],
+            "extendCredits": 15,
+            "freeAvailable": true,
+            "blockedBy": null
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "test-antiques",
+            "name": "Đồ cổ",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": "other",
+            "extraCredits": 9,
+            "members": [
+              {
+                "subcategoryId": "do-co",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "vehicles-main",
+            "name": "Ô tô · Xe máy · Xe tải và phương tiện khác",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 1,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "o-to",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-may",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-tai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phuong-tien-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "bicycles",
+            "name": "Xe đạp",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 5,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "xe-dap",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "car-parts",
+            "name": "Phụ tùng ô tô",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 25,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "part_type",
+                "attributeValue": "car"
+              }
+            ]
+          },
+          {
+            "groupId": "other-vehicle-parts",
+            "name": "Phụ tùng xe máy · Phụ tùng xe còn lại",
+            "cycleMonths": 3,
+            "used": 0,
+            "limit": 12,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "phones",
+            "name": "Điện thoại · Máy tính bảng · Thiết bị đeo",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "dien-thoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-bang",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-deo",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "computers",
+            "name": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "laptop",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-de-ban",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "linh-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "media-appliances",
+            "name": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 10,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "may-anh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tivi-am-thanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-giat",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "live-pets",
+            "name": "Thú cưng sống",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ga",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "chim",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "meo",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thu-cung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "instruments-equipment",
+            "name": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 5,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "nhac-cu",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-chuyen-dung",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "home-accessories",
+            "name": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 10,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ban-ghe",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-ke",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giuong-nem",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "bep-do-dien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dung-cu-bep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quat",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "den",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cay-canh-trang-tri",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-ve-sinh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "gia-dung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dong-ho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "nuoc-hoa",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thoi-trang",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "office-gaming-pet-supplies",
+            "name": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "do-dung-van-phong",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-game",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thuc-an",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "hobbies-fashion",
+            "name": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 20,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "sach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "the-thao-da-ngoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-suu-tam",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "so-thich-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quan-ao",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giay-dep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tui-xach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "me-va-be",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
           }
         ]
       }
@@ -217,7 +787,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -256,6 +826,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
@@ -296,7 +867,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -335,6 +906,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
@@ -363,16 +935,19 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Chuyên mục này chỉ được 2 tin miễn phí đang hiển thị.",
+      "error": "Bạn đã dùng hết 2 lượt đăng miễn phí của nhóm \"Đồ cổ\" trong kỳ này.",
       "code": "POSTING_LIMIT_REACHED",
       "details": {
         "categoryId": "other",
+        "groupId": "test-antiques",
+        "groupName": "Đồ cổ",
         "blockedBy": "CATEGORY",
         "used": 2,
         "limit": 2,
+        "cycleEndsAt": "<date>",
         "totalUsed": 2,
-        "totalLimit": 5,
-        "extraCredits": 5,
+        "totalLimit": 124,
+        "extraCredits": 9,
         "available": 0
       }
     }
@@ -381,12 +956,12 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 5 xu để đăng tin này, ví của bạn còn 0 xu.",
+      "error": "Cần 9 xu để đăng tin này, ví của bạn còn 0 xu.",
       "code": "NOT_ENOUGH_CREDITS",
       "details": {
-        "required": 5,
+        "required": 9,
         "available": 0,
-        "missing": 5
+        "missing": 9
       }
     }
   },
@@ -406,7 +981,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -445,6 +1020,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
@@ -462,7 +1038,7 @@
         },
         "isPartner": false,
         "shopSummary": null,
-        "paidCredits": 5,
+        "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
@@ -497,7 +1073,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "HIDDEN",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -536,6 +1112,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -575,7 +1152,7 @@
       }
     }
   },
-  "reactivate free": {
+  "reactivate same cycle": {
     "status": 200,
     "body": {
       "success": true,
@@ -591,7 +1168,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -630,6 +1207,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -660,16 +1238,19 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Chuyên mục này chỉ được 2 tin miễn phí đang hiển thị.",
+      "error": "Bạn đã dùng hết 2 lượt đăng miễn phí của nhóm \"Đồ cổ\" trong kỳ này.",
       "code": "POSTING_LIMIT_REACHED",
       "details": {
         "categoryId": "other",
+        "groupId": "test-antiques",
+        "groupName": "Đồ cổ",
         "blockedBy": "CATEGORY",
         "used": 2,
         "limit": 2,
+        "cycleEndsAt": "<date>",
         "totalUsed": 2,
-        "totalLimit": 5,
-        "extraCredits": 5,
+        "totalLimit": 124,
+        "extraCredits": 9,
         "available": 50
       }
     }
@@ -690,7 +1271,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -729,6 +1310,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -748,7 +1330,7 @@
         },
         "isPartner": false,
         "shopSummary": null,
-        "paidCredits": 5,
+        "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
@@ -771,7 +1353,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -810,6 +1392,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -829,7 +1412,7 @@
         },
         "isPartner": false,
         "shopSummary": null,
-        "paidCredits": 5,
+        "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
@@ -882,7 +1465,7 @@
         "meetUp": true,
         "ownerId": "user-buyer",
         "categoryId": "other",
-        "subcategoryId": null,
+        "subcategoryId": "do-co",
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
@@ -921,6 +1504,7 @@
           "id": "other",
           "name": "Khác"
         },
+        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -940,7 +1524,7 @@
         },
         "isPartner": false,
         "shopSummary": null,
-        "paidCredits": 5,
+        "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
@@ -953,8 +1537,9 @@
       "success": true,
       "data": {
         "listingId": "<uuid>",
+        "days": 1,
         "free": false,
-        "credits": 4,
+        "credits": 9,
         "startsAt": "<date>",
         "endsAt": "<date>",
         "freeLeft": 0
@@ -965,7 +1550,7 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Tin vừa được đẩy, mỗi tin đẩy tối đa 1 lần mỗi ngày.",
+      "error": "Tin đang được đẩy, chờ hết lượt đẩy hiện tại rồi đẩy tiếp.",
       "code": "BOOST_TOO_SOON",
       "details": {
         "availableAt": "<date>"
@@ -980,113 +1565,100 @@
       "code": "LISTING_NOT_FOUND"
     }
   },
-  "boost free": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "listingId": "<uuid>",
-        "free": true,
-        "credits": 0,
-        "startsAt": "<date>",
-        "endsAt": "<date>",
-        "freeLeft": 0
-      }
-    }
-  },
-  "boost discounted": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "listingId": "<uuid>",
-        "free": false,
-        "credits": 2,
-        "startsAt": "<date>",
-        "endsAt": "<date>",
-        "freeLeft": 0
-      }
-    }
-  },
   "feature quote": {
     "status": 200,
     "body": {
       "success": true,
       "data": {
         "listingId": "<uuid>",
+        "professional": false,
         "discountPercent": 0,
-        "available": 34,
+        "available": 24,
         "runningUntil": null,
         "options": [
           {
             "packageId": "featured-1",
             "durationDays": 1,
-            "credits": 8
-          },
-          {
-            "packageId": "featured-3",
-            "durationDays": 3,
-            "credits": 23
-          },
-          {
-            "packageId": "featured-7",
-            "durationDays": 7,
-            "credits": 50
+            "credits": 20,
+            "kind": "START"
           }
         ]
       }
     }
   },
-  "feature not enough": {
+  "feature without Professional": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.",
+      "code": "PROFESSIONAL_REQUIRED"
+    }
+  },
+  "feature extend before start": {
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 50 xu để đăng tin này, ví của bạn còn 34 xu.",
-      "code": "NOT_ENOUGH_CREDITS",
-      "details": {
-        "required": 50,
-        "available": 34,
-        "missing": 16
-      }
+      "error": "Đăng vào Spotlight 24 giờ trước, sau đó mới gia hạn thêm.",
+      "code": "SPOTLIGHT_START_REQUIRED"
     }
   },
-  "feature bump package": {
-    "status": 404,
-    "body": {
-      "success": false,
-      "error": "Gói tin ưu tiên không còn bán.",
-      "code": "PROMOTION_PACKAGE_NOT_FOUND"
-    }
-  },
-  "feature bad body": {
-    "status": 400,
-    "body": {
-      "success": false,
-      "error": "Gói tin ưu tiên không hợp lệ.",
-      "code": "INVALID_PACKAGE"
-    }
-  },
-  "feature 3 days": {
+  "feature start": {
     "status": 200,
     "body": {
       "success": true,
       "data": {
         "listingId": "<uuid>",
-        "packageId": "featured-3",
-        "credits": 23,
+        "packageId": "featured-1",
+        "kind": "START",
+        "credits": 20,
         "startsAt": "<date>",
         "endsAt": "<date>"
       }
     }
   },
-  "feature again": {
+  "feature extend quote": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "listingId": "<uuid>",
+        "professional": true,
+        "discountPercent": 0,
+        "available": 4,
+        "runningUntil": "<date>",
+        "options": [
+          {
+            "packageId": "featured-1",
+            "durationDays": 1,
+            "credits": 15,
+            "kind": "EXTEND"
+          },
+          {
+            "packageId": "featured-3",
+            "durationDays": 3,
+            "credits": 40,
+            "kind": "EXTEND"
+          },
+          {
+            "packageId": "featured-7",
+            "durationDays": 7,
+            "credits": 90,
+            "kind": "EXTEND"
+          }
+        ]
+      }
+    }
+  },
+  "feature extend not enough": {
     "status": 409,
     "body": {
       "success": false,
-      "error": "Tin đang ở mục Hot sale.",
-      "code": "FEATURE_ALREADY_ACTIVE",
+      "error": "Cần 15 xu để đăng tin này, ví của bạn còn 4 xu.",
+      "code": "NOT_ENOUGH_CREDITS",
       "details": {
-        "availableAt": "<date>"
+        "required": 15,
+        "available": 4,
+        "missing": 11
       }
     }
   },
@@ -1096,15 +1668,17 @@
       "success": true,
       "data": {
         "tier": "PERSONAL",
-        "displayDays": 60,
+        "accountType": "personal",
+        "quotaMultiplierPercent": 100,
+        "displayDays": 45,
         "recentWindowDays": 30,
         "businessLimit": 30,
         "daily": {
-          "used": 3,
+          "used": 4,
           "limit": 3
         },
         "wallet": {
-          "available": 7
+          "available": 15
         },
         "boost": {
           "freePerMonth": 0,
@@ -1115,15 +1689,13 @@
           "packs": [
             {
               "days": 30,
-              "discountPercent": 10
+              "discountPercent": 0,
+              "vnd": 12000
             },
             {
               "days": 60,
-              "discountPercent": 20
-            },
-            {
-              "days": 90,
-              "discountPercent": 30
+              "discountPercent": 13,
+              "vnd": 21000
             }
           ],
           "freeDaysPercent": 100,
@@ -1131,162 +1703,732 @@
           "autoExtend": false,
           "maxStartDelayDays": 14
         },
-        "accountType": "personal",
         "defaultLimit": 2,
         "total": {
           "used": 2,
-          "limit": 5
+          "limit": 124
         },
         "categories": [
           {
             "categoryId": "appliances",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 10,
-            "extendCredits": 8,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 13,
+            "boostCredits": 13,
             "displayDays": 45,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
             "maxDisplayDays": 180,
-            "dayPackCredits": 8
+            "dayPackCredits": 12,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "books",
             "used": 0,
-            "limit": 3,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 6,
-            "extraCredits": 5,
-            "extendCredits": 3,
-            "displayDays": 60,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 3
+            "blockedBy": null
           },
           {
             "categoryId": "electronics",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 11,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 13,
+            "boostCredits": 13,
             "displayDays": 45,
+            "maxDisplayDays": 180,
+            "dayPackCredits": 12,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 12000
+              },
+              {
+                "days": 60,
+                "discountPercent": 13,
+                "vnd": 21000
+              }
+            ],
+            "extendCredits": 12,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 12
+            "blockedBy": null
           },
           {
             "categoryId": "fashion",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
-            "displayDays": 30,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
-            "maxDisplayDays": 90,
-            "dayPackCredits": 4
+            "blockedBy": null
           },
           {
             "categoryId": "furniture",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 10,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
             "extendCredits": 6,
-            "displayDays": 60,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 6
+            "blockedBy": null
           },
           {
             "categoryId": "other",
             "used": 2,
             "limit": 2,
-            "recentUsed": 1,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
+            "recentUsed": 0,
+            "recentLimit": 0,
+            "groupIds": [
+              "test-antiques"
+            ],
+            "extraCredits": 9,
+            "boostCredits": 9,
             "displayDays": 45,
-            "freeAvailable": false,
-            "blockedBy": "CATEGORY",
-            "boostCredits": 4,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": false,
+            "blockedBy": "CATEGORY"
           },
           {
             "categoryId": "pets",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 10,
-            "extendCredits": 8,
-            "displayDays": 21,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
+            "maxDisplayDays": 120,
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
             "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 6,
-            "maxDisplayDays": 60,
-            "dayPackCredits": 8
+            "blockedBy": null
           },
           {
             "categoryId": "phones",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 14,
-            "displayDays": 30,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
+            "displayDays": 45,
             "maxDisplayDays": 120,
-            "dayPackCredits": 15
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "sports",
             "used": 0,
-            "limit": 2,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 4,
-            "extraCredits": 5,
-            "extendCredits": 4,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 9,
+            "boostCredits": 9,
             "displayDays": 45,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 4,
             "maxDisplayDays": 120,
-            "dayPackCredits": 4
+            "dayPackCredits": 6,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 6000
+              },
+              {
+                "days": 60,
+                "discountPercent": 17,
+                "vnd": 10000
+              }
+            ],
+            "extendCredits": 6,
+            "freeAvailable": true,
+            "blockedBy": null
           },
           {
             "categoryId": "vehicles",
             "used": 0,
-            "limit": 1,
+            "limit": 0,
             "recentUsed": 0,
-            "recentLimit": 2,
-            "extraCredits": 15,
-            "extendCredits": 14,
+            "recentLimit": 0,
+            "groupIds": [],
+            "extraCredits": 20,
+            "boostCredits": 20,
             "displayDays": 30,
-            "freeAvailable": true,
-            "blockedBy": null,
-            "boostCredits": 10,
             "maxDisplayDays": 180,
-            "dayPackCredits": 15
+            "dayPackCredits": 15,
+            "dayPacks": [
+              {
+                "days": 30,
+                "discountPercent": 0,
+                "vnd": 15000
+              },
+              {
+                "days": 60,
+                "discountPercent": 10,
+                "vnd": 27000
+              }
+            ],
+            "extendCredits": 15,
+            "freeAvailable": true,
+            "blockedBy": null
+          }
+        ],
+        "groups": [
+          {
+            "groupId": "test-antiques",
+            "name": "Đồ cổ",
+            "cycleMonths": 1,
+            "used": 2,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": false,
+            "categoryId": "other",
+            "extraCredits": 9,
+            "members": [
+              {
+                "subcategoryId": "do-co",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "vehicles-main",
+            "name": "Ô tô · Xe máy · Xe tải và phương tiện khác",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 1,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "o-to",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-may",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "xe-tai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phuong-tien-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "bicycles",
+            "name": "Xe đạp",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 5,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "xe-dap",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "car-parts",
+            "name": "Phụ tùng ô tô",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 25,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "part_type",
+                "attributeValue": "car"
+              }
+            ]
+          },
+          {
+            "groupId": "other-vehicle-parts",
+            "name": "Phụ tùng xe máy · Phụ tùng xe còn lại",
+            "cycleMonths": 3,
+            "used": 0,
+            "limit": 12,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "phu-tung-xe",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "phones",
+            "name": "Điện thoại · Máy tính bảng · Thiết bị đeo",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "dien-thoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-bang",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-deo",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "computers",
+            "name": "Laptop · Máy tính để bàn · Phụ kiện và linh kiện",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "laptop",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-tinh-de-ban",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "linh-kien",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "media-appliances",
+            "name": "Máy ảnh và máy quay · Tivi và âm thanh · Điện lạnh",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 10,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "may-anh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tivi-am-thanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-lanh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "may-giat",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "live-pets",
+            "name": "Thú cưng sống",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 2,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ga",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "chim",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "meo",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thu-cung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "instruments-equipment",
+            "name": "Nhạc cụ · Đồ chuyên dụng và giống nuôi trồng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 5,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "nhac-cu",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-chuyen-dung",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "home-accessories",
+            "name": "Nội thất và cây cảnh · Đồng hồ, nước hoa và phụ kiện thời trang",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 10,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "ban-ghe",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tu-ke",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giuong-nem",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "bep-do-dien",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dung-cu-bep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quat",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "den",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "cay-canh-trang-tri",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-ve-sinh",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "gia-dung-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "dong-ho",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "nuoc-hoa",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thoi-trang",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "office-gaming-pet-supplies",
+            "name": "Đồ dùng văn phòng · Thiết bị chơi game · Phụ kiện, thức ăn và dịch vụ thú cưng",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 15,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "do-dung-van-phong",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "thiet-bi-game",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "phu-kien-thuc-an",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
+          },
+          {
+            "groupId": "hobbies-fashion",
+            "name": "Sách · Thể thao · Sưu tầm · Sở thích khác · Quần áo · Giày dép · Túi xách · Mẹ và bé",
+            "cycleMonths": 1,
+            "used": 0,
+            "limit": 20,
+            "cycleStartsAt": "<date>",
+            "cycleEndsAt": "<date>",
+            "freeAvailable": true,
+            "categoryId": null,
+            "extraCredits": null,
+            "members": [
+              {
+                "subcategoryId": "sach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "the-thao-da-ngoai",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "do-suu-tam",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "so-thich-khac",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "quan-ao",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "giay-dep",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "tui-xach",
+                "attributeKey": "",
+                "attributeValue": ""
+              },
+              {
+                "subcategoryId": "me-va-be",
+                "attributeKey": "",
+                "attributeValue": ""
+              }
+            ]
           }
         ]
       }

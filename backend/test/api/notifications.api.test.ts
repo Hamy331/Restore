@@ -205,7 +205,6 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const { prisma } = await import('../../src/lib/prisma.js');
   const credits = await import('../../src/modules/credits/credit.service.js');
   const commerce = await import('../../src/modules/commerce/index.js');
-  const promotions = await import('../../src/modules/commerce/services/promotion.service.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
   const posters = await import('../../src/modules/shops/poster.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
@@ -277,14 +276,6 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   assert.equal(ended.length, 1);
   assert.deepEqual([ended[0].body, ended[0].link], ['Tin "Tủ sách gỗ" đã hết thời gian đẩy.', `/boost/${listing.id}`]);
 
-  // 2.7 admin từ chối đơn đẩy tin
-  const promoOrder = await prisma.promotionOrder.create({ data: { userId: 'user-buyer', listingId: listing.id, packageId: 'featured-3', amount: 30_000 } });
-  await promotions.rejectPromotionOrder('user-admin', promoOrder.id, 'Chưa nhận được thanh toán');
-  const orderRejected = await of('user-buyer', 'ORDER_REJECTED');
-  assert.equal(orderRejected.length, 1);
-  assert.deepEqual([data(orderRejected[0]).orderKind, data(orderRejected[0]).reason, orderRejected[0].link],
-    ['PROMOTION_ORDER', 'Chưa nhận được thanh toán', '/boost']);
-
   // 2.8 mua gói bằng xu; 2.9 gói sắp hết hạn, đã hết hạn (mỗi mốc một lần)
   const plan = await prisma.storePackage.findFirstOrThrow({ where: { tier: { not: 'PERSONAL' } }, orderBy: { monthlyPrice: 'asc' } });
   await store.subscribeWithCredits('user-buyer', { packageId: plan.id, categoryId: 'furniture' });
@@ -314,7 +305,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
 
   // Tất cả nằm ở nhóm Ví Xu (trừ thông báo từ chối tin)
   const wallet = await api.get('/notifications?group=wallet&limit=50', { token: tokens.buyer });
-  assert.equal(wallet.body.data.length, 12);
+  // Đơn đẩy tin chờ duyệt đã bỏ nên không còn thông báo từ chối đơn đẩy tin
+  assert.equal(wallet.body.data.length, 11);
   assert.ok(wallet.body.data.every((item: { group: string }) => item.group === 'wallet'));
 });
 
