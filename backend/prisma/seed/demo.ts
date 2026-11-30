@@ -37,7 +37,6 @@ export type DemoListing = {
   isNegotiable?: boolean;
   /** Gắn gói Tin ưu tiên 7 ngày để hiện ở "Dành cho bạn" */
   featured?: boolean;
-  imageCount?: number;
 };
 
 export const DEMO_LISTINGS: DemoListing[] = [
@@ -99,6 +98,3 @@ export const DEMO_BANNERS = [
   { id: 'demo-banner-3', title: 'Black Friday', imageUrl: 'assets/images/banners/banner-black-friday.jpg', route: '/create-listing/category', sortOrder: 2 },
 ];
 
-/** Ảnh minh họa (picsum.photos, cố định theo seed nên lần nào cũng ra cùng ảnh) */
-export const demoImages = (key: string, count = 3) =>
-  Array.from({ length: count }, (_, index) => `https://picsum.photos/seed/restore-${key}-${index + 1}/800/800`);
