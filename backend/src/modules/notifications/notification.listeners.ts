@@ -20,8 +20,8 @@ function moderationNotice({ listingId, title, action, reason, edit, scheduled }:
   switch (action) {
     case 'APPROVE':
       return scheduled
-        ? notice('LISTING_APPROVED', 'Tin đã được duyệt', `Tin ${quoted} sẽ tự hiển thị vào ngày hẹn đăng.`, '/account')
-        : notice('LISTING_APPROVED', 'Tin đã được duyệt', `Tin ${quoted} đã hiển thị với người mua.`, detailPath);
+        ? notice('LISTING_APPROVED', 'Tin đăng được duyệt thành công', `Tin ${quoted} sẽ tự hiển thị vào ngày hẹn đăng.`, '/account')
+        : notice('LISTING_APPROVED', 'Tin đăng được duyệt thành công', `Tin ${quoted} đã được duyệt, xem ngay!`, detailPath);
     case 'REJECT':
       return notice('LISTING_REJECTED', 'Tin bị từ chối', `Tin ${quoted} không được duyệt.${why}`, editPath);
     case 'REQUEST_CHANGES':
