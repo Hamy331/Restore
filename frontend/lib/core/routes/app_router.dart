@@ -1,4 +1,5 @@
 import 'package:restore/modules/content/views/community_content_view.dart';
+import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dart';
 import 'package:restore/modules/credits/views/credit_history/credit_history_view.dart';
 import 'package:restore/modules/notifications/views/notifications/notifications_view.dart';
@@ -522,7 +523,8 @@ GoRouter createAppRouter(
             child: const SavedListingsView(recent: true),
           ),
         ),
-        // Tin của một danh mục; extra là CategoryModel vừa bấm (tuỳ chọn)
+        // Tin của một danh mục (id `all`: mọi danh mục); extra là CategoryModel
+        // vừa bấm hoặc ListingFilter giữ lại khi bỏ lọc danh mục (tuỳ chọn)
         GoRoute(
           path: CategoryDetailView.path,
           parentNavigatorKey: _frameNavigatorKey,
@@ -532,8 +534,12 @@ GoRouter createAppRouter(
               categoryId: state.pathParameters['id']!,
               subcategoryId: state.uri.queryParameters['sub'],
               fromSearch: state.uri.queryParameters['from'] == 'search',
+              fromAll: state.uri.queryParameters['from'] == 'all',
               category: state.extra is CategoryModel
                   ? state.extra! as CategoryModel
+                  : null,
+              filter: state.extra is ListingFilter
+                  ? state.extra! as ListingFilter
                   : null,
             ),
           ),

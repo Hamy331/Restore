@@ -47,7 +47,9 @@ class CategoryDetailCubit extends Cubit<CategoryDetailState> {
       CategoryDetailState(
         categoryId: id,
         category: category,
-        filter: state.filter.withCategory(id).withSubcategory(subcategoryId),
+        filter: state.filter
+            .withCategory(CategoryDetailState.filterCategoryIdOf(id))
+            .withSubcategory(subcategoryId),
       ),
     );
     _reload();
@@ -72,7 +74,10 @@ class CategoryDetailCubit extends Cubit<CategoryDetailState> {
 
   /// Nhận bộ lọc từ sheet Bộ lọc đầy đủ. Danh mục luôn giữ theo trang.
   void applyFilter(ListingFilter filter) {
-    final locked = filter.copyWith(categoryId: () => state.categoryId);
+    final locked = filter.copyWith(
+      categoryId: () =>
+          CategoryDetailState.filterCategoryIdOf(state.categoryId),
+    );
     if (locked == state.filter) return;
     _applyFilter(locked);
   }
@@ -159,15 +164,19 @@ class CategoryDetailCubit extends Cubit<CategoryDetailState> {
     }
     try {
       final category = state.category;
+      // Trang mọi danh mục: không có thông tin danh mục và mục Hot sale
+      final all = state.isAllCategories;
       final (loadedCategory, result, hotItems) = await (
-        category != null
+        category != null || all
             ? Future.value(category)
             : _repository.getCategory(state.categoryId),
         _repository.getListings(state.filter),
         // Lỗi mục Hot sale không làm hỏng cả trang
-        _repository
-            .getHotSale(state.categoryId)
-            .catchError((Object _) => <ListingCardItem>[]),
+        all
+            ? Future.value(const <ListingCardItem>[])
+            : _repository
+                  .getHotSale(state.categoryId)
+                  .catchError((Object _) => <ListingCardItem>[]),
       ).wait;
       if (requestId != _requestId) return;
       emit(

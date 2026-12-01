@@ -8,6 +8,7 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
+import 'package:restore/modules/listings/repositories/category_repository.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alert_create/wanted_alert_create_view.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -41,6 +42,8 @@ class CategoryDetailMobileView extends StatefulWidget {
     super.key,
     this.wide = false,
     this.fromSearch = false,
+    this.fromAll = false,
+    this.categoryRepository,
   });
 
   /// Web desktop: đặt trong khung giữa màn hình (header site ở trên)
@@ -48,6 +51,12 @@ class CategoryDetailMobileView extends StatefulWidget {
 
   /// Mở từ trang tìm kiếm: chạm ô tìm kiếm thì quay lại trang đó
   final bool fromSearch;
+
+  /// Mở từ trang mọi danh mục: quay lại / bỏ lọc danh mục thì về trang đó
+  final bool fromAll;
+
+  /// Danh mục cho bảng chọn danh mục; null là API
+  final CategoryRepository? categoryRepository;
 
   @override
   State<CategoryDetailMobileView> createState() =>
@@ -93,7 +102,55 @@ class _CategoryDetailMobileViewState extends State<CategoryDetailMobileView> {
 
   CategoryDetailCubit get _cubit => context.read<CategoryDetailCubit>();
 
-  void _back() => context.canPop() ? context.pop() : context.go('/home');
+  /// Quay lại. Trang của một danh mục mở thẳng (VD từ Home) thì về trang
+  /// mọi danh mục để chọn danh mục cha khác; mở từ trang mọi danh mục hoặc
+  /// trang tìm kiếm thì trở về trang đó.
+  void _back() {
+    final returns = widget.fromAll || widget.fromSearch;
+    if (!_cubit.state.isAllCategories && !returns) {
+      _showAllCategories();
+      return;
+    }
+    context.canPop() ? context.pop() : context.go('/home');
+  }
+
+  /// Bỏ lọc danh mục cha (× trên chip, "Tất cả danh mục"): ở lại xem tin của
+  /// mọi danh mục, giữ các tiêu chí còn lại (giá, khu vực, sắp xếp...)
+  void _clearCategory() {
+    if (widget.fromAll && context.canPop()) {
+      context.pop(_cubit.state.filter.withCategory(null));
+      return;
+    }
+    _showAllCategories();
+  }
+
+  /// Thay trang này bằng trang mọi danh mục
+  void _showAllCategories() => context.replace(
+    CategoryDetailView.allLocation(fromSearch: widget.fromSearch),
+    extra: _cubit.state.filter.withCategory(null),
+  );
+
+  /// Chọn danh mục cha khác trong bảng chọn. Từ trang mọi danh mục thì mở
+  /// trang danh mục đè lên (quay lại là về đây, bỏ lọc ở đó thì nhận lại bộ
+  /// lọc), còn trang danh mục thì đổi sang danh mục mới tại chỗ.
+  Future<void> _switchCategory(CategoryModel category) async {
+    if (_cubit.state.isAllCategories) {
+      final filter = await context.push<ListingFilter>(
+        CategoryDetailView.location(category.id, fromAll: true),
+        extra: category,
+      );
+      if (filter != null && mounted) _cubit.applyFilter(filter);
+      return;
+    }
+    context.replace(
+      CategoryDetailView.location(
+        category.id,
+        fromSearch: widget.fromSearch,
+        fromAll: widget.fromAll,
+      ),
+      extra: category,
+    );
+  }
 
   /// Sheet Bộ lọc đầy đủ (nút "Lọc")
   Future<void> _openFilters() async {
@@ -137,16 +194,11 @@ class _CategoryDetailMobileViewState extends State<CategoryDetailMobileView> {
           state: state,
           grid: _grid,
           wide: widget.wide,
-          onBack: _back,
           onFilters: _openFilters,
           onFilterChanged: _cubit.applyFilter,
-          onSwitchCategory: (category) => context.replace(
-            CategoryDetailView.location(
-              category.id,
-              fromSearch: widget.fromSearch,
-            ),
-            extra: category,
-          ),
+          onSwitchCategory: _switchCategory,
+          onCloseCategory: state.isAllCategories ? null : _clearCategory,
+          categoryRepository: widget.categoryRepository,
           onClearAll: _cubit.clearFilters,
           onSort: _pickSort,
           onGridToggle: () => setState(() => _grid = !_grid),
@@ -175,7 +227,7 @@ class _CategoryDetailMobileViewState extends State<CategoryDetailMobileView> {
 
         final padding = MediaQuery.paddingOf(context);
         final name = state.category?.name.of(context) ?? '';
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        final page = AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: AppColors.surface,
@@ -249,6 +301,15 @@ class _CategoryDetailMobileViewState extends State<CategoryDetailMobileView> {
               ],
             ),
           ),
+        );
+        // Nút quay lại của hệ thống đi cùng đường với nút ← trên ô tìm kiếm
+        return PopScope(
+          canPop:
+              state.isAllCategories || widget.fromAll || widget.fromSearch,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: page,
         );
       },
     );
@@ -368,10 +429,11 @@ class _Header extends StatelessWidget {
     required this.state,
     required this.grid,
     required this.wide,
-    required this.onBack,
     required this.onFilters,
     required this.onFilterChanged,
     required this.onSwitchCategory,
+    required this.onCloseCategory,
+    required this.categoryRepository,
     required this.onClearAll,
     required this.onSort,
     required this.onGridToggle,
@@ -380,10 +442,13 @@ class _Header extends StatelessWidget {
   final CategoryDetailState state;
   final bool grid;
   final bool wide;
-  final VoidCallback onBack;
   final VoidCallback onFilters;
   final ValueChanged<ListingFilter> onFilterChanged;
   final ValueChanged<CategoryModel> onSwitchCategory;
+
+  /// Bỏ lọc danh mục cha; null ở trang mọi danh mục
+  final VoidCallback? onCloseCategory;
+  final CategoryRepository? categoryRepository;
   final VoidCallback onClearAll;
   final ValueChanged<BuildContext> onSort;
   final VoidCallback onGridToggle;
@@ -401,8 +466,10 @@ class _Header extends StatelessWidget {
           onChanged: onFilterChanged,
           onFilters: onFilters,
           onSwitchCategory: onSwitchCategory,
-          // Đang ở cả danh mục mà bấm × trên chip danh mục thì thoát trang
-          onCloseCategory: onBack,
+          // Bấm × trên chip danh mục (đang ở cả danh mục) hay chọn "Tất cả
+          // danh mục" thì ở lại, xem tin của mọi danh mục
+          onCloseCategory: onCloseCategory,
+          categoryRepository: categoryRepository,
           onClearAll: onClearAll,
         ),
         const SizedBox(height: 12),
