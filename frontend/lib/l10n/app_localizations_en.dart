@@ -3685,6 +3685,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditErrorGeneric => 'Something went wrong, please try again.';
 
   @override
+  String get creditErrorCancelUnconfirmed =>
+      'Can\'t cancel yet: ZaloPay hasn\'t confirmed whether this order was paid. Try again in a few minutes. If you paid, your points will be added.';
+
+  @override
   String get creditPackagesError => 'Couldn\'t load point packs';
 
   @override

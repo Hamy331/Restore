@@ -139,25 +139,89 @@ export async function createOrder(config: ZaloPayConfig, input: CreateOrderInput
   return { appTransId: params.app_trans_id, orderUrl: result.order_url };
 }
 
+/**
+ * Kết quả hỏi đơn:
+ *  - paid: đã trả.
+ *  - expired: ZaloPay báo đơn hết hạn (sub_return_code -54), không trả được nữa.
+ *  - processing: ZaloPay đang xử lý giao dịch, chưa biết kết quả.
+ *  - unpaid: chưa trả. Lần trả có thể đã lỗi (VD ví không đủ tiền) nhưng khách vẫn trả lại được tới khi hết hạn.
+ *  - unknown: lần hỏi bị lỗi (sai chữ ký, quá giới hạn gọi, cổng lỗi / bảo trì...), không nói gì về đơn.
+ */
 export type QueryResult =
   | { status: 'paid'; zpTransId: string; amount: number }
-  | { status: 'failed' }
-  | { status: 'pending' };
+  | { status: 'expired' }
+  | { status: 'processing' }
+  | { status: 'unpaid' }
+  | { status: 'unknown'; reason: string };
 
-type QueryResponse = { return_code: number; is_processing?: boolean; amount?: number; zp_trans_id?: number | string };
+export type QueryResponse = {
+  return_code: number; sub_return_code?: number; is_processing?: boolean; amount?: number; zp_trans_id?: number | string;
+};
 
-/** Hỏi trạng thái đơn. return_code 1 = đã trả, 2 = thất bại, 3 = chưa trả / đang xử lý */
+/** sub_return_code báo đơn đã hết hạn trên ZaloPay */
+const SUB_ORDER_EXPIRED = -54;
+
+/**
+ * sub_return_code của lỗi ở chính lần hỏi, không phải trạng thái đơn
+ * (bảng mã: https://docs.zalopay.vn/docs/developer-tools/knowledge-base/status-codes/):
+ * -92 app_trans_id sai, -101 không tìm thấy đơn, -401 dữ liệu sai, -402 sai app / chữ ký,
+ * -429 gọi quá nhiều, -500 lỗi hệ thống, -999 bảo trì.
+ */
+const SUB_REQUEST_ERRORS = new Set([-92, -101, -401, -402, -429, -500, -999]);
+
+/**
+ * Đọc kết quả hỏi đơn. return_code 1 = thành công, 2 = thất bại (xem sub_return_code), 3 = đang xử lý.
+ * return_code 2 không có nghĩa là đơn hỏng: chỉ -54 (hết hạn) là chắc chắn không trả được nữa.
+ */
+export function classifyQuery(result: QueryResponse): QueryResult {
+  if (result.return_code === 1) {
+    if (result.zp_trans_id != null && typeof result.amount === 'number') {
+      return { status: 'paid', zpTransId: String(result.zp_trans_id), amount: result.amount };
+    }
+    return { status: 'unknown', reason: 'success without zp_trans_id / amount' };
+  }
+  if (result.is_processing) return { status: 'processing' };
+  if (result.return_code === 3) return { status: 'unpaid' };
+  if (result.return_code === 2) {
+    if (result.sub_return_code === SUB_ORDER_EXPIRED) return { status: 'expired' };
+    if (result.sub_return_code != null && SUB_REQUEST_ERRORS.has(result.sub_return_code)) {
+      return { status: 'unknown', reason: `sub_return_code ${result.sub_return_code}` };
+    }
+    return { status: 'unpaid' };
+  }
+  return { status: 'unknown', reason: `return_code ${result.return_code}` };
+}
+
+/** Hỏi trạng thái đơn. Lỗi mạng / HTTP thì ném lỗi (người gọi coi như unknown) */
 export async function queryOrder(config: ZaloPayConfig, transId: string): Promise<QueryResult> {
   const result = await post<QueryResponse>(config, '/query', {
     app_id: config.appId,
     app_trans_id: transId,
     mac: hmac(config.key1, `${config.appId}|${transId}|${config.key1}`),
   });
-  if (result.return_code === 1 && result.zp_trans_id != null && typeof result.amount === 'number') {
-    return { status: 'paid', zpTransId: String(result.zp_trans_id), amount: result.amount };
+  return classifyQuery(result);
+}
+
+/**
+ * Chưa có kết quả chắc chắn (đang xử lý, hoặc hỏi lỗi) thì giữ đơn chờ để hỏi tiếp. Quá chừng này
+ * sau giờ hết hạn mà vẫn chưa rõ thì đóng: callback tới muộn vẫn cộng xu (markPaid nhận cả đơn đã đóng).
+ */
+export const UNSETTLED_GRACE_MS = 24 * 60 * 60 * 1000;
+
+/** Trạng thái cổng của một đơn; none = đơn không đi qua cổng ZaloPay (VietQR, giả lập) */
+export type GatewayStatus = QueryResult['status'] | 'none';
+
+/** Đơn đã quá hạn bên ReStore: có được đóng (EXPIRED) không, theo kết quả hỏi ZaloPay */
+export function canCloseExpired(status: GatewayStatus, expiresAt: Date, now: Date) {
+  switch (status) {
+    case 'paid':
+      return false;
+    case 'processing':
+    case 'unknown':
+      return now.getTime() - expiresAt.getTime() >= UNSETTLED_GRACE_MS;
+    default:
+      return true;
   }
-  if (result.return_code === 2 && !result.is_processing) return { status: 'failed' };
-  return { status: 'pending' };
 }
 
 export type CallbackData = { app_trans_id: string; zp_trans_id: number | string; amount: number };

@@ -1764,6 +1764,7 @@
   "creditBackToWallet": "Về ví xu",
   "creditErrorTooManyPending": "Bạn đang có quá nhiều đơn nạp chưa thanh toán. Đợi 15 phút để đơn hết hạn hoặc huỷ bớt.",
   "creditErrorGeneric": "Không thực hiện được, vui lòng thử lại.",
+  "creditErrorCancelUnconfirmed": "Chưa huỷ được vì ZaloPay chưa xác nhận đơn này đã trả hay chưa. Thử lại sau ít phút. Nếu bạn đã trả, xu sẽ được cộng.",
   "creditPackagesError": "Không tải được gói nạp",
   "postingLimitTotalTitle": "Đã hết lượt miễn phí",
   "postingLimitTotalMessage": "Bạn đã dùng hết {limit} lượt miễn phí trong kỳ. Xem nhóm mặt hàng để biết ngày cấp lượt tiếp theo.",

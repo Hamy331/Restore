@@ -6500,6 +6500,12 @@ abstract class AppLocalizations {
   /// **'Something went wrong, please try again.'**
   String get creditErrorGeneric;
 
+  /// No description provided for @creditErrorCancelUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t cancel yet: ZaloPay hasn\'t confirmed whether this order was paid. Try again in a few minutes. If you paid, your points will be added.'**
+  String get creditErrorCancelUnconfirmed;
+
   /// No description provided for @creditPackagesError.
   ///
   /// In en, this message translates to:

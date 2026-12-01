@@ -3606,6 +3606,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditErrorGeneric => 'Không thực hiện được, vui lòng thử lại.';
 
   @override
+  String get creditErrorCancelUnconfirmed =>
+      'Chưa huỷ được vì ZaloPay chưa xác nhận đơn này đã trả hay chưa. Thử lại sau ít phút. Nếu bạn đã trả, xu sẽ được cộng.';
+
+  @override
   String get creditPackagesError => 'Không tải được gói nạp';
 
   @override

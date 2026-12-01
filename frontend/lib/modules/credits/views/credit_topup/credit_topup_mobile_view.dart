@@ -43,9 +43,13 @@ class CreditTopupMobileView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     TSnackBarHelper.showError(
       context,
-      message: state.errorCode == 'TOPUP_TOO_MANY_PENDING'
-          ? l10n.creditErrorTooManyPending
-          : l10n.creditErrorGeneric,
+      message: switch (state.errorCode) {
+        'TOPUP_TOO_MANY_PENDING' => l10n.creditErrorTooManyPending,
+        // Huỷ đơn ZaloPay mà cổng đang xử lý / chưa hỏi được: chưa huỷ
+        'TOPUP_PAYMENT_PROCESSING' ||
+        'PAYMENT_STATUS_UNKNOWN' => l10n.creditErrorCancelUnconfirmed,
+        _ => l10n.creditErrorGeneric,
+      },
     );
   }
 

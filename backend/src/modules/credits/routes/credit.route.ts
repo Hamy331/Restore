@@ -52,7 +52,9 @@ creditRouter.post('/topups', buyer, validate({ body: topupBody }), creditControl
 creditRouter.get('/topups/:id', buyer, validate({ params: idParams }), creditController.getTopup);
 
 /**
- * Huỷ đơn chưa trả
+ * Huỷ đơn chưa trả. Trả về { id, status }: FAILED khi đã huỷ, PAID khi ZaloPay báo khách đã trả (xu đã cộng).
+ * Lỗi: 409 TOPUP_NOT_PENDING, 409 TOPUP_PAYMENT_PROCESSING (ZaloPay đang xử lý),
+ * 503 PAYMENT_STATUS_UNKNOWN (chưa hỏi được ZaloPay, thử lại sau).
  */
 creditRouter.post('/topups/:id/cancel', buyer, validate({ params: idParams }), creditController.cancelTopup);
 
