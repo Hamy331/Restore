@@ -23,7 +23,6 @@ import 'widgets/product_detail_description.dart';
 import 'widgets/product_detail_offer_sheet.dart';
 import 'widgets/product_detail_header.dart';
 import 'widgets/product_chat_sheet.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/auth/utils/auth_route_guard.dart';
 import 'widgets/product_detail_safety_tips.dart';
@@ -121,21 +120,11 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
     if (mounted && id != null) openListingConversation(context, id);
   }
 
-  Future<void> _call(String number) async {
-    try {
-      if (await launchUrl(
-        Uri(scheme: 'tel', path: number),
-        mode: LaunchMode.externalApplication,
-      )) {
-        return;
-      }
-    } catch (_) {}
-    if (mounted) {
-      TSnackBarHelper.showInfo(
-        context,
-        message: '${_l10n.listingCallUnavailable} $number',
-      );
-    }
+  /// Trả giá: mở form đề nghị giá, gửi xong báo bằng toast kèm nút mở cuộc trò chuyện
+  Future<void> _onOffer(ProductDetail detail) async {
+    if (!_signedIn()) return;
+    final id = await showProductOfferSheet(context, detail);
+    if (mounted && id != null) showOfferSentToast(context, id);
   }
 
   void _save() {
@@ -179,7 +168,6 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
       listener: _onChanged,
       builder: (context, state) {
         final detail = state.detail;
-        final phone = detail?.seller.phone?.replaceAll(RegExp(r'[\s().-]'), '');
         return PopScope(
           // Trạng thái lưu tin đã đổi thì tự đóng trang để trả kết quả về
           canPop: !state.favoriteChanged,
@@ -209,6 +197,7 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
                         isFavorite: null,
                         onBack: _close,
                         listingId: _cubit.listingId,
+                        canReport: !(detail?.isOwner ?? false),
                         onFavorite: _save,
                       ),
                     ),
@@ -250,11 +239,7 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
                     isSubmitting: state.isSubmitting,
                     onChat: () => _onChat(detail),
                     onSave: _save,
-                    onCall:
-                        phone != null &&
-                            RegExp(r'^\+?[0-9]{7,15}$').hasMatch(phone)
-                        ? () => _call(phone)
-                        : null,
+                    onOffer: () => _onOffer(detail),
                     onEdit: () => _onEdit(detail),
                     onBoost: () => _onPromote(detail),
                     onFeature: () => _onPromote(detail),
@@ -294,7 +279,9 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
           values: detail.listing.attributes,
         ),
       ProductDetailSafetyTips(
-        onReport: () => reportListing(context, detail.listing.id),
+        onReport: detail.isOwner
+            ? null
+            : () => reportListing(context, detail.listing.id),
       ),
     ];
 

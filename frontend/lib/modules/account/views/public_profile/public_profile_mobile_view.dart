@@ -8,7 +8,6 @@ import 'package:restore/modules/trusted_shop/repositories/trusted_shop_repositor
 import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
 import 'package:restore/modules/trusted_shop/widgets/shop_verification_sheet.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
@@ -61,20 +60,6 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     } finally {
       if (mounted) setState(() => _chatBusy = false);
     }
-  }
-
-  Future<void> _call(String phone) async {
-    final l = AppLocalizations.of(context)!;
-    try {
-      if (await launchUrl(
-        Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), '')),
-      )) {
-        return;
-      }
-    } catch (_) {
-      /* No telephone handler on this device. */
-    }
-    if (mounted) _notice('${l.listingCallUnavailable} $phone');
   }
 
   Future<void> _follow(ProfileData p) async {
@@ -142,7 +127,6 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
         final p = state.profile;
         final s = p?.storefront;
         final own = p != null && context.currentUser?.id == p.id;
-        final phone = s?.phone?.trim();
         final contact = p != null && !own;
         // Desktop: cùng bố cục với điện thoại (bìa + thẻ + tab), rộng hơn; Nhắn
         // tin + Gọi nằm trong thẻ, không có thanh nút dưới đáy
@@ -155,10 +139,6 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
           showShopLogo: widget.returnShopFollow,
           following: p.followsSeller,
           onFollow: own ? null : () => _follow(p),
-          // Điện thoại đã có Nhắn tin + Gọi ở thanh dưới đáy
-          onCall: wide && !own && phone != null && phone.isNotEmpty
-              ? () => _call(phone)
-              : null,
           onChat: wide && contact && !_chatBusy ? () => _chat(p) : null,
           // Trang đánh giá riêng (thẻ xoay, lời khen, liên hệ): bấm số sao
           // mở tab Đánh giá, bấm khung hồ sơ hoặc "trên ReStore" mở Giới thiệu
@@ -334,14 +314,6 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
                                     label: Text(l.productChat),
                                   ),
                                 ),
-                                if (phone != null && phone.isNotEmpty) ...[
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: SellerCallButton(
-                                      onPressed: () => _call(phone),
-                                    ),
-                                  ),
-                                ],
                               ],
                             ),
                           ),

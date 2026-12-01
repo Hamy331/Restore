@@ -3,17 +3,18 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Lời nhắc mua bán an toàn, kèm lối tắt báo cáo tin
+/// Lời nhắc mua bán an toàn, kèm lối tắt báo cáo tin.
+/// [onReport] null (chủ tin xem tin của mình) thì ẩn lối tắt báo cáo.
 class ProductDetailSafetyTips extends StatelessWidget {
-  final VoidCallback onReport;
+  final VoidCallback? onReport;
 
-  const ProductDetailSafetyTips({super.key, required this.onReport});
+  const ProductDetailSafetyTips({super.key, this.onReport});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      padding: EdgeInsets.fromLTRB(14, 14, 14, onReport == null ? 14 : 6),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
         borderRadius: BorderRadius.circular(20),
@@ -53,21 +54,22 @@ class ProductDetailSafetyTips extends StatelessWidget {
               ),
             ],
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: onReport,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.error,
-                visualDensity: VisualDensity.compact,
-              ),
-              icon: const Icon(AppIcons.report, size: 16),
-              label: Text(
-                l10n.productReport,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+          if (onReport != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onReport,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(AppIcons.report, size: 16),
+                label: Text(
+                  l10n.productReport,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -34,7 +34,6 @@ class ListingCategorySummary extends StatelessWidget {
             width: 32,
             height: 32,
             child: AppCategoryIcon(
-              imageUrl: category.imageUrl,
               iconKey: category.iconKey,
               size: 32,
               fallbackSize: 22,

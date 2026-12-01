@@ -2066,9 +2066,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productLiveInfo => 'The seller just edited this listing.';
 
   @override
-  String get productLiveIndicator => 'Live updates on';
-
-  @override
   String get productBuySent =>
       'Purchase request sent. The seller will reply in chat.';
 
@@ -4021,6 +4018,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hotSaleTitle => 'Spotlight';
+
+  @override
+  String get homeLikesTitle => 'Likes';
 
   @override
   String get featureAction => 'Put on Spotlight';
@@ -7069,11 +7069,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingVideoLimits =>
-      'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM';
+      '1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String get listingVideoCancel => 'Cancel';
+
+  @override
+  String get listingVideoRetry => 'Retry';
 
   @override
   String get listingVideoProfessional =>
-      'Video requires active Shop Professional access.';
+      'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.';
+
+  @override
+  String get listingVideoUpgrade => 'Upgrade';
+
+  @override
+  String get listingVideoNetworkError =>
+      'Couldn\'t reach the server. Check your connection and retry.';
 
   @override
   String get listingVideoAdd => 'Add video';

@@ -3830,12 +3830,6 @@ abstract class AppLocalizations {
   /// **'The seller just edited this listing.'**
   String get productLiveInfo;
 
-  /// No description provided for @productLiveIndicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Live updates on'**
-  String get productLiveIndicator;
-
   /// No description provided for @productBuySent.
   ///
   /// In en, this message translates to:
@@ -7033,6 +7027,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spotlight'**
   String get hotSaleTitle;
+
+  /// No description provided for @homeLikesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get homeLikesTitle;
 
   /// No description provided for @featureAction.
   ///
@@ -11986,14 +11986,38 @@ abstract class AppLocalizations {
   /// No description provided for @listingVideoLimits.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional · 1 video per listing · up to 60 seconds, 100 MB · MP4, MOV or WebM'**
+  /// **'1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM'**
   String get listingVideoLimits;
+
+  /// No description provided for @listingVideoCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get listingVideoCancel;
+
+  /// No description provided for @listingVideoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get listingVideoRetry;
 
   /// No description provided for @listingVideoProfessional.
   ///
   /// In en, this message translates to:
-  /// **'Video requires active Shop Professional access.'**
+  /// **'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.'**
   String get listingVideoProfessional;
+
+  /// No description provided for @listingVideoUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get listingVideoUpgrade;
+
+  /// No description provided for @listingVideoNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your connection and retry.'**
+  String get listingVideoNetworkError;
 
   /// No description provided for @listingVideoAdd.
   ///

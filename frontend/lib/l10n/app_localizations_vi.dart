@@ -2027,9 +2027,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productLiveInfo => 'Người bán vừa sửa thông tin tin đăng.';
 
   @override
-  String get productLiveIndicator => 'Đang cập nhật trực tiếp';
-
-  @override
   String get productBuySent =>
       'Đã gửi yêu cầu mua, người bán sẽ phản hồi qua tin nhắn.';
 
@@ -3940,6 +3937,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hotSaleTitle => 'Spotlight';
+
+  @override
+  String get homeLikesTitle => 'Yêu thích';
 
   @override
   String get featureAction => 'Lên Spotlight';
@@ -6917,11 +6917,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingVideoLimits =>
-      'Shop Professional · 1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV hoặc WebM';
+      '1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String get listingVideoCancel => 'Huỷ';
+
+  @override
+  String get listingVideoRetry => 'Thử lại';
 
   @override
   String get listingVideoProfessional =>
-      'Video chỉ dành cho Shop Professional đang có hiệu lực.';
+      'Video chỉ dành cho tài khoản Shop Professional đã được duyệt cửa hàng. Nâng cấp để thêm video.';
+
+  @override
+  String get listingVideoUpgrade => 'Nâng cấp';
+
+  @override
+  String get listingVideoNetworkError =>
+      'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
 
   @override
   String get listingVideoAdd => 'Thêm video';

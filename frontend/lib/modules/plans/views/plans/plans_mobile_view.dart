@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
-import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
@@ -199,31 +198,19 @@ class _PlanList extends StatelessWidget {
         ? const EdgeInsets.fromLTRB(28, 20, 28, 32)
         : const EdgeInsets.fromLTRB(16, 4, 16, 32);
     final width = maxWidth - padding.horizontal;
-    final columns = width >= 1040 ? 4 : (width >= 640 ? 2 : 1);
     final current = state.current;
     final active = current != null && current.isActiveAt(DateTime.now())
         ? current
         : null;
-    final packages = [...state.packages];
-    if (!packages.any((package) => package.isPersonal) &&
-        current?.package.isPersonal == true) {
-      packages.insert(0, current!.package);
-    }
+    // Gói miễn phí (Personal) không hiện thành thẻ, chỉ liệt kê các gói trả phí
+    final packages = state.packages
+        .where((package) => !package.isPersonal)
+        .toList();
+    final maxColumns = width >= 1040 ? 3 : (width >= 640 ? 2 : 1);
+    final columns = packages.isEmpty
+        ? 1
+        : (packages.length < maxColumns ? packages.length : maxColumns);
     final cards = <Widget>[
-      if (!packages.any((package) => package.isPersonal))
-        PlanCard(
-          key: const ValueKey('business-plan-PERSONAL'),
-          plan: SubscriptionPlan.personal,
-          title: l10n.plansFreeBusiness,
-          priceAmount: '0',
-          priceUnit: l10n.plansFreeForever,
-          isCurrent: active == null,
-          fillHeight: columns > 1,
-          benefits: [
-            l10n.plansPersonalBenefitFree,
-            l10n.plansPersonalBenefitPay,
-          ],
-        ),
       for (final package in packages)
         _card(l10n, locale, package, active, columns > 1),
     ];

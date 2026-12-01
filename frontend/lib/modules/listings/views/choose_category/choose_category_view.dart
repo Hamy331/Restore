@@ -24,6 +24,7 @@ import 'widgets/category_list_skeleton.dart';
 import 'widgets/category_quota_label.dart';
 import 'widgets/drafts_banner.dart';
 import 'widgets/posting_quota_banner.dart';
+import 'widgets/subcategory_icon.dart';
 
 /// Bước 1: chọn danh mục rồi danh mục con. Có ô tìm theo tên danh mục /
 /// danh mục con; chuyên mục đã hết suất đăng hiện ổ khoá.
@@ -254,7 +255,6 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
             match.sub == null
                 ? _CategoryRow(
                     title: name(match.parent),
-                    imageUrl: match.parent.imageUrl,
                     iconKey: match.parent.iconKey,
                     isLocked: locked(match.parent),
                     onTap: () {
@@ -304,7 +304,6 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
         children: [
           _CategoryRow(
             title: name(parent),
-            imageUrl: parent.imageUrl,
             iconKey: parent.iconKey,
             leading: AppIcons.back,
             emphasized: true,
@@ -315,6 +314,7 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
           for (final sub in parent.subcategories)
             _CategoryRow(
               title: sub.name.of(context),
+              subcategoryId: sub.id,
               indent: true,
               isSelected:
                   draft.categoryId == parent.id &&
@@ -332,7 +332,6 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
         for (final category in state.categories)
           _CategoryRow(
             title: name(category),
-            imageUrl: category.imageUrl,
             iconKey: category.iconKey,
             isSelected: draft.categoryId == category.id,
             isLocked: locked(category),
@@ -414,8 +413,8 @@ class _CategoryRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle,
-    this.imageUrl,
     this.iconKey,
+    this.subcategoryId,
     this.footer,
     this.leading,
     this.isSelected = false,
@@ -426,8 +425,10 @@ class _CategoryRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-  final String? imageUrl;
   final String? iconKey;
+
+  /// Có id thì dòng là danh mục con và hiện icon nét mảnh theo id
+  final String? subcategoryId;
   final Widget? footer;
 
   /// Icon thay cho mũi tên cuối dòng, đặt ở đầu (nút quay lại danh sách cha)
@@ -440,7 +441,7 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasIcon = imageUrl != null || iconKey != null;
+    final hasIcon = iconKey != null;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -462,7 +463,6 @@ class _CategoryRow extends StatelessWidget {
                   width: 36,
                   height: 36,
                   child: AppCategoryIcon(
-                    imageUrl: imageUrl,
                     iconKey: iconKey,
                     size: 36,
                     fallbackSize: 26,
@@ -470,6 +470,13 @@ class _CategoryRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 16),
+            ],
+            if (subcategoryId case final id?) ...[
+              Opacity(
+                opacity: isLocked ? 0.45 : 1,
+                child: SubcategoryIcon(subcategoryId: id),
+              ),
+              const SizedBox(width: 14),
             ],
             Expanded(
               child: Column(

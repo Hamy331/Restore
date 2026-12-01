@@ -155,8 +155,8 @@ class ListingSearchInput extends StatelessWidget {
         textInputAction: TextInputAction.search,
         style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
         decoration: InputDecoration(
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
+          // Thu khung về đúng chiều cao một dòng chữ để căn giữa với icon bên cạnh
+          isCollapsed: true,
           border: InputBorder.none,
           hintText: l10n.searchProductsHint,
           hintStyle: const TextStyle(

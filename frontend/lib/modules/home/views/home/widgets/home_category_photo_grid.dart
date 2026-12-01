@@ -14,13 +14,13 @@ class HomeCategoryPhotoGrid extends StatelessWidget {
     super.key,
     required this.categories,
     required this.onTap,
-    required this.onHotSaleTap,
+    required this.onLikesTap,
     this.maxColumns = 11,
   });
 
   final List<CategoryModel> categories;
   final ValueChanged<CategoryModel> onTap;
-  final VoidCallback onHotSaleTap;
+  final VoidCallback onLikesTap;
   final int maxColumns;
 
   @override
@@ -28,13 +28,13 @@ class HomeCategoryPhotoGrid extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final tiles = <Widget>[
       _Tile(
-        label: l10n.hotSaleTitle,
+        label: l10n.homeLikesTitle,
         hot: true,
-        onTap: onHotSaleTap,
+        onTap: onLikesTap,
         circle: AppCategoryCircle(
           size: 72,
           background: const Color(0xFFFFE9E4),
-          fallback: const Icon(AppIcons.hot, size: 34, color: AppColors.error),
+          fallback: const Icon(AppIcons.favorite, size: 32, color: AppColors.error),
         ),
       ),
       for (final category in categories)
@@ -44,7 +44,6 @@ class HomeCategoryPhotoGrid extends StatelessWidget {
           circle: AppCategoryCircle(
             size: 72,
             fallback: AppCategoryIcon(
-              imageUrl: category.imageUrl,
               iconKey: category.iconKey,
               size: 46,
               fallbackSize: 28,

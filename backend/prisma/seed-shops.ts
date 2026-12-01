@@ -2,7 +2,8 @@ import bcrypt from 'bcrypt';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { findWard } from '../src/modules/catalog/services/catalog.service.js';
 import { listingLocation } from '../src/modules/catalog/catalog.validator.js';
-import { DEMO_PASSWORD, demoImages } from './seed/demo.js';
+import { DEMO_PASSWORD } from './seed/demo.js';
+import { listingImages } from './seed/listing-photos.js';
 import { seedUuid } from './seed/seed-id.js';
 import { LEGACY_PARENT, mapLegacyListing } from './seed/legacy-categories.js';
 import { PRO_SELLERS, SHOPS, type SeedListing } from './seed/shops.js';
@@ -59,7 +60,7 @@ async function upsertListings(ownerName: string, key: string, ward: string, sell
       isNegotiable: false, condition: item.condition, status: 'AVAILABLE' as const, reviewReason: null,
       allowSale: true, allowExchange: item.allowExchange ?? false, exchangeWish: item.exchangeWish ?? '',
       sellerType, attributes: mapped.attributes as Prisma.InputJsonObject, location: location as Prisma.InputJsonObject,
-      images: demoImages(`${key}-${index + 1}`, 3),
+      images: listingImages(item.title),
       createdAt: publishedAt, publishedAt,
       expiresAt: new Date(publishedAt.getTime() + displayDays(mapped.categoryId) * DAY),
       startsAt: null, displayDays: null, paidDays: 0, paidCredits: 0,

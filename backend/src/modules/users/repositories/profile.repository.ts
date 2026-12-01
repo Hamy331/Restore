@@ -25,7 +25,6 @@ export async function findStorefront(id: string, viewerId: string) {
       select: {
         ...profileSelect,
         followers: { where: { followerId: viewerId }, select: { followerId: true } },
-        phone: true,
         storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
         shop: { select: {
           id: true, name: true, address: true, logoUrl: true, coverUrl: true, description: true,
@@ -53,8 +52,8 @@ export async function findStorefront(id: string, viewerId: string) {
   } : null;
   const listingCount = count('AVAILABLE');
   return { user, storefront: { tier, shop: branding, listingCount, soldCount: count('SOLD'),
-    // Shop có số liên hệ riêng thì luôn hiện; không thì số của chủ shop khi đang có tin bán
-    phone: branding && shop?.contactPhone ? shop.contactPhone : listingCount > 0 ? user.phone : null } };
+    // Chỉ số liên hệ riêng mà shop tự khai; không bao giờ lộ số cá nhân của chủ tài khoản
+    phone: branding && shop?.contactPhone ? shop.contactPhone : null } };
 }
 
 export const findFollow = (id: string, viewerId: string) =>

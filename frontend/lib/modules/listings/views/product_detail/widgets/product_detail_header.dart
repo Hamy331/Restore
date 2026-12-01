@@ -25,6 +25,9 @@ class ProductDetailHeader extends StatelessWidget {
   final VoidCallback? onMore;
   final String? listingId;
 
+  /// false khi người xem là chủ tin: ẩn nút báo cáo
+  final bool canReport;
+
   const ProductDetailHeader({
     super.key,
     required this.images,
@@ -36,6 +39,7 @@ class ProductDetailHeader extends StatelessWidget {
     required this.onFavorite,
     this.onMore,
     this.listingId,
+    this.canReport = true,
   });
 
   /// Ảnh vuông theo chiều rộng màn hình, giới hạn trên màn hình lớn
@@ -94,7 +98,8 @@ class ProductDetailHeader extends StatelessWidget {
         ),
       ),
       actions: [
-        if (listingId != null) ProductDetailActions(listingId: listingId!),
+        if (listingId != null)
+          ProductDetailActions(listingId: listingId!, canReport: canReport),
         if (favorite != null)
           slot(
             ProductDetailCircleButton(
