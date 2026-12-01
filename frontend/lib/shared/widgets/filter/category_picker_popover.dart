@@ -130,7 +130,10 @@ class _CategoryPickerState extends State<_CategoryPicker> {
     void clear() => _pick(CategoryPick(category));
     return FilterPanel(
       title: name,
-      onBack: () => setState(() => _all = widget.repository.getCategories()),
+      // Thân hàm dạng khối: setState không được nhận closure trả về Future
+      onBack: () => setState(() {
+        _all = widget.repository.getCategories();
+      }),
       onClear: clear,
       child: ListView(
         shrinkWrap: true,
