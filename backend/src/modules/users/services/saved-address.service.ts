@@ -32,6 +32,19 @@ export function toSavedAddressDto(row: SavedAddressRow) {
 export const listSavedAddresses = async (userId: string) =>
   (await repository.listByUser(userId)).map(toSavedAddressDto);
 
+/**
+ * GET /users/me/location: khu vực mặc định của trang Gần bạn khi chưa lấy được GPS của máy.
+ * Lấy địa chỉ đã lưu mới dùng gần nhất (địa chỉ của tin vừa đăng / sửa, hoặc vừa lưu ở sổ địa chỉ);
+ * null khi sổ địa chỉ trống để app cho bật vị trí hoặc tự chọn khu vực.
+ * label cùng dạng areaLabel của tin: "Phường, Tỉnh".
+ */
+export async function getDefaultLocation(userId: string) {
+  const row = await repository.findLatest(userId);
+  if (!row) return null;
+  const label = [findWard(row.wardCode)?.name, findProvince(row.provinceCode)?.name].filter(Boolean).join(', ');
+  return { addressId: row.id, label: label || null, latitude: row.latitude, longitude: row.longitude };
+}
+
 function parseLabel(value: unknown) {
   if (value == null) return null;
   if (typeof value !== 'string' || value.trim().length > MAX_LABEL) {
