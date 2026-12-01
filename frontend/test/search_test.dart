@@ -39,6 +39,9 @@ import 'package:restore/shared/models/listing_filter.dart';
 }
 
 void main() {
+  // Gợi ý / lịch sử lần mở trước được giữ lại giữa các trang tìm kiếm
+  setUp(SearchCubit.clearCache);
+
   test(
     'search sends filters in the shape GET /listings/search expects',
     () async {
@@ -109,6 +112,46 @@ void main() {
     await member.start();
     expect(member.state.history, isNotEmpty);
     await member.close();
+  });
+
+  test('opening search fills quick picks and history in one update, '
+      'and reopening shows them right away', () async {
+    final repository = MockSearchRepository(latency: Duration.zero);
+    final first = SearchCubit(
+      searchRepository: repository,
+      historyOwner: 'user-1',
+    );
+    expect(first.state.trending, isEmpty);
+    final updates = <SearchState>[];
+    final sub = first.stream.listen(updates.add);
+    await first.start();
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+    // Không có bước chỉ có lịch sử rồi gợi ý chen lên trên
+    expect(updates, hasLength(1));
+    expect(updates.single.trending, isNotEmpty);
+    expect(updates.single.history, isNotEmpty);
+    await first.close();
+
+    final reopened = SearchCubit(
+      searchRepository: repository,
+      historyOwner: 'user-1',
+    );
+    expect(reopened.state.trending, first.state.trending);
+    expect(reopened.state.history, first.state.history);
+    await reopened.close();
+
+    // Tài khoản khác và khách không thấy lịch sử của người trước
+    final other = SearchCubit(
+      searchRepository: repository,
+      historyOwner: 'user-2',
+    );
+    expect(other.state.history, isEmpty);
+    await other.close();
+    final guest = SearchCubit(searchRepository: repository, showHistory: false);
+    expect(guest.state.history, isEmpty);
+    expect(guest.state.trending, isNotEmpty);
+    await guest.close();
   });
 
   test(
