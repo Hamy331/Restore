@@ -2101,6 +2101,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nearbyOpenSettings => 'Mở Cài đặt';
 
   @override
+  String get nearbyNoLocationTitle => 'Bạn muốn xem tin ở đâu?';
+
+  @override
+  String get nearbyNoLocationBody =>
+      'Bật vị trí hoặc chọn một khu vực để xem tin quanh bạn.';
+
+  @override
+  String get nearbyChooseArea => 'Chọn khu vực';
+
+  @override
   String get nearbyEmptyTitle => 'Chưa có tin nào quanh đây';
 
   @override

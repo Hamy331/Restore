@@ -2141,6 +2141,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyOpenSettings => 'Open Settings';
 
   @override
+  String get nearbyNoLocationTitle => 'Where should we look?';
+
+  @override
+  String get nearbyNoLocationBody =>
+      'Turn on location or choose an area to see listings near you.';
+
+  @override
+  String get nearbyChooseArea => 'Choose an area';
+
+  @override
   String get nearbyEmptyTitle => 'Nothing nearby yet';
 
   @override

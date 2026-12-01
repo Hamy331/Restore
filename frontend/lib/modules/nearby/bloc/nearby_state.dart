@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 
@@ -12,6 +14,10 @@ enum NearbyStatus {
   loading,
   ready,
   failure,
+
+  /// Không lấy được GPS và tài khoản chưa có khu vực mặc định: chờ người dùng
+  /// bật vị trí hoặc tự chọn khu vực ([NearbyState.locationError] là lý do)
+  noLocation,
 }
 
 class NearbyState extends Equatable {
@@ -44,6 +50,9 @@ class NearbyState extends Equatable {
   /// Đang lấy lại vị trí GPS theo yêu cầu (vẫn giữ danh sách cũ)
   final bool isRelocating;
 
+  /// Lý do không lấy được GPS khi [status] là [NearbyStatus.noLocation]
+  final DeviceLocationError? locationError;
+
   const NearbyState({
     this.status = NearbyStatus.locating,
     this.origin,
@@ -53,6 +62,7 @@ class NearbyState extends Equatable {
     this.hasMore = false,
     this.isLoadingMore = false,
     this.isRelocating = false,
+    this.locationError,
   });
 
   /// Mức bán kính lớn hơn kế tiếp, để gợi ý khi không có tin nào
@@ -74,6 +84,7 @@ class NearbyState extends Equatable {
     bool? hasMore,
     bool? isLoadingMore,
     bool? isRelocating,
+    ValueGetter<DeviceLocationError?>? locationError,
   }) => NearbyState(
     status: status ?? this.status,
     origin: origin ?? this.origin,
@@ -83,6 +94,7 @@ class NearbyState extends Equatable {
     hasMore: hasMore ?? this.hasMore,
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     isRelocating: isRelocating ?? this.isRelocating,
+    locationError: locationError == null ? this.locationError : locationError(),
   );
 
   @override
@@ -95,5 +107,6 @@ class NearbyState extends Equatable {
     hasMore,
     isLoadingMore,
     isRelocating,
+    locationError,
   ];
 }

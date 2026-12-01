@@ -3968,6 +3968,24 @@ abstract class AppLocalizations {
   /// **'Open Settings'**
   String get nearbyOpenSettings;
 
+  /// No description provided for @nearbyNoLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we look?'**
+  String get nearbyNoLocationTitle;
+
+  /// No description provided for @nearbyNoLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location or choose an area to see listings near you.'**
+  String get nearbyNoLocationBody;
+
+  /// No description provided for @nearbyChooseArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area'**
+  String get nearbyChooseArea;
+
   /// No description provided for @nearbyEmptyTitle.
   ///
   /// In en, this message translates to:

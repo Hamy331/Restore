@@ -9,6 +9,7 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/core/utils/formatters/distance_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_option_sheet.dart';
@@ -244,7 +245,9 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
             padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
             child: NearbySearchBar(
               locationLabel: origin == null
-                  ? null
+                  ? (state.status == NearbyStatus.noLocation
+                        ? l10n.nearbyChooseArea
+                        : null)
                   : origin.label ?? l10n.nearbyCurrentLocation,
               onTap: _pickArea,
             ),
@@ -287,6 +290,40 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
     );
   }
 
+  /// Chưa có GPS lẫn khu vực mặc định: nêu lý do, cho chọn khu vực hoặc bật
+  /// lại vị trí (mở Cài đặt khi quyền đã bị chặn)
+  Widget _noLocation(DeviceLocationError? error) {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<NearbyCubit>();
+    final blocked =
+        cubit.canOpenLocationSettings &&
+        error == DeviceLocationError.permissionDeniedForever;
+    final reason = error == null
+        ? null
+        : NearbyLocationNotice.messageFor(error, l10n);
+    return FeedbackView(
+      icon: AppIcons.locationUnknown,
+      title: l10n.nearbyNoLocationTitle,
+      message: [?reason, l10n.nearbyNoLocationBody].join('\n'),
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            onPressed: _pickArea,
+            child: Text(l10n.nearbyChooseArea),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: blocked ? cubit.openLocationSettings : cubit.relocate,
+            child: Text(
+              blocked ? l10n.nearbyOpenSettings : l10n.nearbyUseMyLocation,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _content(NearbyState state) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<NearbyCubit>();
@@ -306,6 +343,7 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
                 error: locationError,
                 onUseLocation: cubit.relocate,
                 onOpenSettings: cubit.openLocationSettings,
+                canOpenSettings: cubit.canOpenLocationSettings,
               ),
             ),
           );
@@ -322,6 +360,13 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
               title: l10n.nearbyLoadErrorTitle,
               onRetry: cubit.retry,
             ),
+          ),
+        ];
+      case NearbyStatus.noLocation:
+        return [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _noLocation(state.locationError),
           ),
         ];
       case NearbyStatus.ready:
