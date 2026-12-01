@@ -3,7 +3,7 @@ import type { ReasonConfig } from './reportTypes';
 import { History } from '../audit/History';
 import { Alert, Image, Modal, Spin } from 'antd';
 import { useEffect, useState } from 'react';
-import { Session } from '../../shared/api/session';
+import { Session, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
 import { DecisionForm, type Action } from '../moderation/DecisionForm';
@@ -56,18 +56,19 @@ function FeedPostImage({ session, url }: { session: Session; url: string }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let live = true;
-    let objectUrl = '';
+    let release: (() => void) | undefined;
     session
       .feedImage(url.split('/').pop()!)
-      .then((blob) => {
+      .then((image) => {
         if (!live) return;
-        objectUrl = URL.createObjectURL(blob);
-        setSrc(objectUrl);
+        const shown = mediaSrc(image);
+        release = shown.release;
+        setSrc(shown.src);
       })
       .catch(() => undefined);
     return () => {
       live = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      release?.();
     };
   }, [session, url]);
   return src ? <Image src={src} alt="Ảnh trong bài viết bị báo cáo" width={240} /> : null;
