@@ -1860,6 +1860,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String timeWeekdayDate(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      '1': 'Mon',
+      '2': 'Tue',
+      '3': 'Wed',
+      '4': 'Thu',
+      '5': 'Fri',
+      '6': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0, $date';
+  }
+
+  @override
   String get featureComingSoon => 'This feature is coming soon';
 
   @override
@@ -5365,11 +5379,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifListingApprovedTitle => 'Listing approved';
+  String get notifListingApprovedTitle => 'Listing approved successfully';
 
   @override
   String notifListingApprovedBody(String title) {
-    return '\"$title\" is now visible to buyers.';
+    return '\"$title\" has been approved. Take a look!';
   }
 
   @override

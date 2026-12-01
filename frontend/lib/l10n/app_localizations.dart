@@ -3464,6 +3464,12 @@ abstract class AppLocalizations {
   /// **'{count} d ago'**
   String timeDaysAgo(int count);
 
+  /// Thông báo 1-7 ngày trước: thứ trong tuần (1 = Thứ 2 ... 7 = Chủ nhật) và ngày
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}, {date}'**
+  String timeWeekdayDate(String day, String date);
+
   /// No description provided for @featureComingSoon.
   ///
   /// In en, this message translates to:
@@ -9299,13 +9305,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifListingApprovedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Listing approved'**
+  /// **'Listing approved successfully'**
   String get notifListingApprovedTitle;
 
   /// No description provided for @notifListingApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" is now visible to buyers.'**
+  /// **'\"{title}\" has been approved. Take a look!'**
   String notifListingApprovedBody(String title);
 
   /// No description provided for @notifListingScheduledBody.

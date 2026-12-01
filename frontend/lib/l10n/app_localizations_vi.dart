@@ -1821,6 +1821,20 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String timeWeekdayDate(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      '1': 'Thứ 2',
+      '2': 'Thứ 3',
+      '3': 'Thứ 4',
+      '4': 'Thứ 5',
+      '5': 'Thứ 6',
+      '6': 'Thứ 7',
+      'other': 'Chủ nhật',
+    });
+    return '$_temp0, $date';
+  }
+
+  @override
   String get featureComingSoon => 'Tính năng này đang được phát triển';
 
   @override
@@ -5268,11 +5282,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifListingApprovedTitle => 'Tin đã được duyệt';
+  String get notifListingApprovedTitle => 'Tin đăng được duyệt thành công';
 
   @override
   String notifListingApprovedBody(String title) {
-    return 'Tin \"$title\" đã hiển thị với người mua.';
+    return 'Tin \"$title\" đã được duyệt, xem ngay!';
   }
 
   @override

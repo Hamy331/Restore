@@ -818,6 +818,14 @@
       }
     }
   },
+  "timeWeekdayDate": "{day, select, 1{Thứ 2} 2{Thứ 3} 3{Thứ 4} 4{Thứ 5} 5{Thứ 6} 6{Thứ 7} other{Chủ nhật}}, {date}",
+  "@timeWeekdayDate": {
+    "description": "Thông báo 1-7 ngày trước: thứ trong tuần (1 = Thứ 2 ... 7 = Chủ nhật) và ngày",
+    "placeholders": {
+      "day": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
   "featureComingSoon": "Tính năng này đang được phát triển",
   "homeGreetingName": "Chào {name} 👋",
   "@homeGreetingName": {
@@ -2927,8 +2935,8 @@
       "reason": {"type": "String"}
     }
   },
-  "notifListingApprovedTitle": "Tin đã được duyệt",
-  "notifListingApprovedBody": "Tin \"{title}\" đã hiển thị với người mua.",
+  "notifListingApprovedTitle": "Tin đăng được duyệt thành công",
+  "notifListingApprovedBody": "Tin \"{title}\" đã được duyệt, xem ngay!",
   "@notifListingApprovedBody": {
     "placeholders": {
       "title": {"type": "String"}

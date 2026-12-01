@@ -852,6 +852,14 @@
       }
     }
   },
+  "timeWeekdayDate": "{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}, {date}",
+  "@timeWeekdayDate": {
+    "description": "Thông báo 1-7 ngày trước: thứ trong tuần (1 = Thứ 2 ... 7 = Chủ nhật) và ngày",
+    "placeholders": {
+      "day": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
   "featureComingSoon": "This feature is coming soon",
   "homeGreetingName": "Hi there, {name} 👋",
   "@homeGreetingName": {
@@ -3134,8 +3142,8 @@
       "reason": {"type": "String"}
     }
   },
-  "notifListingApprovedTitle": "Listing approved",
-  "notifListingApprovedBody": "\"{title}\" is now visible to buyers.",
+  "notifListingApprovedTitle": "Listing approved successfully",
+  "notifListingApprovedBody": "\"{title}\" has been approved. Take a look!",
   "@notifListingApprovedBody": {
     "placeholders": {
       "title": {"type": "String"}
