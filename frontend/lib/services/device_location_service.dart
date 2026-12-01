@@ -85,22 +85,56 @@ class DeviceLocationService {
         DeviceLocationError.permissionDeniedForever,
       );
     }
+    await _askForPreciseLocation();
   }
+
+  /// Đã hỏi nâng lên vị trí chính xác trong lần mở app này chưa (trang chủ và
+  /// trang Gần bạn đều lấy vị trí, chỉ hỏi một lần)
+  static bool _askedPrecise = false;
+
+  /// Android 12+: người dùng chọn "Vị trí gần đúng" thì toạ độ bị làm mờ tới
+  /// 2-3 km (VD đang ở Phú Định mà hiện Minh Phụng). Hỏi lại một lần để hệ
+  /// điều hành hiện hộp thoại chuyển sang vị trí chính xác; từ chối thì vẫn
+  /// dùng vị trí gần đúng.
+  Future<void> _askForPreciseLocation() async {
+    if (!_isAndroid || _askedPrecise) return;
+    try {
+      if (await Geolocator.getLocationAccuracy() !=
+          LocationAccuracyStatus.reduced) {
+        return;
+      }
+      _askedPrecise = true;
+      await Geolocator.requestPermission();
+    } catch (_) {
+      // Không hỏi được thì dùng vị trí gần đúng
+    }
+  }
+
+  /// Vị trí cũ hơn mức này coi như không còn đúng chỗ người dùng đang đứng
+  static const Duration _maxLastKnownAge = Duration(hours: 6);
 
   Future<Position?> _lastKnownPosition() async {
     try {
-      final fused = await Geolocator.getLastKnownPosition();
+      final fused = _fresh(await Geolocator.getLastKnownPosition());
       if (fused != null || !_isAndroid) return fused;
       // Fused của Google Play có thể chưa giữ vị trí nào (máy vừa khởi động,
       // mất mạng...) trong khi LocationManager của Android vẫn còn vị trí
       // mạng gần nhất
-      return await Geolocator.getLastKnownPosition(
-        forceAndroidLocationManager: true,
+      return _fresh(
+        await Geolocator.getLastKnownPosition(
+          forceAndroidLocationManager: true,
+        ),
       );
     } catch (_) {
       // Web không hỗ trợ vị trí đã lưu
       return null;
     }
+  }
+
+  static Position? _fresh(Position? position) {
+    if (position == null) return null;
+    final age = DateTime.now().difference(position.timestamp);
+    return age > _maxLastKnownAge ? null : position;
   }
 
   Future<bool> openAppSettings() async {
