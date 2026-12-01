@@ -11,3 +11,7 @@
 !.env.example
 !**/.env.example
 **/supabase/.temp/
+
+# Firebase service keys, in any directory (never commit)
+firebase-configuration.json
+google-services.json
