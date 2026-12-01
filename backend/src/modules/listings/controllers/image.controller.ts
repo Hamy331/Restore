@@ -29,5 +29,5 @@ export async function read(req: AuthRequest, res: Response) {
   const file = await imageService.readImage(req.user, params.filename, thumbWidth(req.query.w));
   // Tên file là UUID, nội dung không bao giờ đổi nên cache lâu được; private vì ảnh tin chưa duyệt
   // chỉ chủ tin xem được
-  sendStored(res, file, 'private, max-age=604800, immutable');
+  sendStored(req, res, file, 'private, max-age=604800, immutable');
 }

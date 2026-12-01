@@ -27,7 +27,7 @@ async (req: AuthRequest, res, next) => {
 mediaRouter.get(`/${VIDEO_AREA}/:name`, async (req, res, next) => {
   try {
     const file = await readListingVideo(String(req.params.name));
-    if ('url' in file) { sendStored(res, file, 'public, max-age=31536000, immutable'); return; }
+    if ('url' in file) { sendStored(req, res, file, 'public, max-age=31536000, immutable'); return; }
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     if (!req.headers.range) { res.type(file.contentType).send(file.bytes); return; }
@@ -75,12 +75,12 @@ mediaRouter.get(`/${MEDIA_AREAS.verification}/:name`, verifyToken, async (req: A
  * nên không đoán được và có thể cache lâu. Lưu trên Cloudinary thì chuyển hướng 302 sang CDN.
  *
  * Query: w? = bề ngang cần hiển thị; trả bản thu nhỏ cỡ 240 | 480 | 960 nhỏ nhất đủ rộng
- * (lớn hơn 960 hoặc không gửi: ảnh gốc)
+ * (lớn hơn 960 hoặc không gửi: ảnh gốc); as=url: lưu trên CDN thì trả { url } thay cho 302 (admin web)
  */
 mediaRouter.get('/:area/:name', async (req, res, next) => {
   try {
     if (PRIVATE_AREAS.includes(req.params.area)) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy ảnh.');
     const file = await readMedia(req.params.area, req.params.name, thumbWidth(req.query.w));
-    sendStored(res, file, 'public, max-age=31536000, immutable');
+    sendStored(req, res, file, 'public, max-age=31536000, immutable');
   } catch (error) { next(error); }
 });
