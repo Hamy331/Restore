@@ -9,18 +9,44 @@ import '../../widgets/auth_screen.dart';
 import '../../widgets/auth_text_field.dart';
 import '../../utils/auth_validators.dart';
 
-class ForgotPasswordMobileView extends StatefulWidget {
+class ForgotPasswordMobileView extends StatelessWidget {
   const ForgotPasswordMobileView({super.key});
 
   @override
-  State<ForgotPasswordMobileView> createState() =>
-      _ForgotPasswordMobileViewState();
+  Widget build(BuildContext context) => AuthScreen(
+    title: 'Quên mật khẩu',
+    onBack: () => context.go('/login'),
+    child: const ForgotPasswordForm(),
+  );
 }
 
-class _ForgotPasswordMobileViewState extends State<ForgotPasswordMobileView> {
+/// Form gửi mã đặt lại mật khẩu, dùng chung cho trang /forgot-password và
+/// hộp thoại đăng nhập trên desktop.
+///
+/// [onLogin]: quay về đăng nhập (hộp thoại đổi bước, trang thì chuyển trang).
+/// [onSent]: đã gửi mã tới email; null thì mở trang nhập mã.
+class ForgotPasswordForm extends StatefulWidget {
+  const ForgotPasswordForm({
+    this.onLogin,
+    this.onSent,
+    this.repository,
+    super.key,
+  });
+
+  final VoidCallback? onLogin;
+  final void Function(String email)? onSent;
+
+  /// Test truyền bản giả; app dùng API thật
+  final AuthRepository? repository;
+
+  @override
+  State<ForgotPasswordForm> createState() => _ForgotPasswordFormState();
+}
+
+class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
-  final _authRepository = AuthRepository();
+  late final _authRepository = widget.repository ?? AuthRepository();
   bool _isLoading = false;
   String? _error;
 
@@ -31,57 +57,53 @@ class _ForgotPasswordMobileViewState extends State<ForgotPasswordMobileView> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthScreen(
-    title: 'Quên mật khẩu',
-    onBack: () => context.go('/login'),
-    child: Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AuthContextIcon(AppIcons.lock),
+  Widget build(BuildContext context) => Form(
+    key: _formKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AuthContextIcon(AppIcons.lock),
+        const SizedBox(height: 16),
+        const Text(
+          'Đặt lại mật khẩu',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Nhập email đã đăng ký. RoundStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.',
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 24),
+        AuthTextField(
+          label: 'Email',
+          hintText: 'email@example.com',
+          borderRadius: 14,
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          validator: AuthValidators.email,
+          autofillHints: const [AutofillHints.email],
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _submit(),
+        ),
+        if (_error != null) ...[
           const SizedBox(height: 13),
-          const Text(
-            'Đặt lại mật khẩu',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 13),
-          const Text(
-            'Nhập email đã đăng ký. RoundStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 13),
-          AuthTextField(
-            label: 'Email',
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            validator: AuthValidators.email,
-            autofillHints: const [AutofillHints.email],
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 13),
-            AuthFeedback(message: _error!),
-          ],
-          const SizedBox(height: 13),
-          AppButton(
-            label: _isLoading ? 'Đang gửi...' : 'Gửi mã OTP',
-            isLoading: _isLoading,
-            onPressed: _isLoading ? null : _submit,
-          ),
-          const SizedBox(height: 13),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go('/login'),
-              child: const Text(
-                'Nhớ mật khẩu?  Đăng nhập',
-                style: TextStyle(fontSize: 12),
-              ),
-            ),
-          ),
+          AuthFeedback(message: _error!),
         ],
-      ),
+        const SizedBox(height: 24),
+        AppButton(
+          label: _isLoading ? 'Đang gửi…' : 'Gửi mã xác minh',
+          isLoading: _isLoading,
+          height: 52,
+          borderRadius: 28,
+          onPressed: _isLoading ? null : _submit,
+        ),
+        const SizedBox(height: 18),
+        AuthSwitchPrompt(
+          question: 'Đã nhớ mật khẩu?',
+          action: 'Đăng nhập',
+          onPressed: widget.onLogin ?? () => context.go('/login'),
+        ),
+      ],
     ),
   );
 
@@ -94,14 +116,20 @@ class _ForgotPasswordMobileViewState extends State<ForgotPasswordMobileView> {
     });
 
     try {
-      await _authRepository.forgotPassword(_email.text);
-      if (mounted) {
+      final email = _email.text.trim();
+      await _authRepository.forgotPassword(email);
+      if (!mounted) return;
+      if (widget.onSent != null) {
+        widget.onSent!(email);
+      } else {
         context.push(
-          '/forgot-password/otp?email=${Uri.encodeComponent(_email.text)}',
+          '/forgot-password/otp?email=${Uri.encodeComponent(email)}',
         );
       }
     } catch (e) {
-      setState(() => _error = e.toString().replaceAll('Exception: ', ''));
+      if (mounted) {
+        setState(() => _error = e.toString().replaceAll('Exception: ', ''));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
