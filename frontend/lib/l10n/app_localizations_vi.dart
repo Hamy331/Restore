@@ -15,11 +15,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sellerDeal => 'Deal giá';
 
   @override
-  String get sellerPartnerTitle => 'Đối tác ReStore';
+  String get sellerPartnerTitle => 'Đối tác RoundStore';
 
   @override
   String get sellerPartnerInfo =>
-      'Đây là cửa hàng đã được ReStore duyệt. Bạn có thể hỏi shop về bảo hành và đổi trả cho tin đăng này.';
+      'Đây là cửa hàng đã được RoundStore duyệt. Bạn có thể hỏi shop về bảo hành và đổi trả cho tin đăng này.';
 
   @override
   String get sellerGotIt => 'Đã hiểu';
@@ -35,7 +35,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiWelcome =>
-      'Chào bạn, mình là ReStore, trợ lý mua sắm AI của bạn. Mình có thể giúp bạn tìm tin đăng, so sánh giá và chọn món phù hợp.';
+      'Chào bạn, mình là RoundStore, trợ lý mua sắm AI của bạn. Mình có thể giúp bạn tìm tin đăng, so sánh giá và chọn món phù hợp.';
 
   @override
   String get aiOpeningQuestion =>
@@ -408,7 +408,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accLogout => 'Đăng xuất';
 
   @override
-  String get accLogoutConfirm => 'Đăng xuất khỏi ReStore?';
+  String get accLogoutConfirm => 'Đăng xuất khỏi RoundStore?';
 
   @override
   String get accCloseMenu => 'Đóng menu';
@@ -474,7 +474,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accCreateStore => 'Lên Cửa hàng';
 
   @override
-  String get accCoins => 'Xu ReStore';
+  String get accCoins => 'Xu RoundStore';
 
   @override
   String get accSaved => 'Đã lưu';
@@ -522,7 +522,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accHelp => 'Trợ giúp';
 
   @override
-  String get accPolicies => 'Chính sách Restore';
+  String get accPolicies => 'Chính sách RoundStore';
 
   @override
   String get accFeedback => 'Đóng góp ý kiến';
@@ -534,7 +534,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accMoreOptions => 'Thêm tùy chọn';
 
   @override
-  String get appName => 'ReStore';
+  String get appName => 'RoundStore';
 
   @override
   String get loginTitle => 'Đăng nhập vào tài khoản';
@@ -574,7 +574,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deviceNotSupportedDesc =>
-      'Ứng dụng ReStore hiện tại chỉ được thiết kế và tối ưu cho trải nghiệm trên màn hình điện thoại di động cầm tay.';
+      'Ứng dụng RoundStore hiện tại chỉ được thiết kế và tối ưu cho trải nghiệm trên màn hình điện thoại di động cầm tay.';
 
   @override
   String get loginSuccessMsg => 'Đăng nhập vào hệ thống thành công.';
@@ -659,7 +659,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addressArea => 'Địa chỉ / Khu vực';
 
   @override
-  String get restoreAi => 'ReStore AI';
+  String get restoreAi => 'RoundStore AI';
 
   @override
   String get help => 'Trợ giúp';
@@ -933,7 +933,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportSuccessDescription =>
-      'Cảm ơn bạn đã giúp ReStore an toàn hơn. Đội ngũ kiểm duyệt sẽ xem xét nội dung này.';
+      'Cảm ơn bạn đã giúp RoundStore an toàn hơn. Đội ngũ kiểm duyệt sẽ xem xét nội dung này.';
 
   @override
   String get goBack => 'Quay lại';
@@ -975,11 +975,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiInputHint => 'Hỏi về sản phẩm, giá, khu vực...';
 
   @override
-  String get askRestoreAi => 'Hỏi ReStore AI';
+  String get askRestoreAi => 'Hỏi RoundStore AI';
 
   @override
   String get aiIntro =>
-      'Mô tả món đồ bạn cần. AI sẽ tìm và so sánh các tin đăng phù hợp trên ReStore.';
+      'Mô tả món đồ bạn cần. AI sẽ tìm và so sánh các tin đăng phù hợp trên RoundStore.';
 
   @override
   String get quickPrompts => 'Thử hỏi nhanh';
@@ -1045,7 +1045,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get comparisonMessage =>
-      'Mình so sánh theo thông tin có trong hai tin đăng ReStore.';
+      'Mình so sánh theo thông tin có trong hai tin đăng RoundStore.';
 
   @override
   String get canonVsNikon => 'Canon AE-1 và Nikon FM2';
@@ -1261,11 +1261,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seventyTwoHours => '72 giờ';
 
   @override
-  String get restoreServiceFee => 'Phí dịch vụ ReStore';
+  String get restoreServiceFee => 'Phí dịch vụ RoundStore';
 
   @override
   String get boostServiceBoundary =>
-      'Bạn đang trả phí để quảng bá tin đăng, không thanh toán cho sản phẩm. ReStore không xử lý thanh toán mua bán.';
+      'Bạn đang trả phí để quảng bá tin đăng, không thanh toán cho sản phẩm. RoundStore không xử lý thanh toán mua bán.';
 
   @override
   String get continuePayment => 'Tiếp tục thanh toán';
@@ -1411,7 +1411,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get platformNoOrderPayment =>
-      'Thao tác này không tạo đơn hàng hay giao dịch. ReStore không xử lý thanh toán.';
+      'Thao tác này không tạo đơn hàng hay giao dịch. RoundStore không xử lý thanh toán.';
 
   @override
   String get cancel => 'Hủy';
@@ -1747,13 +1747,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get locationOutsideVietnamBody =>
-      'ReStore hiện chỉ hỗ trợ địa chỉ tại Việt Nam. Bạn chọn tỉnh/thành và phường/xã ở bên dưới nhé.';
+      'RoundStore hiện chỉ hỗ trợ địa chỉ tại Việt Nam. Bạn chọn tỉnh/thành và phường/xã ở bên dưới nhé.';
 
   @override
   String get locationOutOfCoverageTitle => 'Chưa nhận ra khu vực này';
 
   @override
-  String get aiBubbleTooltip => 'Chat với ReStore AI';
+  String get aiBubbleTooltip => 'Chat với RoundStore AI';
 
   @override
   String unreadMessagesCount(int count) {
@@ -2392,7 +2392,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertEmptyBody =>
-      'Đặt trước món bạn đang tìm, ReStore sẽ báo ngay khi có người đăng món gần giống.';
+      'Đặt trước món bạn đang tìm, RoundStore sẽ báo ngay khi có người đăng món gần giống.';
 
   @override
   String get wantedAlertLoadErrorTitle => 'Chưa tải được thông báo';
@@ -2461,7 +2461,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String wantedAlertDeleteBody(String keywords) {
-    return 'ReStore sẽ ngừng báo tin mới cho “$keywords”. Bạn có thể tạo lại bất cứ lúc nào.';
+    return 'RoundStore sẽ ngừng báo tin mới cho “$keywords”. Bạn có thể tạo lại bất cứ lúc nào.';
   }
 
   @override
@@ -2482,7 +2482,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertIntroStep1 =>
-      'Gõ món bạn cần, ReStore tìm ngay tin đang có gần giống.';
+      'Gõ món bạn cần, RoundStore tìm ngay tin đang có gần giống.';
 
   @override
   String get wantedAlertIntroStep2 =>
@@ -2490,7 +2490,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertIntroStep3 =>
-      'Chưa có? Tạo thông báo, có tin mới gần giống là ReStore báo kèm đường dẫn.';
+      'Chưa có? Tạo thông báo, có tin mới gần giống là RoundStore báo kèm đường dẫn.';
 
   @override
   String get wantedAlertSkipToCompose => 'Bỏ qua, viết thông báo luôn';
@@ -2509,7 +2509,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertSuggestionsEmptyBody =>
-      'Tạo thông báo, ReStore sẽ báo ngay khi có người đăng món bạn cần.';
+      'Tạo thông báo, RoundStore sẽ báo ngay khi có người đăng món bạn cần.';
 
   @override
   String get wantedAlertSuggestionsErrorTitle => 'Chưa tải được tin gợi ý';
@@ -2531,7 +2531,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertComposeSubtitle =>
-      'Có tin mới gần giống, ReStore gửi thông báo kèm đường dẫn tới tin.';
+      'Có tin mới gần giống, RoundStore gửi thông báo kèm đường dẫn tới tin.';
 
   @override
   String get wantedAlertKeywordsLabel => 'Món bạn muốn tìm';
@@ -2609,7 +2609,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String wantedAlertCreated(String keywords) {
-    return 'Đã bật thông báo cho “$keywords”. Có tin gần giống, ReStore sẽ báo bạn ngay.';
+    return 'Đã bật thông báo cho “$keywords”. Có tin gần giống, RoundStore sẽ báo bạn ngay.';
   }
 
   @override
@@ -2626,7 +2626,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wantedAlertMatchesEmptyBody =>
-      'Khi có người đăng món gần giống, ReStore sẽ gửi thông báo và tin sẽ hiện ở đây.';
+      'Khi có người đăng món gần giống, RoundStore sẽ gửi thông báo và tin sẽ hiện ở đây.';
 
   @override
   String get wantedAlertEndOfList => 'Bạn đã xem hết tin khớp';
@@ -2636,7 +2636,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String wantedAlertPromptBody(String query) {
-    return 'Đặt báo cho “$query”, có tin mới gần giống là ReStore báo ngay.';
+    return 'Đặt báo cho “$query”, có tin mới gần giống là RoundStore báo ngay.';
   }
 
   @override
@@ -2659,7 +2659,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trustedShopsOfficialTitle => 'Thương hiệu chính hãng';
 
   @override
-  String get trustedShopsCertifiedTitle => 'Shop được ReStore chứng nhận';
+  String get trustedShopsCertifiedTitle => 'Shop được RoundStore chứng nhận';
 
   @override
   String get trustedShopsShowcaseTitle => 'Sản phẩm theo nhãn hàng';
@@ -2722,7 +2722,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trustedShopsNewShopsTitle => 'Cửa hàng mới';
 
   @override
-  String get trustedShopsNewShopsSubtitle => 'Shop vừa được ReStore xác minh';
+  String get trustedShopsNewShopsSubtitle =>
+      'Shop vừa được RoundStore xác minh';
 
   @override
   String get trustedShopsNavFamous => 'Thương hiệu';
@@ -2746,7 +2747,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shopDetailEventsTitle => 'Sự kiện của shop';
 
   @override
-  String get shopDetailEventsSubtitle => 'Ưu đãi đã được ReStore duyệt';
+  String get shopDetailEventsSubtitle => 'Ưu đãi đã được RoundStore duyệt';
 
   @override
   String get shopVerificationOfficial => 'Chính hãng';
@@ -2760,7 +2761,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shopVerificationCertifiedDesc =>
-      'ReStore đã kiểm tra giấy phép kinh doanh, địa chỉ và lịch sử giao dịch trước khi cấp chứng nhận.';
+      'RoundStore đã kiểm tra giấy phép kinh doanh, địa chỉ và lịch sử giao dịch trước khi cấp chứng nhận.';
 
   @override
   String get shopVerificationSheetTitle => 'Về shop đã xác minh';
@@ -2771,7 +2772,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shopVerificationSheetNote =>
-      'ReStore rà soát định kỳ và thu hồi chứng nhận nếu shop vi phạm quy định hoặc bị khiếu nại nhiều lần.';
+      'RoundStore rà soát định kỳ và thu hồi chứng nhận nếu shop vi phạm quy định hoặc bị khiếu nại nhiều lần.';
 
   @override
   String get shopCertificateTitle => 'Chứng nhận của shop';
@@ -3038,7 +3039,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postAudienceEveryone => 'Mọi người';
 
   @override
-  String get postAudienceEveryoneDesc => 'Ai trên ReStore cũng xem được';
+  String get postAudienceEveryoneDesc => 'Ai trên RoundStore cũng xem được';
 
   @override
   String get postAudienceFollowers => 'Người theo dõi';
@@ -3169,7 +3170,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get postComposerPhotoPermission =>
-      'ReStore cần quyền truy cập ảnh. Vui lòng bật trong Cài đặt.';
+      'RoundStore cần quyền truy cập ảnh. Vui lòng bật trong Cài đặt.';
 
   @override
   String get postComposerNoListings =>
@@ -3328,7 +3329,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedMoreComments => 'Xem thêm bình luận';
 
   @override
-  String get creditTitle => 'Xu ReStore';
+  String get creditTitle => 'Xu RoundStore';
 
   @override
   String get creditAvailable => 'Số xu có thể dùng';
@@ -3448,7 +3449,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get creditTerms =>
-      'Xu chỉ dùng trong ReStore: không rút ra tiền, không chuyển cho người khác. Xu tặng được dùng trước và hết hạn sau 90 ngày.';
+      'Xu chỉ dùng trong RoundStore: không rút ra tiền, không chuyển cho người khác. Xu tặng được dùng trước và hết hạn sau 90 ngày.';
 
   @override
   String creditContinue(String price) {
@@ -3758,7 +3759,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get contentFlagMessage =>
-      'Tin của bạn có nội dung dễ bị từ chối. Sửa lại để được duyệt nhanh hơn: trao đổi qua tin nhắn trong Restore, không ghi số điện thoại hay link.';
+      'Tin của bạn có nội dung dễ bị từ chối. Sửa lại để được duyệt nhanh hơn: trao đổi qua tin nhắn trong RoundStore, không ghi số điện thoại hay link.';
 
   @override
   String get contentFlagContact => 'Số điện thoại / liên hệ ngoài';
@@ -4782,7 +4783,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get msNameLocked =>
-      'Shop đã được duyệt nên không tự đổi tên được. Liên hệ ReStore nếu cần đổi.';
+      'Shop đã được duyệt nên không tự đổi tên được. Liên hệ RoundStore nếu cần đổi.';
 
   @override
   String get msTagline => 'Câu giới thiệu ngắn';
@@ -4872,7 +4873,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get msPendingBody =>
-      'ReStore đang xem tên, ảnh và mô tả của shop. Người mua sẽ xem được trang shop sau khi được duyệt.';
+      'RoundStore đang xem tên, ảnh và mô tả của shop. Người mua sẽ xem được trang shop sau khi được duyệt.';
 
   @override
   String get msRejectedTitle => 'Shop chưa được duyệt';
@@ -4943,7 +4944,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get msVerifyDocsHint =>
-      '1-3 ảnh rõ nét, đủ 4 góc. Chỉ ReStore xem được.';
+      '1-3 ảnh rõ nét, đủ 4 góc. Chỉ RoundStore xem được.';
 
   @override
   String get msVerifyDocsRequired => 'Thêm ít nhất 1 ảnh giấy phép.';
@@ -4962,7 +4963,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get msVerifyPendingBody =>
-      'ReStore đang đối chiếu giấy phép kinh doanh của shop, thường trong 1-2 ngày làm việc.';
+      'RoundStore đang đối chiếu giấy phép kinh doanh của shop, thường trong 1-2 ngày làm việc.';
 
   @override
   String get msVerifyRejectedTitle => 'Hồ sơ xác minh chưa được duyệt';
@@ -5115,7 +5116,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get followingHubSuggestHint =>
-      'Ưu tiên shop hợp danh mục bạn hay xem, lưu và đối tác của ReStore';
+      'Ưu tiên shop hợp danh mục bạn hay xem, lưu và đối tác của RoundStore';
 
   @override
   String get followingHubOnboardTitle => 'Theo dõi shop để không bỏ lỡ tin mới';
@@ -5131,7 +5132,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get followingHubBenefitFilter => 'Lọc nhanh theo từng shop';
 
   @override
-  String get followingHubBenefitVerified => 'Chỉ shop đã được ReStore xác minh';
+  String get followingHubBenefitVerified =>
+      'Chỉ shop đã được RoundStore xác minh';
 
   @override
   String get followingHubNoSuggestions => 'Chưa có shop nào để gợi ý';
@@ -5315,7 +5317,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifListingRemovedBody(String title) {
-    return 'Tin \"$title\" đã bị gỡ khỏi ReStore.';
+    return 'Tin \"$title\" đã bị gỡ khỏi RoundStore.';
   }
 
   @override
@@ -5767,7 +5769,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportDetailsHint =>
-      'Chia sẻ điều bạn gặp phải để Restore kiểm tra (không bắt buộc).';
+      'Chia sẻ điều bạn gặp phải để RoundStore kiểm tra (không bắt buộc).';
 
   @override
   String get reportDescriptionRequired =>
@@ -5775,7 +5777,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportContactHeading =>
-      'Thông tin để Restore liên hệ với bạn khi cần thiết';
+      'Thông tin để RoundStore liên hệ với bạn khi cần thiết';
 
   @override
   String get reportPhoneHint => 'Điện thoại của bạn *';
@@ -5800,7 +5802,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportSuccess =>
-      'Restore đã nhận báo cáo và sẽ kiểm tra nội dung.';
+      'RoundStore đã nhận báo cáo và sẽ kiểm tra nội dung.';
 
   @override
   String get reportExists =>
@@ -5948,7 +5950,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get offerAcceptBody =>
-      'Restore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.';
+      'RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.';
 
   @override
   String offerRejectTitle(String price) {
@@ -6379,7 +6381,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bsTermsLink => 'Hợp đồng Shop Professional';
 
   @override
-  String get bsAgreeTail => ' của ReStore.';
+  String get bsAgreeTail => ' của RoundStore.';
 
   @override
   String get bsSwitchAction => 'Gửi hồ sơ Shop Professional';
@@ -6389,7 +6391,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bsRegisterBody =>
-      'Tên cửa hàng có thể để trống. ReStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.';
+      'Tên cửa hàng có thể để trống. RoundStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.';
 
   @override
   String get bsFeeTitle => 'Gửi hồ sơ miễn phí';
@@ -6401,7 +6403,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bsAgree =>
-      'Tôi đã đọc và đồng ý Hợp đồng Shop Professional ReStore';
+      'Tôi đã đọc và đồng ý Hợp đồng Shop Professional RoundStore';
 
   @override
   String get bsAgreeRequired => 'Bạn cần đồng ý hợp đồng để đăng ký.';
@@ -6430,7 +6432,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bsDoneReview =>
-      'ReStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.';
+      'RoundStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.';
 
   @override
   String get bsDonePage =>
@@ -6460,7 +6462,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profAbout => 'Giới thiệu';
 
   @override
-  String get profOnRestore => 'trên ReStore';
+  String get profOnRestore => 'trên RoundStore';
 
   @override
   String profYears(int count) {
@@ -6478,10 +6480,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profPartnerTitle => 'Đối tác ReStore';
+  String get profPartnerTitle => 'Đối tác RoundStore';
 
   @override
-  String get profPartnerBody => 'Cửa hàng đã đăng ký và được ReStore duyệt';
+  String get profPartnerBody => 'Cửa hàng đã đăng ký và được RoundStore duyệt';
 
   @override
   String get profVerifiedTitle => 'Cửa hàng đã xác minh';
@@ -6490,7 +6492,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profOfficialTitle => 'Thương hiệu chính hãng';
 
   @override
-  String get profVerifiedBody => 'ReStore đã đối chiếu giấy phép kinh doanh';
+  String get profVerifiedBody => 'RoundStore đã đối chiếu giấy phép kinh doanh';
 
   @override
   String get profAccountDetails => 'Thông tin tài khoản';
@@ -6668,7 +6670,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get feedAdminTag => 'Admin ReStore';
+  String get feedAdminTag => 'Admin RoundStore';
 
   @override
   String get profSearchListings => 'Tìm trong tin của người bán';
@@ -7049,7 +7051,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insNotMeasured => 'Chưa đo đủ dữ liệu để so sánh hai kỳ.';
 
   @override
-  String get insSearchTrends => 'Từ khoá được quan tâm trên Restore';
+  String get insSearchTrends => 'Từ khoá được quan tâm trên RoundStore';
 
   @override
   String insSearchPeople(int count) {

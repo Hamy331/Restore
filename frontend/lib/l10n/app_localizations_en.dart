@@ -15,11 +15,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerDeal => 'Negotiate price';
 
   @override
-  String get sellerPartnerTitle => 'ReStore partner';
+  String get sellerPartnerTitle => 'RoundStore partner';
 
   @override
   String get sellerPartnerInfo =>
-      'This shop is approved by ReStore. Ask the shop about warranty and returns for this listing.';
+      'This shop is approved by RoundStore. Ask the shop about warranty and returns for this listing.';
 
   @override
   String get sellerGotIt => 'Got it';
@@ -35,11 +35,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiWelcome =>
-      'Hi, I’m ReStore, your AI shopping assistant. I can help you find listings, compare prices and narrow down your choices.';
+      'Hi, I’m RoundStore, your AI shopping assistant. I can help you find listings, compare prices and narrow down your choices.';
 
   @override
   String get aiOpeningQuestion =>
-      'What are you looking for today? Tell me your budget or preferred area and I’ll help you find it on ReStore.';
+      'What are you looking for today? Tell me your budget or preferred area and I’ll help you find it on RoundStore.';
 
   @override
   String get aiByline => 'Powered by AI';
@@ -438,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accLogout => 'Log out';
 
   @override
-  String get accLogoutConfirm => 'Log out of ReStore?';
+  String get accLogoutConfirm => 'Log out of RoundStore?';
 
   @override
   String get accCloseMenu => 'Close menu';
@@ -504,7 +504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accCreateStore => 'Become a Shop';
 
   @override
-  String get accCoins => 'ReStore Points';
+  String get accCoins => 'RoundStore Points';
 
   @override
   String get accSaved => 'Saved';
@@ -553,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accHelp => 'Help';
 
   @override
-  String get accPolicies => 'Restore policies';
+  String get accPolicies => 'RoundStore policies';
 
   @override
   String get accFeedback => 'Send feedback';
@@ -565,7 +565,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accMoreOptions => 'More options';
 
   @override
-  String get appName => 'ReStore';
+  String get appName => 'RoundStore';
 
   @override
   String get loginTitle => 'Login to your Account';
@@ -605,7 +605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceNotSupportedDesc =>
-      'The ReStore application is currently designed and optimized exclusively for mobile handheld experiences.';
+      'The RoundStore application is currently designed and optimized exclusively for mobile handheld experiences.';
 
   @override
   String get loginSuccessMsg => 'Successfully logged into the system.';
@@ -691,7 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressArea => 'Address / Area';
 
   @override
-  String get restoreAi => 'ReStore AI';
+  String get restoreAi => 'RoundStore AI';
 
   @override
   String get help => 'Help';
@@ -965,7 +965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSuccessDescription =>
-      'Thank you for helping keep ReStore safe. Our moderation team will review this content.';
+      'Thank you for helping keep RoundStore safe. Our moderation team will review this content.';
 
   @override
   String get goBack => 'Go back';
@@ -1007,11 +1007,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiInputHint => 'Ask about products, price, area...';
 
   @override
-  String get askRestoreAi => 'Ask ReStore AI';
+  String get askRestoreAi => 'Ask RoundStore AI';
 
   @override
   String get aiIntro =>
-      'Describe what you need. AI will find and compare suitable ReStore listings.';
+      'Describe what you need. AI will find and compare suitable RoundStore listings.';
 
   @override
   String get quickPrompts => 'Quick prompts';
@@ -1078,7 +1078,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparisonMessage =>
-      'I compared the information in these two ReStore listings.';
+      'I compared the information in these two RoundStore listings.';
 
   @override
   String get canonVsNikon => 'Canon AE-1 and Nikon FM2';
@@ -1295,11 +1295,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seventyTwoHours => '72 hours';
 
   @override
-  String get restoreServiceFee => 'ReStore service fee';
+  String get restoreServiceFee => 'RoundStore service fee';
 
   @override
   String get boostServiceBoundary =>
-      'You are paying to promote your listing, not paying for the product. ReStore does not collect buyer-seller payments.';
+      'You are paying to promote your listing, not paying for the product. RoundStore does not collect buyer-seller payments.';
 
   @override
   String get continuePayment => 'Continue to payment';
@@ -1448,7 +1448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformNoOrderPayment =>
-      'This action does not create an order or transaction. ReStore does not process payment.';
+      'This action does not create an order or transaction. RoundStore does not process payment.';
 
   @override
   String get cancel => 'Cancel';
@@ -1786,13 +1786,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationOutsideVietnamBody =>
-      'ReStore only supports addresses in Vietnam for now. Please pick your province and ward below.';
+      'RoundStore only supports addresses in Vietnam for now. Please pick your province and ward below.';
 
   @override
   String get locationOutOfCoverageTitle => 'We don’t recognise this area yet';
 
   @override
-  String get aiBubbleTooltip => 'Chat with ReStore AI';
+  String get aiBubbleTooltip => 'Chat with RoundStore AI';
 
   @override
   String unreadMessagesCount(int count) {
@@ -2437,7 +2437,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantedAlertEmptyBody =>
-      'Tell us what you are looking for and ReStore will notify you as soon as something similar is posted.';
+      'Tell us what you are looking for and RoundStore will notify you as soon as something similar is posted.';
 
   @override
   String get wantedAlertLoadErrorTitle => 'Couldn\'t load your alerts';
@@ -2512,7 +2512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wantedAlertDeleteBody(String keywords) {
-    return 'ReStore will stop notifying you about “$keywords”. You can create it again anytime.';
+    return 'RoundStore will stop notifying you about “$keywords”. You can create it again anytime.';
   }
 
   @override
@@ -2534,7 +2534,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantedAlertIntroStep1 =>
-      'Type what you need and ReStore shows similar listings right away.';
+      'Type what you need and RoundStore shows similar listings right away.';
 
   @override
   String get wantedAlertIntroStep2 =>
@@ -2567,7 +2567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantedAlertSuggestionsEmptyBody =>
-      'Create an alert and ReStore will tell you as soon as someone posts it.';
+      'Create an alert and RoundStore will tell you as soon as someone posts it.';
 
   @override
   String get wantedAlertSuggestionsErrorTitle => 'Couldn\'t load suggestions';
@@ -2589,7 +2589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantedAlertComposeSubtitle =>
-      'When a similar listing is posted, ReStore sends you a link to it.';
+      'When a similar listing is posted, RoundStore sends you a link to it.';
 
   @override
   String get wantedAlertKeywordsLabel => 'What you want';
@@ -2667,7 +2667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wantedAlertCreated(String keywords) {
-    return 'Alert on for “$keywords”. ReStore will notify you when something similar is posted.';
+    return 'Alert on for “$keywords”. RoundStore will notify you when something similar is posted.';
   }
 
   @override
@@ -2685,7 +2685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wantedAlertMatchesEmptyBody =>
-      'When someone posts something similar, ReStore notifies you and it shows up here.';
+      'When someone posts something similar, RoundStore notifies you and it shows up here.';
 
   @override
   String get wantedAlertEndOfList => 'You\'ve seen every match';
@@ -2695,7 +2695,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wantedAlertPromptBody(String query) {
-    return 'Set an alert for “$query” and ReStore will tell you when something similar is posted.';
+    return 'Set an alert for “$query” and RoundStore will tell you when something similar is posted.';
   }
 
   @override
@@ -2708,7 +2708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustedShopsTitle => 'Trusted shops';
 
   @override
-  String get trustedShopsSubtitle => 'Genuine stores verified by ReStore';
+  String get trustedShopsSubtitle => 'Genuine stores verified by RoundStore';
 
   @override
   String get trustedShopsAllCategories => 'All';
@@ -2717,7 +2717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustedShopsOfficialTitle => 'Official brands';
 
   @override
-  String get trustedShopsCertifiedTitle => 'ReStore certified';
+  String get trustedShopsCertifiedTitle => 'RoundStore certified';
 
   @override
   String get trustedShopsShowcaseTitle => 'Shop by brand';
@@ -2781,7 +2781,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustedShopsNewShopsTitle => 'New stores';
 
   @override
-  String get trustedShopsNewShopsSubtitle => 'Shops ReStore verified recently';
+  String get trustedShopsNewShopsSubtitle =>
+      'Shops RoundStore verified recently';
 
   @override
   String get trustedShopsNavFamous => 'Brands';
@@ -2805,7 +2806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopDetailEventsTitle => 'Shop events';
 
   @override
-  String get shopDetailEventsSubtitle => 'Promotions approved by ReStore';
+  String get shopDetailEventsSubtitle => 'Promotions approved by RoundStore';
 
   @override
   String get shopVerificationOfficial => 'Official';
@@ -2819,7 +2820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopVerificationCertifiedDesc =>
-      'ReStore checked this shop\'s business licence, address and trading history before certifying it.';
+      'RoundStore checked this shop\'s business licence, address and trading history before certifying it.';
 
   @override
   String get shopVerificationSheetTitle => 'About verified shops';
@@ -2830,7 +2831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopVerificationSheetNote =>
-      'ReStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.';
+      'RoundStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.';
 
   @override
   String get shopCertificateTitle => 'Shop certificate';
@@ -3100,7 +3101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postAudienceEveryone => 'Everyone';
 
   @override
-  String get postAudienceEveryoneDesc => 'Anyone on ReStore can see it';
+  String get postAudienceEveryoneDesc => 'Anyone on RoundStore can see it';
 
   @override
   String get postAudienceFollowers => 'Followers';
@@ -3231,7 +3232,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postComposerPhotoPermission =>
-      'ReStore needs photo access. Please allow it in Settings.';
+      'RoundStore needs photo access. Please allow it in Settings.';
 
   @override
   String get postComposerNoListings =>
@@ -3404,7 +3405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedMoreComments => 'Load more comments';
 
   @override
-  String get creditTitle => 'ReStore Points';
+  String get creditTitle => 'RoundStore Points';
 
   @override
   String get creditAvailable => 'Available points';
@@ -3526,7 +3527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditTerms =>
-      'Points can only be used in ReStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.';
+      'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.';
 
   @override
   String creditContinue(String price) {
@@ -3837,7 +3838,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentFlagMessage =>
-      'Your listing has content that is often rejected. Edit it to get approved faster: chat through Restore messages instead of sharing phone numbers or links.';
+      'Your listing has content that is often rejected. Edit it to get approved faster: chat through RoundStore messages instead of sharing phone numbers or links.';
 
   @override
   String get contentFlagContact => 'Phone number / outside contact';
@@ -4877,7 +4878,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msNameLocked =>
-      'Approved shops can\'t change their name. Contact ReStore if you need to.';
+      'Approved shops can\'t change their name. Contact RoundStore if you need to.';
 
   @override
   String get msTagline => 'Short tagline';
@@ -4967,7 +4968,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msPendingBody =>
-      'ReStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.';
+      'RoundStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.';
 
   @override
   String get msRejectedTitle => 'Shop not approved';
@@ -5038,7 +5039,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msVerifyDocsHint =>
-      '1-3 clear photos showing all four corners. Only ReStore can see them.';
+      '1-3 clear photos showing all four corners. Only RoundStore can see them.';
 
   @override
   String get msVerifyDocsRequired => 'Add at least one photo of the licence.';
@@ -5057,7 +5058,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msVerifyPendingBody =>
-      'ReStore is checking your business licence. This usually takes 1-2 working days.';
+      'RoundStore is checking your business licence. This usually takes 1-2 working days.';
 
   @override
   String get msVerifyRejectedTitle => 'Verification not approved';
@@ -5209,7 +5210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followingHubSuggestHint =>
-      'Shops in categories you save and follow, ReStore partners first';
+      'Shops in categories you save and follow, RoundStore partners first';
 
   @override
   String get followingHubOnboardTitle =>
@@ -5227,7 +5228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followingHubBenefitFilter => 'Filter by shop in one tap';
 
   @override
-  String get followingHubBenefitVerified => 'Only shops verified by ReStore';
+  String get followingHubBenefitVerified => 'Only shops verified by RoundStore';
 
   @override
   String get followingHubNoSuggestions => 'No shops to suggest yet';
@@ -5412,7 +5413,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifListingRemovedBody(String title) {
-    return '\"$title\" was removed from ReStore.';
+    return '\"$title\" was removed from RoundStore.';
   }
 
   @override
@@ -5872,7 +5873,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportDescription => 'Additional details';
 
   @override
-  String get reportDetailsHint => 'Tell Restore what happened (optional).';
+  String get reportDetailsHint => 'Tell RoundStore what happened (optional).';
 
   @override
   String get reportDescriptionRequired =>
@@ -5880,7 +5881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportContactHeading =>
-      'Contact details for Restore to reach you if needed';
+      'Contact details for RoundStore to reach you if needed';
 
   @override
   String get reportPhoneHint => 'Your phone number *';
@@ -5906,7 +5907,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSuccess =>
-      'Restore has received your report and will review it.';
+      'RoundStore has received your report and will review it.';
 
   @override
   String get reportExists =>
@@ -6054,7 +6055,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerAcceptBody =>
-      'Restore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.';
+      'RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.';
 
   @override
   String offerRejectTitle(String price) {
@@ -6489,7 +6490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsTermsLink => 'Shop Professional Agreement';
 
   @override
-  String get bsAgreeTail => ' of ReStore.';
+  String get bsAgreeTail => ' of RoundStore.';
 
   @override
   String get bsSwitchAction => 'Apply for Shop Professional';
@@ -6499,7 +6500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bsRegisterBody =>
-      'You can leave the shop name blank. ReStore reviews the application before making the shop page public.';
+      'You can leave the shop name blank. RoundStore reviews the application before making the shop page public.';
 
   @override
   String get bsFeeTitle => 'Free application';
@@ -6511,7 +6512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bsAgree =>
-      'I have read and accept the ReStore Shop Professional Agreement';
+      'I have read and accept the RoundStore Shop Professional Agreement';
 
   @override
   String get bsAgreeRequired => 'You need to accept the agreement to register.';
@@ -6540,7 +6541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bsDoneReview =>
-      'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.';
+      'RoundStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.';
 
   @override
   String get bsDonePage =>
@@ -6570,7 +6571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profAbout => 'About';
 
   @override
-  String get profOnRestore => 'on ReStore';
+  String get profOnRestore => 'on RoundStore';
 
   @override
   String profYears(int count) {
@@ -6606,11 +6607,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profPartnerTitle => 'ReStore Partner';
+  String get profPartnerTitle => 'RoundStore Partner';
 
   @override
   String get profPartnerBody =>
-      'A shop registered with and approved by ReStore';
+      'A shop registered with and approved by RoundStore';
 
   @override
   String get profVerifiedTitle => 'Verified shop';
@@ -6619,7 +6620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profOfficialTitle => 'Official brand';
 
   @override
-  String get profVerifiedBody => 'ReStore has checked the business licence';
+  String get profVerifiedBody => 'RoundStore has checked the business licence';
 
   @override
   String get profAccountDetails => 'Account details';
@@ -6803,7 +6804,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get feedAdminTag => 'Admin ReStore';
+  String get feedAdminTag => 'Admin RoundStore';
 
   @override
   String get profSearchListings => 'Search this seller\'s listings';
@@ -7199,7 +7200,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough measured data to compare both periods.';
 
   @override
-  String get insSearchTrends => 'Popular searches across Restore';
+  String get insSearchTrends => 'Popular searches across RoundStore';
 
   @override
   String insSearchPeople(int count) {
@@ -7314,7 +7315,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiComposeProhibited(String reason) {
-    return 'This item may not be allowed on ReStore: $reason';
+    return 'This item may not be allowed on RoundStore: $reason';
   }
 
   @override

@@ -100,7 +100,7 @@ class _RegisterMobileViewState extends State<RegisterMobileView> {
                             ),
                             const SizedBox(height: 8),
                             const Text(
-                              'Tạo tài khoản ReStore',
+                              'Tạo tài khoản RoundStore',
                               style: TextStyle(
                                 fontSize: 27,
                                 height: 1.15,
