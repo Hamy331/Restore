@@ -6,7 +6,7 @@ import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 
 import '../models/policy_content.dart';
 
-/// Trang Chính sách Restore (mở từ chân trang và menu Tài khoản).
+/// Trang Chính sách RoundStore (mở từ chân trang và menu Tài khoản).
 /// `?section=<id>` cuộn thẳng tới mục, VD `/policies?section=reviews`.
 class PoliciesView extends StatefulWidget {
   const PoliciesView({super.key, this.section});
@@ -55,7 +55,7 @@ class _PoliciesViewState extends State<PoliciesView> {
   Widget build(BuildContext context) {
     final vi = Localizations.localeOf(context).languageCode == 'vi';
     String t(PolicyText text) => text.of(vi);
-    final title = vi ? 'Chính sách Restore' : 'Restore policies';
+    final title = vi ? 'Chính sách RoundStore' : 'RoundStore policies';
 
     return Scaffold(
       backgroundColor: AppColors.fill,
@@ -74,8 +74,8 @@ class _PoliciesViewState extends State<PoliciesView> {
                 _Intro(
                   title: title,
                   subtitle: vi
-                      ? 'Quy định trả giá, đánh giá và mua bán an toàn trên Restore.'
-                      : 'How offers, reviews and safe trading work on Restore.',
+                      ? 'Quy định trả giá, đánh giá và mua bán an toàn trên RoundStore.'
+                      : 'How offers, reviews and safe trading work on RoundStore.',
                   effective:
                       '${vi ? 'Hiệu lực từ' : 'Effective'} ${t(policyEffectiveDate)}',
                 ),

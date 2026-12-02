@@ -68,7 +68,7 @@ enum ShopSuggestionReason {
   /// Shop bán đúng danh mục những tin mình hay lưu
   matchesInterest,
 
-  /// Đối tác của ReStore: shop đang có gói Cửa hàng hoặc thương hiệu chính hãng
+  /// Đối tác của RoundStore: shop đang có gói Cửa hàng hoặc thương hiệu chính hãng
   partner,
 
   /// Shop nhiều người theo dõi
@@ -87,7 +87,7 @@ class ShopSuggestion extends Equatable {
   final TrustedShopItem item;
   final ShopSuggestionReason reason;
 
-  /// Đối tác của ReStore (hiện nhãn riêng kể cả khi lý do gợi ý là sở thích)
+  /// Đối tác của RoundStore (hiện nhãn riêng kể cả khi lý do gợi ý là sở thích)
   final bool isPartner;
   final List<ListingCardItem> previews;
 

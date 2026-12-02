@@ -90,7 +90,7 @@ class TrustedShopMockData {
       'name': 'Mộc An Furniture',
       'tagline': 'Nội thất gỗ tự nhiên, xưởng tại Thủ Đức',
       'description':
-          'Xưởng nội thất gỗ sồi, gỗ thông tự nhiên. Đã được ReStore kiểm tra '
+          'Xưởng nội thất gỗ sồi, gỗ thông tự nhiên. Đã được RoundStore kiểm tra '
           'giấy phép kinh doanh và địa chỉ xưởng. Nhận làm theo kích thước, '
           'giao lắp trong TP. Hồ Chí Minh.',
       'coverUrl': _unsplash('1524758631624-e2822e304c36'),
@@ -112,7 +112,7 @@ class TrustedShopMockData {
       'tagline': 'Máy film đã kiểm định, bảo hành 3 tháng',
       'description':
           'Chuyên máy ảnh film và ống kính cổ. Mỗi máy đều được test màn '
-          'trập, đo sáng và chụp thử trước khi bán. ReStore đã xác minh cửa '
+          'trập, đo sáng và chụp thử trước khi bán. RoundStore đã xác minh cửa '
           'hàng và lịch sử giao dịch.',
       'coverUrl': _unsplash('1452780212940-6f5c0d14d848'),
       'accentColor': '#0E7C70',
@@ -132,7 +132,7 @@ class TrustedShopMockData {
       'name': 'Góc Nhà Decor',
       'tagline': 'Đồ trang trí, đèn ngủ handmade',
       'description':
-          'Cửa hàng đồ trang trí nhà cửa, phần lớn làm thủ công. Được ReStore '
+          'Cửa hàng đồ trang trí nhà cửa, phần lớn làm thủ công. Được RoundStore '
           'cấp chứng nhận sau khi kiểm tra giấy tờ và 50 đơn giao thành công.',
       'coverUrl': _unsplash('1493663284031-b7e3aefcae8e'),
       'accentColor': '#6A4BC4',

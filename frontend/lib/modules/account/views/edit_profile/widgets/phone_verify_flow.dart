@@ -443,8 +443,8 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                     const SizedBox(height: 12),
                     Text(
                       _t(
-                        'Khi bấm "Nhận mã xác minh", bạn đồng ý để ReStore gửi tin nhắn SMS chứa mã xác minh tới số này.',
-                        'By tapping "Get verification code", you allow ReStore to send you an SMS message for verification.',
+                        'Khi bấm "Nhận mã xác minh", bạn đồng ý để RoundStore gửi tin nhắn SMS chứa mã xác minh tới số này.',
+                        'By tapping "Get verification code", you allow RoundStore to send you an SMS message for verification.',
                       ) +
                       // Web ẩn badge reCAPTCHA (để không che nút, xem
                       // web/index.html) nên phải ghi rõ ở đây

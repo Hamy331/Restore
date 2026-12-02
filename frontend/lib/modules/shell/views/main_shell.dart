@@ -92,7 +92,7 @@ class MainShell extends StatelessWidget {
 
   Widget _buildShell(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    // Web desktop: điều hướng nằm ở header, ReStore AI ở cửa sổ chat nổi
+    // Web desktop: điều hướng nằm ở header, RoundStore AI ở cửa sổ chat nổi
     // (DesktopFrame) nên không cần thanh bên / bong bóng AI ở đây
     if (hideNavigation || width >= AppDimesions.desktopWidth) {
       return Scaffold(body: navigationShell);

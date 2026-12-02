@@ -18,7 +18,7 @@ String storefrontName(ProfileData p) => [
   p.username,
 ].whereType<String>().firstWhere((s) => s.trim().isNotEmpty, orElse: () => '—');
 
-/// Thời gian đã ở ReStore: "2 năm", "5 tháng", "12 ngày"
+/// Thời gian đã ở RoundStore: "2 năm", "5 tháng", "12 ngày"
 String profileTenure(AppLocalizations l, DateTime joined, [DateTime? now]) {
   final at = now ?? DateTime.now();
   final start = joined.toLocal();
@@ -34,7 +34,7 @@ String profileTenure(AppLocalizations l, DateTime joined, [DateTime? now]) {
 }
 
 /// Đầu trang hồ sơ (điện thoại): bìa tràn ngang, thẻ trắng đè lên bìa (logo
-/// hoặc avatar, tên, nhãn hoặc @username, đánh giá, thời gian ở ReStore,
+/// hoặc avatar, tên, nhãn hoặc @username, đánh giá, thời gian ở RoundStore,
 /// Theo dõi + Chia sẻ), dưới thẻ là giới thiệu và dòng chứng nhận (shop đã
 /// xác minh). Chỉ cửa hàng đặt được ảnh bìa; người dùng thường có nền màu
 /// thương hiệu cố định.
@@ -432,7 +432,7 @@ class _ShopCard extends StatelessWidget {
 
 /// Thẻ hồ sơ trên desktop (kiểu Carousell): một hàng ngang trải hết bề rộng,
 /// bên trái logo / avatar và tên kèm nhãn, ở giữa đánh giá và thời gian ở
-/// ReStore, bên phải các nút Theo dõi, Nhắn tin, Gọi, Chia sẻ.
+/// RoundStore, bên phải các nút Theo dõi, Nhắn tin, Gọi, Chia sẻ.
 class _WideShopCard extends StatelessWidget {
   const _WideShopCard({
     required this.w,

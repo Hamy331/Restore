@@ -159,7 +159,7 @@ GoRouter createAppRouter(
       builder: (_, _) => const AuthSuccessView(
         title: 'Email đã được xác minh',
         description:
-            'Tài khoản ReStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
+            'Tài khoản RoundStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
         actionLabel: 'Tiếp tục khám phá',
         destination: '/home',
         note: 'Một tài khoản cho cả mua và bán',
@@ -186,7 +186,7 @@ GoRouter createAppRouter(
       path: '/password-reset-success',
       builder: (_, _) => const AuthSuccessView(
         title: 'Đã đặt lại mật khẩu',
-        description: 'Bạn có thể đăng nhập vào ReStore bằng mật khẩu mới.',
+        description: 'Bạn có thể đăng nhập vào RoundStore bằng mật khẩu mới.',
         actionLabel: 'Đăng nhập',
         destination: '/login',
       ),
@@ -371,7 +371,7 @@ GoRouter createAppRouter(
                 ),
         ),
         // Chi tiết sản phẩm; extra là ListingModel của thẻ vừa bấm (tuỳ chọn)
-        // Chính sách Restore; ?section=<id> cuộn tới mục (VD reviews)
+        // Chính sách RoundStore; ?section=<id> cuộn tới mục (VD reviews)
         GoRoute(
           path: PoliciesView.path,
           parentNavigatorKey: _frameNavigatorKey,

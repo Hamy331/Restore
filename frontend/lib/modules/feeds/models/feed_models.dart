@@ -23,7 +23,7 @@ class FeedUser extends Equatable {
   /// Tên cửa hàng khi tác giả là cửa hàng Đối tác (nhãn "Shop · tên" trên bài)
   final String? shopName;
 
-  /// Tác giả là admin ReStore (nhãn "Admin ReStore" trên bài)
+  /// Tác giả là admin RoundStore (nhãn "Admin RoundStore" trên bài)
   final bool isAdmin;
 
   /// Cửa hàng Đối tác và admin mới đăng bài; người khác chỉ xem, thả tim, bình luận

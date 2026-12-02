@@ -350,7 +350,7 @@ class _LikePill extends StatelessWidget {
   }
 }
 
-/// Nhãn dưới tên tác giả: "Shop · tên shop" cho cửa hàng Đối tác, "Admin ReStore" cho admin
+/// Nhãn dưới tên tác giả: "Shop · tên shop" cho cửa hàng Đối tác, "Admin RoundStore" cho admin
 class _AuthorTag extends StatelessWidget {
   const _AuthorTag({required this.author});
   final FeedUser author;

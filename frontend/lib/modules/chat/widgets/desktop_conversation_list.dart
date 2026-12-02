@@ -15,7 +15,7 @@ import '../models/chat_models.dart';
 import 'conversation_tabs.dart';
 
 /// Danh sách hội thoại cho web desktop (cửa sổ chat nổi và trang Tin nhắn):
-/// ReStore AI ghim ở đầu, sau đó là các cuộc trò chuyện với người bán/mua.
+/// RoundStore AI ghim ở đầu, sau đó là các cuộc trò chuyện với người bán/mua.
 /// Đọc [ConversationsCubit] từ cây widget.
 class DesktopConversationList extends StatefulWidget {
   const DesktopConversationList({

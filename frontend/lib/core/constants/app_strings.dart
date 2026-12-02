@@ -1,5 +1,5 @@
 class AppStrings {
-  static const String appName = 'Restore';
+  static const String appName = 'RoundStore';
   static const String login = 'Đăng nhập';
   static const String email = 'Email';
   static const String password = 'Mật khẩu';

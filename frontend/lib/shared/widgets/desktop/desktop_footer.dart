@@ -114,7 +114,7 @@ class DesktopFooter extends StatelessWidget {
                     ]),
                     column(t('Chính sách', 'Policies'), [
                       link(
-                        t('Chính sách Restore', 'Restore policies'),
+                        t('Chính sách RoundStore', 'RoundStore policies'),
                         path: PoliciesView.path,
                       ),
                       link(
@@ -130,7 +130,7 @@ class DesktopFooter extends StatelessWidget {
                         path: PoliciesView.sectionPath('reports'),
                       ),
                     ]),
-                    column(t('Về Restore', 'About Restore'), [
+                    column(t('Về RoundStore', 'About RoundStore'), [
                       link(t('Gói thành viên', 'Membership'), path: '/plans'),
                       link(l10n.homeQuickTrustedShops, path: '/trusted-shops'),
                       link(l10n.hotSaleTitle, path: '/hot-sale'),
@@ -153,7 +153,7 @@ class DesktopFooter extends StatelessWidget {
                       link('Instagram', icon: AppIcons.camera),
                       link('Zalo OA', icon: AppIcons.chat),
                     ]),
-                    column(t('Tải ứng dụng Restore', 'Get the app'), [
+                    column(t('Tải ứng dụng RoundStore', 'Get the app'), [
                       // Wrap: màn hẹp (1024px) thì nút tải xuống dòng
                       Wrap(
                         spacing: 10,
@@ -192,8 +192,8 @@ class DesktopFooter extends StatelessWidget {
                       Expanded(
                         child: Text(
                           t(
-                            '© 2026 Restore. Mua bán, trao đổi đồ cũ.',
-                            '© 2026 Restore. Buy, sell and swap pre-loved items.',
+                            '© 2026 RoundStore. Mua bán, trao đổi đồ cũ.',
+                            '© 2026 RoundStore. Buy, sell and swap pre-loved items.',
                           ),
                           style: const TextStyle(
                             fontSize: 12.5,
