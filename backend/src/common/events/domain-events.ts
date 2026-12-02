@@ -14,10 +14,6 @@ export type DomainEvents = {
   'listing.expiring': ListingRef & { expiresAt: Date; daysLeft: number };
   /** Job ẩn tin hết thời gian hiển thị (1.9) */
   'listing.expired': ListingRef & { expiresAt: Date };
-  /** Job tự gia hạn tin: đã trừ [credits] xu, thêm [days] ngày (1.10) */
-  'listing.autoExtended': ListingRef & { credits: number; days: number };
-  /** Job tự gia hạn tin nhưng không đủ xu (1.10) */
-  'listing.autoExtendFailed': ListingRef & { expiresAt: Date };
   /** Đơn nạp đã trả, đã cộng [credits] xu nạp + [bonus] xu tặng (2.1) */
   'credit.topupPaid': TopupRef & { credits: number; bonus: number };
   /** Đơn nạp thất bại trên cổng hoặc quá 15 phút chưa trả (2.2) */
