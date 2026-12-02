@@ -16,6 +16,7 @@ import '../services/push_messaging_service.dart';
 import '../views/notifications/notifications_view.dart';
 import '../views/notifications/widgets/notification_filter_chips.dart';
 import '../views/notifications/widgets/notification_tile.dart';
+import 'package:restore/core/routes/app_link.dart';
 
 /// Khung thông báo thả xuống từ chuông trên header web desktop: tiêu đề + đánh
 /// dấu đã đọc hết, chip lọc, danh sách cuộn và "Xem tất cả" mở trang đầy đủ.
@@ -59,7 +60,7 @@ class _Panel extends StatelessWidget {
     context.read<NotificationsCubit>().markRead(item);
     final link = item.link;
     onClose();
-    if (link != null && link.startsWith('/')) context.push(link);
+    if (link != null && link.startsWith('/')) openAppLinkOf(context, link);
   }
 
   @override

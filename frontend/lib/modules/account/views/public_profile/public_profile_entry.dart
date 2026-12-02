@@ -21,11 +21,16 @@ class PublicProfileEntry extends StatefulWidget {
     required this.param,
     this.openReviews = false,
     this.repository,
+    this.profileBuilder,
   });
 
   final String param;
   final bool openReviews;
   final ProfileRepository? repository;
+
+  /// Thay trang hồ sơ đã tải (chỉ dùng trong test)
+  @visibleForTesting
+  final Widget Function(ProfileData profile)? profileBuilder;
 
   @override
   State<PublicProfileEntry> createState() => _PublicProfileEntryState();
@@ -35,32 +40,62 @@ class _PublicProfileEntryState extends State<PublicProfileEntry> {
   ProfileData? _profile;
   bool _failed = false;
 
+  /// Hồ sơ tải gần nhất, giữ lại để khỏi tải lần nữa khi đổi sang `/u/@tên`
+  ProfileData? _fetched;
+
   @override
   void initState() {
     super.initState();
     _load();
   }
 
-  Future<void> _load() async {
+  /// `context.replace` giữ nguyên khóa trang nên State này được dùng lại với
+  /// [PublicProfileEntry.param] mới (VD `/users/<id>` → `/u/@tên`): phải tự
+  /// hiện hồ sơ / tải lại, không thì kẹt ở vòng xoay.
+  @override
+  void didUpdateWidget(PublicProfileEntry old) {
+    super.didUpdateWidget(old);
+    if (old.param == widget.param && old.openReviews == widget.openReviews) {
+      return;
+    }
+    final fetched = _fetched;
+    final handle = usernameFromHandle(widget.param);
+    _failed = false;
+    if (fetched != null &&
+        !widget.openReviews &&
+        (widget.param == fetched.id ||
+            (handle != null && handle == fetched.username))) {
+      _profile = fetched;
+    } else {
+      _profile = null;
+      _load();
+    }
+  }
+
+  void _retry() {
     setState(() => _failed = false);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final param = widget.param;
     try {
       final profile = await (widget.repository ?? ApiProfileRepository())
-          .getUser(widget.param);
-      if (!mounted) return;
-      final canonical = profilePath(
-        id: profile.id,
-        username: profile.username,
-      );
+          .getUser(param);
+      // Đã chuyển sang hồ sơ khác trong lúc tải thì bỏ kết quả cũ
+      if (!mounted || param != widget.param) return;
+      _fetched = profile;
+      final canonical = profilePath(id: profile.id, username: profile.username);
       if (widget.openReviews) {
         context.replace(SellerReviewsView.location(profile.id));
-      } else if (usernameFromHandle(widget.param) == null &&
+      } else if (usernameFromHandle(param) == null &&
           canonical != '/users/${profile.id}') {
         context.replace(canonical);
       } else {
         setState(() => _profile = profile);
       }
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && param == widget.param) setState(() => _failed = true);
     }
   }
 
@@ -68,6 +103,8 @@ class _PublicProfileEntryState extends State<PublicProfileEntry> {
   Widget build(BuildContext context) {
     final profile = _profile;
     if (profile != null) {
+      final builder = widget.profileBuilder;
+      if (builder != null) return builder(profile);
       return PublicProfileView(
         userId: profile.id,
         repository: widget.repository,
@@ -90,7 +127,7 @@ class _PublicProfileEntryState extends State<PublicProfileEntry> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(l.accUserNotFound),
-                  TextButton(onPressed: _load, child: Text(l.retry)),
+                  TextButton(onPressed: _retry, child: Text(l.retry)),
                 ],
               )
             : const AppLoadingIndicator(),
