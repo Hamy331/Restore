@@ -1,3 +1,4 @@
+import { foldKey } from '../../common/text/vietnamese.js';
 /**
  * Vòng đời hiển thị tin (tài liệu "Hạn mức đăng tin và hệ thống credit", mục "Hết hạn, gia hạn, kích hoạt lại").
  * Phần tính toán thuần, không đụng database, để test được.
@@ -48,7 +49,4 @@ export const extendedExpiry = (expiresAt: Date | null, now: Date, days: number) 
 export const daysLeft = (expiresAt: Date, now: Date) => Math.max(0, Math.ceil((expiresAt.getTime() - now.getTime()) / DAY_MS));
 
 /** Tiêu đề chuẩn hoá để so tin trùng: bỏ dấu, chữ thường, chỉ giữ chữ và số */
-export function normalizeTitle(title: string) {
-  return title.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-}
+export const normalizeTitle = foldKey;

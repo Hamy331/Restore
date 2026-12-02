@@ -1,3 +1,4 @@
+import { foldSpaces } from '../../common/text/vietnamese.js';
 /**
  * Chấm điểm "gần giống" giữa mô tả món cần tìm (WantedAlert.keywords) và một
  * tin đăng (0..1). Cùng công thức với app (frontend
@@ -31,14 +32,7 @@ export const TOKEN_FLOOR = 0.3;
 export const DESCRIPTION_WEIGHT = 0.8;
 
 /** Chữ thường, bỏ dấu tiếng Việt (kể cả đ), gộp khoảng trắng */
-export const normalize = (input: string): string =>
-  input
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/\s+/g, ' ')
-    .trim();
+export const normalize = foldSpaces;
 
 /** Từ đã chuẩn hoá, bỏ từ thừa */
 export const tokens = (text: string): string[] =>

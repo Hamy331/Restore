@@ -1,6 +1,7 @@
 import type { Content } from '../assistant.type.js';
+import { foldVietnamese } from '../../../../common/text/vietnamese.js';
 
-export const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+export const normalize = foldVietnamese;
 export const CLARIFY = 'Mình chưa hiểu. Bạn muốn tìm sản phẩm hay hỏi về RoundStore?';
 export const SCOPE = 'Mình hỗ trợ tìm sản phẩm và giải đáp về RoundStore.';
 export const NO_EVIDENCE = 'Mình chưa có đủ dữ liệu đã kiểm chứng để trả lời. Bạn thử nói rõ sản phẩm hoặc nội dung RoundStore cần tìm nhé.';

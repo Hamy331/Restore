@@ -2,15 +2,14 @@ import { AppError } from '../../../common/errors/app-error.js';
 import { findProvince, findWard, listingLocation, type ListingLocation } from '../../catalog/index.js';
 import * as repository from '../repositories/saved-address.repository.js';
 import type { SavedAddressRow } from '../repositories/saved-address.repository.js';
+import { foldKey } from '../../../common/text/vietnamese.js';
 
 /** Mỗi người lưu tối đa 5 địa chỉ; lưu thêm thì bỏ địa chỉ lâu không dùng nhất */
 export const MAX_SAVED_ADDRESSES = 5;
 const MAX_LABEL = 40;
 
 /** Số nhà/đường bỏ dấu, chữ thường, gộp khoảng trắng: "12  Lê Lợi" và "12 le loi" là một địa chỉ */
-export const streetKey = (street: string) =>
-  street.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const streetKey = foldKey;
 
 /** Địa chỉ trả cho app: cùng dạng location của tin (provinceCode, ward, toạ độ...) kèm id, tên, lần dùng cuối */
 export function toSavedAddressDto(row: SavedAddressRow) {

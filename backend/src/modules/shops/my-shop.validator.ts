@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalStr, str, strictBody } from '../../common/validation/schemas.js';
+import { foldVietnamese } from '../../common/text/vietnamese.js';
 
 /** Giới hạn độ dài các trường của shop */
 export const SHOP_LIMITS = { name: [2, 60], tagline: 80, description: 1000, address: 120, url: 300 } as const;
@@ -31,7 +32,7 @@ const name = () => z.unknown().optional().transform((value, ctx): string => {
 });
 
 /** Chữ thường, bỏ dấu tiếng Việt (kể cả đ) */
-const fold = (input: string) => input.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const fold = foldVietnamese;
 
 /** Từ quảng cáo quá mức hoặc mạo danh (so khớp sau khi bỏ dấu) */
 const BANNED_WORDS = /\b(so (1|mot)|top 1|no\.? ?1|tot nhat|re nhat|uy tin nhat|chinh hang|admin|round ?store|restore)\b/;
