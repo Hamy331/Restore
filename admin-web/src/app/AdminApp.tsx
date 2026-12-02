@@ -21,7 +21,7 @@ function Brand() {
         <SyncOutlined />
       </span>
       <div>
-        <b>ReStore</b>
+        <b>RoundStore</b>
         <small>Bảng quản trị</small>
       </div>
     </div>
@@ -129,7 +129,7 @@ export function AdminApp() {
     return (
       <main className="login">
         <Card className="login-card">
-          <div className="brand">ReStore</div>
+          <div className="brand">RoundStore</div>
           <Typography.Title level={2}>Đăng nhập quản trị</Typography.Title>
           <Form layout="vertical" onFinish={login}>
             <Form.Item

@@ -69,7 +69,7 @@ export const sections = [
     label: 'Tổng quan',
     group: '',
     icon: AppstoreOutlined,
-    detail: 'Tình hình vận hành ReStore',
+    detail: 'Tình hình vận hành RoundStore',
     permission: 'admin:access',
     View: Dashboard,
   },
