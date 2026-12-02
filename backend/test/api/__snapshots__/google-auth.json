@@ -1,0 +1,189 @@
+{
+  "new account": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Đăng nhập thành công.",
+      "data": {
+        "user": {
+          "id": "<uuid>",
+          "email": "new.person+shop@gmail.com",
+          "fullName": "Người Mới",
+          "username": "new.personshop",
+          "phone": null,
+          "avatarUrl": null,
+          "role": "USER",
+          "status": "ACTIVE",
+          "ratingAverage": 0,
+          "ratingCount": 0,
+          "createdAt": "<date>",
+          "updatedAt": "<date>"
+        },
+        "accessToken": "<token>",
+        "refreshToken": "<token>",
+        "expiresIn": 900
+      }
+    }
+  },
+  "me with google session": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<uuid>",
+        "email": "new.person+shop@gmail.com",
+        "fullName": "Người Mới",
+        "username": "new.personshop",
+        "phone": null,
+        "avatarUrl": null,
+        "role": "USER",
+        "status": "ACTIVE",
+        "ratingAverage": 0,
+        "ratingCount": 0,
+        "createdAt": "<date>",
+        "updatedAt": "<date>"
+      }
+    }
+  },
+  "password login on google-only account": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Email hoặc mật khẩu không chính xác.",
+      "code": "INVALID_CREDENTIALS"
+    }
+  },
+  "link existing account": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Đăng nhập thành công.",
+      "data": {
+        "user": {
+          "id": "user-buyer",
+          "email": "user-buyer@restore.test",
+          "fullName": "user-buyer",
+          "username": "user_buyer",
+          "phone": null,
+          "avatarUrl": null,
+          "role": "USER",
+          "status": "ACTIVE",
+          "ratingAverage": 0,
+          "ratingCount": 0,
+          "createdAt": "2026-10-01T00:00:00.000Z",
+          "updatedAt": "<date>"
+        },
+        "accessToken": "<token>",
+        "refreshToken": "<token>",
+        "expiresIn": 900
+      }
+    }
+  },
+  "email linked to another google account": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "Email này đã liên kết với một tài khoản Google khác.",
+      "code": "GOOGLE_ACCOUNT_CONFLICT"
+    }
+  },
+  "activate unverified account": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Đăng nhập thành công.",
+      "data": {
+        "user": {
+          "id": "<uuid>",
+          "email": "pending@restore.test",
+          "fullName": "Chủ Email",
+          "username": "pending_user",
+          "phone": null,
+          "avatarUrl": null,
+          "role": "USER",
+          "status": "ACTIVE",
+          "ratingAverage": 0,
+          "ratingCount": 0,
+          "createdAt": "<date>",
+          "updatedAt": "<date>"
+        },
+        "accessToken": "<token>",
+        "refreshToken": "<token>",
+        "expiresIn": 900
+      }
+    }
+  },
+  "banned account": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tài khoản đã bị tạm ngưng hoặc vô hiệu hóa.",
+      "code": "ACCOUNT_DISABLED"
+    }
+  },
+  "suspended account": {
+    "status": 403,
+    "body": {
+      "success": false,
+      "error": "Tài khoản đã bị tạm ngưng hoặc vô hiệu hóa.",
+      "code": "ACCOUNT_DISABLED"
+    }
+  },
+  "missing token": {
+    "status": 422,
+    "body": {
+      "success": false,
+      "error": "Phiên xác thực không hợp lệ.",
+      "code": "TOKEN_REQUIRED",
+      "field": "idToken"
+    }
+  },
+  "malformed token": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  },
+  "email not verified": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  },
+  "not a google sign in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  },
+  "no email": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  },
+  "stale sign in": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  },
+  "other firebase project": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "error": "Không xác minh được tài khoản Google. Vui lòng thử lại.",
+      "code": "INVALID_GOOGLE_TOKEN"
+    }
+  }
+}

@@ -35,6 +35,8 @@ model User {
   id             String        @id @default(uuid())
   email          String        @unique
   password       String?       
+  /// Firebase uid của tài khoản Google đã liên kết (đăng nhập bằng Google); null nếu chưa liên kết
+  googleUid      String?       @unique
   fullName       String
   username       String        @unique
   /// Lần đổi tên người dùng gần nhất (null: chưa đổi lần nào sau khi đăng ký), dùng để chặn đổi liên tục
