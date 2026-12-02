@@ -11,8 +11,6 @@ export const findPackagesByTier = (tiers: StoreTier[]) =>
 
 export const findPackage = (tx: Db, id: string) => tx.storePackage.findUnique({ where: { id } });
 
-export const findActiveCategory = (tx: Db, id: string) => tx.category.findFirst({ where: { id, active: true } });
-
 export const findPendingOrder = (tx: Db, userId: string) => tx.storeOrder.findFirst({ where: { userId, status: 'PENDING' } });
 
 export const findLatestPendingOrderSummary = (tx: Db, userId: string) =>
@@ -23,12 +21,12 @@ export const findLatestPendingOrderSummary = (tx: Db, userId: string) =>
   });
 
 export const createOrder = (tx: Db, data: Prisma.StoreOrderUncheckedCreateInput) =>
-  tx.storeOrder.create({ data, include: { package: true, category: true } });
+  tx.storeOrder.create({ data, include: { package: true } });
 
 export const findPendingOrders = () =>
   prisma.storeOrder.findMany({
     where: { status: 'PENDING' },
-    include: { user: orderUser, package: true, category: true },
+    include: { user: orderUser, package: true },
     orderBy: { createdAt: 'asc' },
     take: 100,
   });
@@ -36,7 +34,7 @@ export const findPendingOrders = () =>
 export const findOrderForApproval = (tx: Db, id: string) =>
   tx.storeOrder.findUnique({
     where: { id },
-    include: { user: { select: { role: true, status: true } }, category: { select: { active: true } } },
+    include: { user: { select: { role: true, status: true } } },
   });
 
 /** Đổi trạng thái đơn khi còn PENDING; trả về số dòng đổi */
@@ -46,12 +44,12 @@ export async function decidePendingOrder(tx: Db, id: string, status: 'CONFIRMED'
 
 export const findSubscription = (tx: Db, userId: string) => tx.storeSubscription.findUnique({ where: { userId } });
 
-export const upsertSubscription = (tx: Db, userId: string, data: { packageId: string; categoryId: string | null; periodMonths: number; startsAt: Date; endsAt: Date }) =>
+export const upsertSubscription = (tx: Db, userId: string, data: { packageId: string; periodMonths: number; startsAt: Date; endsAt: Date }) =>
   tx.storeSubscription.upsert({
     where: { userId },
     create: { userId, ...data },
     update: data,
-    include: { package: true, category: true },
+    include: { package: true },
   });
 
 /* ---------- Quản trị ---------- */
@@ -59,12 +57,12 @@ export const upsertSubscription = (tx: Db, userId: string, data: { packageId: st
 /** Mọi gói cửa hàng (kể cả PERSONAL), ưu tiên thấp trước */
 export const findAllPackages = () => prisma.storePackage.findMany({ orderBy: { priorityLevel: 'asc' } });
 
-/** Đơn mua gói, mới trước, kèm người mua, gói, danh mục */
+/** Đơn mua gói, mới trước, kèm người mua, gói */
 export function findOrderPage(status: Prisma.StoreOrderWhereInput['status'] | undefined, skip: number, take: number) {
   const where: Prisma.StoreOrderWhereInput = status ? { status } : {};
   return Promise.all([
     prisma.storeOrder.findMany({ where, take, skip, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      include: { user: { select: { fullName: true, email: true } }, package: true, category: true } }),
+      include: { user: { select: { fullName: true, email: true } }, package: true } }),
     prisma.storeOrder.count({ where }),
   ]);
 }

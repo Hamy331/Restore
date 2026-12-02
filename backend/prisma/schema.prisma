@@ -51,8 +51,6 @@ model User {
   status         AccountStatus @default(UNVERIFIED)
   suspendedUntil DateTime?
   authVersion    Int           @default(0)
-  legacyRatingCount Int @default(0)
-  legacyRatingAverage Float @default(0)
   reviewsGiven TradeReview[] @relation("Author")
   reviewsReceived TradeReview[] @relation("Recipient")
   ratingAverage  Float         @default(0.0)
@@ -211,8 +209,6 @@ model AiKnowledgeChunk {
   documentVersion DateTime
   ordinal Int
   text String
-  // Legacy vectors retained for an additive migration; new writes store vectors only in Qdrant.
-  embedding Float[] @default([])
   collection String @default("")
   generation String @default("")
   model String
@@ -602,8 +598,6 @@ model Category {
   pricingGroupId String?
   pricingGroup   PricingGroup?       @relation(fields: [pricingGroupId], references: [id])
   listings       Listing[]
-  subscriptions  StoreSubscription[]
-  storeOrders    StoreOrder[]
   wantedAlerts   WantedAlert[]
 }
 
@@ -651,9 +645,6 @@ model StoreSubscription {
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageId String
   package   StorePackage @relation(fields: [packageId], references: [id])
-  /// Gói cũ theo chuyên mục; gói Business mới để trống (áp dụng mọi ngành)
-  categoryId String?
-  category   Category?    @relation(fields: [categoryId], references: [id])
   /// Kỳ đang dùng: 1 = tháng, 12 = năm
   periodMonths Int        @default(1)
   startsAt  DateTime     @default(now())
@@ -673,8 +664,6 @@ model StoreOrder {
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageId  String
   package    StorePackage     @relation(fields: [packageId], references: [id])
-  categoryId String?
-  category   Category?        @relation(fields: [categoryId], references: [id])
   /// Kỳ mua: 1 = tháng, 12 = năm
   periodMonths Int            @default(1)
   /// Giảm giá (%) đã áp dụng lúc mua (VD 3% cho Shop Professional)

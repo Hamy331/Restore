@@ -163,7 +163,6 @@ test('Qdrant write failure never publishes SQL index; outbox retries cleanup wit
   const doc = await prisma.knowledgeDocument.create({ data: { id: 'ai-test-failure', title: 'Policy', content: 'Approved policy', indexedText: 'policy' } });
   await indexDocument('user-admin', doc.id, provider, store);
   const oldIds = [...store.points.keys()];
-  assert.deepEqual((await prisma.aiKnowledgeChunk.findMany({ where: { documentId: doc.id } }))[0].embedding, []);
   store.failUpsert = true;
   await assert.rejects(indexDocument('user-admin', doc.id, provider, store), { code: 'AI_INDEX_FAILED' });
   assert.equal((await prisma.aiKnowledgeIndex.findUniqueOrThrow({ where: { documentId: doc.id } })).status, 'FAILED');

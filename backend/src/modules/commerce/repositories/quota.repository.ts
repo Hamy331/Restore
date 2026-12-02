@@ -25,7 +25,7 @@ export async function serializableTransaction<T>(
 }
 
 export const findSubscription = (tx: Db, userId: string) =>
-  tx.storeSubscription.findUnique({ where: { userId }, include: { package: true, category: true } });
+  tx.storeSubscription.findUnique({ where: { userId }, include: { package: true } });
 
 export const findPersonalPackage = (tx: Db) => tx.storePackage.findUnique({ where: { tier: StoreTier.PERSONAL } });
 
