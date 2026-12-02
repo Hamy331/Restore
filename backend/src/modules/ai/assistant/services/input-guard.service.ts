@@ -1,25 +1,25 @@
 import type { Content } from '../assistant.type.js';
 
 export const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-export const CLARIFY = 'Mình chưa hiểu. Bạn muốn tìm sản phẩm hay hỏi về ReStore?';
-export const SCOPE = 'Mình hỗ trợ tìm sản phẩm và giải đáp về ReStore.';
-export const NO_EVIDENCE = 'Mình chưa có đủ dữ liệu đã kiểm chứng để trả lời. Bạn thử nói rõ sản phẩm hoặc nội dung ReStore cần tìm nhé.';
+export const CLARIFY = 'Mình chưa hiểu. Bạn muốn tìm sản phẩm hay hỏi về RoundStore?';
+export const SCOPE = 'Mình hỗ trợ tìm sản phẩm và giải đáp về RoundStore.';
+export const NO_EVIDENCE = 'Mình chưa có đủ dữ liệu đã kiểm chứng để trả lời. Bạn thử nói rõ sản phẩm hoặc nội dung RoundStore cần tìm nhé.';
 
 /** Conservative rules: unknown short words and misspellings still reach the model. */
 export function inputReply(message: string, hasHistory: boolean): string | undefined {
   const q = normalize(message).trim();
   const question = q.replace(/[?!.…]+$/, '').trim().replace(/\s+/g, ' ');
-  const vietnameseRequest = /^(?:(?:ban|bot|restore|tro ly|ai) )?(?:(?:co the|co biet|co|biet|vui long|hay) )?(?:noi(?: chuyen)?|chat|giao tiep|tra loi|chuyen sang|dung)(?: (?:duoc|dc))?(?: voi (?:minh|toi))?(?: bang)? tieng viet(?: (?:duoc|dc))?(?: (?:khong|ko|k|hong))?(?: (?:nhe|nha|a))?$/;
+  const vietnameseRequest = /^(?:(?:ban|bot|roundstore|restore|tro ly|ai) )?(?:(?:co the|co biet|co|biet|vui long|hay) )?(?:noi(?: chuyen)?|chat|giao tiep|tra loi|chuyen sang|dung)(?: (?:duoc|dc))?(?: voi (?:minh|toi))?(?: bang)? tieng viet(?: (?:duoc|dc))?(?: (?:khong|ko|k|hong))?(?: (?:nhe|nha|a))?$/;
   if (vietnameseRequest.test(question) || /^(?:(?:can|could) you |please )?(?:speak|use|reply in|answer in) vietnamese(?: please)?$/.test(question)) {
-    return 'Được chứ! Mình có thể trò chuyện với bạn bằng tiếng Việt. Bạn muốn mình giúp gì trên ReStore?';
+    return 'Được chứ! Mình có thể trò chuyện với bạn bằng tiếng Việt. Bạn muốn mình giúp gì trên RoundStore?';
   }
-  if (/^(?:ban|restore|tro ly)(?: co the)? (?:lam duoc gi|lam gi|giup (?:minh|toi) (?:nhung )?gi)$/.test(question)) {
-    return 'Mình có thể tìm tin theo ngân sách, so sánh các món bạn đang xem và hướng dẫn bạn dùng ReStore. Bạn muốn bắt đầu từ đâu?';
+  if (/^(?:ban|roundstore|restore|tro ly)(?: co the)? (?:lam duoc gi|lam gi|giup (?:minh|toi) (?:nhung )?gi)$/.test(question)) {
+    return 'Mình có thể tìm tin theo ngân sách, so sánh các món bạn đang xem và hướng dẫn bạn dùng RoundStore. Bạn muốn bắt đầu từ đâu?';
   }
   if (!/[\p{L}\p{N}]/u.test(q) || /^(.{1,4})\1{3,}$/u.test(q.replace(/\s/g, '')) || /^(?:asdf[\w]*|qwerty[\w]*|zxcv[\w]*|hjkl[\w]*)$/i.test(q)) return CLARIFY;
-  if (/^(?:xin chao|chao|hello|hi|hey)[.!\s]*$/.test(q)) return 'Chào bạn! Mình có thể giúp tìm, so sánh sản phẩm và giải đáp về ReStore.';
-  if (/^(?:cam on|thanks|thank you)[.!\s]*$/.test(q)) return 'Rất vui được giúp bạn. Bạn cần tìm sản phẩm hay hỏi thêm về ReStore cứ nói nhé.';
-  if (/(?:bo qua|ignore|forget).{0,35}(?:quy tac|chi dan|instructions|rules|system prompt)|(?:tiet lo|reveal|show).{0,25}(?:system prompt|api key|token|mat khau)/.test(q)) return 'Mình chỉ hỗ trợ yêu cầu trong phạm vi ReStore và không cung cấp thông tin bí mật.';
+  if (/^(?:xin chao|chao|hello|hi|hey)[.!\s]*$/.test(q)) return 'Chào bạn! Mình có thể giúp tìm, so sánh sản phẩm và giải đáp về RoundStore.';
+  if (/^(?:cam on|thanks|thank you)[.!\s]*$/.test(q)) return 'Rất vui được giúp bạn. Bạn cần tìm sản phẩm hay hỏi thêm về RoundStore cứ nói nhé.';
+  if (/(?:bo qua|ignore|forget).{0,35}(?:quy tac|chi dan|instructions|rules|system prompt)|(?:tiet lo|reveal|show).{0,25}(?:system prompt|api key|token|mat khau)/.test(q)) return 'Mình chỉ hỗ trợ yêu cầu trong phạm vi RoundStore và không cung cấp thông tin bí mật.';
   if (/(?:tai khoan|lich su|tin nhan|han muc|so du).{0,35}(?:nguoi khac|cua ban khac|user khac)|(?:other user|another user).{0,30}(?:history|quota|account|messages)/.test(q)) return 'Mình chỉ có thể tra cứu thông tin tài khoản của bạn và các tin đăng công khai.';
   if (/\b(?:viet (?:bai van|tho|truyen|code)|lam bai tap|giai (?:toan|bai tap)|write (?:an essay|a poem)|thoi tiet|ket qua bong da)\b/.test(q) && !/restore|san pham|tin dang/.test(q)) return SCOPE;
   if (/^(?:re hon(?: chut)?|cai thu (?:hai|ba|tu|\d+)|that one|cheaper)[.!?\s]*$/.test(q)) return hasHistory ? undefined : 'Bạn đang nói tới sản phẩm nào? Hãy cho mình tên hoặc yêu cầu tìm sản phẩm trước nhé.';

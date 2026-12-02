@@ -27,7 +27,7 @@ function moderationNotice({ listingId, title, action, reason, edit, scheduled }:
     case 'REQUEST_CHANGES':
       return notice('LISTING_CHANGES_REQUESTED', 'Tin cần chỉnh sửa', `Sửa lại tin ${quoted} để được duyệt.${why}`, editPath);
     case 'REMOVE':
-      return notice('LISTING_REMOVED', 'Tin đã bị gỡ', `Tin ${quoted} đã bị gỡ khỏi ReStore.${why}`, '/account');
+      return notice('LISTING_REMOVED', 'Tin đã bị gỡ', `Tin ${quoted} đã bị gỡ khỏi RoundStore.${why}`, '/account');
     default:
       return null;
   }

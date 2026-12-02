@@ -20,7 +20,7 @@ const definitions = [
   { name: 'listing_details', description: 'Read up to three public listings by IDs returned by search, to compare current details.', schema: detailsArgs },
   { name: 'my_quota', description: 'Read the signed-in user current plan, usage and remaining listing/draft quotas.', schema: noArgs },
   { name: 'my_shop_insights', description: 'Read the signed-in Shop Professional analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },
-  { name: 'search_knowledge', description: 'Retrieve approved ReStore documentation. Empty sources means insufficient evidence; do not invent policy.', schema: knowledgeArgs },
+  { name: 'search_knowledge', description: 'Retrieve approved RoundStore documentation. Empty sources means insufficient evidence; do not invent policy.', schema: knowledgeArgs },
 ] as const;
 
 export const declarations: Declaration[] = definitions.map(({ name, description, schema }) => {

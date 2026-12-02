@@ -29,6 +29,8 @@ test('shopNameProblem chặn số điện thoại, đường dẫn và từ qu�
   assert.equal(shopNameProblem('Điện máy SỐ 1'), 'WORDING');
   assert.equal(shopNameProblem('Đồ gỗ tốt nhất'), 'WORDING');
   assert.equal(shopNameProblem('Samsung Chính Hãng'), 'WORDING');
+  assert.equal(shopNameProblem('RoundStore Official'), 'WORDING');
+  assert.equal(shopNameProblem('Round Store Hà Nội'), 'WORDING');
   assert.equal(shopNameProblem('ReStore Official'), 'WORDING');
 });
 

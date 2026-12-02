@@ -34,7 +34,7 @@ const name = () => z.unknown().optional().transform((value, ctx): string => {
 const fold = (input: string) => input.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
 /** Từ quảng cáo quá mức hoặc mạo danh (so khớp sau khi bỏ dấu) */
-const BANNED_WORDS = /\b(so (1|mot)|top 1|no\.? ?1|tot nhat|re nhat|uy tin nhat|chinh hang|admin|restore)\b/;
+const BANNED_WORDS = /\b(so (1|mot)|top 1|no\.? ?1|tot nhat|re nhat|uy tin nhat|chinh hang|admin|round ?store|restore)\b/;
 
 /**
  * Tên shop bị chặn ngay khi lưu (theo quy định kiểm duyệt cửa hàng): số điện thoại, đường dẫn web,

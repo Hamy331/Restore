@@ -29,5 +29,5 @@ const PORT = process.env.PORT || 3000;
 const server = createServer(createApp());
 attachChat(server);
 server.listen(PORT, () => {
-  console.log(`🚀 Restore Backend đang chạy tại http://localhost:${PORT}`);
+  console.log(`🚀 RoundStore Backend đang chạy tại http://localhost:${PORT}`);
 });

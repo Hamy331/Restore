@@ -60,7 +60,7 @@ test('Gemini uses separate system instructions, key header and no embedding task
       assert.equal(body.taskType, undefined);
       return Response.json({ embedding: { values: Array(768).fill(0.5) } });
     }
-    assert.ok(body.systemInstruction.parts[0].text.includes('ReStore'));
+    assert.ok(body.systemInstruction.parts[0].text.includes('RoundStore'));
     assert.equal(body.contents[0].parts[0].text, 'hello');
     return Response.json({ candidates: [{ finishReason: 'SAFETY' }] });
   };
