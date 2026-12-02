@@ -7,7 +7,7 @@ import '../../bloc/credit_wallet/credit_wallet_cubit.dart';
 import '../../repositories/credit_repository.dart';
 import 'credit_wallet_mobile_view.dart';
 
-/// Route `/credits`: ví Xu ReStore, số dư, nút nạp và giao dịch gần đây
+/// Route `/credits`: ví Xu RoundStore, số dư, nút nạp và giao dịch gần đây
 class CreditWalletView extends StatelessWidget {
   const CreditWalletView({super.key, this.repository});
 

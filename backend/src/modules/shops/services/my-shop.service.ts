@@ -147,7 +147,7 @@ export async function updateMyShop(userId: string, body: ShopUpdateBody, now = n
   if (!shop) throw new AppError(404, 'SHOP_REQUIRED', 'Bạn chưa có trang shop.');
   const renamed = body.name !== undefined && body.name !== shop.name.trim();
   if (renamed && (shop.status === 'APPROVED' || shop.verificationType !== null)) {
-    throw new AppError(409, 'SHOP_NAME_LOCKED', 'Shop đã được duyệt, liên hệ ReStore để đổi tên.', 'name');
+    throw new AppError(409, 'SHOP_NAME_LOCKED', 'Shop đã được duyệt, liên hệ RoundStore để đổi tên.', 'name');
   }
   if (renamed) assertName(body.name);
   assertOwnImage(userId, 'logoUrl', body.logoUrl);

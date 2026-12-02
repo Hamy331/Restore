@@ -19,6 +19,10 @@ class CategoryDetailState extends Equatable {
     ListingSort.priceHigh,
   ];
 
+  /// Id của trang "mọi danh mục" (`/categories/all`): không lọc theo danh
+  /// mục, chip danh mục mở thẳng bảng chọn danh mục cha
+  static const String allCategoriesId = 'all';
+
   final String categoryId;
 
   /// null khi mở bằng đường dẫn và chưa tải xong thông tin danh mục
@@ -49,7 +53,14 @@ class CategoryDetailState extends Equatable {
 
   /// Bộ lọc mặc định: khoá danh mục của trang, tin mới nhất trước
   static ListingFilter defaultFilterFor(String categoryId) =>
-      ListingFilter(categoryId: categoryId);
+      ListingFilter(categoryId: filterCategoryIdOf(categoryId));
+
+  /// Danh mục gửi kèm bộ lọc của trang [categoryId], null là mọi danh mục
+  static String? filterCategoryIdOf(String categoryId) =>
+      categoryId == allCategoriesId ? null : categoryId;
+
+  /// Trang mọi danh mục, không khoá danh mục nào
+  bool get isAllCategories => categoryId == allCategoriesId;
 
   ListingFilter get defaultFilter => defaultFilterFor(categoryId);
 

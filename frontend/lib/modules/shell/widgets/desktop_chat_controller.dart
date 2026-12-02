@@ -10,11 +10,11 @@ import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 enum DesktopChatPane { none, conversation, assistant }
 
 /// Trạng thái cửa sổ chat nổi: đóng / mở, đang xem cuộc trò chuyện nào
-/// hoặc ReStore AI. Mỗi lúc chỉ có một cửa sổ để góc màn hình gọn.
+/// hoặc RoundStore AI. Mỗi lúc chỉ có một cửa sổ để góc màn hình gọn.
 class DesktopChatController extends ChangeNotifier {
   DesktopChatController({this.assistantFactory, this.chatRepository});
 
-  /// Cubit ReStore AI dùng chung với trang /ai-assistant (giữ hội thoại)
+  /// Cubit RoundStore AI dùng chung với trang /ai-assistant (giữ hội thoại)
   final AiAssistantCubit Function()? assistantFactory;
   AiAssistantCubit? _ownAssistant;
   final ChatRepository? chatRepository;
@@ -114,7 +114,7 @@ class DesktopChatScope extends InheritedNotifier<DesktopChatController> {
       context.getInheritedWidgetOfExactType<DesktopChatScope>()?.notifier;
 }
 
-/// Trên desktop mở cuộc trò chuyện [conversationId] (hoặc ReStore AI khi
+/// Trên desktop mở cuộc trò chuyện [conversationId] (hoặc RoundStore AI khi
 /// [assistant]) trong cửa sổ chat nổi thay vì chuyển trang. Trả về false
 /// khi đang ở bố cục điện thoại / máy tính bảng để nơi gọi tự chuyển trang.
 bool openDesktopChat(

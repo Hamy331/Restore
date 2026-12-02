@@ -4,6 +4,7 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/category_attribute_model.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/listings/repositories/category_repository.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/shared/widgets/filter/category_picker_popover.dart';
@@ -31,6 +32,7 @@ class ListingChipFilterBar extends StatelessWidget {
     required this.onFilters,
     this.onSwitchCategory,
     this.onCloseCategory,
+    this.categoryRepository,
     this.onClearAll,
     this.extraChips = const [],
     this.showArea = true,
@@ -53,9 +55,13 @@ class ListingChipFilterBar extends StatelessWidget {
   /// thì đổi ngay trong bộ lọc (trang tìm kiếm), có thêm "Tất cả danh mục"
   final ValueChanged<CategoryModel>? onSwitchCategory;
 
-  /// Bấm × trên chip danh mục khi không chọn danh mục con; null là bỏ lọc
-  /// danh mục
+  /// Bỏ lọc danh mục cha: bấm × trên chip danh mục khi không chọn danh mục
+  /// con, hoặc chọn "Tất cả danh mục" trong bảng chọn (có dòng này cả khi có
+  /// [onSwitchCategory]); null là bỏ lọc danh mục ngay trong bộ lọc
   final VoidCallback? onCloseCategory;
+
+  /// Danh mục cho bảng chọn danh mục; null là API
+  final CategoryRepository? categoryRepository;
 
   /// "Xoá lọc"; null là về [defaults] (giữ sắp xếp và khu vực)
   final VoidCallback? onClearAll;
@@ -104,8 +110,9 @@ class ListingChipFilterBar extends StatelessWidget {
       anchor,
       category: category,
       subcategoryId: filter.subcategoryId,
-      allowAll: onSwitchCategory == null,
+      allowAll: onSwitchCategory == null || onCloseCategory != null,
       parentsOnly: !subcategories,
+      repository: categoryRepository,
     );
     if (pick == null || !anchor.mounted) return;
     final selected = pick.category;
@@ -114,6 +121,8 @@ class ListingChipFilterBar extends StatelessWidget {
       onChanged(filter.withSubcategory(pick.subcategoryId));
     } else if (selected != null && onSwitchCategory != null) {
       onSwitchCategory!(selected);
+    } else if (selected == null && onCloseCategory != null) {
+      if (category != null) onCloseCategory!();
     } else {
       onChanged(filter.withCategory(id));
     }
@@ -355,7 +364,7 @@ class ListingChipFilterBar extends StatelessWidget {
               dropdown: true,
               onTap: _pickCategory,
               // Bỏ danh mục con thì về cả danh mục; đang ở cả danh mục thì
-              // bỏ lọc danh mục (trang danh mục: thoát)
+              // bỏ lọc danh mục (trang danh mục: về trang mọi danh mục)
               onClear: filter.subcategoryId != null
                   ? () => onChanged(filter.withSubcategory(null))
                   : onCloseCategory ??

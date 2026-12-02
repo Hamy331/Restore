@@ -408,7 +408,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                       ),
                       const SizedBox(width: 8),
                       const Text(
-                        'Restore',
+                        'RoundStore',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,

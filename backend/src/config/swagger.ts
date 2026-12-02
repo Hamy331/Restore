@@ -4,9 +4,9 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'ReStore API',
+      title: 'RoundStore API',
       version: '1.0.0',
-      description: 'REST API documentation for the ReStore C2C marketplace.',
+      description: 'REST API documentation for the RoundStore C2C marketplace.',
     },
     servers: [
       {

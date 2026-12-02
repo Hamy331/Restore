@@ -15,3 +15,5 @@ key.properties
 
 # Google Services
 app/google-services.json
+# Báo cáo build Gradle
+/build/

@@ -1,23 +1,18 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
+import 'package:restore/data/models/enums/listing_status.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import '../models/chat_models.dart';
+import '../utils/chat_error_text.dart';
 import 'review_stars.dart';
 
-/// Câu lỗi server trả về (đã là tiếng Việt), không có thì câu chung
-String tradeErrorText(Object error, AppLocalizations l) {
-  if (error is DioException) {
-    final data = error.response?.data;
-    if (data is Map && data['error'] is String) return data['error'] as String;
-  }
-  return l.tradeError;
-}
+// Các màn khác vẫn import tradeErrorText từ đây
+export '../utils/chat_error_text.dart' show tradeErrorText;
 
-/// Thanh dưới thẻ sản phẩm trong chat theo tin:
+/// Trạng thái và thao tác giao dịch, nhúng trong thẻ đề nghị ở dòng chat:
 /// - Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Thu hồi.
 /// - Đề nghị vừa bị từ chối / thu hồi / hết hạn: dòng trạng thái.
 /// - Đã thống nhất: giá đã chốt và trạng thái đánh giá hai chiều (giữ kín
@@ -28,10 +23,16 @@ class TradePanel extends StatefulWidget {
     required this.trade,
     required this.conversation,
     required this.refresh,
+    this.embedded = false,
+    this.offerContentShown = false,
+    this.showAgreementSummary = true,
   });
   final ChatTrade trade;
   final ChatConversation conversation;
   final Future<void> Function() refresh;
+  final bool embedded;
+  final bool offerContentShown;
+  final bool showAgreementSummary;
   @override
   State<TradePanel> createState() => _TradePanelState();
 }
@@ -63,7 +64,6 @@ class _TradePanelState extends State<TradePanel> {
           'reject' => l.offerRejectTitle(price),
           _ => l.offerWithdrawTitle(price),
         }),
-        content: action == 'accept' ? Text(l.offerAcceptBody) : null,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -99,6 +99,47 @@ class _TradePanelState extends State<TradePanel> {
     }
   }
 
+  Future<void> _changeListingStatus(ListingStatus status) async {
+    if (busy) return;
+    final l = AppLocalizations.of(context)!;
+    if (status == ListingStatus.sold) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l.markSoldTitle),
+          content: Text(l.soldStatusNote),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.markAsSold),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true || busy) return;
+    }
+    setState(() => busy = true);
+    try {
+      await ApiClient().dio.post(
+        '/conversations/${Uri.encodeComponent(_contextId)}/listing-status',
+        data: {'status': status.apiValue},
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tradeErrorText(error, l))));
+      }
+    } finally {
+      if (mounted) await widget.refresh();
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> _review() async {
     final agreement = widget.trade.agreement;
     final sent = await TradeReviewForm.show(
@@ -117,6 +158,10 @@ class _TradePanelState extends State<TradePanel> {
     final l = AppLocalizations.of(context)!, t = widget.trade;
     final name = widget.conversation.otherUser.fullName;
     final agreement = t.agreement, offer = t.offer;
+    final actionLabelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0,
+    );
     Widget? body;
 
     if (agreement != null) {
@@ -131,53 +176,113 @@ class _TradePanelState extends State<TradePanel> {
             : l.reviewClosed;
       } else if (reviewed) {
         status = l.reviewWaiting(name, date);
-        action = TextButton(onPressed: _review, child: Text(l.reviewEdit));
+        action = FilledButton(
+          style: FilledButton.styleFrom(textStyle: actionLabelStyle),
+          onPressed: _review,
+          child: Text(l.reviewEdit),
+        );
       } else {
         status = agreement.otherReviewed
             ? l.reviewOtherDone(name, date)
             : l.reviewOpenUntil(date);
         action = FilledButton(
+          style: FilledButton.styleFrom(textStyle: actionLabelStyle),
           onPressed: _review,
           child: Text(t.seller ? l.tradeBuyerReview : l.tradeSellerReview),
         );
       }
-      body = _Row(
-        icon: AppIcons.checkCircle,
-        color: AppColors.success,
-        title: l.offerAgreed(_money(agreement.price)),
-        subtitle: status,
-        actions: [?action],
+      final listingStatus = t.listingStatus;
+      final canManage = t.seller && t.product != null;
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showAgreementSummary)
+            Row(
+              children: [
+                const Icon(
+                  AppIcons.checkCircle,
+                  size: 16,
+                  color: AppColors.success,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${l.offerAcceptedStatus} · ${_money(agreement.price)}',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          if (listingStatus == ListingStatus.sold)
+            Text(l.soldStatus, style: Theme.of(context).textTheme.bodySmall),
+          if (reviewed || agreement.closed)
+            Text(status, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              if (action != null) Expanded(child: action),
+              if (canManage && (listingStatus?.isApproved ?? false)) ...[
+                if (action != null) const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      textStyle: actionLabelStyle,
+                    ),
+                    onPressed: busy
+                        ? null
+                        : () => _changeListingStatus(ListingStatus.sold),
+                    child: Text(l.markAsSold),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       );
     } else if (offer != null && offer.pending) {
       final price = _money(offer.amount);
       final expires = offer.expiresAt == null
           ? null
           : l.offerExpiresAt(_date(offer.expiresAt!));
-      body = _Row(
-        icon: AppIcons.offer,
-        color: AppColors.actionPrimary,
-        title: t.seller
-            ? l.offerPendingSeller(name, price)
-            : l.offerPendingBuyer(price),
-        subtitle: expires,
-        actions: t.seller
-            ? [
-                TextButton(
-                  onPressed: busy ? null : () => _respond(offer, 'reject'),
-                  child: Text(l.offerReject),
-                ),
-                FilledButton(
-                  onPressed: busy ? null : () => _respond(offer, 'accept'),
-                  child: Text(l.offerAccept),
-                ),
-              ]
-            : [
-                TextButton(
-                  onPressed: busy ? null : () => _respond(offer, 'cancel'),
-                  child: Text(l.offerWithdraw),
-                ),
+      final actions = t.seller
+          ? [
+              TextButton(
+                onPressed: busy ? null : () => _respond(offer, 'reject'),
+                child: Text(l.offerReject),
+              ),
+              FilledButton(
+                onPressed: busy ? null : () => _respond(offer, 'accept'),
+                child: Text(l.offerAccept),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: busy ? null : () => _respond(offer, 'cancel'),
+                child: Text(l.offerWithdraw),
+              ),
+            ];
+      body = widget.offerContentShown
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (expires != null)
+                  Text(expires, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 4, children: actions),
               ],
-      );
+            )
+          : _Row(
+              icon: AppIcons.offer,
+              color: AppColors.actionPrimary,
+              title: t.seller
+                  ? l.offerPendingSeller(name, price)
+                  : l.offerPendingBuyer(price),
+              subtitle: expires,
+              actions: actions,
+            );
     } else if (offer != null) {
       final price = _money(offer.amount);
       final text = switch (offer.status) {
@@ -198,8 +303,12 @@ class _TradePanelState extends State<TradePanel> {
     if (body == null && t.product != null) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      color: widget.embedded
+          ? Colors.transparent
+          : Theme.of(context).colorScheme.surfaceContainerLow,
+      padding: widget.embedded
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,33 +341,42 @@ class _Row extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, size: 20, color: color),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            if (subtitle case final text?)
-              Text(
-                text,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textSecondary,
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-          ],
-        ),
+                if (subtitle case final text?)
+                  Text(
+                    text,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
-      for (final action in actions) ...[const SizedBox(width: 6), action],
+      if (actions.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 4, children: actions),
+      ],
     ],
   );
 }
@@ -371,6 +489,11 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
             ),
             if (widget.recipientName case final name?) Text(name),
             Text(widget.title),
+            const SizedBox(height: 6),
+            Text(
+              l.reviewAfterDealHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 8),
             ReviewStars(
               stars.toDouble(),

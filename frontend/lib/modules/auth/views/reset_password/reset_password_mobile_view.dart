@@ -53,7 +53,7 @@ class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
           ),
           const SizedBox(height: 13),
           const Text(
-            'Dùng mật khẩu mới, an toàn cho tài khoản ReStore.',
+            'Dùng mật khẩu mới, an toàn cho tài khoản RoundStore.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 13),

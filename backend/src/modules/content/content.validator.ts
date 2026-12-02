@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { boolean, choice, object, page, text, version } from '../../common/validation/admin-input.js';
-import { MEDIA_NAME, MEDIA_PREFIX, REPORT_ACTIONS, REPORT_STATUSES, REPORT_TARGETS, TICKET_STATUSES } from './content.type.js';
+import { REPORT_ACTIONS, REPORT_STATUSES, REPORT_TARGETS, TICKET_STATUSES } from './content.type.js';
 import { ADMIN_PAGE_SIZE } from '../../common/validation/admin-input.js';
+import { foldVietnamese } from '../../common/text/vietnamese.js';
 
 /*
  * Schema đầu vào của module content. Bọc các hàm kiểm tra kiểu cũ trong common/validation/admin-input
@@ -10,8 +11,7 @@ import { ADMIN_PAGE_SIZE } from '../../common/validation/admin-input.js';
  */
 
 /** Bỏ dấu tiếng Việt, chữ thường: dùng để lập chỉ mục và tìm tài liệu kiến thức */
-export const normalizeKnowledge = (value: string) =>
-  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+export const normalizeKnowledge = foldVietnamese;
 
 /** Query có page (từ 1) */
 export const pageOnlyQuery = z.record(z.string(), z.unknown()).transform((query) => ({ page: page(query.page) }));
@@ -78,7 +78,6 @@ export const ticketReplyBody = z.unknown().transform((value) => {
 });
 
 export const idParams = z.object({ id: z.string() });
-export const slugParams = z.object({ slug: z.string() });
 export const mediaParams = z.object({ filename: z.string() });
 
 /* ---------- Quản trị nội dung (tickets, knowledge, reports) ---------- */

@@ -57,7 +57,7 @@ class NotificationTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      TimeAgoFormatter.format(item.createdAt, l10n),
+                      TimeAgoFormatter.notification(item.createdAt, l10n),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: unread ? FontWeight.w600 : FontWeight.w400,

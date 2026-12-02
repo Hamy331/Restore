@@ -45,7 +45,10 @@ class DefaultFirebaseOptions {
     appId: '1:592018871802:web:7f8eeaa69e4b2dc6d4c043',
     messagingSenderId: '592018871802',
     projectId: 'restore-5cfcb',
-    authDomain: 'restore-5cfcb.firebaseapp.com',
+    // Cùng site với app.roundstore.app: Caddy chuyển /__/auth/* sang
+    // restore-5cfcb.firebaseapp.com, để đăng nhập Google bằng chuyển trang
+    // vẫn chạy khi trình duyệt chặn cookie / storage bên thứ ba
+    authDomain: 'auth.roundstore.app',
     storageBucket: 'restore-5cfcb.firebasestorage.app',
     measurementId: 'G-S3FWTNL2DZ',
   );

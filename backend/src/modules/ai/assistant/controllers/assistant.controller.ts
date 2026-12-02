@@ -2,7 +2,7 @@ import type { Response } from 'express';
 import type { AuthRequest } from '../../../../middlewares/auth.middleware.js';
 import { noContent, ok } from '../../../../common/http/response.js';
 import { parse } from '../../../../common/validation/schemas.js';
-import { conversationId, messageBody, noArgs } from '../assistant.validator.js';
+import { conversationId, messageBody } from '../assistant.validator.js';
 import * as service from '../services/assistant.service.js';
 import * as repository from '../repositories/assistant.repository.js';
 import { AppError } from '../../../../common/errors/app-error.js';

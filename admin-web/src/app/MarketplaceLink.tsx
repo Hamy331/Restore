@@ -59,7 +59,7 @@ export function MarketplaceLink() {
           >
             <Form.Item
               name="url"
-              label="Địa chỉ web ReStore đang chạy"
+              label="Địa chỉ web RoundStore đang chạy"
               rules={[
                 {
                   validator: (_, v) =>

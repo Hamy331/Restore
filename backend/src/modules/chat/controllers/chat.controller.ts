@@ -4,7 +4,7 @@ import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import * as chat from '../services/chat.service.js';
 import { emit } from '../../../common/events/domain-events.js';
 
-import { respondOffer, submitReview } from '../services/trade.service.js';
+import { changeAgreedListingStatus, respondOffer, submitReview } from '../services/trade.service.js';
 import { parseId } from '../chat.validator.js';
 
 const handle =
@@ -36,6 +36,9 @@ export const offerAction = handle((req) =>
 );
 export const review = handle((req) =>
   submitReview(req.user!.userId, parseConversationId(req.params.id), req.body),
+);
+export const listingStatus = handle((req) =>
+  changeAgreedListingStatus(req.user!.userId, parseConversationId(req.params.id), req.body?.status),
 );
 
 export const unreadCount = handle((req) => chat.unreadCount(req.user!.userId));

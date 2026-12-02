@@ -52,7 +52,7 @@ class HomeTopBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               const Text(
-                'Restore',
+                'RoundStore',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,

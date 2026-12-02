@@ -10,6 +10,10 @@ export const transaction = <T>(fn: (tx: Db) => Promise<T>) => prisma.$transactio
 export const listByUser = (userId: string, db: Db = prisma) =>
   db.savedAddress.findMany({ where: { userId }, orderBy: [{ lastUsedAt: 'desc' }, { createdAt: 'desc' }] });
 
+/** Địa chỉ đã lưu mới dùng gần nhất của [userId] (null khi sổ địa chỉ trống) */
+export const findLatest = (userId: string) =>
+  prisma.savedAddress.findFirst({ where: { userId }, orderBy: [{ lastUsedAt: 'desc' }, { createdAt: 'desc' }] });
+
 export const findOwned = (userId: string, id: string, db: Db = prisma) =>
   db.savedAddress.findFirst({ where: { id, userId } });
 

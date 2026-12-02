@@ -1,3 +1,7 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
 /**
  * Môi trường cho contract test.
  * Bắt buộc TEST_DATABASE_URL trỏ tới database THỬ (localhost/127.0.0.1) vì mỗi file test
@@ -25,6 +29,10 @@ Object.assign(process.env, {
   EMAIL_FROM: 'no-reply@restore.test',
   // Bật cổng thử (giả lập kết quả trả tiền) cho test thanh toán; không gọi cổng thật nào
   PAYMENT_MODE: 'sandbox',
+  // Prisma tự nạp backend/.env (có thể là STORAGE_DRIVER=cloudinary); test lưu ảnh ra thư mục tạm,
+  // không tải lên kho thật
+  STORAGE_DRIVER: 'disk',
+  STORAGE_DISK_ROOT: mkdtempSync(path.join(tmpdir(), 'restore-api-test-')),
 });
 
 export const TEST_DATABASE_URL = url;

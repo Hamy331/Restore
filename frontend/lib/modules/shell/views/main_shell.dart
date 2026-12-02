@@ -11,6 +11,7 @@ import 'package:restore/modules/boost/views/promotion_hub/promotion_hub_view.dar
 import 'package:restore/modules/insights/views/insights/insights_view.dart';
 import 'package:restore/modules/shop_posters/views/shop_posters/shop_posters_view.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
+import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import '../bloc/shell_badges_cubit.dart';
 import '../models/shell_quick_action.dart';
 import '../widgets/shell_ai_bubble.dart';
@@ -83,10 +84,15 @@ class MainShell extends StatelessWidget {
     );
   }
 
+  /// Bàn phím của trang mở đè lên (VD trang Tìm kiếm tự đặt con trỏ) không
+  /// làm tab phía dưới co giãn theo trong lúc chuyển trang
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AppFocusedKeyboardInsets(child: _buildShell(context));
+
+  Widget _buildShell(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    // Web desktop: điều hướng nằm ở header, ReStore AI ở cửa sổ chat nổi
+    // Web desktop: điều hướng nằm ở header, RoundStore AI ở cửa sổ chat nổi
     // (DesktopFrame) nên không cần thanh bên / bong bóng AI ở đây
     if (hideNavigation || width >= AppDimesions.desktopWidth) {
       return Scaffold(body: navigationShell);

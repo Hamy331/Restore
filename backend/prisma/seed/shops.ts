@@ -63,7 +63,7 @@ export const SHOPS: SeedShop[] = [
   {
     key: 'samsung', name: 'Samsung Official Store', username: 'samsungstore', accentColor: '#1428A0',
     tagline: 'Galaxy chính hãng, bảo hành toàn quốc', verificationType: 'OFFICIAL_BRAND', verifiedDaysAgo: 320,
-    description: 'Gian hàng chính hãng Samsung trên ReStore: máy trưng bày, máy đổi trả 30 ngày đã kiểm định, còn bảo hành hãng.',
+    description: 'Gian hàng chính hãng Samsung trên RoundStore: máy trưng bày, máy đổi trả 30 ngày đã kiểm định, còn bảo hành hãng.',
     categoryIds: ['phones', 'electronics'], ward: '26743', phone: '0281000001', ratingAverage: 4.9, ratingCount: 412, followers: 9,
     banner: { title: 'Galaxy Week giảm tới 20%', image: 'assets/images/banners/shop-samsung.jpg' },
     listings: [
@@ -162,7 +162,7 @@ export const SHOPS: SeedShop[] = [
   {
     key: 'pawhouse', name: 'Paw House Pet Shop', username: 'pawhouse', accentColor: '#F28C28',
     tagline: 'Chó mèo khoẻ mạnh, tiêm phòng đầy đủ', verificationType: 'CERTIFIED', verifiedDaysAgo: 30,
-    description: 'Pet shop được ReStore kiểm tra giấy phép kinh doanh và sổ tiêm. Bé nào cũng có giấy khám sức khoẻ.',
+    description: 'Pet shop được RoundStore kiểm tra giấy phép kinh doanh và sổ tiêm. Bé nào cũng có giấy khám sức khoẻ.',
     categoryIds: ['pets'], ward: '26824', phone: '0281000009', ratingAverage: 4.9, ratingCount: 156, followers: 8,
     banner: { title: 'Tháng nhận nuôi: tặng sổ tiêm và balo', image: 'assets/images/banners/shop-pawhouse.jpg' },
     listings: [

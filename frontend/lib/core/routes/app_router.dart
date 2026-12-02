@@ -1,4 +1,5 @@
 import 'package:restore/modules/content/views/community_content_view.dart';
+import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dart';
 import 'package:restore/modules/credits/views/credit_history/credit_history_view.dart';
 import 'package:restore/modules/notifications/views/notifications/notifications_view.dart';
@@ -158,7 +159,7 @@ GoRouter createAppRouter(
       builder: (_, _) => const AuthSuccessView(
         title: 'Email đã được xác minh',
         description:
-            'Tài khoản ReStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
+            'Tài khoản RoundStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
         actionLabel: 'Tiếp tục khám phá',
         destination: '/home',
         note: 'Một tài khoản cho cả mua và bán',
@@ -185,7 +186,7 @@ GoRouter createAppRouter(
       path: '/password-reset-success',
       builder: (_, _) => const AuthSuccessView(
         title: 'Đã đặt lại mật khẩu',
-        description: 'Bạn có thể đăng nhập vào ReStore bằng mật khẩu mới.',
+        description: 'Bạn có thể đăng nhập vào RoundStore bằng mật khẩu mới.',
         actionLabel: 'Đăng nhập',
         destination: '/login',
       ),
@@ -370,7 +371,7 @@ GoRouter createAppRouter(
                 ),
         ),
         // Chi tiết sản phẩm; extra là ListingModel của thẻ vừa bấm (tuỳ chọn)
-        // Chính sách Restore; ?section=<id> cuộn tới mục (VD reviews)
+        // Chính sách RoundStore; ?section=<id> cuộn tới mục (VD reviews)
         GoRoute(
           path: PoliciesView.path,
           parentNavigatorKey: _frameNavigatorKey,
@@ -522,7 +523,8 @@ GoRouter createAppRouter(
             child: const SavedListingsView(recent: true),
           ),
         ),
-        // Tin của một danh mục; extra là CategoryModel vừa bấm (tuỳ chọn)
+        // Tin của một danh mục (id `all`: mọi danh mục); extra là CategoryModel
+        // vừa bấm hoặc ListingFilter giữ lại khi bỏ lọc danh mục (tuỳ chọn)
         GoRoute(
           path: CategoryDetailView.path,
           parentNavigatorKey: _frameNavigatorKey,
@@ -532,8 +534,12 @@ GoRouter createAppRouter(
               categoryId: state.pathParameters['id']!,
               subcategoryId: state.uri.queryParameters['sub'],
               fromSearch: state.uri.queryParameters['from'] == 'search',
+              fromAll: state.uri.queryParameters['from'] == 'all',
               category: state.extra is CategoryModel
                   ? state.extra! as CategoryModel
+                  : null,
+              filter: state.extra is ListingFilter
+                  ? state.extra! as ListingFilter
                   : null,
             ),
           ),

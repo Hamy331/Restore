@@ -27,6 +27,10 @@ abstract class AuthRepository {
   /// Đăng nhập và lưu phiên
   Future<UserModel> login(String email, String password);
 
+  /// Đổi ID token Firebase (đăng nhập Google) lấy phiên của app và lưu phiên.
+  /// Chưa có tài khoản thì backend tạo mới.
+  Future<UserModel> loginWithGoogle(String idToken);
+
   Future<void> register({
     required String email,
     required String password,
@@ -79,6 +83,14 @@ class ApiAuthRepository implements AuthRepository {
           'email': email.trim(),
           'password': password,
         });
+        await _storeTokens(data);
+        return _user(data['user']);
+      });
+
+  @override
+  Future<UserModel> loginWithGoogle(String idToken) =>
+      _guard('Không thể đăng nhập bằng Google.', () async {
+        final data = await _post('/auth/google', {'idToken': idToken});
         await _storeTokens(data);
         return _user(data['user']);
       });
@@ -305,6 +317,13 @@ class MockAuthRepository implements AuthRepository {
       );
     }
     return _signIn(account);
+  }
+
+  /// Mọi token Google đăng nhập vào tài khoản mẫu đầu tiên
+  @override
+  Future<UserModel> loginWithGoogle(String idToken) async {
+    await Future<void>.delayed(latency);
+    return _signIn(AuthMockData.accounts.first);
   }
 
   @override

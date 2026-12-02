@@ -4,7 +4,7 @@ import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { authRateLimits as limit } from '../../../middlewares/rate-limit.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as authController from '../controllers/auth.controller.js';
-import { emailBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../auth.validator.js';
+import { emailBody, googleBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../auth.validator.js';
 
 /**
  * /api/v1/auth. Lỗi đầu vào trả 422 kèm mã theo trường:
@@ -29,6 +29,20 @@ authRouter.get('/me', requirePermission(PERMISSION.PROFILE_READ), authController
  * Trả về: { message, data: { accessToken, refreshToken, user } }
  */
 authRouter.post('/login', validate({ body: loginBody }), limit.login, authController.login);
+
+/**
+ * Đăng nhập / đăng ký bằng Google
+ *
+ * App đăng nhập Google qua Firebase Authentication rồi gửi ID token lên. Email Google đã xác minh trùng
+ * tài khoản có sẵn thì liên kết vào tài khoản đó, chưa có thì tạo tài khoản mới (không mật khẩu).
+ *
+ * Body:
+ *  - idToken: string (Firebase ID token, sign_in_provider google.com)
+ *
+ * Trả về: { message, data: { accessToken, refreshToken, user } } như /login.
+ * Lỗi: 401 INVALID_GOOGLE_TOKEN, 403 ACCOUNT_DISABLED, 409 GOOGLE_ACCOUNT_CONFLICT, 503 GOOGLE_SIGN_IN_UNAVAILABLE
+ */
+authRouter.post('/google', validate({ body: googleBody }), limit.google, authController.google);
 
 /**
  * Đăng ký, gửi OTP xác minh email

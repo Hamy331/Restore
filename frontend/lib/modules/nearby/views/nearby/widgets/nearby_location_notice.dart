@@ -11,24 +11,33 @@ class NearbyLocationNotice extends StatelessWidget {
   final VoidCallback onUseLocation;
   final VoidCallback onOpenSettings;
 
+  /// false trên web: không mở được Cài đặt, nút luôn là "Dùng vị trí của tôi"
+  final bool canOpenSettings;
+
   const NearbyLocationNotice({
     super.key,
     required this.error,
     required this.onUseLocation,
     required this.onOpenSettings,
+    this.canOpenSettings = true,
   });
+
+  /// Lý do không dùng được GPS, dùng chung cho thẻ nhắc và trang chưa có vị trí
+  static String messageFor(DeviceLocationError error, AppLocalizations l10n) =>
+      switch (error) {
+        DeviceLocationError.serviceDisabled => l10n.locationServiceDisabled,
+        DeviceLocationError.permissionDenied => l10n.locationPermissionDenied,
+        DeviceLocationError.permissionDeniedForever =>
+          l10n.locationPermissionDeniedForever,
+        DeviceLocationError.unavailable => l10n.locationUnavailable,
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final blocked = error == DeviceLocationError.permissionDeniedForever;
-    final message = switch (error) {
-      DeviceLocationError.serviceDisabled => l10n.locationServiceDisabled,
-      DeviceLocationError.permissionDenied => l10n.locationPermissionDenied,
-      DeviceLocationError.permissionDeniedForever =>
-        l10n.locationPermissionDeniedForever,
-      DeviceLocationError.unavailable => l10n.locationUnavailable,
-    };
+    final blocked =
+        canOpenSettings && error == DeviceLocationError.permissionDeniedForever;
+    final message = messageFor(error, l10n);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 8, 8),

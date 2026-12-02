@@ -15,6 +15,10 @@ const TIMEOUT_MS = 10_000;
 export type FirebaseTokenClaims = {
   sub: string;
   phone_number?: string;
+  /** Có khi đăng nhập bằng Google (sign_in_provider 'google.com') */
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
   auth_time: number;
   firebase?: { sign_in_provider?: string };
 };

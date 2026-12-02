@@ -128,7 +128,7 @@ class NotificationMockData {
         'id': 'n-09',
         'type': 'SYSTEM',
         'group': 'system',
-        'title': 'Chào mừng bạn đến ReStore',
+        'title': 'Chào mừng bạn đến RoundStore',
         'body': 'Đăng tin đầu tiên để bắt đầu bán đồ cũ của bạn.',
         'data': <String, dynamic>{},
         'imageUrl': null,

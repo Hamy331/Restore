@@ -6,22 +6,22 @@ import { searchArgs } from '../assistant.validator.js';
 export type CategoryOption = { id: string; name: string; attributes?: { key: string; label?: { vi: string } }[] };
 export type Decision = { state: ConversationState; reply?: AssistantReply; search?: ReturnType<typeof searchArgs.parse>; details?: string[]; cheaper?: string };
 const reply = (state: ConversationState, text: string, suggestions?: string[]): Decision => ({ state, reply: { text, listings: [], sources: [], ...(suggestions ? { suggestions } : {}) } });
-const choices = ['Tìm sản phẩm', 'Hỏi về ReStore', 'Bắt đầu lại'];
+const choices = ['Tìm sản phẩm', 'Hỏi về RoundStore', 'Bắt đầu lại'];
 
 export function unclear(previous: ConversationState): Decision {
   const state = structuredClone(previous);
   state.unclearCount = Math.min(3, state.unclearCount + 1);
   const text = state.unclearCount >= 3 ? 'Mình chưa hiểu yêu cầu. Bạn chọn một hướng bên dưới nhé.'
-    : state.unclearCount === 2 ? (state.pending === 'budget' ? 'Bạn có thể nhập “dưới 5 triệu” hoặc “không giới hạn ngân sách”.' : 'Ví dụ: “Tìm ghế gỗ dưới 1 triệu” hoặc “Cách đăng tin trên ReStore?”.')
+    : state.unclearCount === 2 ? (state.pending === 'budget' ? 'Bạn có thể nhập “dưới 5 triệu” hoặc “không giới hạn ngân sách”.' : 'Ví dụ: “Tìm ghế gỗ dưới 1 triệu” hoặc “Cách đăng tin trên RoundStore?”.')
     : state.pending === 'budget' ? 'Bạn muốn chi khoảng bao nhiêu? Bạn cũng có thể nói “tìm luôn”.' : CLARIFY;
   return reply(state, text, state.unclearCount >= 3 ? choices : undefined);
 }
 
 export function localDecision(previous: ConversationState, message: string): Decision | undefined {
   const q = normalize(message).trim().replace(/[.!?]+$/, '');
-  if (q === 'bat dau lai') return reply(emptyState(), 'Bạn muốn tìm sản phẩm hay hỏi về ReStore?', choices.slice(0, 2));
+  if (q === 'bat dau lai') return reply(emptyState(), 'Bạn muốn tìm sản phẩm hay hỏi về RoundStore?', choices.slice(0, 2));
   if (q === 'tim san pham') { const state = emptyState(); state.intent = 'shopping'; state.pending = 'query'; return reply(state, 'Bạn muốn tìm sản phẩm gì?'); }
-  if (q === 'hoi ve restore') return reply({ ...previous, intent: 'knowledge', pending: null, unclearCount: 0 }, 'Bạn muốn hỏi nội dung nào về ReStore?');
+  if (q === 'hoi ve roundstore' || q === 'hoi ve restore') return reply({ ...previous, intent: 'knowledge', pending: null, unclearCount: 0 }, 'Bạn muốn hỏi nội dung nào về RoundStore?');
   const local = inputReply(message, true);
   if (local === CLARIFY) return unclear(previous);
   if (local) return reply({ ...previous, unclearCount: 0 }, local);
@@ -61,7 +61,7 @@ export function localDecision(previous: ConversationState, message: string): Dec
 
 export function decide(previous: ConversationState, change: Extraction): Decision {
   if (change.intent === 'unclear') return unclear(previous);
-  if (change.intent === 'offscope') return reply({ ...previous, unclearCount: 0 }, 'Mình hỗ trợ tìm sản phẩm và giải đáp về ReStore.');
+  if (change.intent === 'offscope') return reply({ ...previous, unclearCount: 0 }, 'Mình hỗ trợ tìm sản phẩm và giải đáp về RoundStore.');
   const state = applyExtraction(previous, change);
   if (change.intent !== 'shopping') return { state };
   if (!state.slots.query && !state.slots.categoryId && !state.slots.brand) { state.pending = 'query'; return reply(state, 'Bạn muốn tìm sản phẩm gì?'); }

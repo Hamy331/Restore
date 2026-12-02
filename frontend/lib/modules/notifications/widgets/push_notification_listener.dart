@@ -12,6 +12,7 @@ import '../bloc/notification_badge/notification_badge_cubit.dart';
 import '../repositories/notification_repository.dart';
 import '../services/push_messaging_service.dart';
 import '../utils/notification_presenter.dart';
+import 'package:restore/core/routes/app_link.dart';
 
 /// Nghe push FCM cho cả app (đặt trong main.dart, dưới các provider):
 /// - Push tới khi app đang mở: cập nhật chấm đỏ, hiện banner (bấm để mở).
@@ -135,7 +136,7 @@ class _PushNotificationListenerState extends State<PushNotificationListener> {
     final badge = context.read<NotificationBadgeCubit>();
     final link = push.link;
     if (link != null && link.startsWith('/') && !_isOnLink(push)) {
-      widget.router.push(link);
+      openAppLink(widget.router, link);
     }
     if (push.isChat) return;
     try {

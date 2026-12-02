@@ -11,11 +11,17 @@ class ChatProductPreview extends StatelessWidget {
     required this.product,
     this.onTap,
     this.compact = false,
+    this.priceColor,
+    this.priceLabel,
+    this.priceStrikethrough = false,
   });
 
   final ChatProduct product;
   final VoidCallback? onTap;
   final bool compact;
+  final Color? priceColor;
+  final String? priceLabel;
+  final bool priceStrikethrough;
 
   @override
   Widget build(BuildContext context) {
@@ -52,15 +58,22 @@ class ChatProductPreview extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  price == null
-                      ? AppLocalizations.of(context)!.homeExchangeOnly
-                      : CurrencyFormatter.formatVnd(
-                          price,
-                          locale: Localizations.localeOf(
-                            context,
-                          ).toLanguageTag(),
-                        ),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  priceLabel ??
+                      (price == null
+                          ? AppLocalizations.of(context)!.homeExchangeOnly
+                          : CurrencyFormatter.formatVnd(
+                              price,
+                              locale: Localizations.localeOf(
+                                context,
+                              ).toLanguageTag(),
+                            )),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: priceColor,
+                    decoration: priceStrikethrough
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
                 ),
               ],
             ),

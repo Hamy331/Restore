@@ -12,11 +12,11 @@ export const utcMonthStart = (date: Date) =>
 export async function storePackageForUser(tx: Db, userId: string, now: Date) {
   const subscription = await quotaRepository.findSubscription(tx, userId);
   if (subscription && subscription.startsAt <= now && subscription.endsAt > now) {
-    return { package: subscription.package, endsAt: subscription.endsAt, category: subscription.category, periodMonths: subscription.periodMonths };
+    return { package: subscription.package, endsAt: subscription.endsAt, periodMonths: subscription.periodMonths };
   }
   const personal = await quotaRepository.findPersonalPackage(tx);
   if (!personal) throw new AppError(503, 'STORE_CATALOG_UNAVAILABLE', 'Gói tài khoản chưa được cấu hình.');
-  return { package: personal, endsAt: null, category: null, periodMonths: 1 };
+  return { package: personal, endsAt: null, periodMonths: 1 };
 }
 
 /** Lượt đã dùng: tin đăng hôm nay, tin đang hoạt động, tin nháp, lượt đẩy tin kèm gói trong tháng */

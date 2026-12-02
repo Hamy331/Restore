@@ -5,6 +5,16 @@ export function listingVideoUrl(path: string) {
   if (!/^\/api\/v1\/media\/listing-videos\/[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(path)) return undefined;
   return new URL(base, window.location.href).origin + path;
 }
+/** Ảnh khu riêng tải qua phiên: URL CDN có chữ ký (lưu trên Cloudinary) hoặc byte ảnh (lưu trên đĩa) */
+export type MediaImage = { url: string } | { blob: Blob };
+
+/** Địa chỉ đặt vào <img> cho [image]; gọi release() khi bỏ ảnh để giải phóng blob */
+export function mediaSrc(image: MediaImage): { src: string; release: () => void } {
+  if ('url' in image) return { src: image.url, release: () => undefined };
+  const src = URL.createObjectURL(image.blob);
+  return { src, release: () => URL.revokeObjectURL(src) };
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -145,17 +155,17 @@ export class Session {
   async put<T>(path: string, body: unknown): Promise<T> {
     return this.authorized((token) => request<T>(path, token, body, 'PUT'));
   }
-  async listingImage(filename: string): Promise<Blob> {
+  async listingImage(filename: string): Promise<MediaImage> {
     return this.mediaImage('/listings/media/', filename);
   }
-  async coverImage(filename: string): Promise<Blob> {
+  async coverImage(filename: string): Promise<MediaImage> {
     return this.mediaImage('/content/media/', filename);
   }
-  async feedImage(filename: string): Promise<Blob> {
+  async feedImage(filename: string): Promise<MediaImage> {
     return this.mediaImage('/media/feeds/', filename);
   }
   /** Ảnh tải lên qua /media/images: poster, ảnh shop, giấy tờ xác minh shop (khu riêng, cần quyền duyệt) */
-  async uploadedImage(area: 'posters' | 'shops' | 'verifications', filename: string): Promise<Blob> {
+  async uploadedImage(area: 'posters' | 'shops' | 'verifications', filename: string): Promise<MediaImage> {
     return this.mediaImage(`/media/${area}/`, filename);
   }
   async upload<T>(path: string, file: Blob, mediaType: string): Promise<T> {
@@ -167,15 +177,22 @@ export class Session {
   async delete(path: string) {
     return this.authorized((token) => request<void>(path, token, undefined, 'DELETE'));
   }
-  private async mediaImage(prefix: string, filename: string): Promise<Blob> {
+  /**
+   * Ảnh chưa công khai: fetch kèm Bearer. `?as=url` để backend trả JSON { url } (URL CDN có chữ ký)
+   * thay cho 302, vì fetch không theo được chuyển hướng sang CDN khác origin; lưu trên đĩa thì nhận byte.
+   */
+  private async mediaImage(prefix: string, filename: string): Promise<MediaImage> {
     return this.authorized(async (token) => {
-      const response = await fetch(base + prefix + encodeURIComponent(filename), {
-        headers: { Authorization: 'Bearer ' + token },
+      const response = await fetch(base + prefix + encodeURIComponent(filename) + '?as=url', {
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json, image/*' },
         cache: 'no-store',
         redirect: 'error',
       });
-      if (!response.ok) throw new ApiError(response.status, 'Không tải được ảnh tin đăng.');
-      return response.blob();
+      if (!response.ok) throw new ApiError(response.status, 'Không tải được ảnh.');
+      if (!response.headers.get('Content-Type')?.includes('application/json')) return { blob: await response.blob() };
+      const url = (await response.json().catch(() => null))?.data?.url;
+      if (typeof url !== 'string' || !/^https:\/\//i.test(url)) throw new ApiError(response.status, 'Không tải được ảnh.');
+      return { url };
     });
   }
   private async authorized<T>(run: (token: string) => Promise<T>): Promise<T> {

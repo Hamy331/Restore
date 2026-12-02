@@ -70,12 +70,12 @@ const policySections = <PolicySection>[
   PolicySection(
     id: 'overview',
     icon: AppIcons.info,
-    title: _T('Restore hoạt động thế nào', 'How Restore works'),
+    title: _T('RoundStore hoạt động thế nào', 'How RoundStore works'),
     blocks: [
       PolicyParagraph(
         _T(
-          'Restore kết nối người mua và người bán đồ cũ. Hai bên tự thỏa thuận gặp mặt, giao hàng và thanh toán. Restore không phải bên bán, không giữ tiền hộ và không bảo đảm chất lượng hàng hóa trong giao dịch giữa các thành viên.',
-          'Restore connects people buying and selling pre-loved items. Both sides arrange the meet-up, delivery and payment themselves. Restore is not the seller, does not hold money on anyone\'s behalf and does not guarantee the goods traded between members.',
+          'RoundStore kết nối người mua và người bán đồ cũ. Hai bên tự thỏa thuận gặp mặt, giao hàng và thanh toán. RoundStore không phải bên bán, không giữ tiền hộ và không bảo đảm chất lượng hàng hóa trong giao dịch giữa các thành viên.',
+          'RoundStore connects people buying and selling pre-loved items. Both sides arrange the meet-up, delivery and payment themselves. RoundStore is not the seller, does not hold money on anyone\'s behalf and does not guarantee the goods traded between members.',
         ),
       ),
       PolicySteps([
@@ -96,8 +96,8 @@ const policySections = <PolicySection>[
         (
           _T('Người bán chấp nhận', 'Seller accepts'),
           _T(
-            'Restore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai.',
-            'Restore records the agreement and opens reviews for both sides.',
+            'RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai.',
+            'RoundStore records the agreement and opens reviews for both sides.',
           ),
         ),
         (
@@ -154,8 +154,8 @@ const policySections = <PolicySection>[
           'Accepting an offer does not close the listing. If you still have stock, you can keep taking offers.',
         ),
         _T(
-          'Khi hết hàng hoặc đã bán ngoài Restore, hãy chủ động đánh dấu Đã bán.',
-          'When you run out, or sold the item outside Restore, mark the listing as Sold.',
+          'Khi hết hàng hoặc đã bán ngoài RoundStore, hãy chủ động đánh dấu Đã bán.',
+          'When you run out, or sold the item outside RoundStore, mark the listing as Sold.',
         ),
         _T(
           'Quy định áp dụng như nhau cho tài khoản cá nhân và cửa hàng.',
@@ -191,8 +191,8 @@ const policySections = <PolicySection>[
       PolicySubheading(_T('Người bán', 'Sellers')),
       PolicyBullets([
         _T(
-          'Chấp nhận: Restore ghi nhận thỏa thuận và mở quyền đánh giá.',
-          'Accept: Restore records the agreement and opens reviews.',
+          'Chấp nhận: RoundStore ghi nhận thỏa thuận và mở quyền đánh giá.',
+          'Accept: RoundStore records the agreement and opens reviews.',
         ),
         _T(
           'Từ chối: người mua được thông báo và có thể tiếp tục thương lượng.',
@@ -268,12 +268,12 @@ const policySections = <PolicySection>[
           'Avoid paying deposits to people you have not met. When transferring, check the account holder\'s name.',
         ),
         _T(
-          'Giữ trao đổi trong chat Restore. Đây là căn cứ khi bạn cần báo cáo.',
-          'Keep the conversation in Restore chat. It is your evidence if you need to report someone.',
+          'Giữ trao đổi trong chat RoundStore. Đây là căn cứ khi bạn cần báo cáo.',
+          'Keep the conversation in RoundStore chat. It is your evidence if you need to report someone.',
         ),
         _T(
-          'Restore không bao giờ hỏi mã OTP, mật khẩu hay gửi link thanh toán qua chat.',
-          'Restore never asks for OTP codes or passwords, and never sends payment links in chat.',
+          'RoundStore không bao giờ hỏi mã OTP, mật khẩu hay gửi link thanh toán qua chat.',
+          'RoundStore never asks for OTP codes or passwords, and never sends payment links in chat.',
         ),
         _T(
           'Cẩn thận với giá rẻ bất thường, lời mời chuyển sang ứng dụng khác ngay, hoặc thúc ép thanh toán gấp.',
@@ -513,8 +513,8 @@ const policySections = <PolicySection>[
           'When a review is removed, the review count and average rating are recalculated.',
         ),
         _T(
-          'Restore không gỡ đánh giá chỉ vì nó tiêu cực.',
-          'Restore does not remove a review just because it is negative.',
+          'RoundStore không gỡ đánh giá chỉ vì nó tiêu cực.',
+          'RoundStore does not remove a review just because it is negative.',
         ),
         _T(
           'Bạn được khiếu nại mỗi quyết định một lần qua Trung tâm trợ giúp, trong 14 ngày.',
@@ -610,12 +610,12 @@ const policySections = <PolicySection>[
     blocks: [
       PolicyBullets([
         _T(
-          'Restore không thu phí trên giao dịch giữa các thành viên.',
-          'Restore charges no fee on trades between members.',
+          'RoundStore không thu phí trên giao dịch giữa các thành viên.',
+          'RoundStore charges no fee on trades between members.',
         ),
         _T(
-          'Xu và gói thành viên chỉ dùng cho dịch vụ của Restore như đẩy tin, thêm ngày hiển thị, gói cửa hàng. Không dùng xu để trả tiền cho người bán.',
-          'Coins and memberships are only for Restore services such as boosts, extra display days and shop plans. They cannot be used to pay a seller.',
+          'Xu và gói thành viên chỉ dùng cho dịch vụ của RoundStore như đẩy tin, thêm ngày hiển thị, gói cửa hàng. Không dùng xu để trả tiền cho người bán.',
+          'Coins and memberships are only for RoundStore services such as boosts, extra display days and shop plans. They cannot be used to pay a seller.',
         ),
         _T(
           'Điều kiện của từng gói được hiển thị khi bạn mua.',

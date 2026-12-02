@@ -47,7 +47,7 @@ class _ForgotPasswordMobileViewState extends State<ForgotPasswordMobileView> {
           ),
           const SizedBox(height: 13),
           const Text(
-            'Nhập email đã đăng ký. ReStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.',
+            'Nhập email đã đăng ký. RoundStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 13),

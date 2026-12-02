@@ -11,7 +11,7 @@ import '../../../widgets/profile_header.dart';
 import '../../public_profile/seller_profile_summary.dart';
 
 /// Thẻ hồ sơ ở đầu trang đánh giá, xoay 180° quanh trục dọc:
-/// - mặt trước: logo, tên, điểm đánh giá, số đơn đã bán, thời gian ở ReStore,
+/// - mặt trước: logo, tên, điểm đánh giá, số đơn đã bán, thời gian ở RoundStore,
 ///   dải dưới "Xem thông tin liên hệ" (chỉ cửa hàng)
 /// - mặt sau: tên, @username, logo, nhãn doanh nghiệp đã xác minh, dải dưới
 ///   "Quay lại thông tin hồ sơ"

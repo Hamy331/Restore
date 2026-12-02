@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import 'app_animation_durations.dart';
 
 /// Hiệu ứng chuyển trang dùng chung cho GoRoute (pageBuilder)
@@ -13,7 +14,9 @@ class AppPageTransitions {
   }) {
     return CustomTransitionPage<T>(
       key: state.pageKey,
-      child: child,
+      // Trang chỉ co theo bàn phím của ô nhập bên trong nó, không co giãn
+      // khi trang mở đè lên (VD Tìm kiếm) bật bàn phím
+      child: AppFocusedKeyboardInsets(child: child),
       transitionDuration: AppAnimationDurations.normal,
       reverseTransitionDuration: AppAnimationDurations.normal,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {

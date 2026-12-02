@@ -16,5 +16,3 @@ export type IdParams = { id: string };
 export type AdminOrderQuery = z.output<typeof adminOrderQuery>;
 export type StorePackageInput = z.output<typeof storePackageBody>;
 
-/** Body tùy chọn khi admin xác nhận / từ chối đơn: { reason?: string (5-300) } */
-export type DecisionReason = { reason?: unknown };

@@ -390,7 +390,7 @@ void main() {
     expect(push.notification.type, NotificationType.listingApproved);
     expect(
       NotificationPresenter.body(AppLocalizationsEn(), push.notification),
-      '"Đèn bàn" is now visible to buyers.',
+      '"Đèn bàn" has been approved. Take a look!',
     );
     // Push không phải thông báo hoặc payload hỏng
     expect(PushNotification.fromData({'kind': 'other'}), isNull);
@@ -492,7 +492,11 @@ void main() {
       expect(find.text(vi ? 'Thông báo' : 'Notifications'), findsWidgets);
       expect(find.text(vi ? 'Hôm nay' : 'Today'), findsOneWidget);
       expect(
-        find.text(vi ? 'Tin đã được duyệt' : 'Listing approved'),
+        find.text(
+          vi
+              ? 'Tin đăng được duyệt thành công'
+              : 'Listing approved successfully',
+        ),
         findsOneWidget,
       );
       expect(badge.state, 3);
@@ -512,7 +516,11 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(vi ? 'Tin đã được duyệt' : 'Listing approved'),
+        find.text(
+          vi
+              ? 'Tin đăng được duyệt thành công'
+              : 'Listing approved successfully',
+        ),
         findsNothing,
       );
 
@@ -588,9 +596,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(badge.state, 7);
-    expect(find.text('"iPhone 17" is now visible to buyers.'), findsOneWidget);
+    expect(
+      find.text('"iPhone 17" has been approved. Take a look!'),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('Listing approved'));
+    await tester.tap(find.text('Listing approved successfully'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(seconds: 6));
     expect(find.text('listing l-001'), findsOneWidget);

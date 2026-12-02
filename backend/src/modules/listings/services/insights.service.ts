@@ -3,8 +3,6 @@ import { prisma } from '../../../lib/prisma.js';
 import { professionalOf } from '../../commerce/services/professional.service.js';
 import { insightCoverage, insightPeriod } from '../insight-period.js';
 
-export const INSIGHT_RANGES = [7] as const;
-export type InsightRange = 7;
 type Db = Prisma.TransactionClient;
 type ViewRow = { listingId: string; day: string; views: number };
 type KeywordRow = { normalized: string; keyword: string; users: number; previousUsers: number };

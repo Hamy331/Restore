@@ -61,6 +61,11 @@ usersRouter.post('/me/email/verify', validate({ body: emailChangeOtpBody }), aut
  */
 usersRouter.post('/me/phone/verify', authRateLimits.verifyOtp, handle((req) => profile.verifyPhone(req.user!.userId, req.body)));
 usersRouter.post('/me/heartbeat',handle((req) => profile.heartbeat(req.user!.userId)));
+/**
+ * Khu vực mặc định cho trang Gần bạn: { addressId, label, latitude, longitude } từ địa chỉ đã lưu
+ * mới dùng gần nhất; data null khi chưa có địa chỉ nào (app cho bật vị trí hoặc tự chọn khu vực).
+ */
+usersRouter.get('/me/location', handle((req) => savedAddresses.getDefaultLocation(req.user!.userId)));
 /** Sổ địa chỉ để chọn lại khi đăng tin: tối đa 5, mới dùng gần nhất trước */
 usersRouter.get('/me/addresses', handle((req) => savedAddresses.listSavedAddresses(req.user!.userId)));
 usersRouter.post('/me/addresses', handle((req) => savedAddresses.saveAddress(req.user!.userId, req.body)));

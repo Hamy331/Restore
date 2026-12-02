@@ -24,7 +24,7 @@ storeRouter.get('/packages', storeController.listPackages);
 /**
  * Gói đang dùng, kỳ gói, % giảm Shop Professional, lượt đã dùng và còn lại, đơn đang chờ
  *
- * Trả về: { package, category (gói cũ), endsAt, periodMonths, businessDiscountPercent, pendingOrder, usage, remaining }
+ * Trả về: { package, endsAt, periodMonths, businessDiscountPercent, pendingOrder, usage, remaining }
  */
 storeRouter.get('/me', purchase, storeController.getMine);
 

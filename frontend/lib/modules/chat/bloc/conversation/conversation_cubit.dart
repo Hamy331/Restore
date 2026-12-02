@@ -218,7 +218,12 @@ class ConversationCubit extends Cubit<ConversationState> {
     final created =
         state.messages.where((m) => m.id == id).firstOrNull?.createdAt ??
         DateTime.now();
-    ChatMessage local(String status, {bool retryable = false}) => ChatMessage(
+    ChatMessage local(
+      String status, {
+      bool retryable = false,
+      String? failureCode,
+      String? failureMessage,
+    }) => ChatMessage(
       id: id,
       clientId: id,
       senderId: state.selfId!,
@@ -226,8 +231,12 @@ class ConversationCubit extends Cubit<ConversationState> {
       createdAt: created,
       delivery: status,
       retryable: retryable,
+      failureCode: failureCode,
+      failureMessage: failureMessage,
     );
-    emit(state.copyWith(messages: _merge([local('Đang gửi')])));
+    emit(
+      state.copyWith(messages: _merge([local(ChatMessage.sendingDelivery)])),
+    );
     try {
       final saved = await _repository.sendMessage(
         conversationId,
@@ -252,14 +261,13 @@ class ConversationCubit extends Cubit<ConversationState> {
         return true;
       }
       final data = error is DioException ? error.response?.data : null;
-      final reason = data is Map && data['error'] is String
-          ? data['error'] as String
-          : 'Chạm để thử lại';
       emit(
         state.copyWith(
           messages: _merge([
             local(
-              'Lỗi · $reason',
+              ChatMessage.failedDelivery,
+              failureCode: data is Map ? data['code'] as String? : null,
+              failureMessage: data is Map ? data['error'] as String? : null,
               retryable:
                   data is! Map ||
                   !const {

@@ -91,8 +91,3 @@ export async function releaseListingHold(tx: Db, listingId: string, note: string
   return refunded;
 }
 
-/** Tổng xu đang giữ chờ duyệt tin */
-export async function heldCredits(tx: Db, userId: string) {
-  const sum = await tx.creditHold.aggregate({ where: { userId, status: CreditHoldStatus.HELD }, _sum: { amount: true } });
-  return sum._sum.amount ?? 0;
-}

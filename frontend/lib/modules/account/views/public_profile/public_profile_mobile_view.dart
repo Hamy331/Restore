@@ -141,7 +141,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
           onFollow: own ? null : () => _follow(p),
           onChat: wide && contact && !_chatBusy ? () => _chat(p) : null,
           // Trang đánh giá riêng (thẻ xoay, lời khen, liên hệ): bấm số sao
-          // mở tab Đánh giá, bấm khung hồ sơ hoặc "trên ReStore" mở Giới thiệu
+          // mở tab Đánh giá, bấm khung hồ sơ hoặc "trên RoundStore" mở Giới thiệu
           onReviews: () => context.push(SellerReviewsView.location(p.id)),
           onBack: shopCover ? _close : null,
           onShare: () => _share(p),

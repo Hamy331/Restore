@@ -132,7 +132,7 @@ export function Dashboard({ session }: { session: Session }) {
         ) : (
           <Skeleton active />
         )}
-        <Panel title="Nền tảng" detail="Số liệu hiện tại trên ReStore">
+        <Panel title="Nền tảng" detail="Số liệu hiện tại trên RoundStore">
           <div className="platform">
             {platform.map(({ key, label, count, icon: Icon, filter }) => (
               <button

@@ -149,8 +149,9 @@ async function seedDemo() {
 
   const password = await bcrypt.hash(DEMO_PASSWORD, 12);
   for (const seller of DEMO_SELLERS) {
-    const { ratingAverage: legacyRatingAverage, ratingCount: legacyRatingCount, ...identity } = seller;
-    const data = { ...identity, id: sellerId(seller.id), legacyRatingAverage, legacyRatingCount, password, status: 'ACTIVE' as const, role: 'USER' as const };
+    // Điểm đánh giá giờ tính từ TradeReview, không ghi số có sẵn của dữ liệu mẫu
+    const { ratingAverage: _ratingAverage, ratingCount: _ratingCount, ...identity } = seller;
+    const data = { ...identity, id: sellerId(seller.id), password, status: 'ACTIVE' as const, role: 'USER' as const };
     await prisma.user.upsert({ where: { id: data.id }, create: data, update: data });
   }
 

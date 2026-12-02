@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/search_history_entry.dart';
@@ -12,13 +13,37 @@ class SearchCubit extends Cubit<SearchState> {
     required SearchRepository searchRepository,
     String query = '',
     this.showHistory = true,
+    this.historyOwner,
   }) : _repository = searchRepository,
-       super(SearchState(query: query.trim()));
+       super(
+         SearchState(
+           query: query.trim(),
+           trending: _lastTrending,
+           history: showHistory && historyOwner != null
+               ? _lastHistory[historyOwner] ?? const []
+               : const [],
+         ),
+       );
 
   final SearchRepository _repository;
 
   /// Lịch sử tìm kiếm lưu theo tài khoản: khách không có lịch sử
   final bool showHistory;
+
+  /// Tài khoản của lịch sử (id người dùng): có thì lần mở sau hiện ngay
+  /// lịch sử lần trước trong lúc tải lại
+  final String? historyOwner;
+
+  /// Gợi ý tìm nhanh và lịch sử lần mở trước (trong phiên chạy app): mở lại
+  /// trang thì hiện ngay thay vì trống rồi các phần lần lượt đẩy nhau xuống
+  static List<String> _lastTrending = const [];
+  static final Map<String, List<SearchHistoryEntry>> _lastHistory = {};
+
+  @visibleForTesting
+  static void clearCache() {
+    _lastTrending = const [];
+    _lastHistory.clear();
+  }
 
   /// Chờ người dùng ngừng gõ một chút rồi mới hỏi gợi ý
   static const Duration _debounce = Duration(milliseconds: 250);
@@ -27,7 +52,11 @@ class SearchCubit extends Cubit<SearchState> {
   @override
   void emit(SearchState state) {
     // Bỏ qua kết quả về muộn sau khi trang đã đóng
-    if (!isClosed) super.emit(state);
+    if (isClosed) return;
+    super.emit(state);
+    _lastTrending = state.trending;
+    final owner = historyOwner;
+    if (showHistory && owner != null) _lastHistory[owner] = state.history;
   }
 
   @override
@@ -36,20 +65,37 @@ class SearchCubit extends Cubit<SearchState> {
     return super.close();
   }
 
-  /// Mở trang: tải gợi ý tìm nhanh và lịch sử. Lỗi thì để trống phần đó,
-  /// ô tìm kiếm vẫn dùng được.
+  /// Mở trang: tải gợi ý tìm nhanh và lịch sử. Lỗi thì giữ phần đó như cũ
+  /// (trống nếu chưa từng tải), ô tìm kiếm vẫn dùng được.
   Future<void> start() async {
     if (state.isTyping) _loadAll(state.query);
-    await Future.wait([_loadTrending(), loadHistory()]);
+    // Đợi cả hai rồi cập nhật một lần: lịch sử về trước rồi gợi ý tìm nhanh
+    // chen lên trên làm danh sách nhảy hai lần ngay lúc mở trang
+    final (trending, history) = await (_fetchTrending(), _fetchHistory()).wait;
+    emit(state.copyWith(trending: trending, history: history));
   }
 
   Future<void> loadHistory() async {
-    if (!showHistory) return;
+    final history = await _fetchHistory();
+    if (history != null) emit(state.copyWith(history: history));
+  }
+
+  /// null khi khách hoặc lỗi (giữ lịch sử đang hiện)
+  Future<List<SearchHistoryEntry>?> _fetchHistory() async {
+    if (!showHistory) return null;
     try {
-      final history = await _repository.getHistory();
-      emit(state.copyWith(history: history));
+      return await _repository.getHistory();
     } catch (_) {
-      // Giữ lịch sử đang hiện
+      return null;
+    }
+  }
+
+  /// null khi lỗi (giữ gợi ý đang hiện)
+  Future<List<String>?> _fetchTrending() async {
+    try {
+      return await _repository.getTrending();
+    } catch (_) {
+      return null;
     }
   }
 
@@ -91,15 +137,6 @@ class SearchCubit extends Cubit<SearchState> {
       await _repository.clearHistory();
     } catch (_) {
       emit(state.copyWith(history: before));
-    }
-  }
-
-  Future<void> _loadTrending() async {
-    try {
-      final trending = await _repository.getTrending();
-      emit(state.copyWith(trending: trending));
-    } catch (_) {
-      // Không có gợi ý thì ẩn phần này
     }
   }
 

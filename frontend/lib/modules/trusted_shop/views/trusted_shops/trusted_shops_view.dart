@@ -8,7 +8,7 @@ import '../../repositories/shop_following_repository.dart';
 import '../../repositories/trusted_shop_repository.dart';
 import 'trusted_shops_page.dart';
 
-/// Route `/trusted-shops`: shop đã xác minh (chính hãng hoặc được ReStore
+/// Route `/trusted-shops`: shop đã xác minh (chính hãng hoặc được RoundStore
 /// chứng nhận) và sản phẩm của các shop đó, chia thành các khu.
 /// `/trusted-shops?shop=<id>` mở trang rồi vào thẳng shop đó, để quay lại
 /// vẫn ở trang Shop uy tín (VD bấm banner shop ở trang chủ).
