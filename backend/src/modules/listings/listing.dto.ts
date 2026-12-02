@@ -127,8 +127,6 @@ export const toOwnerListingDto = (listing: ListingRecord & { revision?: Revision
 export const toFeedItemDto = (listing: ListingRecord, extra: { distanceKm: number | null; isFeatured: boolean; isFavorite: boolean }) =>
   ({ ...toListingDto(listing), ...extra });
 
-export type ListingDto = ReturnType<typeof toListingDto>;
-
 /** Cột tin trả cho trang quản trị (/admin/listings, đối tượng của báo cáo); trả nguyên bản ghi, không qua DTO */
 export const adminListingSelect = {
   id: true, title: true, description: true, price: true, status: true, images: true, videoUrl: true, reviewReason: true,

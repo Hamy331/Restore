@@ -4,8 +4,12 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
-import '../../../../listings/widgets/boost_listing_sheet.dart'
-    show popSheetOnce;
+/// Đóng sheet một lần: bấm hai lần liên tiếp không được đóng luôn trang bên dưới
+void popSheetOnce<T>(BuildContext context, T result) {
+  if (ModalRoute.of(context)?.isCurrent ?? false) {
+    Navigator.of(context).pop(result);
+  }
+}
 
 /// Hỏi lại trước khi trừ xu / dùng lượt tặng. Trả về true khi đồng ý.
 /// [balanceAfter] null thì không hiện dòng số xu còn lại (lượt miễn phí).
