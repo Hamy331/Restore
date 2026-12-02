@@ -24,7 +24,6 @@
           "priceCredits": 0,
           "yearlyPriceCredits": 0
         },
-        "category": null,
         "endsAt": null,
         "periodMonths": 1,
         "businessDiscountPercent": 0,
@@ -68,7 +67,6 @@
         "id": "<uuid>",
         "userId": "user-seller",
         "packageId": "basic",
-        "categoryId": null,
         "periodMonths": 1,
         "discountPercent": 0,
         "amount": "49000",
@@ -92,8 +90,7 @@
           "freeDaysPercent": 100,
           "extendDiscountPercent": 5,
           "priorityLevel": 1
-        },
-        "category": null
+        }
       }
     }
   },
@@ -122,7 +119,6 @@
           "id": "<uuid>",
           "userId": "user-seller",
           "packageId": "basic",
-          "categoryId": null,
           "periodMonths": 1,
           "discountPercent": 0,
           "amount": "49000",
@@ -151,8 +147,7 @@
             "freeDaysPercent": 100,
             "extendDiscountPercent": 5,
             "priorityLevel": 1
-          },
-          "category": null
+          }
         }
       ]
     }
@@ -167,7 +162,6 @@
           "id": "<uuid>",
           "userId": "user-seller",
           "packageId": "basic",
-          "categoryId": null,
           "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
@@ -189,8 +183,7 @@
             "freeDaysPercent": 100,
             "extendDiscountPercent": 5,
             "priorityLevel": 1
-          },
-          "category": null
+          }
         }
       }
     }
@@ -228,7 +221,6 @@
           "priceCredits": 49,
           "yearlyPriceCredits": 490
         },
-        "category": null,
         "endsAt": "<date>",
         "periodMonths": 1,
         "businessDiscountPercent": 0,

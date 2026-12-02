@@ -15,6 +15,28 @@ export const getSecuritySecret = (name: string): string => {
   throw new Error(`Missing required environment variable: ${name}`);
 };
 
+/** Web origin được gọi API và mở socket chat (CORS_ORIGINS, cách nhau dấu phẩy). */
+export const corsOrigins = () =>
+  (process.env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean);
+
+/** Production: phải có ít nhất một origin, mỗi origin dạng https://domain[:port], không path, không dấu / cuối. */
+export const assertCorsOrigins = (origins: string[]) => {
+  if (!origins.length) {
+    throw new Error('CORS_ORIGINS is required in production: comma-separated web origins, e.g. https://example.com');
+  }
+  const invalid = origins.filter((origin) => {
+    try {
+      const url = new URL(origin);
+      return url.protocol !== 'https:' || url.origin !== origin;
+    } catch {
+      return true;
+    }
+  });
+  if (invalid.length) {
+    throw new Error(`CORS_ORIGINS must list https origins without path or trailing slash: ${invalid.join(', ')}`);
+  }
+};
+
 const assertStrongSecret = (name: string) => {
   if (getRequiredEnv(name).length < 32) {
     throw new Error(`${name} must contain at least 32 characters.`);
@@ -30,6 +52,7 @@ export const validateEnvironment = () => {
     assertStrongSecret('JWT_REFRESH_SECRET');
     assertStrongSecret('JWT_RESET_SECRET');
     assertStrongSecret('OTP_SECRET');
+    assertCorsOrigins(corsOrigins());
     const payment = paymentEnvironmentProblems();
     if (payment.length) throw new Error(`Cấu hình thanh toán production chưa đúng:\n - ${payment.join('\n - ')}`);
   } else {

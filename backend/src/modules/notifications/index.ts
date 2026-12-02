@@ -1,7 +1,7 @@
 import { on } from '../../common/events/domain-events.js';
 import { onListingModerated } from '../listings/index.js';
 import {
-  notifyBonusExpiring, notifyListingAutoExtended, notifyListingAutoExtendFailed, notifyListingExpired, notifyListingExpiring,
+  notifyBonusExpiring, notifyListingExpired, notifyListingExpiring,
   notifyListingModerated, notifyListingPublished, notifyOrderRejected, notifyPlanActivated, notifyPlanExpired, notifyPlanExpiring,
   notifyPosterReviewed, notifyPromotionEnded, notifyPromotionStarted, notifyShopReviewed, notifyShopVerificationReviewed, notifyTopupFailed, notifyTopupPaid,
 } from './notification.listeners.js';
@@ -16,10 +16,8 @@ onListingModerated(notifyListingModerated);
 on('listing.published', notifyListingPublished);
 // Tin sắp hết hạn
 on('listing.expiring', notifyListingExpiring);
-// Tin hết hạn, tự gia hạn thành công / thiếu xu
+// Tin hết hạn
 on('listing.expired', notifyListingExpired);
-on('listing.autoExtended', notifyListingAutoExtended);
-on('listing.autoExtendFailed', notifyListingAutoExtendFailed);
 // Ví Xu, đẩy tin, gói, poster (mục 2)
 on('credit.topupPaid', notifyTopupPaid);
 on('credit.topupFailed', notifyTopupFailed);

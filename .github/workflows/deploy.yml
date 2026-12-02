@@ -1,0 +1,126 @@
+name: Deploy
+
+# Merge vào main là lên server: backend + admin-web (build trên server bằng deploy.sh),
+# Flutter web build ở đây rồi đẩy lên (server chỉ có 2 GB RAM, không đủ để build Flutter).
+#
+# Secrets cần có (Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST         IP server
+#   DEPLOY_SSH_KEY      khóa riêng của user ci-deploy (chỉ chạy được deploy/ci/restore-ci-deploy.sh)
+#   DEPLOY_KNOWN_HOSTS  dòng known_hosts của server, để không tin nhầm máy khác
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      migrate:
+        description: "Run prisma migrate deploy"
+        type: boolean
+        default: false
+
+# Mỗi lần chỉ một bản deploy; bản sau chờ bản trước xong, không hủy giữa chừng
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Lightsail
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DOMAIN: roundstore.app
+
+    steps:
+      - name: Check secrets
+        id: secrets
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [[ -z "$DEPLOY_HOST" || -z "$DEPLOY_SSH_KEY" || -z "$DEPLOY_KNOWN_HOSTS" ]]; then
+            echo "::warning::Deploy secrets are not set, skipping deploy"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      # Có migration mới trong lần push này thì tự chạy migrate
+      - name: Detect new migrations
+        if: steps.secrets.outputs.ready == 'true' && github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            migrations:
+              - "backend/prisma/migrations/**"
+
+      - name: Setup Flutter
+        if: steps.secrets.outputs.ready == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: "stable"
+          cache: true
+
+      # Build trước khi đụng vào server: build lỗi thì server giữ nguyên
+      - name: Build Flutter web
+        if: steps.secrets.outputs.ready == 'true'
+        working-directory: ./frontend
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          cat > "$RUNNER_TEMP/web-prod.json" <<EOF
+          {
+            "APP_ENV": "prod",
+            "API_BASE_URL": "https://$DOMAIN/api/v1",
+            "USE_MOCK_DATA": false,
+            "ENABLE_ADMIN_PREVIEW": false,
+            "DEV_PLAN_SWITCH": false,
+            "FCM_VAPID_KEY": ""
+          }
+          EOF
+          flutter build web --release --dart-define-from-file="$RUNNER_TEMP/web-prod.json"
+          tar -czf "$RUNNER_TEMP/web.tar.gz" -C build/web .
+
+      - name: Setup SSH
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy backend and admin web
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          MIGRATE_INPUT: ${{ inputs.migrate }}
+          NEW_MIGRATIONS: ${{ steps.changes.outputs.migrations }}
+        run: |
+          option=""
+          if [[ "$MIGRATE_INPUT" == "true" || "$NEW_MIGRATIONS" == "true" ]]; then
+            option="--migrate"
+          fi
+          echo "deploy.sh $option"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "ci-deploy@$DEPLOY_HOST" "backend $option"
+
+      - name: Deploy Flutter web
+        if: steps.secrets.outputs.ready == 'true'
+        run: ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "ci-deploy@$DEPLOY_HOST" web < "$RUNNER_TEMP/web.tar.gz"
+
+      - name: Smoke test
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          curl -fsS -o /dev/null --retry 5 --retry-delay 3 --retry-all-errors "https://$DOMAIN/"
+          curl -fsS -o /dev/null --retry 5 --retry-delay 3 --retry-all-errors "https://api.$DOMAIN/api/v1/listings?limit=1"
+          echo "https://$DOMAIN is up"

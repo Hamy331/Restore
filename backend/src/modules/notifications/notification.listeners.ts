@@ -93,33 +93,6 @@ export async function notifyListingExpired(event: DomainEvents['listing.expired'
   });
 }
 
-/** 1.10 Job tự gia hạn thành công → báo số xu đã trừ */
-export async function notifyListingAutoExtended(event: DomainEvents['listing.autoExtended']) {
-  await notify({
-    userId: event.ownerId,
-    type: 'LISTING_AUTO_EXTENDED',
-    title: 'Tin đã được tự gia hạn',
-    body: `Tin "${event.title}" được gia hạn thêm ${event.days} ngày, trừ ${event.credits} Xu.`,
-    imageUrl: event.image,
-    link: '/credits/history',
-    data: { ...listingData(event), days: event.days, amount: event.credits },
-  });
-}
-
-/** 1.10 Tự gia hạn thất bại vì thiếu xu → nhắc nạp (mỗi lần hết hạn một lần, job thử lại mỗi 10 phút) */
-export async function notifyListingAutoExtendFailed(event: DomainEvents['listing.autoExtendFailed']) {
-  await notify({
-    userId: event.ownerId,
-    type: 'LISTING_AUTO_EXTEND_FAILED',
-    title: 'Không đủ Xu để tự gia hạn',
-    body: `Tin "${event.title}" sắp hết hạn nhưng ví không đủ Xu để tự gia hạn. Nạp thêm Xu để giữ tin hiển thị.`,
-    imageUrl: event.image,
-    link: '/credits/topup',
-    data: listingData(event),
-    dedupeKey: `autoextend-fail:${event.listingId}:${event.expiresAt.toISOString()}`,
-  });
-}
-
 /* ---------- 2. Ví Xu, đẩy tin, gói ---------- */
 
 /** 2.1 Nạp Xu thành công → báo số xu đã nhận (kèm xu tặng) */

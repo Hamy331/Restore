@@ -42,11 +42,10 @@ test('admin: member types', async () => {
   assert.ok(admins.items.every((item: { role: string }) => item.role === 'ADMIN'));
   // Cho người bán gói Cửa hàng còn hạn: chuyển từ Cá nhân sang Cửa hàng; hết hạn thì về lại Cá nhân
   const pro = await prisma.storePackage.findFirstOrThrow({ where: { tier: 'PRO' } });
-  const category = await prisma.category.findFirstOrThrow();
   const before = await prisma.storeSubscription.findUnique({ where: { userId: 'user-seller' } });
   const endsAt = new Date(Date.now() + 86_400_000);
   await prisma.storeSubscription.upsert({ where: { userId: 'user-seller' },
-    create: { userId: 'user-seller', packageId: pro.id, categoryId: category.id, endsAt }, update: { packageId: pro.id, endsAt } });
+    create: { userId: 'user-seller', packageId: pro.id, endsAt }, update: { packageId: pro.id, endsAt } });
   try {
     const shops = await list('type=PRO&q=user-seller');
     assert.deepEqual(shops.items.map((item: { id: string; planTier: string }) => [item.id, item.planTier]), [['user-seller', 'PRO']]);

@@ -13,6 +13,7 @@ import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_option_sheet.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import 'package:restore/shared/widgets/filter/app_listing_filter_sheet.dart';
@@ -147,6 +148,10 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
   Widget build(BuildContext context) {
     final cubit = context.read<NearbyCubit>();
     final padding = MediaQuery.paddingOf(context);
+    // Web desktop: tiêu đề trang là khối trắng ([AppPageHeader]) nên ô địa
+    // điểm và hàng lọc cũng nền trắng, không còn dải xanh nối xuống nội dung
+    final isDesktop = isDesktopLayout(context);
+    final headerColor = isDesktop ? AppColors.surface : AppHeaderPalette.bottom;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -192,30 +197,34 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
                           pinned: true,
                           delegate: AppPinnedHeaderDelegate(
                             height: _searchHeaderHeight,
+                            color: headerColor,
                             child: _searchHeader(state),
                           ),
                         ),
                         // Viên loading kéo để làm mới mở ra ngay dưới phần ghim
                         SliverToBoxAdapter(
                           child: ColoredBox(
-                            color: AppHeaderPalette.bottom,
+                            color: headerColor,
                             child: refreshIndicator,
                           ),
                         ),
-                        // Mép trên bo cong của phần nội dung trắng
+                        // Mép trên bo cong của phần nội dung trắng; desktop
+                        // chỉ cần khoảng cách vì phía trên đã trắng
                         SliverToBoxAdapter(
-                          child: ColoredBox(
-                            color: AppHeaderPalette.bottom,
-                            child: Container(
-                              height: _contentRadius,
-                              decoration: const BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(_contentRadius),
+                          child: isDesktop
+                              ? const SizedBox(height: _contentRadius)
+                              : ColoredBox(
+                                  color: headerColor,
+                                  child: Container(
+                                    height: _contentRadius,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(_contentRadius),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ),
                         ),
                         ..._content(state),
                         SliverToBoxAdapter(

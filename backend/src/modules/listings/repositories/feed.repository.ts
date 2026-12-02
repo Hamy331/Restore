@@ -136,9 +136,8 @@ function dealMatch(deals: DealType[]) {
   return Prisma.sql`(${deals.includes('buy')} AND l."allowSale" OR ${deals.includes('exchange')} AND l."allowExchange")`;
 }
 
-/** Thứ tự mặc định của feed: gần nhất (nếu có), đẩy FEATURED, gói cửa hàng cùng danh mục, BUMP, thời gian */
+/** Thứ tự mặc định của feed: gần nhất (nếu có), đẩy FEATURED, BUMP, thời gian */
 const rankOrder = Prisma.sql`COALESCE(boosted."featuredPriority", 0) DESC,
-          CASE WHEN ss."categoryId" = l."categoryId" THEN COALESCE(sp."priorityLevel", 0) ELSE 0 END DESC,
           GREATEST(COALESCE(l."publishedAt", l."createdAt"),
             COALESCE(boosted."bumpedAt", l."createdAt")) DESC,
           COALESCE(l."publishedAt", l."createdAt") DESC, l.id DESC`;

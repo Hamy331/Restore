@@ -36,9 +36,6 @@ class UserModel extends Equatable {
     this.updatedAt,
   });
 
-  /// Tên gọi trong lời chào: chữ cuối của họ tên (VD "Nguyễn Minh Anh" → "Anh")
-  String get givenName => fullName.trim().split(RegExp(r'\s+')).last;
-
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
     id: '${json['id']}',
     // Người dùng công khai (người bán, người đánh giá) không có email

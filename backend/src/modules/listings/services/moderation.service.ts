@@ -134,6 +134,36 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
   return item.images.filter((url) => !revision.images.includes(url));
 }
 
+/* ---------- Tự duyệt ---------- */
+
+/** Người duyệt ghi ở nhật ký quản trị khi hệ thống tự duyệt */
+export const AUTO_APPROVER = 'Hệ thống';
+
+type AutoApproveCandidate = { id: string; ownerId: string; categoryId: string | null; title: string; description: string;
+  price: { toString(): string }; flagged: boolean; videoUrl: string | null; version: Date };
+
+/**
+ * Tự duyệt tin / bản sửa đơn giản sau khi AI xem ảnh và thấy bình thường (gọi từ job AI xem tin chờ duyệt).
+ * Chỉ duyệt khi: không có cờ nội dung (lúc gửi và quét lại theo luật hiện tại), không có video (AI chưa xem video),
+ * giá không bất thường, người đăng không bị từ chối / gỡ tin trong 30 ngày. Không đủ điều kiện hoặc lỗi
+ * (VD người bán vừa sửa tiếp, danh mục đã tắt) thì để admin duyệt tay. Trả về true khi đã duyệt.
+ */
+export async function autoApprove(item: AutoApproveCandidate) {
+  if (item.flagged || item.videoUrl || contentFlags(item.title, item.description).length) return false;
+  const [history, typical] = await Promise.all([listingRepository.findSellerHistory([item.ownerId]),
+    listingRepository.findTypicalPrices([item.categoryId], MIN_SAMPLES)]);
+  if ((history.get(item.ownerId)?.recentStrikes ?? 0) > 0 || priceWarning(item.price, typical.get(item.categoryId ?? ''))) return false;
+  try {
+    const removed = await withQuotaTransaction((tx) => moderate(tx, AUTO_APPROVER, item.id, 'APPROVE',
+      'Tự duyệt: nội dung không bị gắn cờ, AI xem ảnh không thấy hàng cấm.', item.version));
+    await removeStoredImages(removed);
+    return true;
+  } catch (error) {
+    console.warn('[listings:auto-approve]', error instanceof AppError ? error.code : 'AUTO_APPROVE_FAILED');
+    return false;
+  }
+}
+
 /* ---------- /listings/admin ---------- */
 
 /** Duyệt hoặc từ chối tin đang chờ; updatedAt phải khớp lúc admin mở tin */

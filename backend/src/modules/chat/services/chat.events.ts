@@ -3,6 +3,7 @@ import type { Server as HttpServer } from 'node:http';
 import { verifyAccessToken } from '../../auth/services/token.service.js';
 import { findSessionWithUser } from '../../auth/repositories/auth.repository.js';
 import { touchPresence, findPeers } from '../repositories/chat.repository.js';
+import { corsOrigins } from '../../../config/env.js';
 
 let io: Server | undefined;
 const active = new Set<string>();
@@ -21,7 +22,7 @@ async function presence(userId: string, online: boolean) {
     { userId, isOnline: online, lastActiveAt: user.lastActiveAt });
 }
 export function attachChat(server: HttpServer) {
-  const allowed = (process.env.CORS_ORIGINS ?? '').split(',').map(s => s.trim());
+  const allowed = corsOrigins();
   const sockets = new Server(server, { transports: ['websocket'], serveClient: false,
     allowRequest: (req, done) => {
       const origin = req.headers.origin;
