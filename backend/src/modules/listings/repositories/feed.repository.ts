@@ -18,7 +18,7 @@ export type RankedRow = { id: string; distanceKm: number | null; isFeatured: boo
 
 // ponytail: distance uses the public ward center; add PostGIS/indexes when the catalog needs it.
 /**
- * SQL xếp hạng tin: gần nhất (nearby), đẩy FEATURED, gói cửa hàng cùng danh mục, BUMP, thời gian.
+ * SQL xếp hạng tin: gần nhất (nearby), đẩy FEATURED, ưu tiên theo gói, BUMP, thời gian.
  */
 function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort) {
  const distance = !filters.nearby ? Prisma.sql`NULL::double precision` : Prisma.sql`
@@ -138,7 +138,7 @@ function dealMatch(deals: DealType[]) {
 
 /** Thứ tự mặc định của feed: gần nhất (nếu có), đẩy FEATURED, gói cửa hàng cùng danh mục, BUMP, thời gian */
 const rankOrder = Prisma.sql`COALESCE(boosted."featuredPriority", 0) DESC,
-          CASE WHEN ss."categoryId" = l."categoryId" THEN COALESCE(sp."priorityLevel", 0) ELSE 0 END DESC,
+          COALESCE(sp."priorityLevel", 0) DESC,
           GREATEST(COALESCE(l."publishedAt", l."createdAt"),
             COALESCE(boosted."bumpedAt", l."createdAt")) DESC,
           COALESCE(l."publishedAt", l."createdAt") DESC, l.id DESC`;
