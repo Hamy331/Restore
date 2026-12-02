@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -97,25 +96,25 @@ class _PushNotificationListenerState extends State<PushNotificationListener> {
       foregroundColor: AppColors.textPrimary,
       icon: Icon(
         NotificationPresenter.icon(item.type),
-        size: 24.w,
+        size: 24,
         color: color,
       ),
       title: Text(
         NotificationPresenter.title(l10n, item),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
       ),
       description: Text(
         NotificationPresenter.body(l10n, item),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 13.sp),
+        style: TextStyle(fontSize: 13),
       ),
       alignment: Alignment.topCenter,
       autoCloseDuration: const Duration(seconds: 5),
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      borderRadius: BorderRadius.circular(12.r),
+      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      borderRadius: BorderRadius.circular(12),
       showProgressBar: false,
       closeOnClick: false,
       callbacks: ToastificationCallbacks(
