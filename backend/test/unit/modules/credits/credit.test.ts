@@ -10,7 +10,7 @@ import { paymentEnvironmentProblems } from '../../../../src/modules/credits/cred
 import { apiRowToTransfer, formatVnDateTime, parseVnDateTime, sepayApiConfig } from '../../../../src/modules/credits/credit.sepay-api.js';
 import { isSameTransfer } from '../../../../src/modules/credits/credit.sepay.js';
 import { appTransId, buildCreateOrder, hmac, verifyCallback, ZALOPAY_SANDBOX_ENDPOINT, zaloPayConfig, zaloPayEndpoint, appToApp,
-  canCloseExpired, classifyQuery, UNSETTLED_GRACE_MS } from '../../../../src/modules/credits/credit.zalopay.js';
+  canCloseExpired, classifyQuery, QUERY_INTERVAL_MS, queryDue, UNSETTLED_GRACE_MS, verifyRedirect } from '../../../../src/modules/credits/credit.zalopay.js';
 
 const code = (fn: () => unknown) => {
   try { fn(); } catch (error) { return (error as AppError).code + ':' + (error as AppError).field; }
@@ -247,4 +247,26 @@ test('SePay HMAC signature is checked over timestamp and raw body', () => {
   assert.equal(verifySignature({ ...base, signature: sign('s3cret'), nowSeconds: 1795110000 + 301 }), false);
   assert.equal(verifySignature({ ...base, signature: undefined }), false);
   assert.equal(verifySignature({ ...base, signature: sign('s3cret'), rawBody: undefined }), false);
+});
+
+test('ZaloPay is queried about once a minute, and once more after the order expires', () => {
+  const expiresAt = new Date('2026-12-01T08:15:00Z');
+  const before = new Date('2026-12-01T08:10:00Z');
+  assert.equal(queryDue(undefined, expiresAt, before), true);
+  assert.equal(queryDue(before.getTime() - 30_000, expiresAt, before), false);
+  assert.equal(queryDue(before.getTime() - QUERY_INTERVAL_MS, expiresAt, before), true);
+  // Đã hết hạn: lần hỏi trước giờ hết hạn không đủ để đóng đơn
+  const after = new Date(expiresAt.getTime() + 5_000);
+  assert.equal(queryDue(expiresAt.getTime() - 10_000, expiresAt, after), true);
+  assert.equal(queryDue(expiresAt.getTime() + 1_000, expiresAt, after), false);
+});
+
+test('ZaloPay redirect is trusted only with a valid key2 checksum', () => {
+  const query = { appid: zalo.appId, apptransid: '261109_RSAAAAAA', pmcid: '38', bankcode: '', amount: '100000', discountamount: '0', status: '1' };
+  const sign = (key: string) => hmac(key, [query.appid, query.apptransid, query.pmcid, query.bankcode, query.amount, query.discountamount, query.status].join('|'));
+  assert.deepEqual(verifyRedirect(zalo, { ...query, checksum: sign('k2') }), { appTransId: '261109_RSAAAAAA', status: 1, amount: 100000 });
+  assert.equal(verifyRedirect(zalo, { ...query, checksum: sign('k1') }), null);
+  assert.equal(verifyRedirect(zalo, { ...query, status: '-49', checksum: sign('k2') }), null);
+  assert.equal(verifyRedirect(zalo, { ...query, appid: '1', checksum: sign('k2') }), null);
+  assert.equal(verifyRedirect(zalo, query), null);
 });

@@ -224,6 +224,41 @@ export function canCloseExpired(status: GatewayStatus, expiresAt: Date, now: Dat
   }
 }
 
+/**
+ * Tài liệu ZaloPay: chưa nhận callback thì hỏi đơn khoảng mỗi phút một lần tới khi có callback
+ * hoặc đơn hết hạn, và hỏi ít nhất một lần sau khi hết hạn.
+ */
+export const QUERY_INTERVAL_MS = 60_000;
+
+/**
+ * Có cần hỏi ZaloPay lại không, theo lần hỏi trước (lastAt, ms). Chưa hỏi lần nào, hoặc đã quá một
+ * phút, thì hỏi. Đơn đã hết hạn mà lần hỏi trước còn trước giờ hết hạn thì hỏi luôn: kết quả dùng để
+ * đóng đơn phải có sau giờ hết hạn.
+ */
+export function queryDue(lastAt: number | undefined, expiresAt: Date, now: Date) {
+  if (lastAt == null) return true;
+  if (expiresAt <= now && lastAt < expiresAt.getTime()) return true;
+  return now.getTime() - lastAt >= QUERY_INTERVAL_MS;
+}
+
+export type RedirectData = { appTransId: string; status: number; amount: number };
+
+/**
+ * Kiểm tham số ZaloPay gắn vào trang chuyển về: checksum = HMAC(key2,
+ * appid|apptransid|pmcid|bankcode|amount|discountamount|status). Sai chữ ký hoặc sai app thì null.
+ * Tài liệu: https://docs.zalopay.vn/docs/guides/payment-acceptance/payment-gateway/intro/
+ */
+export function verifyRedirect(config: ZaloPayConfig, query: Record<string, unknown>): RedirectData | null {
+  const field = (name: string) => (typeof query[name] === 'string' ? query[name] as string : '');
+  const checksum = field('checksum').toLowerCase();
+  if (!checksum || field('appid') !== config.appId || !field('apptransid')) return null;
+  const input = ['appid', 'apptransid', 'pmcid', 'bankcode', 'amount', 'discountamount', 'status'].map(field).join('|');
+  const expected = Buffer.from(hmac(config.key2, input));
+  const given = Buffer.from(checksum);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  return { appTransId: field('apptransid'), status: Number(field('status')), amount: Number(field('amount')) };
+}
+
 export type CallbackData = { app_trans_id: string; zp_trans_id: number | string; amount: number };
 
 /** Kiểm chữ ký callback: mac = HMAC(key2, data) trên nguyên chuỗi data. Sai chữ ký trả null. */

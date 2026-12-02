@@ -10,7 +10,10 @@ const paymentRouter = Router();
  */
 paymentRouter.post('/zalopay/callback', creditController.zaloPayCallback);
 
-/** Trang khách được chuyển về sau khi trả trên ZaloPay */
+/**
+ * Trang khách được chuyển về sau khi trả trên ZaloPay. Kiểm checksum (key2) rồi hỏi ZaloPay
+ * trạng thái đơn trước khi báo thành công.
+ */
 paymentRouter.get('/zalopay/return', creditController.zaloPayReturn);
 
 /**
