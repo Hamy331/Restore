@@ -17,7 +17,7 @@ test('admin listings: oldest pending first, seller plan filter and search', asyn
   } });
   await pending('pending-new', 'user-buyer', 'Tủ quần áo mới gửi', 1);
   await pending('pending-old', 'user-seller', 'Kệ sách gửi từ lâu', 3);
-  await prisma.storeSubscription.create({ data: { userId: 'user-seller', packageId: 'pro', categoryId: 'furniture',
+  await prisma.storeSubscription.create({ data: { userId: 'user-seller', packageId: 'pro',
     startsAt: new Date(now - DAY), endsAt: new Date(now + 20 * DAY) } });
   await prisma.shop.create({ data: { id: 'shop-seller', ownerId: 'user-seller', name: 'Nội Thất Test', categoryIds: [],
     status: 'APPROVED', verificationType: 'CERTIFIED', verifiedAt: new Date() } });
