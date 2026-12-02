@@ -224,11 +224,16 @@ class _AssistantTile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            l10n.restoreAi,
-                            style: TextStyle(
-                              fontSize: compact ? 13 : 14,
-                              fontWeight: FontWeight.w700,
+                          // Cột hẹp: tên cắt bớt, nhãn AI vẫn nằm trong khung
+                          Flexible(
+                            child: Text(
+                              l10n.restoreAi,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 13 : 14,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),

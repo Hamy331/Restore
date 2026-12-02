@@ -51,27 +51,41 @@ class HomeTopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'RoundStore',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                  color: AppHeaderPalette.top,
+              // Màn hình hẹp (320px): chữ thu nhỏ để hai nút bên phải luôn
+              // nằm trong màn hình
+              Expanded(
+                child: Row(
+                  children: [
+                    const Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'RoundStore',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                            color: AppHeaderPalette.top,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (onPlanTap != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: _DevPlanChip(
+                          tag: l10n.devPlanTag,
+                          label: plan.label(l10n),
+                          tooltip: l10n.devPlanSwitchTooltip,
+                          onTap: onPlanTap!,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (onPlanTap != null) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: _DevPlanChip(
-                    tag: l10n.devPlanTag,
-                    label: plan.label(l10n),
-                    tooltip: l10n.devPlanSwitchTooltip,
-                    onTap: onPlanTap!,
-                  ),
-                ),
-              ],
-              const Spacer(),
               HomeHeaderIconButton(
                 icon: AppIcons.favorite,
                 tooltip: vi ? 'Tin đã lưu' : 'Saved',
