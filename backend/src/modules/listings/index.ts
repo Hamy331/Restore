@@ -19,6 +19,7 @@ listingsRouter.use(moderationRouter);
 listingsRouter.use(listingRouter);
 
 export { imageExtension } from './services/image.service.js';
+export { changeStatus } from './services/listing.service.js';
 export { searchListings } from './services/feed.service.js';
 export { accented, allTermsIn, folded, foldedText, searchTerms, tokens } from './repositories/keyword-match.js';
 export { normalizeTitle } from './listing-lifecycle.js';

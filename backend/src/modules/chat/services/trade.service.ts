@@ -6,7 +6,8 @@ import { AppError } from '../../../common/errors/app-error.js';
 // Không đi qua notifications/index.js: index đăng ký hook của module listings khi nạp (vòng import)
 import { notify, type NotificationInput } from '../../notifications/services/notification.service.js';
 import { writableThread, touchThread } from '../repositories/chat.repository.js';
-import { publishChange } from './chat.service.js';
+import { publishChange, threadFor } from './chat.service.js';
+import { changeStatus } from '../../listings/index.js';
 import {
   BUYER_REVIEW_TAGS,
   REVEAL_DELAY_MS,
@@ -30,6 +31,22 @@ async function rootOf(conversationId: string) {
 }
 
 /* ---------------- Đề nghị giá ---------------- */
+
+/** Chủ tin quản lý hàng sau khi chấp nhận đề nghị; người mua không có quyền đổi trạng thái. */
+export async function changeAgreedListingStatus(userId: string, contextId: string, status: unknown) {
+  if (status !== 'SOLD') {
+    throw new AppError(422, 'INVALID_STATUS', 'Trạng thái giao dịch không hợp lệ.');
+  }
+  const root = await threadFor(contextId, userId);
+  const trade = await prisma.listingTrade.findUnique({
+    where: { conversationId: contextId }, select: { listingId: true, sellerId: true, buyerId: true },
+  });
+  if (!trade) throw conflict('Hai bên chưa thống nhất giá.');
+  if (trade.sellerId !== userId) throw forbidden();
+  const result = await changeStatus(userId, trade.listingId, status);
+  publishChange([trade.sellerId, trade.buyerId], 'trade.updated', root, { contextId });
+  return result;
+}
 
 const OFFER_ACTIONS = ['accept', 'reject', 'cancel'] as const;
 type OfferAction = (typeof OFFER_ACTIONS)[number];
