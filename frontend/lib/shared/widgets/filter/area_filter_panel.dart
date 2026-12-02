@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/config/app_environment.dart';
@@ -147,14 +148,11 @@ class _AreaPanelState extends State<_AreaPanel> {
           widget.allowNationwide ? const AreaPickResult.nationwide() : null,
         );
       } else {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(
-              _t(
-                'Chưa tải được vị trí của khu vực này, thử lại sau.',
-                'Could not load this area, please try again.',
-              ),
-            ),
+        TSnackBarHelper.showError(
+          context,
+          message: _t(
+            'Chưa tải được vị trí của khu vực này, thử lại sau.',
+            'Could not load this area, please try again.',
           ),
         );
       }

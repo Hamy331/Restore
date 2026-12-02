@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -436,7 +437,7 @@ class ReviewCard extends StatelessWidget {
     );
     controller.dispose();
     if (text == null || text.isEmpty || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = TSnackBarHelper.capture(context);
     try {
       await ApiClient().dio.post(
         '/users/me/reviews/${Uri.encodeComponent('${row['id']}')}/reply',
@@ -444,7 +445,7 @@ class ReviewCard extends StatelessWidget {
       );
       onChanged?.call();
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(tradeErrorText(error, l))));
+      toast.error(tradeErrorText(error, l));
     }
   }
 
@@ -483,15 +484,15 @@ class ReviewCard extends StatelessWidget {
       ),
     );
     if (reason == null || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = TSnackBarHelper.capture(context);
     try {
       await ReportRepository().submitReview(
         reviewId: '${row['id']}',
         reason: reason,
       );
-      messenger.showSnackBar(SnackBar(content: Text(l.feedReported)));
+      toast.success(l.feedReported);
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(tradeErrorText(error, l))));
+      toast.error(tradeErrorText(error, l));
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -61,10 +62,9 @@ class _SellerState extends State<ProductDetailSellerCard> {
       openListingConversation(context, id);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.productActionFailed),
-          ),
+        TSnackBarHelper.showError(
+          context,
+          message: AppLocalizations.of(context)!.productActionFailed,
         );
       }
     } finally {
@@ -147,12 +147,10 @@ class _SellerState extends State<ProductDetailSellerCard> {
                       child:
                           BlocConsumer<PublicProfileCubit, PublicProfileState>(
                             listenWhen: (a, b) => b.actionFailed,
-                            listener: (context, _) =>
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(l.productActionFailed),
-                                  ),
-                                ),
+                            listener: (context, _) => TSnackBarHelper.showError(
+                              context,
+                              message: l.productActionFailed,
+                            ),
                             builder: (context, state) => Tooltip(
                               message: state.profile?.followsSeller == true
                                   ? l.feedUnfollow

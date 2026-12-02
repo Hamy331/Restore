@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +26,7 @@ Future<void> showAccountListing(
 }) async {
   final l = AppLocalizations.of(context)!;
   final cubit = context.read<AccountListingsCubit>();
-  final messenger = ScaffoldMessenger.of(context);
+  final toast = TSnackBarHelper.capture(context);
   final expired = item.isExpiredAt(DateTime.now());
   try {
     await cubit.setStatus(
@@ -33,7 +34,7 @@ Future<void> showAccountListing(
       AccountListingStatus.visible,
       payWithCredits: payWithCredits,
     );
-    if (expired) _toast(messenger, l.accReactivated);
+    if (expired) toast.success(l.accReactivated);
   } on AccountListingActionException catch (error) {
     if (!context.mounted) return;
     final limited =
@@ -41,7 +42,7 @@ Future<void> showAccountListing(
         error.code == AccountListingActionException.notEnoughCredits;
     final categoryId = item.categoryId;
     if (!limited || categoryId == null) {
-      _toast(messenger, error.message);
+      toast.error(error.message);
       return;
     }
     final repository = cubit.repository;
@@ -56,7 +57,7 @@ Future<void> showAccountListing(
     ).wait;
     if (!context.mounted) return;
     if (loadedQuota == null && error.details.isEmpty) {
-      _toast(messenger, error.message);
+      toast.error(error.message);
       return;
     }
     final category =
@@ -114,7 +115,7 @@ Future<void> extendAccountListing(
 ) async {
   final l = AppLocalizations.of(context)!;
   final cubit = context.read<AccountListingsCubit>();
-  final messenger = ScaffoldMessenger.of(context);
+  final toast = TSnackBarHelper.capture(context);
   final categoryId = item.categoryId;
   if (categoryId == null) return;
   final PostingQuota quota;
@@ -147,7 +148,7 @@ Future<void> extendAccountListing(
               categoryPacks: rule.dayPacks,
             ),
             cubit: cubit,
-            messenger: messenger,
+            toast: toast,
           )
         : null,
   );
@@ -163,7 +164,7 @@ Future<void> extendAccountListing(
   }
   try {
     await cubit.extend(item.id, choice.days);
-    _toast(messenger, l.accExtendedDays(choice.days));
+    toast.success(l.accExtendedDays(choice.days));
   } on AccountListingActionException catch (error) {
     if (!context.mounted) return;
     switch (error.code) {
@@ -172,14 +173,13 @@ Future<void> extendAccountListing(
         await context.push(CreditTopupView.location(need: missing));
       case AccountListingActionException.extendTooLong:
         final addable = (error.details['addableDays'] as num?)?.toInt() ?? 0;
-        _toast(
-          messenger,
+        toast.warning(
           addable > 0
               ? l.extendAddable(addable)
               : l.extendLimitReached(rule.maxDisplayDays),
         );
       default:
-        _toast(messenger, error.message);
+        toast.error(error.message);
     }
   }
 }
@@ -191,12 +191,12 @@ class _AutoExtendSwitch extends StatefulWidget {
     required this.item,
     required this.credits,
     required this.cubit,
-    required this.messenger,
+    required this.toast,
   });
   final AccountListing item;
   final int credits;
   final AccountListingsCubit cubit;
-  final ScaffoldMessengerState messenger;
+  final AppToaster toast;
 
   @override
   State<_AutoExtendSwitch> createState() => _AutoExtendSwitchState();
@@ -215,10 +215,10 @@ class _AutoExtendSwitchState extends State<_AutoExtendSwitch> {
     });
     try {
       await widget.cubit.setAutoExtend(widget.item.id, value);
-      _toast(widget.messenger, value ? l.autoExtendOn : l.autoExtendOff);
+      widget.toast.success(value ? l.autoExtendOn : l.autoExtendOff);
     } on AccountListingActionException catch (error) {
       if (mounted) setState(() => _value = !value);
-      _toast(widget.messenger, error.message);
+      widget.toast.error(error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -245,8 +245,8 @@ Future<void> promoteAccountListing(
 ) async {
   final cubit = context.read<AccountListingsCubit>();
   if (item.status != AccountListingStatus.visible) {
-    _toast(
-      ScaffoldMessenger.of(context),
+    TSnackBarHelper.showNotice(
+      context,
       AppLocalizations.of(context)!.boostUnavailableDescription,
     );
     return;
@@ -272,14 +272,9 @@ Future<void> discardAccountListingEdit(
   AccountListing item,
 ) async {
   final l = AppLocalizations.of(context)!;
-  final messenger = ScaffoldMessenger.of(context);
+  final toast = TSnackBarHelper.capture(context);
   final done = await context.read<AccountListingsCubit>().discardEdit(item.id);
-  _toast(messenger, done ? l.accEditDiscarded : l.accDiscardEditFailed);
-}
-
-void _toast(ScaffoldMessengerState messenger, String? message) {
-  if (message == null || message.isEmpty) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  done
+      ? toast.success(l.accEditDiscarded)
+      : toast.error(l.accDiscardEditFailed);
 }

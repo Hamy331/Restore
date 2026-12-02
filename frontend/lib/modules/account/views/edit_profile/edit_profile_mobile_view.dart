@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/ui/responsive/responsive_content.dart';
@@ -311,9 +312,8 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     _uploadedAvatar = null;
   });
 
-  void _error(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _error(String message) =>
+      TSnackBarHelper.showError(context, message: message);
 
   bool get _nameValid => _name.text.trim().isNotEmpty;
   // Tên đang dùng (có thể đặt trước khi có luật mới) không kiểm lại, chỉ kiểm khi đổi
@@ -561,15 +561,10 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     final verified = await showPhoneVerifyFlow(context, cubit, phone, otp: otp);
     if (verified == null || !mounted) return;
     setState(() {});
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _vi ? 'Đã xác minh số $verified' : 'Verified $verified',
-          ),
-        ),
-      );
+    TSnackBarHelper.showSuccess(
+      context,
+      message: _vi ? 'Đã xác minh số $verified' : 'Verified $verified',
+    );
   }
 
   /// Dòng số điện thoại (như dòng email): chưa có số thì nút Thêm số; có số
@@ -656,15 +651,10 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
       }
     }
     setState(() {});
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _vi ? 'Đã đổi email thành $email' : 'Email changed to $email',
-          ),
-        ),
-      );
+    TSnackBarHelper.showSuccess(
+      context,
+      message: _vi ? 'Đã đổi email thành $email' : 'Email changed to $email',
+    );
   }
 
   /// Mục "Thông tin doanh nghiệp" luôn hiện. Chưa lên Cửa hàng: chỉ có lời

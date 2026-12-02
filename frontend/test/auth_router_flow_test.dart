@@ -84,6 +84,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(router.routeInformationProvider.value.uri.path, '/account');
       await tester.pump(const Duration(seconds: 2));
+      // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+      await tester.pump(const Duration(seconds: 4));
     },
   );
 }

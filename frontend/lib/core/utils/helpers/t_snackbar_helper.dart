@@ -4,6 +4,8 @@ import '../../../l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 import 'package:restore/core/constants/app_icons.dart';
 
+/// Thông báo nổi (toast) duy nhất của app: hộp trắng ở giữa phía trên, icon
+/// màu theo loại. Dùng thay cho SnackBar để điện thoại và desktop giống nhau.
 class TSnackBarHelper {
   TSnackBarHelper._();
 
@@ -11,91 +13,115 @@ class TSnackBarHelper {
     BuildContext context, {
     String? title,
     required String message,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    _showToast(
-      context: context,
-      title: title ?? l10n.successTitle,
-      message: message,
-      type: ToastificationType.success,
-      primaryColor: AppColors.success,
-      icon: AppIcons.check,
-    );
-  }
+  }) => capture(context).success(message, title: title);
 
   static void showError(
     BuildContext context, {
     String? title,
     required String message,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    _showToast(
-      context: context,
-      title: title ?? l10n.errorTitle,
-      message: message,
-      type: ToastificationType.error,
-      primaryColor: AppColors.error,
-      icon: AppIcons.error,
-    );
-  }
+  }) => capture(context).error(message, title: title);
 
   static void showWarning(
     BuildContext context, {
     String? title,
     required String message,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    _showToast(
-      context: context,
-      title: title ?? l10n.warningTitle,
-      message: message,
-      type: ToastificationType.warning,
-      primaryColor: AppColors.warning,
-      icon: AppIcons.warning,
-    );
-  }
+  }) => capture(context).warning(message, title: title);
 
   static void showInfo(
     BuildContext context, {
     String? title,
     required String message,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    _showToast(
-      context: context,
-      title: title ?? l10n.infoTitle,
-      message: message,
-      type: ToastificationType.info,
-      primaryColor: AppColors.info,
-      icon: AppIcons.info,
-    );
-  }
+  }) => capture(context).info(message, title: title);
 
-  static void _showToast({
-    required BuildContext context,
-    required String title,
-    required String message,
+  /// Một dòng, không tiêu đề: câu báo dùng chung cho kết quả tốt lẫn xấu
+  /// (VD "Đã sao chép", "Không lưu được thay đổi")
+  static void showNotice(BuildContext context, String message) =>
+      capture(context).notice(message);
+
+  /// Lấy sẵn lớp phủ gốc và chữ theo ngôn ngữ trước `await`, để vẫn báo được
+  /// khi widget gọi đã đóng (giống giữ ScaffoldMessenger trước đây)
+  static AppToaster capture(BuildContext context) => AppToaster._(
+    Overlay.of(context, rootOverlay: true),
+    AppLocalizations.of(context)!,
+  );
+}
+
+class AppToaster {
+  AppToaster._(this._overlay, this._l10n);
+
+  final OverlayState _overlay;
+  final AppLocalizations _l10n;
+
+  void success(String? message, {String? title}) => _show(
+    title: title ?? _l10n.successTitle,
+    message: message,
+    type: ToastificationType.success,
+    color: AppColors.success,
+    icon: AppIcons.check,
+  );
+
+  void error(String? message, {String? title}) => _show(
+    title: title ?? _l10n.errorTitle,
+    message: message,
+    type: ToastificationType.error,
+    color: AppColors.error,
+    icon: AppIcons.error,
+  );
+
+  void warning(String? message, {String? title}) => _show(
+    title: title ?? _l10n.warningTitle,
+    message: message,
+    type: ToastificationType.warning,
+    color: AppColors.warning,
+    icon: AppIcons.warning,
+  );
+
+  void info(String? message, {String? title}) => _show(
+    title: title ?? _l10n.infoTitle,
+    message: message,
+    type: ToastificationType.info,
+    color: AppColors.info,
+    icon: AppIcons.info,
+  );
+
+  void notice(String? message) => _show(
+    message: message,
+    type: ToastificationType.info,
+    color: AppColors.info,
+    icon: AppIcons.info,
+  );
+
+  void _show({
+    String? title,
+    required String? message,
     required ToastificationType type,
-    required Color primaryColor,
+    required Color color,
     required IconData icon,
   }) {
+    if (message == null || message.isEmpty || !_overlay.mounted) return;
     toastification.show(
-      context: context,
+      overlayState: _overlay,
       type: type,
       style: ToastificationStyle.flat,
-      primaryColor: primaryColor,
+      primaryColor: color,
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.textPrimary,
-      icon: Icon(icon, size: 24, color: primaryColor),
+      icon: Icon(icon, size: 24, color: color),
+      // Không tiêu đề thì câu báo nằm ở dòng tiêu đề, chữ thường
       title: Text(
-        title,
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        title ?? message,
+        style: TextStyle(
+          fontWeight: title == null ? FontWeight.w500 : FontWeight.bold,
+          fontSize: 14,
+        ),
       ),
-      description: Text(message, style: TextStyle(fontSize: 13)),
+      description: title == null
+          ? null
+          : Text(message, style: const TextStyle(fontSize: 13)),
       alignment: Alignment.topCenter,
       autoCloseDuration: const Duration(seconds: 3),
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       borderRadius: BorderRadius.circular(12),
       boxShadow: const [
         BoxShadow(
@@ -108,22 +134,21 @@ class TSnackBarHelper {
       // ignore: deprecated_member_use
       closeButtonShowType: CloseButtonShowType.always,
       closeOnClick: true,
-      animationBuilder: (context, animation, alignment, child) {
-        return SlideTransition(
-          position:
-              Tween<Offset>(
-                begin: const Offset(0, -1.5),
-                end: const Offset(0, 0),
-              ).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutBack,
-                  reverseCurve: Curves.easeIn,
+      animationBuilder: (context, animation, alignment, child) =>
+          SlideTransition(
+            position:
+                Tween<Offset>(
+                  begin: const Offset(0, -1.5),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutBack,
+                    reverseCurve: Curves.easeIn,
+                  ),
                 ),
-              ),
-          child: child,
-        );
-      },
+            child: child,
+          ),
     );
   }
 }

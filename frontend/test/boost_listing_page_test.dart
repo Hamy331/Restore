@@ -123,6 +123,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('promo-confirm')), findsNothing);
     expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets(
@@ -166,6 +168,8 @@ void main() {
       expect(value.featureRunningUntil, firstEnd.add(const Duration(days: 3)));
       expect(value.available, 9);
       expect(tester.takeException(), isNull);
+      // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+      await tester.pump(const Duration(seconds: 4));
     },
   );
 
@@ -189,6 +193,8 @@ void main() {
     expect(value.history.single.durationDays, 3);
     expect(value.history.single.free, isFalse);
     expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('Personal sees a Professional invitation and can still Bump', (
@@ -229,6 +235,8 @@ void main() {
     expect(repository.boosts, 1);
     expect(find.text('Ví của bạn: 36 xu'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('hidden listing shows a notice instead of the offers', (

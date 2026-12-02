@@ -442,6 +442,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(reports.single['targetId'], 'u1');
       expect(reports.single['targetType'], 'USER');
+      // Đợi toast báo cáo đóng rồi mới cuộn tiếp
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Chặn người dùng'), 160);
       await tester.tap(find.text('Chặn người dùng'));
       await tester.pumpAndSettle();
@@ -468,6 +471,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(writes.last, {'hidden': true});
       expect(find.text('Inbox'), findsOneWidget);
+      // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+      await tester.pump(const Duration(seconds: 4));
       await tester.pumpWidget(const SizedBox());
     },
   );

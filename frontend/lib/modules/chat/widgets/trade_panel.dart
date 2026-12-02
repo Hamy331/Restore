@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -89,9 +90,7 @@ class _TradePanelState extends State<TradePanel> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(tradeErrorText(error, l))));
+        TSnackBarHelper.showError(context, message: tradeErrorText(error, l));
       }
     } finally {
       if (mounted) await widget.refresh();
@@ -130,9 +129,7 @@ class _TradePanelState extends State<TradePanel> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(tradeErrorText(error, l))));
+        TSnackBarHelper.showError(context, message: tradeErrorText(error, l));
       }
     } finally {
       if (mounted) await widget.refresh();

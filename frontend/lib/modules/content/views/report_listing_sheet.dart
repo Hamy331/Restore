@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'dart:math' as math;
@@ -54,8 +55,9 @@ Future<void> reportListing(BuildContext context, String listingId) async {
           ),
         );
   if (sent == true && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.reportSuccess)),
+    TSnackBarHelper.showSuccess(
+      context,
+      message: AppLocalizations.of(context)!.reportSuccess,
     );
   }
 }

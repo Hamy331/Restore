@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -52,15 +53,15 @@ Future<void> reportUser(
     ),
   );
   if (reason == null || !context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
+  final toast = TSnackBarHelper.capture(context);
   try {
     await (repository ?? ReportRepository()).submitUser(
       userId: userId,
       username: username,
       reason: reason,
     );
-    messenger.showSnackBar(SnackBar(content: Text(l.feedReported)));
+    toast.success(l.feedReported);
   } catch (_) {
-    messenger.showSnackBar(SnackBar(content: Text(l.productActionFailed)));
+    toast.error(l.productActionFailed);
   }
 }

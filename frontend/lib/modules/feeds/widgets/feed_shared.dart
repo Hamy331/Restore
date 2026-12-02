@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
 import 'package:intl/intl.dart';
@@ -6,7 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/feed_models.dart';
 
 void feedNotice(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    TSnackBarHelper.showNotice(context, text);
 
 /// Thời gian tương đối trong 7 ngày, sau đó hiện ngày cụ thể.
 String feedTime(AppLocalizations l, DateTime date) {

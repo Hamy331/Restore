@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -15,12 +16,9 @@ class LanguageSettingsMobileView extends StatelessWidget {
       BlocConsumer<LanguageBloc, LanguageState>(
         listener: (context, state) {
           if (state.saveFailed) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppLocalizations.of(context)!.settingsLanguageError,
-                ),
-              ),
+            TSnackBarHelper.showError(
+              context,
+              message: AppLocalizations.of(context)!.settingsLanguageError,
             );
           }
         },
@@ -28,8 +26,8 @@ class LanguageSettingsMobileView extends StatelessWidget {
           final l = AppLocalizations.of(context)!;
           return Scaffold(
             appBar: isDesktopLayout(context)
-          ? DesktopSectionBar(title: l.settingsPageTitle)
-          : AppBar(title: Text(l.settingsPageTitle)),
+                ? DesktopSectionBar(title: l.settingsPageTitle)
+                : AppBar(title: Text(l.settingsPageTitle)),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(

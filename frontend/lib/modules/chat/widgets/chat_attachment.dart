@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -187,14 +188,11 @@ class _VideoViewerState extends State<_VideoViewer> {
                     ? null
                     : () async {
                         if (!await launchUrl(url!) && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.chatVideoOpenFailed,
-                              ),
-                            ),
+                          TSnackBarHelper.showError(
+                            context,
+                            message: AppLocalizations.of(
+                              context,
+                            )!.chatVideoOpenFailed,
                           );
                         }
                       },

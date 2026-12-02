@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'dart:convert';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -60,9 +61,7 @@ class _LiveChatConversationMobileViewState
     }
   }
 
-  void notice(String value) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(value)));
+  void notice(String value) => TSnackBarHelper.showNotice(context, value);
 
   Future<void> manage(ChatConversation chat) async {
     final result = await Navigator.push<ChatInfoResult>(
@@ -171,10 +170,9 @@ class _LiveChatConversationMobileViewState
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.productActionFailed),
-          ),
+        TSnackBarHelper.showError(
+          context,
+          message: AppLocalizations.of(context)!.productActionFailed,
         );
       }
     } finally {
@@ -254,10 +252,9 @@ class _LiveChatConversationMobileViewState
           listenWhen: (previous, current) => current.sendFailed,
           listener: (context, state) {
             if (state.sendFailed) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppLocalizations.of(context)!.chatSendFailed),
-                ),
+              TSnackBarHelper.showError(
+                context,
+                message: AppLocalizations.of(context)!.chatSendFailed,
               );
             }
           },
