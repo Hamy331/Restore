@@ -5768,6 +5768,54 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get authSessionExpired;
 
+  /// No description provided for @authGoogleContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authGoogleContinue;
+
+  /// No description provided for @authGoogleLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google…'**
+  String get authGoogleLoading;
+
+  /// No description provided for @authGooglePopupBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.'**
+  String get authGooglePopupBlocked;
+
+  /// No description provided for @authGoogleNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Google. Check your connection and try again.'**
+  String get authGoogleNetwork;
+
+  /// No description provided for @authGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available right now. Please try again later.'**
+  String get authGoogleUnavailable;
+
+  /// No description provided for @authGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Google. Please try again.'**
+  String get authGoogleFailed;
+
+  /// No description provided for @authGoogleAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been suspended or disabled.'**
+  String get authGoogleAccountDisabled;
+
+  /// No description provided for @authGoogleAccountConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already linked to a different Google account.'**
+  String get authGoogleAccountConflict;
+
   /// No description provided for @draftsTitle.
   ///
   /// In en, this message translates to:

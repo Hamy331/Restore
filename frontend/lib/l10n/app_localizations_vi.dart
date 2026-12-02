@@ -3187,6 +3187,36 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
+  String get authGoogleContinue => 'Tiếp tục với Google';
+
+  @override
+  String get authGoogleLoading => 'Đang đăng nhập Google…';
+
+  @override
+  String get authGooglePopupBlocked =>
+      'Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại.';
+
+  @override
+  String get authGoogleNetwork =>
+      'Không kết nối được Google. Vui lòng kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Đăng nhập Google tạm thời chưa dùng được. Vui lòng thử lại sau.';
+
+  @override
+  String get authGoogleFailed =>
+      'Chưa đăng nhập Google được. Vui lòng thử lại.';
+
+  @override
+  String get authGoogleAccountDisabled =>
+      'Tài khoản đã bị tạm ngưng hoặc vô hiệu hóa.';
+
+  @override
+  String get authGoogleAccountConflict =>
+      'Email này đã liên kết với một tài khoản Google khác.';
+
+  @override
   String get draftsTitle => 'Tin nháp';
 
   @override

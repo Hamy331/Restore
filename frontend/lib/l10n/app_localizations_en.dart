@@ -3250,6 +3250,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
+  String get authGoogleContinue => 'Continue with Google';
+
+  @override
+  String get authGoogleLoading => 'Signing in with Google…';
+
+  @override
+  String get authGooglePopupBlocked =>
+      'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.';
+
+  @override
+  String get authGoogleNetwork =>
+      'Couldn\'t reach Google. Check your connection and try again.';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Google sign-in isn\'t available right now. Please try again later.';
+
+  @override
+  String get authGoogleFailed =>
+      'Couldn\'t sign in with Google. Please try again.';
+
+  @override
+  String get authGoogleAccountDisabled =>
+      'This account has been suspended or disabled.';
+
+  @override
+  String get authGoogleAccountConflict =>
+      'This email is already linked to a different Google account.';
+
+  @override
   String get draftsTitle => 'Drafts';
 
   @override

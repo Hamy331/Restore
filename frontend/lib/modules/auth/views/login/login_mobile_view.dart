@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../bloc/login/login_bloc.dart';
 import '../../bloc/login/login_event.dart';
 import '../../bloc/login/login_state.dart';
+import '../../widgets/auth_google_sign_in.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_screen.dart';
 import '../../widgets/auth_text_field.dart';
@@ -137,18 +138,7 @@ class _LoginMobileViewState extends State<LoginMobileView> {
                 borderRadius: 28,
                 onPressed: _submit,
               ),
-              const SizedBox(height: 16),
-              const AuthDivider(),
-              const SizedBox(height: 16),
-              AuthGoogleButton(
-                borderRadius: 28,
-                height: 52,
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Đăng nhập bằng Google chưa được hỗ trợ.'),
-                  ),
-                ),
-              ),
+              const AuthGoogleSignIn(),
               const SizedBox(height: 18),
               // Wrap: màn hẹp / chữ lớn thì "Đăng ký" xuống dòng thay vì tràn
               Wrap(

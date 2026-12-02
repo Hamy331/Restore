@@ -9,6 +9,7 @@ import '../../utils/auth_validators.dart';
 import '../../bloc/register/register_bloc.dart';
 import '../../bloc/register/register_event.dart';
 import '../../bloc/register/register_state.dart';
+import '../../widgets/auth_google_sign_in.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_text_field.dart';
 
@@ -240,21 +241,7 @@ class _RegisterMobileViewState extends State<RegisterMobileView> {
                               borderRadius: 28,
                               onPressed: _submit,
                             ),
-                            const SizedBox(height: 15),
-                            const AuthDivider(),
-                            const SizedBox(height: 15),
-                            AuthGoogleButton(
-                              borderRadius: 28,
-                              height: 52,
-                              onPressed: () =>
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Đăng ký bằng Google chưa được hỗ trợ.',
-                                      ),
-                                    ),
-                                  ),
-                            ),
+                            const AuthGoogleSignIn(spacing: 15),
                             const SizedBox(height: 16),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
