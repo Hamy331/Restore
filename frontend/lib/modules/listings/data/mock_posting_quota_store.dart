@@ -137,11 +137,6 @@ class MockPostingQuotaStore {
     };
   }
 
-  static int limitOf(String categoryId) =>
-      quota().forCategory(categoryId).limit;
-  static int? extraCreditsOf(String categoryId) =>
-      quota().forCategory(categoryId).extraCredits;
-
   static void recordPublished(
     String categoryId, {
     String? subcategoryId,

@@ -50,8 +50,6 @@ export function canChangeListingStatus(current: ListingStatus, target: ListingSt
     (current === ListingStatus.HIDDEN && (target === ListingStatus.AVAILABLE || target === ListingStatus.SOLD || target === ListingStatus.EXCHANGED));
 }
 
-export { categoryHasCondition };
-
 /**
  * Danh mục còn dùng, tình trạng chưa ngừng, thuộc tính đúng metadata danh mục.
  * Danh mục không hỏi tình trạng thì bỏ tình trạng ([data.condition] thành null), còn lại bắt buộc.
@@ -74,8 +72,12 @@ export async function assertPublishable(tx: Db, data: Pick<ListingInput, 'catego
 
 type DisplayCategory = { id: string; displayDays: number; maxDisplayDays: number };
 
-/** Gói tài khoản và bảng giá dịch vụ dùng để tính giá ngày hiển thị / đẩy tin / Spotlight */
-const displayPricing = listingPricing;
+/** Chuyên mục còn dùng của tin đã đăng, không còn thì 409 */
+async function requireActiveCategory(tx: Db, categoryId: string | null) {
+  const category = categoryId ? await listingRepository.findActiveCategory(tx, categoryId) : null;
+  if (!category) throw new AppError(409, 'INVALID_LISTING', 'Danh mục không còn được sử dụng.');
+  return category;
+}
 
 /**
  * Thời gian hiển thị lúc đăng: số ngày chọn (null = miễn phí) không quá tối đa của chuyên mục,
@@ -91,7 +93,7 @@ export async function resolveDisplay(tx: Db, ownerId: string, now: Date, categor
   if (startsAt && startsAt.getTime() > addDays(now, MAX_START_DELAY_DAYS).getTime()) {
     throw new AppError(400, 'INVALID_LISTING', `Chỉ hẹn ngày bắt đầu trong ${MAX_START_DELAY_DAYS} ngày tới.`, 'startsAt');
   }
-  const { plan, book } = await displayPricing(tx, ownerId, now);
+  const { plan, book } = await listingPricing(tx, ownerId, now);
   return { ...postingDisplayQuote(data.displayDays, displayRuleOf(category, book), plan), startsAt };
 }
 
@@ -222,15 +224,14 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
       throw new AppError(409, 'INVALID_STATUS_CHANGE', 'Không thể đổi trạng thái tin theo cách này.');
     }
     if (target === ListingStatus.AVAILABLE && current.categoryId) {
-      const category = await listingRepository.findActiveCategory(tx, current.categoryId);
-      if (!category) throw new AppError(409, 'INVALID_LISTING', 'Danh mục không còn được sử dụng.');
+      const category = await requireActiveCategory(tx, current.categoryId);
       if (isExpired(current.expiresAt, now)) {
         // Kích hoạt lại tin hết hạn: tính như đăng mới (còn suất thì miễn phí, hết suất thì trả xu), hiển thị thêm một kỳ
         const price = await assertPostingSlot(tx, ownerId, now, {
           categoryId: current.categoryId, subcategoryId: current.subcategoryId, attributes: current.attributes,
           daily: false, payWithCredits, excludeId: id,
         });
-        const { plan } = await displayPricing(tx, ownerId, now);
+        const { plan } = await listingPricing(tx, ownerId, now);
         await updateOwnedListing(tx, id, ownerId, current.status, {
           status: target, publishedAt: now, paidCredits: price, startsAt: null, expiresAt: addDays(now, freeDaysFor(category, plan)),
         });
@@ -276,8 +277,7 @@ export async function extendListing(ownerId: string, id: string, days: number) {
     if (current.status !== ListingStatus.AVAILABLE && !waiting) {
       throw new AppError(409, 'LISTING_NOT_EXTENDABLE', 'Chỉ gia hạn được tin đang hiển thị.');
     }
-    const category = current.categoryId ? await listingRepository.findActiveCategory(tx, current.categoryId) : null;
-    if (!category) throw new AppError(409, 'INVALID_LISTING', 'Danh mục không còn được sử dụng.');
+    const category = await requireActiveCategory(tx, current.categoryId);
     const base = current.expiresAt && !isExpired(current.expiresAt, now) ? current.expiresAt : null;
     const addable = addableDays(base, now, category.maxDisplayDays);
     if (days > addable) {
@@ -286,7 +286,7 @@ export async function extendListing(ownerId: string, id: string, days: number) {
         : `Tin đã hiển thị tối đa ${category.maxDisplayDays} ngày, chưa gia hạn thêm được.`,
       'days', { addableDays: addable, maxDisplayDays: category.maxDisplayDays });
     }
-    const { plan, book } = await displayPricing(tx, ownerId, now);
+    const { plan, book } = await listingPricing(tx, ownerId, now);
     const credits = extraDaysCredits(days, displayRuleOf(category, book), plan);
     await updateOwnedListing(tx, id, ownerId, current.status, { expiresAt: addDays(base ?? now, days) });
     await spendForListing(tx, ownerId, id, credits, `Gia hạn tin ${days} ngày · ${current.title}`);
@@ -362,8 +362,7 @@ export async function boostListing(ownerId: string, id: string, days: BumpDays =
     if (current.status !== ListingStatus.AVAILABLE) {
       throw new AppError(409, 'LISTING_NOT_BOOSTABLE', 'Chỉ đẩy được tin đang hiển thị.');
     }
-    const category = current.categoryId ? await listingRepository.findActiveCategory(tx, current.categoryId) : null;
-    if (!category) throw new AppError(409, 'INVALID_LISTING', 'Danh mục không còn được sử dụng.');
+    const category = await requireActiveCategory(tx, current.categoryId);
     const running = await findRunningPromotion(tx, id, 'BUMP', now);
     if (running) {
       throw new AppError(409, 'BOOST_TOO_SOON', 'Tin đang được đẩy, chờ hết lượt đẩy hiện tại rồi đẩy tiếp.', undefined,
@@ -393,8 +392,7 @@ async function requireFeaturable(tx: Db, id: string, ownerId: string) {
   if (current.status !== ListingStatus.AVAILABLE) {
     throw new AppError(409, 'LISTING_NOT_FEATURABLE', 'Chỉ đưa tin đang hiển thị lên Spotlight.');
   }
-  const category = current.categoryId ? await listingRepository.findActiveCategory(tx, current.categoryId) : null;
-  if (!category) throw new AppError(409, 'INVALID_LISTING', 'Danh mục không còn được sử dụng.');
+  const category = await requireActiveCategory(tx, current.categoryId);
   return { current, category };
 }
 

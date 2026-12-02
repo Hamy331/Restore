@@ -96,9 +96,6 @@ class CategoryPostingQuota extends Equatable {
       ? blockedBy != null || used >= limit
       : !freeAvailable!;
 
-  /// Còn đúng một suất: nhắc người bán trước khi chạm giới hạn
-  bool get isAlmostFull => !isFull && remaining == 1;
-
   /// Hết suất nhưng được đăng tiếp bằng xu
   bool get canPayWithCredits => extraCredits != null && extraCredits! > 0;
 
@@ -543,21 +540,6 @@ class PostingQuota extends Equatable {
       tier: tier,
     );
   }
-
-  /// Giới hạn thấp nhất và cao nhất giữa các chuyên mục, để giới thiệu
-  /// ngắn gọn kiểu "1 đến 3 tin mỗi chuyên mục"
-  int get minLimit => groups.isEmpty
-      ? categories.values.fold(
-          defaultLimit,
-          (min, item) => item.limit < min ? item.limit : min,
-        )
-      : groups.map((group) => group.limit).reduce((a, b) => a < b ? a : b);
-  int get maxLimit => groups.isEmpty
-      ? categories.values.fold(
-          defaultLimit,
-          (max, item) => item.limit > max ? item.limit : max,
-        )
-      : groups.map((group) => group.limit).reduce((a, b) => a > b ? a : b);
 
   /// Giá thấp nhất một tin vượt hạn mức, null khi không trả xu được
   int? get minExtraCredits {
