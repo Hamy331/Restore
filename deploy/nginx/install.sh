@@ -52,6 +52,19 @@ systemctl reload nginx
 EOF
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 
+echo ">> Cloudflare IP ranges (real client IP behind the orange cloud)"
+cf_snippet=/etc/nginx/snippets/roundstore-cloudflare.conf
+cf_ips="$(curl -fsS --max-time 10 https://www.cloudflare.com/ips-v4; echo; curl -fsS --max-time 10 https://www.cloudflare.com/ips-v6)" || cf_ips=""
+cf_ips="$(echo "$cf_ips" | grep -E '^[0-9a-fA-F:.]+/[0-9]{1,3}$' || true)"
+if [[ $(echo "$cf_ips" | grep -c .) -ge 10 ]]; then
+  { echo "# Tạo bởi deploy/nginx/install.sh từ https://www.cloudflare.com/ips ($(date -u +%F))"
+    while read -r range; do echo "set_real_ip_from $range;"; done <<< "$cf_ips"
+    echo "real_ip_header CF-Connecting-IP;"; } > "$cf_snippet"
+else
+  echo "   could not download the list, using the copy in the repo"
+  cp "$HERE/roundstore-cloudflare.conf" "$cf_snippet"
+fi
+
 echo ">> HTTPS"
 ln -sf /etc/nginx/sites-available/roundstore.conf /etc/nginx/sites-enabled/roundstore.conf
 nginx -t
