@@ -55,8 +55,10 @@ jobs:
         if: steps.changes.outputs.frontend == 'true'
         run: flutter analyze
 
-      # - name: Run unit tests
-      #   run: flutter test
+      # Test so ảnh (tag golden) chỉ chạy ở máy dev, xem dart_test.yaml
+      - name: Run tests
+        if: steps.changes.outputs.frontend == 'true'
+        run: flutter test --exclude-tags golden
 
       - name: Setup Firebase google-services.json
         if: steps.changes.outputs.frontend == 'true'

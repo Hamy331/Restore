@@ -1,3 +1,7 @@
+// So ảnh chụp màn hình: font vẽ khác nhau giữa Windows và Linux nên CI bỏ qua tag này
+@Tags(['golden'])
+library;
+
 import 'package:restore/modules/feed/repositories/feed_post_repository.dart';
 import 'package:restore/modules/feed/repositories/recent_photos_repository.dart';
 import '../support/load_test_fonts.dart';

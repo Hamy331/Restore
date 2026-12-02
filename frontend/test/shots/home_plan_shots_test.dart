@@ -1,3 +1,7 @@
+// So ảnh chụp màn hình: font vẽ khác nhau giữa Windows và Linux nên CI bỏ qua tag này
+@Tags(['golden'])
+library;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';

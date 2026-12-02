@@ -1,0 +1,4 @@
+tags:
+  # Test so ảnh chụp màn hình (test/shots). Chạy ở máy dev; CI bỏ qua vì
+  # font trên Linux vẽ khác Windows nên ảnh lệch vài pixel.
+  golden:
