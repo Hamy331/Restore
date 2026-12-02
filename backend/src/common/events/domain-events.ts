@@ -94,5 +94,3 @@ export async function emit<K extends DomainEvent>(event: K, payload: DomainEvent
   }
 }
 
-/** Xoá mọi người nghe (test) */
-export const resetHandlers = () => handlers.clear();

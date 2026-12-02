@@ -16,7 +16,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const PLAN_PERIOD_MS = 30 * DAY_MS;
 export const YEAR_PERIOD_MS = 365 * DAY_MS;
 
-export type PeriodMonths = 1 | 12;
 
 /** Độ dài một kỳ gói */
 export const periodMs = (months: number) => (months === 12 ? YEAR_PERIOD_MS : PLAN_PERIOD_MS);

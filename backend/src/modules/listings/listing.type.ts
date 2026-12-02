@@ -6,7 +6,6 @@ import type { listingFilters } from './listing.validator.js';
  * following = tin của người bán mình đang theo dõi (cần đăng nhập)
  */
 export const FEED_FILTERS = ['newest', 'nearby', 'exchange', 'forYou', 'recent', 'certified', 'free', 'following'] as const;
-export type FeedFilter = (typeof FEED_FILTERS)[number];
 
 /** Bộ lọc tìm kiếm đã làm sạch */
 export type ListingFilters = ReturnType<typeof listingFilters>;

@@ -77,7 +77,6 @@ export type RevisionRecord = Prisma.ListingRevisionGetPayload<{ select: typeof r
 /** Cột tin cho chủ tin: thêm bản sửa đang chờ / bị từ chối */
 export const ownerListingSelect = { ...listingSelect, revision: { select: revisionSelect } } as const;
 
-export type OwnerListingRecord = Prisma.ListingGetPayload<{ select: typeof ownerListingSelect }>;
 
 /** Bản sửa cho app: giá dạng chuỗi số như tin */
 export const toRevisionDto = (revision: RevisionRecord) => ({
