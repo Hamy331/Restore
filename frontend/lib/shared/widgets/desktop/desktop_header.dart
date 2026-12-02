@@ -22,7 +22,7 @@ import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/notifications/bloc/notification_badge/notification_badge_cubit.dart';
 import 'package:restore/modules/notifications/widgets/notifications_dropdown_panel.dart';
 import 'package:restore/shared/widgets/app_count_badge.dart';
-import 'package:restore/modules/auth/utils/auth_route_guard.dart';
+import 'package:restore/modules/auth/widgets/login_dialog.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_state.dart';
@@ -329,12 +329,11 @@ class _DesktopHeaderState extends State<DesktopHeader> {
     }
   }
 
-  void _requireLogin(VoidCallback action) {
-    if (context.isSignedIn) {
-      action();
-    } else {
-      context.go(loginPath(from: widget.location));
-    }
+  /// Chưa đăng nhập thì mở hộp đăng nhập, đăng nhập xong làm tiếp [action]
+  Future<void> _requireLogin(VoidCallback action) async {
+    if (context.isSignedIn) return action();
+    await showLoginDialog(context);
+    if (mounted && context.isSignedIn) action();
   }
 
   Widget _centered({required double height, required Widget child}) => Center(
@@ -591,7 +590,8 @@ class _AccountMenu extends StatelessWidget {
     final user = context.watchUser();
     if (user == null) {
       return _BarButton(
-        onTap: () => context.go(loginPath(from: location)),
+        // Đăng nhập trong hộp nổi, không rời trang đang xem
+        onTap: () => showLoginDialog(context),
         child: Row(
           children: [
             const Icon(AppIcons.user, size: 20, color: AppColors.textPrimary),
@@ -686,9 +686,9 @@ class _AccountMenu extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
+              constraints: const BoxConstraints(maxWidth: 180),
               child: Text(
-                user.givenName,
+                user.fullName.trim(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

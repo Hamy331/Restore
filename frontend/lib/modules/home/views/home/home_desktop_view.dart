@@ -50,6 +50,9 @@ class HomeDesktopView extends StatefulWidget {
 class _HomeDesktopViewState extends State<HomeDesktopView> {
   static const double _gap = 20;
 
+  /// Số trang tin tự tải khi cuộn (10 tin mỗi trang)
+  static const int _autoLoadPages = 4;
+
   HomeCubit get _cubit => context.read<HomeCubit>();
 
   Future<void> _openDetail(ListingCardItem item) async {
@@ -109,7 +112,13 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
     final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) => DesktopPage(
-        onEndReached: state.status == HomeStatus.ready ? _cubit.loadMore : null,
+        // Chỉ tự tải vài trang đầu; sau đó bấm "Xem thêm", để cuộn tới chân
+        // trang không bị tin mới đẩy xuống mãi
+        onEndReached:
+            state.status == HomeStatus.ready &&
+                state.latestPage < _autoLoadPages
+            ? _cubit.loadMore
+            : null,
         slivers: switch (state.status) {
           HomeStatus.loading => [
             const SliverToBoxAdapter(
@@ -303,13 +312,41 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
                     ),
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: AppLoadMoreFooter(
-                  isLoading: state.isLoadingMore,
-                  hasMore: state.hasMoreLatest,
-                  endText: state.latest.isEmpty ? null : l10n.homeEndOfList,
+              if (state.hasMoreLatest &&
+                  !state.isLoadingMore &&
+                  !state.feedFailed &&
+                  state.latestPage >= _autoLoadPages)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Center(
+                      child: OutlinedButton(
+                        onPressed: _cubit.loadMore,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.actionPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          minimumSize: const Size(220, 44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: Text(l10n.seeMore),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: AppLoadMoreFooter(
+                    isLoading: state.isLoadingMore,
+                    hasMore: state.hasMoreLatest,
+                    endText: state.latest.isEmpty ? null : l10n.homeEndOfList,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
