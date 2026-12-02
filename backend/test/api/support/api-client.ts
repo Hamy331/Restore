@@ -2,7 +2,11 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 export type ApiResponse = { status: number; body: any; headers: Headers };
-type RequestOptions = { token?: string; body?: unknown; raw?: Buffer | string; contentType?: string; headers?: Record<string, string> };
+type RequestOptions = {
+  token?: string; body?: unknown; raw?: Buffer | string; contentType?: string; headers?: Record<string, string>;
+  /** 'manual' để xem 302 mà không đi theo (VD: chuyển hướng sang CDN) */
+  redirect?: RequestRedirect;
+};
 
 /** Chạy app thật trên cổng ngẫu nhiên và gọi API qua HTTP. */
 export class ApiClient {
@@ -27,7 +31,7 @@ export class ApiClient {
       body = JSON.stringify(options.body);
       headers['Content-Type'] = options.contentType ?? 'application/json';
     }
-    const response = await fetch(this.baseUrl + path, { method, headers, body });
+    const response = await fetch(this.baseUrl + path, { method, headers, body, redirect: options.redirect });
     const text = await response.text();
     let parsed: unknown = text;
     try { parsed = text ? JSON.parse(text) : null; } catch { /* ảnh hoặc text */ }

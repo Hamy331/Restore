@@ -182,6 +182,7 @@ class _MyAppState extends State<MyApp> {
                   return BlocBuilder<LanguageBloc, LanguageState>(
                     builder: (context, languageState) {
                       return MaterialApp.router(
+                        title: 'RoundStore',
                         debugShowCheckedModeBanner: false,
                         locale: languageState.locale,
                         localizationsDelegates: const [

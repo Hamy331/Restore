@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  title: ReStore API - Auth
+  title: RoundStore API - Auth
   version: 1.0.0
 paths:
   /api/v1/auth/me:
@@ -61,6 +61,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/google:
+    post:
+      summary: Sign in with Google
+      description: >
+        Exchanges a Firebase ID token from the Google provider for a RoundStore session. Links the Google
+        account to the user with the same verified email, or creates a new active account without a password.
+        Send header X-Session-Cookie 1 to receive the refresh token in an httpOnly cookie (admin web).
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idToken]
+              properties:
+                idToken: { type: 'string', description: 'Firebase ID token (sign_in_provider google.com)' }
+      responses:
+        200:
+          description: Signed in; same data as /auth/login (accessToken, refreshToken, user)
+        401:
+          description: INVALID_GOOGLE_TOKEN - token invalid, expired, not from Google or email not verified
+        403:
+          description: ACCOUNT_DISABLED - account banned or suspended
+        409:
+          description: GOOGLE_ACCOUNT_CONFLICT - email already linked to another Google account
+        422:
+          description: TOKEN_REQUIRED - idToken missing
+        429:
+          description: RATE_LIMITED
+        503:
+          description: GOOGLE_SIGN_IN_UNAVAILABLE - Firebase not configured or Google keys unreachable
   /api/v1/auth/register:
     post:
       summary: Register a new user

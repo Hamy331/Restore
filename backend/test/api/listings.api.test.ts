@@ -115,3 +115,55 @@ test('listings: draft limit by package', async () => {
   ids.push(again.body.data.id);
   for (const id of ids) await api.delete(`/listings/drafts/${id}`, { token: tokens.buyer });
 });
+
+/** Đổi biến môi trường trong lúc chạy [run], xong trả lại như cũ */
+async function withEnv(values: Record<string, string>, run: () => Promise<void>) {
+  const saved = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, values);
+  try {
+    await run();
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
+test('listings: private media on Cloudinary (302 for the app, signed URL as JSON for admin web)', async () => {
+  const { api, tokens } = ctx;
+  const created = await api.post('/listings', { token: tokens.buyer, body: listingBody('Tin chờ duyệt có ảnh trên CDN') });
+  const id = created.body.data.id;
+  const upload = await api.post(`/listings/${id}/images`, { token: tokens.buyer, raw: PNG, contentType: 'image/png' });
+  const filename = String(upload.body.data.url).split('/').pop()!;
+  const path = `/listings/media/${filename}`;
+  const signed = new RegExp(`^https://res\.cloudinary\.com/demo/image/authenticated/s--[^/]+--/(v1/)?media/listings/${filename.replace(/\.\w+$/, '')}\.png$`);
+
+  await withEnv({ STORAGE_DRIVER: 'cloudinary', CLOUDINARY_URL: 'cloudinary://123:secret@demo' }, async () => {
+    // App (không gửi ?as=url) vẫn nhận 302 sang CDN như cũ
+    const redirect = await api.get(path, { token: tokens.buyer, redirect: 'manual' });
+    assert.equal(redirect.status, 302);
+    assert.match(redirect.headers.get('location') ?? '', signed);
+
+    // Admin duyệt tin: JSON { url } có chữ ký, không cache
+    const admin = await api.get(`${path}?as=url`, { token: tokens.admin });
+    assert.equal(admin.status, 200);
+    assert.equal(admin.body.success, true);
+    assert.match(admin.body.data.url, signed);
+    assert.equal(admin.headers.get('cache-control'), 'private, no-store');
+
+    // Không có quyền thì vẫn 404, cờ as=url không mở được ảnh chưa duyệt
+    assert.equal((await api.get(`${path}?as=url`)).status, 404);
+    assert.equal((await api.get(`${path}?as=url`, { token: tokens.seller })).status, 404);
+
+    // Ảnh bảng tin (khu công khai) cũng trả URL thay cho 302 khi xin ?as=url
+    const feed = await api.get('/media/feeds/user-buyer_00000000-0000-4000-8000-000000000000.png?as=url');
+    assert.equal(feed.status, 200);
+    assert.match(feed.body.data.url, /^https:\/\/res\.cloudinary\.com\/demo\/image\/upload\/(v1\/)?media\/feeds\//);
+  });
+
+  // Lưu trên đĩa: ?as=url vẫn gửi byte ảnh (admin hiện qua blob)
+  const disk = await api.get(`${path}?as=url`, { token: tokens.admin });
+  assert.equal(disk.status, 200);
+  assert.equal(disk.headers.get('content-type'), 'image/png', JSON.stringify(disk.body));
+});

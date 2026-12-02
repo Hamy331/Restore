@@ -59,7 +59,7 @@ class AuthDesktopLayout extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               const Text(
-                                'Restore',
+                                'RoundStore',
                                 style: TextStyle(
                                   fontSize: 25,
                                   fontWeight: FontWeight.w800,

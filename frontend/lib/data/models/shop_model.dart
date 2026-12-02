@@ -34,7 +34,7 @@ class ShopModel extends Equatable {
   final ShopVerificationType? verificationType;
   final DateTime? verifiedAt;
 
-  /// Mã chứng nhận ReStore cấp, VD "RS-2026-00128"
+  /// Mã chứng nhận RoundStore cấp, VD "RS-2026-00128"
   final String? certificateCode;
 
   /// Danh mục shop bán (Category.id)

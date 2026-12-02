@@ -40,11 +40,17 @@ class AuthDivider extends StatelessWidget {
 class AuthGoogleButton extends StatelessWidget {
   const AuthGoogleButton({
     required this.onPressed,
+    this.label = 'Tiếp tục với Google',
+    this.isLoading = false,
     this.borderRadius = 8,
     this.height = 48,
     super.key,
   });
-  final VoidCallback onPressed;
+
+  /// `null`: nút mờ (đang xử lý hoặc nền tảng không hỗ trợ)
+  final VoidCallback? onPressed;
+  final String label;
+  final bool isLoading;
   final double borderRadius;
   final double height;
 
@@ -64,21 +70,30 @@ class AuthGoogleButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            'G',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF4285F4),
+          if (isLoading)
+            const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            const Text(
+              'G',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF4285F4),
+              ),
             ),
-          ),
-          SizedBox(width: 9),
-          Text(
-            'Tiếp tục với Google',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          const SizedBox(width: 9),
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),

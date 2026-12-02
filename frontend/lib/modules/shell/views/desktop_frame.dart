@@ -50,7 +50,7 @@ DesktopPageKind desktopPageKindOf(String path, {String? userId}) {
 ///
 /// Điện thoại / máy tính bảng: trả nguyên [child], giao diện như cũ.
 /// Desktop (≥ 1024px): header trên cùng, nội dung trang theo
-/// [desktopPageKindOf], cửa sổ chat nổi + ReStore AI ở góc phải dưới.
+/// [desktopPageKindOf], cửa sổ chat nổi + RoundStore AI ở góc phải dưới.
 class DesktopFrame extends StatefulWidget {
   const DesktopFrame({
     super.key,

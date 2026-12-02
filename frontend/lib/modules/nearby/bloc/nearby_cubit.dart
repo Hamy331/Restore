@@ -33,30 +33,48 @@ class NearbyCubit extends Cubit<NearbyState> {
     if (!isClosed) super.emit(state);
   }
 
-  /// Mở trang: lấy vị trí rồi tải tin quanh đó
+  /// Mở trang: lấy vị trí rồi tải tin quanh đó.
+  /// Ưu tiên GPS của máy, không được thì dùng khu vực mặc định của tài khoản;
+  /// không có cả hai thì chờ người dùng bật vị trí hoặc tự chọn khu vực.
   Future<void> start() async {
-    emit(state.copyWith(status: NearbyStatus.locating));
-    try {
-      final origin = await _locate();
-      emit(state.copyWith(origin: origin));
-      await _reload();
-    } catch (_) {
-      emit(state.copyWith(status: NearbyStatus.failure));
+    emit(
+      state.copyWith(status: NearbyStatus.locating, locationError: () => null),
+    );
+    final device = await _locateDevice();
+    final origin = device.origin ?? await _defaultOrigin(device.error);
+    if (origin == null) {
+      emit(
+        state.copyWith(
+          status: NearbyStatus.noLocation,
+          locationError: () => device.error,
+        ),
+      );
+      return;
     }
+    emit(state.copyWith(origin: origin));
+    await _reload();
   }
 
-  /// Lấy lại vị trí GPS (VD sau khi người dùng vừa bật định vị)
+  /// Lấy lại vị trí GPS (VD sau khi người dùng vừa bật định vị). Vẫn không
+  /// được thì giữ điểm gốc đang xem và hiện lý do.
   Future<void> relocate() async {
     if (state.isRelocating) return;
-    if (state.origin == null) return start();
+    final current = state.origin;
+    if (current == null) return start();
     emit(state.copyWith(isRelocating: true));
-    try {
-      final origin = await _locate();
-      emit(state.copyWith(origin: origin, isRelocating: false));
-      await _reload();
-    } catch (_) {
-      emit(state.copyWith(isRelocating: false));
+    final device = await _locateDevice();
+    final origin = device.origin;
+    if (origin == null) {
+      emit(
+        state.copyWith(
+          origin: current.withError(device.error),
+          isRelocating: false,
+        ),
+      );
+      return;
     }
+    emit(state.copyWith(origin: origin, isRelocating: false));
+    await _reload();
   }
 
   /// Xem tin quanh một khu vực người dùng tự chọn (thay cho vị trí GPS)
@@ -64,6 +82,7 @@ class NearbyCubit extends Cubit<NearbyState> {
     emit(
       state.copyWith(
         origin: NearbyOrigin(point: area.center, label: area.label),
+        locationError: () => null,
       ),
     );
     await _reload();
@@ -93,6 +112,8 @@ class NearbyCubit extends Cubit<NearbyState> {
   /// Xoá mọi tiêu chí về mặc định của trang, giữ cách sắp xếp
   void clearFilters() =>
       applyFilter(state.filter.resetTo(NearbyState.defaultFilter));
+
+  bool get canOpenLocationSettings => _locationService.canOpenSettings;
 
   Future<bool> openLocationSettings() => _locationService.openAppSettings();
 
@@ -156,9 +177,9 @@ class NearbyCubit extends Cubit<NearbyState> {
     _reload();
   }
 
-  /// Ưu tiên GPS của máy; không được thì dùng khu vực mặc định của tài khoản
-  /// và ghi lại lý do để trang gợi ý bật định vị
-  Future<NearbyOrigin> _locate() async {
+  /// Vị trí GPS của máy kèm tên khu vực; không được thì trả lý do
+  Future<({NearbyOrigin? origin, DeviceLocationError? error})>
+  _locateDevice() async {
     try {
       final point = await _locationService.getCurrentPosition();
       String? label;
@@ -167,13 +188,24 @@ class NearbyCubit extends Cubit<NearbyState> {
       } catch (_) {
         // Không đổi được ra tên khu vực thì vẫn dùng toạ độ
       }
-      return NearbyOrigin(point: point, label: label, isFromDevice: true);
+      return (
+        origin: NearbyOrigin(point: point, label: label, isFromDevice: true),
+        error: null,
+      );
     } on DeviceLocationException catch (error) {
-      final fallback = await _nearbyRepository.getDefaultOrigin();
-      return fallback.withError(error.error);
+      return (origin: null, error: error.error);
     } catch (_) {
-      final fallback = await _nearbyRepository.getDefaultOrigin();
-      return fallback.withError(DeviceLocationError.unavailable);
+      return (origin: null, error: DeviceLocationError.unavailable);
+    }
+  }
+
+  /// Khu vực mặc định của tài khoản, ghi lại lý do không dùng được GPS để
+  /// trang gợi ý bật định vị. null khi chưa có hoặc không tải được.
+  Future<NearbyOrigin?> _defaultOrigin(DeviceLocationError? error) async {
+    try {
+      return (await _nearbyRepository.getDefaultOrigin())?.withError(error);
+    } catch (_) {
+      return null;
     }
   }
 

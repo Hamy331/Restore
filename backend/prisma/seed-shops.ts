@@ -89,8 +89,8 @@ async function seedAll() {
 
   const password = await bcrypt.hash(DEMO_PASSWORD, 12);
   const now = Date.now();
-  const subscription = (userId: string, packageId: string, categoryId: string) => {
-    const data = { packageId, categoryId, startsAt: new Date(now - 5 * DAY), endsAt: new Date(now + 25 * DAY) };
+  const subscription = (userId: string, packageId: string) => {
+    const data = { packageId, startsAt: new Date(now - 5 * DAY), endsAt: new Date(now + 25 * DAY) };
     return prisma.storeSubscription.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   };
 
@@ -99,11 +99,10 @@ async function seedAll() {
     const user = {
       email: `${shop.key}@shop.restore.vn`, fullName: shop.name, username: shop.username, phone: shop.phone,
       avatarUrl: `assets/images/shops/${shop.key}.png`, bio: shop.tagline,
-      legacyRatingAverage: shop.ratingAverage, legacyRatingCount: shop.ratingCount,
       password, status: 'ACTIVE' as const, role: 'USER' as const,
     };
     await prisma.user.upsert({ where: { id }, create: { id, ...user }, update: user });
-    await subscription(id, pro.id, parentOf(shop.categoryIds[0]!));
+    await subscription(id, pro.id);
     const verifiedAt = new Date(now - shop.verifiedDaysAgo * DAY);
     const data = {
       ownerId: id, name: shop.name, tagline: shop.tagline, description: shop.description,
@@ -132,11 +131,10 @@ async function seedAll() {
     const id = proUserId(seller.key);
     const user = {
       email: `${seller.key}@pro.restore.vn`, fullName: seller.fullName, username: seller.username, phone: seller.phone,
-      legacyRatingAverage: seller.ratingAverage, legacyRatingCount: seller.ratingCount,
       password, status: 'ACTIVE' as const, role: 'USER' as const,
     };
     await prisma.user.upsert({ where: { id }, create: { id, ...user }, update: user });
-    await subscription(id, basic.id, parentOf(seller.categoryId));
+    await subscription(id, basic.id);
     await upsertListings(`pro-seller-${seller.key}`, seller.key, seller.ward, 'BUSINESS', seller.listings, now, daysFor(basic.freeDaysPercent));
   }
 

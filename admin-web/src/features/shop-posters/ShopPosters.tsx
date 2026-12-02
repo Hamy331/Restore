@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Image, Input, Modal, Popconfirm, Segmented, Select, Space, Table, Tag, message } from 'antd';
-import { Session, errorText } from '../../shared/api/session';
+import { Session, errorText, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
 import { Panel } from '../../shared/ui/Panel';
@@ -67,17 +67,18 @@ export function PosterImage({ session, path, alt, width = 200 }: { session: Sess
     [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    let blobUrl: string | undefined;
+    let release: (() => void) | undefined;
     setFailed(false);
     setSrc(undefined);
     const media = path.match(/^\/api\/v1\/media\/(posters|shops|verifications)\/([^/?#]+)$/);
     if (media) {
       session
         .uploadedImage(media[1] as 'posters' | 'shops' | 'verifications', media[2])
-        .then((blob) => {
+        .then((image) => {
           if (!active) return;
-          blobUrl = URL.createObjectURL(blob);
-          setSrc(blobUrl);
+          const shown = mediaSrc(image);
+          release = shown.release;
+          setSrc(shown.src);
         })
         .catch(() => {
           if (active) setFailed(true);
@@ -86,7 +87,7 @@ export function PosterImage({ session, path, alt, width = 200 }: { session: Sess
     else setFailed(true);
     return () => {
       active = false;
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      release?.();
     };
   }, [session, path]);
   if (failed) return <span className="muted">{path.startsWith('assets/') ? 'Ảnh mẫu trong app' : 'Không tải được ảnh'}</span>;

@@ -21,7 +21,7 @@ export async function submitVerification(userId: string, body: ShopVerificationB
   });
   if (!shop) throw new AppError(404, 'SHOP_REQUIRED', 'Bạn chưa có trang shop.');
   if (shop.verificationType) throw new AppError(409, 'SHOP_ALREADY_VERIFIED', 'Shop đã được xác minh.');
-  if (shop.status === 'REJECTED') throw new AppError(409, 'SHOP_NOT_APPROVED', 'Sửa shop theo góp ý của ReStore trước khi xin xác minh.');
+  if (shop.status === 'REJECTED') throw new AppError(409, 'SHOP_NOT_APPROVED', 'Sửa shop theo góp ý của RoundStore trước khi xin xác minh.');
   if (shop.verification?.status === 'PENDING') throw new AppError(409, 'VERIFICATION_PENDING', 'Hồ sơ xác minh đang chờ duyệt.');
   if (body.documentUrls.some((url) => !isMediaUrl(url, 'verification') || !url.includes(`/verifications/${userId}_`))) {
     throw new AppError(400, 'INVALID_IMAGE_URL', 'Ảnh giấy tờ phải được tải lên qua /media/images?purpose=verification.', 'documentUrls');

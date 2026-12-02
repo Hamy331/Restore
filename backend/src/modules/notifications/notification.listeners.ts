@@ -20,14 +20,14 @@ function moderationNotice({ listingId, title, action, reason, edit, scheduled }:
   switch (action) {
     case 'APPROVE':
       return scheduled
-        ? notice('LISTING_APPROVED', 'Tin đã được duyệt', `Tin ${quoted} sẽ tự hiển thị vào ngày hẹn đăng.`, '/account')
-        : notice('LISTING_APPROVED', 'Tin đã được duyệt', `Tin ${quoted} đã hiển thị với người mua.`, detailPath);
+        ? notice('LISTING_APPROVED', 'Tin đăng được duyệt thành công', `Tin ${quoted} sẽ tự hiển thị vào ngày hẹn đăng.`, '/account')
+        : notice('LISTING_APPROVED', 'Tin đăng được duyệt thành công', `Tin ${quoted} đã được duyệt, xem ngay!`, detailPath);
     case 'REJECT':
       return notice('LISTING_REJECTED', 'Tin bị từ chối', `Tin ${quoted} không được duyệt.${why}`, editPath);
     case 'REQUEST_CHANGES':
       return notice('LISTING_CHANGES_REQUESTED', 'Tin cần chỉnh sửa', `Sửa lại tin ${quoted} để được duyệt.${why}`, editPath);
     case 'REMOVE':
-      return notice('LISTING_REMOVED', 'Tin đã bị gỡ', `Tin ${quoted} đã bị gỡ khỏi ReStore.${why}`, '/account');
+      return notice('LISTING_REMOVED', 'Tin đã bị gỡ', `Tin ${quoted} đã bị gỡ khỏi RoundStore.${why}`, '/account');
     default:
       return null;
   }

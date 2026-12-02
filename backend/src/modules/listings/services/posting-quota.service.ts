@@ -31,10 +31,6 @@ export async function listingPricing(tx: Db, ownerId: string, now: Date) {
   return { plan: plan.package, book };
 }
 
-/** Giá xu đăng thêm 1 tin khi hết lượt, sau khi giảm theo gói */
-export const extraListingCredits = (book: PriceBook, categoryId: string, discountPercent: number) =>
-  serviceCredits(book.require(categoryId, 'EXTRA_LISTING'), discountPercent);
-
 /**
  * Hạn mức đăng tin của người dùng cho GET /me/posting-quota.
  * Mọi gói tính theo nhóm mặt hàng: hạn mức gốc × hệ số gói Business, cấp lại mỗi kỳ; hết lượt thì trả xu.

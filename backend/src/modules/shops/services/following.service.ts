@@ -112,7 +112,7 @@ async function interestByCategory(userId: string) {
  * → số người theo dõi. Mọi shop ở đây đều là cửa hàng nên đều có nhãn Đối tác (isPartner).
  * items [Shop + isFollowing + isPartner + reason (MATCHES_INTEREST | PARTNER | POPULAR) + previews (≤ 3 thẻ tin)]
  */
-export async function listSuggestedShops(userId: string, limit: number, now = new Date()) {
+export async function listSuggestedShops(userId: string, limit: number) {
   const [shops, interest] = await Promise.all([
     prisma.shop.findMany({
       where: { ...trusted, ownerId: { not: userId }, owner: { status: 'ACTIVE', followers: { none: { followerId: userId } } } },

@@ -45,7 +45,7 @@ const tierLabels: Record<string, string> = { PRO: 'Cửa hàng', BASIC: 'Bán ch
 const presetReasons = [
   'Tên shop dùng tên thương hiệu hoặc gây hiểu lầm là đại lý, trung tâm bảo hành chính thức.',
   'Tên shop có số điện thoại, đường dẫn web, từ ngữ quảng cáo quá mức hoặc từ ngữ không phù hợp.',
-  'Ảnh đại diện hoặc ảnh bìa có logo thương hiệu khác, logo ReStore hoặc nội dung nhạy cảm.',
+  'Ảnh đại diện hoặc ảnh bìa có logo thương hiệu khác, logo RoundStore hoặc nội dung nhạy cảm.',
   'Mô tả có số điện thoại, đường dẫn web, từ khoá spam hoặc hàng cấm.',
   'Sản phẩm giới thiệu không thuộc chuyên mục của shop.',
 ];

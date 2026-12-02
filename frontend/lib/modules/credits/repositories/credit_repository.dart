@@ -24,7 +24,7 @@ class CreditException implements Exception {
   String toString() => 'CreditException($code)';
 }
 
-/// Ví Xu ReStore (tên trong code: credit). Hợp đồng API: `/credits/*`.
+/// Ví Xu RoundStore (tên trong code: credit). Hợp đồng API: `/credits/*`.
 abstract class CreditRepository {
   static const int pageSize = 20;
 

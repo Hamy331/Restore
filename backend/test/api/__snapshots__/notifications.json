@@ -105,8 +105,8 @@
           "id": "<uuid>",
           "type": "LISTING_APPROVED",
           "group": "listing",
-          "title": "Tin đã được duyệt",
-          "body": "Tin \"Ghế xoay văn phòng thông báo\" đã hiển thị với người mua.",
+          "title": "Tin đăng được duyệt thành công",
+          "body": "Tin \"Ghế xoay văn phòng thông báo\" đã được duyệt, xem ngay!",
           "data": {
             "reason": null,
             "listingId": "<uuid>",
@@ -248,8 +248,8 @@
           "id": "<uuid>",
           "type": "LISTING_APPROVED",
           "group": "listing",
-          "title": "Tin đã được duyệt",
-          "body": "Tin \"Ghế xoay văn phòng thông báo\" đã hiển thị với người mua.",
+          "title": "Tin đăng được duyệt thành công",
+          "body": "Tin \"Ghế xoay văn phòng thông báo\" đã được duyệt, xem ngay!",
           "data": {
             "reason": null,
             "listingId": "<uuid>",
@@ -372,7 +372,7 @@
           "id": "<uuid>",
           "type": "LISTING_APPROVED",
           "group": "listing",
-          "title": "Tin đã được duyệt",
+          "title": "Tin đăng được duyệt thành công",
           "body": "Tin \"Kệ sách hẹn ngày đăng\" sẽ tự hiển thị vào ngày hẹn đăng.",
           "data": {
             "reason": null,

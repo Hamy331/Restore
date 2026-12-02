@@ -113,13 +113,13 @@ abstract class AppLocalizations {
   /// No description provided for @sellerPartnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'ReStore partner'**
+  /// **'RoundStore partner'**
   String get sellerPartnerTitle;
 
   /// No description provided for @sellerPartnerInfo.
   ///
   /// In en, this message translates to:
-  /// **'This shop is approved by ReStore. Ask the shop about warranty and returns for this listing.'**
+  /// **'This shop is approved by RoundStore. Ask the shop about warranty and returns for this listing.'**
   String get sellerPartnerInfo;
 
   /// No description provided for @sellerGotIt.
@@ -149,13 +149,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiWelcome.
   ///
   /// In en, this message translates to:
-  /// **'Hi, I’m ReStore, your AI shopping assistant. I can help you find listings, compare prices and narrow down your choices.'**
+  /// **'Hi, I’m RoundStore, your AI shopping assistant. I can help you find listings, compare prices and narrow down your choices.'**
   String get aiWelcome;
 
   /// No description provided for @aiOpeningQuestion.
   ///
   /// In en, this message translates to:
-  /// **'What are you looking for today? Tell me your budget or preferred area and I’ll help you find it on ReStore.'**
+  /// **'What are you looking for today? Tell me your budget or preferred area and I’ll help you find it on RoundStore.'**
   String get aiOpeningQuestion;
 
   /// No description provided for @aiByline.
@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accLogoutConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Log out of ReStore?'**
+  /// **'Log out of RoundStore?'**
   String get accLogoutConfirm;
 
   /// No description provided for @accCloseMenu.
@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @accCoins.
   ///
   /// In en, this message translates to:
-  /// **'ReStore Points'**
+  /// **'RoundStore Points'**
   String get accCoins;
 
   /// No description provided for @accSaved.
@@ -1061,7 +1061,7 @@ abstract class AppLocalizations {
   /// No description provided for @accPolicies.
   ///
   /// In en, this message translates to:
-  /// **'Restore policies'**
+  /// **'RoundStore policies'**
   String get accPolicies;
 
   /// No description provided for @accFeedback.
@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'ReStore'**
+  /// **'RoundStore'**
   String get appName;
 
   /// No description provided for @loginTitle.
@@ -1163,7 +1163,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceNotSupportedDesc.
   ///
   /// In en, this message translates to:
-  /// **'The ReStore application is currently designed and optimized exclusively for mobile handheld experiences.'**
+  /// **'The RoundStore application is currently designed and optimized exclusively for mobile handheld experiences.'**
   String get deviceNotSupportedDesc;
 
   /// No description provided for @loginSuccessMsg.
@@ -1319,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreAi.
   ///
   /// In en, this message translates to:
-  /// **'ReStore AI'**
+  /// **'RoundStore AI'**
   String get restoreAi;
 
   /// No description provided for @help.
@@ -1823,7 +1823,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportSuccessDescription.
   ///
   /// In en, this message translates to:
-  /// **'Thank you for helping keep ReStore safe. Our moderation team will review this content.'**
+  /// **'Thank you for helping keep RoundStore safe. Our moderation team will review this content.'**
   String get reportSuccessDescription;
 
   /// No description provided for @goBack.
@@ -1907,13 +1907,13 @@ abstract class AppLocalizations {
   /// No description provided for @askRestoreAi.
   ///
   /// In en, this message translates to:
-  /// **'Ask ReStore AI'**
+  /// **'Ask RoundStore AI'**
   String get askRestoreAi;
 
   /// No description provided for @aiIntro.
   ///
   /// In en, this message translates to:
-  /// **'Describe what you need. AI will find and compare suitable ReStore listings.'**
+  /// **'Describe what you need. AI will find and compare suitable RoundStore listings.'**
   String get aiIntro;
 
   /// No description provided for @quickPrompts.
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @comparisonMessage.
   ///
   /// In en, this message translates to:
-  /// **'I compared the information in these two ReStore listings.'**
+  /// **'I compared the information in these two RoundStore listings.'**
   String get comparisonMessage;
 
   /// No description provided for @canonVsNikon.
@@ -2441,13 +2441,13 @@ abstract class AppLocalizations {
   /// No description provided for @restoreServiceFee.
   ///
   /// In en, this message translates to:
-  /// **'ReStore service fee'**
+  /// **'RoundStore service fee'**
   String get restoreServiceFee;
 
   /// No description provided for @boostServiceBoundary.
   ///
   /// In en, this message translates to:
-  /// **'You are paying to promote your listing, not paying for the product. ReStore does not collect buyer-seller payments.'**
+  /// **'You are paying to promote your listing, not paying for the product. RoundStore does not collect buyer-seller payments.'**
   String get boostServiceBoundary;
 
   /// No description provided for @continuePayment.
@@ -2723,7 +2723,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformNoOrderPayment.
   ///
   /// In en, this message translates to:
-  /// **'This action does not create an order or transaction. ReStore does not process payment.'**
+  /// **'This action does not create an order or transaction. RoundStore does not process payment.'**
   String get platformNoOrderPayment;
 
   /// No description provided for @cancel.
@@ -3335,7 +3335,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationOutsideVietnamBody.
   ///
   /// In en, this message translates to:
-  /// **'ReStore only supports addresses in Vietnam for now. Please pick your province and ward below.'**
+  /// **'RoundStore only supports addresses in Vietnam for now. Please pick your province and ward below.'**
   String get locationOutsideVietnamBody;
 
   /// No description provided for @locationOutOfCoverageTitle.
@@ -3347,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiBubbleTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Chat with ReStore AI'**
+  /// **'Chat with RoundStore AI'**
   String get aiBubbleTooltip;
 
   /// No description provided for @unreadMessagesCount.
@@ -3463,6 +3463,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} d ago'**
   String timeDaysAgo(int count);
+
+  /// Thông báo 1-7 ngày trước: thứ trong tuần (1 = Thứ 2 ... 7 = Chủ nhật) và ngày
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}, {date}'**
+  String timeWeekdayDate(String day, String date);
 
   /// No description provided for @featureComingSoon.
   ///
@@ -3968,6 +3974,24 @@ abstract class AppLocalizations {
   /// **'Open Settings'**
   String get nearbyOpenSettings;
 
+  /// No description provided for @nearbyNoLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we look?'**
+  String get nearbyNoLocationTitle;
+
+  /// No description provided for @nearbyNoLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location or choose an area to see listings near you.'**
+  String get nearbyNoLocationBody;
+
+  /// No description provided for @nearbyChooseArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area'**
+  String get nearbyChooseArea;
+
   /// No description provided for @nearbyEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -4421,7 +4445,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Tell us what you are looking for and ReStore will notify you as soon as something similar is posted.'**
+  /// **'Tell us what you are looking for and RoundStore will notify you as soon as something similar is posted.'**
   String get wantedAlertEmptyBody;
 
   /// No description provided for @wantedAlertLoadErrorTitle.
@@ -4529,7 +4553,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'ReStore will stop notifying you about “{keywords}”. You can create it again anytime.'**
+  /// **'RoundStore will stop notifying you about “{keywords}”. You can create it again anytime.'**
   String wantedAlertDeleteBody(String keywords);
 
   /// No description provided for @wantedAlertKeep.
@@ -4565,7 +4589,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertIntroStep1.
   ///
   /// In en, this message translates to:
-  /// **'Type what you need and ReStore shows similar listings right away.'**
+  /// **'Type what you need and RoundStore shows similar listings right away.'**
   String get wantedAlertIntroStep1;
 
   /// No description provided for @wantedAlertIntroStep2.
@@ -4607,7 +4631,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertSuggestionsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Create an alert and ReStore will tell you as soon as someone posts it.'**
+  /// **'Create an alert and RoundStore will tell you as soon as someone posts it.'**
   String get wantedAlertSuggestionsEmptyBody;
 
   /// No description provided for @wantedAlertSuggestionsErrorTitle.
@@ -4643,7 +4667,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertComposeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'When a similar listing is posted, ReStore sends you a link to it.'**
+  /// **'When a similar listing is posted, RoundStore sends you a link to it.'**
   String get wantedAlertComposeSubtitle;
 
   /// No description provided for @wantedAlertKeywordsLabel.
@@ -4781,7 +4805,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertCreated.
   ///
   /// In en, this message translates to:
-  /// **'Alert on for “{keywords}”. ReStore will notify you when something similar is posted.'**
+  /// **'Alert on for “{keywords}”. RoundStore will notify you when something similar is posted.'**
   String wantedAlertCreated(String keywords);
 
   /// No description provided for @wantedAlertCreateError.
@@ -4811,7 +4835,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertMatchesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'When someone posts something similar, ReStore notifies you and it shows up here.'**
+  /// **'When someone posts something similar, RoundStore notifies you and it shows up here.'**
   String get wantedAlertMatchesEmptyBody;
 
   /// No description provided for @wantedAlertEndOfList.
@@ -4829,7 +4853,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'Set an alert for “{query}” and ReStore will tell you when something similar is posted.'**
+  /// **'Set an alert for “{query}” and RoundStore will tell you when something similar is posted.'**
   String wantedAlertPromptBody(String query);
 
   /// No description provided for @areaNationwide.
@@ -4853,7 +4877,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedShopsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Genuine stores verified by ReStore'**
+  /// **'Genuine stores verified by RoundStore'**
   String get trustedShopsSubtitle;
 
   /// No description provided for @trustedShopsAllCategories.
@@ -4871,7 +4895,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedShopsCertifiedTitle.
   ///
   /// In en, this message translates to:
-  /// **'ReStore certified'**
+  /// **'RoundStore certified'**
   String get trustedShopsCertifiedTitle;
 
   /// No description provided for @trustedShopsShowcaseTitle.
@@ -4973,7 +4997,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedShopsNewShopsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Shops ReStore verified recently'**
+  /// **'Shops RoundStore verified recently'**
   String get trustedShopsNewShopsSubtitle;
 
   /// No description provided for @trustedShopsNavFamous.
@@ -5021,7 +5045,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopDetailEventsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Promotions approved by ReStore'**
+  /// **'Promotions approved by RoundStore'**
   String get shopDetailEventsSubtitle;
 
   /// No description provided for @shopVerificationOfficial.
@@ -5045,7 +5069,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopVerificationCertifiedDesc.
   ///
   /// In en, this message translates to:
-  /// **'ReStore checked this shop\'s business licence, address and trading history before certifying it.'**
+  /// **'RoundStore checked this shop\'s business licence, address and trading history before certifying it.'**
   String get shopVerificationCertifiedDesc;
 
   /// No description provided for @shopVerificationSheetTitle.
@@ -5063,7 +5087,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopVerificationSheetNote.
   ///
   /// In en, this message translates to:
-  /// **'ReStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.'**
+  /// **'RoundStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.'**
   String get shopVerificationSheetNote;
 
   /// No description provided for @shopCertificateTitle.
@@ -5483,7 +5507,7 @@ abstract class AppLocalizations {
   /// No description provided for @postAudienceEveryoneDesc.
   ///
   /// In en, this message translates to:
-  /// **'Anyone on ReStore can see it'**
+  /// **'Anyone on RoundStore can see it'**
   String get postAudienceEveryoneDesc;
 
   /// No description provided for @postAudienceFollowers.
@@ -5717,7 +5741,7 @@ abstract class AppLocalizations {
   /// No description provided for @postComposerPhotoPermission.
   ///
   /// In en, this message translates to:
-  /// **'ReStore needs photo access. Please allow it in Settings.'**
+  /// **'RoundStore needs photo access. Please allow it in Settings.'**
   String get postComposerPhotoPermission;
 
   /// No description provided for @postComposerNoListings.
@@ -5743,6 +5767,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Please sign in again.'**
   String get authSessionExpired;
+
+  /// No description provided for @authGoogleContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authGoogleContinue;
+
+  /// No description provided for @authGoogleLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google…'**
+  String get authGoogleLoading;
+
+  /// No description provided for @authGooglePopupBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.'**
+  String get authGooglePopupBlocked;
+
+  /// No description provided for @authGoogleNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Google. Check your connection and try again.'**
+  String get authGoogleNetwork;
+
+  /// No description provided for @authGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available right now. Please try again later.'**
+  String get authGoogleUnavailable;
+
+  /// No description provided for @authGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Google. Please try again.'**
+  String get authGoogleFailed;
+
+  /// No description provided for @authGoogleAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been suspended or disabled.'**
+  String get authGoogleAccountDisabled;
+
+  /// No description provided for @authGoogleAccountConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already linked to a different Google account.'**
+  String get authGoogleAccountConflict;
 
   /// No description provided for @draftsTitle.
   ///
@@ -5975,7 +6047,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditTitle.
   ///
   /// In en, this message translates to:
-  /// **'ReStore Points'**
+  /// **'RoundStore Points'**
   String get creditTitle;
 
   /// No description provided for @creditAvailable.
@@ -6185,7 +6257,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditTerms.
   ///
   /// In en, this message translates to:
-  /// **'Points can only be used in ReStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.'**
+  /// **'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.'**
   String get creditTerms;
 
   /// No description provided for @creditContinue.
@@ -6695,7 +6767,7 @@ abstract class AppLocalizations {
   /// No description provided for @contentFlagMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your listing has content that is often rejected. Edit it to get approved faster: chat through Restore messages instead of sharing phone numbers or links.'**
+  /// **'Your listing has content that is often rejected. Edit it to get approved faster: chat through RoundStore messages instead of sharing phone numbers or links.'**
   String get contentFlagMessage;
 
   /// No description provided for @contentFlagContact.
@@ -8417,7 +8489,7 @@ abstract class AppLocalizations {
   /// No description provided for @msNameLocked.
   ///
   /// In en, this message translates to:
-  /// **'Approved shops can\'t change their name. Contact ReStore if you need to.'**
+  /// **'Approved shops can\'t change their name. Contact RoundStore if you need to.'**
   String get msNameLocked;
 
   /// No description provided for @msTagline.
@@ -8585,7 +8657,7 @@ abstract class AppLocalizations {
   /// No description provided for @msPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'ReStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.'**
+  /// **'RoundStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.'**
   String get msPendingBody;
 
   /// No description provided for @msRejectedTitle.
@@ -8693,7 +8765,7 @@ abstract class AppLocalizations {
   /// No description provided for @msVerifyDocsHint.
   ///
   /// In en, this message translates to:
-  /// **'1-3 clear photos showing all four corners. Only ReStore can see them.'**
+  /// **'1-3 clear photos showing all four corners. Only RoundStore can see them.'**
   String get msVerifyDocsHint;
 
   /// No description provided for @msVerifyDocsRequired.
@@ -8729,7 +8801,7 @@ abstract class AppLocalizations {
   /// No description provided for @msVerifyPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'ReStore is checking your business licence. This usually takes 1-2 working days.'**
+  /// **'RoundStore is checking your business licence. This usually takes 1-2 working days.'**
   String get msVerifyPendingBody;
 
   /// No description provided for @msVerifyRejectedTitle.
@@ -8993,7 +9065,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingHubSuggestHint.
   ///
   /// In en, this message translates to:
-  /// **'Shops in categories you save and follow, ReStore partners first'**
+  /// **'Shops in categories you save and follow, RoundStore partners first'**
   String get followingHubSuggestHint;
 
   /// No description provided for @followingHubOnboardTitle.
@@ -9023,7 +9095,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingHubBenefitVerified.
   ///
   /// In en, this message translates to:
-  /// **'Only shops verified by ReStore'**
+  /// **'Only shops verified by RoundStore'**
   String get followingHubBenefitVerified;
 
   /// No description provided for @followingHubNoSuggestions.
@@ -9281,13 +9353,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifListingApprovedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Listing approved'**
+  /// **'Listing approved successfully'**
   String get notifListingApprovedTitle;
 
   /// No description provided for @notifListingApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" is now visible to buyers.'**
+  /// **'\"{title}\" has been approved. Take a look!'**
   String notifListingApprovedBody(String title);
 
   /// No description provided for @notifListingScheduledBody.
@@ -9329,7 +9401,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifListingRemovedBody.
   ///
   /// In en, this message translates to:
-  /// **'\"{title}\" was removed from ReStore.'**
+  /// **'\"{title}\" was removed from RoundStore.'**
   String notifListingRemovedBody(String title);
 
   /// No description provided for @notifEditApprovedTitle.
@@ -10001,7 +10073,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportDetailsHint.
   ///
   /// In en, this message translates to:
-  /// **'Tell Restore what happened (optional).'**
+  /// **'Tell RoundStore what happened (optional).'**
   String get reportDetailsHint;
 
   /// No description provided for @reportDescriptionRequired.
@@ -10013,7 +10085,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportContactHeading.
   ///
   /// In en, this message translates to:
-  /// **'Contact details for Restore to reach you if needed'**
+  /// **'Contact details for RoundStore to reach you if needed'**
   String get reportContactHeading;
 
   /// No description provided for @reportPhoneHint.
@@ -10061,7 +10133,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Restore has received your report and will review it.'**
+  /// **'RoundStore has received your report and will review it.'**
   String get reportSuccess;
 
   /// No description provided for @reportExists.
@@ -10319,7 +10391,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerAcceptBody.
   ///
   /// In en, this message translates to:
-  /// **'Restore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.'**
+  /// **'RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.'**
   String get offerAcceptBody;
 
   /// No description provided for @offerRejectTitle.
@@ -10357,6 +10429,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agreed at {price}'**
   String offerAgreed(String price);
+
+  /// No description provided for @offerAcceptedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer accepted'**
+  String get offerAcceptedStatus;
+
+  /// No description provided for @reviewAfterDealHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a review after your deal.'**
+  String get reviewAfterDealHint;
+
+  /// No description provided for @chatMessageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get chatMessageSending;
+
+  /// No description provided for @chatReloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload file'**
+  String get chatReloadFile;
+
+  /// No description provided for @chatReloadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload image'**
+  String get chatReloadImage;
+
+  /// No description provided for @chatFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is over {limit} MB.'**
+  String chatFileTooLarge(int limit);
+
+  /// No description provided for @chatPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file or address. Please try again.'**
+  String get chatPickFailed;
+
+  /// No description provided for @chatUnsupportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WebP image, or an MP4, MOV or WebM video.'**
+  String get chatUnsupportedFile;
+
+  /// No description provided for @chatUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the file. Tap send to try again.'**
+  String get chatUploadFailed;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the message. Please try again.'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed · {reason}'**
+  String chatSendError(String reason);
+
+  /// No description provided for @chatTapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get chatTapToRetry;
+
+  /// No description provided for @chatInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation info'**
+  String get chatInfo;
+
+  /// No description provided for @chatLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the conversation. Try again'**
+  String get chatLoadFailed;
+
+  /// No description provided for @chatOlderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older messages.'**
+  String get chatOlderFailed;
+
+  /// No description provided for @chatShowOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier messages'**
+  String get chatShowOlder;
+
+  /// No description provided for @chatBlockedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is blocked.'**
+  String get chatBlockedNotice;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get chatAttachMedia;
+
+  /// No description provided for @chatSendAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Send address'**
+  String get chatSendAddress;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get chatSendMessage;
+
+  /// No description provided for @chatWatchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get chatWatchVideo;
+
+  /// No description provided for @chatVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get chatVideoTitle;
+
+  /// No description provided for @chatOpenInPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the device player'**
+  String get chatOpenInPlayer;
+
+  /// No description provided for @chatVideoOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t open this video.'**
+  String get chatVideoOpenFailed;
+
+  /// No description provided for @chatVideoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get chatVideoPlay;
+
+  /// No description provided for @chatVideoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get chatVideoPause;
+
+  /// No description provided for @errTradeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal has changed. Reopen the chat.'**
+  String get errTradeChanged;
+
+  /// No description provided for @errTradeForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t do this.'**
+  String get errTradeForbidden;
+
+  /// No description provided for @errReviewClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The review period for this deal has ended.'**
+  String get errReviewClosed;
+
+  /// No description provided for @errReviewLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This review is public and can no longer be edited.'**
+  String get errReviewLocked;
+
+  /// No description provided for @errInvalidReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the stars, comment and tags.'**
+  String get errInvalidReview;
+
+  /// No description provided for @errReplyNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t reply to this review.'**
+  String get errReplyNotAllowed;
+
+  /// No description provided for @errInvalidReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies must be 1–500 characters.'**
+  String get errInvalidReply;
+
+  /// No description provided for @errOfferNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer not found.'**
+  String get errOfferNotFound;
+
+  /// No description provided for @errOfferExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has expired.'**
+  String get errOfferExpired;
+
+  /// No description provided for @errOfferAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'A price has already been agreed for this listing.'**
+  String get errOfferAgreed;
+
+  /// No description provided for @errOfferPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pending offer. Withdraw it before sending a new price.'**
+  String get errOfferPending;
+
+  /// No description provided for @errOfferLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent too many offers for this listing. Try again in 24 hours.'**
+  String get errOfferLimit;
+
+  /// No description provided for @errInvalidOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid offer price.'**
+  String get errInvalidOffer;
+
+  /// No description provided for @errOfferOwnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t make an offer on your own listing.'**
+  String get errOfferOwnListing;
+
+  /// No description provided for @errListingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing is no longer available.'**
+  String get errListingUnavailable;
+
+  /// No description provided for @errStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing status can\'t be changed this way.'**
+  String get errStatusChange;
+
+  /// No description provided for @errConversationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation not found.'**
+  String get errConversationNotFound;
+
+  /// No description provided for @errChatBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is blocked in this conversation.'**
+  String get errChatBlocked;
+
+  /// No description provided for @errInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages must be 1–2000 characters.'**
+  String get errInvalidMessage;
 
   /// No description provided for @reviewOpenUntil.
   ///
@@ -10793,7 +11147,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsAgreeTail.
   ///
   /// In en, this message translates to:
-  /// **' of ReStore.'**
+  /// **' of RoundStore.'**
   String get bsAgreeTail;
 
   /// No description provided for @bsSwitchAction.
@@ -10811,7 +11165,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsRegisterBody.
   ///
   /// In en, this message translates to:
-  /// **'You can leave the shop name blank. ReStore reviews the application before making the shop page public.'**
+  /// **'You can leave the shop name blank. RoundStore reviews the application before making the shop page public.'**
   String get bsRegisterBody;
 
   /// No description provided for @bsFeeTitle.
@@ -10829,7 +11183,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsAgree.
   ///
   /// In en, this message translates to:
-  /// **'I have read and accept the ReStore Shop Professional Agreement'**
+  /// **'I have read and accept the RoundStore Shop Professional Agreement'**
   String get bsAgree;
 
   /// No description provided for @bsAgreeRequired.
@@ -10877,7 +11231,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsDoneReview.
   ///
   /// In en, this message translates to:
-  /// **'ReStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.'**
+  /// **'RoundStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.'**
   String get bsDoneReview;
 
   /// No description provided for @bsDonePage.
@@ -10931,7 +11285,7 @@ abstract class AppLocalizations {
   /// No description provided for @profOnRestore.
   ///
   /// In en, this message translates to:
-  /// **'on ReStore'**
+  /// **'on RoundStore'**
   String get profOnRestore;
 
   /// No description provided for @profYears.
@@ -10955,13 +11309,13 @@ abstract class AppLocalizations {
   /// No description provided for @profPartnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'ReStore Partner'**
+  /// **'RoundStore Partner'**
   String get profPartnerTitle;
 
   /// No description provided for @profPartnerBody.
   ///
   /// In en, this message translates to:
-  /// **'A shop registered with and approved by ReStore'**
+  /// **'A shop registered with and approved by RoundStore'**
   String get profPartnerBody;
 
   /// No description provided for @profVerifiedTitle.
@@ -10979,7 +11333,7 @@ abstract class AppLocalizations {
   /// No description provided for @profVerifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'ReStore has checked the business licence'**
+  /// **'RoundStore has checked the business licence'**
   String get profVerifiedBody;
 
   /// No description provided for @profAccountDetails.
@@ -11297,7 +11651,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedAdminTag.
   ///
   /// In en, this message translates to:
-  /// **'Admin ReStore'**
+  /// **'Admin RoundStore'**
   String get feedAdminTag;
 
   /// No description provided for @profSearchListings.
@@ -11920,7 +12274,7 @@ abstract class AppLocalizations {
   /// No description provided for @insSearchTrends.
   ///
   /// In en, this message translates to:
-  /// **'Popular searches across Restore'**
+  /// **'Popular searches across RoundStore'**
   String get insSearchTrends;
 
   /// No description provided for @insSearchPeople.
@@ -12106,7 +12460,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiComposeProhibited.
   ///
   /// In en, this message translates to:
-  /// **'This item may not be allowed on ReStore: {reason}'**
+  /// **'This item may not be allowed on RoundStore: {reason}'**
   String aiComposeProhibited(String reason);
 
   /// No description provided for @aiComposeCategory.

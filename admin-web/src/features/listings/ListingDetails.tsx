@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Space, Tag, Typography } from 'antd';
-import { Session, listingVideoUrl } from '../../shared/api/session';
+import { Session, listingVideoUrl, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { actions as auditActions } from '../audit/auditLabels';
 import { MemberLink } from '../members/MemberLink';
@@ -117,17 +117,18 @@ export function ListingPhoto({ session, path, index }: { session: Session; path:
     [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    let blobUrl: string | undefined;
+    let release: (() => void) | undefined;
     setFailed(false);
     setSrc(undefined);
     const media = path.match(/^\/api\/v1\/listings\/media\/([^/?#]+)$/);
     if (media) {
       session
         .listingImage(media[1])
-        .then((blob) => {
+        .then((image) => {
           if (active) {
-            blobUrl = URL.createObjectURL(blob);
-            setSrc(blobUrl);
+            const shown = mediaSrc(image);
+            release = shown.release;
+            setSrc(shown.src);
           }
         })
         .catch(() => {
@@ -137,7 +138,7 @@ export function ListingPhoto({ session, path, index }: { session: Session; path:
     else setFailed(true);
     return () => {
       active = false;
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      release?.();
     };
   }, [session, path]);
   if (failed) return <span>Ảnh {index + 1} không tải được.</span>;

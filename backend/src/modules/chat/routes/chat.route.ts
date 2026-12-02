@@ -24,5 +24,6 @@ router.get('/:id/messages', controller.listMessages);
 router.post('/:id/messages', limitSends, controller.sendMessage);
 router.post('/:id/offers/:offerId', controller.offerAction);
 router.post('/:id/review', controller.review);
+router.post('/:id/listing-status', controller.listingStatus);
 router.post('/:id/read', controller.markRead);
 export default router;

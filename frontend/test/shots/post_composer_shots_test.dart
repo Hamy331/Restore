@@ -12,7 +12,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/modules/feed/bloc/post_composer/post_composer_cubit.dart';
 import 'package:restore/modules/feed/bloc/post_composer/post_composer_state.dart';
 import 'package:restore/modules/feed/data/feed_mock_data.dart';
-import 'package:restore/modules/feed/views/feeds/feeds_view.dart';
 import 'package:restore/modules/feed/views/post_composer/post_composer_mobile_view.dart';
 import 'package:restore/modules/feed/views/post_composer/post_composer_view.dart';
 import 'package:restore/modules/location/models/area_option.dart';
@@ -21,14 +20,8 @@ import 'package:restore/shared/models/geo_point.dart';
 
 Widget _app() {
   final router = GoRouter(
-    initialLocation: FeedsView.path,
+    initialLocation: '${PostComposerView.path}?panel=photos',
     routes: [
-      GoRoute(
-        path: FeedsView.path,
-        builder: (_, _) => FeedsView(
-          repository: MockFeedPostRepository(latency: Duration.zero),
-        ),
-      ),
       GoRoute(
         path: PostComposerView.path,
         builder: (_, state) => PostComposerView(
@@ -96,11 +89,8 @@ void main() {
     await tester.pumpWidget(_app());
     await _settle(tester, 10);
     await _precache(tester);
-    await _shot(tester, '1_bang_tin');
-
-    // Bấm nút ảnh: mở thẳng lưới ảnh như Zalo
-    await tester.tap(find.byTooltip('Ảnh').first);
     await _settle(tester, 15);
+    // Mở màn viết bài với lưới ảnh bật sẵn như Zalo
     await _shot(tester, '2_mo_luoi_anh');
 
     final cubit = tester

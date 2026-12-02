@@ -19,7 +19,6 @@ type Order = {
   decidedAt: string | null;
   package: { name: string };
   user: { fullName: string; email: string };
-  category?: { name: string };
   listing?: { title: string };
 };
 type Decision = { row: Order; action: 'confirm' | 'reject' };
@@ -32,7 +31,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
     [notice, setNotice] = useState('');
   const path = '/admin/' + kind + '-orders?' + new URLSearchParams({ page: String(page), status });
   const { data, error, reload } = useResource<Page<Order>>(session, path);
-  const target = (row: Order) => row.category?.name ?? row.listing?.title;
+  const target = (row: Order) => row.listing?.title;
   const confirm = editor?.action === 'confirm';
   async function submit({ reason }: { reason?: string }) {
     if (!editor || kind !== 'store') return;

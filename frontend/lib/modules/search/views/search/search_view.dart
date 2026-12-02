@@ -27,6 +27,7 @@ class SearchView extends StatelessWidget {
             : ApiSearchRepository(),
         query: initialQuery,
         showHistory: context.isSignedIn,
+        historyOwner: context.currentUser?.id,
       )..start(),
       child: TResponsiveLayout(
         mobile: SearchMobileView(initialQuery: initialQuery),

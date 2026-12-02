@@ -107,7 +107,7 @@ export async function guardedAnswer(provider: AiProvider, message: string, histo
   if (!evidence.length) {
     // No free-form factual answer without a current tool result. Clarifications and
     // greetings are handled locally; ambiguous questions are redirected safely.
-    return 'Bạn muốn tìm sản phẩm hay hỏi nội dung nào về ReStore? Bạn nói rõ thêm giúp mình nhé.';
+    return 'Bạn muốn tìm sản phẩm hay hỏi nội dung nào về RoundStore? Bạn nói rõ thêm giúp mình nhé.';
   }
   if (!evidence.some(hasData)) return NO_EVIDENCE;
   const needsSources = requiredTools(message, history).includes('search_knowledge');

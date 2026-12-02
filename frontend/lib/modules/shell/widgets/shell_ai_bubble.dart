@@ -7,7 +7,7 @@ import 'package:restore/l10n/app_localizations.dart';
 
 import 'shell_glass_ring_button.dart';
 
-/// Bong bóng chat AI nổi trên các tab chính, nhấn vào để mở ReStore AI.
+/// Bong bóng chat AI nổi trên các tab chính, nhấn vào để mở RoundStore AI.
 ///
 /// Kéo được và tự hít vào mép trái/phải gần nhất khi thả, luôn nằm phía
 /// trên thanh điều hướng (dựa vào MediaQuery padding dưới của body).

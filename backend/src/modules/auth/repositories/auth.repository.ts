@@ -53,6 +53,39 @@ export const findAuthUserById = async (id: string) => {
 export const findUserByUsername = (username: string) =>
   prisma.user.findUnique({ where: { username } });
 
+export const findUserByGoogleUid = async (googleUid: string) => {
+  const user = await prisma.user.findUnique({ where: { googleUid } });
+  if (user?.status !== 'SUSPENDED') return user;
+  await releaseExpiredSuspensions(user.id);
+  return prisma.user.findUnique({ where: { googleUid } });
+};
+
+export const linkGoogleAccount = (id: string, googleUid: string) =>
+  prisma.user.update({ where: { id }, data: { googleUid } });
+
+/**
+ * Tài khoản đăng ký dở (chưa xác minh email) mà chủ email đăng nhập bằng Google: Google đã xác minh email
+ * nên kích hoạt luôn. Bỏ mật khẩu và họ tên đã nhập lúc đăng ký vì có thể do người khác gõ nhầm / chiếm email.
+ */
+export const activateWithGoogle = (id: string, data: { googleUid: string; fullName: string }) =>
+  prisma.user.update({
+    where: { id },
+    data: {
+      ...data,
+      status: 'ACTIVE',
+      password: null,
+      authVersion: { increment: 1 },
+      otpCode: null,
+      otpExpires: null,
+      otpPurpose: null,
+      otpAttempts: 0,
+      otpLastSentAt: null,
+    },
+  });
+
+export const createGoogleUser = (data: { email: string; username: string; fullName: string; googleUid: string }) =>
+  prisma.user.create({ data: { ...data, status: 'ACTIVE' } });
+
 export const createUnverifiedUser = (data: {
   email: string;
   username: string;

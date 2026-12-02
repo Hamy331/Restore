@@ -104,7 +104,7 @@ void main() {
       );
       expect(find.text('Write a message…'), findsOneWidget);
       expect(find.text('Quick chat'), findsOneWidget);
-      expect(find.text('ReStore partner'), findsOneWidget);
+      expect(find.text('RoundStore partner'), findsOneWidget);
       expect(find.text('0912 345 678'), findsNothing);
       expect(find.text('Show phone number'), findsNothing);
       expect(find.text('Call'), findsNothing);

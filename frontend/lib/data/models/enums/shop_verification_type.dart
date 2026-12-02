@@ -6,7 +6,7 @@ enum ShopVerificationType {
   /// Shop gốc của thương hiệu (nhãn hàng tự mở hoặc nhà phân phối chính thức)
   officialBrand('OFFICIAL_BRAND'),
 
-  /// Shop được admin ReStore kiểm tra giấy tờ và cấp chứng nhận
+  /// Shop được admin RoundStore kiểm tra giấy tờ và cấp chứng nhận
   certified('CERTIFIED');
 
   const ShopVerificationType(this.apiValue);

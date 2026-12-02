@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
-import type { EmailInput, LoginInput, OtpInput, RefreshTokenInput, RegisterInput, ResetPasswordInput } from '../auth.dto.js';
+import type { EmailInput, GoogleInput, LoginInput, OtpInput, RefreshTokenInput, RegisterInput, ResetPasswordInput } from '../auth.dto.js';
 import * as authService from '../services/auth.service.js';
 import { AppError } from '../../../common/errors/app-error.js';
 
@@ -55,6 +55,11 @@ export async function getMe(req: AuthRequest, res: Response) {
 export async function login(req: Request, res: Response) {
   const { email, password } = bodyOf<LoginInput>(res);
   const data = sessionData(req, res, await authService.loginUser(email, password));
+  res.status(200).json({ success: true, message: 'Đăng nhập thành công.', data });
+}
+
+export async function google(req: Request, res: Response) {
+  const data = sessionData(req, res, await authService.loginWithGoogle(bodyOf<GoogleInput>(res).idToken));
   res.status(200).json({ success: true, message: 'Đăng nhập thành công.', data });
 }
 

@@ -25,7 +25,7 @@ class AuthMockData {
     {
       'id': 'user_admin',
       'email': 'admin@restore.vn',
-      'fullName': 'Quản trị ReStore',
+      'fullName': 'Quản trị RoundStore',
       'username': 'admin',
       'role': 'ADMIN',
       'status': 'ACTIVE',

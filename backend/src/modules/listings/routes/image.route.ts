@@ -27,8 +27,9 @@ const composeLimit = rateLimit([{
  * Query:
  *  - w?: number - bề ngang cần hiển thị; trả thumbnail WebP cỡ 240 | 480 | 960 nhỏ nhất đủ rộng
  *    (lớn hơn 960 hoặc không gửi: ảnh gốc)
+ *  - as?: "url" - lưu trên CDN thì trả { url } (URL có chữ ký) thay cho 302; admin web dùng
  *
- * Trả về: file ảnh (Cache-Control: private, max-age=604800, immutable)
+ * Trả về: file ảnh, hoặc 302 sang CDN (Cache-Control: private, max-age=604800, immutable)
  */
 imageRouter.get('/media/:filename', optionalAuth, validate({ params: mediaParams }), imageController.read);
 

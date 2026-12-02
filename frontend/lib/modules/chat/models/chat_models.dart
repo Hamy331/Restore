@@ -1,5 +1,6 @@
 import '../../../core/network/media_url.dart';
 import 'package:equatable/equatable.dart';
+import 'package:restore/data/models/enums/listing_status.dart';
 
 class ChatPerson extends Equatable {
   const ChatPerson({
@@ -68,11 +69,28 @@ class ChatMessage extends Equatable {
     this.clientId,
     this.delivery,
     this.retryable = false,
+    this.offerId,
+    this.offerAmount,
+    this.failureCode,
+    this.failureMessage,
   });
   final String? mediaName;
   final int? sequence;
   final String? clientId, delivery;
   final bool retryable;
+  final String? offerId;
+  final num? offerAmount;
+
+  /// Trạng thái gửi của tin tạm ([delivery]): đang gửi / gửi lỗi
+  static const sendingDelivery = 'sending', failedDelivery = 'failed';
+  bool get isSending => delivery == sendingDelivery;
+  bool get isFailed => delivery == failedDelivery;
+
+  /// Tin gửi lỗi: mã lỗi và câu (tiếng Việt) server trả về, view tự dịch
+  final String? failureCode, failureMessage;
+
+  /// Keep the same row while the optimistic message receives its server id.
+  String get rowKey => '$senderId:${clientId ?? id}';
   bool get isVideo =>
       const ['mp4', 'mov', 'webm'].contains(mediaName?.split('.').last);
   final String id;
@@ -85,6 +103,12 @@ class ChatMessage extends Equatable {
     id: json['id'] as String,
     senderId: json['senderId'] as String,
     text: json['text'] as String,
+    offerId: json['listingPreview'] is Map
+        ? json['listingPreview']['offerId'] as String?
+        : null,
+    offerAmount: json['listingPreview'] is Map
+        ? num.tryParse('${json['listingPreview']['offerPrice']}')
+        : null,
     product: ChatProduct.fromJson(json['listingPreview']),
     mediaName: json['mediaName'] as String?,
     sequence: json['sequence'] as int?,
@@ -104,6 +128,10 @@ class ChatMessage extends Equatable {
     clientId,
     delivery,
     retryable,
+    failureCode,
+    failureMessage,
+    offerId,
+    offerAmount,
   ];
 }
 
@@ -213,6 +241,7 @@ class ChatTrade extends Equatable {
     this.contextId,
     this.offer,
     this.agreement,
+    this.listingStatus,
   });
   factory ChatTrade.fromJson(Map json) => ChatTrade(
     json['title'] as String,
@@ -224,6 +253,7 @@ class ChatTrade extends Equatable {
     contextId: json['contextId'] as String?,
     offer: ChatOffer.fromJson(json['offer']),
     agreement: ChatAgreement.fromJson(json['agreement']),
+    listingStatus: ListingStatus.fromApi(json['listingStatus'] as String?),
   );
 
   /// open: trả giá được · offer: có đề nghị chờ · agreed: đã thống nhất ·
@@ -235,6 +265,7 @@ class ChatTrade extends Equatable {
   final bool canOffer;
   final ChatOffer? offer;
   final ChatAgreement? agreement;
+  final ListingStatus? listingStatus;
   @override
   List<Object?> get props => [
     title,
@@ -246,6 +277,7 @@ class ChatTrade extends Equatable {
     canOffer,
     offer,
     agreement,
+    listingStatus,
   ];
 }
 

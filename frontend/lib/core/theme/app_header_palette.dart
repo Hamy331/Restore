@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Màu vùng đầu trang (tiêu đề + ô tìm kiếm) ở trang chủ và các trang danh
 /// sách như Gần bạn, dùng chung cho điện thoại và web desktop: xanh đậm trơn
-/// theo màu logo Restore, chữ trắng. Phần nội dung trắng bo góc nằm ngay
+/// theo màu logo RoundStore, chữ trắng. Phần nội dung trắng bo góc nằm ngay
 /// bên dưới.
 class AppHeaderPalette {
   AppHeaderPalette._();

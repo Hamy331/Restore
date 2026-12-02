@@ -81,7 +81,7 @@ async function photon(input: AddressSuggestInput): Promise<AddressSuggestion[]> 
     url.searchParams.set('lat', String(bias.latitude));
     url.searchParams.set('lon', String(bias.longitude));
   }
-  const body = await getJson(url, { 'User-Agent': 'ReStore-backend/1.0' }) as { features?: PhotonFeature[] };
+  const body = await getJson(url, { 'User-Agent': 'RoundStore-backend/1.0' }) as { features?: PhotonFeature[] };
   const results: AddressSuggestion[] = [];
   for (const feature of body.features ?? []) {
     const p = feature.properties ?? {};

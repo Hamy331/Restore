@@ -53,7 +53,7 @@ class WelcomeMobileView extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           const Text(
-                            'ReStore',
+                            'RoundStore',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,

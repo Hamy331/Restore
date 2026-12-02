@@ -106,7 +106,7 @@ export function buildCreateOrder(config: ZaloPayConfig, { code, userId, amountVn
     app_time: String(now.getTime()),
     expire_duration_seconds: String(expireSeconds),
     amount: String(amountVnd),
-    description: `ReStore - Nạp xu đơn #${code}`,
+    description: `RoundStore - Nạp xu đơn #${code}`,
     item: '[]',
     embed_data: JSON.stringify({ redirecturl: config.redirectUrl, preferred_payment_method: config.methods }),
     bank_code: '',

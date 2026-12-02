@@ -55,6 +55,7 @@ function listingContext(context: Thread['contexts'][number] | undefined | null, 
     contextId: context.id,
     ...(listing && {
       product: repository.listingPreview(listing),
+      listingStatus: listing.status,
       // Người mua trả giá được khi tin còn bán, chưa thống nhất và không có đề nghị đang chờ
       canOffer: listing.ownerId !== selfId && forSale && !trade && !pending,
     }),

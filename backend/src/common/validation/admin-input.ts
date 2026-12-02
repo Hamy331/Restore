@@ -62,5 +62,3 @@ export function page(value: unknown) {
   return Number(value);
 }
 
-/** Một trang danh sách quản trị: { items, total, page } */
-export type AdminPage<T> = { items: T[]; total: number; page: number };

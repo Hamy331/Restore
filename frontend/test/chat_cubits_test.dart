@@ -12,8 +12,354 @@ import 'package:restore/modules/chat/bloc/conversations/conversations_cubit.dart
 import 'package:restore/modules/chat/models/chat_models.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/conversation/live_chat_conversation_view.dart';
+import 'package:restore/modules/chat/views/conversation/live_chat_conversation_mobile_view.dart'
+    show offerNote;
+import 'package:restore/modules/chat/widgets/chat_attachment.dart';
+import 'package:restore/modules/chat/widgets/trade_panel.dart';
+import 'package:restore/modules/chat/utils/chat_error_text.dart';
+import 'package:restore/modules/chat/widgets/chat_product_preview.dart';
+import 'package:restore/core/constants/app_colors.dart';
 
 void main() {
+  testWidgets('accepted offer gives the buyer a pinned review action only', (
+    tester,
+  ) async {
+    final repo = _FakeChatRepository();
+    for (final status in ['AVAILABLE', 'SOLD']) {
+      repo.trade = ChatTrade.fromJson({
+        'title': 'Điện thoại',
+        'stage': 'agreed',
+        'seller': false,
+        'contextId': 'product-context',
+        'listingStatus': status,
+        'product': {'id': 'p1', 'title': 'Điện thoại', 'price': 2000000},
+        'agreement': {'price': 1800000, 'closed': false},
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: LiveChatConversationView(
+            key: ValueKey(status),
+            conversationId: 'c1',
+            repository: repo,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(tester.element(find.byType(TradePanel)))!;
+      expect(
+        find.widgetWithText(FilledButton, l.tradeSellerReview),
+        findsOneWidget,
+      );
+      expect(find.text('Giữ hàng'), findsNothing);
+      expect(find.text('Bỏ giữ hàng'), findsNothing);
+      expect(find.text(l.markAsSold), findsNothing);
+      expect(find.byType(TradeReviewForm), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.byType(TradePanel),
+          matching: find.byType(ListView),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets(
+    'buyer can withdraw inline even before the offer message is paged in',
+    (tester) async {
+      final repo = _FakeChatRepository();
+      repo.trade = ChatTrade.fromJson({
+        'title': 'Điện thoại',
+        'stage': 'offer',
+        'seller': false,
+        'contextId': 'product-context',
+        'product': {'id': 'p1', 'title': 'Điện thoại', 'price': 2000000},
+        'offer': {'id': 'older-offer', 'amount': 1800000, 'status': 'PENDING'},
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: LiveChatConversationView(
+            conversationId: 'c1',
+            repository: repo,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(tester.element(find.byType(TradePanel)))!;
+      expect(find.widgetWithText(TextButton, l.offerWithdraw), findsOneWidget);
+      expect(find.text(l.offerAccept), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.byType(TradePanel),
+          matching: find.byType(ListView),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('seller accepts from the offer card inside the message list', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _FakeChatRepository();
+    const product = {'id': 'p1', 'title': 'Điện thoại', 'price': 2000000};
+    final pending = {
+      'title': 'Điện thoại',
+      'stage': 'offer',
+      'seller': true,
+      'contextId': 'product-context',
+      'listingStatus': 'AVAILABLE',
+      'product': product,
+      'offer': {'id': 'offer-new', 'amount': 1800000, 'status': 'PENDING'},
+    };
+    repo.trade = ChatTrade.fromJson(pending);
+    for (final id in ['offer-old', 'offer-new']) {
+      repo.messages.add(
+        ChatMessage.fromJson({
+          'id': id,
+          'senderId': 'buyer',
+          'text': 'Your offer: 1,800,000 đ\nĐể cho mình giá này nhé sốp!',
+          'createdAt': '2026-11-20T08:00:00Z',
+          'listingPreview': {...product, 'offerId': id, 'offerPrice': 1800000},
+        }),
+      );
+    }
+    final calls = <String>[];
+    final fixture = InterceptorsWrapper(
+      onRequest: (request, handler) {
+        calls.add(request.path);
+        if (!request.path.endsWith('/listing-status')) {
+          expect(request.data, {'action': 'accept'});
+        }
+        repo.trade = ChatTrade.fromJson({
+          ...pending,
+          'stage': 'agreed',
+          'listingStatus': request.path.endsWith('/listing-status')
+              ? (request.data as Map)['status']
+              : 'AVAILABLE',
+          'offer': {'id': 'offer-new', 'amount': 1800000, 'status': 'ACCEPTED'},
+          'agreement': {'price': 1800000, 'closed': false},
+        });
+        handler.resolve(
+          Response(requestOptions: request, data: {'success': true}),
+        );
+      },
+    );
+    ApiClient().dio.interceptors.insert(0, fixture);
+    addTearDown(() => ApiClient().dio.interceptors.remove(fixture));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: LiveChatConversationView(conversationId: 'c1', repository: repo),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Your offer:'), findsNothing);
+    final price = find.byKey(const ValueKey('offer-price-offer-new'));
+    final note = find.descendant(
+      of: find.byKey(const ValueKey('buyer:offer-new')),
+      matching: find.text('Để cho mình giá này nhé sốp!'),
+    );
+    final preview = find.descendant(
+      of: find.byKey(const ValueKey('buyer:offer-new')),
+      matching: find.byType(ChatProductPreview),
+    );
+    expect(tester.widget<Text>(price).style!.color, AppColors.success);
+    expect(tester.widget<Text>(price).style!.fontWeight, FontWeight.w700);
+    expect(
+      tester.widget<ChatProductPreview>(preview).priceColor,
+      AppColors.textSecondary,
+    );
+    expect(
+      tester.getBottomLeft(preview).dy,
+      lessThan(tester.getTopLeft(note).dy),
+    );
+    expect(
+      tester.getBottomLeft(note).dy,
+      lessThan(tester.getTopLeft(price).dy),
+    );
+    expect(find.byType(TradePanel), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(TradePanel),
+        matching: find.byType(ListView),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('buyer:offer-new')),
+        matching: find.byType(TradePanel),
+      ),
+      findsOneWidget,
+    );
+    final l = AppLocalizations.of(tester.element(find.byType(TradePanel)))!;
+    await tester.tap(find.widgetWithText(FilledButton, l.offerAccept));
+    await tester.pumpAndSettle();
+    // Chấp nhận là chốt giá: chỉ hỏi lại kèm giá, chưa gửi gì
+    final dialog = find.byType(AlertDialog);
+    expect(dialog, findsOneWidget);
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('1.800.000')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text(l.offerAcceptBody)),
+      findsNothing,
+    );
+    expect(calls, isEmpty);
+    await tester.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.widgetWithText(FilledButton, l.offerAccept),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(calls, ['/conversations/product-context/offers/offer-new']);
+    expect(find.widgetWithText(FilledButton, l.offerAccept), findsNothing);
+    expect(find.textContaining(l.offerAcceptedStatus), findsWidgets);
+    expect(find.byType(TradeReviewForm), findsNothing);
+    expect(
+      find.widgetWithText(FilledButton, l.tradeBuyerReview),
+      findsOneWidget,
+    );
+    expect(find.text('Giữ hàng'), findsNothing);
+    expect(find.text(l.markAsSold), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('chat-product-header')),
+        matching: find.byType(TradePanel),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.byType(TradePanel),
+        matching: find.byType(ListView),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getBottomLeft(find.byType(TradePanel)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(ListView)).dy),
+    );
+    expect(
+      tester.widget<ChatProductPreview>(preview).priceStrikethrough,
+      isTrue,
+    );
+    await tester.tap(find.text(l.markAsSold));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, l.markAsSold),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l.soldStatus), findsOneWidget);
+    expect(find.text(l.markAsSold), findsNothing);
+    expect(find.text('Giữ hàng'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.widgetWithText(FilledButton, l.tradeBuyerReview));
+    await tester.pumpAndSettle();
+    expect(find.text(l.reviewAfterDealHint), findsOneWidget);
+    expect(find.byType(TradeReviewForm), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'sending keeps attachment state and uses a compact pending icon',
+    (tester) async {
+      final repository = _FakeChatRepository()..sendGate = Completer<void>();
+      repository.messages.add(
+        ChatMessage(
+          id: 'photo',
+          senderId: 'u1',
+          text: '',
+          mediaName: 'photo.png',
+          sequence: 1,
+          createdAt: DateTime(2026, 11, 20),
+        ),
+      );
+      var linkRequests = 0;
+      final fixture = InterceptorsWrapper(
+        onRequest: (request, handler) {
+          linkRequests++;
+          handler.reject(DioException(requestOptions: request));
+        },
+      );
+      ApiClient().dio.interceptors.insert(0, fixture);
+      addTearDown(() => ApiClient().dio.interceptors.remove(fixture));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: LiveChatConversationView(
+            conversationId: 'c1',
+            repository: repository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final attachmentState = tester.state(find.byType(ChatAttachment));
+      expect(linkRequests, 1);
+      // Chưa có ảnh (test không tải mạng): ô giữ chỗ 4:3 đúng bề rộng tối đa
+      expect(
+        tester.getSize(find.byType(ChatAttachment)),
+        const Size(chatImageMaxWidth, chatImageMaxWidth * 3 / 4),
+      );
+      await tester.enterText(find.byType(TextField), 'Xin chào');
+      await tester.tap(find.byTooltip('Gửi tin nhắn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đang gửi'), findsNothing);
+      expect(find.byIcon(Icons.schedule), findsOneWidget);
+      expect(find.byTooltip('Đang gửi'), findsOneWidget);
+      final pendingRow = tester.element(
+        find.byKey(ValueKey('me:${repository.sendingClientId}')),
+      );
+      expect(
+        identical(tester.state(find.byType(ChatAttachment)), attachmentState),
+        isTrue,
+      );
+      expect(linkRequests, 1);
+      repository.sendGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.schedule), findsNothing);
+      expect(
+        identical(
+          tester.element(
+            find.byKey(ValueKey('me:${repository.sendingClientId}')),
+          ),
+          pendingRow,
+        ),
+        isTrue,
+      );
+      expect(
+        identical(tester.state(find.byType(ChatAttachment)), attachmentState),
+        isTrue,
+      );
+      expect(linkRequests, 1);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'chat information lists all discussed products and persists block and hide choices',
     (tester) async {
@@ -70,6 +416,7 @@ void main() {
           routerConfig: router,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
         ),
       );
       await tester.pumpAndSettle();
@@ -83,7 +430,8 @@ void main() {
       await tester.tap(find.text('Tin đang trao đổi'));
       await tester.pumpAndSettle();
       expect(find.text('Watch'), findsOneWidget);
-      await tester.pageBack();
+      // pageBack() tìm tooltip tiếng Anh "Back"; app test chạy tiếng Việt
+      await tester.tap(find.byType(BackButton).last);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Báo xấu'), 160);
       await tester.tap(find.text('Báo xấu'));
@@ -278,7 +626,7 @@ void main() {
     repository.failSend = true;
     expect(await cubit.send('Lỗi'), isFalse);
     expect(cubit.state.sendFailed, isTrue);
-    expect(cubit.state.messages.last.delivery, startsWith('Lỗi'));
+    expect(cubit.state.messages.last.isFailed, isTrue);
     await cubit.close();
   });
 
@@ -288,6 +636,9 @@ void main() {
     final repository = _FakeChatRepository();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
         home: LiveChatConversationView(
           conversationId: 'c1',
           repository: repository,
@@ -307,6 +658,50 @@ void main() {
     // Dừng hẹn giờ làm mới của cubit trước khi test kết thúc.
     await tester.pumpWidget(const SizedBox());
   });
+
+  test('offer note drops the price line in every app language', () {
+    expect(
+      offerNote('Giá bạn đề nghị: 1.800.000 ₫\nĐể mình giá này nhé'),
+      'Để mình giá này nhé',
+    );
+    expect(
+      offerNote('Your offer: 1,800,000 ₫\r\nCan you do this?'),
+      'Can you do this?',
+    );
+    expect(offerNote('Your offer: 1,800,000 ₫'), isEmpty);
+    // Tin thường giữ nguyên
+    expect(
+      offerNote('Giá bao nhiêu: còn bớt không?'),
+      'Giá bao nhiêu: còn bớt không?',
+    );
+  });
+
+  test(
+    'trade errors: Vietnamese keeps the server text, English maps the code',
+    () {
+      final vi = lookupAppLocalizations(const Locale('vi'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      const server = 'Hai bên chưa thống nhất giá.';
+      expect(chatApiErrorMessage('TRADE_CHANGED', server, vi), server);
+      expect(
+        chatApiErrorMessage('TRADE_CHANGED', server, en),
+        en.errTradeChanged,
+      );
+      expect(chatApiErrorMessage('CHAT_BLOCKED', null, vi), vi.errChatBlocked);
+      // Mã lạ ở tiếng Anh: không hiện câu tiếng Việt, để nơi gọi dùng câu chung
+      expect(chatApiErrorMessage('SOMETHING_NEW', server, en), isNull);
+      final error = DioException(
+        requestOptions: RequestOptions(),
+        response: Response(
+          requestOptions: RequestOptions(),
+          statusCode: 409,
+          data: {'code': 'SOMETHING_NEW', 'error': server},
+        ),
+      );
+      expect(tradeErrorText(error, en), en.tradeError);
+      expect(tradeErrorText(error, vi), server);
+    },
+  );
 }
 
 class _FakeChatRepository implements ChatRepository {
@@ -316,6 +711,8 @@ class _FakeChatRepository implements ChatRepository {
   ChatTrade? trade;
   final cursors = <int?>[];
   Completer<void>? gate;
+  Completer<void>? sendGate;
+  String? sendingClientId;
   bool failMessages = false, failSend = false;
   int listCalls = 0, reads = 0;
 
@@ -362,8 +759,12 @@ class _FakeChatRepository implements ChatRepository {
     int? offerPrice,
   }) async {
     if (failSend) throw Exception('offline');
+    sendingClientId = clientId;
+    if (sendGate != null) await sendGate!.future;
     final message = ChatMessage(
-      id: clientId,
+      id: 'saved-$clientId',
+      clientId: clientId,
+      sequence: messages.length + 1,
       senderId: 'me',
       text: text,
       createdAt: DateTime.now(),

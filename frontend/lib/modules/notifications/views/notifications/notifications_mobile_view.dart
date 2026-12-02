@@ -19,6 +19,7 @@ import '../../bloc/notifications/notifications_state.dart';
 import '../../models/notification_filter.dart';
 import 'widgets/notification_filter_chips.dart';
 import 'widgets/notification_section.dart';
+import 'package:restore/core/routes/app_link.dart';
 
 class NotificationsMobileView extends StatelessWidget {
   const NotificationsMobileView({super.key});
@@ -27,7 +28,7 @@ class NotificationsMobileView extends StatelessWidget {
   void _open(BuildContext context, NotificationModel item) {
     context.read<NotificationsCubit>().markRead(item);
     final link = item.link;
-    if (link != null && link.startsWith('/')) context.push(link);
+    if (link != null && link.startsWith('/')) openAppLinkOf(context, link);
   }
 
   Future<void> _delete(BuildContext context, NotificationModel item) async {

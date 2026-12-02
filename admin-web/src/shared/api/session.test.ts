@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Session } from './session';
+import { Session, mediaSrc } from './session';
 
 const admin = { fullName: 'Quản trị', email: 'admin@restore.test', permissions: ['admin:access'] };
 const ok = (data: unknown) => new Response(JSON.stringify({ success: true, data }), { status: 200 });
@@ -164,5 +164,49 @@ describe('Session', () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     await expect(session.logout()).rejects.toThrow(TypeError);
     await expect(session.call('/admin/me')).rejects.toThrow('Phiên đăng nhập đã kết thúc.');
+  });
+});
+
+describe('Ảnh chưa công khai', () => {
+  const signed = 'https://res.cloudinary.com/demo/image/authenticated/s--abc--/media/listings/x.png';
+
+  it('lưu trên Cloudinary: xin ?as=url kèm Bearer, nhận URL có chữ ký để đặt vào <img>', async () => {
+    const { session } = await Session.login('admin@restore.test', 'x', vi.fn());
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, data: { url: signed } }), {
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      }),
+    );
+    await expect(session.listingImage('x.png')).resolves.toEqual({ url: signed });
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toBe('/api/v1/listings/media/x.png?as=url');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer a1');
+    expect(mediaSrc({ url: signed }).src).toBe(signed);
+  });
+
+  it('lưu trên đĩa: nhận byte ảnh, hiện qua blob URL và giải phóng khi bỏ', async () => {
+    const { session } = await Session.login('admin@restore.test', 'x', vi.fn());
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png' } }));
+    const image = await session.feedImage('u_1.png');
+    expect('blob' in image && image.blob.size).toBe(3);
+    expect(fetchMock.mock.calls.at(-1)![0]).toBe('/api/v1/media/feeds/u_1.png?as=url');
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:1');
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const shown = mediaSrc(image);
+    expect(shown.src).toBe('blob:1');
+    shown.release();
+    expect(revoke).toHaveBeenCalledWith('blob:1');
+    create.mockRestore();
+    revoke.mockRestore();
+  });
+
+  it('JSON không có URL https thì báo lỗi, không đặt đường dẫn lạ vào <img>', async () => {
+    const { session } = await Session.login('admin@restore.test', 'x', vi.fn());
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, data: { url: 'javascript:alert(1)' } }), {
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    await expect(session.uploadedImage('posters', 'u_1.png')).rejects.toThrow('Không tải được ảnh.');
   });
 });

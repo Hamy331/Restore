@@ -43,7 +43,6 @@ export async function getMyStore(userId: string) {
     const pendingOrder = await storeRepository.findLatestPendingOrderSummary(tx, userId);
     return {
       package: withCredits(current.package),
-      category: current.category,
       endsAt: current.endsAt,
       periodMonths: current.periodMonths,
       businessDiscountPercent: await businessDiscount(tx, userId, now),
@@ -112,7 +111,7 @@ export async function subscribeWithCredits(userId: string, { packageId, periodMo
     const verb = quote.mode === 'UPGRADE' ? 'Nâng cấp' : quote.mode === 'RENEW' ? 'Gia hạn' : 'Mua';
     await spendCredits(tx, { userId, amount: quote.amount, note: `${verb} gói ${target.name} ${periodLabel(periodMonths)}` });
     const subscription = await storeRepository.upsertSubscription(tx, userId, {
-      packageId: target.id, categoryId: null, periodMonths, startsAt: now, endsAt: quote.endsAt,
+      packageId: target.id, periodMonths, startsAt: now, endsAt: quote.endsAt,
     });
     return { result: { ...quote, packageId: target.id, subscription }, planName: target.name };
   });
@@ -136,7 +135,7 @@ export async function createOrder(userId: string, { packageId, periodMonths }: S
     if (Number(price) <= 0) throw new AppError(409, 'PLAN_PERIOD_UNAVAILABLE', 'Gói này chưa bán theo kỳ đã chọn.', 'periodMonths');
     const discountPercent = await businessDiscount(tx, userId, new Date());
     const amount = Math.ceil((Number(price) * (100 - discountPercent)) / 100);
-    return storeRepository.createOrder(tx, { userId, packageId, categoryId: null, periodMonths, discountPercent, amount });
+    return storeRepository.createOrder(tx, { userId, packageId, periodMonths, discountPercent, amount });
   });
 }
 
@@ -156,7 +155,7 @@ export async function confirmOrder(actorId: string, id: string, reason: unknown)
     const old = await storeRepository.findSubscription(tx, order.userId);
     const base = old && old.endsAt > now && old.packageId === order.packageId ? old.endsAt : now;
     const subscription = await storeRepository.upsertSubscription(tx, order.userId, {
-      packageId: order.packageId, categoryId: null, periodMonths: order.periodMonths, startsAt: now,
+      packageId: order.packageId, periodMonths: order.periodMonths, startsAt: now,
       endsAt: new Date(base.getTime() + periodMs(order.periodMonths)),
     });
     await auditDecision(tx, 'STORE_ORDER', actorId, id, 'CONFIRM', reason, { status: 'PENDING' }, { status: 'CONFIRMED', amount: order.amount });

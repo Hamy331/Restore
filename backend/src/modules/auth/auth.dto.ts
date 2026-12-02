@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { emailBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from './auth.validator.js';
+import type { emailBody, googleBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from './auth.validator.js';
 
 /* Vào (suy ra từ schema). Kết quả trả ra do auth.service quyết định, giữ nguyên như API cũ. */
 
@@ -9,3 +9,4 @@ export type EmailInput = z.output<typeof emailBody>;
 export type OtpInput = z.output<typeof otpBody>;
 export type ResetPasswordInput = z.output<typeof resetPasswordBody>;
 export type RefreshTokenInput = z.output<typeof refreshTokenBody>;
+export type GoogleInput = z.output<typeof googleBody>;

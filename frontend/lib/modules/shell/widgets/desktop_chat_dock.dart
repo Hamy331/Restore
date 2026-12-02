@@ -19,9 +19,9 @@ import 'package:restore/modules/chat/widgets/desktop_conversation_list.dart';
 import 'desktop_chat_controller.dart';
 
 /// Cửa sổ chat nổi góc phải dưới (web desktop), kiểu Shopee:
-/// - Đóng: bong bóng ReStore AI ở trên, tab "Tin nhắn" dính mép dưới.
-/// - Mở: một cửa sổ chia đôi, trái là danh sách (ReStore AI ghim đầu),
-///   phải là cuộc trò chuyện đang chọn hoặc ReStore AI.
+/// - Đóng: bong bóng RoundStore AI ở trên, tab "Tin nhắn" dính mép dưới.
+/// - Mở: một cửa sổ chia đôi, trái là danh sách (RoundStore AI ghim đầu),
+///   phải là cuộc trò chuyện đang chọn hoặc RoundStore AI.
 class DesktopChatDock extends StatelessWidget {
   const DesktopChatDock({
     super.key,
@@ -233,8 +233,8 @@ class _Welcome extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 vi
-                    ? 'Chào mừng đến Tin nhắn Restore'
-                    : 'Welcome to Restore chat',
+                    ? 'Chào mừng đến Tin nhắn RoundStore'
+                    : 'Welcome to RoundStore chat',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -243,8 +243,8 @@ class _Welcome extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 vi
-                    ? 'Chọn một cuộc trò chuyện để nhắn với người bán, hoặc hỏi ReStore AI để tìm món phù hợp.'
-                    : 'Pick a conversation, or ask ReStore AI to find something for you.',
+                    ? 'Chọn một cuộc trò chuyện để nhắn với người bán, hoặc hỏi RoundStore AI để tìm món phù hợp.'
+                    : 'Pick a conversation, or ask RoundStore AI to find something for you.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -269,7 +269,7 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-/// Bong bóng ReStore AI khi cửa sổ chat đang đóng
+/// Bong bóng RoundStore AI khi cửa sổ chat đang đóng
 class _AiLauncher extends StatefulWidget {
   const _AiLauncher({required this.onTap});
   final VoidCallback onTap;

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/modules/listings/data/mock_favorite_store.dart';
 import 'package:restore/shared/data/listing_filter_mock_data.dart';
@@ -14,8 +15,9 @@ abstract class NearbyRepository {
   /// Số tin tối đa mỗi lượt tải
   static const int pageSize = 10;
 
-  /// Khu vực mặc định của tài khoản, dùng khi chưa lấy được GPS
-  Future<NearbyOrigin> getDefaultOrigin();
+  /// Khu vực mặc định của tài khoản (địa chỉ đã lưu mới dùng gần nhất), dùng
+  /// khi chưa lấy được GPS; null khi tài khoản chưa có địa chỉ nào
+  Future<NearbyOrigin?> getDefaultOrigin();
 
   /// Tin quanh [origin] theo [filter] (bán kính, danh mục, giá, tình trạng,
   /// kiểu giao dịch, sắp xếp),
@@ -36,7 +38,7 @@ class MockNearbyRepository implements NearbyRepository {
   final Duration latency;
 
   @override
-  Future<NearbyOrigin> getDefaultOrigin() async =>
+  Future<NearbyOrigin?> getDefaultOrigin() async =>
       NearbyOrigin.fromJson(NearbyMockData.defaultOrigin);
 
   @override
@@ -100,7 +102,8 @@ class MockNearbyRepository implements NearbyRepository {
 }
 
 /// Gọi backend:
-/// - `GET /users/me/location` → `{ data: { label, latitude, longitude } }`
+/// - `GET /users/me/location` → `{ data: { label, latitude, longitude } }`,
+///   `{ data: null }` khi chưa có địa chỉ đã lưu
 /// - `GET /listings?filter=nearby&latitude=&longitude=&radiusKm=&categoryId=
 ///   &minPrice=&maxPrice=&condition=&allowExchange=&page=&limit=`
 ///   → `{ data: [Listing + areaLabel, distanceKm, isFavorite], meta: { hasMore } }`
@@ -112,9 +115,17 @@ class ApiNearbyRepository implements NearbyRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<NearbyOrigin> getDefaultOrigin() async {
-    final data = (await _get('/users/me/location'))['data'];
-    if (data is! Map) throw const FormatException('Missing response data');
+  Future<NearbyOrigin?> getDefaultOrigin() async {
+    final Map<String, dynamic> json;
+    try {
+      json = await _get('/users/me/location');
+    } on DioException catch (error) {
+      // Server cũ chưa có route này: coi như chưa có khu vực mặc định
+      if (error.response?.statusCode == 404) return null;
+      rethrow;
+    }
+    final data = json['data'];
+    if (data is! Map) return null;
     return NearbyOrigin.fromJson(Map<String, dynamic>.from(data));
   }
 

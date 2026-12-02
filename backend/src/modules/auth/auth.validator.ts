@@ -99,6 +99,13 @@ export const resetPasswordBody = z.unknown().transform((body) => {
   return { resetToken: token(b.resetToken, 'resetToken'), newPassword: strongPassword(b.newPassword, 'newPassword') };
 });
 
+/** POST /auth/google: ID token Firebase (JWT, thường dưới 2 KB) */
+export const googleBody = z.unknown().transform((body) => {
+  const idToken = token(fieldsOf(body).idToken, 'idToken');
+  if (idToken.length > 4096) throw new AppError(422, 'TOKEN_REQUIRED', 'Phiên xác thực không hợp lệ.', 'idToken');
+  return { idToken };
+});
+
 /** POST /auth/refresh, /auth/logout */
 /** Web quản trị không gửi refreshToken trong body mà dùng cookie httpOnly (xem auth.controller) */
 export const refreshTokenBody = z.unknown().transform((body) => {

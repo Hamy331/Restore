@@ -7,7 +7,6 @@ export const DEAL_TYPES = ['buy', 'exchange'] as const;
 export type DealType = (typeof DEAL_TYPES)[number];
 
 export const AREA_LEVELS = ['province', 'ward'] as const;
-export type AreaLevel = (typeof AREA_LEVELS)[number];
 
 /** Số thông báo tối đa của một người */
 export const MAX_ALERTS_PER_USER = 20;

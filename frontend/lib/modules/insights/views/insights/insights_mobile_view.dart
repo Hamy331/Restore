@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -19,13 +18,15 @@ import 'widgets/insight_card.dart';
 import 'widgets/insight_kpi_tile.dart';
 import 'widgets/insight_top_listings.dart';
 import 'widgets/insight_views_chart.dart';
+import 'package:restore/core/routes/app_link.dart';
 
 class InsightsMobileView extends StatelessWidget {
   const InsightsMobileView({super.key});
   Future<void> _push(BuildContext context, String location) async {
     final cubit = context.read<InsightsCubit>();
-    await context.push(location);
-    await cubit.refresh();
+    // Sang tab chính (VD Bảng tin) thì trang này đã rời đi: không làm mới
+    final returned = await openAppLinkOf(context, location);
+    if (returned && !cubit.isClosed) await cubit.refresh();
   }
 
   @override

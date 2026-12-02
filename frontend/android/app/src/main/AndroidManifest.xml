@@ -1,9 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Vị trí gần đúng cho tính năng "mua hàng gần bạn" (geolocator) -->
+    <!-- Vị trí cho tính năng "mua hàng gần bạn" (geolocator). Cần FINE: chỉ có
+         COARSE thì Android 12+ làm mờ vị trí tới 2-3 km, lệch hẳn sang phường khác -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
-        android:label="ReStore"
+        android:label="RoundStore"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <!-- Icon trắng nhỏ và màu cho thông báo push (FCM) -->

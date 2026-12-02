@@ -59,3 +59,36 @@ test('saved addresses: remembered from listings, deduped, max 5, rename, delete'
   assert.equal((await api.get('/users/me/addresses', { token: tokens.buyer })).body.data.length, 4);
   assert.deepEqual((await api.get('/users/me/addresses', { token: tokens.seller })).body.data, []);
 });
+
+/** Khu vực mặc định của trang Gần bạn: địa chỉ đã lưu mới dùng gần nhất, null khi sổ địa chỉ trống */
+test('default location: latest saved address, null when none', async () => {
+  const { api, tokens } = ctx;
+  assert.equal((await api.get('/users/me/location')).status, 401);
+  const none = await api.get('/users/me/location', { token: tokens.admin });
+  assert.equal(none.status, 200, JSON.stringify(none.body));
+  assert.equal(none.body.data, null);
+
+  assert.equal((await api.post('/users/me/addresses', { token: tokens.admin, body: address('26740', '5 Pasteur') })).status, 200);
+  let location = (await api.get('/users/me/location', { token: tokens.admin })).body.data;
+  let latest = (await api.get('/users/me/addresses', { token: tokens.admin })).body.data[0];
+  assert.deepEqual(location, {
+    addressId: latest.id,
+    label: `${latest.ward.name}, ${latest.province.name}`,
+    latitude: latest.latitude,
+    longitude: latest.longitude,
+  });
+  assert.ok(location.label.startsWith('Phường Sài Gòn, '));
+
+  // Dùng địa chỉ khác thì khu vực mặc định đổi theo
+  assert.equal((await api.post('/users/me/addresses', { token: tokens.admin, body: address('25747', '7 Yersin') })).status, 200);
+  location = (await api.get('/users/me/location', { token: tokens.admin })).body.data;
+  latest = (await api.get('/users/me/addresses', { token: tokens.admin })).body.data[0];
+  assert.equal(latest.wardCode, '25747');
+  assert.equal(location.addressId, latest.id);
+
+  // Xoá hết thì quay về null
+  for (const item of (await api.get('/users/me/addresses', { token: tokens.admin })).body.data) {
+    assert.equal((await api.delete(`/users/me/addresses/${item.id}`, { token: tokens.admin })).status, 204);
+  }
+  assert.equal((await api.get('/users/me/location', { token: tokens.admin })).body.data, null);
+});

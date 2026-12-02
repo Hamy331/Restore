@@ -29,7 +29,7 @@ test('plans: buy, upgrade with credit for unused days, renew, no downgrade', asy
   assert.deepEqual([bought.mode, bought.amount], ['NEW', 49]);
   assert.equal(await wallet(), 451);
   const basic = expect('me basic', await api.get('/stores/me', { token })).body.data;
-  assert.deepEqual([basic.package.tier, basic.category, basic.periodMonths], ['BASIC', null, 1]);
+  assert.deepEqual([basic.package.tier, basic.periodMonths], ['BASIC', 1]);
 
   // Nâng cấp ngay: trừ giá trị còn lại của gói cũ (gần trọn 1 tháng Basic = 48 xu)
   const upgrade = expect('quote upgrade', await api.get('/stores/quote?packageId=pro', { token })).body.data;

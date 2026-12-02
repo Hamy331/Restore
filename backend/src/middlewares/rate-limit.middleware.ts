@@ -127,6 +127,20 @@ export function createAuthRateLimits(store = new MemoryRateStore()) {
         message: 'Thiết bị này đã đăng nhập sai quá nhiều lần.',
       },
     ], store),
+    /**
+     * Đăng nhập Google: 20 lần lỗi / 15 phút và 60 lần / giờ cho mỗi IP
+     * (token Google không đoán được, chỉ chặn gọi dồn và tạo tài khoản hàng loạt)
+     */
+    google: rateLimit([
+      {
+        name: 'google-fail-ip', limit: 20, windowMs: 15 * MINUTE, onlyFailures: true, key: clientIp,
+        message: 'Thiết bị này đăng nhập Google lỗi quá nhiều lần.',
+      },
+      {
+        name: 'google-ip', limit: 60, windowMs: HOUR, key: clientIp,
+        message: 'Có quá nhiều lần đăng nhập Google từ thiết bị này.',
+      },
+    ], store),
     /** Tạo tài khoản rác: 5 tài khoản / giờ cho mỗi IP */
     register: rateLimit([{
       name: 'register-ip', limit: 5, windowMs: HOUR, onlySuccesses: true, key: clientIp,

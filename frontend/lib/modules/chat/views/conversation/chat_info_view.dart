@@ -96,7 +96,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
           'evidence': 'Hội thoại $id\n$detail',
         },
       );
-      if (mounted) _notice('Đã gửi báo cáo đến ReStore.');
+      if (mounted) _notice('Đã gửi báo cáo đến RoundStore.');
     } catch (_) {
       if (mounted) {
         _notice(

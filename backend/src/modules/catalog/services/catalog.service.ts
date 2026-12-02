@@ -4,6 +4,7 @@ import { toCategoryDto } from '../catalog.dto.js';
 import * as catalogRepository from '../repositories/catalog.repository.js';
 import { CATEGORY_ORDER, Coordinates, MAX_REVERSE_GEOCODE_KM, Unit } from '../catalog.type.js';
 import { wardCodeAt } from '../location.geo.js';
+import { foldSpaces } from '../../../common/text/vietnamese.js';
 
 /* ---------- Địa lý (dùng chung với home, listings) ---------- */
 
@@ -73,8 +74,7 @@ export function listWards(provinceCode: string) {
 }
 
 /** Chữ thường, bỏ dấu tiếng Việt (kể cả đ), gộp khoảng trắng */
-const fold = (input: string) =>
-  input.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+const fold = foldSpaces;
 
 /** Khu vực để chọn (trang chọn khu vực, Gần bạn): tỉnh/thành hoặc phường/xã kèm tâm */
 export type AreaOption = { code: string; name: string; shortName?: string; level: string; parentName?: string; center: Coordinates };
