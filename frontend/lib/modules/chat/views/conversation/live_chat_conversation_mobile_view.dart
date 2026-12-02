@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,10 +22,12 @@ import '../../bloc/conversation/conversation_cubit.dart';
 import '../../bloc/conversation/conversation_state.dart';
 import '../../models/chat_models.dart';
 import '../../widgets/trade_panel.dart';
+import '../../utils/chat_error_text.dart';
 import '../../widgets/chat_product_preview.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
 import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
+import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
 
 /// Chỉ giữ controller của ô soạn tin và danh sách; dữ liệu nằm ở cubit.
 class LiveChatConversationMobileView extends StatefulWidget {
@@ -137,7 +140,9 @@ class _LiveChatConversationMobileViewState
           ).hasMatch(file.name);
       final limit = video ? 25 : 5;
       if (await file.length() > limit * 1024 * 1024) {
-        if (mounted) notice('Tệp vượt quá $limit MB.');
+        if (mounted) {
+          notice(AppLocalizations.of(context)!.chatFileTooLarge(limit));
+        }
         return;
       }
       if (mounted) {
@@ -147,7 +152,7 @@ class _LiveChatConversationMobileViewState
         });
       }
     } catch (_) {
-      if (mounted) notice('Không mở được tệp hoặc địa chỉ. Vui lòng thử lại.');
+      if (mounted) notice(AppLocalizations.of(context)!.chatPickFailed);
     }
   }
 
@@ -202,12 +207,13 @@ class _LiveChatConversationMobileViewState
         if (!mounted) return;
         setState(() => attachment = null);
         cubit.acceptMessage(message);
+        scrollToLatest();
       } catch (error) {
         if (mounted) {
           notice(
             error is DioException && error.response?.statusCode == 415
-                ? 'Chọn ảnh JPEG, PNG, WebP hoặc video MP4, MOV, WebM.'
-                : 'Gửi tệp thất bại. Bấm gửi để thử lại.',
+                ? AppLocalizations.of(context)!.chatUnsupportedFile
+                : AppLocalizations.of(context)!.chatUploadFailed,
           );
         }
         return;
@@ -221,9 +227,21 @@ class _LiveChatConversationMobileViewState
       final listingId = quoted?.id;
       composer.clear();
       setState(() => quoted = null);
-      await cubit.send(text, listingId: listingId);
+      final delivery = cubit.send(text, listingId: listingId);
+      scrollToLatest();
+      await delivery;
     }
-    if (scrollController.hasClients) scrollController.jumpTo(0);
+  }
+
+  void scrollToLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scrollController.hasClients) return;
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
@@ -237,8 +255,8 @@ class _LiveChatConversationMobileViewState
           listener: (context, state) {
             if (state.sendFailed) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Không gửi được tin nhắn. Thử lại nhé.'),
+                SnackBar(
+                  content: Text(AppLocalizations.of(context)!.chatSendFailed),
                 ),
               );
             }
@@ -246,8 +264,34 @@ class _LiveChatConversationMobileViewState
           builder: (context, state) {
             final person = state.conversation?.otherUser;
             final trade = state.conversation?.trade;
+            final messages = state.messages;
+            final canTrade =
+                state.conversation?.blocked == false && trade != null;
+            final hasOfferRow =
+                trade?.offer != null &&
+                messages.any((m) => m.offerId == trade!.offer!.id);
+            final showTradeRow =
+                canTrade &&
+                trade.agreement == null &&
+                ((!hasOfferRow &&
+                        (trade.offer != null || trade.agreement != null)) ||
+                    trade.canOffer);
+            final extraRows = showTradeRow ? 1 : 0;
+            Widget tradePanel({bool offerContentShown = false}) => TradePanel(
+              key: ValueKey('trade-${trade!.contextId}-${trade.offer?.id}'),
+              trade: trade,
+              conversation: state.conversation!,
+              refresh: () => cubit.load(silent: true),
+              embedded: true,
+              offerContentShown: offerContentShown,
+            );
             // Tin cuối mình gửi: hiện trạng thái Đã gửi / Đã xem
-            final lastMine = state.messages.where(state.isMine).lastOrNull;
+            final lastMine = messages.where(state.isMine).lastOrNull;
+            final messageIndices = {
+              for (var i = 0; i < messages.length; i++)
+                messages[i].rowKey: messages.length - 1 - i + extraRows,
+              if (showTradeRow) 'inline-trade': 0,
+            };
             return Column(
               children: [
                 Material(
@@ -259,7 +303,7 @@ class _LiveChatConversationMobileViewState
                     child: Row(
                       children: [
                         IconButton(
-                          tooltip: 'Quay lại',
+                          tooltip: AppLocalizations.of(context)!.back,
                           onPressed:
                               widget.onBack ??
                               () {
@@ -274,7 +318,7 @@ class _LiveChatConversationMobileViewState
                         if (person != null) _Header(person: person),
                         if (state.conversation case final chat?)
                           IconButton(
-                            tooltip: 'Thông tin hội thoại',
+                            tooltip: AppLocalizations.of(context)!.chatInfo,
                             icon: const Icon(Icons.format_list_bulleted),
                             onPressed: () => manage(chat),
                           ),
@@ -285,6 +329,7 @@ class _LiveChatConversationMobileViewState
                 const Divider(height: 1, color: Color(0xFFF0F2F5)),
                 if (trade?.product case final product?)
                   Container(
+                    key: const ValueKey('chat-product-header'),
                     margin: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -302,34 +347,41 @@ class _LiveChatConversationMobileViewState
                         ),
                       ],
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: ChatProductPreview(
-                            product: product,
-                            onTap: () =>
-                                context.push('/listings/${product.id}'),
+                        ChatProductPreview(
+                          product: product,
+                          priceLabel: trade!.agreement == null
+                              ? null
+                              : '${AppLocalizations.of(context)!.offerAcceptedStatus} · ${CurrencyFormatter.formatVnd(trade.agreement!.price, locale: Localizations.localeOf(context).toLanguageTag())}',
+                          priceColor: trade.agreement == null
+                              ? null
+                              : AppColors.success,
+                          onTap: () => context.push(
+                            ProductDetailView.location(product.id),
                           ),
                         ),
-                        if (trade!.canOffer &&
-                            state.conversation?.blocked == false) ...[
-                          const SizedBox(width: 8),
-                          FilledButton(
-                            onPressed: openingOffer
-                                ? null
-                                : () => offer(product),
-                            child: Text(
-                              AppLocalizations.of(context)!.productOfferTitle,
-                            ),
+                        if (canTrade && trade.agreement != null) ...[
+                          const SizedBox(height: 8),
+                          TradePanel(
+                            key: ValueKey('agreed-header-${trade.contextId}'),
+                            trade: trade,
+                            conversation: state.conversation!,
+                            refresh: () => cubit.load(silent: true),
+                            embedded: true,
+                            showAgreementSummary: false,
                           ),
                         ],
                       ],
                     ),
                   ),
-                if (state.conversation?.blocked == false &&
-                    state.conversation?.trade != null)
+                if (canTrade &&
+                    trade.agreement != null &&
+                    trade.product == null)
                   TradePanel(
-                    trade: trade!,
+                    key: ValueKey('agreed-header-${trade.contextId}'),
+                    trade: trade,
                     conversation: state.conversation!,
                     refresh: () => cubit.load(silent: true),
                   ),
@@ -340,8 +392,8 @@ class _LiveChatConversationMobileViewState
                     child: Center(
                       child: TextButton(
                         onPressed: cubit.load,
-                        child: const Text(
-                          'Không tải được cuộc trò chuyện. Thử lại',
+                        child: Text(
+                          AppLocalizations.of(context)!.chatLoadFailed,
                         ),
                       ),
                     ),
@@ -355,33 +407,82 @@ class _LiveChatConversationMobileViewState
                         controller: scrollController,
                         padding: const EdgeInsets.all(14),
                         reverse: true,
+                        findChildIndexCallback: (key) => key is ValueKey<String>
+                            ? messageIndices[key.value]
+                            : null,
                         itemCount:
-                            state.messages.length + (state.hasOlder ? 1 : 0),
+                            messages.length +
+                            extraRows +
+                            (state.hasOlder ? 1 : 0),
                         itemBuilder: (_, offset) {
-                          if (offset == state.messages.length) {
+                          if (showTradeRow && offset == 0) {
+                            return Align(
+                              key: const ValueKey('inline-trade'),
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 320,
+                                ),
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.actionSoft,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (!hasOfferRow) tradePanel(),
+                                    if (trade.canOffer && trade.product != null)
+                                      FilledButton(
+                                        onPressed: openingOffer
+                                            ? null
+                                            : () => offer(trade.product!),
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.productOfferTitle,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                          final messageOffset = offset - extraRows;
+                          if (messageOffset == messages.length) {
                             return TextButton(
                               onPressed: () async {
                                 try {
                                   await cubit.older();
                                 } catch (_) {
                                   if (mounted) {
-                                    notice('Không tải được tin nhắn cũ.');
+                                    notice(
+                                      // context của State (đã kiểm mounted),
+                                      // không phải context của builder
+                                      AppLocalizations.of(
+                                        this.context,
+                                      )!.chatOlderFailed,
+                                    );
                                   }
                                 }
                               },
-                              child: const Text('Xem tin nhắn trước'),
+                              child: Text(
+                                AppLocalizations.of(context)!.chatShowOlder,
+                              ),
                             );
                           }
-                          final index = state.messages.length - 1 - offset;
-                          final message = state.messages[index];
+                          final index = messages.length - 1 - messageOffset;
+                          final message = messages[index];
                           final first =
                               index == 0 ||
                               !DateUtils.isSameDay(
                                 message.createdAt,
-                                state.messages[index - 1].createdAt,
+                                messages[index - 1].createdAt,
                               );
                           return Column(
-                            key: ValueKey(message.id),
+                            key: ValueKey(message.rowKey),
                             children: [
                               if (first)
                                 Padding(
@@ -401,9 +502,22 @@ class _LiveChatConversationMobileViewState
                                   ),
                                 ),
                               _MessageBubble(
+                                key: const ValueKey('message-bubble'),
                                 message: message,
                                 thread: cubit.conversationId,
                                 mine: state.isMine(message),
+                                offerAccepted:
+                                    canTrade &&
+                                    trade.agreement != null &&
+                                    trade.offer != null &&
+                                    message.offerId == trade.offer!.id,
+                                tradePanel:
+                                    canTrade &&
+                                        trade.agreement == null &&
+                                        trade.offer != null &&
+                                        message.offerId == trade.offer!.id
+                                    ? tradePanel(offerContentShown: true)
+                                    : null,
                                 // Tin cuối mình gửi: Đã gửi / Đã xem
                                 seen:
                                     message.delivery == null &&
@@ -417,7 +531,9 @@ class _LiveChatConversationMobileViewState
                                 onOpenProduct: message.product == null
                                     ? null
                                     : () => context.push(
-                                        '/listings/${message.product!.id}',
+                                        ProductDetailView.location(
+                                          message.product!.id,
+                                        ),
                                       ),
                               ),
                             ],
@@ -427,11 +543,13 @@ class _LiveChatConversationMobileViewState
                     ),
                   ),
                 if (state.conversation?.blocked == true)
-                  const SafeArea(
+                  SafeArea(
                     top: false,
                     child: Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Text('Nhắn tin đã bị chặn.'),
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        AppLocalizations.of(context)!.chatBlockedNotice,
+                      ),
                     ),
                   )
                 else ...[
@@ -467,17 +585,21 @@ class _LiveChatConversationMobileViewState
                       children: [
                         PopupMenuButton<String>(
                           icon: const Icon(Icons.add_circle_outline),
-                          tooltip: 'Đính kèm',
+                          tooltip: AppLocalizations.of(context)!.chatAttach,
                           enabled: !uploading && person != null,
                           onSelected: choose,
-                          itemBuilder: (_) => const [
+                          itemBuilder: (_) => [
                             PopupMenuItem(
                               value: 'media',
-                              child: Text('Hình và video'),
+                              child: Text(
+                                AppLocalizations.of(context)!.chatAttachMedia,
+                              ),
                             ),
                             PopupMenuItem(
                               value: 'address',
-                              child: Text('Gửi địa chỉ'),
+                              child: Text(
+                                AppLocalizations.of(context)!.chatSendAddress,
+                              ),
                             ),
                           ],
                         ),
@@ -487,8 +609,10 @@ class _LiveChatConversationMobileViewState
                             controller: composer,
                             textInputAction: TextInputAction.send,
                             onSubmitted: (_) => send(),
-                            decoration: const InputDecoration(
-                              hintText: 'Nhắn tin...',
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.of(
+                                context,
+                              )!.chatInputHint,
                               fillColor: AppColors.surface,
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.all(
@@ -510,7 +634,9 @@ class _LiveChatConversationMobileViewState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Gửi tin nhắn',
+                          tooltip: AppLocalizations.of(
+                            context,
+                          )!.chatSendMessage,
                           onPressed: uploading || person == null ? null : send,
                           icon: uploading
                               ? const SizedBox.square(
@@ -569,7 +695,7 @@ class _Header extends StatelessWidget {
                   fontSize: 11,
                   color: person.isOnline
                       ? const Color(0xFF22A06B)
-                      : const Color(0xFF70695F),
+                      : AppColors.textSecondary,
                 ),
               ),
             ],
@@ -580,13 +706,26 @@ class _Header extends StatelessWidget {
   );
 }
 
+/// Dòng đầu `<nhãn giá>: <giá>` do form trả giá ghép vào tin, theo ngôn ngữ
+/// của người gửi: lấy nhãn từ mọi ngôn ngữ app hỗ trợ thay vì viết cứng.
+final RegExp _offerPriceLine = RegExp(
+  '^(?:${AppLocalizations.supportedLocales.map((locale) => RegExp.escape(lookupAppLocalizations(locale).productOfferAmountLabel)).join('|')}):[^\\r\\n]*(?:\\r?\\n|\$)',
+);
+
+/// Lời nhắn của tin trả giá, đã bỏ dòng giá (giá hiện riêng từ offerPrice)
+@visibleForTesting
+String offerNote(String text) => text.replaceFirst(_offerPriceLine, '').trim();
+
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
+    super.key,
     required this.message,
     required this.mine,
     required this.thread,
     this.onOpenProduct,
     this.seen,
+    this.tradePanel,
+    this.offerAccepted = false,
   });
   final ChatMessage message;
   final bool mine;
@@ -595,14 +734,18 @@ class _MessageBubble extends StatelessWidget {
 
   /// Chỉ có ở tin cuối mình gửi: true "Đã xem", false "Đã gửi"
   final bool? seen;
+  final Widget? tradePanel;
+  final bool offerAccepted;
 
   @override
   Widget build(BuildContext context) {
     final time = message.createdAt;
+    final isOffer = message.offerAmount != null;
+    final note = offerNote(message.text);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 285),
+        constraints: BoxConstraints(maxWidth: isOffer ? 320 : 285),
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
         decoration: BoxDecoration(
@@ -612,22 +755,72 @@ class _MessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (message.delivery case final status?)
-              TextButton(
-                onPressed: message.retryable
-                    ? () => context.read<ConversationCubit>().retry(message.id)
-                    : null,
-                child: Text(status),
-              ),
             if (message.product case final product?) ...[
               ChatProductPreview(
                 product: product,
                 compact: true,
+                priceColor: isOffer ? AppColors.textSecondary : null,
+                priceStrikethrough: offerAccepted,
                 onTap: onOpenProduct,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: isOffer ? 16 : 8),
             ],
-            if (message.mediaName != null)
+            if (offerAccepted) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  AppLocalizations.of(context)!.offerAcceptedStatus,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.success),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  CurrencyFormatter.formatVnd(
+                    message.offerAmount!,
+                    locale: Localizations.localeOf(context).toLanguageTag(),
+                  ),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+            ] else if (isOffer) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  note.isEmpty
+                      ? AppLocalizations.of(context)!.sellerOfferNote
+                      : note,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  CurrencyFormatter.formatVnd(
+                    message.offerAmount!,
+                    locale: Localizations.localeOf(context).toLanguageTag(),
+                  ),
+                  key: ValueKey('offer-price-${message.id}'),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+              if (tradePanel != null) ...[
+                const SizedBox(height: 12),
+                tradePanel!,
+              ],
+            ] else if (message.mediaName != null)
               ChatAttachment(thread: thread, message: message)
             else if (message.product != null)
               Align(alignment: Alignment.centerLeft, child: Text(message.text))
@@ -648,19 +841,57 @@ class _MessageBubble extends StatelessWidget {
                   ].join(' | '),
                   style: const TextStyle(
                     fontSize: 10,
-                    color: Color(0xFF70695F),
+                    color: AppColors.textSecondary,
                   ),
                 ),
+                if (mine && message.isSending) ...[
+                  const SizedBox(width: 4),
+                  Tooltip(
+                    message: AppLocalizations.of(context)!.chatMessageSending,
+                    child: const Icon(
+                      Icons.schedule,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 if (seen == true) ...[
                   const SizedBox(width: 3),
                   const Icon(
                     Icons.check_circle,
                     size: 11,
-                    color: Color(0xFF70695F),
+                    color: AppColors.textSecondary,
                   ),
                 ],
               ],
             ),
+            if (message.isFailed)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: InkWell(
+                  onTap: message.retryable
+                      ? () =>
+                            context.read<ConversationCubit>().retry(message.id)
+                      : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Text(
+                      AppLocalizations.of(context)!.chatSendError(
+                        chatApiErrorMessage(
+                              message.failureCode,
+                              message.failureMessage,
+                              AppLocalizations.of(context)!,
+                            ) ??
+                            AppLocalizations.of(context)!.chatTapToRetry,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

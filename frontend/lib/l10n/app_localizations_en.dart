@@ -6087,6 +6087,160 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get offerAcceptedStatus => 'Offer accepted';
+
+  @override
+  String get reviewAfterDealHint => 'Leave a review after your deal.';
+
+  @override
+  String get chatMessageSending => 'Sending';
+
+  @override
+  String get chatReloadFile => 'Reload file';
+
+  @override
+  String get chatReloadImage => 'Reload image';
+
+  @override
+  String chatFileTooLarge(int limit) {
+    return 'The file is over $limit MB.';
+  }
+
+  @override
+  String get chatPickFailed =>
+      'Couldn\'t open the file or address. Please try again.';
+
+  @override
+  String get chatUnsupportedFile =>
+      'Choose a JPEG, PNG or WebP image, or an MP4, MOV or WebM video.';
+
+  @override
+  String get chatUploadFailed =>
+      'Couldn\'t send the file. Tap send to try again.';
+
+  @override
+  String get chatSendFailed => 'Couldn\'t send the message. Please try again.';
+
+  @override
+  String chatSendError(String reason) {
+    return 'Failed · $reason';
+  }
+
+  @override
+  String get chatTapToRetry => 'Tap to retry';
+
+  @override
+  String get chatInfo => 'Conversation info';
+
+  @override
+  String get chatLoadFailed => 'Couldn\'t load the conversation. Try again';
+
+  @override
+  String get chatOlderFailed => 'Couldn\'t load older messages.';
+
+  @override
+  String get chatShowOlder => 'Show earlier messages';
+
+  @override
+  String get chatBlockedNotice => 'Messaging is blocked.';
+
+  @override
+  String get chatAttach => 'Attach';
+
+  @override
+  String get chatAttachMedia => 'Photos and videos';
+
+  @override
+  String get chatSendAddress => 'Send address';
+
+  @override
+  String get chatInputHint => 'Message...';
+
+  @override
+  String get chatSendMessage => 'Send message';
+
+  @override
+  String get chatWatchVideo => 'Watch video';
+
+  @override
+  String get chatVideoTitle => 'Video';
+
+  @override
+  String get chatOpenInPlayer => 'Open in the device player';
+
+  @override
+  String get chatVideoOpenFailed => 'This device can\'t open this video.';
+
+  @override
+  String get chatVideoPlay => 'Play';
+
+  @override
+  String get chatVideoPause => 'Pause';
+
+  @override
+  String get errTradeChanged => 'This deal has changed. Reopen the chat.';
+
+  @override
+  String get errTradeForbidden => 'You can\'t do this.';
+
+  @override
+  String get errReviewClosed => 'The review period for this deal has ended.';
+
+  @override
+  String get errReviewLocked =>
+      'This review is public and can no longer be edited.';
+
+  @override
+  String get errInvalidReview => 'Check the stars, comment and tags.';
+
+  @override
+  String get errReplyNotAllowed => 'You can\'t reply to this review.';
+
+  @override
+  String get errInvalidReply => 'Replies must be 1–500 characters.';
+
+  @override
+  String get errOfferNotFound => 'Offer not found.';
+
+  @override
+  String get errOfferExpired => 'This offer has expired.';
+
+  @override
+  String get errOfferAgreed =>
+      'A price has already been agreed for this listing.';
+
+  @override
+  String get errOfferPending =>
+      'You already have a pending offer. Withdraw it before sending a new price.';
+
+  @override
+  String get errOfferLimit =>
+      'You\'ve sent too many offers for this listing. Try again in 24 hours.';
+
+  @override
+  String get errInvalidOffer => 'Invalid offer price.';
+
+  @override
+  String get errOfferOwnListing =>
+      'You can\'t make an offer on your own listing.';
+
+  @override
+  String get errListingUnavailable => 'This listing is no longer available.';
+
+  @override
+  String get errStatusChange =>
+      'The listing status can\'t be changed this way.';
+
+  @override
+  String get errConversationNotFound => 'Conversation not found.';
+
+  @override
+  String get errChatBlocked => 'Messaging is blocked in this conversation.';
+
+  @override
+  String get errInvalidMessage => 'Messages must be 1–2000 characters.';
+
+  @override
   String reviewOpenUntil(String date) {
     return 'Review before $date';
   }

@@ -5981,6 +5981,156 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get offerAcceptedStatus => 'Đã thống nhất giá';
+
+  @override
+  String get reviewAfterDealHint => 'Hãy đánh giá sau khi giao dịch.';
+
+  @override
+  String get chatMessageSending => 'Đang gửi';
+
+  @override
+  String get chatReloadFile => 'Tải lại tệp';
+
+  @override
+  String get chatReloadImage => 'Tải lại ảnh';
+
+  @override
+  String chatFileTooLarge(int limit) {
+    return 'Tệp vượt quá $limit MB.';
+  }
+
+  @override
+  String get chatPickFailed =>
+      'Không mở được tệp hoặc địa chỉ. Vui lòng thử lại.';
+
+  @override
+  String get chatUnsupportedFile =>
+      'Chọn ảnh JPEG, PNG, WebP hoặc video MP4, MOV, WebM.';
+
+  @override
+  String get chatUploadFailed => 'Gửi tệp thất bại. Bấm gửi để thử lại.';
+
+  @override
+  String get chatSendFailed => 'Không gửi được tin nhắn. Thử lại nhé.';
+
+  @override
+  String chatSendError(String reason) {
+    return 'Lỗi · $reason';
+  }
+
+  @override
+  String get chatTapToRetry => 'Chạm để thử lại';
+
+  @override
+  String get chatInfo => 'Thông tin hội thoại';
+
+  @override
+  String get chatLoadFailed => 'Không tải được cuộc trò chuyện. Thử lại';
+
+  @override
+  String get chatOlderFailed => 'Không tải được tin nhắn cũ.';
+
+  @override
+  String get chatShowOlder => 'Xem tin nhắn trước';
+
+  @override
+  String get chatBlockedNotice => 'Nhắn tin đã bị chặn.';
+
+  @override
+  String get chatAttach => 'Đính kèm';
+
+  @override
+  String get chatAttachMedia => 'Hình và video';
+
+  @override
+  String get chatSendAddress => 'Gửi địa chỉ';
+
+  @override
+  String get chatInputHint => 'Nhắn tin...';
+
+  @override
+  String get chatSendMessage => 'Gửi tin nhắn';
+
+  @override
+  String get chatWatchVideo => 'Xem video';
+
+  @override
+  String get chatVideoTitle => 'Video';
+
+  @override
+  String get chatOpenInPlayer => 'Mở bằng trình phát trên thiết bị';
+
+  @override
+  String get chatVideoOpenFailed => 'Thiết bị không mở được video này.';
+
+  @override
+  String get chatVideoPlay => 'Phát';
+
+  @override
+  String get chatVideoPause => 'Tạm dừng';
+
+  @override
+  String get errTradeChanged => 'Giao dịch đã thay đổi. Hãy mở lại đoạn chat.';
+
+  @override
+  String get errTradeForbidden => 'Bạn không thể thực hiện thao tác này.';
+
+  @override
+  String get errReviewClosed => 'Đã hết thời hạn đánh giá cho giao dịch này.';
+
+  @override
+  String get errReviewLocked => 'Đánh giá đã công khai nên không sửa được.';
+
+  @override
+  String get errInvalidReview =>
+      'Vui lòng kiểm tra số sao, nhận xét và tiêu chí.';
+
+  @override
+  String get errReplyNotAllowed => 'Không thể phản hồi đánh giá này.';
+
+  @override
+  String get errInvalidReply => 'Phản hồi cần 1–500 ký tự.';
+
+  @override
+  String get errOfferNotFound => 'Không tìm thấy đề nghị.';
+
+  @override
+  String get errOfferExpired => 'Đề nghị đã hết hiệu lực.';
+
+  @override
+  String get errOfferAgreed => 'Hai bên đã thống nhất giá cho tin này.';
+
+  @override
+  String get errOfferPending =>
+      'Bạn đã có đề nghị đang chờ. Thu hồi đề nghị đó trước khi gửi giá mới.';
+
+  @override
+  String get errOfferLimit =>
+      'Bạn đã gửi quá nhiều đề nghị cho tin này. Thử lại sau 24 giờ.';
+
+  @override
+  String get errInvalidOffer => 'Giá đề nghị không hợp lệ.';
+
+  @override
+  String get errOfferOwnListing => 'Bạn không thể trả giá tin của chính mình.';
+
+  @override
+  String get errListingUnavailable => 'Tin đăng không còn khả dụng.';
+
+  @override
+  String get errStatusChange => 'Không thể đổi trạng thái tin theo cách này.';
+
+  @override
+  String get errConversationNotFound => 'Không tìm thấy cuộc trò chuyện.';
+
+  @override
+  String get errChatBlocked => 'Đã chặn nhắn tin trong hội thoại này.';
+
+  @override
+  String get errInvalidMessage => 'Tin nhắn phải có 1–2000 ký tự.';
+
+  @override
   String reviewOpenUntil(String date) {
     return 'Đánh giá trước $date';
   }

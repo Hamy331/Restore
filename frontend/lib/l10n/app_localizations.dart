@@ -10382,6 +10382,288 @@ abstract class AppLocalizations {
   /// **'Agreed at {price}'**
   String offerAgreed(String price);
 
+  /// No description provided for @offerAcceptedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer accepted'**
+  String get offerAcceptedStatus;
+
+  /// No description provided for @reviewAfterDealHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a review after your deal.'**
+  String get reviewAfterDealHint;
+
+  /// No description provided for @chatMessageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get chatMessageSending;
+
+  /// No description provided for @chatReloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload file'**
+  String get chatReloadFile;
+
+  /// No description provided for @chatReloadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload image'**
+  String get chatReloadImage;
+
+  /// No description provided for @chatFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is over {limit} MB.'**
+  String chatFileTooLarge(int limit);
+
+  /// No description provided for @chatPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file or address. Please try again.'**
+  String get chatPickFailed;
+
+  /// No description provided for @chatUnsupportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WebP image, or an MP4, MOV or WebM video.'**
+  String get chatUnsupportedFile;
+
+  /// No description provided for @chatUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the file. Tap send to try again.'**
+  String get chatUploadFailed;
+
+  /// No description provided for @chatSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the message. Please try again.'**
+  String get chatSendFailed;
+
+  /// No description provided for @chatSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed · {reason}'**
+  String chatSendError(String reason);
+
+  /// No description provided for @chatTapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get chatTapToRetry;
+
+  /// No description provided for @chatInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation info'**
+  String get chatInfo;
+
+  /// No description provided for @chatLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the conversation. Try again'**
+  String get chatLoadFailed;
+
+  /// No description provided for @chatOlderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older messages.'**
+  String get chatOlderFailed;
+
+  /// No description provided for @chatShowOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier messages'**
+  String get chatShowOlder;
+
+  /// No description provided for @chatBlockedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is blocked.'**
+  String get chatBlockedNotice;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get chatAttachMedia;
+
+  /// No description provided for @chatSendAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Send address'**
+  String get chatSendAddress;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get chatSendMessage;
+
+  /// No description provided for @chatWatchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get chatWatchVideo;
+
+  /// No description provided for @chatVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get chatVideoTitle;
+
+  /// No description provided for @chatOpenInPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the device player'**
+  String get chatOpenInPlayer;
+
+  /// No description provided for @chatVideoOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t open this video.'**
+  String get chatVideoOpenFailed;
+
+  /// No description provided for @chatVideoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get chatVideoPlay;
+
+  /// No description provided for @chatVideoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get chatVideoPause;
+
+  /// No description provided for @errTradeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal has changed. Reopen the chat.'**
+  String get errTradeChanged;
+
+  /// No description provided for @errTradeForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t do this.'**
+  String get errTradeForbidden;
+
+  /// No description provided for @errReviewClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The review period for this deal has ended.'**
+  String get errReviewClosed;
+
+  /// No description provided for @errReviewLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This review is public and can no longer be edited.'**
+  String get errReviewLocked;
+
+  /// No description provided for @errInvalidReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the stars, comment and tags.'**
+  String get errInvalidReview;
+
+  /// No description provided for @errReplyNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t reply to this review.'**
+  String get errReplyNotAllowed;
+
+  /// No description provided for @errInvalidReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies must be 1–500 characters.'**
+  String get errInvalidReply;
+
+  /// No description provided for @errOfferNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer not found.'**
+  String get errOfferNotFound;
+
+  /// No description provided for @errOfferExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has expired.'**
+  String get errOfferExpired;
+
+  /// No description provided for @errOfferAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'A price has already been agreed for this listing.'**
+  String get errOfferAgreed;
+
+  /// No description provided for @errOfferPending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pending offer. Withdraw it before sending a new price.'**
+  String get errOfferPending;
+
+  /// No description provided for @errOfferLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent too many offers for this listing. Try again in 24 hours.'**
+  String get errOfferLimit;
+
+  /// No description provided for @errInvalidOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid offer price.'**
+  String get errInvalidOffer;
+
+  /// No description provided for @errOfferOwnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t make an offer on your own listing.'**
+  String get errOfferOwnListing;
+
+  /// No description provided for @errListingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing is no longer available.'**
+  String get errListingUnavailable;
+
+  /// No description provided for @errStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing status can\'t be changed this way.'**
+  String get errStatusChange;
+
+  /// No description provided for @errConversationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation not found.'**
+  String get errConversationNotFound;
+
+  /// No description provided for @errChatBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is blocked in this conversation.'**
+  String get errChatBlocked;
+
+  /// No description provided for @errInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages must be 1–2000 characters.'**
+  String get errInvalidMessage;
+
   /// No description provided for @reviewOpenUntil.
   ///
   /// In en, this message translates to:
