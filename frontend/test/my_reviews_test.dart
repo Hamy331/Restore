@@ -136,6 +136,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('5 / 5'));
       await tester.enterText(find.byType(TextField), 'Camera as described');
+      await tester.ensureVisible(find.text('Submit review'));
       await tester.tap(find.text('Submit review'));
       await tester.pumpAndSettle();
       expect(submitted?['stars'], 5);

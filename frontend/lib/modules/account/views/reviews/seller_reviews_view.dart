@@ -44,8 +44,11 @@ class SellerReviewsView extends StatelessWidget {
       '${tab == SellerReviewsTab.reviews ? '' : '?tab=${tab.name}'}';
 
   /// Đọc tab từ `?tab=` của đường dẫn
-  static SellerReviewsTab tabOf(String? name) => SellerReviewsTab.values
-      .firstWhere((t) => t.name == name, orElse: () => SellerReviewsTab.reviews);
+  static SellerReviewsTab tabOf(String? name) =>
+      SellerReviewsTab.values.firstWhere(
+        (t) => t.name == name,
+        orElse: () => SellerReviewsTab.reviews,
+      );
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -98,8 +101,8 @@ class _SellerReviewsPage extends StatelessWidget {
                   // Shop hay người thường quyết định số tab: dựng lại khi đổi
                   key: ValueKey(p.storefront.isShop),
                   profile: p,
-                  initial: tab == SellerReviewsTab.contact &&
-                          !p.storefront.isShop
+                  initial:
+                      tab == SellerReviewsTab.contact && !p.storefront.isShop
                       ? SellerReviewsTab.reviews
                       : tab,
                 ),
@@ -110,11 +113,7 @@ class _SellerReviewsPage extends StatelessWidget {
 }
 
 class _ReviewsBody extends StatefulWidget {
-  const _ReviewsBody({
-    super.key,
-    required this.profile,
-    required this.initial,
-  });
+  const _ReviewsBody({super.key, required this.profile, required this.initial});
   final ProfileData profile;
   final SellerReviewsTab initial;
 
@@ -162,7 +161,12 @@ class _ReviewsBodyState extends State<_ReviewsBody>
       indicatorColor: storefrontOrange,
       labelColor: storefrontOrange,
       unselectedLabelColor: Colors.black87,
-      labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+      labelStyle: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
       tabs: [
         Tab(text: l.reviews),
         Tab(text: l.profAbout),
