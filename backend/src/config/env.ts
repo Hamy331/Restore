@@ -46,7 +46,7 @@ const assertStrongSecret = (name: string) => {
 export const validateEnvironment = () => {
   getRequiredEnv('DATABASE_URL');
   getRequiredEnv('RESEND_API_KEY');
-  const from = getRequiredEnv('EMAIL_FROM');
+  const from = emailSender();
   if (process.env.NODE_ENV === 'production') {
     assertStrongSecret('JWT_SECRET');
     assertStrongSecret('JWT_REFRESH_SECRET');
@@ -60,16 +60,35 @@ export const validateEnvironment = () => {
   }
   validateStorageEnvironment();
 
-  if (process.env.NODE_ENV === 'production' && from.endsWith('@resend.dev')) {
+  if (process.env.NODE_ENV === 'production' && from.address.endsWith('@resend.dev')) {
     throw new Error(
       'EMAIL_FROM must use a verified Resend domain in production; onboarding@resend.dev only supports Resend test recipients.',
     );
   }
 };
 
+/** Tên người gửi khi EMAIL_FROM chỉ ghi địa chỉ */
+export const DEFAULT_EMAIL_SENDER_NAME = 'ReStore';
+
+/**
+ * Đọc EMAIL_FROM, nhận cả `no-reply@domain` lẫn `Tên <no-reply@domain>`.
+ * Trả về địa chỉ trơn và chuỗi `from` đúng định dạng để gửi qua Resend.
+ */
+export const emailSender = () => {
+  const raw = getRequiredEnv('EMAIL_FROM');
+  const named = /^(.*?)\s*<([^<>]*)>$/.exec(raw);
+  const address = (named ? named[2] : raw).trim();
+  const name = named?.[1].trim().replace(/^"(.*)"$/, '$1').trim() || DEFAULT_EMAIL_SENDER_NAME;
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(address) || /[<>"]/.test(name)) {
+    throw new Error('EMAIL_FROM must be an email address (no-reply@example.com) or "Name <no-reply@example.com>".');
+  }
+  return { address, from: `${name} <${address}>` };
+};
+
+/** Chuỗi `from` để gửi mail; địa chỉ thử của Resend chỉ gửi được cho RESEND_TEST_RECIPIENT */
 export const ensureVerifiedEmailSender = (recipient: string) => {
-  const from = getRequiredEnv('EMAIL_FROM');
-  if (from.endsWith('@resend.dev')) {
+  const { address, from } = emailSender();
+  if (address.endsWith('@resend.dev')) {
     const testRecipient = process.env.RESEND_TEST_RECIPIENT?.trim().toLowerCase();
     if (!testRecipient || testRecipient !== recipient.toLowerCase()) {
       throw new AppError(
