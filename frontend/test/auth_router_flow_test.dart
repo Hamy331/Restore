@@ -75,6 +75,8 @@ void main() {
         router.routeInformationProvider.value.uri.toString(),
         '/login?from=%2Faccount',
       );
+      // Router kiểm tra onEnter trước khi dựng trang: chờ thêm một khung hình
+      await tester.pump(const Duration(milliseconds: 100));
       expect(find.byType(LoginView), findsOneWidget);
       final user = (await tester.runAsync(
         () => repo.login('minhanh@example.com', AuthMockData.password),

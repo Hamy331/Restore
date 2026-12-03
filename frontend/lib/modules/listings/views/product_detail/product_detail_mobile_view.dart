@@ -110,7 +110,7 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
 
   bool _signedIn() {
     if (context.isSignedIn) return true;
-    context.go(loginPath(from: '/listings/${_cubit.listingId}'));
+    context.push(loginPath(from: '/listings/${_cubit.listingId}'));
     return false;
   }
 

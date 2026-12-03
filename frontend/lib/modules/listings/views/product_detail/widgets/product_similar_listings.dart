@@ -106,7 +106,7 @@ class _ProductSimilarListingsState extends State<ProductSimilarListings> {
 
   Future<void> _favorite(ListingCardItem item) async {
     if (!context.isSignedIn) {
-      context.go(loginPath(from: '/listings/${widget.listingId}'));
+      context.push(loginPath(from: '/listings/${widget.listingId}'));
       return;
     }
     final id = item.listing.id;

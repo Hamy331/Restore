@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../utils/auth_validators.dart';
+import '../../utils/auth_route_guard.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
@@ -22,7 +23,10 @@ class LoginMobileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuthScreen(
     title: 'Đăng nhập',
-    onBack: () => context.go('/welcome'),
+    // Bấm vào tin, chat, trả giá… khi chưa đăng nhập thì quay lại đúng trang đó
+    onBack: () => context.canPop()
+        ? context.pop()
+        : context.go(loginBackPath(GoRouterState.of(context).uri)),
     backgroundColor: AppColors.surface,
     child: const LoginForm(),
   );

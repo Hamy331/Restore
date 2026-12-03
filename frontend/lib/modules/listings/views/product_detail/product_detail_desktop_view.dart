@@ -70,7 +70,7 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
 
   bool _signedIn() {
     if (context.isSignedIn) return true;
-    context.go(loginPath(from: '/listings/${_cubit.listingId}'));
+    context.push(loginPath(from: '/listings/${_cubit.listingId}'));
     return false;
   }
 

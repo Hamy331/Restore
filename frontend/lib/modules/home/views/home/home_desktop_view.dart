@@ -71,7 +71,7 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
 
   void _toggleFavorite(ListingCardItem item) {
     if (!context.isSignedIn) {
-      context.go(loginPath(from: '/home'));
+      context.push(loginPath(from: '/home'));
       return;
     }
     _cubit.toggleFavorite(item);

@@ -85,7 +85,10 @@ import '../../modules/insights/views/insights/insights_view.dart';
 import '../../modules/shop_posters/views/poster_editor/poster_editor_view.dart';
 import '../../modules/shop_posters/views/shop_posters/shop_posters_view.dart';
 import '../../modules/auth/bloc/auth/auth_bloc.dart';
+import '../../modules/auth/bloc/auth/auth_state.dart';
 import '../../modules/auth/utils/auth_route_guard.dart';
+import '../../modules/auth/widgets/login_dialog.dart';
+import 'package:restore/core/constants/app_dimesions.dart';
 import '../../modules/auth/views/splash/splash_view.dart';
 import '../../modules/plans/views/plans/plans_view.dart';
 import 'router_refresh_stream.dart';
@@ -125,6 +128,23 @@ GoRouter createAppRouter(
   // Đường dẫn chưa có trang (VD tính năng chưa làm) thì đưa về trang chủ;
   // bộ chặn đăng nhập sẽ tự chuyển sang /login nếu chưa đăng nhập
   onException: (_, _, router) => router.go('/home'),
+  // Khách bấm vào chỗ cần tài khoản: desktop mở hộp đăng nhập ngay tại trang
+  // đang xem, đăng nhập xong mới mở tiếp trang đó
+  onEnter: (context, current, next, router) {
+    final target = loginDialogTarget(authBloc.state, current.uri, next.uri);
+    if (target == null) return const Allow();
+    if (_desktopWidth(context)) {
+      return Block.then(
+        () => _loginInDialog(authBloc, router, current.uri.toString(), target),
+      );
+    }
+    // Điện thoại: trang đăng nhập mở chồng lên trang đang xem (không thay cả
+    // khung tab), quay lại là về đúng trang cũ, không tải lại
+    if (next.uri.path == '/login') return const Allow();
+    return Block.then(() {
+      router.push(loginPath(from: target));
+    });
+  },
   redirect: (_, state) => authRouteRedirect(authBloc.state, state.uri),
   routes: [
     GoRoute(path: splashPath, builder: (_, _) => const SplashView()),
@@ -789,3 +809,35 @@ GoRouter createAppRouter(
     ),
   ],
 );
+
+bool _desktopWidth(BuildContext context) {
+  final size = MediaQuery.maybeSizeOf(context);
+  if (size != null) return size.width >= AppDimesions.desktopWidth;
+  final view = View.maybeOf(context);
+  return view != null &&
+      view.physicalSize.width / view.devicePixelRatio >=
+          AppDimesions.desktopWidth;
+}
+
+bool _loginDialogOpen = false;
+
+/// Mở hộp đăng nhập trên trang đang xem; đăng nhập xong mở [target] nếu đó là
+/// trang khác (VD bấm "Tin nhắn" khi chưa đăng nhập)
+Future<void> _loginInDialog(
+  AuthBloc authBloc,
+  GoRouter router,
+  String current,
+  String target,
+) async {
+  final context = _rootNavigatorKey.currentContext;
+  if (_loginDialogOpen || context == null) return;
+  _loginDialogOpen = true;
+  try {
+    await showLoginDialog(context);
+  } finally {
+    _loginDialogOpen = false;
+  }
+  if (authBloc.state is AuthAuthenticated && target != current) {
+    router.go(target);
+  }
+}

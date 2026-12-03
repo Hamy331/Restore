@@ -122,6 +122,44 @@ void main() {
       },
     );
 
+    test('desktop: khách đang xem trang thì đăng nhập trong hộp tại chỗ', () {
+      const guest = AuthUnauthenticated();
+      final listing = Uri.parse('/listings/x1');
+      String? target(String current, String next) =>
+          loginDialogTarget(guest, Uri.parse(current), Uri.parse(next));
+
+      // Vào trang cần tài khoản: mở hộp, đăng nhập xong mới sang trang đó
+      expect(target('/home', '/trusted-shops'), '/trusted-shops');
+      // Trang tự gọi /login?from=chính nó: đăng nhập xong ở lại
+      expect(
+        target('/listings/x1', loginPath(from: '/listings/x1')),
+        '/listings/x1',
+      );
+      expect(target('/home', '/login'), '/home');
+      // Trang công khai, cùng trang, hoặc đang ở trang auth: đi bình thường
+      expect(target('/home', '/listings/x1'), isNull);
+      expect(target('/account', '/account'), isNull);
+      expect(target('/welcome', '/login'), isNull);
+      expect(target('/splash', '/account'), isNull);
+      expect(
+        loginDialogTarget(
+          const AuthAuthenticated(user),
+          listing,
+          Uri.parse('/trusted-shops'),
+        ),
+        isNull,
+      );
+    });
+
+    test('quay lại từ /login: về trang đang xem, không về Welcome', () {
+      String back(String from) =>
+          loginBackPath(Uri.parse(loginPath(from: from)));
+      expect(back('/listings/x1'), '/listings/x1');
+      expect(back('/create-listing/category'), '/home');
+      expect(back('//evil.com'), '/welcome');
+      expect(loginBackPath(Uri.parse('/login')), '/welcome');
+    });
+
     test('bỏ from trỏ ra ngoài app hoặc về trang auth', () {
       const signedIn = AuthAuthenticated(user);
       expect(

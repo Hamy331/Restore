@@ -72,6 +72,31 @@ String? authRouteRedirect(AuthState authState, Uri uri) {
   return null;
 }
 
+/// Khách đang xem một trang công khai mà bấm vào chỗ cần tài khoản (hoặc
+/// trang gọi tới /login): trả về đường dẫn cần mở sau khi đăng nhập, có thể
+/// chính là trang đang xem. Trên desktop router dùng nó để mở hộp đăng nhập
+/// ngay tại trang thay vì chuyển sang trang /login. null: điều hướng bình thường.
+String? loginDialogTarget(AuthState authState, Uri current, Uri next) {
+  if (authState is! AuthUnauthenticated) return null;
+  if (current.path == next.path) return null;
+  if (!isPublicRoute(current.path) || isPublicAuthPath(current.path)) {
+    return null;
+  }
+  if (next.path == '/login') {
+    return _safeFrom(next.queryParameters['from']) ?? current.toString();
+  }
+  return isPublicRoute(next.path) ? null : next.toString();
+}
+
+/// Nút quay lại ở trang /login khi không còn trang nào phía dưới để pop:
+/// về trang đang xem trước đó nếu xem được khi chưa đăng nhập, trang cần tài
+/// khoản thì về /home, mở thẳng /login (không có from) thì về /welcome
+String loginBackPath(Uri loginUri) {
+  final from = _safeFrom(loginUri.queryParameters['from']);
+  if (from == null) return '/welcome';
+  return isPublicRoute(Uri.parse(from).path) ? from : '/home';
+}
+
 /// Trang đăng nhập, đăng nhập xong quay lại [from]
 String loginPath({String? from}) =>
     from == null ? '/login' : _withFrom('/login', from);
