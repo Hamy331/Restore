@@ -13,8 +13,7 @@ import { seedUuid } from './seed/seed-id.js';
  * Cách đổi:
  *  - Khoá chính: mọi khoá ngoại trong schema là ON UPDATE CASCADE, nên đổi id ở bảng gốc thì các bảng tham chiếu
  *    (tin, shop, gói, theo dõi, chat, Xu, thông báo...) tự đổi theo.
- *  - Cột tham chiếu không có khoá ngoại: AdminAudit.actorId/targetId, ViolationReport.reporterId/targetId,
- *    SupportTicket.userId, SupportMessage.authorId, ShopBanner.reviewedById: đổi theo bảng id cũ → mới.
+ *  - Cột tham chiếu không có khoá ngoại: AdminAudit.actorId/targetId, ViolationReport.targetId: đổi theo bảng id cũ → mới.
  *  - Conversation.pairKey (hai userId xếp tăng dần, nối bằng ":"): tính lại từ thành viên.
  *  - Notification.link / data / dedupeKey có chứa id: thay chuỗi id cũ bằng id mới.
  * Danh mục, gói (basic, pro, p100, featured-7...) là mã cố định, không đổi.
@@ -24,7 +23,7 @@ const apply = process.argv.slice(2).includes('--apply');
 
 /** Bảng có id sinh UUID mặc định: bản ghi nào id không phải UUID là dữ liệu seed cũ */
 const TABLES = [
-  'User', 'Shop', 'Listing', 'ShopBanner', 'HomeBanner', 'WantedAlert', 'Promotion', 'PromotionOrder', 'StoreSubscription',
+  'User', 'Shop', 'Listing', 'ShopBanner', 'HomeBanner', 'WantedAlert', 'Promotion', 'StoreSubscription',
   'StoreOrder', 'FeedPost', 'FeedComment', 'Conversation', 'Message', 'Notification', 'PushDevice', 'SearchHistory',
   'AdminAudit', 'ViolationReport', 'SupportTicket', 'SupportMessage', 'KnowledgeDocument', 'CreditTopupOrder',
   'CreditTransaction', 'CreditHold',
@@ -32,8 +31,7 @@ const TABLES = [
 
 /** Cột tham chiếu id nhưng không có khoá ngoại */
 const LOOSE_COLUMNS: [table: string, column: string][] = [
-  ['AdminAudit', 'actorId'], ['AdminAudit', 'targetId'], ['ViolationReport', 'reporterId'], ['ViolationReport', 'targetId'],
-  ['SupportTicket', 'userId'], ['SupportMessage', 'authorId'], ['ShopBanner', 'reviewedById'],
+  ['AdminAudit', 'actorId'], ['AdminAudit', 'targetId'], ['ViolationReport', 'targetId'],
 ];
 
 const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';

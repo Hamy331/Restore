@@ -2,7 +2,7 @@ import { Response } from 'express';
 import { created, ok } from '../../../common/http/response.js';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
-import type { AdminOrderQuery, IdParams, PromotionPackageInput } from '../commerce.dto.js';
+import type { IdParams, PromotionPackageInput } from '../commerce.dto.js';
 import * as promotionService from '../services/promotion.service.js';
 
 export async function listPackages(_req: AuthRequest, res: Response) {
@@ -21,10 +21,4 @@ export async function updatePackage(req: AuthRequest, res: Response) {
 
 export async function listMine(req: AuthRequest, res: Response) {
   ok(res, await promotionService.listMine(req.user!.userId));
-}
-
-/* ---------- /admin/promotion-orders ---------- */
-
-export async function listOrders(_req: AuthRequest, res: Response) {
-  ok(res, await promotionService.listOrders(getInput<ValidatedInput<AdminOrderQuery>>(res).query));
 }

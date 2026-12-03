@@ -73,7 +73,6 @@ model User {
   professionalSubscription ProfessionalSubscription?
   professionalOrders ProfessionalOrder[]
   promotions     Promotion[]
-  promotionOrders PromotionOrder[]
   wantedAlerts   WantedAlert[]
   creditTopups   CreditTopupOrder[]
   creditTransactions CreditTransaction[]
@@ -91,6 +90,15 @@ model User {
   savedAddresses SavedAddress[]
   recentAreas    RecentArea[]
   recentViews    ListingRecentView[]
+  offersMade     Offer[]          @relation("OfferBuyer")
+  offersReceived Offer[]          @relation("OfferSeller")
+  tradesAsBuyer  ListingTrade[]   @relation("TradeBuyer")
+  tradesAsSeller ListingTrade[]   @relation("TradeSeller")
+  supportTickets SupportTicket[]
+  supportMessages SupportMessage[]
+  violationReports ViolationReport[]
+  reviewedShopVerifications ShopVerification[] @relation("ShopVerificationReviewer")
+  reviewedShopBanners ShopBanner[] @relation("ShopBannerReviewer")
 
   @@index([status, suspendedUntil])
 }
@@ -266,10 +274,17 @@ model AiKnowledgeChunk {
   @@index([collection, model])
 }
 
+enum AiIndexStatus {
+  IDLE
+  INDEXING
+  READY
+  FAILED
+}
+
 model AiKnowledgeIndex {
   documentId String @id
   document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  status String @default("IDLE")
+  status AiIndexStatus @default(IDLE)
   lease String?
   busyUntil DateTime?
   generation String?
@@ -335,7 +350,9 @@ model Offer {
   listingId      String
   listing        Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
   buyerId        String
+  buyer          User          @relation("OfferBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
   sellerId       String
+  seller         User          @relation("OfferSeller", fields: [sellerId], references: [id], onDelete: Cascade)
   amount         Decimal
   /// Giá niêm yết lúc gửi đề nghị
   listedPrice    Decimal
@@ -361,9 +378,13 @@ model ListingTrade {
   conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   offerId        String?       @unique
   offer          Offer?        @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  /// Restrict: thỏa thuận và đánh giá phải còn, nên không xoá được tin / người đã có thỏa thuận
   listingId      String
+  listing        Listing       @relation(fields: [listingId], references: [id], onDelete: Restrict)
   sellerId       String
+  seller         User          @relation("TradeSeller", fields: [sellerId], references: [id], onDelete: Restrict)
   buyerId        String
+  buyer          User          @relation("TradeBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
   title          String
   /// Giá đã thống nhất
   price          Decimal
@@ -506,6 +527,12 @@ model ListingRevision {
   @@index([status, submittedAt])
 }
 
+/// Người bán cá nhân hay kinh doanh, người đăng chọn khi đăng tin
+enum SellerType {
+  PERSONAL
+  BUSINESS
+}
+
 enum ListingStatus {
   DRAFT
   PENDING
@@ -546,7 +573,7 @@ model Listing {
   allowSale     Boolean          @default(true)
   allowExchange Boolean          @default(false)
   exchangeWish  String           @default("")
-  sellerType    String           @default("PERSONAL")
+  sellerType    SellerType       @default(PERSONAL)
   attributes    Json             @default("{}")
   location      Json?
   reviewReason  String?
@@ -578,13 +605,13 @@ model Listing {
   promotions    Promotion[]
   favorites     ListingFavorite[]
   recentViews   ListingRecentView[]
-  promotionOrders PromotionOrder[]
   wantedAlertMatches WantedAlertMatch[]
   viewDays      ListingViewDaily[]
   posters       ShopBanner[]
   /// Bản sửa đang chờ duyệt lại (chỉ tin đã duyệt: đang hiển thị / đã ẩn)
   revision      ListingRevision?
   offers        Offer[]
+  trades        ListingTrade[]
 
   @@index([ownerId, publishedAt])
   @@index([ownerId, categoryId, status])
@@ -738,7 +765,6 @@ model PromotionPackage {
   priority     Int
   active       Boolean     @default(true)
   promotions   Promotion[]
-  orders       PromotionOrder[]
 }
 
 enum PromotionKind {
@@ -760,31 +786,14 @@ model Promotion {
   packageId String
   package   PromotionPackage @relation(fields: [packageId], references: [id])
   source    PromotionSource  @default(INCLUDED)
-  orderId   String?          @unique
-  order     PromotionOrder?  @relation(fields: [orderId], references: [id])
+  /// Số xu đã trả cho lượt này (0 = lượt tặng của gói); 1 xu = 1.000 đ, dùng tính doanh thu đẩy tin
+  credits   Int              @default(0)
   startsAt  DateTime         @default(now())
   endsAt    DateTime
   createdAt DateTime         @default(now())
 
   @@index([userId, createdAt])
   @@index([listingId, endsAt])
-}
-
-model PromotionOrder {
-  id         String           @id @default(uuid())
-  userId     String
-  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  listingId  String
-  listing    Listing          @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  packageId  String
-  package    PromotionPackage @relation(fields: [packageId], references: [id])
-  amount     Decimal
-  status     PurchaseStatus   @default(PENDING)
-  createdAt  DateTime         @default(now())
-  decidedAt  DateTime?
-  promotion  Promotion?
-
-  @@index([userId, status])
 }
 
 /// Từ / cụm từ admin thêm vào bộ lọc nội dung tin (ngoài luật có sẵn trong code); code: CONTACT | BANNED
@@ -838,6 +847,7 @@ model ReportReason {
 model ViolationReport {
   id String @id @default(uuid())
   reporterId String
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
   targetType String
   targetId String
   reason String
@@ -855,11 +865,17 @@ model ViolationReport {
   @@index([targetType, targetId, status, createdAt])
   @@index([status, reasonCode, createdAt])
 }
+enum SupportTicketStatus {
+  OPEN
+  RESOLVED
+}
+
 model SupportTicket {
   id String @id @default(uuid())
   userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject String
-  status String @default("OPEN")
+  status SupportTicketStatus @default(OPEN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   messages SupportMessage[]
@@ -871,6 +887,7 @@ model SupportMessage {
   ticketId String
   ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   isAdmin Boolean
   content String
   createdAt DateTime @default(now())
@@ -1392,6 +1409,7 @@ model ShopVerification {
   submittedAt  DateTime   @default(now())
   reviewedAt   DateTime?
   reviewedById String?
+  reviewedBy   User?      @relation("ShopVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   rejectNote   String?
 
   @@index([status, submittedAt])
@@ -1415,6 +1433,7 @@ model ShopBanner {
   rejectNote   String?
   reviewedAt   DateTime?
   reviewedById String?
+  reviewedBy   User?         @relation("ShopBannerReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @default(now()) @updatedAt
 

@@ -3,7 +3,7 @@ import { LOG_WITH_ACTOR, type LogWithActor } from './audit.repository.js';
 
 type Overview = {
   pendingListings: number; pendingEdits: number; openReports: number; activeUsers: number; activeListings: number;
-  pendingStores: number; pendingShops: number; pendingPromotions: number; promotionRevenue: string;
+  pendingStores: number; pendingShops: number;
 };
 
 /**
@@ -20,9 +20,7 @@ export async function countOverview(logCount: number) {
         (SELECT count(*) FROM "User" WHERE role = 'USER' AND status = 'ACTIVE')::int AS "activeUsers",
         (SELECT count(*) FROM "Listing" WHERE status = 'AVAILABLE')::int AS "activeListings",
         (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "pendingStores",
-        (SELECT count(*) FROM "Shop" WHERE status = 'PENDING')::int AS "pendingShops",
-        (SELECT count(*) FROM "PromotionOrder" WHERE status = 'PENDING')::int AS "pendingPromotions",
-        (SELECT coalesce(sum(amount), 0)::text FROM "PromotionOrder" WHERE status = 'CONFIRMED') AS "promotionRevenue"`,
+        (SELECT count(*) FROM "Shop" WHERE status = 'PENDING')::int AS "pendingShops"`,
     prisma.$queryRaw<LogWithActor[]>`
       SELECT ${LOG_WITH_ACTOR}
       FROM "AdminAudit" a LEFT JOIN "User" u ON u.id = a."actorId"
@@ -31,14 +29,14 @@ export async function countOverview(logCount: number) {
   return { ...counts, logs };
 }
 
-/** Một dòng cho mỗi ngày có doanh thu và mỗi gói, theo lịch Việt Nam. */
+/** Doanh thu đẩy tin: một dòng cho mỗi ngày mua và mỗi gói, theo lịch Việt Nam; xu quy ra VND (1 xu = 1.000 đ). */
 export async function getInsights() {
   const [daily, packages, categories, openTickets] = await Promise.all([
     prisma.$queryRaw<{ day: string; packageId: string; amount: string; orders: number }[]>`
-      SELECT to_char("decidedAt" + interval '7 hours', 'YYYY-MM-DD') AS day, "packageId",
-             sum(amount)::text AS amount, count(*)::int AS orders
-      FROM "PromotionOrder"
-      WHERE status = 'CONFIRMED' AND "decidedAt" >=
+      SELECT to_char("createdAt" + interval '7 hours', 'YYYY-MM-DD') AS day, "packageId",
+             (sum(credits) * 1000)::text AS amount, count(*)::int AS orders
+      FROM "Promotion"
+      WHERE credits > 0 AND "createdAt" >=
         date_trunc('month', (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')) - interval '11 months 7 hours'
       GROUP BY day, "packageId" ORDER BY day`,
     prisma.promotionPackage.findMany({ select: { id: true, name: true, price: true, active: true }, orderBy: { price: 'asc' } }),

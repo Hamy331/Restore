@@ -376,7 +376,7 @@ export async function boostListing(ownerId: string, id: string, days: BumpDays =
     const credits = free ? 0 : bumpCredits(book, category.id, days, plan.boostDiscountPercent);
     await spendForListing(tx, ownerId, id, credits, `Đẩy tin ${days} ngày · ${current.title}`);
     const promotion = await createPromotion(tx, {
-      userId: ownerId, listingId: id, packageId: BUMP[days].packageId, source: free ? 'INCLUDED' : 'PURCHASED',
+      userId: ownerId, listingId: id, packageId: BUMP[days].packageId, source: free ? 'INCLUDED' : 'PURCHASED', credits,
       startsAt: now, endsAt: addDays(now, days),
     });
     const result = { listingId: id, days, free, credits, startsAt: promotion.startsAt, endsAt: promotion.endsAt,
@@ -521,7 +521,7 @@ export async function featureListing(ownerId: string, id: string, packageId: str
     await spendForListing(tx, ownerId, id, option.credits, `${label} · ${current.title}`);
     const startsAt = running ? running.endsAt : now;
     const promotion = await createPromotion(tx, {
-      userId: ownerId, listingId: id, packageId, source: 'PURCHASED',
+      userId: ownerId, listingId: id, packageId, source: 'PURCHASED', credits: option.credits,
       startsAt, endsAt: addDays(startsAt, promotionPackage.durationDays),
     });
     const result = { listingId: id, packageId, kind: option.kind, credits: option.credits, startsAt: promotion.startsAt, endsAt: promotion.endsAt };
