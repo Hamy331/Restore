@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, Space, Tag, Typography } from 'antd';
 import { Session, listingVideoUrl, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
+import { planTier, type PlanTier } from '../../shared/planTiers';
 import { actions as auditActions } from '../audit/auditLabels';
 import { MemberLink } from '../members/MemberLink';
 import { AiAssistedTag, FlagNotice, type AiReview, type ContentFlag, type PriceWarning } from './ContentFlags';
@@ -43,12 +44,6 @@ export type Listing = {
 /** recentStrikes: số lần bị từ chối / gỡ trong 30 ngày gần nhất; từ REPEAT_STRIKES là người đăng tái phạm */
 export type SellerHistory = { rejected: number; changesRequested: number; removed: number; recentStrikes?: number };
 export const REPEAT_STRIKES = 3;
-export type PlanTier = 'PERSONAL' | 'BASIC' | 'PRO';
-export const planTiers: Record<PlanTier, { label: string; color: string }> = {
-  PERSONAL: { label: 'Cá nhân', color: 'default' },
-  BASIC: { label: 'Bán chuyên', color: 'blue' },
-  PRO: { label: 'Cửa hàng Pro', color: 'purple' },
-};
 
 /** Gói của người đăng và shop (nếu có): shop uy tín, shop đã duyệt, hoặc shop chưa duyệt */
 export function SellerTags({ owner }: { owner: Listing['owner'] }) {
@@ -59,7 +54,7 @@ export function SellerTags({ owner }: { owner: Listing['owner'] }) {
     : [];
   return (
     <Space size={4} wrap>
-      <Tag color={planTiers[owner.planTier].color}>{planTiers[owner.planTier].label}</Tag>
+      <Tag color={planTier(owner.planTier).color}>{planTier(owner.planTier).label}</Tag>
       {shop && (
         <Tag color={shop.verified ? 'green' : shop.status === 'APPROVED' ? 'cyan' : 'default'} title={shop.name}>
           {shop.verified ? 'Shop uy tín' : shop.status === 'APPROVED' ? 'Có shop' : 'Shop chưa duyệt'}

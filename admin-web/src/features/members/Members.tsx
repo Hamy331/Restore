@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Form, Input, InputNumber, Modal, Segmented, Select, Space, Table, Tag, Tooltip } from 'antd';
 import { Session, ApiError, errorText } from '../../shared/api/session';
 import { useResource, type Page } from '../../shared/api/useResource';
+import { planTier, planTiers, type PlanTier } from '../../shared/planTiers';
 import { Failure } from '../../shared/ui/Failure';
 import { useWorkspace } from '../../app/workspace';
 import { pickFilter } from '../../app/route';
@@ -19,25 +20,18 @@ type Member = {
   status: string;
   updatedAt: string;
   /** Gói đang dùng (hết hạn tính là PERSONAL) */
-  planTier: 'PERSONAL' | 'BASIC' | 'PRO';
+  planTier: PlanTier;
   planEndsAt: string | null;
   shop: { name: string; verified: boolean } | null;
 };
-type MemberType = 'PERSONAL' | 'BASIC' | 'PRO' | 'ADMIN';
+type MemberType = PlanTier | 'ADMIN';
 type MemberPage = Page<Member> & { counts?: Record<MemberType, number> };
 /** Phân loại tài khoản: theo gói đang dùng, hoặc quản trị viên (chỉ xem) */
 const types: { value: MemberType | ''; label: string }[] = [
   { value: '', label: 'Tất cả thành viên' },
-  { value: 'PERSONAL', label: 'Cá nhân' },
-  { value: 'BASIC', label: 'Bán chuyên' },
-  { value: 'PRO', label: 'Cửa hàng Pro' },
+  ...(Object.keys(planTiers) as PlanTier[]).map((value) => ({ value, label: planTiers[value].label })),
   { value: 'ADMIN', label: 'Quản trị viên' },
 ];
-const tiers: Record<Member['planTier'], { label: string; color: string }> = {
-  PERSONAL: { label: 'Cá nhân', color: 'default' },
-  BASIC: { label: 'Bán chuyên', color: 'blue' },
-  PRO: { label: 'Cửa hàng Pro', color: 'purple' },
-};
 const actions = {
   WARN: 'Cảnh cáo',
   SUSPEND: 'Tạm khóa',
@@ -162,7 +156,7 @@ export function Members({ session }: { session: Session }) {
       new URLSearchParams({ page: String(page), q: query, status, details: '1', ...(type ? { type } : {}) }),
   );
   const counts = data?.counts;
-  const memberTotal = counts ? counts.PERSONAL + counts.BASIC + counts.PRO : undefined;
+  const memberTotal = counts ? counts.PERSONAL + counts.BASIC + counts.GROWING + counts.PRO : undefined;
   return (
     <>
       <section className="panel">
@@ -235,7 +229,7 @@ export function Members({ session }: { session: Session }) {
                   ) : (
                     <div className="cell-stack">
                       <span>
-                        <Tag color={tiers[r.planTier]?.color}>{tiers[r.planTier]?.label ?? r.planTier}</Tag>
+                        <Tag color={planTier(r.planTier).color}>{planTier(r.planTier).label}</Tag>
                       </span>
                       {r.shop && (
                         <small>
