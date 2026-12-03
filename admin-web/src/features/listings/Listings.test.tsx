@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { WorkspaceContext } from '../../app/workspace';
 import type { Session } from '../../shared/api/session';
+import type { PlanTier } from '../../shared/planTiers';
+import { SellerTags } from './ListingDetails';
 import { Listings } from './Listings';
 
 afterEach(cleanup);
@@ -52,6 +54,14 @@ it('hiện gói và shop của người đăng', async () => {
   expect(screen.getByText('Shop uy tín')).toBeTruthy();
   // Người bán đã dùng gợi ý của AI soạn tin
   expect(screen.getByText('Có dùng AI soạn')).toBeTruthy();
+});
+
+it.each([
+  ['GROWING', 'Growing'],
+  ['GOI_MOI', 'GOI_MOI'],
+])('người đăng gói %s không làm trang lỗi', (planTier, label) => {
+  render(<SellerTags owner={{ fullName: 'Người bán', planTier: planTier as PlanTier }} />);
+  expect(screen.getByText(label)).toBeTruthy();
 });
 
 it('lọc theo gói và tìm theo người đăng gửi đúng tham số', async () => {

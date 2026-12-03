@@ -3,6 +3,7 @@ import { Alert, Button, Form, Input, Modal, Popconfirm, Segmented, Select, Space
 import { Session, errorText } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { dateTime } from '../../shared/dateTime';
+import { planTier } from '../../shared/planTiers';
 import { Failure } from '../../shared/ui/Failure';
 import { EditDialog } from '../../shared/ui/EditDialog';
 import { Panel } from '../../shared/ui/Panel';
@@ -41,7 +42,6 @@ const verificationTypes: Record<VerificationType, string> = {
   OFFICIAL_BRAND: 'Thương hiệu chính hãng',
   CERTIFIED: 'Shop được chứng nhận',
 };
-const tierLabels: Record<string, string> = { PRO: 'Cửa hàng', BASIC: 'Bán chuyên', PERSONAL: 'Cá nhân' };
 /** Lý do mẫu theo quy định kiểm duyệt cửa hàng của Chợ Tốt; admin sửa thêm được */
 const presetReasons = [
   'Tên shop dùng tên thương hiệu hoặc gây hiểu lầm là đại lý, trung tâm bảo hành chính thức.',
@@ -176,7 +176,7 @@ export function ShopReviews({ session }: { session: Session }) {
                     <span>{shop.owner.fullName}</span>
                     <small>{shop.owner.email}</small>
                     <span>
-                      <Tag color={shop.planTier === 'PRO' ? 'purple' : 'default'}>Gói {tierLabels[shop.planTier] ?? shop.planTier}</Tag>
+                      <Tag color={planTier(shop.planTier).color}>Gói {planTier(shop.planTier).label}</Tag>
                       {shop.verified && (
                         <Tag color="green" title={shop.verificationType ? verificationTypes[shop.verificationType] : undefined}>
                           Shop uy tín{shop.certificateCode && ` · ${shop.certificateCode}`}

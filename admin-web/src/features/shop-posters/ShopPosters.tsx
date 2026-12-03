@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Image, Input, Modal, Popconfirm, Segmented, Select, Space, Table, Tag, message } from 'antd';
 import { Session, errorText, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
+import { planTier } from '../../shared/planTiers';
 import { Failure } from '../../shared/ui/Failure';
 import { Panel } from '../../shared/ui/Panel';
 
@@ -57,7 +58,6 @@ const rejectReasons: Record<string, string> = {
   TOO_MUCH_TEXT: 'Quá nhiều chữ trên ảnh',
   OTHER: 'Lý do khác (ghi rõ)',
 };
-const tierLabels: Record<string, string> = { PRO: 'Cửa hàng Pro', BASIC: 'Bán chuyên', PERSONAL: 'Cá nhân' };
 
 const dateText = (value: string | null) => (value ? new Date(value).toLocaleDateString('vi-VN') : '—');
 
@@ -205,8 +205,8 @@ export function ShopPosters({ session }: { session: Session }) {
                       {poster.shop.ownerName} · {poster.shop.ownerEmail}
                     </span>
                     <span>
-                      <Tag color={poster.shop.planTier === 'PRO' ? 'purple' : 'default'}>
-                        Gói {tierLabels[poster.shop.planTier] ?? poster.shop.planTier}
+                      <Tag color={planTier(poster.shop.planTier).color}>
+                        Gói {planTier(poster.shop.planTier).label}
                       </Tag>
                       {poster.shop.verified ? <Tag color="green">Đã xác minh</Tag> : <Tag color="orange">Chưa xác minh</Tag>}
                     </span>
