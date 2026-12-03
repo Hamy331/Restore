@@ -43,15 +43,19 @@ export function findMemberPage(
   ]);
 }
 
-/** Số tài khoản mỗi phân loại (cùng ô tìm kiếm và trạng thái) */
+/** Số tài khoản mỗi phân loại (cùng ô tìm kiếm và trạng thái như findMemberPage), gộp một câu thay vì mỗi loại một câu đếm */
 export async function countMemberTypes(q: { name: string; email: string } | undefined,
   status: 'UNVERIFIED' | 'ACTIVE' | 'SUSPENDED' | 'BANNED' | undefined, now = new Date()) {
-  const search: Prisma.UserWhereInput = {
-    ...(status ? { status } : {}),
-    ...(q ? { OR: [{ fullName: { contains: q.name, mode: 'insensitive' } }, { email: { contains: q.email, mode: 'insensitive' } },
-      { username: { contains: q.name, mode: 'insensitive' } }, { phone: { contains: q.name } }] } : {}),
-  };
-  const counts = await Promise.all(MEMBER_TYPES.map((type) => prisma.user.count({ where: { AND: [search, typeWhere(type, now)] } })));
-  return Object.fromEntries(MEMBER_TYPES.map((type, index) => [type, counts[index]])) as Record<MemberType, number>;
+  // contains của Prisma không thoát ký tự % và _, ở đây giữ như vậy để số đếm khớp danh sách
+  const name = q && `%${q.name}%`;
+  const rows = await prisma.$queryRaw<{ type: MemberType; count: number }[]>`
+    SELECT CASE WHEN u.role = 'ADMIN' THEN 'ADMIN' ELSE coalesce(p.tier::text, 'PERSONAL') END AS type, count(*)::int AS count
+    FROM "User" u
+    LEFT JOIN "StoreSubscription" s ON s."userId" = u.id AND s."endsAt" > ${now}
+    LEFT JOIN "StorePackage" p ON p.id = s."packageId"
+    WHERE ${status ? Prisma.sql`u.status::text = ${status}` : Prisma.sql`TRUE`}
+      AND ${q ? Prisma.sql`(u."fullName" ILIKE ${name} OR u.email ILIKE ${`%${q.email}%`} OR u.username ILIKE ${name} OR u.phone LIKE ${name})` : Prisma.sql`TRUE`}
+    GROUP BY 1`;
+  const counts = new Map(rows.map((row) => [row.type, row.count]));
+  return Object.fromEntries(MEMBER_TYPES.map((type) => [type, counts.get(type) ?? 0])) as Record<MemberType, number>;
 }
-
