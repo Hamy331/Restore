@@ -56,7 +56,6 @@ void main() {
       expect(quota.groupFor('xe-dap')?.limit, 10);
       expect(quota.forCategory('vehicles').displayDays, 33);
       expect(quota.forCategory('electronics').displayDays, 49);
-      expect(quota.boostDiscountPercent, 7);
       expect(quota.display.extendDiscountPercent, 7);
       expect(quota.forCategory('vehicles').extraCredits, 19);
       expect(DraftQuota.mockLimitFor(SubscriptionPlan.growing), 20);

@@ -333,9 +333,6 @@ class PostingQuota extends Equatable {
   final int boostFreeLeft;
   final int boostFreePerMonth;
 
-  /// Phần trăm giảm giá đẩy tin của gói (0 với Cá nhân)
-  final int boostDiscountPercent;
-
   /// Cách tính giá ngày hiển thị và ưu đãi của gói.
   final DisplayPricing display;
 
@@ -355,7 +352,6 @@ class PostingQuota extends Equatable {
     this.quotaMultiplierPercent = 100,
     this.boostFreeLeft = 0,
     this.boostFreePerMonth = 0,
-    this.boostDiscountPercent = 0,
     this.display = const DisplayPricing(),
     this.tier = 'PERSONAL',
   });
@@ -535,7 +531,6 @@ class PostingQuota extends Equatable {
       quotaMultiplierPercent: quotaMultiplierPercent,
       boostFreeLeft: boostFreeLeft,
       boostFreePerMonth: boostFreePerMonth,
-      boostDiscountPercent: boostDiscountPercent,
       display: display,
       tier: tier,
     );
@@ -582,7 +577,6 @@ class PostingQuota extends Equatable {
           (json['quotaMultiplierPercent'] as num?)?.toInt() ?? 100,
       boostFreeLeft: (boost['freeLeft'] as num?)?.toInt() ?? 0,
       boostFreePerMonth: (boost['freePerMonth'] as num?)?.toInt() ?? 0,
-      boostDiscountPercent: (boost['discountPercent'] as num?)?.toInt() ?? 0,
       display: DisplayPricing.fromJson(
         json['display'] is Map
             ? Map<String, dynamic>.from(json['display'] as Map)
@@ -606,7 +600,6 @@ class PostingQuota extends Equatable {
     quotaMultiplierPercent,
     boostFreeLeft,
     boostFreePerMonth,
-    boostDiscountPercent,
     display,
     tier,
   ];
