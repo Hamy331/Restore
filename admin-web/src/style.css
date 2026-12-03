@@ -336,10 +336,6 @@ h1 {
 .panel .ant-table-pagination {
   padding-inline: 16px;
 }
-.report-tabs .ant-tabs-nav {
-  margin: 0;
-  padding-inline: 20px;
-}
 .dashboard-tools {
   position: absolute;
   right: 0;
@@ -573,10 +569,6 @@ h1 {
 .section {
   margin-top: 18px;
 }
-.search {
-  max-width: 370px;
-  margin-bottom: 18px;
-}
 .notice {
   margin-bottom: 14px;
 }
@@ -705,9 +697,6 @@ h1 {
       animation: segmented-fade linear both;
       animation-timeline: scroll(self inline);
     }
-  }
-  .report-tabs .ant-tabs-nav {
-    padding-inline: 12px;
   }
   .ant-table-thead > tr > th,
   .ant-table-tbody > tr > td {

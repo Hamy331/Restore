@@ -14,7 +14,7 @@ const labels = {
   BAN: 'Cấm tài khoản',
 };
 export type Action = keyof typeof labels;
-export type Decision = { action: Action; reason: string; days?: number };
+type Decision = { action: Action; reason: string; days?: number };
 type Props = {
   actions: Action[];
   save: (value: Decision) => Promise<unknown>;

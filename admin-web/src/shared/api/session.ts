@@ -6,7 +6,7 @@ export function listingVideoUrl(path: string) {
   return new URL(base, window.location.href).origin + path;
 }
 /** Ảnh khu riêng tải qua phiên: URL CDN có chữ ký (lưu trên Cloudinary) hoặc byte ảnh (lưu trên đĩa) */
-export type MediaImage = { url: string } | { blob: Blob };
+type MediaImage = { url: string } | { blob: Blob };
 
 /** Địa chỉ đặt vào <img> cho [image]; gọi release() khi bỏ ảnh để giải phóng blob */
 export function mediaSrc(image: MediaImage): { src: string; release: () => void } {
@@ -53,7 +53,7 @@ async function request<T>(
 }
 
 type Tokens = { accessToken: string };
-export type Admin = { fullName: string; email: string; permissions: string[] };
+type Admin = { fullName: string; email: string; permissions: string[] };
 export const errorText = (err: unknown) =>
   err instanceof Error ? err.message : 'Không thể kết nối.';
 

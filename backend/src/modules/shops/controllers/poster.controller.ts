@@ -26,7 +26,7 @@ export async function stop(req: AuthRequest, res: Response) {
   ok(res, await posterService.stopPoster(req.user!.userId, posterId(res)));
 }
 
-export async function adminList(req: AuthRequest, res: Response) {
+export async function adminList(_req: AuthRequest, res: Response) {
   const { query } = getInput<ValidatedInput<AdminPosterQuery>>(res);
   ok(res, await posterService.adminListPosters(query));
 }

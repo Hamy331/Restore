@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Form, Input, Modal, Popconfirm, Segmented, Select, Space, Table, Tag, message } from 'antd';
 import { Session, errorText } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
+import { dateTime } from '../../shared/dateTime';
 import { Failure } from '../../shared/ui/Failure';
 import { EditDialog } from '../../shared/ui/EditDialog';
 import { Panel } from '../../shared/ui/Panel';
@@ -49,8 +50,6 @@ const presetReasons = [
   'Mô tả có số điện thoại, đường dẫn web, từ khoá spam hoặc hàng cấm.',
   'Sản phẩm giới thiệu không thuộc chuyên mục của shop.',
 ];
-
-const dateText = (value: string | null) => (value ? new Date(value).toLocaleString('vi-VN') : '—');
 
 export function ShopReviews({ session }: { session: Session }) {
   const [status, setStatus] = useState<ShopStatus | 'ALL'>('PENDING');
@@ -194,7 +193,7 @@ export function ShopReviews({ session }: { session: Session }) {
                 render: (_, shop) => (
                   <Space orientation="vertical" size={2}>
                     <Tag color={statusTags[shop.status].color}>{statusTags[shop.status].label}</Tag>
-                    <small className="muted">Gửi lúc {dateText(shop.submittedAt)}</small>
+                    <small className="muted">Gửi lúc {dateTime(shop.submittedAt)}</small>
                     {shop.rejectNote && <small>{shop.rejectNote}</small>}
                   </Space>
                 ),
@@ -230,7 +229,7 @@ export function ShopReviews({ session }: { session: Session }) {
                     </Space>
                   ) : (
                     <Space orientation="vertical" size={4}>
-                      <span className="muted">{shop.reviewedAt ? `Xử lý ${dateText(shop.reviewedAt)}` : '—'}</span>
+                      <span className="muted">{shop.reviewedAt ? `Xử lý ${dateTime(shop.reviewedAt)}` : '—'}</span>
                       {shop.status === 'APPROVED' && (
                         <Button size="small" danger={shop.verified} disabled={!!busy} onClick={() => setVerifying(shop)}>
                           {shop.verified ? 'Thu hồi xác minh' : 'Xác minh'}

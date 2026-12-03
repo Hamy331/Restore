@@ -3,13 +3,14 @@ import { EmptyState } from '../../shared/ui/Panel';
 import { useState } from 'react';
 import { Alert, Button, Checkbox, Form, Input, Select, Space, Table } from 'antd';
 import { ApiError, Session } from '../../shared/api/session';
+import { dateTime } from '../../shared/dateTime';
 import { useResource, type Page } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
 import { EditDialog } from '../../shared/ui/EditDialog';
 import { vnd } from './PackageFields';
 import { MemberLink } from '../members/MemberLink';
 
-export type OrderKind = 'store' | 'promotion';
+type OrderKind = 'store' | 'promotion';
 const statuses = { PENDING: 'Chờ đối soát', CONFIRMED: 'Đã xác nhận', REJECTED: 'Đã từ chối' };
 type Order = {
   id: string;
@@ -22,7 +23,6 @@ type Order = {
   listing?: { title: string };
 };
 type Decision = { row: Order; action: 'confirm' | 'reject' };
-const date = (v: string) => new Date(v).toLocaleString('vi-VN');
 
 export function Orders({ session, kind }: { session: Session; kind: OrderKind }) {
   const [page, setPage] = useState(1),
@@ -101,12 +101,12 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
                 <p>
                   <MemberLink person={r.user} /> · {target(r)}
                 </p>
-                {r.decidedAt && <p>Xử lý lúc {date(r.decidedAt)}</p>}
+                {r.decidedAt && <p>Xử lý lúc {dateTime(r.decidedAt)}</p>}
               </>
             ),
           }}
           columns={[
-            { title: 'Thời điểm tạo', dataIndex: 'createdAt', render: date },
+            { title: 'Thời điểm tạo', dataIndex: 'createdAt', render: dateTime },
             { title: 'Người mua', render: (_, r) => r.user.fullName },
             { title: 'Gói', render: (_, r) => r.package.name },
             { title: 'Số tiền', dataIndex: 'amount', render: vnd },
