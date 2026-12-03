@@ -37,6 +37,50 @@ class AuthDivider extends StatelessWidget {
   );
 }
 
+/// Dòng chuyển giữa các bước đăng nhập, luôn nằm giữa: câu hỏi chữ xám, liên
+/// kết chữ đậm (VD "Chưa có tài khoản? Đăng ký"). Hẹp quá thì liên kết xuống
+/// dòng thay vì tràn.
+class AuthSwitchPrompt extends StatelessWidget {
+  const AuthSwitchPrompt({
+    required this.question,
+    required this.action,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String question;
+  final String action;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          question,
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+        TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            minimumSize: const Size(0, 36),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+}
+
 class AuthGoogleButton extends StatelessWidget {
   const AuthGoogleButton({
     required this.onPressed,

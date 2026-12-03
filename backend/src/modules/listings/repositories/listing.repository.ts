@@ -131,6 +131,14 @@ export const findDetailExtras = (ownerId: string, categoryId: string | null, lis
 
 export const findVisible = (id: string) => prisma.listing.findFirst({ where: { ...visible, id }, select: listingSelect });
 
+/** [userId] đã xem [listingId] trong hôm nay (giờ Việt Nam): xem lại không cộng thêm lượt */
+export const viewedToday = async (userId: string, listingId: string) => {
+  const rows = await prisma.$queryRaw<{ seen: boolean }[]>`SELECT
+      ("viewedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS seen
+    FROM "ListingRecentView" WHERE "userId"=${userId} AND "listingId"=${listingId}`;
+  return rows[0]?.seen ?? false;
+};
+
 /** Tăng lượt xem (trừ khi [skipCount]) và trả về lượt xem mới; rỗng nếu tin không còn hiển thị */
 /** Cộng 1 lượt xem (trừ chủ tin, người kiểm duyệt) vào tổng và vào ngày hôm nay (giờ Việt Nam) */
 export const incrementViewCount = (id: string, skipCount: boolean, viewerId: string) =>

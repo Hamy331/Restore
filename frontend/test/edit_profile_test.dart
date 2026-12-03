@@ -275,10 +275,9 @@ void main() {
       repository.profile.avatarUrl,
     );
     expect(find.text('Đã lưu hồ sơ'), findsOneWidget);
-    expect(tester.getSize(find.byType(SnackBar)).height, lessThan(100));
     await tester.pump(const Duration(seconds: 5));
     await _settle(tester);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Đã lưu hồ sơ'), findsNothing);
   });
 
   testWidgets('validates fields, shows a taken username and removes photo', (

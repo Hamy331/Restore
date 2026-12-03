@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -32,14 +33,9 @@ class ProductDetailActions extends StatelessWidget {
                 .toString();
             await Clipboard.setData(ClipboardData(text: url));
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    vi
-                        ? 'Đã sao chép liên kết tin đăng'
-                        : 'Listing link copied',
-                  ),
-                ),
+              TSnackBarHelper.showNotice(
+                context,
+                vi ? 'Đã sao chép liên kết tin đăng' : 'Listing link copied',
               );
             }
           },

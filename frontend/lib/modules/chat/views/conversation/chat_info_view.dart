@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/network/api_client.dart';
@@ -75,9 +76,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
     }
   }
 
-  void _notice(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _notice(String message) => TSnackBarHelper.showNotice(context, message);
 
   Future<void> report() async {
     final detail = await showDialog<String>(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:restore/modules/ai/bloc/ai_assistant_cubit.dart';
+import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
 import 'package:restore/modules/chat/bloc/conversations/conversations_cubit.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -29,6 +30,7 @@ class DesktopChatController extends ChangeNotifier {
 
   void clearInboxUnless(String? userId) {
     if (_inboxOwner == userId) return;
+    ConversationCubit.forgetAll();
     final inbox = _inbox;
     _inbox = null;
     _inboxOwner = null;

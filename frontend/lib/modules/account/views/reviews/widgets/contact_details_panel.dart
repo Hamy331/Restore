@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -28,11 +29,10 @@ class _ContactDetailsPanelState extends State<ContactDetailsPanel> {
   Future<void> _copy(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.revCopied)),
-      );
+    TSnackBarHelper.showNotice(
+      context,
+      AppLocalizations.of(context)!.revCopied,
+    );
   }
 
   Future<void> _open(Uri uri) async {

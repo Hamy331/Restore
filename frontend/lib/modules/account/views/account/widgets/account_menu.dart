@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,10 +17,10 @@ import '../../../../plans/views/plans/plans_view.dart';
 import '../../../../policies/views/policies_view.dart';
 
 /// Báo tính năng chưa có màn hình; giữ nút theo thiết kế Figma.
-void showComingSoon(BuildContext context) =>
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.accComingSoon)),
-    );
+void showComingSoon(BuildContext context) => TSnackBarHelper.showNotice(
+  context,
+  AppLocalizations.of(context)!.accComingSoon,
+);
 
 /// Ngăn kéo menu bên phải của tab Tài khoản.
 void showAccountMenu(BuildContext context) {

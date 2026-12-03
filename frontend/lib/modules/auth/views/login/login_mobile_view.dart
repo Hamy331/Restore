@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../utils/auth_validators.dart';
+import '../../utils/auth_route_guard.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
@@ -22,7 +23,10 @@ class LoginMobileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuthScreen(
     title: 'Đăng nhập',
-    onBack: () => context.go('/welcome'),
+    // Bấm vào tin, chat, trả giá… khi chưa đăng nhập thì quay lại đúng trang đó
+    onBack: () => context.canPop()
+        ? context.pop()
+        : context.go(loginBackPath(GoRouterState.of(context).uri)),
     backgroundColor: AppColors.surface,
     child: const LoginForm(),
   );
@@ -33,10 +37,20 @@ class LoginMobileView extends StatelessWidget {
 ///
 /// [onLeave] chạy trước khi chuyển sang trang khác (quên mật khẩu, đăng ký,
 /// xác minh email); hộp thoại dùng nó để tự đóng trước.
+///
+/// [onRegister], [onForgotPassword]: hộp thoại đổi bước ngay trong hộp thay vì
+/// mở trang riêng. Null thì chuyển trang như bình thường.
 class LoginForm extends StatefulWidget {
-  const LoginForm({this.onLeave, super.key});
+  const LoginForm({
+    this.onLeave,
+    this.onRegister,
+    this.onForgotPassword,
+    super.key,
+  });
 
   final VoidCallback? onLeave;
+  final VoidCallback? onRegister;
+  final VoidCallback? onForgotPassword;
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -122,8 +136,9 @@ class _LoginFormState extends State<LoginForm> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () =>
-                    _leave((router) => router.push('/forgot-password')),
+                onPressed:
+                    widget.onForgotPassword ??
+                    () => _leave((router) => router.push('/forgot-password')),
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(0, 14),
@@ -148,7 +163,9 @@ class _LoginFormState extends State<LoginForm> {
                   child: TextButton(
                     onPressed: () {
                       final email = Uri.encodeComponent(_email.text.trim());
-                      _leave((router) => router.go('/verify-email?email=$email'));
+                      _leave(
+                        (router) => router.go('/verify-email?email=$email'),
+                      );
                     },
                     child: const Text('Nhập mã xác minh'),
                   ),
@@ -164,28 +181,12 @@ class _LoginFormState extends State<LoginForm> {
             ),
             const AuthGoogleSignIn(),
             const SizedBox(height: 18),
-            // Wrap: màn hẹp / chữ lớn thì "Đăng ký" xuống dòng thay vì tràn
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text(
-                  'Chưa có tài khoản?',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-                ),
-                TextButton(
-                  onPressed: () => _leave((router) => router.go('/register')),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.only(left: 8),
-                    minimumSize: const Size(0, 24),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text(
-                    'Đăng ký',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
+            AuthSwitchPrompt(
+              question: 'Chưa có tài khoản?',
+              action: 'Đăng ký',
+              onPressed:
+                  widget.onRegister ??
+                  () => _leave((router) => router.go('/register')),
             ),
           ],
         ),

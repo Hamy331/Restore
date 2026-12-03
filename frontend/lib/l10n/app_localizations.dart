@@ -12504,6 +12504,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free submissions this period'**
   String get postingQuotaFreeTitle;
+
+  /// No description provided for @offerResultAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer accepted'**
+  String get offerResultAccepted;
+
+  /// No description provided for @offerResultRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer declined'**
+  String get offerResultRejected;
+
+  /// No description provided for @offerResultCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer withdrawn'**
+  String get offerResultCancelled;
+
+  /// No description provided for @offerResultReviewUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review each other until {date}'**
+  String offerResultReviewUntil(String date);
 }
 
 class _AppLocalizationsDelegate

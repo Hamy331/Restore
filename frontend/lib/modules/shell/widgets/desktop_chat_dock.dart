@@ -43,7 +43,7 @@ class DesktopChatDock extends StatelessWidget {
 
   void _openMessages(BuildContext context) {
     if (!context.isSignedIn) {
-      context.go(loginPath(from: location));
+      context.push(loginPath(from: location));
       return;
     }
     _chat.openList();

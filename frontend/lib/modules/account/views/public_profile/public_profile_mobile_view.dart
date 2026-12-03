@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/modules/content/views/report_user_sheet.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:flutter/material.dart';
@@ -24,10 +25,7 @@ import 'seller_profile_summary.dart';
 import 'shop_poster_strip.dart';
 
 class PublicProfileMobileView extends StatefulWidget {
-  const PublicProfileMobileView({
-    super.key,
-    this.returnShopFollow = false,
-  });
+  const PublicProfileMobileView({super.key, this.returnShopFollow = false});
   final bool returnShopFollow;
   @override
   State<PublicProfileMobileView> createState() =>
@@ -46,8 +44,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     super.dispose();
   }
 
-  void _notice(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _notice(String text) => TSnackBarHelper.showNotice(context, text);
 
   Future<void> _chat(ProfileData profile) async {
     if (_chatBusy) return;
@@ -151,11 +148,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
           onCertificate: s!.verified ? () => _certificate(p) : null,
           onReport: own
               ? null
-              : () => reportUser(
-                  context,
-                  userId: p.id,
-                  username: p.username,
-                ),
+              : () => reportUser(context, userId: p.id, username: p.username),
         );
         // Poster đang chạy của cửa hàng Đối tác, dưới phần đầu trang
         // Desktop: poster rộng tối đa 560px để không chiếm cả màn hình

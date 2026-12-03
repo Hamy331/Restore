@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -42,9 +43,7 @@ class PromotionHubMobileView extends StatelessWidget {
   }
 
   void _toast(BuildContext context, String message) =>
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+      TSnackBarHelper.showNotice(context, message);
 
   Future<void> _boost(
     BuildContext context,

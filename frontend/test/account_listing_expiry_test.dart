@@ -92,6 +92,8 @@ void main() {
       expect(find.text('Đã kích hoạt lại tin'), findsOneWidget);
       expect(find.text('ĐÃ ẨN (0)'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+      await tester.pump(const Duration(seconds: 4));
     },
   );
 }

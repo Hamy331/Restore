@@ -139,9 +139,8 @@ class AppPageTitleRow extends StatelessWidget {
   }
 }
 
-/// Đầu trang con trên nền cam kem chuyển dần như trang chủ và Gần bạn
-/// ([AppHeaderPalette.gradient]). Đặt làm sliver đầu tiên để cuộn đi cùng
-/// nội dung; dải thanh trạng thái phía trên dùng [AppHeaderPalette.top].
+/// Đầu trang con nền trắng, chữ tối như các trang con khác (Shop uy tín, Thông
+/// báo...). Đặt làm sliver đầu tiên để cuộn đi cùng nội dung.
 class AppPageHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -170,11 +169,11 @@ class AppPageHeader extends StatelessWidget {
         ),
       );
     }
-    // Nền xanh đậm: icon thanh trạng thái màu sáng
+    // Nền trắng: icon thanh trạng thái màu tối
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppHeaderPalette.gradient),
+      value: SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: AppColors.surface,
         child: Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 8),
           child: AppPageTitleRow(
@@ -182,7 +181,6 @@ class AppPageHeader extends StatelessWidget {
             subtitle: subtitle,
             onBack: onBack,
             trailing: trailing,
-            onDark: true,
           ),
         ),
       ),

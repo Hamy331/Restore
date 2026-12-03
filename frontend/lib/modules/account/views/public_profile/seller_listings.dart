@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -144,10 +145,9 @@ class _SellerListingsState extends State<SellerListings>
       _sync(id, !item.isFavorite);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.feedActionError),
-          ),
+        TSnackBarHelper.showError(
+          context,
+          message: AppLocalizations.of(context)!.feedActionError,
         );
       }
     } finally {

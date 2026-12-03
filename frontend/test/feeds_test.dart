@@ -506,6 +506,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DraggableScrollableSheet), findsNothing);
     expect(find.text('This post is no longer available.'), findsOneWidget);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 }
 

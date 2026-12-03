@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
@@ -88,14 +89,10 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
         phone: profile.phone,
       ),
     );
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.profileSaved),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    TSnackBarHelper.showSuccess(
+      context,
+      message: AppLocalizations.of(context)!.profileSaved,
+    );
     _posts?.load();
     _posts?.loadMe(refresh: true);
   }

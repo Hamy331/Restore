@@ -5,7 +5,7 @@ import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../common/errors/app-error.js';
 // Không đi qua notifications/index.js: index đăng ký hook của module listings khi nạp (vòng import)
 import { notify, type NotificationInput } from '../../notifications/services/notification.service.js';
-import { writableThread, touchThread } from '../repositories/chat.repository.js';
+import { writableThread, touchThread, listingPreview } from '../repositories/chat.repository.js';
 import { publishChange, threadFor } from './chat.service.js';
 import { changeStatus } from '../../listings/index.js';
 import {
@@ -66,7 +66,7 @@ export async function respondOffer(userId: string, offerId: string, action: unkn
     await tx.$queryRaw`SELECT id FROM "Listing" WHERE id = ${found.listingId} FOR UPDATE`;
     const offer = await tx.offer.findUniqueOrThrow({
       where: { id: offerId },
-      include: { conversation: { select: { threadId: true } }, listing: { select: { ownerId: true, title: true, price: true, images: true, status: true, allowSale: true } } },
+      include: { conversation: { select: { threadId: true } }, listing: { select: { id: true, ownerId: true, title: true, price: true, images: true, status: true, allowSale: true } } },
     });
     const root = offer.conversation.threadId ?? offer.conversationId;
     await writableThread(tx, root);
@@ -80,6 +80,7 @@ export async function respondOffer(userId: string, offerId: string, action: unkn
     if ((act === 'cancel') !== (userId === offer.buyerId)) throw forbidden();
     const price = money(offer.amount);
     let text: string;
+    let reviewDeadline: Date | null = null;
     if (act === 'accept') {
       const { listing } = offer;
       if (listing.ownerId !== offer.sellerId || listing.status !== 'AVAILABLE' || !listing.allowSale) {
@@ -88,24 +89,31 @@ export async function respondOffer(userId: string, offerId: string, action: unkn
       if (await tx.listingTrade.findUnique({ where: { conversationId: offer.conversationId }, select: { conversationId: true } })) {
         throw conflict('Hai bên đã thống nhất giá cho tin này.');
       }
+      reviewDeadline = new Date(now.getTime() + REVIEW_WINDOW_MS);
       await tx.listingTrade.create({
         data: {
           conversationId: offer.conversationId, offerId: offer.id, listingId: offer.listingId,
           sellerId: offer.sellerId, buyerId: offer.buyerId, title: listing.title, price: offer.amount,
           listedPrice: listing.price, image: listing.images[0] ?? null,
-          acceptedAt: now, reviewDeadline: new Date(now.getTime() + REVIEW_WINDOW_MS),
+          acceptedAt: now, reviewDeadline,
         },
       });
       text = `Đã chấp nhận đề nghị ${price}. Hai bên có thể đánh giá nhau trong 30 ngày.`;
     } else {
       text = act === 'reject' ? `Đã từ chối đề nghị ${price}.` : `Đã thu hồi đề nghị ${price}.`;
     }
-    await tx.offer.update({
-      where: { id: offer.id },
-      data: { status: act === 'accept' ? 'ACCEPTED' : act === 'reject' ? 'REJECTED' : 'CANCELLED', respondedAt: now },
-    });
+    const status = act === 'accept' ? 'ACCEPTED' : act === 'reject' ? 'REJECTED' : 'CANCELLED';
+    await tx.offer.update({ where: { id: offer.id }, data: { status, respondedAt: now } });
+    // Thẻ kết quả trong khung chat: app vẽ từ offerResult, text giữ cho danh sách hội thoại và bản app cũ
+    const offerResult = {
+      offerId: offer.id, status, amount: offer.amount.toString(),
+      ...(reviewDeadline && { reviewDeadline: reviewDeadline.toISOString() }),
+    };
     const message = await tx.message.create({
-      data: { conversationId: offer.conversationId, senderId: userId, clientId: randomUUID(), text },
+      data: {
+        conversationId: offer.conversationId, senderId: userId, clientId: randomUUID(), text,
+        listingPreview: { ...listingPreview(offer.listing), offerResult },
+      },
     });
     await touchThread(tx, root, offer.conversationId);
     if (act !== 'cancel') {

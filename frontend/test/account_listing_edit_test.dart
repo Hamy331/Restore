@@ -45,6 +45,8 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 }
 

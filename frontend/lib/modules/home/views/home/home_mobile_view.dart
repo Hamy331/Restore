@@ -118,7 +118,7 @@ class _HomeMobileViewState extends State<HomeMobileView> {
   /// Khách bấm lưu tin thì mời đăng nhập, xong quay lại trang chủ
   void _toggleFavorite(ListingCardItem item) {
     if (!context.isSignedIn) {
-      context.go(loginPath(from: '/home'));
+      context.push(loginPath(from: '/home'));
       return;
     }
     context.read<HomeCubit>().toggleFavorite(item);

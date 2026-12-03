@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
@@ -109,9 +110,7 @@ class BoostListingMobileView extends StatelessWidget {
       case PromotionFailed(message: final text):
         message = text ?? l.accUpdateListingError;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    TSnackBarHelper.showNotice(context, message);
   }
 
   @override

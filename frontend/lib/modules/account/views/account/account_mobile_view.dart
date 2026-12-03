@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
@@ -99,13 +100,9 @@ class _AccountMobileViewState extends State<AccountMobileView> {
         phone: profile.phone,
       ),
     );
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.profileSaved),
-        duration: const Duration(seconds: 2),
-      ),
+    TSnackBarHelper.showSuccess(
+      context,
+      message: AppLocalizations.of(context)!.profileSaved,
     );
     posts?.load();
     posts?.loadMe(refresh: true);

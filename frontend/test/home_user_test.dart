@@ -1,3 +1,6 @@
+import 'package:restore/modules/home/views/home/home_mobile_view.dart';
+import 'package:restore/modules/home/bloc/home_cubit.dart';
+import 'package:restore/modules/home/views/home/home_desktop_view.dart';
 import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:flutter/material.dart';
@@ -159,6 +162,9 @@ void main() {
   testWidgets('khách xem trang chủ gọn, bấm lưu tin thì sang đăng nhập', (
     tester,
   ) async {
+    // Như main.dart: trang mở bằng push (đăng nhập) cũng hiện trên URL
+    GoRouter.optionURLReflectsImperativeAPIs = true;
+    addTearDown(() => GoRouter.optionURLReflectsImperativeAPIs = false);
     final (_, router, _) = await _openApp(tester);
     router.go('/home');
     await _settle(tester);
@@ -223,4 +229,59 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     },
   );
+
+  testWidgets(
+    'khách bấm tab cần tài khoản rồi quay lại: trang chủ giữ nguyên',
+    (tester) async {
+      GoRouter.optionURLReflectsImperativeAPIs = true;
+      addTearDown(() => GoRouter.optionURLReflectsImperativeAPIs = false);
+      final (_, router, _) = await _openApp(tester);
+      router.go('/home');
+      await _settle(tester);
+      HomeCubit home() => tester
+          .element(find.byType(HomeMobileView, skipOffstage: false))
+          .read<HomeCubit>();
+      final first = home();
+
+      // Thanh tab chuyển nhánh bằng go: trang đăng nhập mở chồng lên trên
+      router.go('/feeds');
+      await _settle(tester);
+      expect(
+        router.routeInformationProvider.value.uri.toString(),
+        '/login?from=%2Ffeeds',
+      );
+      router.pop();
+      await _settle(tester);
+      expect(router.routeInformationProvider.value.uri.path, '/home');
+      expect(home(), same(first));
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
+
+  testWidgets('desktop: sang Tài khoản rồi về, trang chủ không dựng lại', (
+    tester,
+  ) async {
+    final (bloc, router, repo) = await _openApp(tester);
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    final user = (await tester.runAsync(
+      () => repo.login('minhanh@example.com', AuthMockData.password),
+    ))!;
+    bloc.add(LoggedIn(user));
+    router.go('/home');
+    await _settle(tester);
+
+    HomeCubit home() => tester
+        .element(find.byType(HomeDesktopView, skipOffstage: false))
+        .read<HomeCubit>();
+    final first = home();
+
+    // Tài khoản có khung riêng trên desktop (menu trái): các tab vẫn giữ nguyên
+    router.go('/account');
+    await _settle(tester);
+    router.go('/home');
+    await _settle(tester);
+    expect(home(), same(first));
+    await tester.pump(const Duration(seconds: 2));
+  });
 }

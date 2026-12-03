@@ -7374,4 +7374,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postingQuotaFreeTitle => 'Free submissions this period';
+
+  @override
+  String get offerResultAccepted => 'Offer accepted';
+
+  @override
+  String get offerResultRejected => 'Offer declined';
+
+  @override
+  String get offerResultCancelled => 'Offer withdrawn';
+
+  @override
+  String offerResultReviewUntil(String date) {
+    return 'You can review each other until $date';
+  }
 }

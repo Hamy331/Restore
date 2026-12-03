@@ -73,6 +73,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Đẩy tin · 4 xu'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 
   test('filters by running, expiring and idle', () {

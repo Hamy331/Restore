@@ -245,6 +245,11 @@ export function validateAttributes(values: Prisma.InputJsonObject, metadata: unk
 /** Params `:id` = mã tin (không giới hạn độ dài, tin không có thì 404) */
 export const listingIdParams = z.object({ id: z.string() });
 
+/** `?refresh=1`: trang chi tiết tự tải lại ngầm (xem tin có bị bán, bị sửa), không phải lượt xem mới */
+export const listingViewQuery = z
+  .object({ refresh: z.enum(['0', '1']).optional() })
+  .transform((query) => ({ refresh: query.refresh === '1' }));
+
 /** Params `:shortId` = mã số ngắn của tin trong URL */
 export const listingShortIdParams = z.object({ shortId: z.coerce.number().int().positive().max(2147483647) });
 

@@ -263,6 +263,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(DraggableScrollableSheet), findsNothing);
     expect(find.text('Bài viết không còn hiển thị.'), findsOneWidget);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('mở link bài từ banner push khi đang ở trang chủ', (

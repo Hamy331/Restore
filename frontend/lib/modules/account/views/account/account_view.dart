@@ -1,3 +1,4 @@
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 import 'account_mobile_view.dart';
 import 'account_desktop_view.dart';
@@ -62,14 +63,11 @@ class AccountView extends StatelessWidget {
       listenWhen: (_, state) => state.error != null,
       listener: (context, state) {
         final l = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              state.error == AccountListingsError.update
-                  ? l.accUpdateListingError
-                  : l.accLoadListingsError,
-            ),
-          ),
+        TSnackBarHelper.showError(
+          context,
+          message: state.error == AccountListingsError.update
+              ? l.accUpdateListingError
+              : l.accLoadListingsError,
         );
       },
       child: const TResponsiveLayout(
