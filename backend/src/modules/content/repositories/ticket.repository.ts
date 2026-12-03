@@ -1,5 +1,5 @@
 import { prisma } from '../../../lib/prisma.js';
-import type { Prisma } from '@prisma/client';
+import type { Prisma, SupportTicketStatus } from '@prisma/client';
 
 type Db = Prisma.TransactionClient;
 
@@ -29,13 +29,13 @@ export const createUserMessage = (tx: Db, ticketId: string, authorId: string, co
 /* ---------- Quản trị ---------- */
 
 /** Yêu cầu hỗ trợ kèm tin nhắn, cập nhật gần nhất trước; lọc theo trạng thái nếu có */
-export const findPage = (skip: number, take: number, status?: string) =>
+export const findPage = (skip: number, take: number, status?: SupportTicketStatus) =>
   Promise.all([
     prisma.supportTicket.findMany({ where: { status }, skip, take, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], include: { messages: { orderBy: { createdAt: 'asc' } } } }),
     prisma.supportTicket.count({ where: { status } }),
   ]);
 
-/** Tên và email người gửi (SupportTicket chỉ lưu userId, không có quan hệ Prisma) */
+/** Tên và email người gửi theo userId của các ticket */
 export const findSenders = (ids: string[]) =>
   prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, fullName: true, email: true } });
 
@@ -47,6 +47,6 @@ export async function touchOpenWhereVersion(tx: Db, id: string, updatedAt: Date)
 export const createAdminMessage = (tx: Db, ticketId: string, authorId: string, content: string) =>
   tx.supportMessage.create({ data: { ticketId, authorId, isAdmin: true, content } });
 
-export async function setStatusWhereVersion(tx: Db, id: string, updatedAt: Date, status: 'OPEN' | 'RESOLVED') {
+export async function setStatusWhereVersion(tx: Db, id: string, updatedAt: Date, status: SupportTicketStatus) {
   return (await tx.supportTicket.updateMany({ where: { id, updatedAt }, data: { status } })).count;
 }

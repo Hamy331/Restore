@@ -14,6 +14,10 @@ test('report groups authorize, filter before pagination and keep target types se
     id, targetId, targetType, reporterId: id + '-reporter', status, reasonCode,
     reason: reasonCode ?? 'Legacy free text', evidence: 'Fixture details', createdAt: new Date(now - hours * 3_600_000),
   });
+  // reporterId là khoá ngoại tới User: tạo người báo cáo trước
+  await prisma.user.createMany({ data: ['a', 'b', 'c', 'd', 'e', 'f'].map((key) => ({
+    id: `group-${key}-reporter`, email: `group-${key}-reporter@restore.test`, fullName: 'Reporter', username: `group_${key}_reporter`,
+  })) });
   await prisma.violationReport.createMany({ data: [
     row('group-a', 'listing-1', 48, 'REASON_A'), row('group-b', 'listing-1', 2, 'REASON_B'),
     row('group-c', 'listing-2', 12, 'REASON_A'), row('group-d', 'listing-2', 1, null),

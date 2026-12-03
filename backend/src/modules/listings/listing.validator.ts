@@ -1,5 +1,5 @@
 import { isListingVideoUrl } from '../media/services/listing-video.service.js';
-import { ListingCondition, ListingStatus, Prisma } from '@prisma/client';
+import { ListingCondition, ListingStatus, Prisma, SellerType } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { choice, object, page, text, version } from '../../common/validation/admin-input.js';
@@ -77,7 +77,7 @@ export function listingInput(value: unknown, draft = false) {
     isNegotiable: (allowSale as boolean) && !isFree && (negotiable as boolean), isFree: isFree as boolean,
     multipleUnits: multipleUnits as boolean, meetUp: meetUp as boolean, aiAssisted: aiAssisted as boolean | undefined,
     allowSale: allowSale as boolean, allowExchange: allowExchange as boolean,
-    exchangeWish: allowExchange ? (exchangeWish as string).trim() : '', sellerType: sellerType as string,
+    exchangeWish: allowExchange ? (exchangeWish as string).trim() : '', sellerType: sellerType as SellerType,
     attributes: attributes as Prisma.InputJsonObject,
     location: location ? JSON.parse(JSON.stringify(location)) as Prisma.InputJsonObject : Prisma.DbNull,
     displayDays: displayDays as number | null, startsAt };
