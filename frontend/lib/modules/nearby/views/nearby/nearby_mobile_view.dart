@@ -6,14 +6,12 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/shared/utils/filter_categories.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/core/utils/formatters/distance_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_option_sheet.dart';
-import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import 'package:restore/shared/widgets/filter/app_listing_filter_sheet.dart';
@@ -51,10 +49,6 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
   List<CategoryModel> _categories = const [];
 
   final _scrollController = ScrollController();
-  final _topBarKey = GlobalKey();
-
-  /// Ô tìm kiếm đã ghim chưa, để dải thanh trạng thái đổi màu theo
-  final _searchPinned = ValueNotifier(false);
 
   @override
   void initState() {
@@ -62,20 +56,12 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
     loadFilterCategories().then((categories) {
       if (mounted) setState(() => _categories = categories);
     });
-    _scrollController.addListener(_updateSearchPinned);
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
-    _searchPinned.dispose();
     super.dispose();
-  }
-
-  void _updateSearchPinned() {
-    final topBarHeight = _topBarKey.currentContext?.size?.height;
-    if (topBarHeight == null) return;
-    _searchPinned.value = _scrollController.offset >= topBarHeight;
   }
 
   String _distance(double km) => DistanceFormatter.format(
@@ -148,26 +134,15 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
   Widget build(BuildContext context) {
     final cubit = context.read<NearbyCubit>();
     final padding = MediaQuery.paddingOf(context);
-    // Web desktop: tiêu đề trang là khối trắng ([AppPageHeader]) nên ô địa
-    // điểm và hàng lọc cũng nền trắng, không còn dải xanh nối xuống nội dung
-    final isDesktop = isDesktopLayout(context);
-    final headerColor = isDesktop ? AppColors.surface : AppHeaderPalette.bottom;
+    // Tiêu đề trang nền trắng ([AppPageHeader]) nên ô địa điểm và hàng lọc
+    // cũng nền trắng
+    const headerColor = AppColors.surface;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: Column(
         children: [
-          // Thanh trạng thái cùng màu đầu trang, chuyển trắng khi ô tìm
-          // kiếm đã ghim để hai phần liền nhau
-          ValueListenableBuilder<bool>(
-            valueListenable: _searchPinned,
-            builder: (context, pinned, _) => AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              height: padding.top,
-              width: double.infinity,
-              color: pinned ? AppColors.surface : AppHeaderPalette.top,
-            ),
-          ),
+          Container(height: padding.top, color: AppColors.surface),
           Expanded(
             child: MediaQuery.removePadding(
               context: context,
@@ -185,7 +160,6 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
                       slivers: [
                         SliverToBoxAdapter(
                           child: NearbyTopBar(
-                            key: _topBarKey,
                             onBack: _back,
                             onRelocate: cubit.relocate,
                             isLocating:
@@ -208,23 +182,9 @@ class _NearbyMobileViewState extends State<NearbyMobileView> {
                             child: refreshIndicator,
                           ),
                         ),
-                        // Mép trên bo cong của phần nội dung trắng; desktop
-                        // chỉ cần khoảng cách vì phía trên đã trắng
-                        SliverToBoxAdapter(
-                          child: isDesktop
-                              ? const SizedBox(height: _contentRadius)
-                              : ColoredBox(
-                                  color: headerColor,
-                                  child: Container(
-                                    height: _contentRadius,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.surface,
-                                      borderRadius: BorderRadius.vertical(
-                                        top: Radius.circular(_contentRadius),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                        // Khoảng cách giữa đầu trang và nội dung
+                        const SliverToBoxAdapter(
+                          child: SizedBox(height: _contentRadius),
                         ),
                         ..._content(state),
                         SliverToBoxAdapter(

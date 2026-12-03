@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
@@ -64,7 +63,7 @@ class FollowingHubMobileView extends StatelessWidget {
               : null,
           body: Column(
             children: [
-              Container(height: padding.top, color: AppHeaderPalette.top),
+              Container(height: padding.top, color: AppColors.surface),
               Expanded(
                 child: MediaQuery.removePadding(
                   context: context,
@@ -329,15 +328,14 @@ class FollowingHubMobileView extends StatelessWidget {
       suggestion: suggestion,
       onTap: () => _openShop(context, suggestion.item, suggestion: true),
       onFollowTap: () => cubit.toggleSuggestion(suggestion),
-      onListingTap: (item) =>
-          context.push(
-            ProductDetailView.location(
-              item.listing.id,
-              title: item.listing.title,
-              shortId: item.listing.shortId,
-            ),
-            extra: item.listing,
-          ),
+      onListingTap: (item) => context.push(
+        ProductDetailView.location(
+          item.listing.id,
+          title: item.listing.title,
+          shortId: item.listing.shortId,
+        ),
+        extra: item.listing,
+      ),
     );
   }
 
@@ -394,34 +392,12 @@ class _HeaderTail extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    // Web desktop: tiêu đề trang đã là khối trắng, không cần dải màu nối
-    if (isDesktopLayout(context)) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
-        child: child,
-      );
-    }
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppHeaderPalette.bottom,
-            AppHeaderPalette.bottom,
-            AppColors.surface,
-            AppColors.surface,
-          ],
-          stops: [0, 0.4, 0.4, 1],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: isDesktopLayout(context)
+        ? const EdgeInsets.fromLTRB(28, 16, 28, 0)
+        : const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    child: child,
+  );
 }
 
 class _Header extends StatelessWidget {
