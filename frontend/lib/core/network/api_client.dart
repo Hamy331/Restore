@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:restore/core/constants/app_constants.dart';
 import '../../services/token_storage.dart';
 
@@ -8,6 +9,10 @@ class ApiClient {
   static final ApiClient _instance = ApiClient._internal();
   late final Dio dio;
   final TokenStorage tokenStorage = TokenStorage();
+
+  /// Client riêng cho /auth/refresh (không qua interceptor của [dio])
+  @visibleForTesting
+  final Dio refreshDio = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
   Future<_RefreshResult>? _refreshFuture;
   final _sessionExpired = StreamController<void>.broadcast();
 
@@ -64,7 +69,10 @@ class ApiClient {
   ///
   /// - Máy chủ từ chối (hết hạn, bị thu hồi): xóa phiên, báo [sessionExpired]
   ///   một lần (các request song song dùng chung lượt refresh này).
-  /// - Mất mạng / máy chủ lỗi: giữ phiên để thử lại sau, [_RefreshResult.offline].
+  /// - Mất mạng / máy chủ lỗi / gọi quá nhiều (429): giữ phiên để thử lại
+  ///   sau, [_RefreshResult.offline].
+  /// - Tab khác (web dùng chung bộ nhớ) vừa đổi token trước: máy chủ từ chối
+  ///   token cũ nhưng phiên vẫn còn, dùng token mới thay vì đăng xuất.
   Future<_RefreshResult> _refreshTokens() async {
     final refreshToken = await tokenStorage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
@@ -73,9 +81,8 @@ class ApiClient {
     }
 
     try {
-      final refreshClient = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
       // Refresh token xoay vòng: mỗi lần làm mới, phiên được gia hạn thêm 60 ngày
-      final response = await refreshClient.post<Map<String, dynamic>>(
+      final response = await refreshDio.post<Map<String, dynamic>>(
         '/auth/refresh',
         data: {'refreshToken': refreshToken},
       );
@@ -90,8 +97,14 @@ class ApiClient {
       return _RefreshResult.refreshed;
     } on DioException catch (error) {
       final status = error.response?.statusCode;
-      if (status != null && status >= 400 && status < 500) return _expire();
-      return _RefreshResult.offline;
+      if (status == null || status < 400 || status == 429 || status >= 500) {
+        return _RefreshResult.offline;
+      }
+      final current = await tokenStorage.readRefreshToken();
+      if (current != null && current.isNotEmpty && current != refreshToken) {
+        return _RefreshResult.refreshed;
+      }
+      return _expire();
     } on FormatException {
       return _expire();
     }
