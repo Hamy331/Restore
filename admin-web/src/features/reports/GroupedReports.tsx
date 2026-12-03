@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Key } from 'react';
 import { Button, Form, InputNumber, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { Session } from '../../shared/api/session';
+import { dateTime } from '../../shared/dateTime';
 import { useResource, type Page } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
 import type { Report } from './Reports';
@@ -12,7 +13,6 @@ type Filters = {
   sort?: 'oldest' | 'newest' | 'most_reports';
 };
 const groupKey = (row: ReportGroup) => JSON.stringify([row.targetType, row.targetId]);
-const dateLabel = (value: string) => new Date(value).toLocaleString('vi-VN');
 const hoursLabel = (since: string, asOf: string) =>
   new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(
     Math.max(0, (Date.parse(asOf) - Date.parse(since)) / 3_600_000),
@@ -35,7 +35,7 @@ function GroupReports({ session, query, group, review, asOf, limit }: {
     columns={[
       { title: 'Lý do', dataIndex: 'reason' },
       { title: 'Mô tả', dataIndex: 'evidence', ellipsis: true },
-      { title: 'Thời điểm gửi', dataIndex: 'createdAt', render: dateLabel },
+      { title: 'Thời điểm gửi', dataIndex: 'createdAt', render: dateTime },
       { title: 'Đã chờ', render: (_, row) => row.status === 'OPEN' ? hoursLabel(row.createdAt, asOf) : 'Đã đóng' },
       { title: 'Xử lý', render: (_, row) => <Button onClick={() => review(row)}>Xem báo cáo</Button> },
     ]}
@@ -114,7 +114,7 @@ export function GroupedReports({ session, reasons, revision, review }: {
         <Button icon={<ReloadOutlined />} onClick={reload}>Làm mới</Button></Space></Form.Item>
     </Form>
     {data && <Typography.Paragraph type="secondary">
-      {data.total} đối tượng · {data.reportCount} báo cáo khớp bộ lọc. Thời gian chờ tính lúc {dateLabel(data.asOf)}.
+      {data.total} đối tượng · {data.reportCount} báo cáo khớp bộ lọc. Thời gian chờ tính lúc {dateTime(data.asOf)}.
     </Typography.Paragraph>}
     {error ? <Failure error={error} reload={reload} /> : <Table<ReportGroup>
       rowKey={groupKey} loading={!data} dataSource={data?.items} scroll={{ x: 900 }}
@@ -128,9 +128,9 @@ export function GroupedReports({ session, reasons, revision, review }: {
         { title: 'Lý do', render: (_, row) => <Space wrap>{row.reasons.map(reason =>
           <Tag key={JSON.stringify([reason.code, reason.label])}>{reason.label} · {reason.count}</Tag>)}</Space> },
         { title: status === 'OPEN' ? 'Chờ lâu nhất' : 'Báo cáo đầu tiên', render: (_, row) => <>
-          {status === 'OPEN' && data && <div>{hoursLabel(row.oldestAt, data.asOf)}</div>}{dateLabel(row.oldestAt)}
+          {status === 'OPEN' && data && <div>{hoursLabel(row.oldestAt, data.asOf)}</div>}{dateTime(row.oldestAt)}
         </> },
-        { title: 'Gửi gần nhất', dataIndex: 'latestAt', render: dateLabel },
+        { title: 'Gửi gần nhất', dataIndex: 'latestAt', render: dateTime },
         { title: 'Chi tiết', render: (_, row) => <Button onClick={() => {
           const key = groupKey(row);
           setExpanded(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key]);

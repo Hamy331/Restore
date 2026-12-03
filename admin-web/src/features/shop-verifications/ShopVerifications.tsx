@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Button, Form, Input, Modal, Radio, Segmented, Select, Space, Table, Tag, message } from 'antd';
 import { Session, errorText } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
+import { dateTime } from '../../shared/dateTime';
 import { Failure } from '../../shared/ui/Failure';
 import { Panel } from '../../shared/ui/Panel';
 import { PosterImage } from '../shop-posters/ShopPosters';
@@ -42,8 +43,6 @@ const presetReasons = [
   'Mã số thuế không khớp với giấy phép hoặc doanh nghiệp đã ngừng hoạt động.',
   'Ngành nghề trên giấy phép không phù hợp với mặt hàng shop đang bán.',
 ];
-
-const dateText = (value: string | null) => (value ? new Date(value).toLocaleString('vi-VN') : '—');
 
 export function ShopVerifications({ session }: { session: Session }) {
   const [status, setStatus] = useState<Status | 'ALL'>('PENDING');
@@ -164,7 +163,7 @@ export function ShopVerifications({ session }: { session: Session }) {
                         {item.shop.certificateCode ? ` · ${item.shop.certificateCode}` : ''}
                       </small>
                     )}
-                    <small className="muted">Gửi lúc {dateText(item.submittedAt)}</small>
+                    <small className="muted">Gửi lúc {dateTime(item.submittedAt)}</small>
                     {item.rejectNote && <small>{item.rejectNote}</small>}
                   </Space>
                 ),
@@ -183,7 +182,7 @@ export function ShopVerifications({ session }: { session: Session }) {
                       </Button>
                     </Space>
                   ) : (
-                    <span className="muted">{item.reviewedAt ? `Xử lý ${dateText(item.reviewedAt)}` : '—'}</span>
+                    <span className="muted">{item.reviewedAt ? `Xử lý ${dateTime(item.reviewedAt)}` : '—'}</span>
                   ),
               },
             ]}

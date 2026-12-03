@@ -3,8 +3,8 @@ import { Alert, Button, Descriptions, Form } from 'antd';
 import { Session, errorText } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
-import { NumberField, PriceField } from '../commerce/PackageFields';
-import { vnd, type ProfessionalConfig } from './pricingTypes';
+import { NumberField, PriceField, vnd } from '../commerce/PackageFields';
+import { type ProfessionalConfig } from './pricingTypes';
 
 type Fields = Omit<ProfessionalConfig, 'updatedAt'>;
 

@@ -40,7 +40,7 @@ export type ServiceCode =
   | 'DISPLAY_30D'
   | 'DISPLAY_60D';
 
-export type PricingGroup = { id: string; name: string; sortOrder: number };
+type PricingGroup = { id: string; name: string; sortOrder: number };
 export type ServicePrice = { service: ServiceCode; pricingGroupId: string; price: string; active: boolean };
 export type PricingCategory = {
   id: string;
@@ -52,7 +52,7 @@ export type PricingCategory = {
 };
 export type Pricing = { groups: PricingGroup[]; prices: ServicePrice[]; categories: PricingCategory[] };
 
-export type QuotaMember = { subcategoryId: string; attributeKey: string; attributeValue: string };
+type QuotaMember = { subcategoryId: string; attributeKey: string; attributeValue: string };
 export type QuotaGroup = {
   id: string;
   name: string;
@@ -99,6 +99,3 @@ export const multiplier = (percent: number) =>
 
 /** Hạn mức của gói: hạn mức gốc × hệ số, làm tròn xuống (giống backend) */
 export const planLimit = (baseLimit: number, percent: number) => Math.floor((baseLimit * percent) / 100);
-
-export const vnd = (amount: string | number) =>
-  new Intl.NumberFormat('vi-VN').format(Number(amount)) + 'đ';
