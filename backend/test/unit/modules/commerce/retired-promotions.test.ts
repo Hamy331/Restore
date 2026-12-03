@@ -14,18 +14,12 @@ function patch(t: TestContext, target: any, key: string, implementation: any) {
   t.after(() => { target[key] = original; });
 }
 
-test('legacy promotion purchases and approvals return 404; admin order history remains readable', async (t) => {
+test('legacy promotion purchases, approvals and order history return 404', async (t) => {
   const app = express();
   app.use((req, _res, next) => { (req as any).user = { userId: 'admin', role: 'ADMIN' }; next(); });
   app.use('/promotions', promotionRouter);
   app.use('/admin', commerceAdminRouter);
   app.use((_req, res) => { res.sendStatus(404); });
-  patch(t, prisma.promotionOrder, 'findMany', async ({ where }: any) => {
-    assert.deepEqual(where, {});
-    return [{ id: 'historical', status: 'CONFIRMED', amount: '20000' }];
-  });
-  patch(t, prisma.promotionOrder, 'count', async () => 1);
-  patch(t, prisma.promotionOrder, 'create', async () => { throw new Error('Retired purchase was called'); });
   patch(t, prisma.promotion, 'create', async () => { throw new Error('Retired approval was called'); });
   const server = http.createServer(app);
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -35,11 +29,7 @@ test('legacy promotion purchases and approvals return 404; admin order history r
       assert.equal((await fetch(url + path, { method: 'POST' })).status, 404, path);
     }
     assert.equal((await fetch(url + '/promotions/admin/orders')).status, 404);
-    const response = await fetch(url + '/admin/promotion-orders?page=1');
-    assert.equal(response.status, 200);
-    const { data } = await response.json() as any;
-    assert.equal(data.total, 1);
-    assert.equal(data.items[0].id, 'historical');
+    assert.equal((await fetch(url + '/admin/promotion-orders?page=1')).status, 404);
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

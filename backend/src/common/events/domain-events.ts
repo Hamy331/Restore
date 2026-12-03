@@ -24,8 +24,8 @@ export type DomainEvents = {
   'promotion.started': ListingRef & PromotionRef;
   /** Job: lượt đẩy tin / Hot sale đã hết, không có lượt cùng loại nối tiếp (2.6) */
   'promotion.ended': ListingRef & PromotionRef;
-  /** Admin từ chối đơn mua gói / đơn đẩy tin (2.7) */
-  'order.rejected': { userId: string; orderId: string; kind: 'STORE_ORDER' | 'PROMOTION_ORDER'; packageName: string;
+  /** Admin từ chối đơn mua gói cửa hàng (2.7) */
+  'order.rejected': { userId: string; orderId: string; kind: 'STORE_ORDER'; packageName: string;
     listingId: string | null; listingTitle: string | null; reason: string };
   /** Mua / gia hạn / nâng cấp gói cửa hàng xong (2.8) */
   'plan.activated': PlanRef & { mode: 'NEW' | 'RENEW' | 'UPGRADE' | 'ORDER' };

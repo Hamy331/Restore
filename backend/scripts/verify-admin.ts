@@ -105,7 +105,6 @@ try{
   await request('/promotions/orders','POST',{listingId:listing.id,packageId:promotionPackage.id},sellerToken,404);
   await request('/promotions/redeem','POST',{listingId:listing.id,packageId:promotionPackage.id},sellerToken,404);
   await request('/promotions/admin/orders/old/confirm','POST',{},adminToken,404);
-  await request('/admin/promotion-orders');
   await request('/admin/store-packages/basic','PUT',{name:'Cửa hàng Basic',monthlyPrice:'99000',dailyListingLimit:11,monthlyPromotionQuota:2,priorityLevel:1});
   await request('/admin/store-packages/personal','PUT',{name:'Cá nhân',monthlyPrice:'99000',dailyListingLimit:3,monthlyPromotionQuota:0,priorityLevel:0},adminToken,400);
   assert.equal((await request('/stores/me','GET',undefined,sellerToken)).package.dailyListingLimit,11);

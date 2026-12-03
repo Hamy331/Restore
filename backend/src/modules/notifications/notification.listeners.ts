@@ -170,17 +170,14 @@ export async function notifyPromotionEnded(event: DomainEvents['promotion.ended'
   });
 }
 
-/** 2.7 Admin từ chối đơn mua gói / đẩy tin → báo kèm lý do */
+/** 2.7 Admin từ chối đơn mua gói cửa hàng → báo kèm lý do */
 export async function notifyOrderRejected(event: DomainEvents['order.rejected']) {
-  const what = event.kind === 'STORE_ORDER'
-    ? `Đơn mua gói ${event.packageName}`
-    : `Đơn ${event.packageName} cho tin "${event.listingTitle ?? ''}"`;
   await notify({
     userId: event.userId,
     type: 'ORDER_REJECTED',
     title: 'Đơn bị từ chối',
-    body: `${what} không được xác nhận. Lý do: ${event.reason}`,
-    link: event.kind === 'STORE_ORDER' ? '/plans' : '/boost',
+    body: `Đơn mua gói ${event.packageName} không được xác nhận. Lý do: ${event.reason}`,
+    link: '/plans',
     data: { orderKind: event.kind, packageName: event.packageName, listingId: event.listingId,
       listingTitle: event.listingTitle, reason: event.reason },
     dedupeKey: `order-rejected:${event.orderId}`,

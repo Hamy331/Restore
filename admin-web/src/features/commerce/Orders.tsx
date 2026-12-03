@@ -1,4 +1,4 @@
-import { ShopOutlined, RocketOutlined } from '@ant-design/icons';
+import { ShopOutlined } from '@ant-design/icons';
 import { EmptyState } from '../../shared/ui/Panel';
 import { useState } from 'react';
 import { Alert, Button, Checkbox, Form, Input, Select, Space, Table } from 'antd';
@@ -10,7 +10,6 @@ import { EditDialog } from '../../shared/ui/EditDialog';
 import { vnd } from './PackageFields';
 import { MemberLink } from '../members/MemberLink';
 
-type OrderKind = 'store' | 'promotion';
 const statuses = { PENDING: 'Chờ đối soát', CONFIRMED: 'Đã xác nhận', REJECTED: 'Đã từ chối' };
 type Order = {
   id: string;
@@ -20,21 +19,20 @@ type Order = {
   decidedAt: string | null;
   package: { name: string };
   user: { fullName: string; email: string };
-  listing?: { title: string };
 };
 type Decision = { row: Order; action: 'confirm' | 'reject' };
 
-export function Orders({ session, kind }: { session: Session; kind: OrderKind }) {
+/** Đơn mua gói cửa hàng chờ đối soát */
+export function Orders({ session }: { session: Session }) {
   const [page, setPage] = useState(1),
-    [status, setStatus] = useState(kind === 'promotion' ? '' : 'PENDING'),
+    [status, setStatus] = useState('PENDING'),
     [editor, edit] = useState<Decision>(),
     [notice, setNotice] = useState('');
-  const path = '/admin/' + kind + '-orders?' + new URLSearchParams({ page: String(page), status });
+  const path = '/admin/store-orders?' + new URLSearchParams({ page: String(page), status });
   const { data, error, reload } = useResource<Page<Order>>(session, path);
-  const target = (row: Order) => row.listing?.title;
   const confirm = editor?.action === 'confirm';
   async function submit({ reason }: { reason?: string }) {
-    if (!editor || kind !== 'store') return;
+    if (!editor) return;
     try {
       await session.call(
         '/stores/admin/orders/' + encodeURIComponent(editor.row.id) + '/' + editor.action,
@@ -51,11 +49,8 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
   }
   return (
     <>
-      {kind === 'promotion' && (
-        <Alert type="info" title="Mua Bump và Spotlight bằng xu trên app. Mục này chỉ lưu lịch sử đơn cũ." className="notice" />
-      )}
       <div className="toolbar compact">
-        <strong>{kind === 'store' ? 'Đơn đăng ký cửa hàng' : 'Lịch sử đơn quảng bá cũ'}</strong>
+        <strong>Đơn đăng ký cửa hàng</strong>
         <span className="toolbar-end">{data && data.total + ' đơn'}</span>
         <Select
           className="notice"
@@ -79,11 +74,11 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
         <Failure error={error} reload={reload} />
       ) : data?.total === 0 ? (
         <EmptyState
-          icon={kind === 'store' ? <ShopOutlined /> : <RocketOutlined />}
+          icon={<ShopOutlined />}
           cleared={status === 'PENDING'}
           title={status === 'PENDING' ? 'Không có đơn nào chờ xử lý' : 'Không có đơn phù hợp'}
           detail={
-            kind === 'store' && status === 'PENDING'
+            status === 'PENDING'
               ? 'Đơn mua mới của người bán sẽ xuất hiện tại đây để bạn đối soát.'
               : 'Chọn trạng thái khác để xem các đơn đã ghi nhận.'
           }
@@ -99,7 +94,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
               <>
                 <p>Mã đơn: {r.id}</p>
                 <p>
-                  <MemberLink person={r.user} /> · {target(r)}
+                  <MemberLink person={r.user} />
                 </p>
                 {r.decidedAt && <p>Xử lý lúc {dateTime(r.decidedAt)}</p>}
               </>
@@ -117,7 +112,6 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
             },
             {
               title: 'Xử lý',
-              hidden: kind === 'promotion',
               render: (_, row) =>
                 row.status === 'PENDING' ? (
                   <Space>
@@ -153,7 +147,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
           }}
         />
       )}
-      {kind === 'store' && editor && (
+      {editor && (
         <EditDialog
           title={confirm ? 'Đối soát thanh toán' : 'Từ chối đơn mua'}
           submitLabel={confirm ? 'Xác nhận thanh toán' : 'Từ chối đơn'}
@@ -163,7 +157,7 @@ export function Orders({ session, kind }: { session: Session; kind: OrderKind })
         >
           <p>Mã đơn: {editor.row.id}</p>
           <p>
-            {editor.row.user.email} · {editor.row.package.name} · {target(editor.row)}
+            {editor.row.user.email} · {editor.row.package.name}
           </p>
           <p>
             Số tiền: <strong>{vnd(editor.row.amount)}</strong>

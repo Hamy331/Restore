@@ -104,6 +104,9 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   // Bump 24 giờ theo giá nhóm "khác"; tài khoản Personal không có lượt tặng
   const boosted = expect('boost with points', await api.post(`/listings/${a}/boost`, { token }));
   assert.deepEqual([boosted.body.data.free, boosted.body.data.credits, boosted.body.data.days], [false, 9, 1]);
+  // Số xu đã trả lưu trên lượt quảng bá (nguồn doanh thu đẩy tin của dashboard)
+  const promotionCredits = () => prisma.promotion.findMany({ where: { listingId: a }, orderBy: { createdAt: 'asc' }, select: { credits: true } });
+  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9]);
   assert.equal((await wallet()).available, 24);
   assert.equal(expect('boost too soon', await api.post(`/listings/${a}/boost`, { token })).body.code, 'BOOST_TOO_SOON');
   expect('boost hidden', await api.post('/listings/listing-1/boost', { token }));
@@ -124,6 +127,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
     'SPOTLIGHT_START_REQUIRED');
   const featured = expect('feature start', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-1' } })).body.data;
   assert.deepEqual([featured.kind, featured.credits], ['START', 20]);
+  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9, 20]);
   assert.equal((await wallet()).available, 4);
   const extendQuote = expect('feature extend quote', await api.get(`/listings/${a}/feature`, { token })).body.data;
   assert.deepEqual(extendQuote.options.map((o: { durationDays: number; credits: number; kind: string }) => [o.durationDays, o.credits, o.kind]),

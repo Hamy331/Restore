@@ -14,7 +14,7 @@ test('admin: access and overview', async () => {
   expect('listings invalid page', await api.get('/admin/listings?page=0', { token: tokens.admin }));
   expect('store packages', await api.get('/admin/store-packages', { token: tokens.admin }));
   expect('store orders', await api.get('/admin/store-orders?status=PENDING', { token: tokens.admin }));
-  expect('promotion orders', await api.get('/admin/promotion-orders', { token: tokens.admin }));
+  assert.equal((await api.get('/admin/promotion-orders', { token: tokens.admin })).status, 404);
 });
 
 test('admin: users', async () => {
@@ -82,24 +82,26 @@ test('admin: catalog, packages, listing decisions, audit', async () => {
   expect('audit', await api.get('/admin/audit', { token: tokens.admin }));
 });
 
-test('admin dashboard groups confirmed revenue by Vietnam date and audit filters before paging', async () => {
+test('admin dashboard groups paid promotions by Vietnam date and audit filters before paging', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const decidedAt = new Date();
-  decidedAt.setUTCDate(decidedAt.getUTCDate() - 1);
-  decidedAt.setUTCHours(18, 30, 0, 0);
-  const day = new Date(+decidedAt + 7 * 3600000).toISOString().slice(0, 10);
-  const order = { userId: 'user-seller', listingId: 'listing-1', packageId: 'bump-1', decidedAt, amount: 27000 };
-  await prisma.promotionOrder.createMany({ data: [
-    { ...order, status: 'CONFIRMED' }, { ...order, status: 'REJECTED' },
+  // 18:30 UTC là 01:30 hôm sau giờ Việt Nam; lượt tặng (0 xu) không tính doanh thu
+  const createdAt = new Date();
+  createdAt.setUTCDate(createdAt.getUTCDate() - 1);
+  createdAt.setUTCHours(18, 30, 0, 0);
+  const day = new Date(+createdAt + 7 * 3600000).toISOString().slice(0, 10);
+  const promotion = { userId: 'user-seller', listingId: 'listing-1', packageId: 'bump-1', createdAt, startsAt: createdAt,
+    endsAt: new Date(+createdAt + 86400000) };
+  await prisma.promotion.createMany({ data: [
+    { ...promotion, source: 'PURCHASED', credits: 27 }, { ...promotion, source: 'INCLUDED', credits: 0 },
   ] });
   const options = { token: tokens.admin };
   const result = await api.get('/admin/dashboard/insights', options);
   assert.equal(result.status, 200);
   const bucket = result.body.data.daily.find((row: { day: string; packageId: string }) =>
-    row.day === day && row.packageId === order.packageId);
+    row.day === day && row.packageId === promotion.packageId);
   assert.equal(bucket?.orders, 1);
-  assert.equal(Number(bucket.amount), order.amount);
+  assert.equal(Number(bucket.amount), 27000);
   assert.equal((await api.get('/admin/dashboard/insights', { token: tokens.buyer })).status, 403);
   await prisma.adminAudit.createMany({ data: [
     { actorId:'user-admin', action:'CREATE',targetType:'POST',targetId:'qa-post',reason:'Kiểm tra bộ lọc' },

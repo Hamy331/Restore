@@ -45,7 +45,7 @@ export const PERMISSION = {
   LISTING_MODERATE: 'listing:moderate',
   /** Gói cửa hàng và đơn mua gói: /stores/admin/orders, /admin/store-packages, /admin/store-orders */
   STORE_ORDER_MANAGE: 'store:order-manage',
-  /** Quản lý gói và xem lịch sử đơn đẩy tin: /promotions/packages, /admin/promotion-orders */
+  /** Quản lý gói đẩy tin: /promotions/packages */
   PROMOTION_MANAGE: 'promotion:manage',
   /** Quản lý nội dung: ảnh bài viết, /admin/knowledge, /admin/tickets */
   CONTENT_MANAGE: 'content:manage',

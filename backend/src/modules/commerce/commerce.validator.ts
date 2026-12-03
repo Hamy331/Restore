@@ -79,7 +79,7 @@ export const promotionPackageBody = z.unknown().transform(promotionPackageInput)
 /** Params `:id` (gói hoặc đơn) */
 export const idParams = z.object({ id: z.string() });
 
-/* ---------- Quản trị (/admin/store-*, /admin/promotion-orders), lỗi INVALID_ADMIN_INPUT / INVALID_QUERY như API cũ ---------- */
+/* ---------- Quản trị (/admin/store-*), lỗi INVALID_ADMIN_INPUT / INVALID_QUERY như API cũ ---------- */
 
 /** Query danh sách đơn quản trị: page, status? (PENDING | CONFIRMED | REJECTED) */
 export const adminOrderQuery = z.record(z.string(), z.unknown()).transform((query) => {

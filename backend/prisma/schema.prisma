@@ -73,7 +73,6 @@ model User {
   professionalSubscription ProfessionalSubscription?
   professionalOrders ProfessionalOrder[]
   promotions     Promotion[]
-  promotionOrders PromotionOrder[]
   wantedAlerts   WantedAlert[]
   creditTopups   CreditTopupOrder[]
   creditTransactions CreditTransaction[]
@@ -606,7 +605,6 @@ model Listing {
   promotions    Promotion[]
   favorites     ListingFavorite[]
   recentViews   ListingRecentView[]
-  promotionOrders PromotionOrder[]
   wantedAlertMatches WantedAlertMatch[]
   viewDays      ListingViewDaily[]
   posters       ShopBanner[]
@@ -767,7 +765,6 @@ model PromotionPackage {
   priority     Int
   active       Boolean     @default(true)
   promotions   Promotion[]
-  orders       PromotionOrder[]
 }
 
 enum PromotionKind {
@@ -789,31 +786,14 @@ model Promotion {
   packageId String
   package   PromotionPackage @relation(fields: [packageId], references: [id])
   source    PromotionSource  @default(INCLUDED)
-  orderId   String?          @unique
-  order     PromotionOrder?  @relation(fields: [orderId], references: [id])
+  /// Số xu đã trả cho lượt này (0 = lượt tặng của gói); 1 xu = 1.000 đ, dùng tính doanh thu đẩy tin
+  credits   Int              @default(0)
   startsAt  DateTime         @default(now())
   endsAt    DateTime
   createdAt DateTime         @default(now())
 
   @@index([userId, createdAt])
   @@index([listingId, endsAt])
-}
-
-model PromotionOrder {
-  id         String           @id @default(uuid())
-  userId     String
-  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  listingId  String
-  listing    Listing          @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  packageId  String
-  package    PromotionPackage @relation(fields: [packageId], references: [id])
-  amount     Decimal
-  status     PurchaseStatus   @default(PENDING)
-  createdAt  DateTime         @default(now())
-  decidedAt  DateTime?
-  promotion  Promotion?
-
-  @@index([userId, status])
 }
 
 /// Từ / cụm từ admin thêm vào bộ lọc nội dung tin (ngoài luật có sẵn trong code); code: CONTACT | BANNED

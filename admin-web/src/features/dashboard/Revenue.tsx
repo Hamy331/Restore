@@ -52,7 +52,7 @@ export function Revenue({ insights }: { insights: Insights }) {
   return (
     <Panel
       title="Doanh thu đẩy tin"
-      detail="Theo ngày xác nhận thanh toán"
+      detail="Bump và Spotlight mua bằng xu, theo ngày mua (1 xu = 1.000 đ)"
       action={
         <Segmented
           aria-label="Khoảng thời gian"
@@ -66,7 +66,7 @@ export function Revenue({ insights }: { insights: Insights }) {
       <div className="revenue-summary">
         <strong>{vnd(sum)}</strong>
         <small>
-          {orders} giao dịch đã xác nhận · {periods.find((p) => p.value === period)?.label} qua
+          {orders} lượt mua · {periods.find((p) => p.value === period)?.label} qua
         </small>
       </div>
       <div className="chart-wrap">
@@ -100,7 +100,7 @@ export function Revenue({ insights }: { insights: Insights }) {
               <b>{p.name}</b>
               <small>{vnd(p.price)}</small>
               <small>
-                {totals.get(p.id)?.orders ?? 0} đơn · {vnd(totals.get(p.id)?.amount ?? 0)}
+                {totals.get(p.id)?.orders ?? 0} lượt · {vnd(totals.get(p.id)?.amount ?? 0)}
               </small>
             </div>
           ))}

@@ -21,14 +21,13 @@ test('stores: packages and orders', async () => {
   expect('reject order', await api.post(`/stores/admin/orders/${rejected.body.data.id}/reject`, { token: tokens.admin, body: { reason: 'Chưa nhận được thanh toán' } }));
 });
 
-test('promotions: retired purchases, readable history and packages', async () => {
+test('promotions: retired purchases and order history, readable promotions and packages', async () => {
   const { api, tokens } = ctx;
   for (const path of ['/promotions/redeem', '/promotions/orders', '/promotions/admin/orders/old/confirm', '/promotions/admin/orders/old/reject']) {
     assert.equal((await api.post(path, { token: tokens.seller, body: {} })).status, 404, path);
   }
   assert.equal((await api.get('/promotions/admin/orders', { token: tokens.admin })).status, 404);
-  const history = await api.get('/admin/promotion-orders', { token: tokens.admin });
-  assert.equal(history.status, 200);
+  assert.equal((await api.get('/admin/promotion-orders', { token: tokens.admin })).status, 404);
   const mine = await api.get('/promotions/my', { token: tokens.seller });
   assert.equal(mine.status, 200);
   const historical = mine.body.data.find((row: { id: string }) => row.id === 'promotion-1');
