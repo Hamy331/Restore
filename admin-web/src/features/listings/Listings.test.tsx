@@ -17,6 +17,7 @@ const listing = {
   updatedAt: '2026-11-20T08:00:00Z',
   flags: [{ code: 'CONTACT', match: '0912 345 678' }],
   flagged: true,
+  aiAssisted: true,
   priceWarning: { reason: 'BELOW_TYPICAL', typical: '5000000' },
   owner: {
     fullName: 'Chủ Shop',
@@ -49,6 +50,8 @@ it('hiện gói và shop của người đăng', async () => {
   open();
   expect(await screen.findByText('Cửa hàng Pro')).toBeTruthy();
   expect(screen.getByText('Shop uy tín')).toBeTruthy();
+  // Người bán đã dùng gợi ý của AI soạn tin
+  expect(screen.getByText('Có dùng AI soạn')).toBeTruthy();
 });
 
 it('lọc theo gói và tìm theo người đăng gửi đúng tham số', async () => {

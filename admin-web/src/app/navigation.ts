@@ -41,6 +41,7 @@ const ShopPosters = lazy(() =>
 const ShopReviews = lazy(() =>
   import('../features/shop-reviews/ShopReviews').then((m) => ({ default: m.ShopReviews })),
 );
+const Ai = lazy(() => import('../features/ai/Ai').then((m) => ({ default: m.Ai })));
 const ShopVerifications = lazy(() =>
   import('../features/shop-verifications/ShopVerifications').then((m) => ({ default: m.ShopVerifications })),
 );
@@ -61,6 +62,7 @@ import {
   NotificationOutlined,
   SolutionOutlined,
   IdcardOutlined,
+  RobotOutlined,
 } from '@ant-design/icons';
 
 export const sections = [
@@ -189,6 +191,15 @@ export const sections = [
     detail: 'Quản lý tài liệu và chỉ mục tìm kiếm của trợ lý.',
     permission: 'content:manage',
     View: Knowledge,
+  },
+  {
+    key: 'ai',
+    label: 'AI',
+    group: 'Hệ thống',
+    icon: RobotOutlined,
+    detail: 'Chi phí, hiệu quả và công tắc của AI soạn tin, trợ lý AI, AI duyệt tin.',
+    permission: 'ai:manage',
+    View: Ai,
   },
   {
     key: 'audit',

@@ -33,7 +33,7 @@ export function evidenceFallback(evidence: Evidence[]): string {
     if (listingTools.has(e.tool)) for (const item of data.items ?? []) {
       if (seen.has(item.id)) continue;
       seen.add(item.id);
-      lines.push(`${item.title} — ${Number(item.price).toLocaleString('vi-VN')} đ${item.areaLabel ? ` — ${item.areaLabel}` : ''} (mã tin: ${item.id}).`);
+      lines.push(`${item.title} — ${Number(item.price).toLocaleString('vi-VN')} đ${item.areaLabel ? ` — ${item.areaLabel}` : ''}.`);
     }
     if (e.tool === 'search_knowledge') for (const source of data.sources ?? []) {
       lines.push(`Theo tài liệu “${source.title}” [nguồn:${source.id}]:\n${String(source.text).slice(0, 1200)}`);

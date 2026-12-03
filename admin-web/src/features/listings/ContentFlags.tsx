@@ -28,6 +28,15 @@ const aiText = (review: AiReview) => `AI xem ảnh nghi là hàng cấm: ${revie
 
 const IGNORED = 'Người đăng đã được cảnh báo nhưng vẫn gửi';
 
+/** Người bán đã dùng gợi ý của AI soạn tin (tiêu đề, mô tả, thông tin chi tiết do AI điền, có thể đã sửa lại) */
+export function AiAssistedTag({ on }: { on?: boolean }) {
+  return on ? (
+    <Tag color="purple" title="Người bán đã dùng gợi ý của AI soạn tin, có thể đã sửa lại. Kiểm tra kỹ mô tả với ảnh.">
+      Có dùng AI soạn
+    </Tag>
+  ) : null;
+}
+
 /**
  * Thẻ cờ cho bảng; trùng loại (tin và bản sửa cùng bị gắn) chỉ hiện một thẻ.
  * ignored: người đăng đã được cảnh báo lúc gửi mà vẫn gửi (cột flagged của tin / bản sửa)

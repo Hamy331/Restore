@@ -8,6 +8,7 @@ import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/ai/bloc/ai_assistant_cubit.dart';
+import 'package:restore/modules/ai/services/ai_features.dart';
 import 'package:restore/modules/ai/views/ai_assistant_view.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/auth/utils/auth_route_guard.dart';
@@ -52,6 +53,8 @@ class DesktopChatDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watchUser();
+    // Admin tắt trợ lý AI: không có bong bóng, dòng ghim và nút mở RoundStore AI
+    final assistant = AiFeatures.flags.value.assistant;
     if (!_chat.isOpen) {
       return Positioned(
         right: 24,
@@ -59,8 +62,10 @@ class DesktopChatDock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _AiLauncher(onTap: _chat.openAssistant),
-            const SizedBox(height: 14),
+            if (assistant) ...[
+              _AiLauncher(onTap: _chat.openAssistant),
+              const SizedBox(height: 14),
+            ],
             _MessagesTab(unread: unread, onTap: () => _openMessages(context)),
           ],
         ),
@@ -115,12 +120,14 @@ class DesktopChatDock extends StatelessWidget {
                                   _chat.pane == DesktopChatPane.assistant,
                               onSelect: (chat) =>
                                   _chat.openConversation(chat.id),
-                              onAssistant: _chat.openAssistant,
+                              onAssistant: assistant
+                                  ? _chat.openAssistant
+                                  : null,
                             ),
                           ),
                   ),
                   const VerticalDivider(width: 1, color: AppColors.border),
-                  Expanded(child: _pane()),
+                  Expanded(child: _pane(assistant)),
                 ],
               ),
             ),
@@ -130,7 +137,7 @@ class DesktopChatDock extends StatelessWidget {
     );
   }
 
-  Widget _pane() => switch (_chat.pane) {
+  Widget _pane(bool assistant) => switch (_chat.pane) {
     DesktopChatPane.conversation => LiveChatConversationView(
       key: ValueKey(_chat.conversationId),
       conversationId: _chat.conversationId!,
@@ -141,7 +148,9 @@ class DesktopChatDock extends StatelessWidget {
       value: _assistant(),
       child: const AiAssistantView(),
     ),
-    DesktopChatPane.none => _Welcome(onAssistant: _chat.openAssistant),
+    DesktopChatPane.none => _Welcome(
+      onAssistant: assistant ? _chat.openAssistant : null,
+    ),
   };
 }
 
@@ -202,8 +211,8 @@ class _WindowHeader extends StatelessWidget {
 }
 
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onAssistant});
-  final VoidCallback onAssistant;
+  const _Welcome({this.onAssistant});
+  final VoidCallback? onAssistant;
 
   @override
   Widget build(BuildContext context) {
@@ -242,25 +251,37 @@ class _Welcome extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                vi
-                    ? 'Chọn một cuộc trò chuyện để nhắn với người bán, hoặc hỏi RoundStore AI để tìm món phù hợp.'
-                    : 'Pick a conversation, or ask RoundStore AI to find something for you.',
+                switch ((vi, onAssistant != null)) {
+                  (true, true) =>
+                    'Chọn một cuộc trò chuyện để nhắn với người bán, hoặc hỏi RoundStore AI để tìm món phù hợp.',
+                  (true, false) =>
+                    'Chọn một cuộc trò chuyện để nhắn với người bán.',
+                  (false, true) =>
+                    'Pick a conversation, or ask RoundStore AI to find something for you.',
+                  (false, false) => 'Pick a conversation to message a seller.',
+                },
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: onAssistant,
-                icon: Image.asset(AppImages.uiIcons.ai, width: 18, height: 18),
-                label: Text(l10n.aiBubbleTooltip),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppHeaderPalette.desktopBar,
-                  side: const BorderSide(color: AppHeaderPalette.desktopBar),
+              if (onAssistant case final onAssistant?) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: onAssistant,
+                  icon: Image.asset(
+                    AppImages.uiIcons.ai,
+                    width: 18,
+                    height: 18,
+                  ),
+                  label: Text(l10n.aiBubbleTooltip),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppHeaderPalette.desktopBar,
+                    side: const BorderSide(color: AppHeaderPalette.desktopBar),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

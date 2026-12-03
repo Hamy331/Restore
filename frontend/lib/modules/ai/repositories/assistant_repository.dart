@@ -18,16 +18,21 @@ class AssistantRepository {
     CancelToken? cancelToken,
   }) async {
     if (onEvent != null) {
-      final response = await _dio.post<ResponseBody>(
-        '/ai/assistant/conversations/$conversationId/messages/stream',
-        data: {'requestId': requestId, 'message': message},
-        cancelToken: cancelToken,
-        options: Options(
-          responseType: ResponseType.stream,
-          receiveTimeout: const Duration(seconds: 75),
-          headers: {'Accept': 'text/event-stream'},
-        ),
-      );
+      final Response<ResponseBody> response;
+      try {
+        response = await _dio.post<ResponseBody>(
+          '/ai/assistant/conversations/$conversationId/messages/stream',
+          data: {'requestId': requestId, 'message': message},
+          cancelToken: cancelToken,
+          options: Options(
+            responseType: ResponseType.stream,
+            receiveTimeout: const Duration(seconds: 75),
+            headers: {'Accept': 'text/event-stream'},
+          ),
+        );
+      } on DioException catch (error) {
+        throw await _streamFailure(error) ?? error;
+      }
       await for (final line
           in response.data!.stream
               .cast<List<int>>()
@@ -58,6 +63,29 @@ class AssistantRepository {
     );
     return AssistantReply.fromJson(
       response.data!['data'] as Map<String, dynamic>,
+    );
+  }
+
+  /// Lỗi trả trước khi stream bắt đầu (VD 503 AI_DISABLED, 429): body JSON
+  /// nằm trong luồng byte nên đọc ra để lấy câu báo và mã lỗi
+  static Future<AssistantStreamException?> _streamFailure(
+    DioException error,
+  ) async {
+    final data = error.response?.data;
+    Object? body = data;
+    if (data is ResponseBody) {
+      try {
+        body = jsonDecode(
+          await utf8.decodeStream(data.stream.cast<List<int>>()),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    if (body is! Map || body['error'] is! String) return null;
+    return AssistantStreamException(
+      body['error'] as String,
+      code: body['code'] is String ? body['code'] as String : null,
     );
   }
 
@@ -108,6 +136,9 @@ class AssistantRepository {
 }
 
 class AssistantStreamException implements Exception {
-  const AssistantStreamException(this.message);
+  const AssistantStreamException(this.message, {this.code});
   final String message;
+
+  /// Mã lỗi máy chủ nếu có (VD AI_DISABLED)
+  final String? code;
 }

@@ -38,6 +38,10 @@ class _ListingAttributeFieldState extends State<ListingAttributeField> {
   /// lên luôn quy về đơn vị gốc.
   AttributeUnitOption? _unit;
 
+  /// Giá trị ô chữ / số đã báo lên form gần nhất; giá trị từ form khác giá trị
+  /// này (VD AI điền) thì cập nhật lại ô nhập
+  String? _emitted;
+
   CategoryAttributeModel get _attribute => widget.attribute;
 
   bool get _isTextInput =>
@@ -48,14 +52,29 @@ class _ListingAttributeFieldState extends State<ListingAttributeField> {
   void initState() {
     super.initState();
     if (!_isTextInput) return;
-    final base = num.tryParse(widget.value ?? '');
+    _controller = TextEditingController(text: _display(widget.value));
+  }
+
+  /// Chữ hiện trong ô cho giá trị [value] (số quy về đơn vị phù hợp nhất)
+  String _display(String? value) {
+    _emitted = value;
+    final base = num.tryParse(value ?? '');
     _unit = _attribute.bestUnitFor(base);
     final unit = _unit;
-    _controller = TextEditingController(
-      text: unit != null && base != null
-          ? _format(base / unit.factor)
-          : widget.value ?? '',
-    );
+    return unit != null && base != null
+        ? _format(base / unit.factor)
+        : value ?? '';
+  }
+
+  @override
+  void didUpdateWidget(ListingAttributeField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final controller = _controller;
+    if (controller != null &&
+        widget.value != oldWidget.value &&
+        (widget.value ?? '') != (_emitted ?? '')) {
+      controller.text = _display(widget.value);
+    }
   }
 
   static String _format(num value) =>
@@ -64,9 +83,13 @@ class _ListingAttributeFieldState extends State<ListingAttributeField> {
   /// Số đang nhập quy về đơn vị gốc rồi báo lên form
   void _emit(String text) {
     final unit = _unit;
-    if (unit == null) return widget.onChanged(text);
+    if (unit == null) {
+      _emitted = text;
+      return widget.onChanged(text);
+    }
     final value = num.tryParse(text.trim());
-    widget.onChanged(value == null ? '' : _format(value * unit.factor));
+    _emitted = value == null ? '' : _format(value * unit.factor);
+    widget.onChanged(_emitted!);
   }
 
   void _selectUnit(AttributeUnitOption unit) {

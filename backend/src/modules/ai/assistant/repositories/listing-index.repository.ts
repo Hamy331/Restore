@@ -7,11 +7,12 @@ import { visible } from '../../../listings/repositories/listing.repository.js';
 import { listingHash } from '../services/listing-source.service.js';
 import { SEARCH_LIMITS } from '../../ai.config.js';
 
-export type ListingSearchInput = { q: string; minPrice?: string; maxPrice?: string; categoryId?: string; brand?: string };
+export type ListingSearchInput = { q: string; minPrice?: string; maxPrice?: string; categoryId?: string; subcategoryId?: string; brand?: string; context?: string };
 const filters = (input: ListingSearchInput): Prisma.ListingWhereInput => ({
   ...visible,
   price: { ...(input.minPrice ? { gte: new Prisma.Decimal(input.minPrice) } : {}), ...(input.maxPrice ? { lte: new Prisma.Decimal(input.maxPrice) } : {}) },
   ...(input.categoryId ? { categoryId: input.categoryId } : {}),
+  ...(input.categoryId && input.subcategoryId ? { subcategoryId: input.subcategoryId } : {}),
 });
 export const findPublicListing = (id: string) => prisma.listing.findFirst({ where: { id, ...visible }, select: listingSelect });
 export const browse = (input: ListingSearchInput) => prisma.listing.findMany({ where: filters(input), select: listingSelect, orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }], take: SEARCH_LIMITS.candidates });

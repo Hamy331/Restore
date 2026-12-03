@@ -291,6 +291,7 @@
         "condition": "USED_GOOD",
         "flagged": false,
         "aiReview": null,
+        "aiAssisted": false,
         "owner": {
           "id": "user-seller",
           "fullName": "user-seller",

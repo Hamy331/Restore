@@ -62,15 +62,19 @@ export async function sepayWebhook(req: Request, res: Response) {
   res.status(status).json(body);
 }
 
+const RETURN_PAGES: Record<creditService.ZaloPayReturnResult, [string, string]> = {
+  paid: ['Thanh toán thành công', 'Xu đã được cộng vào ví. Quay lại ứng dụng RoundStore để tiếp tục.'],
+  pending: ['Đang chờ ZaloPay xác nhận', 'Quay lại ứng dụng RoundStore, xu sẽ được cộng khi ZaloPay xác nhận thanh toán.'],
+  failed: ['Thanh toán chưa thành công', 'Giao dịch chưa hoàn tất. Quay lại ứng dụng RoundStore để thử lại hoặc huỷ đơn.'],
+  invalid: ['Chưa xác minh được kết quả', 'Quay lại ứng dụng RoundStore để xem trạng thái đơn nạp.'],
+};
+
 /**
- * Trang ZaloPay chuyển khách về sau khi trả. Không cộng xu ở đây (tham số trên URL không đáng tin):
- * app hỏi lại trạng thái đơn, máy chủ tự hỏi ZaloPay. status=1 là ZaloPay báo trả xong, khác là chưa trả được.
+ * Trang ZaloPay chuyển khách về sau khi trả. Chỉ tin kết quả khi checksum đúng, và hỏi ZaloPay
+ * trạng thái đơn trước khi báo thành công (xem creditService.zaloPayReturn).
  */
-export function zaloPayReturn(req: Request, res: Response) {
-  const paid = req.query.status === '1';
-  const [title, body] = paid
-    ? ['Thanh toán thành công', 'Quay lại ứng dụng RoundStore, xu sẽ được cộng khi ZaloPay xác nhận.']
-    : ['Thanh toán chưa thành công', 'Giao dịch chưa hoàn tất. Quay lại ứng dụng RoundStore để thử lại hoặc huỷ đơn.'];
+export async function zaloPayReturn(req: Request, res: Response) {
+  const [title, body] = RETURN_PAGES[await creditService.zaloPayReturn(req.query as Record<string, unknown>)];
   res.type('html').send(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoundStore</title></head>
 <body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 16px;color:#333">
 <h2>${title}</h2><p>${body}</p>

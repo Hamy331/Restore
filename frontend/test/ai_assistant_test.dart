@@ -99,6 +99,62 @@ void main() {
   });
 
   testWidgets(
+    'search results show product cards with price, condition, specs and a related section',
+    (tester) async {
+      final repository = FakeAssistantRepository();
+      final cubit = AiAssistantCubit(repository: repository);
+      addTearDown(cubit.close);
+      repository.pending = Completer<AssistantReply>()
+        ..complete(
+          const AssistantReply(
+            text: 'Mình tìm được 1 tin iPhone dưới 10 triệu đang bán:',
+            listings: [
+              {
+                'id': 'a',
+                'title': 'iPhone 13 Pro',
+                'price': '8500000',
+                'areaLabel': 'Quận 1, TP.HCM',
+                'image': null,
+                'condition': 'LIKE_NEW',
+                'highlights': ['Dung lượng: 128 GB'],
+                'match': 'exact',
+              },
+              // Thẻ từ lịch sử cũ: không có ảnh, tình trạng, thông số
+              {
+                'id': 'b',
+                'title': 'Samsung A54',
+                'price': '5000000',
+                'areaLabel': '',
+                'match': 'related',
+              },
+            ],
+          ),
+        );
+      await cubit.submitted('iphone dưới 10 triệu');
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: cubit,
+            child: const AiAssistantView(),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('iPhone 13 Pro'), findsOneWidget);
+      expect(find.textContaining('8.500.000'), findsOneWidget);
+      expect(find.textContaining('Như mới'), findsOneWidget);
+      expect(find.text('Dung lượng: 128 GB'), findsOneWidget);
+      expect(find.text('Quận 1, TP.HCM'), findsOneWidget);
+      expect(find.text('Cùng loại, bạn có thể tham khảo'), findsOneWidget);
+      expect(find.text('Samsung A54'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'latest quick choices submit through the normal conversation and disable while busy',
     (tester) async {
       final repository = FakeAssistantRepository();

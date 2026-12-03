@@ -14,6 +14,8 @@ import { getInsights } from '../../../listings/services/insights.service.js';
 import { postingQuota } from '../../../listings/services/posting-quota.service.js';
 import { prisma } from '../../../../lib/prisma.js';
 import { assertProfessional, professionalOf } from '../../../commerce/services/professional.service.js';
+import { categoryMetadata } from '../repositories/dialogue.repository.js';
+import { attributeLines, toCard } from './listing-card.service.js';
 
 const definitions = [
   { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId and VND price filters, including constraints from prior turns.', schema: searchArgs },
@@ -44,8 +46,9 @@ export class ToolSession {
     switch (name) {
       case 'search_listings': {
         const input = parse(searchArgs, args);
-        const items = await searchListings(input, this.provider, this.signal);
-        this.reply.listings = redactValue(items.filter(item => !containsInstruction(item.title)).map(({ id, title, price, areaLabel }) => ({ id, title, price, areaLabel })));
+        const items = (await searchListings(input, this.provider, this.signal)).filter(item => !containsInstruction(item.title));
+        const metadata = await categoryMetadata(items.map(item => item.categoryId));
+        this.reply.listings = redactValue(items.map(item => toCard(item, metadata.get(item.categoryId ?? ''))));
         return { items: this.reply.listings, returned: items.length, mode: 'hybrid', instruction: 'These are matching indexed listings, not a complete inventory. Do not infer that no listings exist from an empty result.' };
       }
       case 'listing_details': {
@@ -56,9 +59,11 @@ export class ToolSession {
           if (!listing) continue;
           const dto = toListingDto(listing);
           if (containsInstruction(dto.title) || containsInstruction(dto.description) || containsInstruction(JSON.stringify(dto.attributes))) continue;
-          const card: ListingCard = { id: dto.id, title: dto.title, price: dto.price, areaLabel: dto.areaLabel };
+          const metadata = (await categoryMetadata([dto.categoryId])).get(dto.categoryId ?? '');
+          const card: ListingCard = toCard(dto, metadata);
           this.reply.listings = [...this.reply.listings.filter((item) => item.id !== id), card].slice(-5);
-          items.push(redactValue({ ...card, description: dto.description, condition: dto.condition, attributes: dto.attributes }));
+          items.push(redactValue({ ...card, description: dto.description, condition: dto.condition, attributes: dto.attributes,
+            specs: attributeLines(dto.attributes, metadata, dto.subcategoryId).map(line => line.text) }));
         }
         return { items };
       }

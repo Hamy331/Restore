@@ -3,7 +3,7 @@ import { z } from 'zod';
 const value = z.string().trim().min(1).max(100).nullable();
 const price = z.string().regex(/^\d{1,12}$/).nullable();
 export const slotsSchema = z.object({
-  query: value.optional(), categoryId: value.optional(), brand: value.optional(),
+  query: value.optional(), categoryId: value.optional(), subcategoryId: value.optional(), brand: value.optional(),
   minPrice: price.optional(), maxPrice: price.optional(), preferences: value.optional(),
   area: value.optional(), condition: value.optional(),
   attributes: z.record(z.string().min(1).max(60), value).refine(v => Object.keys(v).length <= 12).optional(),
@@ -39,6 +39,8 @@ export function applyExtraction(previous: ConversationState, change: Extraction)
   if (change.newSearch || (change.slots.categoryId && previous.slots.categoryId && change.slots.categoryId !== previous.slots.categoryId)) {
     state.slots = {}; state.results = []; state.selected = [];
   }
+  // Đổi tên sản phẩm mà không nói loại: bỏ danh mục con cũ để không lọc nhầm loại hàng trước
+  if (change.slots.query && change.slots.subcategoryId === undefined && change.slots.query !== previous.slots.query) delete state.slots.subcategoryId;
   state.slots = { ...state.slots, ...change.slots, ...(change.slots.attributes ? { attributes: { ...state.slots.attributes, ...change.slots.attributes } } : {}) };
   state.pending = null;
   return state;

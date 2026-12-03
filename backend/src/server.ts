@@ -7,11 +7,13 @@ import { startAccountStatusJob } from './jobs/account-status.job.js';
 import { startListingExpiryJob } from './jobs/listing-expiry.job.js';
 import { startNotificationPushJob } from './jobs/notification-push.job.js';
 import { startWalletReminderJob } from './jobs/wallet-reminder.job.js';
+import { startZaloPayQueryJob } from './jobs/zalopay-query.job.js';
 import { startTradeJob } from './jobs/trade.job.js';
 
 import { startRagCleanupJob } from './jobs/rag-cleanup.job.js';
 import { startListingAiIndexJob } from './jobs/listing-ai-index.job.js';
 import { startListingAiReviewJob } from './jobs/listing-ai-review.job.js';
+import { startAiUsageCleanupJob } from './jobs/ai-usage-cleanup.job.js';
 import { startBannedTermsJob } from './modules/listings/index.js';
 
 validateEnvironment();
@@ -19,10 +21,12 @@ startAccountStatusJob();
 startListingExpiryJob();
 startNotificationPushJob();
 startWalletReminderJob();
+startZaloPayQueryJob();
 startTradeJob();
 startRagCleanupJob();
 startListingAiIndexJob();
 startListingAiReviewJob();
+startAiUsageCleanupJob();
 startBannedTermsJob();
 
 const PORT = process.env.PORT || 3000;

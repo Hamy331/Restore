@@ -7,6 +7,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
 import 'package:restore/modules/ai/bloc/ai_assistant_cubit.dart';
+import 'package:restore/modules/ai/services/ai_features.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
@@ -198,7 +199,11 @@ class _DesktopFrameState extends State<DesktopFrame> {
                         Positioned.fill(child: body),
                         if (!location.startsWith('/messages'))
                           ListenableBuilder(
-                            listenable: _chat,
+                            // Dựng lại khi admin bật / tắt trợ lý AI
+                            listenable: Listenable.merge([
+                              _chat,
+                              AiFeatures.flags,
+                            ]),
                             builder: (context, _) =>
                                 BlocBuilder<ShellBadgesCubit, int>(
                                   builder: (context, unread) => DesktopChatDock(

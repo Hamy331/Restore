@@ -29,6 +29,7 @@ const EXPECTED: Record<Permission, Role[]> = {
   [PERMISSION.STORE_ORDER_MANAGE]: [Role.ADMIN],
   [PERMISSION.PROMOTION_MANAGE]: [Role.ADMIN],
   [PERMISSION.CONTENT_MANAGE]: [Role.ADMIN],
+  [PERMISSION.AI_MANAGE]: [Role.ADMIN],
 };
 
 /** Chạy middleware với req/res giả, trả về status + body, hoặc 'next' nếu cho qua */

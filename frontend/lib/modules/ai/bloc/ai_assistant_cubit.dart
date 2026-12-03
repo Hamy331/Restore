@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/blocs/safe_emit.dart';
 import '../models/assistant_reply.dart';
 import '../repositories/assistant_repository.dart';
+import '../services/ai_features.dart';
 
 String _uuid() {
   final random = Random.secure();
@@ -139,7 +140,6 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
     }
   }
 
-
   Future<List<({String id, String title})>> listRecent({String? after}) =>
       _repository.listRecent(after: after);
 
@@ -170,14 +170,26 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
   }
 
   String _message(Object error) {
-    if (error is AssistantStreamException) return error.message;
+    if (error is AssistantStreamException) {
+      _checkDisabled(error.code);
+      return error.message;
+    }
     if (error is DioException) {
       final body = error.response?.data;
       if (body is Map && body['error'] is String) {
+        _checkDisabled(body['code']);
         return body['error'] as String;
       }
     }
     return 'Chưa thể kết nối với AI. Bạn có thể thử lại.';
+  }
+
+  /// Admin vừa tắt trợ lý: ẩn bong bóng / lối vào ngay, câu báo của máy chủ
+  /// vẫn hiện trong khung chat
+  static void _checkDisabled(Object? code) {
+    if (code == AiFeatures.disabledCode) {
+      AiFeatures.markDisabled(assistant: true);
+    }
   }
 
   @override

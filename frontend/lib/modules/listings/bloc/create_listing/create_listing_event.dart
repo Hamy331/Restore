@@ -143,6 +143,23 @@ class AttributeChanged extends CreateListingEvent {
   List<Object?> get props => [key, value];
 }
 
+/// Dùng gợi ý của AI soạn tin: thay tiêu đề / mô tả khi AI có (người bán đã
+/// được báo trước), chỉ điền thông tin chi tiết còn trống, đánh dấu tin có
+/// dùng AI và hiện lỗi các trường bắt buộc còn thiếu để người bán tự điền.
+/// [attributes]: key → giá trị đã hợp lệ theo danh mục đang chọn.
+class AiSuggestionApplied extends CreateListingEvent {
+  final String title;
+  final String description;
+  final Map<String, String> attributes;
+  const AiSuggestionApplied({
+    this.title = '',
+    this.description = '',
+    this.attributes = const {},
+  });
+  @override
+  List<Object?> get props => [title, description, attributes];
+}
+
 /// Bấm "Tiếp" ở bước Thông tin sản phẩm: bật hiển thị lỗi các trường thiếu
 class DetailsSubmitted extends CreateListingEvent {
   const DetailsSubmitted();

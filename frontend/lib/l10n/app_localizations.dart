@@ -1880,6 +1880,12 @@ abstract class AppLocalizations {
   /// **'No saved conversations yet'**
   String get aiNoRecentChats;
 
+  /// No description provided for @aiRelatedListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar items you may also like'**
+  String get aiRelatedListings;
+
   /// No description provided for @aiStartOver.
   ///
   /// In en, this message translates to:
@@ -6571,6 +6577,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong, please try again.'**
   String get creditErrorGeneric;
+
+  /// No description provided for @creditErrorCancelUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t cancel yet: ZaloPay hasn\'t confirmed whether this order was paid. Try again in a few minutes. If you paid, your points will be added.'**
+  String get creditErrorCancelUnconfirmed;
 
   /// No description provided for @creditPackagesError.
   ///
@@ -12442,7 +12454,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiComposeHint.
   ///
   /// In en, this message translates to:
-  /// **'Your cover photo is sent to an AI service (Google Gemini) to suggest a title and description.'**
+  /// **'Your first 3 photos and your note are sent to an AI service (Google Gemini) to suggest the listing details.'**
   String get aiComposeHint;
 
   /// No description provided for @aiComposeTitle.
@@ -12463,12 +12475,6 @@ abstract class AppLocalizations {
   /// **'This item may not be allowed on RoundStore: {reason}'**
   String aiComposeProhibited(String reason);
 
-  /// No description provided for @aiComposeCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get aiComposeCategory;
-
   /// No description provided for @aiComposeApply.
   ///
   /// In en, this message translates to:
@@ -12486,6 +12492,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI couldn\'t write a suggestion. Please try again.'**
   String get aiComposeFailed;
+
+  /// No description provided for @aiBriefTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your item'**
+  String get aiBriefTitle;
+
+  /// No description provided for @aiBriefSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Add what the photos can’t show so AI can write a fuller listing.'**
+  String get aiBriefSubtitle;
+
+  /// No description provided for @aiBriefHintVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Honda Vision 2021, one owner, 12,000 km, new tyres'**
+  String get aiBriefHintVehicles;
+
+  /// No description provided for @aiBriefHintElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. iPhone 13 128GB, battery 87%, original parts, light scratches on the frame'**
+  String get aiBriefHintElectronics;
+
+  /// No description provided for @aiBriefHintPets.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. British Shorthair kitten, 4 months, 2 vaccinations, eats dry food'**
+  String get aiBriefHintPets;
+
+  /// No description provided for @aiBriefHintAppliances.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Panasonic double-door fridge, bought 2022, runs quietly'**
+  String get aiBriefHintAppliances;
+
+  /// No description provided for @aiBriefHintFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Oak table 1.2 m, used for a year, small scratch on a corner'**
+  String get aiBriefHintFurniture;
+
+  /// No description provided for @aiBriefHintFashion.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Uniqlo jacket size M, worn a few times, colour not faded'**
+  String get aiBriefHintFashion;
+
+  /// No description provided for @aiBriefHintDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bought last year, boxed, lightly used, small scratch'**
+  String get aiBriefHintDefault;
+
+  /// No description provided for @aiBriefSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it'**
+  String get aiBriefSubmit;
+
+  /// No description provided for @aiSourcePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'from photo'**
+  String get aiSourcePhoto;
+
+  /// No description provided for @aiSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'your note'**
+  String get aiSourceNote;
+
+  /// No description provided for @aiComposeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in yourself: {fields}'**
+  String aiComposeManual(String fields);
+
+  /// No description provided for @aiComposeReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the title and description you wrote.'**
+  String get aiComposeReplaceWarning;
+
+  /// No description provided for @aiComposeNoteIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'AI ignored your note because it looked like an instruction to the AI, and used only the photos.'**
+  String get aiComposeNoteIgnored;
+
+  /// No description provided for @aiComposeMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The category you chose doesn’t seem to match your photos. Please check it.'**
+  String get aiComposeMismatch;
+
+  /// No description provided for @aiComposeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'AI couldn’t recognise the item in your photos. Try clearer photos or add a note.'**
+  String get aiComposeEmpty;
+
+  /// No description provided for @aiComposeDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing with AI is turned off for now.'**
+  String get aiComposeDisabled;
 
   /// No description provided for @postingQuotaLeftShort.
   ///

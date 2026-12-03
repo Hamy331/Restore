@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:device_preview/device_preview.dart';
 import 'core/blocs/language/language_bloc.dart';
 import 'core/blocs/language/language_state.dart';
 import 'firebase_options.dart';
@@ -16,6 +14,7 @@ import 'core/routes/app_router.dart';
 import 'modules/auth/bloc/auth/auth_bloc.dart';
 import 'modules/auth/bloc/auth/auth_state.dart';
 import 'modules/ai/bloc/ai_assistant_cubit.dart';
+import 'modules/ai/services/ai_features.dart';
 import 'modules/auth/bloc/auth/auth_event.dart';
 import 'modules/auth/repositories/auth_repository.dart';
 import 'modules/chat/widgets/chat_connection.dart';
@@ -36,12 +35,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 /// Xong khi Firebase khởi tạo (hoặc bỏ qua vì lỗi); push FCM chờ cái này
 late final Future<void> _firebaseReady;
 
-bool get _isWebOrDesktop =>
-    kIsWeb ||
-    defaultTargetPlatform == TargetPlatform.windows ||
-    defaultTargetPlatform == TargetPlatform.macOS ||
-    defaultTargetPlatform == TargetPlatform.linux;
-
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // URL sạch kiểu domain/home thay vì domain/#/home (chỉ có tác dụng trên web)
@@ -49,12 +42,7 @@ void main() {
   // App mở trang bằng context.push; mặc định go_router không đổi URL khi push
   GoRouter.optionURLReflectsImperativeAPIs = true;
 
-  runApp(
-    DevicePreview(
-      enabled: !kReleaseMode && _isWebOrDesktop,
-      builder: (context) => const MyApp(),
-    ),
-  );
+  runApp(const MyApp());
 
   _firebaseReady = _initializeFirebase();
 
@@ -91,7 +79,10 @@ class _MyAppState extends State<MyApp> {
   AiAssistantCubit? _assistant;
   String? _assistantOwner;
   late final StreamSubscription<AuthState> _authChanges;
-  late final GoRouter _router = createAppRouter(_authBloc, assistant: _openAssistant);
+  late final GoRouter _router = createAppRouter(
+    _authBloc,
+    assistant: _openAssistant,
+  );
   final NotificationRepository _notificationRepository =
       NotificationsView.createRepository();
   late final PushMessagingService _push = PushMessagingService(
@@ -99,10 +90,15 @@ class _MyAppState extends State<MyApp> {
     firebaseReady: _firebaseReady,
   );
 
+  /// Tải lại công tắc AI của admin mỗi lần app quay lại foreground
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _authChanges = _authBloc.stream.listen(_syncAssistantOwner);
+    _lifecycle = AppLifecycleListener(onResume: AiFeatures.refresh);
+    unawaited(AiFeatures.refresh());
   }
 
   void _syncAssistantOwner(AuthState state) {
@@ -124,6 +120,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _push.dispose();
     _authChanges.cancel();
     _assistant?.close();

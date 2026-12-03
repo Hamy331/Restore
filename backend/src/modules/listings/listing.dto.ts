@@ -55,6 +55,7 @@ export const listingSelect = {
   paidCredits: true,
   paidDays: true,
   autoExtend: true,
+  aiAssisted: true,
   owner: { select: {
     id: true, fullName: true, avatarUrl: true, ratingAverage: true, ratingCount: true,
     storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
@@ -68,7 +69,7 @@ export type ListingRecord = Prisma.ListingGetPayload<{ select: typeof listingSel
 /** Nội dung bản sửa của tin đã duyệt (ListingRevision), chỉ chủ tin và người duyệt thấy */
 export const revisionSelect = {
   status: true, title: true, description: true, price: true, isNegotiable: true,
-  isFree: true, multipleUnits: true, meetUp: true, condition: true,
+  isFree: true, multipleUnits: true, meetUp: true, aiAssisted: true, condition: true,
   allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true, videoUrl: true,
   reviewReason: true, submittedAt: true, updatedAt: true,
 } as const satisfies Prisma.ListingRevisionSelect;
@@ -91,13 +92,13 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
  *   categoryId, subcategoryId, category { id, name }, owner { id, fullName, ratingAverage, ratingCount },
  *   isPartner (cửa hàng đã duyệt / đã xác minh, gói nào cũng được), shopId (chỉ có khi isPartner: trang shop của người bán),
  *   viewCount, createdAt, updatedAt, publishedAt, expiresAt, startsAt, displayDays, areaLabel }
- *   (+ paidCredits, paidDays, autoExtend cho chủ tin)
+ *   (+ paidCredits, paidDays, autoExtend, aiAssisted (đã dùng gợi ý AI soạn tin) cho chủ tin)
  *
  * Người xem không phải chủ tin chỉ thấy vị trí tới mức phường (không lộ số nhà).
  * areaLabel: "Phường, Tỉnh" để hiện trên thẻ tin.
  */
 export function toListingDto(listing: ListingRecord, owner = false) {
-  const { paidCredits, paidDays, autoExtend, owner: { storeSubscription: _plan, shop, _count, ...publicOwner }, ...rest } = listing;
+  const { paidCredits, paidDays, autoExtend, aiAssisted, owner:{ storeSubscription: _plan, shop, _count, ...publicOwner }, ...rest } = listing;
   // Đối tác: đã lên cửa hàng và shop đã duyệt / đã xác minh (không phụ thuộc gói tài khoản), giống điều kiện trang shop
   const isPartner = !!shop && (shop.status === 'APPROVED' || shop.verificationType !== null);
   const location = owner ? listing.location : publicLocation(listing.location);
@@ -108,7 +109,7 @@ export function toListingDto(listing: ListingRecord, owner = false) {
     ratingAverage: publicOwner.ratingAverage, ratingCount: publicOwner.ratingCount,
     soldCount: _count?.listings ?? 0,
   } : null;
-  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isPartner, ...(isPartner && { shopId: shop!.id }), shopSummary, ...(owner && { paidCredits, paidDays, autoExtend }), price: listing.price.toString(),
+  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isPartner, ...(isPartner && { shopId: shop!.id }), shopSummary, ...(owner && { paidCredits, paidDays, autoExtend, aiAssisted }), price: listing.price.toString(),
     location,
     areaLabel: address ? [address.ward?.name, address.province?.name].filter(Boolean).join(', ') : '' };
 }
@@ -131,7 +132,7 @@ export const toFeedItemDto = (listing: ListingRecord, extra: { distanceKm: numbe
 /** Cột tin trả cho trang quản trị (/admin/listings, đối tượng của báo cáo); trả nguyên bản ghi, không qua DTO */
 export const adminListingSelect = {
   id: true, title: true, description: true, price: true, status: true, images: true, videoUrl: true, reviewReason: true,
-  updatedAt: true, categoryId: true, subcategoryId: true, ownerId: true, condition: true, flagged: true, aiReview: true,
+  updatedAt: true, categoryId: true, subcategoryId: true, ownerId: true, condition: true, flagged: true, aiReview: true, aiAssisted: true,
   owner: {
     select: {
       id: true, fullName: true, email: true,

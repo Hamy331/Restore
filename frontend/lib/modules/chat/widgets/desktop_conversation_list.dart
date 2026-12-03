@@ -21,14 +21,16 @@ class DesktopConversationList extends StatefulWidget {
   const DesktopConversationList({
     super.key,
     required this.onSelect,
-    required this.onAssistant,
+    this.onAssistant,
     this.selectedId,
     this.assistantSelected = false,
     this.compact = false,
   });
 
   final ValueChanged<ChatConversation> onSelect;
-  final VoidCallback onAssistant;
+
+  /// Mở RoundStore AI (dòng ghim đầu danh sách); null khi admin tắt trợ lý
+  final VoidCallback? onAssistant;
   final String? selectedId;
   final bool assistantSelected;
 
@@ -114,11 +116,12 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
               return ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  _AssistantTile(
-                    selected: widget.assistantSelected,
-                    compact: compact,
-                    onTap: widget.onAssistant,
-                  ),
+                  if (widget.onAssistant case final onAssistant?)
+                    _AssistantTile(
+                      selected: widget.assistantSelected,
+                      compact: compact,
+                      onTap: onAssistant,
+                    ),
                   if (state.loading)
                     const Padding(
                       padding: EdgeInsets.all(28),

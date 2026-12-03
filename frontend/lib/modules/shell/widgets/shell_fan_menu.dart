@@ -39,8 +39,11 @@ class _ShellFanMenuState extends State<ShellFanMenu>
   static const double _endAngle = 20 * math.pi / 180;
   static const double _itemSize = 50;
 
-  final _link = LayerLink();
   final _portal = OverlayPortalController();
+  // Tâm nút giữa trong toạ độ của Overlay, tính lúc mở menu. Không dùng
+  // CompositedTransformFollower vì trên web/desktop, rê chuột qua nó làm
+  // Flutter không tính được paint transform và báo assertion liên tục.
+  Offset _anchor = Offset.zero;
   // Tạo trong initState: để lazy thì menu chưa mở lần nào sẽ tạo controller
   // ngay trong dispose() và báo lỗi "deactivated widget's ancestor".
   late final AnimationController _controller;
@@ -77,6 +80,13 @@ class _ShellFanMenuState extends State<ShellFanMenu>
   }
 
   void _open() {
+    final button = context.findRenderObject() as RenderBox?;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (button != null && overlay != null) {
+      _anchor = overlay.globalToLocal(
+        button.localToGlobal(button.size.center(Offset.zero)),
+      );
+    }
     HapticFeedback.mediumImpact();
     _portal.show();
     _controller.forward();
@@ -96,19 +106,16 @@ class _ShellFanMenuState extends State<ShellFanMenu>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return CompositedTransformTarget(
-      link: _link,
-      child: OverlayPortal(
-        controller: _portal,
-        overlayChildBuilder: _buildOverlay,
-        child: ShellGlassRingButton(
-          icon: _hasMenu ? AppIcons.quickMenu : AppIcons.add,
-          label: _hasMenu ? l10n.quickMenuOpen : l10n.createListing,
-          size: widget.size,
-          // Nằm trên mặt kính của thanh điều hướng, nền đã được blur
-          blur: false,
-          onTap: _hasMenu ? _open : widget.onPostTap,
-        ),
+    return OverlayPortal(
+      controller: _portal,
+      overlayChildBuilder: _buildOverlay,
+      child: ShellGlassRingButton(
+        icon: _hasMenu ? AppIcons.quickMenu : AppIcons.add,
+        label: _hasMenu ? l10n.quickMenuOpen : l10n.createListing,
+        size: widget.size,
+        // Nằm trên mặt kính của thanh điều hướng, nền đã được blur
+        blur: false,
+        onTap: _hasMenu ? _open : widget.onPostTap,
       ),
     );
   }
@@ -201,14 +208,10 @@ class _ShellFanMenuState extends State<ShellFanMenu>
   /// Gắn widget vào nút giữa, tâm widget trùng tâm nút cộng [offset]
   Widget _positioned({required Offset offset, required Widget child}) {
     return Positioned(
-      left: 0,
-      top: 0,
-      child: CompositedTransformFollower(
-        link: _link,
-        showWhenUnlinked: false,
-        targetAnchor: Alignment.center,
-        followerAnchor: Alignment.center,
-        offset: offset,
+      left: _anchor.dx + offset.dx,
+      top: _anchor.dy + offset.dy,
+      child: FractionalTranslation(
+        translation: const Offset(-0.5, -0.5),
         child: child,
       ),
     );

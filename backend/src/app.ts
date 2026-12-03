@@ -9,6 +9,9 @@ import { apiLogger } from './middlewares/logger.middleware.js';
 import { requestId } from './middlewares/request-id.middleware.js';
 import { apiRouter } from './routes.js';
 
+/** Đường AI soạn tin: đọc JSON lớn (ảnh base64) ở chính route, không qua bộ đọc JSON chung 256 KB */
+const AI_COMPOSE_PATH = '/api/v1/listings/ai/compose';
+
 /** Chỉ cho phép web origin trong CORS_ORIGINS; app Flutter native không cần CORS. */
 function corsOptions(): cors.CorsOptions {
   const allowedOrigins = corsOrigins();
@@ -47,12 +50,14 @@ export function createApp() {
   );
   app.use(cors(corsOptions()));
   // Giữ body gốc cho webhook cổng thanh toán (SePay ký HMAC trên đúng các byte nhận được)
-  app.use(express.json({
+  const json = express.json({
     limit: '256kb',
     verify: (req, _res, buf) => {
       if (req.url?.startsWith('/api/v1/payments/')) (req as typeof req & { rawBody?: Buffer }).rawBody = buf;
     },
-  }));
+  });
+  // AI soạn tin gửi ảnh base64 (tối đa 12 MB): route tự đọc body sau khi kiểm tra quyền và giới hạn lượt
+  app.use((req, res, next) => (req.method === 'POST' && req.path.replace(/\/+$/, '') === AI_COMPOSE_PATH ? next() : json(req, res, next)));
   app.use(apiLogger);
 
   app.use('/api/v1', apiRouter);
