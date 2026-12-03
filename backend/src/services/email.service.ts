@@ -11,21 +11,21 @@ export const sendOtpEmail = async (to: string, otp: string, purpose: OtpPurpose 
 
   const templates: Record<OtpPurpose, { subject: string; heading: string; body: string; note: string }> = {
     'register': {
-      subject: 'Xác minh tài khoản - ReStore',
+      subject: 'Xác minh tài khoản - RoundStore',
       heading: 'Xác minh tài khoản',
-      body: 'Cảm ơn bạn đã đăng ký tài khoản ReStore. Vui lòng nhập mã OTP bên dưới để xác minh email của bạn:',
-      note: 'Nếu bạn không đăng ký tài khoản ReStore, vui lòng bỏ qua email này.',
+      body: 'Cảm ơn bạn đã đăng ký tài khoản RoundStore. Vui lòng nhập mã OTP bên dưới để xác minh email của bạn:',
+      note: 'Nếu bạn không đăng ký tài khoản RoundStore, vui lòng bỏ qua email này.',
     },
     'forgot-password': {
-      subject: 'Đặt lại mật khẩu - ReStore',
+      subject: 'Đặt lại mật khẩu - RoundStore',
       heading: 'Đặt lại mật khẩu',
-      body: 'Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản ReStore. Dưới đây là mã OTP của bạn:',
+      body: 'Bạn đã yêu cầu đặt lại mật khẩu cho tài khoản RoundStore. Dưới đây là mã OTP của bạn:',
       note: 'Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.',
     },
     'change-email': {
-      subject: 'Xác nhận email mới - ReStore',
+      subject: 'Xác nhận email mới - RoundStore',
       heading: 'Xác nhận email mới',
-      body: 'Bạn vừa yêu cầu dùng địa chỉ này làm email đăng nhập ReStore. Nhập mã OTP bên dưới để xác nhận:',
+      body: 'Bạn vừa yêu cầu dùng địa chỉ này làm email đăng nhập RoundStore. Nhập mã OTP bên dưới để xác nhận:',
       note: 'Nếu bạn không yêu cầu, vui lòng bỏ qua email này; email tài khoản sẽ không đổi.',
     },
   };
@@ -48,7 +48,7 @@ export const sendOtpEmail = async (to: string, otp: string, purpose: OtpPurpose 
           <p style="font-size: 16px; color: #333;">Mã OTP này sẽ hết hạn trong <strong>5 phút</strong>.</p>
           <p style="font-size: 14px; color: #666; margin-top: 30px;">${t.note}</p>
           <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
-          <p style="font-size: 12px; color: #999; text-align: center;">© 2026 ReStore. All rights reserved.</p>
+          <p style="font-size: 12px; color: #999; text-align: center;">© 2026 RoundStore. All rights reserved.</p>
         </div>
       `,
     });
@@ -73,15 +73,15 @@ export const sendEmailChangedNotice = async (oldEmail: string, newEmail: string)
   const { error } = await resend.emails.send({
     from,
     to: [oldEmail],
-    subject: 'Email tài khoản đã được đổi - ReStore',
+    subject: 'Email tài khoản đã được đổi - RoundStore',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
         <h2 style="color: #1E3A8A; text-align: center;">Email tài khoản đã được đổi</h2>
         <p style="font-size: 16px; color: #333;">Chào bạn,</p>
-        <p style="font-size: 16px; color: #333;">Email đăng nhập tài khoản ReStore của bạn vừa được đổi sang <strong>${newEmail}</strong>. Từ nay hãy đăng nhập bằng email mới.</p>
-        <p style="font-size: 14px; color: #666; margin-top: 30px;">Nếu bạn không thực hiện việc này, hãy liên hệ bộ phận hỗ trợ ReStore ngay.</p>
+        <p style="font-size: 16px; color: #333;">Email đăng nhập tài khoản RoundStore của bạn vừa được đổi sang <strong>${newEmail}</strong>. Từ nay hãy đăng nhập bằng email mới.</p>
+        <p style="font-size: 14px; color: #666; margin-top: 30px;">Nếu bạn không thực hiện việc này, hãy liên hệ bộ phận hỗ trợ RoundStore ngay.</p>
         <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
-        <p style="font-size: 12px; color: #999; text-align: center;">© 2026 ReStore. All rights reserved.</p>
+        <p style="font-size: 12px; color: #999; text-align: center;">© 2026 RoundStore. All rights reserved.</p>
       </div>
     `,
   });
