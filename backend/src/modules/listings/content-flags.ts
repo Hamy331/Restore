@@ -17,7 +17,7 @@ const word = (pattern: string) =>
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern.replaceAll(' ', '[\\s._*-]*')})(?![\\p{L}\\p{N}])`, 'iu');
 
 /** Ký tự vô hình chèn giữa chữ để lách bộ lọc */
-const INVISIBLE = /[­​-‍⁠﻿]/gu;
+export const INVISIBLE = /[­​-‍⁠﻿]/gu;
 /** Chữ cái tách rời từng chữ: "r.ư.ợ.u", "m a t u y" (từ 3 chữ trở lên) */
 const SPELLED = /(?<![\p{L}\p{N}])\p{L}(?![\p{L}\p{N}])(?:[\s._*+-]+\p{L}(?![\p{L}\p{N}])){2,}/gu;
 /** Chữ có số / ký hiệu thay chữ cái: "c4n s4", "r0u", "v@pe" */

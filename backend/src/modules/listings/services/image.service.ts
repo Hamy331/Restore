@@ -6,10 +6,12 @@ import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { prisma } from '../../../lib/prisma.js';
 import { putObject, readStored, removeObject, type ThumbWidth } from '../../../services/storage.service.js';
 import { configuredProvider } from '../../ai/assistant/services/gemini.provider.js';
-import { subcategoriesOf } from '../../catalog/category-tree.js';
-import { inspectListing, type CategoryChoice } from '../ai-inspection.js';
+import { annotateCompose } from '../../ai/usage/ai-usage.service.js';
+import { withAiContext } from '../../ai/usage/ai-context.js';
+import { resolveSubcategory } from '../../catalog/category-tree.js';
+import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../ai-compose.js';
 import { IMAGE_EDITABLE, IMAGE_NAME, IMAGE_PREFIX, MAX_IMAGE_BYTES, MAX_IMAGES } from '../listing.type.js';
-import { orderedImages } from '../listing.validator.js';
+import { orderedImages, type AiComposeBody } from '../listing.validator.js';
 import * as listingRepository from '../repositories/listing.repository.js';
 
 /** Ảnh tin nằm ở khu 'listings' của storage (ổ đĩa hoặc Cloudinary, theo STORAGE_DRIVER) */
@@ -27,33 +29,48 @@ export function imageExtension(contentType: unknown, bytes: unknown): string {
   throw new AppError(400, 'INVALID_IMAGE', 'Chỉ nhận ảnh JPEG, PNG hoặc WebP hợp lệ.');
 }
 
-/** Tên tiếng Việt của danh mục con (metadata lưu chuỗi hoặc { vi, en }) */
+/** Tên tiếng Việt (metadata lưu chuỗi hoặc { vi, en }) */
 const viName = (name: unknown, fallback: string) =>
   typeof name === 'string' ? name : (name as { vi?: string } | null)?.vi ?? fallback;
 
-/** Danh mục đang mở để AI chọn: "cha/con" (hoặc "cha" khi chưa chia con) */
-async function categoryChoices(): Promise<CategoryChoice[]> {
-  const rows = await prisma.category.findMany({ where: { active: true }, select: { id: true, name: true, metadata: true } });
-  return rows.flatMap(({ id, name, metadata }) => {
-    const subs = subcategoriesOf(metadata);
-    return subs.length ? subs.map((sub) => ({ key: `${id}/${sub.id}`, label: `${name} › ${viName(sub.name, sub.id)}` })) : [{ key: id, label: name }];
-  });
+/** Tổng dung lượng ảnh gửi AI soạn tin; vượt thì bỏ các ảnh sau (luôn giữ ảnh đầu) */
+const AI_COMPOSE_TOTAL_BYTES = 8 * 1024 * 1024;
+
+/** Giải mã và kiểm tra ảnh gửi AI soạn tin (JPEG / PNG / WebP, mỗi ảnh tối đa 5 MB) */
+function composeImages(images: AiComposeBody['images']) {
+  let total = 0;
+  const kept: { mimeType: string; data: Buffer }[] = [];
+  for (const image of images.slice(0, AI_COMPOSE_MAX_IMAGES)) {
+    const data = Buffer.from(image.data, 'base64');
+    imageExtension(image.mimeType, data);
+    if (kept.length && total + data.length > AI_COMPOSE_TOTAL_BYTES) break;
+    total += data.length;
+    kept.push({ mimeType: image.mimeType, data });
+  }
+  return kept;
 }
 
 /**
- * AI soạn tiêu đề / mô tả / tình trạng và chọn danh mục (categoryId, subcategoryId; null khi không chắc) từ một ảnh
- * (ảnh bìa), đồng thời xem món có phải hàng cấm không; không lưu gì.
- * 503 AI_NOT_CONFIGURED khi chưa bật AI, 503 AI_NO_ANSWER khi AI trả lời hỏng.
+ * AI soạn tiêu đề, mô tả và các trường dễ của danh mục con đã chọn từ tối đa 3 ảnh và lời kể của người bán;
+ * không lưu gì ngoài số liệu lượt gọi (AiCall, mã của nó là composeId).
+ * 400 INVALID_IMAGE / INVALID_CATEGORY, 503 AI_NOT_CONFIGURED khi chưa bật AI, 503 AI_NO_ANSWER khi AI trả lời hỏng.
  */
-export async function composeFromImage(contentType: string | undefined, bytes: unknown, categoryId?: string) {
-  imageExtension(contentType, bytes);
+export async function composeListing(userId: string, input: AiComposeBody) {
+  const images = composeImages(input.images);
+  const category = await prisma.category.findFirst({ where: { id: input.categoryId, active: true }, select: { name: true, metadata: true } });
+  if (!category) throw new AppError(400, 'INVALID_CATEGORY', 'Danh mục không hợp lệ.');
+  const { child, required, metadata } = resolveSubcategory(category.metadata, input.subcategoryId);
+  if (required ? !child : !!input.subcategoryId) throw new AppError(400, 'INVALID_CATEGORY', 'Danh mục con không hợp lệ.');
   const provider = configuredProvider();
-  const categories = await categoryChoices();
-  const category = categories.find((c) => c.key === categoryId || c.key.startsWith(`${categoryId}/`))?.label.split(' › ')[0] ?? null;
-  const result = await inspectListing(provider, [{ mimeType: contentType!, data: bytes as Buffer }], { category },
-    AbortSignal.timeout(45_000), categories);
-  if (!result) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa soạn được nội dung. Bạn thử lại nhé.');
-  return result;
+  const fields = composeFields(metadata.attributes);
+  const label = child ? `${category.name} › ${viName(child.name, child.id)}` : category.name;
+  const composeId = randomUUID();
+  return withAiContext({ feature: 'compose', userId, callId: composeId }, async () => {
+    const result = await composeSuggestion(provider, { images, note: input.note, category: label, fields }, AbortSignal.timeout(45_000));
+    if (!result) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa soạn được nội dung. Bạn thử lại nhé.');
+    annotateCompose(result.prohibited ? 'PROHIBITED' : result.categoryMatch ? 'MATCH' : 'MISMATCH', Object.keys(result.attributes).length);
+    return { composeId, ...result };
+  });
 }
 
 /** Xóa file của các URL ảnh tin (bỏ qua URL lạ hoặc file đã mất) */

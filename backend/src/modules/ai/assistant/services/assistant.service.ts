@@ -11,14 +11,29 @@ import { activeCategories } from '../repositories/dialogue.repository.js';
 import { executeShopping } from './shopping-dialogue.service.js';
 import type { AssistantReply } from '../assistant.type.js';
 import { channel } from 'node:diagnostics_channel';
+import { withAiContext } from '../../usage/ai-context.js';
+import { recordUserRateLimit } from '../../usage/ai-usage.service.js';
 
 const turnMetrics = channel('restore.ai.dialogue');
 
-export async function send(userId: string, id: string, requestId: string, message: string, provider?: AiProvider, options: { emit?: (event: AssistantEvent) => void; signal?: AbortSignal } = {}) {
+type SendOptions = { emit?: (event: AssistantEvent) => void; signal?: AbortSignal };
+
+/** Một lượt hỏi trợ lý; mọi lần gọi Gemini bên trong được ghi vào tính năng "chat" của [userId] */
+export function send(userId: string, id: string, requestId: string, message: string, provider?: AiProvider, options: SendOptions = {}) {
+  return withAiContext({ feature: 'chat', userId }, () => sendTurn(userId, id, requestId, message, provider, options));
+}
+
+async function sendTurn(userId: string, id: string, requestId: string, message: string, provider: AiProvider | undefined, options: SendOptions) {
   const startedAt = performance.now();
   let extractionCalls = 0;
   message = redact(message);
-  const started = await repository.begin(userId, id, requestId, message);
+  let started: Awaited<ReturnType<typeof repository.begin>>;
+  try {
+    started = await repository.begin(userId, id, requestId, message);
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'AI_RATE_LIMIT') recordUserRateLimit('chat', userId);
+    throw error;
+  }
   if (started.cached) return redactValue(started.cached);
   const lease = started.lease!;
   try {

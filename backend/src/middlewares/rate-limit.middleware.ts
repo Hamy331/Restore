@@ -57,6 +57,8 @@ export type RateRule = {
   onlySuccesses?: boolean;
   /** Câu báo khi bị chặn, ghép thêm "Vui lòng thử lại sau …" */
   message: string;
+  /** Gọi khi luật này chặn một request (VD ghi số lần người dùng chạm giới hạn AI) */
+  onBlocked?: (req: Request) => void;
 };
 
 const waitText = (ms: number) => {
@@ -76,6 +78,7 @@ export function rateLimit(rules: RateRule[], store: MemoryRateStore) {
 
     const blocked = keyed.filter(({ rule, key }) => (store.peek(key)?.count ?? 0) >= rule.limit);
     if (blocked.length) {
+      for (const { rule } of blocked) rule.onBlocked?.(req);
       // Chặn bởi nhiều luật thì báo theo luật phải chờ lâu nhất
       const longest = blocked
         .map(({ rule, key }) => ({ rule, waitMs: store.millisUntilReset(key) }))

@@ -6,6 +6,7 @@ import { choice, object, page, text, version } from '../../common/validation/adm
 import { idParam, int, oneOf, pageQuery, parse, str, strictBody } from '../../common/validation/schemas.js';
 import { coordinates, listingLocation } from '../catalog/index.js';
 import type { CategoryAttribute } from '../catalog/category-tree.js';
+import { AI_COMPOSE_MAX_IMAGES } from './ai-compose.js';
 import { normalizeTitle } from './listing-lifecycle.js';
 import { FEED_FILTERS, MAX_IMAGES, MODERATION_ACTIONS, OWNER_STATUS_TARGETS } from './listing.type.js';
 
@@ -21,7 +22,7 @@ export function listingInput(value: unknown, draft = false) {
   const fail = (message: string, field?: string): never => { throw new AppError(400, draft ? 'INVALID_DRAFT' : 'INVALID_LISTING', message, field); };
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Dữ liệu tin không hợp lệ.');
   const body = value as Record<string, unknown>;
-  const allowed = ['videoUrl','title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','allowExchange','exchangeWish','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp'];
+  const allowed = ['videoUrl','title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','allowExchange','exchangeWish','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp','aiAssisted'];
   // Cờ của thao tác đăng (trả xu, vẫn đăng dù trùng, vẫn gửi dù bị gắn cờ nội dung): controller đọc riêng, không thuộc nội dung tin
   const flags = draft ? [] : ['payWithCredits', 'allowDuplicate', 'acceptFlags'];
   if (Object.keys(body).some((key) => !allowed.includes(key) && !flags.includes(key))) fail('Tin có trường không được hỗ trợ.');
@@ -44,6 +45,9 @@ export function listingInput(value: unknown, draft = false) {
   const isFree = body.isFree ?? false, negotiable = body.isNegotiable ?? true;
   const multipleUnits = body.multipleUnits ?? false, meetUp = body.meetUp ?? true;
   if ([isFree, negotiable, multipleUnits, meetUp].some((flag) => typeof flag !== 'boolean')) fail('Dữ liệu tin không hợp lệ.');
+  // Người bán đã dùng gợi ý của AI soạn tin; không gửi thì giữ nguyên giá trị đang lưu
+  const aiAssisted = body.aiAssisted;
+  if (aiAssisted !== undefined && typeof aiAssisted !== 'boolean') fail('Dữ liệu tin không hợp lệ.');
   // Tin cho tặng luôn là tin bán giá 0, không trao đổi
   const allowSale = isFree ? true : body.allowSale ?? true, allowExchange = isFree ? false : body.allowExchange ?? false;
   if (typeof allowSale !== 'boolean' || typeof allowExchange !== 'boolean' || (!allowSale && !allowExchange)) fail('Chọn bán hoặc trao đổi.');
@@ -71,7 +75,7 @@ export function listingInput(value: unknown, draft = false) {
     condition: condition as ListingCondition | null, price: allowSale ? rawPrice : '0',
     // Giá cố định (isNegotiable = false) chỉ có nghĩa với tin bán có giá
     isNegotiable: (allowSale as boolean) && !isFree && (negotiable as boolean), isFree: isFree as boolean,
-    multipleUnits: multipleUnits as boolean, meetUp: meetUp as boolean,
+    multipleUnits: multipleUnits as boolean, meetUp: meetUp as boolean, aiAssisted: aiAssisted as boolean | undefined,
     allowSale: allowSale as boolean, allowExchange: allowExchange as boolean,
     exchangeWish: allowExchange ? (exchangeWish as string).trim() : '', sellerType: sellerType as string,
     attributes: attributes as Prisma.InputJsonObject,
@@ -320,8 +324,27 @@ export function orderedImages(body: unknown, current: string[]): string[] {
 /** Params `:filename` của ảnh tin */
 export const mediaParams = z.object({ filename: z.string() });
 
-/** Query POST /listings/ai/compose: categoryId? (danh mục đã chọn, để AI viết đúng loại hàng) */
-export const aiComposeQuery = z.object({ categoryId: z.string().trim().min(1).max(64).optional() });
+/** Ảnh base64 gửi AI soạn tin: 5 MB ảnh gốc ≈ 6,7 triệu ký tự base64 */
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
+/**
+ * Body POST /listings/ai/compose: ảnh (1-3, base64), danh mục đã chọn, lời kể ngắn của người bán.
+ * Danh mục con có hợp với danh mục cha không thì service xét theo metadata.
+ */
+export const aiComposeBody = z.object({
+  categoryId: z.string().trim().min(1).max(64),
+  subcategoryId: z.string().trim().min(1).max(64).nullish(),
+  // Dài hơn AI_NOTE_MAX thì service cắt bớt
+  note: z.string().max(1000).nullish(),
+  images: z.array(z.object({
+    mimeType: z.string().max(40),
+    data: z.string().min(1).max(7_000_000).regex(BASE64),
+  }).strict()).min(1).max(AI_COMPOSE_MAX_IMAGES),
+}).strict();
+export type AiComposeBody = z.output<typeof aiComposeBody>;
+
+/** Params POST /listings/ai/compose/:id/applied */
+export const composeIdParams = idParam(64);
 
 function positiveInteger(value: unknown, fallback: number, max: number): number {
   if (value === undefined) return fallback;

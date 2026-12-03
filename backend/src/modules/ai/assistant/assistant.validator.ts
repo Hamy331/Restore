@@ -10,7 +10,10 @@ export const searchArgs = z.object({
   minPrice: z.string().regex(/^\d{1,12}$/).optional(),
   maxPrice: z.string().regex(/^\d{1,12}$/).optional(),
   categoryId: z.string().max(100).optional(),
+  subcategoryId: z.string().max(100).optional(),
   brand: z.string().trim().min(1).max(80).optional(),
+  /** Nhu cầu thêm (VD "cho sinh viên", "pin trâu"): chỉ để xếp hạng theo nghĩa, không dùng để so khớp chữ */
+  context: z.string().max(200).optional(),
 }).strict().refine((value) => !value.minPrice || !value.maxPrice || Number(value.minPrice) <= Number(value.maxPrice), { message: 'Giá thấp nhất phải không lớn hơn giá cao nhất.' });
 export const detailsArgs = z.object({ ids: z.array(z.string().min(1).max(100)).min(1).max(3) }).strict();
 export const knowledgeArgs = z.object({ query: z.string().trim().min(2).max(300) }).strict();

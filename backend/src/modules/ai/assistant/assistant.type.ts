@@ -14,7 +14,15 @@ export interface AiProvider {
   embed(text: string, signal: AbortSignal): Promise<number[]>;
   embeddingModel: string;
 }
-export type ListingCard = { id: string; title: string; price: string; areaLabel: string };
+/**
+ * Thẻ tin trong câu trả lời của trợ lý. image (ảnh bìa), condition (NEW, LIKE_NEW...), isFree, highlights (tối đa 3
+ * thông số đã đổi sang nhãn, VD "128 GB") và match (exact = đúng sản phẩm hỏi, related = cùng loại) là trường mới:
+ * app cũ chỉ đọc id, title, price, areaLabel; lịch sử chat cũ không có các trường này.
+ */
+export type ListingCard = {
+  id: string; title: string; price: string; areaLabel: string;
+  image?: string | null; condition?: string | null; isFree?: boolean; highlights?: string[]; match?: 'exact' | 'related';
+};
 export type Source = { id: string; title: string; text: string };
 export type DraftProposal = { id: string; title: string; description: string; price: string };
 export type AssistantReply = { text: string; listings: ListingCard[]; sources: Source[]; draft?: DraftProposal; suggestions?: string[] };

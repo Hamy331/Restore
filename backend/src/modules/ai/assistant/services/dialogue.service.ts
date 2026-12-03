@@ -3,7 +3,7 @@ import { inputReply, CLARIFY, normalize, requiredTools } from './input-guard.ser
 import { applyExtraction, emptyState, extractionSchema, type ConversationState, type Extraction } from './conversation-state.js';
 import { searchArgs } from '../assistant.validator.js';
 
-export type CategoryOption = { id: string; name: string; attributes?: { key: string; label?: { vi: string } }[] };
+export type CategoryOption = { id: string; name: string; attributes?: { key: string; label?: { vi: string } }[]; subcategories?: { id: string; name: string }[] };
 export type Decision = { state: ConversationState; reply?: AssistantReply; search?: ReturnType<typeof searchArgs.parse>; details?: string[]; cheaper?: string };
 const reply = (state: ConversationState, text: string, suggestions?: string[]): Decision => ({ state, reply: { text, listings: [], sources: [], ...(suggestions ? { suggestions } : {}) } });
 const choices = ['Tìm sản phẩm', 'Hỏi về RoundStore', 'Bắt đầu lại'];
@@ -71,8 +71,11 @@ export function decide(previous: ConversationState, change: Extraction): Decisio
     state.pending = 'budget'; return reply(state, 'Bạn muốn tìm trong khoảng ngân sách nào? Bạn có thể nói “không giới hạn” hoặc “tìm luôn”.');
   }
   const { query, preferences, area, condition, attributes, ...filters } = state.slots;
-  const terms = [query, preferences, area, condition, ...Object.values(attributes ?? {})].filter(Boolean);
-  const args = searchArgs.parse({ q: terms.join(' ').slice(0, 100), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
+  // Tên sản phẩm (và thông số) để so khớp; nhu cầu thêm chỉ để xếp hạng theo nghĩa
+  const terms = [query, ...Object.values(attributes ?? {})].filter(Boolean);
+  const context = [preferences, condition, area].filter(Boolean).join(', ').slice(0, 200);
+  const args = searchArgs.parse({ q: terms.join(' ').slice(0, 100), ...(context ? { context } : {}),
+    ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
   return { state, search: args };
 }
 
@@ -82,6 +85,9 @@ export async function extractDecision(previous: ConversationState, message: stri
   if (!parsed.success) return reply(previous, 'Mình chưa xác định được nhu cầu. Bạn thử nói rõ sản phẩm hoặc điều kiện muốn đổi nhé.');
   if (parsed.data.slots.categoryId && !categories.some(c => c.id === parsed.data.slots.categoryId)) return reply(previous, 'Mình chưa xác định được danh mục. Bạn muốn tìm sản phẩm gì?');
   const category = categories.find(c => c.id === (parsed.data.slots.categoryId ?? (parsed.data.newSearch ? undefined : previous.slots.categoryId)));
+  // Danh mục con lạ hoặc không thuộc danh mục đã chọn: bỏ qua (vẫn tìm theo danh mục cha), không hỏi lại
+  const subcategory = parsed.data.slots.subcategoryId;
+  if (subcategory && !category?.subcategories?.some(s => s.id === subcategory)) delete parsed.data.slots.subcategoryId;
   if (parsed.data.slots.attributes && Object.keys(parsed.data.slots.attributes).some(key => !category?.attributes?.some(a => a.key === key))) return reply(previous, 'Mình chưa xác định được thuộc tính hoặc danh mục. Bạn nói rõ loại sản phẩm cần tìm nhé.');
   return decide(previous, parsed.data);
 }

@@ -165,6 +165,8 @@ export async function updateListing(ownerId: string, id: string, data: ListingIn
         status: 'PENDING', reviewReason: null, submittedAt: new Date(), flagged: isFlagged(data.title, data.description),
         title: data.title, description: data.description, price: data.price,
         isNegotiable: data.isNegotiable, isFree: data.isFree, multipleUnits: data.multipleUnits, meetUp: data.meetUp,
+        // App không gửi aiAssisted thì giữ theo bản sửa đang có, chưa có bản sửa thì theo tin
+        aiAssisted: data.aiAssisted ?? current.revision?.aiAssisted ?? current.aiAssisted,
         condition: data.condition, allowSale: data.allowSale,
         allowExchange: data.allowExchange, exchangeWish: data.exchangeWish,
         attributes: data.attributes as Prisma.InputJsonValue, location: (data.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,

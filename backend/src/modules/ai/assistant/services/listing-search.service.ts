@@ -5,16 +5,31 @@ import { SEARCH_LIMITS } from '../../ai.config.js';
 import { listingVectorStore } from '../repositories/listing-vector.repository.js';
 import * as repository from '../repositories/listing-index.repository.js';
 import type { ListingSearchInput } from '../repositories/listing-index.repository.js';
-import { listingHash, matchesListingBrand } from './listing-source.service.js';
+import { coreTerms, listingHash, matchesListingBrand, termMatch } from './listing-source.service.js';
+import { categoryMetadata } from '../repositories/dialogue.repository.js';
+import { findSubcategory } from '../../../catalog/category-tree.js';
 
-export async function searchListings(input: ListingSearchInput, provider: AiProvider, signal: AbortSignal, store?: VectorStore) {
+export type FoundListing = ReturnType<typeof toListingDto> & { match: 'exact' | 'related' };
+
+/**
+ * Tìm tin cho trợ lý: Qdrant (theo nghĩa + theo chữ) rồi kiểm lại bằng SQL (còn hiển thị, đúng giá, đúng danh mục / danh mục con).
+ * Chỉ giữ tin có tên sản phẩm cần tìm trong tiêu đề / thuộc tính; khi đã lọc đúng danh mục con thì giữ cả tin cùng loại
+ * (match = related, xếp sau tin khớp tên). Nhờ vậy "iPhone" không ra sách, "laptop cho sinh viên" không ra sách cho sinh viên.
+ */
+export async function searchListings(input: ListingSearchInput, provider: AiProvider, signal: AbortSignal, store?: VectorStore): Promise<FoundListing[]> {
+  const terms = coreTerms(input.q);
+  const sameType = !!(input.categoryId && input.subcategoryId);
+  // Tên danh mục con (VD "Laptop") tính như một phần tên tin: MacBook trong danh mục Laptop khớp "laptop"
+  const typeName = sameType ? subcategoryName((await categoryMetadata([input.categoryId])).get(input.categoryId!), input.subcategoryId!) : '';
+  const grade = (row: ListingRecord) => termMatch({ ...row, title: `${row.title} ${typeName}` }, terms);
   // Browse remains available without a vector service; never embed an empty query.
   if (!input.q.trim()) {
     const rows = await repository.browse(input);
-    return rows.filter((row) => matchesListingBrand(row, input.brand)).slice(0, SEARCH_LIMITS.results).map((row) => toListingDto(row));
+    return rank(rows.filter((row) => matchesListingBrand(row, input.brand)), grade, sameType);
   }
   store ??= listingVectorStore();
-  const vector = await provider.embed(input.q, signal);
+  // Nhu cầu thêm chỉ giúp xếp hạng theo nghĩa; nhánh theo chữ chỉ dùng tên sản phẩm
+  const vector = await provider.embed([input.q, input.context].filter(Boolean).join(' — '), signal);
   const found: ListingRecord[] = [];
   for (let offset = 0; offset < SEARCH_LIMITS.candidates; offset += SEARCH_LIMITS.pageSize) {
     const hits = await store.search(vector, provider.embeddingModel, offset, signal, input.q, {
@@ -27,9 +42,22 @@ export async function searchListings(input: ListingSearchInput, provider: AiProv
     for (const hit of hits) {
       const row = byPoint.get(hit.id);
       if (row && listingHash(row.listing) === row.sourceHash && matchesListingBrand(row.listing, input.brand)) found.push(row.listing);
-      if (found.length === SEARCH_LIMITS.results) break;
     }
-    if (found.length >= SEARCH_LIMITS.results || hits.length < SEARCH_LIMITS.pageSize) break;
+    // Đủ tin khớp tên thì dừng; chưa đủ thì đọc thêm trang để không bỏ sót tin đúng xếp hạng thấp
+    if (found.filter((row) => grade(row) === 2).length >= SEARCH_LIMITS.results || hits.length < SEARCH_LIMITS.pageSize) break;
   }
-  return found.map((row) => toListingDto(row));
+  return rank(found, grade, sameType);
+}
+
+function rank(rows: ListingRecord[], grade: (row: ListingRecord) => number, sameType: boolean): FoundListing[] {
+  const graded = rows.map((row) => ({ row, grade: grade(row) })).filter((item) => item.grade > 0 || sameType);
+  const exact = graded.filter((item) => item.grade === 2), related = graded.filter((item) => item.grade < 2);
+  return [...exact, ...related].slice(0, SEARCH_LIMITS.results)
+    .map(({ row, grade }) => ({ ...toListingDto(row), match: grade === 2 ? 'exact' as const : 'related' as const }));
+}
+
+function subcategoryName(metadata: unknown, id: string) {
+  const name = findSubcategory(metadata, id)?.name;
+  if (typeof name === 'string') return name;
+  return name && typeof name === 'object' ? Object.values(name).filter((value) => typeof value === 'string').join(' ') : '';
 }

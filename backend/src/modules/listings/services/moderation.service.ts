@@ -66,7 +66,7 @@ export async function moderate(tx: Prisma.TransactionClient, actorId: string, id
   changed(await listingRepository.updateWhereVersion(tx, id, item.status, expected,
     { status, reviewReason: action === 'APPROVE' ? null : reason,
       ...(expiresAt ? { expiresAt, startsAt, ...(!scheduled && { publishedAt: now }) } : { paidCredits: 0 }) }));
-  await audit(tx, actorId, action, 'LISTING', id, reason, { status: item.status }, { status }, item.ownerId);
+  await audit(tx, actorId, action, 'LISTING', id, reason, { status: item.status, ...aiVerdictOf(actorId, item) }, { status }, item.ownerId);
   // Gỡ tin: bản sửa chưa duyệt (nếu có) cũng bỏ
   const removed: string[] = [];
   if (action === 'REMOVE') {
@@ -86,6 +86,16 @@ export async function moderate(tx: Prisma.TransactionClient, actorId: string, id
   return removed;
 }
 
+/**
+ * Kết luận của AI (OK | SUSPECT | UNKNOWN, null khi AI chưa xem bản hiện tại) và lý do lúc admin quyết định, ghi vào
+ * before của AdminAudit để trang AI đếm số lần admin đảo kết quả AI. Hệ thống tự duyệt thì không ghi.
+ */
+function aiVerdictOf(actorId: string, row: Parameters<typeof aiReviewFor>[0]) {
+  if (actorId === AUTO_APPROVER) return {};
+  const review = aiReviewFor(row);
+  return { aiVerdict: review?.verdict ?? null, ...(review?.reason && { aiReason: review.reason.slice(0, 300) }) };
+}
+
 type ModerationItem = NonNullable<Awaited<ReturnType<typeof listingRepository.findForModeration>>>;
 
 /**
@@ -103,7 +113,8 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
   }
   if (action !== 'APPROVE') {
     changed(await listingRepository.rejectRevision(tx, item.id, expected, reason));
-    await audit(tx, actorId, `${action}_EDIT`, 'LISTING', item.id, reason, { edit: 'PENDING' }, { edit: 'REJECTED' }, item.ownerId);
+    await audit(tx, actorId, `${action}_EDIT`, 'LISTING', item.id, reason, { edit: 'PENDING', ...aiVerdictOf(actorId, revision) },
+      { edit: 'REJECTED' }, item.ownerId);
     await runModeratedHooks(tx, { listingId: item.id, ownerId: item.ownerId, title: revision.title,
       image: revision.images[0] ?? item.images[0] ?? null, action, reason, edit: true, scheduled: false });
     return [];
@@ -123,9 +134,10 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
     allowExchange: revision.allowExchange, exchangeWish: revision.exchangeWish,
     attributes: revision.attributes as Prisma.InputJsonValue, location: (revision.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
     images: revision.images, videoUrl: revision.videoUrl, flagged: isFlagged(revision.title, revision.description),
+    aiAssisted: revision.aiAssisted,
   }));
   await audit(tx, actorId, 'APPROVE_EDIT', 'LISTING', item.id, reason,
-    { title: item.title, edit: 'PENDING' }, { title: revision.title, edit: 'APPROVED' }, item.ownerId);
+    { title: item.title, edit: 'PENDING', ...aiVerdictOf(actorId, revision) }, { title: revision.title, edit: 'APPROVED' }, item.ownerId);
   const priceDrop = item.status === ListingStatus.AVAILABLE && revision.price.lessThan(item.price)
     ? { from: item.price.toFixed(0), to: revision.price.toFixed(0) } : undefined;
   await runModeratedHooks(tx, { listingId: item.id, ownerId: item.ownerId, title: revision.title,

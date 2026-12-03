@@ -1,15 +1,21 @@
 import { AppError } from '../common/errors/app-error.js';
 import { configuredProvider } from '../modules/ai/assistant/services/gemini.provider.js';
 import { reviewPendingListings } from '../modules/listings/services/ai-review.service.js';
+import { withAiContext } from '../modules/ai/usage/ai-context.js';
+import { aiFeatureEnabled } from '../modules/ai/usage/ai-config.service.js';
 
-/** Mỗi phút cho AI xem ảnh và nội dung vài tin chờ duyệt (khi bật AI_ENABLED) */
+/** Mỗi phút cho AI xem ảnh và nội dung vài tin chờ duyệt (khi bật AI_ENABLED và admin chưa tắt AI duyệt tin) */
 export function startListingAiReviewJob(intervalMs = 60_000) {
   if (process.env.AI_ENABLED !== 'true') return;
   let running = false;
   const tick = async () => {
     if (running) return;
     running = true;
-    try { await reviewPendingListings(configuredProvider()); }
+    try {
+      // Tắt thì không xem tin nào, nên cũng không tự duyệt: mọi tin chờ admin
+      if (!(await aiFeatureEnabled('review'))) return;
+      await withAiContext({ feature: 'listing_review' }, () => reviewPendingListings(configuredProvider()));
+    }
     catch (error) { console.warn('[ai:listings:review]', error instanceof AppError ? error.code : 'REVIEW_FAILED'); }
     finally { running = false; }
   };

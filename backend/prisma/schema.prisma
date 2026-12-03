@@ -202,6 +202,55 @@ model AiUsage {
   dayCount Int
 }
 
+/// Một lần gọi Gemini: chỉ số liệu (token, thời gian, kết quả), không lưu nội dung gửi đi hay câu trả lời.
+/// Giữ 1 năm (job ai-usage-cleanup xoá dòng cũ hơn).
+model AiCall {
+  id            String   @id @default(uuid())
+  createdAt     DateTime @default(now())
+  /// Tính năng gây ra lượt gọi: compose | listing_review | chat | listing_index | knowledge_index | other
+  feature       String
+  /// Loại lệnh gọi: generate | extract | verify | vision | embed | none (bị chặn trước khi gọi Gemini)
+  operation     String
+  model         String
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  thoughtTokens Int      @default(0)
+  /// Gemini không trả số token (embedding): ước lượng theo số ký tự
+  estimated     Boolean  @default(false)
+  images        Int      @default(0)
+  latencyMs     Int      @default(0)
+  /// OK | BLOCKED | PROVIDER_RATE_LIMIT | USER_RATE_LIMIT | TIMEOUT | ERROR
+  status        String
+  /// Người dùng gây ra lượt gọi; job chạy nền thì null
+  userId        String?
+  /// Chi phí theo bảng giá trong AiConfig lúc gọi (USD)
+  costUsd       Decimal  @default(0) @db.Decimal(14, 8)
+  /// Chỉ cho AI soạn tin: người bán đã bấm "Dùng" gợi ý
+  applied       Boolean?
+  /// Chỉ cho AI soạn tin: MATCH (có gợi ý) | MISMATCH (ảnh không hợp danh mục) | PROHIBITED (nghi hàng cấm)
+  outcome       String?
+  /// Chỉ cho AI soạn tin: số trường thông tin chi tiết AI điền được
+  filledFields  Int?
+
+  @@index([createdAt])
+  @@index([feature, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// Cấu hình AI do admin chỉnh (một dòng): công tắc từng tính năng và bảng giá để ước tính chi phí.
+/// AI_ENABLED trong .env vẫn là công tắc tổng.
+model AiConfig {
+  id               String   @id @default("default")
+  composeEnabled   Boolean  @default(true)
+  assistantEnabled Boolean  @default(true)
+  reviewEnabled    Boolean  @default(true)
+  /// Tỉ giá quy chi phí USD ra VND trên trang admin
+  usdToVnd         Int      @default(25000)
+  /// { "<model>": { "input": số, "output": số } }: USD cho 1 triệu token
+  prices           Json     @default("{}")
+  updatedAt        DateTime @updatedAt
+}
+
 model AiKnowledgeChunk {
   id String @id @default(uuid())
   documentId String
@@ -449,6 +498,8 @@ model ListingRevision {
   flagged       Boolean               @default(false)
   /// Kết quả AI xem ảnh và nội dung lúc chờ duyệt: { hash, verdict OK | SUSPECT | UNKNOWN, reason, checkedAt }; hash khác nội dung hiện tại thì xem lại
   aiReview      Json?
+  /// Người bán đã dùng gợi ý của AI soạn tin cho nội dung bản sửa này
+  aiAssisted    Boolean               @default(false)
   submittedAt   DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
@@ -520,6 +571,8 @@ model Listing {
   flagged       Boolean          @default(false)
   /// Kết quả AI xem ảnh và nội dung lúc chờ duyệt: { hash, verdict OK | SUSPECT | UNKNOWN, reason, checkedAt }; hash khác nội dung hiện tại thì xem lại
   aiReview      Json?
+  /// Người bán đã dùng gợi ý của AI soạn tin cho nội dung tin
+  aiAssisted    Boolean          @default(false)
   updatedAt     DateTime         @updatedAt
   creditHolds   CreditHold[]
   promotions    Promotion[]

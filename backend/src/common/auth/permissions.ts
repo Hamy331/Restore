@@ -49,6 +49,8 @@ export const PERMISSION = {
   PROMOTION_MANAGE: 'promotion:manage',
   /** Quản lý nội dung: ảnh bài viết, /admin/knowledge, /admin/tickets */
   CONTENT_MANAGE: 'content:manage',
+  /** Theo dõi lượt gọi AI, bật/tắt tính năng AI và bảng giá: /admin/ai/* */
+  AI_MANAGE: 'ai:manage',
 } as const;
 
 export type Permission = (typeof PERMISSION)[keyof typeof PERMISSION];
@@ -81,6 +83,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSION.STORE_ORDER_MANAGE,
     PERMISSION.PROMOTION_MANAGE,
     PERMISSION.CONTENT_MANAGE,
+    PERMISSION.AI_MANAGE,
   ],
 };
 

@@ -38,7 +38,8 @@
           "listing:moderate",
           "store:order-manage",
           "promotion:manage",
-          "content:manage"
+          "content:manage",
+          "ai:manage"
         ]
       }
     }
@@ -83,6 +84,7 @@
             "condition": "USED_GOOD",
             "flagged": false,
             "aiReview": null,
+            "aiAssisted": false,
             "owner": {
               "id": "user-seller",
               "fullName": "user-seller",
@@ -1748,7 +1750,8 @@
             "targetId": "listing-3",
             "reason": "Vi phạm chính sách",
             "before": {
-              "status": "AVAILABLE"
+              "status": "AVAILABLE",
+              "aiVerdict": null
             },
             "after": {
               "status": "REJECTED"
