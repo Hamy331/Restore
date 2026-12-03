@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,9 +7,9 @@ import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
-import 'package:restore/data/models/category_model.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/ai/services/ai_features.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import '../../bloc/create_listing/create_listing_bloc.dart';
 import '../../bloc/create_listing/create_listing_event.dart';
@@ -18,6 +20,7 @@ import '../../repositories/listing_ai_repository.dart';
 import '../../utils/listing_validator.dart';
 import '../../widgets/create_listing_scaffold.dart';
 import '../../widgets/edit_listing_notice.dart';
+import 'widgets/ai_brief_sheet.dart';
 import 'widgets/ai_suggestion_sheet.dart';
 import 'widgets/listing_attribute_field.dart';
 import 'widgets/listing_category_summary.dart';
@@ -34,7 +37,7 @@ import 'widgets/posting_quota_note.dart';
 class ItemDetailsView extends StatefulWidget {
   const ItemDetailsView({super.key, this.ai});
 
-  /// AI soạn tin từ ảnh bìa (mặc định gọi API thật)
+  /// AI soạn tin từ ảnh và lời kể (mặc định gọi API thật)
   final ListingAiRepository? ai;
 
   @override
@@ -58,101 +61,98 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
     super.dispose();
   }
 
-  /// AI xem ảnh bìa, gợi ý tiêu đề / mô tả / tình trạng; người dùng xem trước
-  /// rồi mới điền vào form
+  /// AI soạn tin: hỏi lời kể nhanh (không bắt buộc), gửi 3 ảnh đầu cho AI,
+  /// xem trước gợi ý rồi mới điền vào form
   Future<void> _composeWithAi() async {
     final l10n = AppLocalizations.of(context)!;
     final draft = _bloc.state.draft;
-    if (_composing || draft.images.isEmpty) return;
+    if (_composing || draft.images.isEmpty || draft.categoryId.isEmpty) return;
     FocusScope.of(context).unfocus();
+    final note = await showAiBriefSheet(
+      context,
+      categoryId: draft.categoryId,
+      initial: draft.description,
+    );
+    if (note == null || !mounted) return;
     setState(() => _composing = true);
+    final ListingAiSuggestion suggestion;
     try {
-      final suggestion = await _ai.compose(
-        draft.images.first,
+      suggestion = await _ai.compose(
+        images: draft.images,
         categoryId: draft.categoryId,
+        subcategoryId: draft.subcategoryId,
+        note: note,
       );
-      if (!mounted) return;
-      final category = _suggestedCategory(suggestion);
-      final apply = await showAiSuggestionSheet(
-        context,
-        suggestion: suggestion,
-        categoryLabel: category == null
-            ? null
-            : [
-                category.name.of(context),
-                ?category.subcategory?.name.of(context),
-              ].join(' › '),
-        vehicle: ListingCondition.usesVehicleScale(
-          category?.id ?? draft.categoryId,
-          category?.subcategory?.id ?? draft.subcategoryId,
-        ),
-      );
-      if (apply == true && mounted) _applySuggestion(suggestion);
     } on ListingAiException catch (error) {
+      if (error.code == AiFeatures.disabledCode) {
+        AiFeatures.markDisabled(compose: true);
+      }
       if (!mounted) return;
       TSnackBarHelper.showError(
         context,
         message: switch (error.code) {
           'AI_NOT_CONFIGURED' => l10n.aiComposeUnavailable,
+          AiFeatures.disabledCode => l10n.aiComposeDisabled,
           'RATE_LIMITED' => error.message ?? l10n.aiComposeFailed,
           _ => l10n.aiComposeFailed,
         },
       );
+      return;
     } on Exception {
       if (mounted) {
         TSnackBarHelper.showError(context, message: l10n.aiComposeFailed);
       }
+      return;
     } finally {
+      // Hết bận ngay khi AI trả lời, không đợi người bán xem xong gợi ý
       if (mounted) setState(() => _composing = false);
     }
-  }
-
-  /// Danh mục AI chọn khi khác danh mục đang chọn và có trong danh sách của
-  /// app; tin đã đăng không đổi danh mục nên luôn null
-  CategoryModel? _suggestedCategory(ListingAiSuggestion suggestion) {
+    if (!mounted) return;
+    // Ảnh không hợp danh mục: chỉ nhắc, không điền gì, không chặn
+    if (!suggestion.prohibited && !suggestion.categoryMatch) {
+      TSnackBarHelper.showWarning(context, message: l10n.aiComposeMismatch);
+      return;
+    }
+    if (!suggestion.prohibited && !suggestion.hasContent) {
+      TSnackBarHelper.showWarning(context, message: l10n.aiComposeEmpty);
+      return;
+    }
     final state = _bloc.state;
-    if (state.isEditing || suggestion.categoryId == null) return null;
-    final subcategoryId = suggestion.subcategoryId ?? '';
-    if (suggestion.categoryId == state.draft.categoryId &&
-        subcategoryId == state.draft.subcategoryId) {
-      return null;
+    final apply = await showAiSuggestionSheet(
+      context,
+      suggestion: suggestion,
+      category: state.category,
+      draft: state.draft,
+    );
+    if (apply == true && mounted && !suggestion.prohibited) {
+      _applySuggestion(suggestion);
     }
-    for (final category in state.categories) {
-      if (category.id != suggestion.categoryId) continue;
-      if (category.hasSubcategories &&
-          category.subcategoryOf(subcategoryId) == null) {
-        return null;
-      }
-      return category.withSubcategory(subcategoryId);
-    }
-    return null;
   }
 
+  /// Điền gợi ý vào form: tiêu đề / mô tả thay bằng gợi ý, thông tin chi tiết
+  /// chỉ điền ô còn trống; các trường bắt buộc còn thiếu báo đỏ ngay
   void _applySuggestion(ListingAiSuggestion suggestion) {
-    // Đổi danh mục trước: đổi danh mục xoá tình trạng và thông tin chi tiết cũ
-    final category = _suggestedCategory(suggestion);
-    if (category != null) {
-      _bloc.add(CategorySelected(category.id, category.subcategory?.id ?? ''));
-    }
+    final state = _bloc.state;
     final title = suggestion.title.characters
         .take(ListingDraft.maxTitleLength)
         .toString();
     final description = suggestion.description.characters
         .take(ListingDraft.maxDescriptionLength)
         .toString();
-    if (title.isNotEmpty) {
-      _title.text = title;
-      _bloc.add(TitleChanged(title));
-    }
-    if (description.isNotEmpty) {
-      _description.text = description;
-      _bloc.add(DescriptionChanged(description));
-    }
-    final condition = suggestion.condition;
-    if (condition != null &&
-        ((category ?? _bloc.state.category)?.hasCondition ?? true)) {
-      _bloc.add(ConditionChanged(condition));
-    }
+    if (title.isNotEmpty) _title.text = title;
+    if (description.isNotEmpty) _description.text = description;
+    _bloc.add(
+      AiSuggestionApplied(
+        title: title,
+        description: description,
+        attributes: applicableAiAttributes(
+          suggestion,
+          state.category,
+          state.draft,
+        ),
+      ),
+    );
+    unawaited(_ai.markApplied(suggestion.composeId));
   }
 
   void _onNext() {
@@ -230,10 +230,20 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
                   ? l10n.photosRequiredError
                   : null,
             ),
-            if (draft.images.isNotEmpty && !AppEnvironment.useMockData) ...[
-              const SizedBox(height: 12),
-              _AiComposeButton(busy: _composing, onPressed: _composeWithAi),
-            ],
+            if (draft.images.isNotEmpty && !AppEnvironment.useMockData)
+              // Admin tắt AI soạn tin thì ẩn nút
+              ValueListenableBuilder<AiFeatureFlags>(
+                valueListenable: AiFeatures.flags,
+                builder: (context, flags, _) => flags.compose
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: _AiComposeButton(
+                          busy: _composing,
+                          onPressed: _composeWithAi,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
             const SizedBox(height: 24),
             ListingLabeledField(
               label: l10n.listingTitleLabel,

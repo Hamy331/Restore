@@ -963,6 +963,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiNoRecentChats => 'Chưa có hội thoại đã lưu';
 
   @override
+  String get aiRelatedListings => 'Cùng loại, bạn có thể tham khảo';
+
+  @override
   String get aiStartOver => 'Bắt đầu lại';
 
   @override
@@ -7183,7 +7186,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiComposeHint =>
-      'Ảnh bìa được gửi cho dịch vụ AI (Google Gemini) để gợi ý tiêu đề và mô tả.';
+      '3 ảnh đầu và lời kể của bạn được gửi cho dịch vụ AI (Google Gemini) để gợi ý nội dung tin.';
 
   @override
   String get aiComposeTitle => 'Gợi ý từ AI';
@@ -7198,9 +7201,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get aiComposeCategory => 'Danh mục';
-
-  @override
   String get aiComposeApply => 'Dùng nội dung này';
 
   @override
@@ -7208,6 +7208,74 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiComposeFailed => 'AI chưa soạn được nội dung. Bạn thử lại nhé.';
+
+  @override
+  String get aiBriefTitle => 'Kể nhanh về món đồ';
+
+  @override
+  String get aiBriefSubtitle =>
+      'Không bắt buộc. Kể thêm điều ảnh không thấy được để AI soạn đầy đủ hơn.';
+
+  @override
+  String get aiBriefHintVehicles =>
+      'VD: Honda Vision 2021, chính chủ, đi 12.000 km, mới thay lốp';
+
+  @override
+  String get aiBriefHintElectronics =>
+      'VD: iPhone 13 128GB, pin 87%, máy zin, trầy nhẹ ở viền';
+
+  @override
+  String get aiBriefHintPets =>
+      'VD: Mèo Anh lông ngắn 4 tháng, đã tiêm 2 mũi, ăn hạt tốt';
+
+  @override
+  String get aiBriefHintAppliances =>
+      'VD: Tủ lạnh Panasonic 2 cánh, mua 2022, chạy êm';
+
+  @override
+  String get aiBriefHintFurniture =>
+      'VD: Bàn gỗ sồi 1m2, dùng 1 năm, xước nhỏ ở góc';
+
+  @override
+  String get aiBriefHintFashion =>
+      'VD: Áo khoác Uniqlo size M, mặc vài lần, không phai màu';
+
+  @override
+  String get aiBriefHintDefault =>
+      'VD: Mua năm ngoái, còn hộp, ít dùng, có vết xước nhỏ';
+
+  @override
+  String get aiBriefSubmit => 'Soạn ngay';
+
+  @override
+  String get aiSourcePhoto => 'từ ảnh';
+
+  @override
+  String get aiSourceNote => 'lời bạn';
+
+  @override
+  String aiComposeManual(String fields) {
+    return 'Bạn tự điền: $fields';
+  }
+
+  @override
+  String get aiComposeReplaceWarning =>
+      'Tiêu đề và mô tả bạn đã viết sẽ được thay bằng gợi ý này.';
+
+  @override
+  String get aiComposeNoteIgnored =>
+      'AI đã bỏ qua lời kể vì có câu giống lệnh điều khiển AI, chỉ dựa vào ảnh.';
+
+  @override
+  String get aiComposeMismatch =>
+      'Danh mục bạn chọn có vẻ không phù hợp với ảnh. Bạn kiểm tra lại danh mục nhé.';
+
+  @override
+  String get aiComposeEmpty =>
+      'AI chưa nhận ra món đồ trong ảnh. Bạn thử ảnh rõ hơn hoặc kể thêm nhé.';
+
+  @override
+  String get aiComposeDisabled => 'Tính năng AI soạn tin đang tạm tắt.';
 
   @override
   String postingQuotaLeftShort(int remaining, int limit) {

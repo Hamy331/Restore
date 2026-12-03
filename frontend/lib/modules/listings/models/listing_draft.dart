@@ -56,6 +56,9 @@ class ListingDraft extends Equatable {
   /// Ngày hẹn bắt đầu hiển thị (null = ngay khi được duyệt)
   final DateTime? startsAt;
 
+  /// Người bán đã dùng gợi ý của AI soạn tin (gửi lên máy chủ, admin thấy)
+  final bool aiAssisted;
+
   const ListingDraft({
     this.id,
     this.categoryId = '',
@@ -77,6 +80,7 @@ class ListingDraft extends Equatable {
     this.updatedAt,
     this.displayDays,
     this.startsAt,
+    this.aiAssisted = false,
   });
 
   String? get coverImage => images.isEmpty ? null : images.first;
@@ -126,6 +130,7 @@ class ListingDraft extends Equatable {
       updatedAt: model.updatedAt,
       displayDays: model.displayDays,
       startsAt: model.startsAt,
+      aiAssisted: model.aiAssisted,
     );
   }
 
@@ -150,6 +155,7 @@ class ListingDraft extends Equatable {
     DateTime? updatedAt,
     int? Function()? displayDays,
     DateTime? Function()? startsAt,
+    bool? aiAssisted,
   }) {
     return ListingDraft(
       id: id ?? this.id,
@@ -172,6 +178,7 @@ class ListingDraft extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       displayDays: displayDays != null ? displayDays() : this.displayDays,
       startsAt: startsAt != null ? startsAt() : this.startsAt,
+      aiAssisted: aiAssisted ?? this.aiAssisted,
     );
   }
 
@@ -204,6 +211,7 @@ class ListingDraft extends Equatable {
       'attributes': attributeValues,
       'displayDays': displayDays,
       'startsAt': startsAt?.toUtc().toIso8601String(),
+      'aiAssisted': aiAssisted,
     };
   }
 
@@ -229,6 +237,7 @@ class ListingDraft extends Equatable {
     updatedAt,
     displayDays,
     startsAt,
+    aiAssisted,
   ];
 }
 

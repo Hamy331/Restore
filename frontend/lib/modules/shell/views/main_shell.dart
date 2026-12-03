@@ -14,6 +14,7 @@ import 'package:restore/modules/listings/models/create_listing_step.dart';
 import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import '../bloc/shell_badges_cubit.dart';
 import '../models/shell_quick_action.dart';
+import '../../ai/services/ai_features.dart';
 import '../widgets/shell_ai_bubble.dart';
 import '../widgets/shell_bottom_nav.dart';
 
@@ -97,7 +98,13 @@ class MainShell extends StatelessWidget {
     if (hideNavigation || width >= AppDimesions.desktopWidth) {
       return Scaffold(body: navigationShell);
     }
-    final aiBubble = ShellAiBubble(onTap: () => context.push(_aiAssistantPath));
+    // Admin tắt trợ lý AI thì không có bong bóng
+    final aiBubble = ValueListenableBuilder<AiFeatureFlags>(
+      valueListenable: AiFeatures.flags,
+      builder: (context, flags, _) => flags.assistant
+          ? ShellAiBubble(onTap: () => context.push(_aiAssistantPath))
+          : const SizedBox.shrink(),
+    );
 
     // extendBody: nội dung chạy xuống dưới thanh điều hướng kính để thấy
     // hiệu ứng mờ; MediaQuery padding dưới của body đã gồm chiều cao thanh

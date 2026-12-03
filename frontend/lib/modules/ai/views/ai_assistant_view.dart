@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/ui/responsive/responsive_content.dart';
+import '../../../core/utils/formatters/currency_formatter.dart';
+import '../../../data/models/enums/listing_condition.dart';
+import '../../../shared/widgets/app_local_image.dart';
 import '../../../l10n/app_localizations.dart';
 import '../bloc/ai_assistant_cubit.dart';
 import '../models/assistant_reply.dart';
@@ -410,9 +413,27 @@ class _Answer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Bubble(child: SelectableText(reply.text)),
+          for (final (index, listing) in reply.listings.indexed) ...[
+            // Tin cùng loại (không đúng tên sản phẩm hỏi) đứng sau, có nhãn riêng
+            if (listing['match'] == 'related' &&
+                (index == 0 || reply.listings[index - 1]['match'] != 'related'))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                child: Text(
+                  AppLocalizations.of(context)!.aiRelatedListings,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            _ListingResult(listing: listing, number: index + 1),
+          ],
           if (latest && reply.suggestions.isNotEmpty)
             Wrap(
               spacing: 8,
+              runSpacing: 4,
               children: [
                 for (final suggestion in reply.suggestions)
                   ActionChip(
@@ -424,19 +445,6 @@ class _Answer extends StatelessWidget {
                           ),
                   ),
               ],
-            ),
-          for (final listing in reply.listings)
-            Card(
-              child: ListTile(
-                title: Text(listing['title'] as String),
-                subtitle: Text(
-                  '${listing['price']} đ · ${listing['areaLabel']}',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(
-                  '/listings/${Uri.encodeComponent(listing['id'] as String)}',
-                ),
-              ),
             ),
           for (final source in reply.sources)
             ExpansionTile(
@@ -453,6 +461,192 @@ class _Answer extends StatelessWidget {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Thẻ tin trong câu trả lời: số thứ tự (để nói "so sánh cái 1 và cái 2"), ảnh bìa, tên, giá, tình trạng,
+/// khu vực và tối đa 3 thông số nổi bật. Lịch sử chat cũ không có ảnh / thông số thì hiện ô ảnh trống.
+class _ListingResult extends StatelessWidget {
+  const _ListingResult({required this.listing, required this.number});
+  final Map<String, dynamic> listing;
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final image = listing['image'] as String?;
+    final price = num.tryParse('${listing['price']}');
+    final condition = ListingCondition.fromApi(listing['condition'] as String?);
+    final area = listing['areaLabel'] as String? ?? '';
+    final highlights =
+        (listing['highlights'] as List?)?.cast<String>() ?? const [];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Color(0xFFEAEAEA)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(
+            '/listings/${Uri.encodeComponent(listing['id'] as String)}',
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox.square(
+                    dimension: 88,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(
+                          color: AppColors.cream,
+                          child: image == null || image.isEmpty
+                              ? const Icon(
+                                  Icons.image_outlined,
+                                  color: AppColors.primaryDark,
+                                )
+                              : AppLocalImage(path: image, cacheWidth: 176),
+                        ),
+                        Positioned(
+                          left: 5,
+                          top: 5,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.6),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '$number',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        listing['title'] as String,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: listing['isFree'] == true
+                                  ? l10n.priceFree
+                                  : price == null
+                                  ? '${listing['price']}'
+                                  : CurrencyFormatter.formatVnd(
+                                      price,
+                                      locale: locale,
+                                    ),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.error,
+                              ),
+                            ),
+                            if (condition != null)
+                              TextSpan(
+                                text: '  ·  ${condition.label(l10n)}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (area.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 3),
+                            Expanded(
+                              child: Text(
+                                area,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (highlights.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            for (final text in highlights)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF3F4F6),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  text,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF4B5563),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

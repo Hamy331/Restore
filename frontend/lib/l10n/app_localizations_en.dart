@@ -995,6 +995,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiNoRecentChats => 'No saved conversations yet';
 
   @override
+  String get aiRelatedListings => 'Similar items you may also like';
+
+  @override
   String get aiStartOver => 'Start over';
 
   @override
@@ -7338,7 +7341,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiComposeHint =>
-      'Your cover photo is sent to an AI service (Google Gemini) to suggest a title and description.';
+      'Your first 3 photos and your note are sent to an AI service (Google Gemini) to suggest the listing details.';
 
   @override
   String get aiComposeTitle => 'AI suggestion';
@@ -7353,9 +7356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aiComposeCategory => 'Category';
-
-  @override
   String get aiComposeApply => 'Use this';
 
   @override
@@ -7365,6 +7365,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiComposeFailed =>
       'AI couldn\'t write a suggestion. Please try again.';
+
+  @override
+  String get aiBriefTitle => 'Tell us about your item';
+
+  @override
+  String get aiBriefSubtitle =>
+      'Optional. Add what the photos can’t show so AI can write a fuller listing.';
+
+  @override
+  String get aiBriefHintVehicles =>
+      'e.g. Honda Vision 2021, one owner, 12,000 km, new tyres';
+
+  @override
+  String get aiBriefHintElectronics =>
+      'e.g. iPhone 13 128GB, battery 87%, original parts, light scratches on the frame';
+
+  @override
+  String get aiBriefHintPets =>
+      'e.g. British Shorthair kitten, 4 months, 2 vaccinations, eats dry food';
+
+  @override
+  String get aiBriefHintAppliances =>
+      'e.g. Panasonic double-door fridge, bought 2022, runs quietly';
+
+  @override
+  String get aiBriefHintFurniture =>
+      'e.g. Oak table 1.2 m, used for a year, small scratch on a corner';
+
+  @override
+  String get aiBriefHintFashion =>
+      'e.g. Uniqlo jacket size M, worn a few times, colour not faded';
+
+  @override
+  String get aiBriefHintDefault =>
+      'e.g. Bought last year, boxed, lightly used, small scratch';
+
+  @override
+  String get aiBriefSubmit => 'Write it';
+
+  @override
+  String get aiSourcePhoto => 'from photo';
+
+  @override
+  String get aiSourceNote => 'your note';
+
+  @override
+  String aiComposeManual(String fields) {
+    return 'Fill in yourself: $fields';
+  }
+
+  @override
+  String get aiComposeReplaceWarning =>
+      'This replaces the title and description you wrote.';
+
+  @override
+  String get aiComposeNoteIgnored =>
+      'AI ignored your note because it looked like an instruction to the AI, and used only the photos.';
+
+  @override
+  String get aiComposeMismatch =>
+      'The category you chose doesn’t seem to match your photos. Please check it.';
+
+  @override
+  String get aiComposeEmpty =>
+      'AI couldn’t recognise the item in your photos. Try clearer photos or add a note.';
+
+  @override
+  String get aiComposeDisabled => 'Writing with AI is turned off for now.';
 
   @override
   String postingQuotaLeftShort(int remaining, int limit) {

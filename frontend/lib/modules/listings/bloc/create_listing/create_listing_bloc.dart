@@ -83,6 +83,7 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
       ),
     );
     on<AttributeChanged>(_onAttributeChanged);
+    on<AiSuggestionApplied>(_onAiSuggestionApplied);
     on<DisplayDaysChanged>(
       (event, emit) => _updateDraft(
         emit,
@@ -236,6 +237,31 @@ class CreateListingBloc extends Bloc<CreateListingEvent, CreateListingState>
   ) {
     final attributes = {...state.draft.attributes, event.key: event.value};
     _updateDraft(emit, (draft) => draft.copyWith(attributes: attributes));
+  }
+
+  void _onAiSuggestionApplied(
+    AiSuggestionApplied event,
+    Emitter<CreateListingState> emit,
+  ) {
+    final draft = state.draft;
+    final attributes = {...draft.attributes};
+    for (final MapEntry(:key, :value) in event.attributes.entries) {
+      // Không ghi đè thông tin người bán đã nhập
+      if ((attributes[key] ?? '').trim().isNotEmpty || value.isEmpty) continue;
+      attributes[key] = value;
+    }
+    emit(
+      state.copyWith(
+        draft: draft.copyWith(
+          title: event.title.isEmpty ? null : event.title,
+          description: event.description.isEmpty ? null : event.description,
+          attributes: attributes,
+          aiAssisted: true,
+        ),
+        // Báo đỏ ngay các trường bắt buộc AI không điền (người bán tự điền)
+        showErrors: true,
+      ),
+    );
   }
 
   Future<void> _onDraftSaveRequested(
