@@ -32,10 +32,6 @@ abstract class AccountListingsRepository {
   /// Bật/tắt tự gia hạn ([AccountListingActionException] khi gói không có)
   Future<void> setAutoExtend(String id, bool enabled);
 
-  /// Báo giá và mua Spotlight (Spotlight), xem [ListingsRepository.feature]
-  Future<FeatureQuote> featureQuote(String id);
-  Future<DateTime?> feature(String id, String packageId);
-
   /// Hạn mức đăng tin (giá xu, số ngày hiển thị, số xu trong ví)
   Future<PostingQuota> postingQuota();
 
@@ -117,13 +113,6 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
   @override
   Future<void> setAutoExtend(String id, bool enabled) =>
       _conflicts(() => _repository.setAutoExtend(id, enabled));
-
-  @override
-  Future<FeatureQuote> featureQuote(String id) => _repository.featureQuote(id);
-
-  @override
-  Future<DateTime?> feature(String id, String packageId) =>
-      _repository.feature(id, packageId);
 
   @override
   Future<PostingQuota> postingQuota() => _quotaRepository.getQuota();

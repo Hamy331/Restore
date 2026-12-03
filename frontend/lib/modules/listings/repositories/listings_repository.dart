@@ -62,9 +62,6 @@ abstract class ListingsRepository {
   /// thì trả xu. Lỗi 409 ném [ListingBoostException].
   Future<BoostResult> boost(String id, {int days = 1});
 
-  /// Báo giá Spotlight (Spotlight) của tin đang hiển thị
-  Future<FeatureQuote> featureQuote(String id);
-
   /// Mua Spotlight gói [packageId] bằng xu. Lỗi 409 ném
   /// [ListingBoostException] (FEATURE_ALREADY_ACTIVE, NOT_ENOUGH_CREDITS).
   Future<DateTime?> feature(String id, String packageId);
@@ -173,17 +170,6 @@ class MockListingsRepository implements ListingsRepository {
   @override
   Future<BoostResult> boost(String id, {int days = 1}) async =>
       const BoostResult(free: false, credits: 4, freeLeft: 0);
-
-  @override
-  Future<FeatureQuote> featureQuote(String id) async => const FeatureQuote(
-    discountPercent: 0,
-    available: 50,
-    options: [
-      FeatureOption(packageId: 'featured-1', durationDays: 1, credits: 8),
-      FeatureOption(packageId: 'featured-3', durationDays: 3, credits: 23),
-      FeatureOption(packageId: 'featured-7', durationDays: 7, credits: 50),
-    ],
-  );
 
   @override
   Future<DateTime?> feature(String id, String packageId) async =>
@@ -400,35 +386,6 @@ class FeatureOption extends Equatable {
     packageId: '${json['packageId']}',
     durationDays: (json['durationDays'] as num?)?.toInt() ?? 1,
     credits: (json['credits'] as num?)?.toInt() ?? 0,
-  );
-}
-
-/// Báo giá Spotlight: giá đã giảm theo gói ([discountPercent]), số xu
-/// đang có, [runningUntil] khác null khi tin đang ở Spotlight
-class FeatureQuote {
-  const FeatureQuote({
-    required this.discountPercent,
-    required this.available,
-    required this.options,
-    this.runningUntil,
-    this.professional = false,
-  });
-  final int discountPercent;
-  final int available;
-  final List<FeatureOption> options;
-  final bool professional;
-  final DateTime? runningUntil;
-
-  factory FeatureQuote.fromJson(Map<String, dynamic> json) => FeatureQuote(
-    discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
-    available: (json['available'] as num?)?.toInt() ?? 0,
-    professional: json['professional'] == true,
-    runningUntil: DateTime.tryParse('${json['runningUntil']}')?.toLocal(),
-    options: [
-      for (final option in (json['options'] as List? ?? const []))
-        if (option is Map)
-          FeatureOption.fromJson(Map<String, dynamic>.from(option)),
-    ],
   );
 }
 
@@ -920,15 +877,6 @@ class ApiListingsRepository implements ListingsRepository {
           '/listings/${Uri.encodeComponent(id)}/boost',
           data: {'days': days},
         ),
-      ),
-    ),
-  );
-
-  @override
-  Future<FeatureQuote> featureQuote(String id) async => FeatureQuote.fromJson(
-    _data(
-      await _dio.get<Map<String, dynamic>>(
-        '/listings/${Uri.encodeComponent(id)}/feature',
       ),
     ),
   );
