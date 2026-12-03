@@ -9,7 +9,8 @@ import '../../chat/repositories/chat_repository.dart';
 
 /// Nguồn dữ liệu trang chi tiết sản phẩm và các hành động của người mua
 abstract class ProductDetailRepository {
-  Future<ProductDetail> getDetail(String listingId);
+  /// [refresh]: tải lại ngầm hoặc kiểm tra lại tin, server không tính là lượt xem mới
+  Future<ProductDetail> getDetail(String listingId, {bool refresh = false});
   Future<void> setFavorite(String listingId, bool favorite);
 
   /// Phát mỗi khi tin vừa được sửa, đổi trạng thái, duyệt hoặc bán
@@ -33,9 +34,13 @@ class ApiProductDetailRepository implements ProductDetailRepository {
   final ApiClient _apiClient;
 
   @override
-  Future<ProductDetail> getDetail(String listingId) async {
+  Future<ProductDetail> getDetail(
+    String listingId, {
+    bool refresh = false,
+  }) async {
     final response = await _apiClient.dio.get<Map<String, dynamic>>(
       '/listings/$listingId',
+      queryParameters: refresh ? const {'refresh': '1'} : null,
     );
     return ProductDetail.fromJson(_data(response.data));
   }
@@ -76,7 +81,7 @@ class ApiProductDetailRepository implements ProductDetailRepository {
 
   @override
   Future<String> openConversation(String listingId) async {
-    final detail = await getDetail(listingId);
+    final detail = await getDetail(listingId, refresh: true);
     return ApiChatRepository(
       apiClient: _apiClient,
     ).startConversation(detail.seller.id, listingId: listingId);

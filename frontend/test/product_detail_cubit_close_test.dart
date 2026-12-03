@@ -19,7 +19,8 @@ class _SlowRepository implements ProductDetailRepository {
   final detail = Completer<ProductDetail>();
 
   @override
-  Future<ProductDetail> getDetail(String listingId) => detail.future;
+  Future<ProductDetail> getDetail(String listingId, {bool refresh = false}) =>
+      detail.future;
 
   @override
   Stream<void> changes(String listingId) => const Stream.empty();

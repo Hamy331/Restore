@@ -549,14 +549,22 @@ export async function getMine(ownerId: string, id: string) {
   return toOwnerListingDto(listing);
 }
 
-/** Chi tiết tin công khai, tăng lượt xem (trừ chủ tin và người kiểm duyệt) */
-export async function viewListing(viewer: Viewer, id: string) {
-  const listing = await listingRepository.findVisible(id);
+/**
+ * Chi tiết tin công khai, tăng lượt xem. Không tính: chủ tin, người kiểm duyệt,
+ * lần trang tự tải lại ngầm ([refresh]) và người đã xem tin này trong hôm nay.
+ */
+export async function viewListing(viewer: Viewer, id: string, { refresh = false } = {}) {
+  const userId = viewer?.userId;
+  const [listing, seenToday] = await Promise.all([
+    listingRepository.findVisible(id),
+    userId && !refresh ? listingRepository.viewedToday(userId, id) : refresh,
+  ]);
   if (!listing) throw new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.');
-  const views = await listingRepository.incrementViewCount(id, hasPermission(viewer?.role, PERMISSION.LISTING_MODERATE), viewer?.userId ?? '');
+  const skipCount = refresh || seenToday || hasPermission(viewer?.role, PERMISSION.LISTING_MODERATE);
+  const views = await listingRepository.incrementViewCount(id, skipCount, userId ?? '');
   if (!views.length) throw new AppError(404, 'LISTING_NOT_FOUND', 'Tin không còn hiển thị.');
   listing.viewCount = views[0]!.viewCount;
-  if (viewer?.userId && viewer.userId !== listing.ownerId) void recordRecentView(viewer.userId, id);
+  if (userId && userId !== listing.ownerId && !refresh) void recordRecentView(userId, id);
   const [seller, category, sellerActiveListings, favorite] = await listingRepository.findDetailExtras(
     listing.ownerId, listing.categoryId, id, viewer?.userId);
   // Trang chi tiết (docs: listing-api-contract.md mục 5): người bán công khai, danh mục kèm thuộc tính
