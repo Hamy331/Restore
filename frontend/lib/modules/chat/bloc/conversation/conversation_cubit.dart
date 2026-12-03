@@ -6,8 +6,28 @@ import '../../repositories/chat_repository.dart';
 import 'conversation_state.dart';
 
 class ConversationCubit extends Cubit<ConversationState> {
-  ConversationCubit(this._repository, this.conversationId, {this.visible})
-    : super(const ConversationState());
+  ConversationCubit(
+    this._repository,
+    this.conversationId, {
+    this.visible,
+    this.remember = false,
+  }) : super(
+         (remember ? _snapshots[conversationId]?.state : null) ??
+             const ConversationState(),
+       ) {
+    if (remember) _cursor = _snapshots[conversationId]?.cursor;
+  }
+
+  /// Giữ lần xem này để mở lại hiện ngay
+  final bool remember;
+
+  /// Lần xem trước của từng cuộc trò chuyện: mở lại thì hiện ngay rồi chỉ tải
+  /// tin mới ở nền, không quay vòng tải lại từ đầu
+  static final _snapshots = <String, ({ConversationState state, int cursor})>{};
+
+  /// Quên các lần xem trước (đổi tài khoản, đăng xuất)
+  static void forgetAll() => _snapshots.clear();
+
   final ChatRepository _repository;
   final String conversationId;
   final bool Function()? visible;
@@ -287,8 +307,35 @@ class ConversationCubit extends Cubit<ConversationState> {
 
   @override
   Future<void> close() async {
+    _remember();
     _readTimer?.cancel();
     await _events?.cancel();
     return super.close();
+  }
+
+  void _remember() {
+    if (!remember) return;
+    final cursor = _cursor;
+    final current = state;
+    if (cursor == null || current.loading || current.failed) return;
+    if (current.conversation == null) return;
+    _snapshots
+      ..remove(conversationId)
+      ..[conversationId] = (
+        state: ConversationState(
+          conversation: current.conversation,
+          messages: [
+            for (final m in current.messages)
+              if (!m.isSending && !m.isFailed) m,
+          ],
+          selfId: current.selfId,
+          loading: false,
+          hasOlder: current.hasOlder,
+        ),
+        cursor: cursor,
+      );
+    while (_snapshots.length > 20) {
+      _snapshots.remove(_snapshots.keys.first);
+    }
   }
 }

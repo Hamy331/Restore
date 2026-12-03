@@ -22,6 +22,7 @@ class LiveChatConversationView extends StatelessWidget {
     create: (providerContext) => ConversationCubit(
       repository ?? ApiChatRepository(),
       conversationId,
+      remember: repository == null,
       visible: () =>
           providerContext.mounted &&
           (ModalRoute.of(providerContext)?.isCurrent ?? true) &&
