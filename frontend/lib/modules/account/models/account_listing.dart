@@ -139,9 +139,7 @@ class AccountListingActionException implements Exception {
 
   static const postingLimitReached = 'POSTING_LIMIT_REACHED';
   static const notEnoughCredits = 'NOT_ENOUGH_CREDITS';
-  static const extendTooEarly = 'EXTEND_TOO_EARLY';
   static const extendTooLong = 'EXTEND_TOO_LONG';
-  static const autoExtendNotAvailable = 'AUTO_EXTEND_NOT_AVAILABLE';
 
   @override
   String toString() => 'AccountListingActionException($code)';
