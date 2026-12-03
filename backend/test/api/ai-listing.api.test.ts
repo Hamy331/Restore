@@ -26,8 +26,10 @@ test('listing hybrid candidates are revalidated against SQL price, brand, catego
   assert.equal(first.indexed, 3);
   assert.equal((await syncListingIndex(provider, store)).indexed, 0);
   // The double intentionally ignores Qdrant filters: SQL must still enforce all of them.
-  const input = { q: 'điện thoại chụp ảnh', brand: 'samsung', maxPrice: '5000000', categoryId: 'furniture' };
+  const input = { q: 'Samsung S23', brand: 'samsung', maxPrice: '5000000', categoryId: 'furniture' };
   assert.deepEqual((await searchListings(input, provider, signal(), store)).map((row) => row.id), ['listing-1']);
+  // Không lọc danh mục con: tin phải có tên sản phẩm trong tiêu đề / thuộc tính, vector gần nghĩa thôi chưa đủ
+  assert.deepEqual(await searchListings({ ...input, q: 'điện thoại chụp ảnh' }, provider, signal(), store), []);
   const index = await prisma.aiListingIndex.findUniqueOrThrow({ where: { listingId: 'listing-1' } });
   await prisma.listing.update({ where: { id: 'listing-1' }, data: { viewCount: { increment: 1 } } });
   assert.equal((await prisma.aiListingIndex.findUniqueOrThrow({ where: { listingId: 'listing-1' } })).pointId, index.pointId);

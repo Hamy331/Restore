@@ -887,6 +887,7 @@
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -967,6 +968,7 @@
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1081,6 +1083,7 @@
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1175,6 +1178,7 @@
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1270,6 +1274,7 @@
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1373,6 +1378,7 @@
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1455,6 +1461,7 @@
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
@@ -1567,6 +1574,7 @@
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
+        "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
     }
