@@ -41,6 +41,7 @@ export const modules: Record<string, string> = {
   STORE_ORDER: 'Đơn cửa hàng',
   STORE_PACKAGE: 'Gói Business',
   PROFESSIONAL_CONFIG: 'Shop Professional',
+  AI_CONFIG: 'Cấu hình AI',
   SERVICE_PRICE: 'Giá dịch vụ',
   CATEGORY_PRICING: 'Nhóm ngành và thời hạn hiển thị',
   QUOTA_GROUP: 'Hạn mức đăng tin',

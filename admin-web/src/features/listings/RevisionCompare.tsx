@@ -32,6 +32,8 @@ export type PendingEdit = ListingContent & {
   flagged?: boolean;
   /** AI xem ảnh và nội dung bản sửa lúc chờ duyệt */
   aiReview?: AiReview | null;
+  /** Bản sửa có dùng gợi ý của AI soạn tin */
+  aiAssisted?: boolean;
 };
 
 export const conditionLabel: Record<string, string> = {

@@ -8,7 +8,7 @@ import { Failure } from '../../shared/ui/Failure';
 import { DecisionForm, type Action } from '../moderation/DecisionForm';
 import { ListingDetails, SellerTags, listingStatus, planTiers, type Listing } from './ListingDetails';
 import { RevisionCompare } from './RevisionCompare';
-import { FlagNotice, FlagTags } from './ContentFlags';
+import { AiAssistedTag, FlagNotice, FlagTags } from './ContentFlags';
 import { BannedTerms } from './BannedTerms';
 
 /** Giá trị bộ lọc riêng: tin đã duyệt có bản sửa đang chờ duyệt (gửi edit=PENDING thay cho status) */
@@ -133,6 +133,7 @@ export function Listings({ session }: { session: Session }) {
               render: (_, r) => (
                 <Space orientation="vertical" size={2}>
                   {r.title}
+                  <AiAssistedTag on={pendingEdit(r)?.aiAssisted ?? r.aiAssisted} />
                   <FlagTags
                     flags={[r.flags, pendingEdit(r)?.flags]}
                     ignored={r.flagged || pendingEdit(r)?.flagged}
@@ -201,6 +202,7 @@ export function Listings({ session }: { session: Session }) {
                 ai={edit.aiReview}
                 title="Bản sửa bị gắn cờ tự động"
               />
+              <AiAssistedTag on={edit.aiAssisted} />
               <RevisionCompare session={session} current={item.current} edit={edit} />
             </>
           ) : (

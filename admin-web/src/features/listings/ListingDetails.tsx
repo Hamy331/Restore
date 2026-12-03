@@ -4,7 +4,7 @@ import { Session, listingVideoUrl, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { actions as auditActions } from '../audit/auditLabels';
 import { MemberLink } from '../members/MemberLink';
-import { FlagNotice, type AiReview, type ContentFlag, type PriceWarning } from './ContentFlags';
+import { AiAssistedTag, FlagNotice, type AiReview, type ContentFlag, type PriceWarning } from './ContentFlags';
 import type { ListingContent, PendingEdit } from './RevisionCompare';
 export type Listing = {
   id: string;
@@ -33,6 +33,8 @@ export type Listing = {
   flagged?: boolean;
   /** AI xem ảnh và nội dung lúc chờ duyệt */
   aiReview?: AiReview | null;
+  /** Người bán đã dùng gợi ý của AI soạn tin */
+  aiAssisted?: boolean;
   /** Bản sửa của tin đã duyệt (PENDING: chờ duyệt, REJECTED: đã từ chối) */
   pendingEdit?: PendingEdit;
   /** Nội dung đang hiển thị, có khi tin có bản sửa */
@@ -172,6 +174,7 @@ export function ListingDetails({ item, session, summary }: { item: Listing; sess
         {[item.category?.name, listingStatus[item.status] ?? item.status].map((part) => part && ' · ' + part)}
       </p>
       <SellerTags owner={item.owner} />
+      {!summary && <AiAssistedTag on={item.aiAssisted} />}
       {!!(item.owner?.history && Object.values(item.owner.history).some(Boolean)) && (
         <SellerStrikes session={session} item={item} />
       )}
