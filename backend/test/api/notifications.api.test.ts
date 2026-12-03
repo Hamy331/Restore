@@ -207,7 +207,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const commerce = await import('../../src/modules/commerce/index.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
   const posters = await import('../../src/modules/shops/services/poster.service.js');
-  const listings = await import('../../src/modules/listings/services/listing.service.js');
+  const listingPromotions = await import('../../src/modules/listings/services/listing-promotion.service.js');
   const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
   const DAY = 86_400_000;
   const of = (userId: string, type: string) => prisma.notification.findMany({ where: { userId, type }, orderBy: { createdAt: 'asc' } });
@@ -263,7 +263,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
     price: 500_000, condition: 'USED_GOOD', status: 'AVAILABLE', images: ['/api/v1/listings/media/tu.jpg'],
     location: { provinceCode: '79', wardCode: '26740' }, publishedAt: new Date(), expiresAt: new Date(Date.now() + 30 * DAY) } });
   await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 5000, note: 'test' } });
-  await listings.boostListing('user-buyer', listing.id);
+  await listingPromotions.boostListing('user-buyer', listing.id);
   const started = await of('user-buyer', 'BOOST_STARTED');
   assert.equal(started.length, 1);
   assert.deepEqual([data(started[0]).kind, data(started[0]).days, started[0].imageUrl, started[0].link],

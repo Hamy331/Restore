@@ -3,7 +3,6 @@ import 'package:restore/modules/account/repositories/account_listings_repository
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/modules/listings/models/listing_enums.dart';
 import 'package:restore/modules/listings/models/posting_quota.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 /// Ba tin đăng trong bộ nhớ cho test tab tin đăng.
@@ -91,28 +90,6 @@ class FakeAccountListingsRepository implements AccountListingsRepository {
 
   /// Các lần bật/tắt tự gia hạn: (id, bật)
   final autoExtended = <(String, bool)>[];
-
-  /// Tin đã mua Spotlight: (id, packageId)
-  final featured = <(String, String)>[];
-
-  FeatureQuote featureQuoteResult = const FeatureQuote(
-    discountPercent: 0,
-    available: 30,
-    options: [
-      FeatureOption(packageId: 'featured-1', durationDays: 1, credits: 8),
-      FeatureOption(packageId: 'featured-3', durationDays: 3, credits: 23),
-      FeatureOption(packageId: 'featured-7', durationDays: 7, credits: 50),
-    ],
-  );
-
-  @override
-  Future<FeatureQuote> featureQuote(String id) async => featureQuoteResult;
-
-  @override
-  Future<DateTime?> feature(String id, String packageId) async {
-    featured.add((id, packageId));
-    return DateTime.now().add(const Duration(days: 3));
-  }
 
   /// Hạn mức trả về cho màn quản lý tin (đẩy tin, gia hạn)
   PostingQuota quota = const PostingQuota(
