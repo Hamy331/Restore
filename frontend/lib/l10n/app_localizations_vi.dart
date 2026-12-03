@@ -7217,4 +7217,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get postingQuotaFreeTitle => 'Lượt đăng miễn phí kỳ này';
+
+  @override
+  String get offerResultAccepted => 'Đã chấp nhận đề nghị';
+
+  @override
+  String get offerResultRejected => 'Đã từ chối đề nghị';
+
+  @override
+  String get offerResultCancelled => 'Đã thu hồi đề nghị';
+
+  @override
+  String offerResultReviewUntil(String date) {
+    return 'Hai bên có thể đánh giá nhau đến $date';
+  }
 }

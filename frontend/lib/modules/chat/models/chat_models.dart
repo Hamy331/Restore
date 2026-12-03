@@ -73,6 +73,7 @@ class ChatMessage extends Equatable {
     this.offerAmount,
     this.failureCode,
     this.failureMessage,
+    this.offerResult,
   });
   final String? mediaName;
   final int? sequence;
@@ -80,6 +81,9 @@ class ChatMessage extends Equatable {
   final bool retryable;
   final String? offerId;
   final num? offerAmount;
+
+  /// Tin báo người bán chấp nhận / từ chối, người mua thu hồi một đề nghị
+  final ChatOfferResult? offerResult;
 
   /// Trạng thái gửi của tin tạm ([delivery]): đang gửi / gửi lỗi
   static const sendingDelivery = 'sending', failedDelivery = 'failed';
@@ -111,6 +115,7 @@ class ChatMessage extends Equatable {
         : null,
     product: ChatProduct.fromJson(json['listingPreview']),
     mediaName: json['mediaName'] as String?,
+    offerResult: ChatOfferResult.fromMessage(json),
     sequence: json['sequence'] as int?,
     clientId: json['clientId'] as String?,
     createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
@@ -132,7 +137,69 @@ class ChatMessage extends Equatable {
     failureMessage,
     offerId,
     offerAmount,
+    offerResult,
   ];
+}
+
+/// Kết quả một đề nghị giá, vẽ thành thẻ riêng trong khung chat.
+/// status: ACCEPTED, REJECTED, CANCELLED
+class ChatOfferResult extends Equatable {
+  const ChatOfferResult(this.status, this.amount, {this.reviewDeadline});
+  final String status;
+  final num amount;
+
+  /// Chỉ có khi chấp nhận: hạn hai bên đánh giá nhau
+  final DateTime? reviewDeadline;
+
+  bool get accepted => status == 'ACCEPTED';
+  bool get rejected => status == 'REJECTED';
+
+  static ChatOfferResult? fromMessage(Map<String, dynamic> json) {
+    final preview = json['listingPreview'];
+    if (preview is Map && preview['offerResult'] is Map) {
+      final result = preview['offerResult'] as Map;
+      final amount = num.tryParse('${result['amount']}');
+      if (result['status'] is! String || amount == null) return null;
+      return ChatOfferResult(
+        result['status'] as String,
+        amount,
+        reviewDeadline: DateTime.tryParse(
+          '${result['reviewDeadline'] ?? ''}',
+        )?.toLocal(),
+      );
+    }
+    return _legacy(json);
+  }
+
+  /// Tin gửi trước khi server kèm offerResult chỉ có câu chữ
+  /// (VD "Đã chấp nhận đề nghị 16.000.000 đ. Hai bên có thể đánh giá nhau…")
+  static final _legacyText = RegExp(
+    r'^Đã (chấp nhận|từ chối|thu hồi) đề nghị ([\d.,]+)',
+  );
+
+  static ChatOfferResult? _legacy(Map<String, dynamic> json) {
+    final match = _legacyText.firstMatch('${json['text'] ?? ''}');
+    final amount = num.tryParse(
+      match?.group(2)?.replaceAll(RegExp(r'[.,]'), '') ?? '',
+    );
+    if (match == null || amount == null) return null;
+    final status = switch (match.group(1)) {
+      'chấp nhận' => 'ACCEPTED',
+      'từ chối' => 'REJECTED',
+      _ => 'CANCELLED',
+    };
+    final sentAt = DateTime.tryParse('${json['createdAt'] ?? ''}')?.toLocal();
+    return ChatOfferResult(
+      status,
+      amount,
+      reviewDeadline: status == 'ACCEPTED'
+          ? sentAt?.add(const Duration(days: 30))
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, amount, reviewDeadline];
 }
 
 /// Đề nghị giá mới nhất của hội thoại theo tin.

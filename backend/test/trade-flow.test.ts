@@ -22,6 +22,7 @@ function fakeStore() {
     trade: null as null | Record<string, any>,
     reviews: [] as Review[],
     messages: [] as string[],
+    previews: [] as any[],
     notifications: [] as { userId: string; type: string }[],
   };
   const tx = {
@@ -48,7 +49,11 @@ function fakeStore() {
         return { count: open.length };
       },
     },
-    message: { create: async ({ data }: any) => (state.messages.push(data.text), { id: 'm', ...data }) },
+    message: {
+      create: async ({ data }: any) => (
+        state.messages.push(data.text), state.previews.push(data.listingPreview), { id: 'm', ...data }
+      ),
+    },
     user: { findUniqueOrThrow: async ({ where }: any) => ({ fullName: where.id === 'buyer' ? 'Bình' : 'An' }) },
     notification: {
       createMany: async ({ data }: any) => (state.notifications.push(...data), { count: data.length }),
@@ -84,6 +89,14 @@ test('seller accepts an offer: agreement opens reviews, listing stays for sale',
   assert.equal(days, 30);
   assert.equal(state.listing.status, 'AVAILABLE');
   assert.match(state.messages[0], /Đã chấp nhận đề nghị/);
+  // Tin kết quả mang dữ liệu để app vẽ thẻ: tin đăng, giá chốt, hạn đánh giá
+  assert.deepEqual(state.previews[0], {
+    id: 'phone', title: 'Phone', image: 'img', price: '500',
+    offerResult: {
+      offerId: 'offer1', status: 'ACCEPTED', amount: '450',
+      reviewDeadline: state.trade!.reviewDeadline.toISOString(),
+    },
+  });
   assert.deepEqual(state.notifications.map((n) => [n.userId, n.type]), [['buyer', 'OFFER_ACCEPTED']]);
 
   // Đề nghị đã xử lý thì không xử lý lại

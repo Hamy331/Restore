@@ -737,6 +737,12 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = message.createdAt;
+    final result = message.offerResult;
+    final plainText =
+        result == null &&
+        message.offerAmount == null &&
+        message.mediaName == null &&
+        message.product == null;
     final isOffer = message.offerAmount != null;
     final note = offerNote(message.text);
     return Align(
@@ -749,149 +755,212 @@ class _MessageBubble extends StatelessWidget {
           color: mine ? AppColors.actionSoft : const Color(0xFFF3F4F6),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (message.product case final product?) ...[
-              ChatProductPreview(
-                product: product,
-                compact: true,
-                priceColor: isOffer ? AppColors.textSecondary : null,
-                priceStrikethrough: offerAccepted,
-                onTap: onOpenProduct,
-              ),
-              SizedBox(height: isOffer ? 16 : 8),
-            ],
-            if (offerAccepted) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  AppLocalizations.of(context)!.offerAcceptedStatus,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppColors.success),
+        child: _fitPlainText(
+          plainText,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if ((result, message.product) case (null, final product?)) ...[
+                ChatProductPreview(
+                  product: product,
+                  compact: true,
+                  priceColor: isOffer ? AppColors.textSecondary : null,
+                  priceStrikethrough: offerAccepted,
+                  onTap: onOpenProduct,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  CurrencyFormatter.formatVnd(
-                    message.offerAmount!,
-                    locale: Localizations.localeOf(context).toLanguageTag(),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.success,
-                  ),
-                ),
-              ),
-            ] else if (isOffer) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  note.isEmpty
-                      ? AppLocalizations.of(context)!.sellerOfferNote
-                      : note,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  CurrencyFormatter.formatVnd(
-                    message.offerAmount!,
-                    locale: Localizations.localeOf(context).toLanguageTag(),
-                  ),
-                  key: ValueKey('offer-price-${message.id}'),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.success,
-                  ),
-                ),
-              ),
-              if (tradePanel != null) ...[
-                const SizedBox(height: 12),
-                tradePanel!,
+                SizedBox(height: isOffer ? 16 : 8),
               ],
-            ] else if (message.mediaName != null)
-              ChatAttachment(thread: thread, message: message)
-            else if (message.product != null)
-              Align(alignment: Alignment.centerLeft, child: Text(message.text))
-            else
-              Text(message.text),
-            const SizedBox(height: 3),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  [
-                    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                    if ((seen, AppLocalizations.of(context)) case (
-                      final seen?,
-                      final l?,
-                    ))
-                      seen ? l.chatSeen : l.chatSent,
-                  ].join(' | '),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: AppColors.textSecondary,
+              if (result != null)
+                _OfferResultBody(result)
+              else if (offerAccepted) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    AppLocalizations.of(context)!.offerAcceptedStatus,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: AppColors.success),
                   ),
                 ),
-                if (mine && message.isSending) ...[
-                  const SizedBox(width: 4),
-                  Tooltip(
-                    message: AppLocalizations.of(context)!.chatMessageSending,
-                    child: const Icon(
-                      Icons.schedule,
-                      size: 12,
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    CurrencyFormatter.formatVnd(
+                      message.offerAmount!,
+                      locale: Localizations.localeOf(context).toLanguageTag(),
+                    ),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
+              ] else if (isOffer) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    note.isEmpty
+                        ? AppLocalizations.of(context)!.sellerOfferNote
+                        : note,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    CurrencyFormatter.formatVnd(
+                      message.offerAmount!,
+                      locale: Localizations.localeOf(context).toLanguageTag(),
+                    ),
+                    key: ValueKey('offer-price-${message.id}'),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
+                if (tradePanel != null) ...[
+                  const SizedBox(height: 12),
+                  tradePanel!,
+                ],
+              ] else if (message.mediaName != null)
+                ChatAttachment(thread: thread, message: message)
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(message.text),
+                ),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    [
+                      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                      if ((seen, AppLocalizations.of(context)) case (
+                        final seen?,
+                        final l?,
+                      ))
+                        seen ? l.chatSeen : l.chatSent,
+                    ].join(' | '),
+                    style: const TextStyle(
+                      fontSize: 10,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                ],
-                if (seen == true) ...[
-                  const SizedBox(width: 3),
-                  const Icon(
-                    Icons.check_circle,
-                    size: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ],
-              ],
-            ),
-            if (message.isFailed)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: InkWell(
-                  onTap: message.retryable
-                      ? () =>
-                            context.read<ConversationCubit>().retry(message.id)
-                      : null,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Text(
-                      AppLocalizations.of(context)!.chatSendError(
-                        chatApiErrorMessage(
-                              message.failureCode,
-                              message.failureMessage,
-                              AppLocalizations.of(context)!,
-                            ) ??
-                            AppLocalizations.of(context)!.chatTapToRetry,
+                  if (mine && message.isSending) ...[
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: AppLocalizations.of(context)!.chatMessageSending,
+                      child: const Icon(
+                        Icons.schedule,
+                        size: 12,
+                        color: AppColors.textSecondary,
                       ),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.error,
+                    ),
+                  ],
+                  if (seen == true) ...[
+                    const SizedBox(width: 3),
+                    const Icon(
+                      Icons.check_circle,
+                      size: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
+                ],
+              ),
+              if (message.isFailed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: InkWell(
+                    onTap: message.retryable
+                        ? () => context.read<ConversationCubit>().retry(
+                            message.id,
+                          )
+                        : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Text(
+                        AppLocalizations.of(context)!.chatSendError(
+                          chatApiErrorMessage(
+                                message.failureCode,
+                                message.failureMessage,
+                                AppLocalizations.of(context)!,
+                              ) ??
+                              AppLocalizations.of(context)!.chatTapToRetry,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.error,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// Nội dung bong bóng kết quả đề nghị: giá đã nằm ở bong bóng đề nghị phía trên
+/// nên chỉ ghi kết quả, kèm hạn đánh giá khi chấp nhận
+class _OfferResultBody extends StatelessWidget {
+  const _OfferResultBody(this.result);
+  final ChatOfferResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final (icon, color, title) = result.accepted
+        ? (AppIcons.checkCircleActive, AppColors.success, l.offerResultAccepted)
+        : result.rejected
+        ? (AppIcons.remove, AppColors.error, l.offerResultRejected)
+        : (Icons.undo_rounded, AppColors.textSecondary, l.offerResultCancelled);
+    final deadline = result.accepted ? result.reviewDeadline : null;
+    return Column(
+      key: ValueKey('offer-result-${result.status}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (deadline != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            l.offerResultReviewUntil(DateFormat('dd/MM/yyyy').format(deadline)),
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Bong bóng chữ thường co theo nội dung, chữ canh trái còn giờ gửi canh phải
+Widget _fitPlainText(bool plain, Widget child) =>
+    plain ? IntrinsicWidth(child: child) : child;

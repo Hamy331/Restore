@@ -4276,5 +4276,10 @@
       }
     }
   },
-  "postingQuotaFreeTitle": "Free submissions this period"
+  "postingQuotaFreeTitle": "Free submissions this period",
+  "offerResultAccepted": "Offer accepted",
+  "offerResultRejected": "Offer declined",
+  "offerResultCancelled": "Offer withdrawn",
+  "offerResultReviewUntil": "You can review each other until {date}",
+  "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}}
 }

@@ -3995,5 +3995,10 @@
   "aiComposeFailed": "AI chưa soạn được nội dung. Bạn thử lại nhé.",
   "postingQuotaLeftShort": "Còn {remaining}/{limit} lượt",
   "postingQuotaResetShort": "Cấp lại {date}",
-  "postingQuotaFreeTitle": "Lượt đăng miễn phí kỳ này"
+  "postingQuotaFreeTitle": "Lượt đăng miễn phí kỳ này",
+  "offerResultAccepted": "Đã chấp nhận đề nghị",
+  "offerResultRejected": "Đã từ chối đề nghị",
+  "offerResultCancelled": "Đã thu hồi đề nghị",
+  "offerResultReviewUntil": "Hai bên có thể đánh giá nhau đến {date}",
+  "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}}
 }
