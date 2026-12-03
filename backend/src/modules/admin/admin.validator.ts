@@ -4,9 +4,6 @@ import { DEFAULT_SUSPEND_DAYS, MEMBER_TYPES, USER_ACTIONS } from './admin.type.j
 
 /* Đầu vào của module admin; lỗi INVALID_ADMIN_INPUT / INVALID_QUERY như API cũ */
 
-/** Query có page (từ 1) */
-export const pageOnlyQuery = z.record(z.string(), z.unknown()).transform((query) => ({ page: page(query.page) }));
-
 /**
  * Query GET /admin/users: q? tìm trong họ tên (đã trim, 1-100 ký tự) hoặc email (chuỗi gốc), page.
  * Email dùng chuỗi chưa trim như API cũ.
