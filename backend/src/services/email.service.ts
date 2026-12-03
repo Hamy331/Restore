@@ -6,7 +6,7 @@ type OtpPurpose = 'register' | 'forgot-password' | 'change-email';
 
 export const sendOtpEmail = async (to: string, otp: string, purpose: OtpPurpose = 'register') => {
   const apiKey = getRequiredEnv('RESEND_API_KEY');
-  const fromEmail = ensureVerifiedEmailSender(to);
+  const from = ensureVerifiedEmailSender(to);
   const resend = new Resend(apiKey);
 
   const templates: Record<OtpPurpose, { subject: string; heading: string; body: string; note: string }> = {
@@ -34,7 +34,7 @@ export const sendOtpEmail = async (to: string, otp: string, purpose: OtpPurpose 
 
   try {
     const { data, error } = await resend.emails.send({
-      from: `ReStore <${fromEmail}>`,
+      from,
       to: [to],
       subject: t.subject,
       html: `
@@ -69,9 +69,9 @@ export const sendOtpEmail = async (to: string, otp: string, purpose: OtpPurpose 
 /** Báo cho email cũ khi email đăng nhập vừa được đổi sang [newEmail] */
 export const sendEmailChangedNotice = async (oldEmail: string, newEmail: string) => {
   const resend = new Resend(getRequiredEnv('RESEND_API_KEY'));
-  const fromEmail = ensureVerifiedEmailSender(oldEmail);
+  const from = ensureVerifiedEmailSender(oldEmail);
   const { error } = await resend.emails.send({
-    from: `ReStore <${fromEmail}>`,
+    from,
     to: [oldEmail],
     subject: 'Email tài khoản đã được đổi - ReStore',
     html: `
