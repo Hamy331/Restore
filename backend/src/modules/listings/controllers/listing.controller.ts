@@ -5,6 +5,7 @@ import { getInput, ValidatedInput } from '../../../middlewares/validate.middlewa
 import type { AutoExtendInput, ExtendInput, FeatureInput, ListingIdParams, ListingInput, ListingShortIdParams, ListingViewQuery, MineQuery, StatusInput } from '../listing.dto.js';
 import { getInsights } from '../services/insights.service.js';
 import * as listingService from '../services/listing.service.js';
+import * as listingPromotionService from '../services/listing-promotion.service.js';
 import { rememberListingAddress } from '../../users/index.js';
 import { assertNoContentFlags } from '../content-flags.js';
 
@@ -57,7 +58,7 @@ export async function autoExtend(req: AuthRequest, res: Response) {
 
 export async function boost(req: AuthRequest, res: Response) {
   const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, { days: 1 | 3 | 7 }>>(res);
-  ok(res, await listingService.boostListing(req.user!.userId, params.id, body?.days ?? 1));
+  ok(res, await listingPromotionService.boostListing(req.user!.userId, params.id, body?.days ?? 1));
 }
 
 export async function insights(req: AuthRequest, res: Response) {
@@ -66,22 +67,22 @@ export async function insights(req: AuthRequest, res: Response) {
 }
 
 export async function promotionHub(req: AuthRequest, res: Response) {
-  ok(res, await listingService.getPromotionHub(req.user!.userId));
+  ok(res, await listingPromotionService.getPromotionHub(req.user!.userId));
 }
 
 export async function promotion(req: AuthRequest, res: Response) {
   const { params } = getInput<ValidatedInput<undefined, ListingIdParams, undefined>>(res);
-  ok(res, await listingService.getPromotionOverview(req.user!.userId, params.id));
+  ok(res, await listingPromotionService.getPromotionOverview(req.user!.userId, params.id));
 }
 
 export async function featureQuote(req: AuthRequest, res: Response) {
   const { params } = getInput<ValidatedInput<undefined, ListingIdParams, undefined>>(res);
-  ok(res, await listingService.getFeatureQuote(req.user!.userId, params.id));
+  ok(res, await listingPromotionService.getFeatureQuote(req.user!.userId, params.id));
 }
 
 export async function feature(req: AuthRequest, res: Response) {
   const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, FeatureInput>>(res);
-  ok(res, await listingService.featureListing(req.user!.userId, params.id, body.packageId));
+  ok(res, await listingPromotionService.featureListing(req.user!.userId, params.id, body.packageId));
 }
 
 export async function postingQuota(req: AuthRequest, res: Response) {
