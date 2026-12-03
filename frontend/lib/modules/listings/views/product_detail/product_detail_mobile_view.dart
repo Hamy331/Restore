@@ -85,6 +85,8 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
   }
 
   void _close() {
+    // Mở thẳng từ link (chia sẻ, tải lại trang): không còn trang để quay về
+    if (!context.canPop()) return context.go('/home');
     final state = _cubit.state;
     context.pop(state.favoriteChanged ? state.detail!.isFavorite : null);
   }
