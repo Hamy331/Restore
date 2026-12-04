@@ -248,8 +248,8 @@ class _RegisterFormState extends State<RegisterForm> {
             AppButton(
               label: state is RegisterLoading ? 'Đang xử lý…' : 'Đăng ký',
               isLoading: state is RegisterLoading,
-              height: 52,
-              borderRadius: 28,
+              height: authActionButtonHeight,
+              borderRadius: authActionButtonRadius,
               onPressed: _submit,
             ),
             const AuthGoogleSignIn(spacing: 15),

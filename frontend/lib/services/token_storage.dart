@@ -12,6 +12,7 @@ class TokenStorage {
   static const _refreshTokenKey = 'refresh_token';
   static const _legacyTokenKey = 'jwt_token';
   static const _userKey = 'session_user';
+  static const webUserStorageKey = 'FlutterSecureStorage.$_userKey';
   final FlutterSecureStorage _storage;
 
   Future<String?> readAccessToken() async =>
@@ -59,9 +60,9 @@ class TokenStorage {
       _storage.write(key: _userKey, value: jsonEncode(user));
 
   Future<void> clear() async {
-    await _storage.delete(key: _userKey);
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _legacyTokenKey);
+    await _storage.delete(key: _userKey);
   }
 }

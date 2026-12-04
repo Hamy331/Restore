@@ -11,7 +11,9 @@ import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
 import 'package:restore/modules/auth/bloc/google/google_auth_cubit.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/auth/widgets/auth_google_sign_in.dart';
+import 'package:restore/modules/auth/widgets/auth_primitives.dart';
 import 'package:restore/services/google_sign_in_service.dart';
+import 'package:restore/shared/widgets/app_button.dart';
 
 const _user = UserModel(
   id: 'u-google',
@@ -170,7 +172,17 @@ void main() {
             supportedLocales: const [Locale('vi'), Locale('en')],
             locale: locale,
             home: Scaffold(
-              body: AuthGoogleSignIn(repository: repository, service: google),
+              body: Column(
+                children: [
+                  AppButton(
+                    label: 'Đăng nhập',
+                    onPressed: () {},
+                    height: authActionButtonHeight,
+                    borderRadius: authActionButtonRadius,
+                  ),
+                  AuthGoogleSignIn(repository: repository, service: google),
+                ],
+              ),
             ),
           ),
         ),
@@ -181,6 +193,10 @@ void main() {
 
     testWidgets('signing in with Google logs the app in', (tester) async {
       final authBloc = await pump(tester);
+      final mainButton = tester.getRect(find.byType(ElevatedButton));
+      final googleButton = tester.getRect(find.byType(OutlinedButton));
+      expect(googleButton.size, mainButton.size);
+      expect(googleButton.left, mainButton.left);
       await tester.tap(find.text('Tiếp tục với Google'));
       await tester.pump();
       await tester.pump();

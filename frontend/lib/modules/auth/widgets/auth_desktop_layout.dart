@@ -157,7 +157,7 @@ class AuthDesktopLayout extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 28,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: -0.4,
                                   color: Colors.white,
                                 ),

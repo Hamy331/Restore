@@ -78,7 +78,7 @@ class AuthScreen extends StatelessWidget {
       ),
     );
 
-    if (width >= AppDimesions.desktopWidth) {
+    if (AppDimesions.isDesktopWidth(width)) {
       return AuthDesktopLayout(title: title, height: height, child: body);
     }
 

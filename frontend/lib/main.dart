@@ -25,8 +25,11 @@ import 'modules/notifications/repositories/notification_repository.dart';
 import 'modules/notifications/services/push_messaging_service.dart';
 import 'modules/notifications/views/notifications/notifications_view.dart';
 import 'modules/notifications/widgets/push_notification_listener.dart';
+import 'modules/account/widgets/phone_verification_prompt.dart';
 import 'core/config/app_environment.dart';
 import 'core/network/api_client.dart';
+import 'services/session_sync.dart'
+    if (dart.library.js_interop) 'services/session_sync_web.dart';
 import 'shared/utils/image_cache/app_image_disk_cache.dart';
 import 'shared/widgets/app_system_nav_bar_guard.dart';
 import 'package:go_router/go_router.dart';
@@ -79,6 +82,7 @@ class _MyAppState extends State<MyApp> {
   AiAssistantCubit? _assistant;
   String? _assistantOwner;
   late final StreamSubscription<AuthState> _authChanges;
+  late final VoidCallback _stopSessionSync;
   late final GoRouter _router = createAppRouter(
     _authBloc,
     assistant: _openAssistant,
@@ -97,6 +101,10 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _authChanges = _authBloc.stream.listen(_syncAssistantOwner);
+    _stopSessionSync = watchSessionChanges(ApiClient().tokenStorage, () {
+      final state = _authBloc.state;
+      return state is AuthAuthenticated ? state.user.id : null;
+    });
     _lifecycle = AppLifecycleListener(onResume: AiFeatures.refresh);
     unawaited(AiFeatures.refresh());
   }
@@ -121,6 +129,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _stopSessionSync();
     _push.dispose();
     _authChanges.cancel();
     _assistant?.close();
@@ -170,35 +179,38 @@ class _MyAppState extends State<MyApp> {
           },
           child: PushNotificationListener(
             router: _router,
-            child: ChatConnection(
-              child: ScreenUtilInit(
-                designSize: const Size(375, 812),
-                minTextAdapt: true,
-                splitScreenMode: false,
-                builder: (context, child) {
-                  return BlocBuilder<LanguageBloc, LanguageState>(
-                    builder: (context, languageState) {
-                      return MaterialApp.router(
-                        title: 'RoundStore',
-                        debugShowCheckedModeBanner: false,
-                        locale: languageState.locale,
-                        localizationsDelegates: const [
-                          AppLocalizations.delegate,
-                          GlobalMaterialLocalizations.delegate,
-                          GlobalWidgetsLocalizations.delegate,
-                          GlobalCupertinoLocalizations.delegate,
-                        ],
-                        supportedLocales: const [Locale('en'), Locale('vi')],
-                        theme: AppTheme.lightTheme,
-                        routerConfig: _router,
-                        // Máy Android thanh 3 nút: chừa dải trắng ở đáy để
-                        // thanh không che nội dung cuối trang
-                        builder: (context, child) =>
-                            AppSystemNavBarGuard(child: child!),
-                      );
-                    },
-                  );
-                },
+            child: PhoneVerificationListener(
+              router: _router,
+              child: ChatConnection(
+                child: ScreenUtilInit(
+                  designSize: const Size(375, 812),
+                  minTextAdapt: true,
+                  splitScreenMode: false,
+                  builder: (context, child) {
+                    return BlocBuilder<LanguageBloc, LanguageState>(
+                      builder: (context, languageState) {
+                        return MaterialApp.router(
+                          title: 'RoundStore',
+                          debugShowCheckedModeBanner: false,
+                          locale: languageState.locale,
+                          localizationsDelegates: const [
+                            AppLocalizations.delegate,
+                            GlobalMaterialLocalizations.delegate,
+                            GlobalWidgetsLocalizations.delegate,
+                            GlobalCupertinoLocalizations.delegate,
+                          ],
+                          supportedLocales: const [Locale('en'), Locale('vi')],
+                          theme: AppTheme.lightTheme,
+                          routerConfig: _router,
+                          // Máy Android thanh 3 nút: chừa dải trắng ở đáy để
+                          // thanh không che nội dung cuối trang
+                          builder: (context, child) =>
+                              AppSystemNavBarGuard(child: child!),
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),

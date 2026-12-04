@@ -73,28 +73,32 @@ void main() {
       );
     });
 
-    test(
-      'mở app: đã đăng nhập về Home hoặc trang định vào, chưa thì Welcome',
-      () {
-        const signedIn = AuthAuthenticated(user);
-        expect(authRouteRedirect(signedIn, Uri.parse('/splash')), '/home');
-        expect(
-          authRouteRedirect(signedIn, Uri.parse('/splash?from=%2Faccount')),
-          '/account',
-        );
-        expect(
-          authRouteRedirect(const AuthUnauthenticated(), Uri.parse('/splash')),
-          '/welcome',
-        );
-        expect(
-          authRouteRedirect(
-            const AuthUnauthenticated(),
-            Uri.parse('/splash?from=%2Flistings%2Fx1'),
-          ),
-          '/listings/x1',
-        );
-      },
-    );
+    test('mở app vào Home hoặc trang có thể xem từ liên kết', () {
+      const signedIn = AuthAuthenticated(user);
+      expect(authRouteRedirect(signedIn, Uri.parse('/splash')), '/home');
+      expect(
+        authRouteRedirect(signedIn, Uri.parse('/splash?from=%2Faccount')),
+        '/account',
+      );
+      expect(
+        authRouteRedirect(const AuthUnauthenticated(), Uri.parse('/splash')),
+        '/home',
+      );
+      expect(
+        authRouteRedirect(
+          const AuthUnauthenticated(),
+          Uri.parse('/splash?from=%2Faccount'),
+        ),
+        '/home',
+      );
+      expect(
+        authRouteRedirect(
+          const AuthUnauthenticated(),
+          Uri.parse('/splash?from=%2Flistings%2Fx1'),
+        ),
+        '/listings/x1',
+      );
+    });
 
     test(
       'chưa đăng nhập vào trang cần tài khoản: sang /login, xong quay lại',

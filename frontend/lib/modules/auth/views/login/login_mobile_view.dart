@@ -175,8 +175,8 @@ class _LoginFormState extends State<LoginForm> {
             AppButton(
               label: state is LoginLoading ? 'Đang xử lý…' : 'Đăng nhập',
               isLoading: state is LoginLoading,
-              height: 52,
-              borderRadius: 28,
+              height: authActionButtonHeight,
+              borderRadius: authActionButtonRadius,
               onPressed: _submit,
             ),
             const AuthGoogleSignIn(),

@@ -4,25 +4,90 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:restore/core/routes/app_router.dart';
+import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
+import 'package:restore/modules/auth/bloc/login/login_bloc.dart';
 import 'package:restore/modules/auth/data/auth_mock_data.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/auth/views/welcome/welcome_view.dart';
 import 'package:restore/modules/auth/views/login/login_view.dart';
+import 'package:restore/modules/home/views/home/home_view.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
 
 void main() {
+  testWidgets('trang đăng nhập độc lập mở đích ngay sau khi có phiên', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = MockAuthRepository(latency: Duration.zero);
+    final auth = AuthBloc(repository);
+    addTearDown(auth.close);
+    final router = GoRouter(
+      initialLocation: '/login?from=/account',
+      routes: [
+        GoRoute(
+          path: '/login',
+          builder: (_, _) => BlocProvider(
+            create: (_) => LoginBloc(repository),
+            child: const LoginView(),
+          ),
+        ),
+        GoRoute(
+          path: '/account',
+          builder: (_, _) => const Scaffold(body: Text('Tài khoản')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: auth,
+        child: ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('vi'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.canPop(), isFalse);
+    expect(find.byType(LoginView), findsOneWidget);
+
+    auth.add(
+      const LoggedIn(
+        UserModel(
+          id: 'demo',
+          email: 'demo@example.com',
+          fullName: 'Demo',
+          username: 'demo',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/account');
+    expect(find.text('Tài khoản'), findsOneWidget);
+  });
+
   testWidgets(
-    'mở app chưa đăng nhập → Welcome; vào trang cần tài khoản → Login; đăng nhập xong quay lại đúng trang',
+    'mở app chưa đăng nhập vào Home và đăng nhập khi mở trang Tài khoản',
     (tester) async {
       // Bố cục điện thoại: luồng điều hướng không phụ thuộc khung desktop
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      final reflectUrls = GoRouter.optionURLReflectsImperativeAPIs;
+      GoRouter.optionURLReflectsImperativeAPIs = true;
+      addTearDown(() => GoRouter.optionURLReflectsImperativeAPIs = reflectUrls);
       final values = <String, String>{};
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
@@ -35,8 +100,7 @@ void main() {
         },
       );
       final repo = MockAuthRepository(latency: Duration.zero);
-      final bloc = AuthBloc(repo)..add(const AuthCheckRequested());
-      await tester.runAsync(() => bloc.stream.first);
+      final bloc = AuthBloc(repo);
       final router = createAppRouter(bloc);
       await tester.pumpWidget(
         MultiBlocProvider(
@@ -65,9 +129,11 @@ void main() {
           ),
         ),
       );
+      bloc.add(const AuthCheckRequested());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(WelcomeView), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, '/home');
+      expect(find.byType(HomeView), findsOneWidget);
       router.go('/account');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
