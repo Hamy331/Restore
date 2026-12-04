@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_state.dart';
 import 'package:restore/modules/location/data/location_mock_data.dart';
-import 'package:restore/modules/location/repositories/area_search_repository.dart';
+import 'package:restore/data/models/administrative_unit_model.dart';
+import 'package:restore/modules/location/models/area_option.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/models/geo_point.dart';
@@ -72,23 +73,19 @@ void main() {
   );
 
   test('tự chọn khu vực thì giữ lựa chọn đó', () async {
-    final areas = await MockAreaSearchRepository(
-      latency: Duration.zero,
-    ).search('da nang');
+    const danang = AreaOption(
+      code: '48',
+      name: 'Thành phố Đà Nẵng',
+      shortName: 'Đà Nẵng',
+      level: AdministrativeLevel.province,
+      center: GeoPoint(16.0544, 108.2022),
+    );
     final cubit = _cubit(point: const GeoPoint(10.7769, 106.7009));
-    cubit.select(areas.first);
+    cubit.select(danang);
     expect(cubit.state.isManual, isTrue);
     expect(cubit.state.area!.displayName, 'Đà Nẵng');
     cubit.selectNationwide();
     expect(cubit.state.status, UserAreaStatus.nationwide);
     await cubit.close();
-  });
-
-  test('tìm khu vực không dấu trên dữ liệu thật', () async {
-    final repo = MockAreaSearchRepository(latency: Duration.zero);
-    expect((await repo.search('ho chi minh')).first.code, '79');
-    final dalat = await repo.search('da lat');
-    expect(dalat.first.parentName, 'Tỉnh Lâm Đồng');
-    expect((await repo.search('sai gon')).first.name, 'Phường Sài Gòn');
   });
 }

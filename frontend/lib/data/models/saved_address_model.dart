@@ -5,7 +5,6 @@ import 'package:restore/shared/models/geo_point.dart';
 /// Một dòng của bảng SavedAddress (prisma/schema.prisma): địa chỉ đã lưu để
 /// chọn lại khi đăng tin. Mỗi người tối đa 5, tự lưu khi đăng / sửa tin.
 class SavedAddressModel extends Equatable {
-  static const int maxPerUser = 5;
   static const int maxLabelLength = 40;
 
   final String id;
