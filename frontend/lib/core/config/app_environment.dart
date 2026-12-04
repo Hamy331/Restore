@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Đây là nơi DUY NHẤT trong app đọc `String/bool.fromEnvironment`. Thêm khoá
 /// mới thì khai báo ở đây, thêm vào `env/env.example.json` và các file env.
-/// Không để khoá bí mật (VD khoá ZaloPay) ở đây: mọi thứ build vào app đều
+/// Không để khoá bí mật (VD khoá ký webhook) ở đây: mọi thứ build vào app đều
 /// đọc ngược ra được, khoá chỉ nằm ở backend.
 class AppEnvironment {
   AppEnvironment._();

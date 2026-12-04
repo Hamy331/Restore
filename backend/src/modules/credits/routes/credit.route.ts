@@ -40,26 +40,25 @@ creditRouter.get('/transactions', buyer, validate({ query: historyQuery }), cred
  *
  * Body:
  *  - packageId: string
- *  - method: ZALOPAY | VIETQR
+ *  - method: VIETQR
  *
- * Trả về: 201 { id, code, status, amountVnd, credits, bonusCredits, expiresAt, payment: { sandbox, payUrl, vietQr } }
+ * Trả về: 201 { id, code, status, amountVnd, credits, bonusCredits, expiresAt, payment: { sandbox, vietQr } }
  */
 creditRouter.post('/topups', buyer, validate({ body: topupBody }), creditController.createTopup);
 
 /**
- * Trạng thái đơn nạp của mình (app hỏi lại sau khi quay về từ cổng)
+ * Trạng thái đơn nạp của mình (app hỏi lại trong khi chờ SePay xác nhận)
  */
 creditRouter.get('/topups/:id', buyer, validate({ params: idParams }), creditController.getTopup);
 
 /**
- * Huỷ đơn chưa trả. Trả về { id, status }: FAILED khi đã huỷ, PAID khi ZaloPay báo khách đã trả (xu đã cộng).
- * Lỗi: 409 TOPUP_NOT_PENDING, 409 TOPUP_PAYMENT_PROCESSING (ZaloPay đang xử lý),
- * 503 PAYMENT_STATUS_UNKNOWN (chưa hỏi được ZaloPay, thử lại sau).
+ * Huỷ đơn chưa trả. Trả về { id, status: FAILED } khi đã huỷ.
+ * Lỗi: 409 TOPUP_NOT_PENDING nếu đơn không còn chờ thanh toán.
  */
 creditRouter.post('/topups/:id/cancel', buyer, validate({ params: idParams }), creditController.cancelTopup);
 
 /**
- * Cổng thử: giả lập kết quả trả tiền. Chỉ có khi không phải production và PAYMENT_MODE="sandbox" được đặt rõ.
+ * Giả lập kết quả trả tiền. Chỉ có khi không phải production và PAYMENT_MODE="sandbox" được đặt rõ.
  *
  * Body:
  *  - result: success | fail

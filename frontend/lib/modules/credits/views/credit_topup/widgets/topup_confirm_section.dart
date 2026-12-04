@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/constants/app_colors.dart';
-import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -9,9 +8,8 @@ import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
 import '../../../bloc/credit_topup/credit_topup_cubit.dart';
 import '../../../utils/credit_format.dart';
-import 'topup_option_card.dart';
 
-/// Bước 2: tóm tắt gói, chọn cách trả, đồng ý điều khoản xu
+/// Bước 2: xác nhận gói nạp và điều khoản thanh toán qua VietQR.
 class TopupConfirmSection extends StatelessWidget {
   const TopupConfirmSection({super.key});
 
@@ -54,87 +52,54 @@ class TopupConfirmSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        for (final method in CreditPayMethod.selectable) ...[
-          TopupOptionCard(
-            selected: method == state.method,
-            onTap: () => cubit.selectMethod(method),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 44,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Image.asset(
-                    method == CreditPayMethod.vietQr
-                        ? AppImages.appLogos.vietQr
-                        : AppImages.appLogos.zaloPay,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        CreditFormat.methodName(l10n, method),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        method == CreditPayMethod.zaloPay
-                            ? l10n.creditMethodZalopayDesc
-                            : l10n.creditMethodVietqrDesc,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          height: 1.4,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  method == state.method ? AppIcons.radioOn : AppIcons.radioOff,
-                  color: method == state.method
-                      ? AppColors.primaryDark
-                      : AppColors.textSecondary,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.infoBg,
-            borderRadius: BorderRadius.circular(14),
-          ),
+        AppGlassContainer(
+          showShadow: false,
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              const Icon(AppIcons.lock, size: 18, color: AppColors.info),
-              const SizedBox(width: 10),
+              Container(
+                width: 64,
+                height: 44,
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Image.asset(
+                  AppImages.appLogos.vietQr,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  l10n.creditSandboxNote,
-                  style: const TextStyle(fontSize: 13, color: AppColors.info),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      CreditFormat.methodName(l10n, CreditPayMethod.vietQr),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.creditMethodVietqrDesc,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: cubit.toggleAgreed,
@@ -200,7 +165,7 @@ class _Row extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               fontSize: strong ? 20 : 14,
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: strong ? FontWeight.w600 : FontWeight.w500,
               color: AppColors.textPrimary,
             ),
           ),

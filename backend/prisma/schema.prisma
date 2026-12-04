@@ -1030,7 +1030,6 @@ model WantedAlertMatch {
 enum CreditPayMethod {
   VNPAY
   VIETQR
-  ZALOPAY
 }
 
 enum TopupStatus {
@@ -1082,12 +1081,8 @@ model CreditTopupOrder {
   credits       Int
   bonusCredits  Int                 @default(0)
   status        TopupStatus         @default(PENDING)
-  /// Mã giao dịch của cổng, mỗi mã chỉ cộng xu một lần
+  /// Mã giao dịch thanh toán, mỗi mã chỉ cộng xu một lần
   providerTxnId String?             @unique
-  /// Mã đơn bên cổng (ZaloPay app_trans_id) để hỏi trạng thái và khớp callback
-  providerRef   String?             @unique
-  /// Trang thanh toán của cổng
-  payUrl        String?
   expiresAt     DateTime
   paidAt        DateTime?
   createdAt     DateTime            @default(now())

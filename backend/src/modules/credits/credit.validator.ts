@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { HISTORY_FILTERS } from './credit.type.js';
 
-/** Cách trả đang mở: ZaloPay (cổng) và VietQR (chuyển khoản). VNPay chưa có khoá nên chưa nhận. */
-export const TOPUP_METHODS: readonly CreditPayMethod[] = [CreditPayMethod.ZALOPAY, CreditPayMethod.VIETQR];
+/** Đơn nạp mới chỉ nhận chuyển khoản VietQR. */
+export const TOPUP_METHODS: readonly CreditPayMethod[] = [CreditPayMethod.VIETQR];
 
-/** Body POST /credits/topups: { packageId, method: ZALOPAY | VIETQR } */
+/** Body POST /credits/topups: { packageId, method: VIETQR } */
 export const topupBody = z.unknown().transform((body) => {
   const { packageId, method } = (body ?? {}) as Record<string, unknown>;
   if (typeof packageId !== 'string' || !packageId || packageId.length > 100) {

@@ -11,7 +11,7 @@ import 'credit_topup_state.dart';
 /// Luồng nạp xu trên một trang: chọn gói → xác nhận → trả tiền → kết quả.
 ///
 /// App không tự cộng xu: chỉ tạo đơn rồi hỏi lại trạng thái. Backend đổi đơn
-/// sang PAID khi cổng xác nhận (hoặc khi bấm giả lập ở chế độ thử).
+/// sang PAID khi SePay xác nhận (hoặc khi bấm giả lập ở chế độ thử).
 class CreditTopupCubit extends Cubit<CreditTopupState> {
   CreditTopupCubit({
     required CreditRepository repository,
@@ -21,7 +21,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
 
   final CreditRepository _repository;
 
-  /// Khoảng hỏi lại trạng thái khi đang chờ tiền về (VietQR hoặc trả trên trang ZaloPay)
+  /// Khoảng hỏi lại trạng thái trong khi chờ chuyển khoản VietQR
   final Duration pollInterval;
   Timer? _poll;
 
@@ -59,9 +59,6 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
   }
 
   void selectPackage(String id) => emit(state.copyWith(selectedId: id));
-
-  void selectMethod(CreditPayMethod method) =>
-      emit(state.copyWith(method: method));
 
   void toggleAgreed() => emit(state.copyWith(agreed: !state.agreed));
 
@@ -109,7 +106,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     }
   }
 
-  /// Cổng thử: giả lập cổng trả kết quả
+  /// Giả lập kết quả thanh toán trong sandbox
   Future<void> simulate({required bool success}) =>
       _act((id) => _repository.simulate(id, success: success));
 
@@ -148,7 +145,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
   }
 
   /// Huỷ đơn đang chờ khi người dùng bỏ ngang. Lỗi thì thôi: đơn tự hết hạn
-  /// sau 15 phút, và đơn đã trả xong trên cổng thì máy chủ không cho huỷ.
+  /// sau 15 phút, và máy chủ từ chối huỷ đơn đã xác nhận thanh toán.
   void _abandon(CreditTopupModel? order) {
     if (order == null || order.status != TopupStatus.pending) return;
     _repository.cancelTopup(order.id).ignore();
@@ -164,7 +161,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     _poll = null;
   }
 
-  /// Hỏi ngay (VD vừa quay lại từ trang ZaloPay); vẫn chờ thì ở lại bước trả
+  /// Kiểm tra ngay khi người dùng quay lại ứng dụng sau khi chuyển khoản
   Future<void> checkNow() => _pollOnce();
 
   /// Hỏi lặng lẽ; đơn hết chờ (đã trả, huỷ, hết hạn) thì sang kết quả

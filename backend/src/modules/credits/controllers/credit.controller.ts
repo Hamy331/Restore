@@ -45,11 +45,6 @@ export async function simulateSandbox(req: AuthRequest, res: Response) {
   ok(res, await creditService.simulateSandbox(req.user!.userId, params.id, body.result));
 }
 
-/** ZaloPay gọi khi khách trả xong; luôn trả 200 kèm return_code theo quy ước của ZaloPay */
-export async function zaloPayCallback(req: Request, res: Response) {
-  res.json(await creditService.zaloPayCallback((req.body ?? {}) as { data?: unknown; mac?: unknown }));
-}
-
 /** SePay báo tiền vào tài khoản VietQR (chữ ký X-SePay-Signature, hoặc Authorization: Apikey ...) */
 export async function sepayWebhook(req: Request, res: Response) {
   const { status, body } = await creditService.sepayWebhook({
@@ -60,23 +55,4 @@ export async function sepayWebhook(req: Request, res: Response) {
     body: req.body,
   });
   res.status(status).json(body);
-}
-
-const RETURN_PAGES: Record<creditService.ZaloPayReturnResult, [string, string]> = {
-  paid: ['Thanh toán thành công', 'Xu đã được cộng vào ví. Quay lại ứng dụng RoundStore để tiếp tục.'],
-  pending: ['Đang chờ ZaloPay xác nhận', 'Quay lại ứng dụng RoundStore, xu sẽ được cộng khi ZaloPay xác nhận thanh toán.'],
-  failed: ['Thanh toán chưa thành công', 'Giao dịch chưa hoàn tất. Quay lại ứng dụng RoundStore để thử lại hoặc huỷ đơn.'],
-  invalid: ['Chưa xác minh được kết quả', 'Quay lại ứng dụng RoundStore để xem trạng thái đơn nạp.'],
-};
-
-/**
- * Trang ZaloPay chuyển khách về sau khi trả. Chỉ tin kết quả khi checksum đúng, và hỏi ZaloPay
- * trạng thái đơn trước khi báo thành công (xem creditService.zaloPayReturn).
- */
-export async function zaloPayReturn(req: Request, res: Response) {
-  const [title, body] = RETURN_PAGES[await creditService.zaloPayReturn(req.query as Record<string, unknown>)];
-  res.type('html').send(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoundStore</title></head>
-<body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 16px;color:#333">
-<h2>${title}</h2><p>${body}</p>
-</body></html>`);
 }

@@ -7,11 +7,10 @@ import * as repo from '../repositories/credit.repository.js';
 import type { HistoryQuery, TopupInput } from '../credit.validator.js';
 import {
   BONUS_REMINDER_DAYS, BONUS_TTL_MS, DAY_MS, HISTORY_FILTERS, MAX_PENDING_TOPUPS, PAID_TTL_MS, TOPUP_TTL_MS,
-  gatewaySkipped, sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl,
+  sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl,
 } from '../credit.type.js';
 import * as sepay from '../credit.sepay.js';
 import * as sepayApi from '../credit.sepay-api.js';
-import * as zalopay from '../credit.zalopay.js';
 
 /**
  * Xu ReStore (tên trong code: credit). Số dư luôn tính từ sổ cái CreditTransaction,
@@ -67,17 +66,13 @@ export async function listTransactions(userId: string, { page, limit, type }: Hi
 
 type Order = NonNullable<Awaited<ReturnType<typeof repo.findOrder>>>;
 
-/** Đơn nạp kèm cách trả: VietQR (ảnh mã + tài khoản) hoặc cổng; sandbox = được giả lập kết quả */
+/** Đơn nạp kèm cách trả: VietQR (ảnh mã + tài khoản); sandbox = được giả lập kết quả */
 function withPayment(order: Order) {
   const account = order.method === CreditPayMethod.VIETQR ? vietQrAccount() : null;
   return {
     ...order,
     payment: {
       sandbox: sandboxEnabled(),
-      // Trang thanh toán của cổng (ZaloPay); VietQR không có
-      payUrl: order.payUrl ?? null,
-      // Mở thẳng app ZaloPay (app-to-app); chỉ khi đơn còn chờ trả
-      zaloPay: order.status === TopupStatus.PENDING ? zalopay.appToApp(order.payUrl) : null,
       vietQr: account && {
         bankBin: account.bankBin,
         accountNo: account.accountNo,
@@ -95,14 +90,9 @@ async function inTransaction<T>(work: (tx: repo.Db) => Promise<T>) {
   return result.value;
 }
 
-/** Tạo đơn nạp PENDING (15 phút). Tối đa 3 đơn đang chờ. ZaloPay: tạo luôn đơn bên cổng. */
+/** Tạo đơn nạp PENDING (15 phút). Tối đa 3 đơn đang chờ. */
 export async function createTopup(userId: string, { packageId, method }: TopupInput) {
   const now = new Date();
-  const gateway = method === CreditPayMethod.ZALOPAY && !gatewaySkipped() ? zalopay.zaloPayConfig() : null;
-  // Chế độ thử chưa có khoá ZaloPay: vẫn tạo đơn (không có trang cổng) để dùng nút giả lập
-  if (method === CreditPayMethod.ZALOPAY && !gateway && !sandboxEnabled()) {
-    throw new AppError(503, 'PAYMENT_METHOD_UNAVAILABLE', 'Cổng ZaloPay chưa được cấu hình.', 'method');
-  }
   const create = () => inTransaction(async (tx) => {
     const pack = await repo.findActivePackage(tx, packageId);
     if (!pack) throw new AppError(404, 'CREDIT_PACKAGE_NOT_FOUND', 'Gói nạp không tồn tại hoặc đã ngừng bán.');
@@ -132,101 +122,7 @@ export async function createTopup(userId: string, { packageId, method }: TopupIn
       if (!duplicateCode || attempt >= 2) throw error;
     }
   }
-  if (!gateway) return withPayment(order);
-  try {
-    const { appTransId, orderUrl } = await zalopay.createOrder(gateway, {
-      code: order.code, userId, amountVnd: order.amountVnd, expireSeconds: TOPUP_TTL_MS / 1000, now,
-    });
-    const linked = await inTransaction((tx) => repo.attachGateway(tx, order.id, { providerRef: appTransId, payUrl: orderUrl }));
-    return withPayment(linked);
-  } catch (error) {
-    console.error('[credits] ZaloPay create order failed', error);
-    await inTransaction((tx) => repo.decidePending(tx, order.id, { status: TopupStatus.FAILED }));
-    throw new AppError(502, 'PAYMENT_GATEWAY_ERROR', 'Không tạo được đơn trên cổng thanh toán, vui lòng thử lại.');
-  }
-}
-
-type PendingOrder = Pick<Order, 'id' | 'userId' | 'code' | 'method' | 'providerRef' | 'expiresAt'>;
-
-/**
- * Hỏi ZaloPay đơn đã trả chưa (máy chủ tự hỏi, không tin kết quả từ app); đã trả thì cộng xu luôn.
- * Callback có thể không tới (backend ở localhost, mạng lỗi...), nên ZaloPay yêu cầu hỏi lại trước khi
- * coi đơn là chưa trả. Lỗi mạng / lỗi cổng trả 'unknown', lần sau hỏi lại.
- */
-async function checkZaloPay(
-  order: PendingOrder, { now = new Date(), fresh = false }: { now?: Date; fresh?: boolean } = {},
-): Promise<zalopay.GatewayStatus> {
-  if (order.method !== CreditPayMethod.ZALOPAY || !order.providerRef) return 'none';
-  // Đơn đã tạo trên cổng mà giờ không hỏi được (thiếu khoá, đang bỏ qua cổng): chưa biết kết quả
-  const config = gatewaySkipped() ? null : zalopay.zaloPayConfig();
-  if (!config) return 'unknown';
-  // Hỏi chưa tới một phút trước thì dùng lại kết quả đó (tài liệu ZaloPay: mỗi phút một lần).
-  // fresh = người dùng vừa thao tác (huỷ đơn, vừa trả xong quay về) nên hỏi ngay.
-  const last = lastQueries.get(order.id);
-  if (!fresh && last && !zalopay.queryDue(last.at, order.expiresAt, now)) return last.status;
-  let status: zalopay.QueryResult['status'];
-  try {
-    const result = await zalopay.queryOrder(config, order.providerRef);
-    status = result.status;
-    if (result.status === 'paid') {
-      await markPaid(order.id, { providerTxnId: `ZLP-${result.zpTransId}`, amountVnd: result.amount });
-    } else if (result.status === 'unknown') {
-      console.warn('[credits] ZaloPay query inconclusive', order.code, result.reason);
-    }
-  } catch (error) {
-    console.warn('[credits] ZaloPay query failed', order.code, error instanceof Error ? error.message : error);
-    status = 'unknown';
-  }
-  if (status === 'paid') lastQueries.delete(order.id);
-  else lastQueries.set(order.id, { at: now.getTime(), status });
-  return status;
-}
-
-/**
- * Lần hỏi ZaloPay gần nhất của từng đơn còn chờ (trong bộ nhớ, mỗi tiến trình một bản).
- * Xoá khi đơn được trả / đóng; job dọn các bản quá cũ.
- */
-const lastQueries = new Map<string, { at: number; status: zalopay.QueryResult['status'] }>();
-
-/**
- * Job mỗi phút: hỏi ZaloPay các đơn ZaloPay còn chờ trả mà chưa có callback (tài liệu ZaloPay,
- * cách khuyến nghị), để khách đã trả mà đóng app vẫn được cộng xu sớm. Đơn đã hết hạn để
- * expireStaleTopups xử lý. Trả về số đơn đã hỏi.
- */
-export async function queryPendingZaloPay(now = new Date()) {
-  if (gatewaySkipped() || !zalopay.zaloPayConfig()) return 0;
-  for (const [id, last] of lastQueries) {
-    if (now.getTime() - last.at > zalopay.UNSETTLED_GRACE_MS) lastQueries.delete(id);
-  }
-  const pending = await prisma.creditTopupOrder.findMany({
-    where: { status: TopupStatus.PENDING, method: CreditPayMethod.ZALOPAY, providerRef: { not: null }, expiresAt: { gt: now } },
-    select: { id: true, userId: true, code: true, method: true, providerRef: true, expiresAt: true },
-    orderBy: { expiresAt: 'asc' },
-    take: 200,
-  });
-  let queried = 0;
-  for (const order of pending) {
-    if (!zalopay.queryDue(lastQueries.get(order.id)?.at, order.expiresAt, now)) continue;
-    queried++;
-    await settlePending(order, now);
-  }
-  return queried;
-}
-
-/**
- * Đơn còn chờ trả: hỏi cổng trước (khách có thể vừa trả xong sát giờ), rồi đóng EXPIRED nếu đã quá hạn
- * và cổng cho thấy không còn trả được. Cổng chưa rõ (đang xử lý / hỏi lỗi) thì giữ đơn chờ để hỏi tiếp.
- * Trả về true nếu đã đóng.
- */
-async function settlePending(order: PendingOrder, now: Date) {
-  const gateway = await checkZaloPay(order, { now });
-  const due = order.expiresAt <= now || gateway === 'expired';
-  if (!due || !zalopay.canCloseExpired(gateway, order.expiresAt, now)) return false;
-  if (gateway === 'processing' || gateway === 'unknown') {
-    console.warn('[credits] Closing ZaloPay order without a confirmed status', order.code, gateway);
-  }
-  lastQueries.delete(order.id);
-  return closePending(order, TopupStatus.EXPIRED);
+  return withPayment(order);
 }
 
 async function ownOrder(tx: repo.Db, userId: string, id: string) {
@@ -235,19 +131,19 @@ async function ownOrder(tx: repo.Db, userId: string, id: string) {
   return order;
 }
 
-/** Trạng thái đơn để app hỏi lại sau khi quay về từ cổng; đơn quá hạn chuyển EXPIRED */
+/** Trạng thái đơn để app kiểm tra chuyển khoản; đơn quá hạn chuyển EXPIRED */
 export async function getTopup(userId: string, id: string) {
   // App hỏi mỗi 5 giây: chỉ đọc thường, không mở transaction SERIALIZABLE (pool Supabase
   // ít kết nối, mạng chậm thì transaction hết giờ và app chờ mãi). Đổi trạng thái vẫn an toàn
   // vì decidePending chỉ cập nhật khi đơn còn PENDING; cộng xu vẫn qua markPaid (có transaction).
   const current = await ownOrder(prisma, userId, id);
-  if (current.status !== TopupStatus.PENDING) return withPayment(current);
-  await settlePending(current, new Date());
+  if (current.status !== TopupStatus.PENDING || current.expiresAt > new Date()) return withPayment(current);
+  await closePending(current, TopupStatus.EXPIRED);
   return withPayment(await ownOrder(prisma, userId, id));
 }
 
 /**
- * Đóng đơn còn chờ trả: cổng báo thất bại (FAILED) hoặc quá 15 phút (EXPIRED), rồi báo người nạp (2.2).
+ * Đóng đơn còn chờ trả khi giả lập thất bại (FAILED) hoặc khi quá hạn (EXPIRED), rồi báo người nạp.
  * Đơn đã được xử lý trước đó thì không làm gì; trả về true nếu đã đóng.
  */
 async function closePending(order: { id: string; userId: string; code: string }, status: 'FAILED' | 'EXPIRED') {
@@ -256,20 +152,16 @@ async function closePending(order: { id: string; userId: string; code: string },
   return true;
 }
 
-/**
- * Job: đơn chờ trả đã quá hạn → EXPIRED và báo người nạp. Đơn ZaloPay được hỏi cổng trước
- * (callback có thể đã lỡ): đã trả thì cộng xu, cổng chưa rõ thì để lần chạy sau hỏi lại.
- * Trả về số đơn đã đóng.
- */
+/** Job: đóng đơn chờ trả đã quá hạn và thông báo cho người nạp. */
 export async function expireStaleTopups(now = new Date()) {
   const due = await prisma.creditTopupOrder.findMany({
     where: { status: TopupStatus.PENDING, expiresAt: { lte: now } },
-    select: { id: true, userId: true, code: true, method: true, providerRef: true, expiresAt: true },
+    select: { id: true, userId: true, code: true },
     orderBy: { expiresAt: 'asc' },
     take: 200,
   });
   let closed = 0;
-  for (const order of due) if (await settlePending(order, now)) closed++;
+  for (const order of due) if (await closePending(order, TopupStatus.EXPIRED)) closed++;
   return closed;
 }
 
@@ -342,38 +234,21 @@ export async function expireBonusCredits(now = new Date()) {
   return total;
 }
 
-/**
- * Người dùng huỷ đơn chưa trả. Đơn ZaloPay được hỏi cổng trước: khách có thể đã trả trong app ZaloPay
- * mà callback chưa tới. Đã trả thì cộng xu và trả về status PAID thay vì huỷ; cổng đang xử lý hoặc
- * hỏi không được thì không huỷ (đơn tự hết hạn, job hỏi lại cổng trước khi đóng).
- */
+/** Người dùng huỷ đơn còn chờ thanh toán. */
 export async function cancelTopup(userId: string, id: string) {
-  const order = await ownOrder(prisma, userId, id);
-  if (order.status === TopupStatus.PENDING) {
-    // Huỷ là việc người dùng vừa bấm, và huỷ nhầm đơn đã trả là mất tiền: luôn hỏi ZaloPay ngay
-    const gateway = await checkZaloPay(order, { fresh: true });
-    if (gateway === 'paid') return { id, status: TopupStatus.PAID };
-    if (gateway === 'processing') {
-      throw new AppError(409, 'TOPUP_PAYMENT_PROCESSING', 'ZaloPay đang xử lý thanh toán của đơn này, vui lòng chờ ít phút.');
-    }
-    if (gateway === 'unknown') {
-      throw new AppError(503, 'PAYMENT_STATUS_UNKNOWN', 'Chưa kiểm tra được thanh toán với ZaloPay, vui lòng thử lại sau.');
-    }
-  }
   return inTransaction(async (tx) => {
     await ownOrder(tx, userId, id);
     if (!await repo.decidePending(tx, id, { status: TopupStatus.FAILED })) {
       throw new AppError(409, 'TOPUP_NOT_PENDING', 'Đơn không còn chờ thanh toán.');
     }
-    lastQueries.delete(id);
     return { id, status: TopupStatus.FAILED };
   });
 }
 
 /**
- * Cổng đã xác nhận nhận tiền: đổi đơn sang PAID và cộng xu (nạp + tặng) trong cùng transaction.
- * Gọi lại nhiều lần với cùng đơn hoặc cùng mã giao dịch của cổng vẫn chỉ cộng một lần.
- * Chỉ gọi từ IPN/webhook đã kiểm chữ ký, hoặc cổng thử.
+ * Đổi đơn sang PAID và cộng xu (nạp + tặng) trong cùng transaction.
+ * Gọi lại với cùng đơn hoặc cùng mã giao dịch vẫn chỉ cộng một lần.
+ * Chỉ gọi từ luồng xác nhận SePay hoặc khi giả lập trong sandbox.
  */
 export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { providerTxnId: string; amountVnd: number }) {
   const now = new Date();
@@ -397,7 +272,7 @@ export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { 
       return { order: { ...order, status: TopupStatus.PAID, providerTxnId, paidAt: now }, credited: true };
     });
   } catch (error) {
-    // Mã giao dịch của cổng đã dùng cho đơn khác, hoặc đơn đã được cộng: không cộng lần nữa
+    // Mã giao dịch đã dùng cho đơn khác, hoặc đơn đã được cộng: không cộng lần nữa
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new AppError(409, 'TOPUP_ALREADY_PROCESSED', 'Giao dịch đã được xử lý.');
     }
@@ -410,48 +285,6 @@ export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { 
       credits: order.credits, bonus: order.bonusCredits });
   }
   return result;
-}
-
-export type ZaloPayReturnResult = 'paid' | 'pending' | 'failed' | 'invalid';
-
-/**
- * Trang ZaloPay chuyển khách về sau khi trả. Chỉ tin tham số trên URL khi checksum đúng (key2), và
- * cũng không cộng xu từ đó: theo tài liệu ZaloPay, redirect hợp lệ mà chưa có callback thì hỏi
- * trạng thái đơn ngay; xu chỉ được cộng qua kết quả hỏi đó hoặc callback.
- */
-export async function zaloPayReturn(query: Record<string, unknown>): Promise<ZaloPayReturnResult> {
-  const config = gatewaySkipped() ? null : zalopay.zaloPayConfig();
-  const redirect = config && zalopay.verifyRedirect(config, query);
-  if (!redirect) return 'invalid';
-  const order = await repo.findOrderByProviderRef(prisma, redirect.appTransId);
-  if (!order) return 'invalid';
-  if (order.status === TopupStatus.PAID) return 'paid';
-  if (order.status !== TopupStatus.PENDING) return 'failed';
-  // status khác 1: khách chưa trả được, đơn vẫn chờ để trả lại hoặc huỷ trong app
-  if (redirect.status !== 1) return 'failed';
-  return await checkZaloPay(order, { fresh: true }) === 'paid' ? 'paid' : 'pending';
-}
-
-/**
- * Callback ZaloPay gửi tới máy chủ khi khách trả xong. Chỉ cộng xu khi chữ ký đúng (key2).
- * Trả return_code: 1 = đã ghi nhận, -1 = sai chữ ký, 0 = lỗi tạm (ZaloPay gửi lại).
- */
-export async function zaloPayCallback(body: { data?: unknown; mac?: unknown }) {
-  const config = zalopay.zaloPayConfig();
-  if (!config) return { return_code: 0, return_message: 'not configured' };
-  const data = zalopay.verifyCallback(config, body.data, body.mac);
-  if (!data) return { return_code: -1, return_message: 'mac not equal' };
-  try {
-    const order = await inTransaction((tx) => repo.findOrderByProviderRef(tx, data.app_trans_id));
-    if (!order) return { return_code: 2, return_message: 'order not found' };
-    await markPaid(order.id, { providerTxnId: `ZLP-${data.zp_trans_id}`, amountVnd: data.amount });
-    lastQueries.delete(order.id);
-    return { return_code: 1, return_message: 'success' };
-  } catch (error) {
-    if (error instanceof AppError && error.code === 'TOPUP_ALREADY_PROCESSED') return { return_code: 1, return_message: 'success' };
-    console.error('[credits] ZaloPay callback failed', data.app_trans_id, error);
-    return { return_code: 0, return_message: error instanceof Error ? error.message : 'error' };
-  }
 }
 
 /**

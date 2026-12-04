@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
-import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_bottom_action_bar.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
@@ -31,10 +30,7 @@ class CreditTopupMobileView extends StatelessWidget {
       switch (state.step) {
         TopupStep.choose => l10n.creditTopupTitle,
         TopupStep.confirm => l10n.creditConfirmTitle,
-        TopupStep.pay =>
-          state.order?.method == CreditPayMethod.vietQr
-              ? l10n.creditPayBankTitle
-              : l10n.creditPayZalopayTitle,
+        TopupStep.pay => l10n.creditPayBankTitle,
         TopupStep.result => l10n.creditResultTitle,
       };
 
@@ -45,9 +41,6 @@ class CreditTopupMobileView extends StatelessWidget {
       context,
       message: switch (state.errorCode) {
         'TOPUP_TOO_MANY_PENDING' => l10n.creditErrorTooManyPending,
-        // Huỷ đơn ZaloPay mà cổng đang xử lý / chưa hỏi được: chưa huỷ
-        'TOPUP_PAYMENT_PROCESSING' ||
-        'PAYMENT_STATUS_UNKNOWN' => l10n.creditErrorCancelUnconfirmed,
         _ => l10n.creditErrorGeneric,
       },
     );

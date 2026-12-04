@@ -2,16 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AppError } from '../../../../src/common/errors/app-error.js';
 import { parse } from '../../../../src/common/validation/schemas.js';
-import { gatewaySkipped, sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl } from '../../../../src/modules/credits/credit.type.js';
+import { sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl } from '../../../../src/modules/credits/credit.type.js';
 import { historyQuery, topupBody } from '../../../../src/modules/credits/credit.validator.js';
 import { createHmac } from 'node:crypto';
 import { extractTopupCode, isExpectedAccount, parseWebhook, sepayWebhookKey, verifyApiKey, verifySignature } from '../../../../src/modules/credits/credit.sepay.js';
 import { paymentEnvironmentProblems } from '../../../../src/modules/credits/credit.config.js';
 import { apiRowToTransfer, formatVnDateTime, parseVnDateTime, sepayApiConfig } from '../../../../src/modules/credits/credit.sepay-api.js';
 import { isSameTransfer } from '../../../../src/modules/credits/credit.sepay.js';
-import { appTransId, buildCreateOrder, hmac, verifyCallback, ZALOPAY_SANDBOX_ENDPOINT, zaloPayConfig, zaloPayEndpoint, appToApp,
-  canCloseExpired, classifyQuery, QUERY_INTERVAL_MS, queryDue, UNSETTLED_GRACE_MS, verifyRedirect } from '../../../../src/modules/credits/credit.zalopay.js';
-
 const code = (fn: () => unknown) => {
   try { fn(); } catch (error) { return (error as AppError).code + ':' + (error as AppError).field; }
   return 'ok';
@@ -55,7 +52,7 @@ test('sandbox needs PAYMENT_MODE=sandbox spelled out and is never on in producti
 
 test('production refuses sandbox payment settings', () => {
   const ok = {
-    PAYMENT_MODE: 'live', PUBLIC_API_URL: 'https://api.restore.vn',
+    PAYMENT_MODE: 'live',
     VIETQR_BANK_BIN: '970415', VIETQR_ACCOUNT_NO: '123', VIETQR_ACCOUNT_NAME: 'RESTORE', SEPAY_WEBHOOK_SECRET: 'x'.repeat(64),
     SEPAY_API_TOKEN: 'token',
   };
@@ -63,16 +60,6 @@ test('production refuses sandbox payment settings', () => {
   assert.equal(paymentEnvironmentProblems({ ...ok, PAYMENT_MODE: '' }).length, 1);
   assert.equal(paymentEnvironmentProblems({ ...ok, SEPAY_WEBHOOK_SECRET: '' }).length, 1);
   assert.equal(paymentEnvironmentProblems({ ...ok, SEPAY_API_TOKEN: '' }).length, 1);
-  const sandboxZalo = { ...ok, ZALOPAY_APP_ID: '2554', ZALOPAY_KEY1: 'a', ZALOPAY_KEY2: 'b' };
-  assert.equal(paymentEnvironmentProblems(sandboxZalo).length, 2);
-  assert.deepEqual(paymentEnvironmentProblems({ ...sandboxZalo, ZALOPAY_APP_ID: '9999', ZALOPAY_ENDPOINT: 'https://openapi.zalopay.vn/v2' }), []);
-});
-
-test('live mode turns ZaloPay off instead of using the sandbox gateway or public sandbox keys', () => {
-  const keys = { ZALOPAY_KEY1: 'a', ZALOPAY_KEY2: 'b', PAYMENT_MODE: 'live' };
-  assert.equal(zaloPayConfig({ ...keys, ZALOPAY_APP_ID: '9999' }), null);
-  assert.equal(zaloPayConfig({ ...keys, ZALOPAY_APP_ID: '2554', ZALOPAY_ENDPOINT: 'https://openapi.zalopay.vn/v2' }), null);
-  assert.ok(zaloPayConfig({ ...keys, ZALOPAY_APP_ID: '9999', ZALOPAY_ENDPOINT: 'https://openapi.zalopay.vn/v2' }));
 });
 
 test('SePay API rows become the same transfer shape as webhooks', () => {
@@ -113,7 +100,7 @@ test('SePay transfer must land on the configured receiving account', () => {
 });
 
 test('topup body checks package and method', () => {
-  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'ZALOPAY' })), 'ok');
+  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VIETQR' })), 'ok');
   assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VNPAY' })), 'INVALID_TOPUP:method');
   assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'CASH' })), 'INVALID_TOPUP:method');
   assert.equal(code(() => parse(topupBody, { method: 'VIETQR' })), 'INVALID_TOPUP:packageId');
@@ -124,94 +111,6 @@ test('history query defaults and rejects bad filters', () => {
   assert.deepEqual(parse(historyQuery, { page: '2', limit: '10', type: 'refund' }), { page: 2, limit: 10, type: 'refund' });
   assert.equal(code(() => parse(historyQuery, { type: 'hack' })), 'INVALID_QUERY:type');
   assert.equal(code(() => parse(historyQuery, { limit: '500' })), 'INVALID_QUERY:limit');
-});
-
-const zalo = { appId: '2554', key1: 'k1', key2: 'k2', endpoint: ZALOPAY_SANDBOX_ENDPOINT, redirectUrl: 'http://localhost:3000/r', methods: ['domestic_card'] };
-
-test('ZaloPay config needs app id and both keys, defaults to sandbox', () => {
-  assert.equal(zaloPayConfig({ ZALOPAY_APP_ID: '2554', ZALOPAY_KEY1: 'a' }), null);
-  const config = zaloPayConfig({ ZALOPAY_APP_ID: '2554', ZALOPAY_KEY1: 'a', ZALOPAY_KEY2: 'b', PUBLIC_API_URL: 'https://x.ngrok.app/' })!;
-  assert.equal(config.endpoint, 'https://sb-openapi.zalopay.vn/v2');
-  assert.equal(config.callbackUrl, 'https://x.ngrok.app/api/v1/payments/zalopay/callback');
-  assert.deepEqual(config.methods, ['domestic_card']);
-  assert.deepEqual(zaloPayConfig({ ZALOPAY_APP_ID: '1', ZALOPAY_KEY1: 'a', ZALOPAY_KEY2: 'b', ZALOPAY_METHODS: 'all' })!.methods, []);
-  assert.equal(zaloPayConfig({ ZALOPAY_APP_ID: '1', ZALOPAY_KEY1: 'a', ZALOPAY_KEY2: 'b' })!.redirectUrl, 'http://localhost:3000/api/v1/payments/zalopay/return');
-});
-
-test('ZaloPay app_trans_id uses the Vietnam date', () => {
-  assert.equal(appTransId('RSAAAAAA', new Date('2026-11-09T18:30:00Z')), '261110_RSAAAAAA');
-});
-
-test('ZaloPay create order is signed with key1 over the documented fields', () => {
-  const now = new Date('2026-11-09T03:00:00Z');
-  const params = buildCreateOrder(zalo, { code: 'RSAAAAAA', userId: 'u1', amountVnd: 100000, expireSeconds: 900, now });
-  assert.equal(params.embed_data, '{"redirecturl":"http://localhost:3000/r","preferred_payment_method":["domestic_card"]}');
-  const input = ['2554', '261109_RSAAAAAA', 'u1', '100000', String(now.getTime()), params.embed_data, '[]'].join('|');
-  assert.equal(params.mac, hmac('k1', input));
-  assert.equal(params.callback_url, undefined);
-});
-
-test('ZaloPay callback is accepted only with a valid key2 signature', () => {
-  const data = JSON.stringify({ app_trans_id: '261109_RSAAAAAA', zp_trans_id: 240000123, amount: 100000 });
-  assert.deepEqual(verifyCallback(zalo, data, hmac('k2', data)), { app_trans_id: '261109_RSAAAAAA', zp_trans_id: 240000123, amount: 100000 });
-  assert.equal(verifyCallback(zalo, data, hmac('k1', data)), null);
-  assert.equal(verifyCallback(zalo, data, 'abc'), null);
-});
-
-test('debug gateway skip only works while sandbox is on', () => {
-  assert.equal(gatewaySkipped({ PAYMENT_SKIP_GATEWAY: 'true', PAYMENT_MODE: 'sandbox' }), true);
-  assert.equal(gatewaySkipped({ PAYMENT_SKIP_GATEWAY: 'true', PAYMENT_MODE: 'live' }), false);
-  assert.equal(gatewaySkipped({}), false);
-});
-
-test('ZaloPay stays on the sandbox endpoint unless PAYMENT_MODE is live', () => {
-  const real = 'https://openapi.zalopay.vn/v2';
-  assert.equal(zaloPayEndpoint({}), ZALOPAY_SANDBOX_ENDPOINT);
-  assert.equal(zaloPayEndpoint({ ZALOPAY_ENDPOINT: real }), ZALOPAY_SANDBOX_ENDPOINT);
-  assert.equal(zaloPayEndpoint({ ZALOPAY_ENDPOINT: real, PAYMENT_MODE: 'sandbox' }), ZALOPAY_SANDBOX_ENDPOINT);
-  assert.equal(zaloPayEndpoint({ ZALOPAY_ENDPOINT: `${real}/`, PAYMENT_MODE: 'live' }), real);
-});
-
-test('ZaloPay redirect falls back to localhost when PUBLIC_API_URL is empty', () => {
-  const config = zaloPayConfig({ ZALOPAY_APP_ID: '2554', ZALOPAY_KEY1: 'k1', ZALOPAY_KEY2: 'k2', PUBLIC_API_URL: '', ZALOPAY_REDIRECT_URL: '' });
-  assert.equal(config?.redirectUrl, 'http://localhost:3000/api/v1/payments/zalopay/return');
-  assert.equal(config?.callbackUrl, undefined);
-});
-
-test('app-to-app info is read from the ZaloPay order_url', () => {
-  const order = Buffer.from(JSON.stringify({ zptranstoken: 'ACabc', appid: 2554 })).toString('base64');
-  assert.deepEqual(appToApp(`https://qcgateway.zalopay.vn/openinapp?order=${order}`, {}), { appId: 2554, zpTransToken: 'ACabc', sandbox: true });
-  assert.equal(appToApp(`https://qcgateway.zalopay.vn/openinapp?order=${order}`, { PAYMENT_MODE: 'live', ZALOPAY_ENDPOINT: 'https://openapi.zalopay.vn/v2' })?.sandbox, false);
-  assert.equal(appToApp(null), null);
-  assert.equal(appToApp('https://example.com/?order=notbase64json'), null);
-});
-
-test('ZaloPay query result: only -54 means the order can no longer be paid', () => {
-  assert.deepEqual(classifyQuery({ return_code: 1, zp_trans_id: 240101000123, amount: 50000 }), { status: 'paid', zpTransId: '240101000123', amount: 50000 });
-  assert.equal(classifyQuery({ return_code: 1 }).status, 'unknown');
-  assert.equal(classifyQuery({ return_code: 3, is_processing: true }).status, 'processing');
-  assert.equal(classifyQuery({ return_code: 3, is_processing: false }).status, 'unpaid');
-  assert.equal(classifyQuery({ return_code: 2, sub_return_code: -54 }).status, 'expired');
-  assert.equal(classifyQuery({ return_code: 2, sub_return_code: -54, is_processing: true }).status, 'processing');
-  // Ví không đủ tiền: khách vẫn nạp thêm rồi trả lại được
-  assert.equal(classifyQuery({ return_code: 2, sub_return_code: -63 }).status, 'unpaid');
-  // Lỗi của lần hỏi (cổng lỗi, bảo trì, gọi quá nhiều, sai chữ ký...) không nói gì về đơn
-  for (const sub of [-92, -101, -401, -402, -429, -500, -999]) {
-    assert.equal(classifyQuery({ return_code: 2, sub_return_code: sub }).status, 'unknown', `sub ${sub}`);
-  }
-  assert.equal(classifyQuery({ return_code: 0 }).status, 'unknown');
-});
-
-test('expired ZaloPay order is closed only once the gateway rules out a payment', () => {
-  const expiresAt = new Date('2026-12-01T08:00:00Z');
-  const soon = new Date(expiresAt.getTime() + 60_000);
-  const late = new Date(expiresAt.getTime() + UNSETTLED_GRACE_MS);
-  for (const status of ['none', 'unpaid', 'expired'] as const) assert.equal(canCloseExpired(status, expiresAt, soon), true, status);
-  assert.equal(canCloseExpired('paid', expiresAt, late), false);
-  for (const status of ['processing', 'unknown'] as const) {
-    assert.equal(canCloseExpired(status, expiresAt, soon), false, status);
-    assert.equal(canCloseExpired(status, expiresAt, late), true, status);
-  }
 });
 
 test('SePay webhook needs the exact Apikey header', () => {
@@ -247,26 +146,4 @@ test('SePay HMAC signature is checked over timestamp and raw body', () => {
   assert.equal(verifySignature({ ...base, signature: sign('s3cret'), nowSeconds: 1795110000 + 301 }), false);
   assert.equal(verifySignature({ ...base, signature: undefined }), false);
   assert.equal(verifySignature({ ...base, signature: sign('s3cret'), rawBody: undefined }), false);
-});
-
-test('ZaloPay is queried about once a minute, and once more after the order expires', () => {
-  const expiresAt = new Date('2026-12-01T08:15:00Z');
-  const before = new Date('2026-12-01T08:10:00Z');
-  assert.equal(queryDue(undefined, expiresAt, before), true);
-  assert.equal(queryDue(before.getTime() - 30_000, expiresAt, before), false);
-  assert.equal(queryDue(before.getTime() - QUERY_INTERVAL_MS, expiresAt, before), true);
-  // Đã hết hạn: lần hỏi trước giờ hết hạn không đủ để đóng đơn
-  const after = new Date(expiresAt.getTime() + 5_000);
-  assert.equal(queryDue(expiresAt.getTime() - 10_000, expiresAt, after), true);
-  assert.equal(queryDue(expiresAt.getTime() + 1_000, expiresAt, after), false);
-});
-
-test('ZaloPay redirect is trusted only with a valid key2 checksum', () => {
-  const query = { appid: zalo.appId, apptransid: '261109_RSAAAAAA', pmcid: '38', bankcode: '', amount: '100000', discountamount: '0', status: '1' };
-  const sign = (key: string) => hmac(key, [query.appid, query.apptransid, query.pmcid, query.bankcode, query.amount, query.discountamount, query.status].join('|'));
-  assert.deepEqual(verifyRedirect(zalo, { ...query, checksum: sign('k2') }), { appTransId: '261109_RSAAAAAA', status: 1, amount: 100000 });
-  assert.equal(verifyRedirect(zalo, { ...query, checksum: sign('k1') }), null);
-  assert.equal(verifyRedirect(zalo, { ...query, status: '-49', checksum: sign('k2') }), null);
-  assert.equal(verifyRedirect(zalo, { ...query, appid: '1', checksum: sign('k2') }), null);
-  assert.equal(verifyRedirect(zalo, query), null);
 });

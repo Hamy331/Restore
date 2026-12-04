@@ -142,7 +142,6 @@ class DesktopFooter extends StatelessWidget {
                         runSpacing: 8,
                         children: [
                           chip(Image.asset(AppImages.appLogos.vietQr)),
-                          chip(Image.asset(AppImages.appLogos.zaloPay)),
                           chip(const Text('COD', style: chipText)),
                           chip(Text(t('Xu', 'Coins'), style: chipText)),
                         ],
