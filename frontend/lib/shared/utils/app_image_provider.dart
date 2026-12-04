@@ -4,7 +4,7 @@ import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/media_url.dart';
 import 'package:restore/shared/utils/image_cache/app_network_image.dart';
 
-/// Ảnh từ URL (http/https) hoặc ảnh trong assets của app (VD logo shop seed
+/// Ảnh từ URL (http/https) hoặc ảnh trong assets của app (VD logo Đối tác mẫu
 /// "assets/images/shops/samsung.png"), dùng cho CircleAvatar.foregroundImage.
 /// Ảnh mạng có cache bộ nhớ + đĩa ([AppNetworkImage]) và giải mã ở cỡ nhỏ
 /// [decodeWidth] (avatar chỉ cần vài trăm px).

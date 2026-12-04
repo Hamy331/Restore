@@ -5,10 +5,9 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_opening_status.dart';
 
-/// Tab Giới thiệu: lời giới thiệu, nhãn (Đối tác, đã xác minh) và thông tin
-/// tài khoản (ngày tham gia, người theo dõi, tin đăng, địa chỉ, giờ mở cửa)
+/// Tab Giới thiệu: nhãn (đã xác minh, Professional, Đối tác
+/// kèm chính sách) và thông tin tài khoản (ngày tham gia, người theo dõi, tin đăng)
 class ProfileAbout extends StatefulWidget {
   const ProfileAbout({
     super.key,
@@ -28,8 +27,6 @@ class ProfileAbout extends StatefulWidget {
 
 class _ProfileAboutState extends State<ProfileAbout>
     with AutomaticKeepAliveClientMixin {
-  bool _expanded = false;
-
   @override
   bool get wantKeepAlive => true;
 
@@ -38,62 +35,40 @@ class _ProfileAboutState extends State<ProfileAbout>
     super.build(context);
     final p = widget.profile, s = p.storefront;
     final l = AppLocalizations.of(context)!;
-    final text =
-        ((s.description ?? '').trim().isNotEmpty ? s.description : p.bio)
-            ?.trim();
-    const heading = TextStyle(fontSize: 17, fontWeight: FontWeight.w800);
-    final long = (text?.length ?? 0) > 180;
+    final policy = s.isPartner ? s.partnerPolicy : null;
+    const heading = TextStyle(fontSize: 17, fontWeight: FontWeight.w600);
     return ListView(
       key: const ValueKey('profile-about'),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
       children: [
-        Text(l.profAbout, style: heading),
-        const SizedBox(height: 10),
-        Text(
-          (text ?? '').isEmpty ? l.profNoAbout : text!,
-          maxLines: _expanded ? null : 5,
-          overflow: _expanded ? null : TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 15,
-            height: 1.4,
-            color: (text ?? '').isEmpty
-                ? AppColors.textSecondary
-                : AppColors.textPrimary,
+        if (p.phoneVerified)
+          _Row(
+            key: const ValueKey('about-verified'),
+            icon: AppIcons.verified,
+            color: AppColors.success,
+            title: l.sellerBadgeVerifiedTitle,
+            subtitle: l.sellerBadgeVerifiedBody,
           ),
-        ),
-        if (long)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: () => setState(() => _expanded = !_expanded),
-              child: Text(
-                _expanded ? l.profLess : l.profMore,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        if (s.isShop) ...[
-          const SizedBox(height: 14),
+        if (s.isPartner)
           _Row(
             key: const ValueKey('about-partner'),
-            icon: AppIcons.store,
-            color: const Color(0xFFE8590C),
-            title: l.profPartnerTitle,
-            subtitle: l.profPartnerBody,
+            icon: AppIcons.shield,
+            color: const Color(0xFF2563EB),
+            title: l.sellerPartnerBadge,
+            subtitle: policy != null
+                ? l.partnerPolicyLine(policy.warrantyMonths, policy.returnDays)
+                : l.sellerBadgePartnerBody,
+          )
+        else if (s.isProfessional)
+          _Row(
+            key: const ValueKey('about-professional'),
+            icon: AppIcons.pro,
+            color: AppColors.primaryDark,
+            title: l.sellerProfessionalBadge,
+            subtitle: l.sellerBadgeProfessionalBody,
           ),
-          if (s.verified)
-            _Row(
-              key: const ValueKey('about-verified'),
-              icon: AppIcons.verified,
-              color: AppColors.actionPrimary,
-              title: s.verificationType == 'OFFICIAL_BRAND'
-                  ? l.profOfficialTitle
-                  : l.profVerifiedTitle,
-              subtitle: l.profVerifiedBody,
-            ),
-        ],
-        const SizedBox(height: 22),
+        if (p.phoneVerified || s.isProfessional || s.isPartner)
+          const SizedBox(height: 16),
         Text(l.profAccountDetails, style: heading),
         const SizedBox(height: 6),
         if (p.joined != null)
@@ -114,30 +89,6 @@ class _ProfileAboutState extends State<ProfileAbout>
           onTap: widget.onFollowing,
         ),
         _Row(icon: AppIcons.listings, title: l.profSelling(s.listings, s.sold)),
-        if ((s.address ?? '').trim().isNotEmpty)
-          _Row(icon: AppIcons.location, title: s.address!.trim()),
-        if (s.openingHours.isNotEmpty)
-          _Row(
-            icon: AppIcons.clock,
-            title: l.msHoursSection,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ShopOpeningStatus(hours: s.openingHours),
-                  for (final day in s.openingHours)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        '${l.shopWeekday('${day.day}')}: ${day.open} – ${day.close}',
-                        style: const TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
         if (p.lastActive != null)
           _Row(
             icon: Icons.circle,
@@ -160,7 +111,6 @@ class _Row extends StatelessWidget {
     this.color = AppColors.textSecondary,
     this.iconSize = 22,
     this.onTap,
-    this.child,
   });
 
   final IconData icon;
@@ -169,7 +119,6 @@ class _Row extends StatelessWidget {
   final Color color;
   final double iconSize;
   final VoidCallback? onTap;
-  final Widget? child;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -198,7 +147,6 @@ class _Row extends StatelessWidget {
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
-                ?child,
               ],
             ),
           ),

@@ -5,11 +5,12 @@ import type { ListingFilters } from '../listing.type.js';
 import type { AttributeFilter, DealType, SearchSort, SellerKind } from '../listing.validator.js';
 import { visible } from './listing.repository.js';
 import { accented, allTermsIn, folded, searchTerms, type SearchTerm } from './keyword-match.js';
+import { partnerSql, professionalSql } from '../../partners/seller-badges.js';
 
-/** Bộ lọc thêm của trang Shop uy tín */
-type ShopFilters = { verifiedShop?: boolean };
+/** Bộ lọc thêm của trang Đối Tác RoundStore: chỉ tin của Đối tác */
+type PartnerFilters = { partnerOnly?: boolean };
 /** freeOnly: chỉ đồ cho tặng; followerId: chỉ tin của người bán mà người này theo dõi */
-type FeedOptions = ListingFilters & ShopFilters & {
+type FeedOptions = ListingFilters & PartnerFilters & {
   /** soldOnly (chỉ dùng kèm ownerId): tin đã bán của người bán, cho trang hồ sơ */
   ownerId?: string; soldOnly?: boolean; chronological?: boolean; interestUserId?: string; freeOnly?: boolean; followerId?: string;
 };
@@ -20,7 +21,7 @@ export type RankedRow = { id: string; distanceKm: number | null; isFeatured: boo
 /**
  * SQL xếp hạng tin: gần nhất (nearby), đẩy FEATURED, gói cửa hàng cùng danh mục, BUMP, thời gian.
  */
-function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort) {
+function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort, withRank = false) {
  const distance = !filters.nearby ? Prisma.sql`NULL::double precision` : Prisma.sql`
  CASE WHEN l.location #>> '{ward,center,latitude}' IS NULL OR l.location #>> '{ward,center,longitude}' IS NULL THEN NULL
  ELSE 6371*acos(GREATEST(-1,LEAST(1,
@@ -32,6 +33,7 @@ function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort) {
           COALESCE(boosted."featuredPriority", 0) > 0 AS "isFeatured",
           -- Tổng số tin khớp, đếm trước LIMIT nên không cần câu COUNT riêng
           COUNT(*) OVER()::int AS "totalItems"
+          ${withRank ? Prisma.sql`, ROW_NUMBER() OVER (ORDER BY ${orderBy(filters, distance, sort)})::int AS "rank"` : Prisma.empty}
         FROM "Listing" l
         JOIN "User" u ON u.id = l."ownerId" AND u.status = 'ACTIVE'
         LEFT JOIN "Category" c ON c.id = l."categoryId"
@@ -62,8 +64,7 @@ function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort) {
         WHERE ${filters.ownerId && filters.soldOnly ? Prisma.sql`l.status = 'SOLD'` : Prisma.sql`l.status = 'AVAILABLE'`}
           ${filters.ownerId ? Prisma.sql`AND l."ownerId" = ${filters.ownerId}` : Prisma.empty}
           AND (${filters.allowExchange ?? false} = false OR l."allowExchange"=true)
-          AND (${filters.verifiedShop ?? false} = false OR EXISTS (
-            SELECT 1 FROM "Shop" s WHERE s."ownerId" = l."ownerId" AND s."verificationType" IS NOT NULL))
+          ${filters.partnerOnly ? Prisma.sql`AND ${partnerSql(Prisma.sql`l."ownerId"`, now)}` : Prisma.empty}
           AND (${filters.freeOnly ?? false} = false OR l."isFree" = true)
           ${filters.followerId !== undefined ? Prisma.sql`AND EXISTS (SELECT 1 FROM "UserFollow" uf
             WHERE uf."followerId" = ${filters.followerId} AND uf."followingId" = l."ownerId")` : Prisma.empty}
@@ -72,7 +73,7 @@ function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort) {
           AND (${filters.categoryId} = '' OR l."categoryId" = ${filters.categoryId})
           AND (${filters.subcategoryId} = '' OR l."subcategoryId" = ${filters.subcategoryId})
           AND ${attributeMatch(filters.attributeFilters)}
-          AND ${sellerMatch(filters.sellers)}
+          AND ${sellerMatch(filters.sellers, now)}
           AND (${filters.provinceCode} = '' OR l.location ->> 'provinceCode' = ${filters.provinceCode})
           AND (${filters.wardCode} = '' OR l.location ->> 'wardCode' = ${filters.wardCode})
           AND (cardinality(${filters.conditions}::text[]) = 0 OR l.condition::text = ANY(${filters.conditions}::text[]))
@@ -113,21 +114,17 @@ function attributeMatch(filters: AttributeFilter[]) {
   }), ' AND ', '(', ')');
 }
 
-/** Nhóm người đăng tương ứng với từng lựa chọn "Đăng bởi" (PRO = Đối tác) */
-const SELLER_TIER: Record<SellerKind, string> = { personal: 'PERSONAL', pro: 'BASIC', partner: 'PRO' };
-
 /**
- * Người đăng thuộc một trong các nhóm đã chọn. Đối tác = có cửa hàng công khai như nhãn "Đối tác" trên tin (gói nào cũng được);
- * còn lại theo gói đang hiệu lực: gói trả phí = Bán chuyên, không có gói = Cá nhân.
+ * Người đăng thuộc một trong các nhóm "Đăng bởi" đã chọn, theo nhãn đang hiện trên tin (không phụ thuộc gói Business):
+ * partner = Đối tác, pro = Professional chưa là Đối tác, personal = còn lại.
  */
-function sellerMatch(sellers: SellerKind[]) {
+function sellerMatch(sellers: SellerKind[], now: Date) {
   if (!sellers.length) return Prisma.sql`TRUE`;
-  const tiers = sellers.map((item) => SELLER_TIER[item]);
+  const owner = Prisma.sql`l."ownerId"`;
   return Prisma.sql`(CASE
-    WHEN EXISTS (SELECT 1 FROM "Shop" s WHERE s."ownerId" = l."ownerId"
-      AND (s.status = 'APPROVED' OR s."verificationType" IS NOT NULL)) THEN 'PRO'
-    WHEN sp.tier::text IN ('BASIC', 'GROWING', 'PRO') THEN 'BASIC'
-    ELSE 'PERSONAL' END) = ANY(${tiers}::text[])`;
+    WHEN ${partnerSql(owner, now)} THEN 'partner'
+    WHEN ${professionalSql(owner, now)} THEN 'pro'
+    ELSE 'personal' END) = ANY(${sellers}::text[])`;
 }
 
 /** Khớp một trong các kiểu giao dịch đã chọn: buy = có bán, exchange = cho đổi */
@@ -192,6 +189,13 @@ export async function findRankedPage(filters: FeedOptions, now: Date, limit: num
   const totalItems = rows[0]?.totalItems ?? (skip === 0 ? 0
     : (await prisma.$queryRaw<{ n: number }[]>`SELECT COUNT(*)::int AS n FROM (${query}) ranked`)[0]?.n ?? 0);
   return { rows: rows.map(({ totalItems: _, ...row }) => row), totalItems };
+}
+
+/** Thứ hạng (từ 1) của tin [listingId] trong danh sách theo [filters] và tổng số tin; null nếu tin không có trong danh sách */
+export async function findRankOf(filters: FeedOptions, now: Date, listingId: string) {
+  const query = rankedQuery(filters, now, undefined, true);
+  const rows = await prisma.$queryRaw<{ rank: number; totalItems: number }[]>`SELECT rank, "totalItems" FROM (${query}) ranked WHERE id = ${listingId}`;
+  return rows[0] ?? null;
 }
 
 export const findVisibleByIds = (ids: string[]) =>

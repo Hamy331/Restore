@@ -7,6 +7,8 @@ import { assertProfessional, createPromotion, findActivePackage, findActivePacka
 import { serviceCredits } from '../../commerce/seller-pricing.js';
 import { availableCredits } from '../../credits/index.js';
 import { addDays } from '../listing-lifecycle.js';
+import { listingFilters } from '../listing.validator.js';
+import * as feedRepository from '../repositories/feed.repository.js';
 import * as listingRepository from '../repositories/listing.repository.js';
 import type { Db } from '../repositories/listing.repository.js';
 import { requireActiveCategory, requireOwnedListing } from './listing.service.js';
@@ -26,6 +28,32 @@ const BUMP_DAYS = [1, 3, 7] as const;
 
 /** Mã giá Spotlight gia hạn theo số ngày của gói FEATURED */
 const SPOTLIGHT_EXTEND = { 1: 'SPOTLIGHT_EXTEND_1D', 3: 'SPOTLIGHT_EXTEND_3D', 7: 'SPOTLIGHT_EXTEND_7D' } as const;
+
+/** Số tin mỗi trang của trang danh mục trên app (CategoryListingsRepository.pageSize) */
+const CATEGORY_PAGE_SIZE = 10;
+
+/**
+ * Tin đang ở trang mấy của danh mục, theo thứ tự mặc định của trang danh mục (Spotlight, Bump, thời gian),
+ * không kèm bộ lọc nào. null khi tin không có trong danh sách (đang ẩn, chờ duyệt...).
+ */
+async function categoryPlacement(listingId: string, category: { id: string; name: string }, now: Date) {
+  const { nearby: _nearby, allowExchange: _exchange, ...filters } = listingFilters({ categoryId: category.id });
+  const found = await feedRepository.findRankOf(filters, now, listingId);
+  if (!found) return null;
+  return { categoryId: category.id, categoryName: category.name, rank: found.rank, total: found.totalItems,
+    page: Math.ceil(found.rank / CATEGORY_PAGE_SIZE), pages: Math.max(1, Math.ceil(found.totalItems / CATEGORY_PAGE_SIZE)),
+    pageSize: CATEGORY_PAGE_SIZE };
+}
+
+/** Vị trí trong danh mục của tin của tôi (null khi tin không hiển thị) */
+export async function getListingPlacement(ownerId: string, id: string) {
+  const category = await listingRepository.transaction(async (tx) => {
+    const current = await requireOwnedListing(tx, id, ownerId);
+    if (current.status !== ListingStatus.AVAILABLE || !current.categoryId) return null;
+    return listingRepository.findActiveCategory(tx, current.categoryId);
+  });
+  return category ? categoryPlacement(id, category, new Date()) : null;
+}
 
 /** Giá xu Bump [days] ngày cho tin thuộc chuyên mục, giảm theo gói */
 const bumpCredits = (book: PriceBook, categoryId: string, days: BumpDays, discountPercent: number) =>
@@ -79,7 +107,7 @@ export async function boostListing(ownerId: string, id: string, days: BumpDays =
     // Lượt tặng của gói chỉ áp dụng cho đẩy 1 ngày
     const free = days === 1 && usage.promotionsThisMonth < plan.monthlyPromotionQuota;
     const credits = free ? 0 : bumpCredits(book, category.id, days, plan.boostDiscountPercent);
-    await spendForListing(tx, ownerId, id, credits, `Đẩy tin ${days} ngày · ${current.title}`);
+    await spendForListing(tx, ownerId, id, credits, `Đẩy tin ${days} ngày · ${current.title}`, `đẩy tin này ${days} ngày`);
     const promotion = await createPromotion(tx, {
       userId: ownerId, listingId: id, packageId: BUMP[days].packageId, source: free ? 'INCLUDED' : 'PURCHASED', credits,
       startsAt: now, endsAt: addDays(now, days),
@@ -105,7 +133,7 @@ async function requireFeaturable(tx: Db, id: string, ownerId: string) {
 
 /**
  * Báo giá Spotlight: gói đang bán theo giá nhóm ngành và giảm Spotlight của gói Business, số xu đang có,
- * hạn Spotlight đang chạy (nếu có) và quyền Shop Professional.
+ * hạn Spotlight đang chạy (nếu có) và quyền người bán Professional.
  */
 export async function getFeatureQuote(ownerId: string, id: string) {
   return listingRepository.transaction(async (tx) => {
@@ -169,7 +197,8 @@ export async function getPromotionHub(ownerId: string) {
 
 /**
  * Trang quảng bá một tin: giá Bump / Spotlight theo nhóm ngành và gói Business, lượt đẩy tặng
- * còn lại, số xu đang có, hạn quảng bá đang chạy và 10 lượt gần nhất. Tin không hiển thị vẫn
+ * còn lại, số xu đang có, hạn quảng bá đang chạy, 10 lượt gần nhất và vị trí của tin trong danh mục
+ * (placement: trang mấy / bao nhiêu trang). Tin không hiển thị vẫn
  * trả về (promotable = false) để trang báo lý do thay vì lỗi.
  */
 export async function getPromotionOverview(ownerId: string, id: string) {
@@ -181,14 +210,15 @@ export async function getPromotionOverview(ownerId: string, id: string) {
       listingPricing(tx, ownerId, now), storeUsage(tx, ownerId, now), findActivePackagesOfKind(tx, 'FEATURED'),
       findRunningPromotion(tx, id, 'BUMP', now), findRunningPromotion(tx, id, 'FEATURED', now),
       availableCredits(tx, ownerId), findListingPromotions(tx, id), professionalOf(tx, ownerId, now)]);
+    const promotable = current.status === ListingStatus.AVAILABLE && !!category;
+    const placement = promotable && category ? await categoryPlacement(id, category, now) : null;
     const discountPercent = plan.boostDiscountPercent;
     const freePerMonth = plan.monthlyPromotionQuota;
     const freeLeft = Math.max(0, freePerMonth - usage.promotionsThisMonth);
     const options = category ? bumpOptions(book, category.id, discountPercent) : [];
     return {
       listingId: id, title: current.title, price: current.price.toString(), image: current.images[0] ?? null,
-      status: current.status, promotable: current.status === ListingStatus.AVAILABLE && !!category,
-      available, discountPercent,
+      status: current.status, promotable, placement, available, discountPercent,
       boost: { credits: options.find((item) => item.days === 1)?.credits ?? null, options, free: freeLeft > 0, freeLeft, freePerMonth,
         runningUntil: bump?.endsAt ?? null },
       feature: {
@@ -202,7 +232,7 @@ export async function getPromotionOverview(ownerId: string, id: string) {
 }
 
 /**
- * Mua Spotlight bằng xu (chỉ Shop Professional): tin đứng đầu danh sách và hiện ở mục Spotlight.
+ * Mua Spotlight bằng xu (chỉ người bán Professional): tin đứng đầu danh sách và hiện ở mục Spotlight.
  * Chưa chạy thì mua gói 24 giờ; đang chạy thì gia hạn 1 / 3 / 7 ngày nối tiếp hạn hiện tại.
  * Lỗi 403 PROFESSIONAL_REQUIRED, 409 SPOTLIGHT_START_REQUIRED (chưa chạy mà chọn gói dài hơn 24 giờ), NOT_ENOUGH_CREDITS
  */
@@ -223,7 +253,9 @@ export async function featureListing(ownerId: string, id: string, packageId: str
       throw new AppError(404, 'PROMOTION_PACKAGE_NOT_FOUND', 'Gói Spotlight không còn bán.');
     }
     const label = option.kind === 'EXTEND' ? `Gia hạn Spotlight ${promotionPackage.durationDays} ngày` : 'Spotlight 24 giờ';
-    await spendForListing(tx, ownerId, id, option.credits, `${label} · ${current.title}`);
+    const purpose = option.kind === 'EXTEND'
+      ? `gia hạn Spotlight ${promotionPackage.durationDays} ngày` : 'đưa tin này lên Spotlight 24 giờ';
+    await spendForListing(tx, ownerId, id, option.credits, `${label} · ${current.title}`, purpose);
     const startsAt = running ? running.endsAt : now;
     const promotion = await createPromotion(tx, {
       userId: ownerId, listingId: id, packageId, source: 'PURCHASED', credits: option.credits,

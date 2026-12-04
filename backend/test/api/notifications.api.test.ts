@@ -206,7 +206,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const credits = await import('../../src/modules/credits/services/credit.service.js');
   const commerce = await import('../../src/modules/commerce/index.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
-  const posters = await import('../../src/modules/shops/services/poster.service.js');
+  const posters = await import('../../src/modules/partners/services/poster.service.js');
   const listingPromotions = await import('../../src/modules/listings/services/listing-promotion.service.js');
   const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
   const DAY = 86_400_000;
@@ -291,17 +291,16 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   await commerce.remindStorePlans();
   assert.equal((await of('user-buyer', 'STORE_PLAN_EXPIRED')).length, 1);
 
-  // 2.10 poster được duyệt / bị từ chối
-  const shop = await prisma.shop.create({ data: { ownerId: 'user-buyer', name: 'Shop thử thông báo' } });
-  const poster = (title: string) => prisma.shopBanner.create({ data: { shopId: shop.id, title, imageUrl: '/api/v1/media/posters/p.jpg',
-    startsAt: new Date(Date.now() + DAY), endsAt: new Date(Date.now() + 8 * DAY) } });
+  // 2.10 poster Đối tác được duyệt / bị từ chối (từ chối thì báo số xu đã hoàn)
+  const poster = (title: string) => prisma.partnerPoster.create({ data: { userId: 'user-buyer', title, imageUrl: '/api/v1/media/posters/p.jpg',
+    startsAt: new Date(Date.now() + DAY), endsAt: new Date(Date.now() + 8 * DAY), days: 7, priceCredits: 0 } });
   await posters.approvePoster('user-admin', (await poster('Sale cuối tuần')).id);
   await posters.rejectPoster('user-admin', (await poster('Xả kho')).id, { reason: 'TOO_MUCH_TEXT', note: 'Bớt chữ' });
-  const posterApproved = await of('user-buyer', 'SHOP_POSTER_APPROVED');
-  const posterRejected = await of('user-buyer', 'SHOP_POSTER_REJECTED');
-  assert.deepEqual([posterApproved.length, posterApproved[0].link], [1, '/shop-posters']);
+  const posterApproved = await of('user-buyer', 'POSTER_APPROVED');
+  const posterRejected = await of('user-buyer', 'POSTER_REJECTED');
+  assert.deepEqual([posterApproved.length, posterApproved[0].link], [1, '/partner-posters']);
   assert.deepEqual([posterRejected[0].body, data(posterRejected[0]).reasonCode],
-    ['Poster "Xả kho" không được duyệt. Lý do: Quá nhiều chữ trên ảnh: Bớt chữ', 'TOO_MUCH_TEXT']);
+    ['Poster "Xả kho" không được duyệt. Lý do: Quá nhiều chữ trên ảnh: Bớt chữ.', 'TOO_MUCH_TEXT']);
 
   // Tất cả nằm ở nhóm Ví Xu (trừ thông báo từ chối tin)
   const wallet = await api.get('/notifications?group=wallet&limit=50', { token: tokens.buyer });
@@ -311,7 +310,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
 });
 
 /**
- * Mục 3 (hoạt động giữa người dùng): tin khớp "Báo khi có hàng", chat chỉ push, theo dõi người / shop,
+ * Mục 3 (hoạt động giữa người dùng): tin khớp "Báo khi có hàng", chat chỉ push, theo dõi người dùng,
  * lưu tin (gộp), người theo dõi đăng tin mới (1 lần/ngày), tin đã lưu giảm giá / đã bán, bảng tin thích / bình luận / trả lời.
  */
 test('notifications: activity flows between users', async () => {
@@ -319,7 +318,6 @@ test('notifications: activity flows between users', async () => {
   const { prisma } = await import('../../src/lib/prisma.js');
   const push = await import('../../src/modules/notifications/notification.push.js');
   const profile = await import('../../src/modules/users/services/profile.service.js');
-  const shops = await import('../../src/modules/shops/services/shop.service.js');
   const favorites = await import('../../src/modules/listings/services/favorite.service.js');
   const listings = await import('../../src/modules/listings/services/listing.service.js');
   const feed = await import('../../src/modules/feeds/services/feed.service.js');
@@ -330,25 +328,18 @@ test('notifications: activity flows between users', async () => {
     create: { id: 'user-third', email: 'third@restore.test', username: 'third', fullName: 'Người Thứ Ba', status: 'ACTIVE' } });
   const seller = await prisma.user.findUniqueOrThrow({ where: { id: 'user-seller' }, select: { fullName: true } });
   const buyer = await prisma.user.findUniqueOrThrow({ where: { id: 'user-buyer' }, select: { fullName: true } });
-  const shop = await prisma.shop.upsert({ where: { ownerId: 'user-seller' }, update: {},
-    create: { ownerId: 'user-seller', name: 'Shop người bán', verificationType: 'CERTIFIED', verifiedAt: new Date(), categoryIds: ['other'] },
-    select: { id: true, name: true } });
 
-  // 3.4 theo dõi người bán (bỏ rồi theo dõi lại không báo thêm) và theo dõi shop
+  // 3.4 theo dõi người bán (bỏ rồi theo dõi lại không báo thêm)
   await profile.follow('user-buyer', 'user-seller');
   await profile.unfollow('user-buyer', 'user-seller');
   await profile.follow('user-buyer', 'user-seller');
-  await shops.setFollowing('user-third', shop.id, true);
-  // theo dõi shop = theo dõi chủ shop: theo dõi lại qua trang shop không báo thêm
-  await shops.setFollowing('user-buyer', shop.id, true);
+  await profile.follow('user-third', 'user-seller');
   const followers = await of('user-seller', 'NEW_FOLLOWER');
   assert.equal(followers.length, 2);
-  // người có shop nhận lời báo theo tên shop
   assert.deepEqual([followers[0].body, followers[0].link, followers[0].pushedAt !== null],
-    [`${buyer.fullName} vừa theo dõi shop ${shop.name}.`, '/users/user-buyer', true]);
-  assert.equal(data(followers[1]).shopName, shop.name);
+    [`${buyer.fullName} vừa theo dõi bạn.`, '/users/user-buyer', true]);
 
-  // 3.1 + 3.6: tin mới khớp "Báo khi có hàng" của buyer; người theo dõi người bán / shop được báo một lần mỗi ngày
+  // 3.1 + 3.6: tin mới khớp "Báo khi có hàng" của buyer; người theo dõi người bán được báo một lần mỗi ngày
   await prisma.wantedAlert.create({ data: { userId: 'user-buyer', keywords: 'đèn bàn gỗ' } });
   // Tạo thẳng tin chờ duyệt (người bán đã hết suất đăng miễn phí ở các test trước)
   const submitListing = async (title: string) => {
@@ -367,7 +358,7 @@ test('notifications: activity flows between users', async () => {
   for (const userId of ['user-buyer', 'user-third']) {
     const fresh = await of(userId, 'FOLLOWED_NEW_LISTING');
     assert.equal(fresh.length, 1, `${userId}: một lần mỗi ngày`);
-    assert.deepEqual([fresh[0].body, data(fresh[0]).shop], [`Shop ${shop.name} vừa đăng "Đèn bàn gỗ sồi".`, true]);
+    assert.deepEqual([fresh[0].body, data(fresh[0]).userId], [`${seller.fullName} vừa đăng "Đèn bàn gỗ sồi".`, 'user-seller']);
   }
 
   // 3.5 lưu tin: gộp vào một thông báo chưa đọc, người đã có trong nhóm không tính lại

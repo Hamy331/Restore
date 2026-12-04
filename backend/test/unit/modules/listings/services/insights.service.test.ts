@@ -7,7 +7,7 @@ const now = new Date('2026-11-29T17:00:00Z');
 function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
   const queries: { text: string; values: unknown[] }[] = [];
   const db = {
-    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2027-01-01'), trialStartsAt: null, trialEndsAt: null } : null },
+    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2027-01-01') } : null },
     shop: { findUnique: async () => ({ status: 'APPROVED', verificationType: null }) },
     listing: { findMany: async (args: any) => {
       assert.equal(args.where.ownerId, 'seller');

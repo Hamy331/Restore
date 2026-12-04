@@ -4,4 +4,4 @@ export {
   expireBonusCredits, expireStaleTopups, getWallet, markPaid, reconcileSepayTransactions,
   remindBonusExpiring,
 } from './services/credit.service.js';
-export { availableCredits, captureListingHold, holdForListing, releaseListingHold, spendCredits } from './credit.hold.js';
+export { availableCredits, captureHold, captureListingHold, holdForListing, releaseHold, releaseListingHold, spendCredits } from './credit.hold.js';

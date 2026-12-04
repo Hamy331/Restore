@@ -22,7 +22,9 @@ type Member = {
   /** Gói đang dùng (hết hạn tính là PERSONAL) */
   planTier: PlanTier;
   planEndsAt: string | null;
-  shop: { name: string; verified: boolean } | null;
+  /** Người bán Professional còn hạn / Đối tác RoundStore */
+  isProfessional?: boolean;
+  isPartner?: boolean;
 };
 type MemberType = PlanTier | 'ADMIN';
 type MemberPage = Page<Member> & { counts?: Record<MemberType, number> };
@@ -231,12 +233,7 @@ export function Members({ session }: { session: Session }) {
                       <span>
                         <Tag color={planTier(r.planTier).color}>{planTier(r.planTier).label}</Tag>
                       </span>
-                      {r.shop && (
-                        <small>
-                          {r.shop.name}
-                          {r.shop.verified ? ' · đã xác minh' : ''}
-                        </small>
-                      )}
+                      {r.isPartner ? <small>Đối tác</small> : r.isProfessional && <small>Professional</small>}
                       {r.planEndsAt && <small>Hết hạn {new Date(r.planEndsAt).toLocaleDateString('vi-VN')}</small>}
                     </div>
                   ),

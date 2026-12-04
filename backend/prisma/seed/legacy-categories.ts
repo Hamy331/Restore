@@ -1,7 +1,7 @@
 /*
  * Chuyển tin của 10 danh mục cũ (phones, electronics, vehicles, fashion, appliances, pets, furniture, books,
  * sports, other) sang cây danh mục 2 cấp (prisma/seed/categories.ts).
- * Dùng cho seed demo/shop (dữ liệu mẫu viết theo danh mục cũ).
+ * Dùng cho seed demo / Đối tác (dữ liệu mẫu viết theo danh mục cũ).
  *
  * Danh mục con lấy từ thuộc tính "loại" cũ (device_type, vehicle_type...) và từ khoá trong tiêu đề.
  * Thuộc tính được đổi sang key/giá trị mới; giá trị không hợp lệ với danh mục con mới thì bỏ.
@@ -23,7 +23,7 @@ export type MappedListing = {
   missing: string[];
 };
 
-/** Danh mục cũ → danh mục cha mới (cho gói cửa hàng, cảnh báo tin, danh mục của shop) */
+/** Danh mục cũ → danh mục cha mới (cho gói cửa hàng, cảnh báo tin) */
 export const LEGACY_PARENT: Record<string, string> = {
   phones: 'electronics', electronics: 'electronics', vehicles: 'vehicles', fashion: 'fashion', appliances: 'appliances',
   pets: 'pets', furniture: 'furniture', books: 'hobbies', sports: 'hobbies', other: 'hobbies',

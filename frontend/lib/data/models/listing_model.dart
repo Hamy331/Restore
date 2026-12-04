@@ -1,4 +1,4 @@
-import 'shop_model.dart';
+import 'partner_policy.dart';
 import 'package:restore/core/network/media_url.dart';
 import 'dart:ui' show PlatformDispatcher;
 
@@ -30,11 +30,15 @@ class ListingModel extends Equatable {
 
   final bool? _isPartner;
 
-  /// Người bán là Đối tác: gói Cửa hàng Pro còn hạn và shop đã duyệt / xác minh
+  /// Người bán là Đối tác RoundStore: Professional còn hạn và hồ sơ giấy phép
+  /// kinh doanh đã duyệt
   bool get isPartner => _isPartner ?? false;
 
-  /// Trang shop của người bán, chỉ có khi [isPartner]
-  final String? shopId;
+  /// Người bán Professional còn hạn (nhãn "Người bán chuyên nghiệp")
+  final bool isProfessional;
+
+  /// Chính sách bảo hành / đổi trả của Đối tác, chỉ có khi [isPartner]
+  final PartnerPolicy? partnerPolicy;
   final ListingCondition? condition;
   final ListingStatus status;
   final bool allowSale;
@@ -92,7 +96,6 @@ class ListingModel extends Equatable {
   final String? sellerAvatarUrl;
   final double? sellerRating;
   final int? sellerSoldCount;
-  final ShopModel? shopSummary;
   final String exchangeWish;
   final String? reviewReason;
   final String sellerType;
@@ -109,7 +112,8 @@ class ListingModel extends Equatable {
     required this.description,
     this.price,
     bool isPartner = false,
-    this.shopId,
+    this.isProfessional = false,
+    this.partnerPolicy,
     this.condition,
     this.status = ListingStatus.available,
     this.allowSale = true,
@@ -141,7 +145,6 @@ class ListingModel extends Equatable {
     this.sellerAvatarUrl,
     this.sellerRating,
     this.sellerSoldCount,
-    this.shopSummary,
     this.exchangeWish = '',
     this.reviewReason,
     this.sellerType = 'PERSONAL',
@@ -168,7 +171,8 @@ class ListingModel extends Equatable {
       description: json['description'] as String? ?? '',
       price: _parseMoney(json['price']),
       isPartner: json['isPartner'] == true,
-      shopId: json['shopId'] as String?,
+      isProfessional: json['isProfessional'] == true,
+      partnerPolicy: PartnerPolicy.fromJson(json['partnerPolicy']),
       condition: ListingCondition.fromApi(json['condition'] as String?),
       status:
           ListingStatus.fromApi(json['status'] as String?) ??
@@ -227,11 +231,6 @@ class ListingModel extends Equatable {
               'isGeoPointFromDevice': location['geoSource'] == 'device',
             })
           : null,
-      shopSummary: json['shopSummary'] is Map
-          ? ShopModel.fromJson(
-              Map<String, dynamic>.from(json['shopSummary'] as Map),
-            )
-          : null,
       sellerName: owner?['fullName'] as String? ?? '',
       sellerAvatarUrl: owner?['avatarUrl'] as String?,
       sellerRating: ((owner?['ratingCount'] as num?) ?? 0) > 0
@@ -259,7 +258,8 @@ class ListingModel extends Equatable {
     description,
     price,
     isPartner,
-    shopId,
+    isProfessional,
+    partnerPolicy,
     condition,
     status,
     allowSale,
@@ -291,7 +291,6 @@ class ListingModel extends Equatable {
     sellerAvatarUrl,
     sellerRating,
     sellerSoldCount,
-    shopSummary,
     exchangeWish,
     reviewReason,
     sellerType,

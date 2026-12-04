@@ -9,7 +9,7 @@ import 'package:restore/modules/home/repositories/home_repository.dart';
 import 'package:restore/modules/listings/repositories/category_repository.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
-import 'package:restore/modules/trusted_shop/repositories/trusted_shop_repository.dart';
+import 'package:restore/modules/partners/repositories/partner_directory_repository.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 import '../support/load_test_fonts.dart';
 
@@ -22,7 +22,7 @@ import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/home/views/home/home_view.dart';
-import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 
 Widget _app() {
   final router = GoRouter(
@@ -38,9 +38,9 @@ Widget _app() {
         ),
       ),
       GoRoute(
-        path: TrustedShopsView.path,
-        builder: (_, _) => TrustedShopsView(
-          repository: MockTrustedShopRepository(latency: Duration.zero),
+        path: PartnersDirectoryView.path,
+        builder: (_, _) => PartnersDirectoryView(
+          repository: MockPartnerDirectoryRepository(latency: Duration.zero),
         ),
       ),
     ],
@@ -111,20 +111,20 @@ void main() {
     // Giữ ba gói và nhịp chụp của bộ ảnh đối chiếu cũ.
     DevPlanOverride.plan.value = SubscriptionPlan.shop;
     await _settle(tester, 5);
-    await _shot(tester, 'out/home_3_cua_hang.png');
+    await _shot(tester, 'out/home_3_pro.png');
 
     GoRouter.of(
       tester.element(find.byType(HomeView)),
-    ).push(TrustedShopsView.path);
+    ).push(PartnersDirectoryView.path);
     await _settle(tester, 30);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await _settle(tester, 10);
-    await _shot(tester, 'out/shop_1.png');
+    await _shot(tester, 'out/partners_1.png');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
     await _settle(tester, 10);
-    await _shot(tester, 'out/shop_2.png');
+    await _shot(tester, 'out/partners_2.png');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
     await _settle(tester, 10);
-    await _shot(tester, 'out/shop_3.png');
+    await _shot(tester, 'out/partners_3.png');
   });
 }

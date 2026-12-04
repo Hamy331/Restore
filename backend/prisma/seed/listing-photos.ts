@@ -1,7 +1,7 @@
 import { IMAGE_PREFIX } from '../../src/modules/listings/listing.type.js';
 
 /*
- * Ảnh thật cho tin demo: tên tin (đúng như trong demo.ts, shops.ts) → các file ảnh đã lưu trên
+ * Ảnh thật cho tin demo: tên tin (đúng như trong demo.ts, partners.ts) → các file ảnh đã lưu trên
  * Cloudinary của dự án (khu "listings"), ảnh đầu là ảnh chính. Ảnh do chủ dự án cung cấp.
  * Tin không có trong bảng này thì không có ảnh; thêm tin demo mới thì thêm ảnh vào đây.
  */

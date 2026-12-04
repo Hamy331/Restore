@@ -1,6 +1,7 @@
 import { AppError } from '../../../common/errors/app-error.js';
 import { findProvince, locatePoint, type Unit } from '../../catalog/index.js';
 import { AreaDto, BannerInput, toHomeBannerDto } from '../home.dto.js';
+import { listRunningPosters } from '../../partners/index.js';
 import * as homeRepository from '../repositories/home.repository.js';
 import { NATIONWIDE_AREA } from '../home.type.js';
 
@@ -28,7 +29,14 @@ export function resolveArea(input: { provinceCode?: string; point?: { latitude: 
 }
 
 export async function listVisibleBanners(now = new Date()) {
-  return (await homeRepository.findVisibleBanners(now)).map(toHomeBannerDto);
+  const [banners, posters] = await Promise.all([homeRepository.findVisibleBanners(now), listRunningPosters(now)]);
+  return [
+    ...banners.map(toHomeBannerDto),
+    ...posters.slice(0, 5).map(poster => ({
+      id: poster.id, imageUrl: poster.imageUrl, sponsored: true,
+      route: poster.listingId ? '/listings/' + poster.listingId : '/users/' + poster.partner.id,
+    })),
+  ];
 }
 
 /* ---------- Quản trị banner (ADMIN) ---------- */

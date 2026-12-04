@@ -58,8 +58,7 @@ test('packet timing handles nonzero start times and discarded audio priming', ()
 test('attachment requires active Professional, verified metadata and the listing owner upload', async () => {
   let ownerId = 'other', active = true;
   const db = {
-    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2099-01-01'), trialStartsAt: null, trialEndsAt: null } : null },
-    shop: { findUnique: async () => ({ status: 'APPROVED', verificationType: null }) },
+    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2099-01-01') } : null },
     listingVideoUpload: { findUnique: async () => ({ ownerId, bytes: 100, durationSeconds: 60 }) },
   };
   await assert.rejects(assertListingVideo(db as never, 'seller', url), { code: 'INVALID_VIDEO' });
@@ -83,10 +82,9 @@ test('disk video supports bounded, suffix and open-ended byte ranges', () => {
 test('verified upload is stored with ownership metadata and served with HTTP byte ranges', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'listing-video-http-'));
   const storage = { driver: process.env.STORAGE_DRIVER, root: process.env.STORAGE_DISK_ROOT };
-  const saved = { subscription: prisma.professionalSubscription.findUnique, shop: prisma.shop.findUnique, create: prisma.listingVideoUpload.create };
+  const saved = { subscription: prisma.professionalSubscription.findUnique, create: prisma.listingVideoUpload.create };
   let metadata: any;
-  prisma.professionalSubscription.findUnique = (async () => ({ paidUntil: new Date('2099-01-01'), trialStartsAt: null, trialEndsAt: null })) as never;
-  prisma.shop.findUnique = (async () => ({ status: 'APPROVED', verificationType: null })) as never;
+  prisma.professionalSubscription.findUnique = (async () => ({ paidUntil: new Date('2099-01-01') })) as never;
   prisma.listingVideoUpload.create = (async ({ data }: any) => { metadata = data; return data; }) as never;
   process.env.STORAGE_DRIVER = 'disk';
   process.env.STORAGE_DISK_ROOT = root;
@@ -116,7 +114,6 @@ test('verified upload is stored with ownership metadata and served with HTTP byt
     server.closeAllConnections();
     if (server.listening) await new Promise<void>(resolve => server.close(() => resolve()));
     prisma.professionalSubscription.findUnique = saved.subscription;
-    prisma.shop.findUnique = saved.shop;
     prisma.listingVideoUpload.create = saved.create;
     if (storage.driver === undefined) delete process.env.STORAGE_DRIVER; else process.env.STORAGE_DRIVER = storage.driver;
     if (storage.root === undefined) delete process.env.STORAGE_DISK_ROOT; else process.env.STORAGE_DISK_ROOT = storage.root;

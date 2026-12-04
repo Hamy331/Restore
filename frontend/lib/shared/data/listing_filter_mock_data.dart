@@ -36,6 +36,12 @@ extension MockListingFilterMatch on ListingFilter {
         (dealTypes.contains(ListingDealType.buy) && listing.allowSale) ||
         (dealTypes.contains(ListingDealType.exchange) && listing.allowExchange);
     if (!dealMatches) return false;
+    final seller = listing.isPartner
+        ? ListingSellerKind.partner
+        : listing.isProfessional
+        ? ListingSellerKind.pro
+        : ListingSellerKind.personal;
+    if (sellers.isNotEmpty && !sellers.contains(seller)) return false;
     if (categoryId != null && listing.categoryId != categoryId) return false;
     if (provinceCode != null && listing.provinceCode != provinceCode) {
       return false;

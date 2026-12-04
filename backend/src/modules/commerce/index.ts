@@ -9,4 +9,4 @@ export { promotionEvent } from './services/promotion-events.js';
 export { notifyEndedPromotions } from './services/promotion.service.js';
 export { remindStorePlans } from './services/store.service.js';
 export { loadPriceBook, type PriceBook } from './services/price-book.service.js';
-export { assertProfessional, professionalConfig, professionalOf, startProfessionalTrial } from './services/professional.service.js';
+export { assertProfessional, professionalConfig, professionalOf } from './services/professional.service.js';

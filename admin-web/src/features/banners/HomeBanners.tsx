@@ -185,7 +185,7 @@ export function HomeBanners({ session }: { session: Session }) {
           </label>
           {file && <Alert className="notice" type="info" title={`Ảnh mới: ${file.name}`} />}
           <Form.Item name="route" label="Đường dẫn trong ứng dụng" rules={[{ max: 200 }]}>
-            <Input maxLength={200} placeholder="/trusted-shops" />
+            <Input maxLength={200} placeholder="/partners" />
           </Form.Item>
           <Form.Item name="sortOrder" label="Thứ tự hiển thị" rules={[{ required: true, type: 'number', min: 0, max: 1000 }]}>
             <InputNumber min={0} max={1000} className="full-width" />

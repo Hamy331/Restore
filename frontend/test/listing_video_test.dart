@@ -17,7 +17,7 @@ import 'package:restore/modules/listings/repositories/listings_repository.dart';
 import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
 import 'package:restore/modules/listings/services/listing_video_service.dart';
 import 'package:restore/modules/listings/views/item_details/widgets/listing_video_section.dart';
-import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
 
 const _url =
     '/api/v1/media/listing-videos/seller_12345678-1234-1234-1234-123456789012.mp4';

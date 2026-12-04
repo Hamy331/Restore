@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/feeds/models/feed_models.dart';
-import 'package:restore/modules/trusted_shop/models/followed_shop.dart';
+import 'package:restore/modules/partners/models/followed_partner.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 
 enum FollowingHubStatus { loading, ready, failure }
@@ -9,14 +9,14 @@ enum FollowingHubStatus { loading, ready, failure }
 class FollowingHubState extends Equatable {
   const FollowingHubState({
     this.status = FollowingHubStatus.loading,
-    this.shops = const [],
-    this.shopTotal = 0,
+    this.partners = const [],
+    this.partnerTotal = 0,
     this.people = const [],
     this.peopleTotal = 0,
     this.myId,
     this.suggestions = const [],
     this.posts = const [],
-    this.selectedShopId,
+    this.selectedPartnerId,
     this.listings = const [],
     this.page = 0,
     this.hasMore = false,
@@ -26,9 +26,9 @@ class FollowingHubState extends Equatable {
 
   final FollowingHubStatus status;
 
-  /// Shop đang theo dõi (trang đầu), dùng cho hàng lọc theo shop
-  final List<FollowedShop> shops;
-  final int shopTotal;
+  /// Đối tác đang theo dõi (trang đầu), dùng cho hàng lọc theo Đối tác
+  final List<FollowedPartner> partners;
+  final int partnerTotal;
 
   /// Người đang theo dõi (trang đầu) và tổng số
   final List<FollowUser> people;
@@ -37,47 +37,47 @@ class FollowingHubState extends Equatable {
   /// Id của mình, để mở trang danh sách theo dõi
   final String? myId;
 
-  /// Shop gợi ý theo dõi
-  final List<ShopSuggestion> suggestions;
+  /// Đối tác gợi ý theo dõi
+  final List<PartnerSuggestion> suggestions;
 
   /// Bài đăng mới trên Bảng tin của những người mình theo dõi
   final List<FeedPost> posts;
 
-  /// Shop đang lọc, null là mọi shop
-  final String? selectedShopId;
+  /// Đối tác đang lọc, null là mọi Đối tác
+  final String? selectedPartnerId;
 
   final List<ListingCardItem> listings;
   final int page;
   final bool hasMore, isLoadingListings, isLoadingMore;
 
-  /// Chưa theo dõi shop nào: trang chuyển sang màn gợi ý
-  bool get isOnboarding => shops.isEmpty;
+  /// Chưa theo dõi Đối tác nào: trang chuyển sang màn gợi ý
+  bool get isOnboarding => partners.isEmpty;
 
-  /// Số shop đã bấm theo dõi ngay trên màn gợi ý
+  /// Số Đối tác đã bấm theo dõi ngay trên màn gợi ý
   int get followedFromSuggestions =>
-      suggestions.where((s) => s.item.isFollowing).length;
+      suggestions.where((s) => s.partner.isFollowing).length;
 
-  /// Tổng tin mới trong 7 ngày của các shop đang theo dõi
+  /// Tổng tin mới trong 7 ngày của các Đối tác đang theo dõi
   int get newListingCount =>
-      shops.fold(0, (sum, shop) => sum + shop.newListingCount);
+      partners.fold(0, (sum, item) => sum + item.newListingCount);
 
-  FollowedShop? get selectedShop {
-    for (final shop in shops) {
-      if (shop.id == selectedShopId) return shop;
+  FollowedPartner? get selectedPartner {
+    for (final item in partners) {
+      if (item.id == selectedPartnerId) return item;
     }
     return null;
   }
 
   FollowingHubState copyWith({
     FollowingHubStatus? status,
-    List<FollowedShop>? shops,
-    int? shopTotal,
+    List<FollowedPartner>? partners,
+    int? partnerTotal,
     List<FollowUser>? people,
     int? peopleTotal,
     String? myId,
-    List<ShopSuggestion>? suggestions,
+    List<PartnerSuggestion>? suggestions,
     List<FeedPost>? posts,
-    String? Function()? selectedShopId,
+    String? Function()? selectedPartnerId,
     List<ListingCardItem>? listings,
     int? page,
     bool? hasMore,
@@ -85,16 +85,16 @@ class FollowingHubState extends Equatable {
     bool? isLoadingMore,
   }) => FollowingHubState(
     status: status ?? this.status,
-    shops: shops ?? this.shops,
-    shopTotal: shopTotal ?? this.shopTotal,
+    partners: partners ?? this.partners,
+    partnerTotal: partnerTotal ?? this.partnerTotal,
     people: people ?? this.people,
     peopleTotal: peopleTotal ?? this.peopleTotal,
     myId: myId ?? this.myId,
     suggestions: suggestions ?? this.suggestions,
     posts: posts ?? this.posts,
-    selectedShopId: selectedShopId == null
-        ? this.selectedShopId
-        : selectedShopId(),
+    selectedPartnerId: selectedPartnerId == null
+        ? this.selectedPartnerId
+        : selectedPartnerId(),
     listings: listings ?? this.listings,
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
@@ -105,14 +105,14 @@ class FollowingHubState extends Equatable {
   @override
   List<Object?> get props => [
     status,
-    shops,
-    shopTotal,
+    partners,
+    partnerTotal,
     people,
     peopleTotal,
     myId,
     suggestions,
     posts,
-    selectedShopId,
+    selectedPartnerId,
     listings,
     page,
     hasMore,

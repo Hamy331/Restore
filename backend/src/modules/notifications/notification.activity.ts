@@ -68,21 +68,17 @@ export async function notifyChatMessage(event: DomainEvents['chat.messageSent'])
 
 /* ---------- 3.4 Có người theo dõi ---------- */
 
-/** Theo dõi shop = theo dõi chủ shop: người có shop nhận lời báo theo tên shop */
 export async function notifyUserFollowed(event: DomainEvents['user.followed']) {
-  const [follower, shop] = await Promise.all([
-    repository.findActiveUser(event.followerId),
-    repository.findShopOfOwner(event.followingId),
-  ]);
+  const follower = await repository.findActiveUser(event.followerId);
   if (!follower || event.followerId === event.followingId) return;
   await notify({
     userId: event.followingId,
     type: 'NEW_FOLLOWER',
-    title: shop ? 'Có người theo dõi shop' : 'Có người theo dõi bạn',
-    body: shop ? `${follower.fullName} vừa theo dõi shop ${shop.name}.` : `${follower.fullName} vừa theo dõi bạn.`,
+    title: 'Có người theo dõi bạn',
+    body: `${follower.fullName} vừa theo dõi bạn.`,
     imageUrl: follower.avatarUrl,
     link: `/users/${follower.id}`,
-    data: { userId: follower.id, userName: follower.fullName, ...(shop ? { shopId: shop.id, shopName: shop.name } : {}) },
+    data: { userId: follower.id, userName: follower.fullName },
     // Bỏ theo dõi rồi theo dõi lại không báo lần nữa
     dedupeKey: `follow:${follower.id}`,
   });
@@ -106,27 +102,26 @@ export async function notifyListingFavorited(event: DomainEvents['listing.favori
   });
 }
 
-/* ---------- 3.6 Shop / người tôi theo dõi đăng tin mới ---------- */
+/* ---------- 3.6 Người tôi theo dõi đăng tin mới ---------- */
 
 /** Báo người theo dõi chủ tin, tối đa một lần mỗi ngày cho mỗi người bán */
 async function notifyFollowersOfListing(listing: { listingId: string; ownerId: string; title: string; image: string | null },
   tx?: Prisma.TransactionClient) {
-  const [followerIds, owner, shop] = await Promise.all([
+  const [followerIds, owner] = await Promise.all([
     repository.findFollowerIds(listing.ownerId),
     repository.findActiveUser(listing.ownerId),
-    repository.findShopOfOwner(listing.ownerId),
   ]);
   if (!followerIds.length || !owner) return;
-  const name = shop?.name ?? owner.fullName;
+  const name = owner.fullName;
   const day = vnDay(new Date());
   await notify(followerIds.map((userId) => ({
     userId,
     type: 'FOLLOWED_NEW_LISTING' as const,
     title: 'Có tin mới từ người bạn theo dõi',
-    body: `${shop ? 'Shop ' : ''}${name} vừa đăng "${listing.title}".`,
+    body: `${name} vừa đăng "${listing.title}".`,
     imageUrl: listing.image,
     link: `/listings/${listing.listingId}`,
-    data: { listingId: listing.listingId, listingTitle: listing.title, userId: owner.id, userName: name, shop: !!shop },
+    data: { listingId: listing.listingId, listingTitle: listing.title, userId: owner.id, userName: name },
     dedupeKey: `newlisting:${listing.ownerId}:${day}`,
   })), tx);
 }

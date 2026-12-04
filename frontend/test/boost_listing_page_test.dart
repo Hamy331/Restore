@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +8,7 @@ import 'package:restore/modules/boost/models/listing_promotion.dart';
 import 'package:restore/modules/boost/repositories/promotion_repository.dart';
 import 'package:restore/modules/boost/views/boost_listing/boost_listing_view.dart';
 import 'package:restore/modules/listings/repositories/listings_repository.dart';
+import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
 /// Đếm số lần gọi và cho chờ khi đẩy tin, để thử bấm liên tục
 class _CountingRepository extends MockPromotionRepository {
@@ -23,6 +24,7 @@ class _CountingRepository extends MockPromotionRepository {
   int boosts = 0;
   final List<String> features = [];
   Duration boostDelay = Duration.zero;
+  Duration featureDelay = Duration.zero;
 
   @override
   Future<ListingPromotion> overview(String listingId) async {
@@ -49,8 +51,9 @@ class _CountingRepository extends MockPromotionRepository {
   }
 
   @override
-  Future<DateTime?> feature(String listingId, String packageId) {
+  Future<DateTime?> feature(String listingId, String packageId) async {
     features.add(packageId);
+    await Future<void>.delayed(featureDelay);
     return super.feature(listingId, packageId);
   }
 }
@@ -93,6 +96,9 @@ Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
   await tester.pumpAndSettle();
 }
 
+String _balance(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const ValueKey('promo-balance'))).data!;
+
 void main() {
   testWidgets('free boost asks first, then shows running state and history', (
     tester,
@@ -100,8 +106,14 @@ void main() {
     final repository = _CountingRepository();
     await _pump(tester, repository);
     expect(find.text('Quảng bá tin'), findsOneWidget);
-    expect(find.text('Ví của bạn: 40 xu'), findsOneWidget);
-    expect(find.text('Tin này chưa được quảng bá lần nào.'), findsOneWidget);
+    expect(_balance(tester), '40 xu');
+    // Chưa quảng bá lần nào: ẩn lịch sử; tin đang ở trang 4/6 của danh mục
+    expect(find.byKey(const ValueKey('promo-history')), findsNothing);
+    expect(find.text('Trang 4'), findsOneWidget);
+    expect(
+      find.text('Tin đang ở trang 4/6 trong mục Điện thoại.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey('promo-boost-button')));
     await tester.pumpAndSettle();
@@ -114,9 +126,10 @@ void main() {
     expect(find.textContaining('Đẩy lại sau'), findsOneWidget);
     expect(find.byKey(const ValueKey('promo-chip-boost')), findsOneWidget);
     expect(find.text('Đẩy tin 24 giờ'), findsOneWidget);
-    expect(find.text('Bump 24 giờ'), findsNWidgets(2));
     expect(find.text('Lượt tặng'), findsOneWidget);
-    expect(find.text('Ví của bạn: 40 xu'), findsOneWidget);
+    expect(_balance(tester), '40 xu');
+    // Đã đẩy: tin lên trang đầu
+    expect(find.text('Trang 1'), findsOneWidget);
 
     // Đang chạy: nút bị khoá
     await tester.tap(find.byKey(const ValueKey('promo-boost-button')));
@@ -148,7 +161,7 @@ void main() {
       final firstEnd = (await tester.runAsync(
         () => repository.overview('l1'),
       ))!.featureRunningUntil!;
-      expect(find.text('Gia hạn thêm 3 ngày'), findsOneWidget);
+      expect(find.text('+3 ngày'), findsOneWidget);
       await tester.ensureVisible(
         find.byKey(const ValueKey('promo-option-featured-3')),
       );
@@ -173,12 +186,41 @@ void main() {
     },
   );
 
+  testWidgets('buying Spotlight shows loading only on the Spotlight button', (
+    tester,
+  ) async {
+    final repository = _CountingRepository()
+      ..featureDelay = const Duration(seconds: 1);
+    await _pump(tester, repository);
+    final featureButton = find.byKey(const ValueKey('promo-feature-button'));
+    await tester.ensureVisible(featureButton);
+    await tester.tap(featureButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('promo-confirm')));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    Finder loadingIn(String key) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byType(AppLoadingIndicator),
+    );
+    expect(loadingIn('promo-feature-button'), findsOneWidget);
+    expect(loadingIn('promo-boost-button'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(repository.features, ['featured-1']);
+    expect(loadingIn('promo-feature-button'), findsNothing);
+    expect(tester.takeException(), isNull);
+    // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('paid 72-hour Bump preserves the free 24-hour allowance', (
     tester,
   ) async {
     final repository = _CountingRepository();
     await _pump(tester, repository);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Bump 72 giờ'));
+    await tester.tap(find.byKey(const ValueKey('promo-bump-3')));
     await tester.pumpAndSettle();
     expect(find.text('Đẩy tin · 11 xu'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('promo-boost-button')));
@@ -192,6 +234,17 @@ void main() {
     expect(value.boostFreeLeft, 1);
     expect(value.history.single.durationDays, 3);
     expect(value.history.single.free, isFalse);
+    // Lịch sử ghi đúng gói đã mua, không phải luôn "24 giờ"
+    final history = find.byKey(const ValueKey('promo-history'));
+    await tester.ensureVisible(history);
+    expect(
+      find.descendant(of: history, matching: find.text('Đẩy tin 3 ngày')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: history, matching: find.text('Đẩy tin 24 giờ')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
     // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
     await tester.pump(const Duration(seconds: 4));
@@ -205,10 +258,10 @@ void main() {
     expect(find.byKey(const ValueKey('promo-boost-button')), findsOneWidget);
     expect(find.byKey(const ValueKey('promo-feature-button')), findsNothing);
     expect(
-      find.textContaining('Spotlight chỉ dành cho Shop Professional'),
+      find.textContaining('Spotlight dành cho người bán Professional còn hạn.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Shop Professional'));
+    await tester.tap(find.text('Người bán Professional'));
     await tester.pumpAndSettle();
     expect(find.text('professional-destination'), findsOneWidget);
     expect(repository.features, isEmpty);
@@ -233,7 +286,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(repository.boosts, 1);
-    expect(find.text('Ví của bạn: 36 xu'), findsOneWidget);
+    expect(_balance(tester), '36 xu');
     expect(tester.takeException(), isNull);
     // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
     await tester.pump(const Duration(seconds: 4));

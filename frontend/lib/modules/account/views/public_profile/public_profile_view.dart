@@ -13,11 +13,9 @@ class PublicProfileView extends StatelessWidget {
     super.key,
     required this.userId,
     this.repository,
-    this.returnShopFollow = false,
     this.feedsRepository,
   });
   final String userId;
-  final bool returnShopFollow;
   final ProfileRepository? repository;
   final FeedsRepository? feedsRepository;
 
@@ -35,10 +33,6 @@ class PublicProfileView extends StatelessWidget {
             FeedsCubit(repository: feedsRepository, authorId: userId)..load(),
       ),
     ],
-    child: TResponsiveLayout(
-      mobile: PublicProfileMobileView(
-        returnShopFollow: returnShopFollow,
-      ),
-    ),
+    child: TResponsiveLayout(mobile: PublicProfileMobileView()),
   );
 }

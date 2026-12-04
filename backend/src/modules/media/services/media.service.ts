@@ -4,9 +4,9 @@ import {
   contentTypeOf, getObject, putObject, readStored, type StorageArea, type ThumbWidth,
 } from '../../../services/storage.service.js';
 
-/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, poster shop, giấy tờ xác minh shop. */
+/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, ảnh bìa trang cá nhân, poster Đối tác, giấy tờ hồ sơ Đối tác. */
 export const MEDIA_AREAS = {
-  feed: 'feeds', avatar: 'avatars', poster: 'posters', shop: 'shops', verification: 'verifications',
+  feed: 'feeds', avatar: 'avatars', cover: 'covers', poster: 'posters', verification: 'verifications',
 } as const satisfies Record<string, StorageArea>;
 
 /** Khu riêng: chỉ chủ ảnh và admin duyệt xem được (GET /media/verifications/:name cần token) */
@@ -18,13 +18,13 @@ export const MEDIA_PREFIX = '/api/v1/media/';
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Tên file: "<userId>_<uuid>.<ext>" để biết ảnh của ai mà không cần bảng riêng.
- *  userId là UUID, hoặc id chữ-số-gạch ngang của tài khoản seed (VD shop-samsung). */
+ *  userId là UUID, hoặc id chữ-số-gạch ngang của tài khoản seed (VD seller-samsung). */
 const NAME = /^[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 export function mediaPurpose(value: unknown): MediaPurpose {
   if (value === undefined) return 'feed';
   if (typeof value === 'string' && value in MEDIA_AREAS) return value as MediaPurpose;
-  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, poster, shop or verification');
+  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, cover, poster or verification');
 }
 
 /** Đuôi file theo magic bytes; không phải JPEG/PNG/WebP thì 415 */

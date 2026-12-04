@@ -235,7 +235,7 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
         await updateOwnedListing(tx, id, ownerId, current.status, {
           status: target, publishedAt: now, paidCredits: price, startsAt: null, expiresAt: addDays(now, freeDaysFor(category, plan)),
         });
-        await spendForListing(tx, ownerId, id, price, `Kích hoạt lại tin · ${current.title}`);
+        await spendForListing(tx, ownerId, id, price, `Kích hoạt lại tin · ${current.title}`, 'kích hoạt lại tin này');
         return listingRepository.findSelected(tx, id);
       }
       // Hiện lại tin còn hạn: tin đã dùng lượt khi đăng trong kỳ, hiện lại không tốn thêm lượt
@@ -289,7 +289,7 @@ export async function extendListing(ownerId: string, id: string, days: number) {
     const { plan, book } = await listingPricing(tx, ownerId, now);
     const credits = extraDaysCredits(days, displayRuleOf(category, book), plan);
     await updateOwnedListing(tx, id, ownerId, current.status, { expiresAt: addDays(base ?? now, days) });
-    await spendForListing(tx, ownerId, id, credits, `Gia hạn tin ${days} ngày · ${current.title}`);
+    await spendForListing(tx, ownerId, id, credits, `Gia hạn tin ${days} ngày · ${current.title}`, `gia hạn tin này ${days} ngày`);
     return listingRepository.findSelected(tx, id);
   });
   return toOwnerListingDto(listing);

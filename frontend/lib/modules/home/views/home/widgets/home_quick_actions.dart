@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/shared/widgets/app_image_icon.dart';
 import 'package:restore/l10n/app_localizations.dart';
 
 import '../../../models/home_quick_action.dart';
 
 /// 4 lối tắt dạng lưới 2 × 2 ngay dưới hàng danh mục.
-/// Mỗi ô có màu riêng và icon 3D (AppImages.uiIcons) để dễ phân biệt.
+/// Mỗi ô có màu riêng và icon Lucide để dễ phân biệt.
 class HomeQuickActions extends StatelessWidget {
   final ValueChanged<HomeQuickAction> onTap;
 
@@ -29,7 +27,6 @@ class HomeQuickActions extends StatelessWidget {
   ) => switch (action) {
     HomeQuickAction.nearby => _QuickActionStyle(
       icon: AppIcons.nearby,
-      image: AppImages.uiIcons.nearby,
       title: l10n.homeQuickNearby,
       description: l10n.homeQuickNearbyDesc,
       accent: const Color(0xFF0E7C70),
@@ -37,23 +34,20 @@ class HomeQuickActions extends StatelessWidget {
     ),
     HomeQuickAction.wantedAlert => _QuickActionStyle(
       icon: AppIcons.wantedAlert,
-      image: AppImages.uiIcons.wantedAlert,
       title: l10n.homeQuickWanted,
       description: l10n.homeQuickWantedDesc,
       accent: AppColors.primaryDark,
       tint: const Color(0xFFFFF1D6),
     ),
-    HomeQuickAction.trustedShops => _QuickActionStyle(
-      icon: AppIcons.verified,
-      image: AppImages.uiIcons.trustedShop,
-      title: l10n.homeQuickTrustedShops,
-      description: l10n.homeQuickTrustedShopsDesc,
+    HomeQuickAction.partners => _QuickActionStyle(
+      icon: AppIcons.shield,
+      title: l10n.homeQuickPartners,
+      description: l10n.homeQuickPartnersDesc,
       accent: const Color(0xFF2B63C6),
       tint: const Color(0xFFEAF1FD),
     ),
     HomeQuickAction.following => _QuickActionStyle(
       icon: AppIcons.following,
-      image: AppImages.uiIcons.following,
       title: l10n.homeQuickFollowing,
       description: l10n.homeQuickFollowingDesc,
       accent: const Color(0xFFC23A62),
@@ -102,7 +96,6 @@ class HomeQuickActions extends StatelessWidget {
 
 class _QuickActionStyle {
   final IconData icon;
-  final String image;
   final String title;
   final String description;
   final Color accent;
@@ -110,7 +103,6 @@ class _QuickActionStyle {
 
   const _QuickActionStyle({
     required this.icon,
-    required this.image,
     required this.title,
     required this.description,
     required this.accent,
@@ -176,7 +168,7 @@ class _QuickActionTile extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 15.5,
                                 height: 1.2,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.3,
                                 color: AppColors.textPrimary,
                               ),
@@ -185,12 +177,7 @@ class _QuickActionTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      AppImageIcon(
-                        style.image,
-                        size: 30,
-                        fallback: style.icon,
-                        fallbackColor: style.accent.withValues(alpha: 0.7),
-                      ),
+                      Icon(style.icon, size: 24, color: style.accent),
                     ],
                   ),
                   const SizedBox(height: 3),

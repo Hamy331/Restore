@@ -72,7 +72,7 @@ export async function seedFixtures() {
     });
   }
   await prisma.homeBanner.create({
-    data: { id: 'banner-1', title: 'Banner thử', imageUrl: 'https://cdn.restore.test/b1.jpg', route: '/trusted-shops', sortOrder: 1 },
+    data: { id: 'banner-1', title: 'Banner thử', imageUrl: 'https://cdn.restore.test/b1.jpg', route: '/partners', sortOrder: 1 },
   });
   await prisma.$disconnect();
 }

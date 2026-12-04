@@ -17,7 +17,7 @@ function hasData(e: Evidence): boolean {
   const data = record(e.data);
   if (listingTools.has(e.tool)) return Array.isArray(data.items) && data.items.length > 0;
   if (e.tool === 'search_knowledge') return Array.isArray(data.sources) && data.sources.length > 0;
-  return (e.tool === 'my_quota' && Object.keys(data).length > 0) || (e.tool === 'my_shop_insights' && data.professional === true);
+  return (e.tool === 'my_quota' && Object.keys(data).length > 0) || (e.tool === 'my_seller_insights' && data.professional === true);
 }
 
 export function missingEvidence(message: string, history: Content[], evidence: Evidence[]): boolean {
@@ -47,9 +47,9 @@ export function evidenceFallback(evidence: Evidence[]): string {
         }
       }
       for (const group of data.groups ?? []) lines.push(`${group.name}: đã dùng ${group.used}/${group.limit} lượt; cấp lại ${group.cycleEndsAt}.`);
-      if (data.professional) lines.push(`Shop Professional: ${data.professional.active ? 'còn hiệu lực' : 'không có hiệu lực'}.`);
+      if (data.professional) lines.push(`Người bán Professional: ${data.professional.active ? 'còn hiệu lực' : 'không có hiệu lực'}.`);
     }
-    if (e.tool === 'my_shop_insights' && data.professional === true) {
+    if (e.tool === 'my_seller_insights' && data.professional === true) {
       lines.push(`Kỳ ${data.periodStart} – ${data.periodEnd}; kỳ trước ${data.previousStart} – ${data.previousEnd} (giờ Việt Nam).`);
       if (data.coverage?.views?.comparisonAvailable) {
         const difference = data.totals.views - data.totals.viewsPrev;
@@ -67,7 +67,7 @@ export function evidenceFallback(evidence: Evidence[]): string {
 /** Hard checks for amounts, identifiers and citations before semantic verification. */
 export function referencesMatch(text: string, evidence: Evidence[]): boolean {
   const data = JSON.stringify(evidence);
-  const prices = new Set(evidence.flatMap(e => (listingTools.has(e.tool) ? record(e.data).items ?? [] : e.tool === 'my_shop_insights' ? record(e.data).top ?? [] : []).map((i: any) => String(Number(i.price)))));
+  const prices = new Set(evidence.flatMap(e => (listingTools.has(e.tool) ? record(e.data).items ?? [] : e.tool === 'my_seller_insights' ? record(e.data).top ?? [] : []).map((i: any) => String(Number(i.price)))));
   const numbers = new Set<string>();
   function collect(value: unknown) {
     if (typeof value === 'number') numbers.add(String(value));
@@ -81,7 +81,7 @@ export function referencesMatch(text: string, evidence: Evidence[]): boolean {
   const uuids = text.match(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi) ?? [];
   if (uuids.some(id => !data.includes(id))) return false;
   for (const m of text.matchAll(/(?:mã tin|ma tin|listing id)\s*[:#]\s*([\w-]+)/gi)) {
-    if (!evidence.some(e => (listingTools.has(e.tool) ? record(e.data).items ?? [] : e.tool === 'my_shop_insights' ? record(e.data).top ?? [] : []).some((i: any) => i.id === m[1]))) return false;
+    if (!evidence.some(e => (listingTools.has(e.tool) ? record(e.data).items ?? [] : e.tool === 'my_seller_insights' ? record(e.data).top ?? [] : []).some((i: any) => i.id === m[1]))) return false;
   }
   const citations = [...text.matchAll(/\[(?:nguồn|source):([^\]]+)\]/gi)].map(m => m[1]);
   const sources = evidence.flatMap(e => e.tool === 'search_knowledge' ? record(e.data).sources ?? [] : []);

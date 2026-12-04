@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:restore/modules/partners/widgets/partner_poster_carousel.dart'
+    show SponsoredTag;
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -171,7 +173,14 @@ class _BannerFrame extends StatelessWidget {
                     ),
                   ),
                 )
-              : AppLocalImage(path: imageUrl),
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppLocalImage(path: imageUrl),
+                    if (banner.sponsored)
+                      const Positioned(top: 8, right: 8, child: SponsoredTag()),
+                  ],
+                ),
         ),
       ),
     );

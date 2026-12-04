@@ -78,7 +78,7 @@ class DesktopFooter extends StatelessWidget {
 
     const chipText = TextStyle(
       fontSize: 11,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w600,
       color: AppColors.textPrimary,
     );
 
@@ -132,7 +132,7 @@ class DesktopFooter extends StatelessWidget {
                     ]),
                     column(t('Về RoundStore', 'About RoundStore'), [
                       link(t('Gói thành viên', 'Membership'), path: '/plans'),
-                      link(l10n.homeQuickTrustedShops, path: '/trusted-shops'),
+                      link(l10n.homeQuickPartners, path: '/partners'),
                       link(l10n.hotSaleTitle, path: '/hot-sale'),
                       link(l10n.homeQuickWanted, path: '/wanted-alerts'),
                     ]),

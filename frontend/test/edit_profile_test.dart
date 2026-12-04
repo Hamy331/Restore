@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +23,7 @@ import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/account/repositories/profile_repository.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/services/image_upload_service.dart';
+import 'package:restore/services/media_picker_service.dart';
 
 import 'image_crop_test.dart' show testPng;
 
@@ -87,6 +88,21 @@ class _FakeUploader extends ImageUploadService {
   }
 }
 
+class _FakePicker extends MediaPickerService {
+  _FakePicker(this.path);
+  final String path;
+  MediaSource? source;
+
+  @override
+  Future<List<String>> pickImages({
+    required MediaSource source,
+    required int limit,
+  }) async {
+    this.source = source;
+    return [path];
+  }
+}
+
 class _SessionRepository extends Fake implements AuthRepository {
   UserModel? saved;
   @override
@@ -95,11 +111,25 @@ class _SessionRepository extends Fake implements AuthRepository {
   }
 }
 
-Future<void> _pumpPage(
+/// Ứng dụng thật cấp AuthBloc trên cả router nên trang sửa hồ sơ cũng đọc được
+Future<AuthBloc> _pumpPage(
   WidgetTester tester,
-  UserProfileCubit cubit,
-  AvatarLoader loader,
-) async {
+  UserProfileCubit cubit, {
+  MediaPickerService? picker,
+}) async {
+  final auth = AuthBloc(_SessionRepository())
+    ..add(
+      LoggedIn(
+        UserModel(
+          id: _profile.id,
+          fullName: _profile.fullName,
+          email: 'seller@example.test',
+          username: _profile.username,
+          avatarUrl: _profile.avatarUrl,
+        ),
+      ),
+    );
+  addTearDown(auth.close);
   tester.view.physicalSize = const Size(420, 1100);
   tester.view.devicePixelRatio = 1;
   addTearDown(() {
@@ -117,43 +147,32 @@ Future<void> _pumpPage(
               create: (_) =>
                   AccountListingsCubit(ApiAccountListingsRepository()),
             ),
-            BlocProvider(
-              create: (_) => AuthBloc(_SessionRepository())
-                ..add(
-                  LoggedIn(
-                    UserModel(
-                      id: _profile.id,
-                      fullName: _profile.fullName,
-                      email: 'seller@example.test',
-                      username: _profile.username,
-                      avatarUrl: _profile.avatarUrl,
-                    ),
-                  ),
-                ),
-            ),
           ],
           child: const Scaffold(body: AccountMobileView()),
         ),
       ),
       GoRoute(
         path: EditProfileView.path,
-        builder: (_, _) => EditProfileView(cubit: cubit, avatarLoader: loader),
+        builder: (_, _) => EditProfileView(cubit: cubit, picker: picker),
       ),
     ],
   );
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(375, 812),
-      builder: (_, _) => MaterialApp.router(
-        locale: const Locale('vi'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        routerConfig: router,
+      builder: (_, _) => BlocProvider.value(
+        value: auth,
+        child: MaterialApp.router(
+          locale: const Locale('vi'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: router,
+        ),
       ),
     ),
   );
@@ -161,6 +180,7 @@ Future<void> _pumpPage(
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+  return auth;
 }
 
 Future<void> _settle(WidgetTester tester) async {
@@ -170,12 +190,10 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('private details mask the email and lock business details', (
-    tester,
-  ) async {
+  testWidgets('private details mask the email', (tester) async {
     final cubit = UserProfileCubit(_FakeRepository(), initial: _profile);
     addTearDown(cubit.close);
-    await _pumpPage(tester, cubit, (_) async => Uint8List(0));
+    await _pumpPage(tester, cubit);
     // Mục Thông tin riêng tư đóng sẵn: mở ra mới thấy email
     final email = find.byKey(const ValueKey('edit-profile-email-row'));
     expect(email, findsNothing);
@@ -186,11 +204,10 @@ void main() {
     await _settle(tester);
     expect(find.text('se****er@example.test'), findsOneWidget);
     expect(find.text('seller@example.test'), findsNothing);
-    // Chưa lên Cửa hàng: thông tin doanh nghiệp bị khoá, có nút Lên Cửa hàng
-    final becomeShop = find.byKey(const ValueKey('edit-profile-become-shop'));
-    await tester.ensureVisible(becomeShop);
-    await _settle(tester);
-    expect(becomeShop, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('edit-profile-become-shop')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -208,7 +225,7 @@ void main() {
       await cubit.close();
     },
   );
-  testWidgets('re-crops the current avatar and saves it as a new upload', (
+  testWidgets('picks a new avatar, crops it and saves it right away', (
     tester,
   ) async {
     final repository = _FakeRepository();
@@ -218,28 +235,48 @@ void main() {
       uploader: uploader,
       initial: _profile,
     );
-    final source = (await tester.runAsync(() => testPng(900, 600)))!;
-    String? loaded;
-    await _pumpPage(tester, cubit, (url) async {
-      loaded = url;
-      return source;
+    addTearDown(cubit.close);
+    final file = (await tester.runAsync(() async {
+      final dir = await Directory.systemTemp.createTemp('avatar');
+      final file = File('${dir.path}/photo.png');
+      await file.writeAsBytes(await testPng(900, 600));
+      return file;
+    }))!;
+    addTearDown(() {
+      // Windows có thể còn giữ file ảnh; thư mục tạm của hệ thống tự dọn sau
+      try {
+        file.parent.deleteSync(recursive: true);
+      } on FileSystemException {
+        // bỏ qua
+      }
     });
+    final picker = _FakePicker(file.path);
+    final auth = await _pumpPage(tester, cubit, picker: picker);
 
     expect(find.text('Chỉnh sửa hồ sơ'), findsOneWidget);
-    expect(find.text('Samsung Store'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('edit-profile-avatar')));
     await _settle(tester);
-    expect(find.text('Căn chỉnh'), findsOneWidget);
-
-    // Căn chỉnh ảnh đang dùng: tải ảnh về rồi mở khung tròn
-    await tester.tap(find.byKey(const ValueKey('edit-profile-adjust')));
-    await _settle(tester);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
-    await tester.pump();
-    expect(loaded, _profile.avatarUrl);
+    // Bảng chọn như các ứng dụng khác: chụp, chọn từ thư viện, xoá
+    expect(find.text('Chụp ảnh'), findsOneWidget);
+    expect(find.text('Xóa ảnh'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('profile-photo-gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    // Đọc file ảnh và giải mã chạy thật: chờ tới khi màn cắt sẵn sàng
+    for (var i = 0; i < 40; i++) {
+      if (find.byKey(const ValueKey('image-crop-area')).evaluate().isNotEmpty) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(picker.source, MediaSource.gallery);
+    // Màn cắt đơn giản: chỉ kéo và thu phóng
     expect(find.text('Căn chỉnh ảnh đại diện'), findsOneWidget);
+    expect(find.byKey(const ValueKey('image-crop-fit')), findsNothing);
     await tester.drag(
       find.byKey(const ValueKey('image-crop-area')),
       const Offset(-60, 0),
@@ -252,44 +289,67 @@ void main() {
     await _settle(tester);
     expect(find.text('Căn chỉnh ảnh đại diện'), findsNothing);
 
+    // Lưu ngay, không cần bấm Lưu thay đổi
+    expect(uploader.purpose, ImagePurpose.avatar);
+    expect(uploader.uploadedBytes, greaterThan(0));
+    expect(repository.saved, {
+      'avatarUrl': '/api/v1/media/avatars/shop-samsung_new.png',
+    });
+    expect(cubit.state.profile!.avatarUrl, repository.profile.avatarUrl);
+    expect(
+      (auth.state as AuthAuthenticated).user.avatarUrl,
+      repository.profile.avatarUrl,
+    );
+    expect(find.text('Đã cập nhật ảnh đại diện'), findsOneWidget);
+    expect(find.text('Chỉnh sửa hồ sơ'), findsOneWidget);
+
+    // Đổi tên sau đó chỉ gửi phần chữ
     final name = find.byKey(const ValueKey('edit-profile-name'));
     await tester.ensureVisible(name);
     await tester.enterText(name, 'Samsung Official');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
     await _settle(tester);
-    expect(uploader.purpose, ImagePurpose.avatar);
-    expect(uploader.uploadedBytes, greaterThan(0));
-    expect(repository.saved, {
-      'fullName': 'Samsung Official',
-      'avatarUrl': '/api/v1/media/avatars/shop-samsung_new.png',
-    });
-    expect(cubit.state.profile!.avatarUrl, repository.profile.avatarUrl);
-    // lưu xong thì quay về trang trước
+    expect(repository.saved, {'fullName': 'Samsung Official'});
     expect(find.byType(AccountMobileView), findsOneWidget);
-    final auth = tester
-        .element(find.byType(AccountMobileView))
-        .read<AuthBloc>();
-    expect(
-      (auth.state as AuthAuthenticated).user.avatarUrl,
-      repository.profile.avatarUrl,
-    );
-    expect(find.text('Đã lưu hồ sơ'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await _settle(tester);
-    expect(find.text('Đã lưu hồ sơ'), findsNothing);
   });
 
-  testWidgets('validates fields, shows a taken username and removes photo', (
-    tester,
-  ) async {
+  testWidgets('removes the avatar right away', (tester) async {
+    final repository = _FakeRepository();
+    final cubit = UserProfileCubit(
+      repository,
+      uploader: _FakeUploader(),
+      initial: _profile,
+    );
+    addTearDown(cubit.close);
+    await _pumpPage(tester, cubit);
+    await tester.tap(find.byKey(const ValueKey('edit-profile-avatar')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('profile-photo-remove')));
+    await _settle(tester);
+    expect(repository.saved, {'avatarUrl': null});
+    expect(cubit.state.profile!.avatarUrl, isNull);
+    expect(find.text('Đã xóa ảnh'), findsOneWidget);
+    // Không còn ảnh thì bảng chọn không có dòng Xóa ảnh
+    await tester.pump(const Duration(seconds: 5));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('edit-profile-avatar')));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('profile-photo-remove')), findsNothing);
+    expect(find.byKey(const ValueKey('profile-photo-camera')), findsOneWidget);
+  });
+
+  testWidgets('validates fields and shows a taken username', (tester) async {
     final repository = _FakeRepository()..error = 'USERNAME_TAKEN';
     final cubit = UserProfileCubit(
       repository,
       uploader: _FakeUploader(),
       initial: _profile,
     );
-    await _pumpPage(tester, cubit, (_) async => Uint8List(0));
+    addTearDown(cubit.close);
+    await _pumpPage(tester, cubit);
 
     final name = find.byKey(const ValueKey('edit-profile-name'));
     final username = find.byKey(const ValueKey('edit-profile-username'));
@@ -317,27 +377,13 @@ void main() {
     expect(repository.saved, isNull);
     await tester.enterText(username, 'samsung.vn');
     await tester.pump();
-    // Cuộn về đầu trang để bấm ảnh đại diện
-    final avatar = find.byKey(const ValueKey('edit-profile-avatar'));
-    await tester.dragUntilVisible(
-      avatar,
-      find.byType(ListView),
-      const Offset(0, 300),
-    );
-    await _settle(tester);
-    await tester.tap(avatar);
-    await _settle(tester);
-    await tester.tap(find.byKey(const ValueKey('edit-profile-remove')));
-    await _settle(tester);
-    await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
+    await tester.tap(save);
     await _settle(tester);
     expect(find.text('Tên người dùng đã được sử dụng.'), findsOneWidget);
     repository.error = null;
-    await tester.tap(find.byKey(const ValueKey('edit-profile-save')));
+    await tester.tap(save);
     await _settle(tester);
-    expect(repository.saved?['avatarUrl'], isNull);
-    expect(repository.saved!.containsKey('avatarUrl'), isTrue);
-    expect(cubit.state.profile!.avatarUrl, isNull);
+    expect(repository.saved, {'fullName': 'Samsung', 'username': 'samsung.vn'});
     await tester.pump(const Duration(seconds: 5));
   });
 }

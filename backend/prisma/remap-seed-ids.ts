@@ -8,11 +8,11 @@ import { seedUuid } from './seed/seed-id.js';
  *   npx tsx prisma/remap-seed-ids.ts            # chạy thử: chỉ in ra sẽ đổi gì, không ghi
  *   npx tsx prisma/remap-seed-ids.ts --apply    # đổi thật (một transaction, lỗi thì không đổi gì)
  *
- * Chạy TRƯỚC khi chạy lại `npm run db:seed:shops` / `db:seed:demo` (seed mới tạo bản ghi UUID, trùng email với bản ghi cũ).
+ * Chạy TRƯỚC khi chạy lại `npm run db:seed:partners` / `db:seed:demo` (seed mới tạo bản ghi UUID, trùng email với bản ghi cũ).
  *
  * Cách đổi:
  *  - Khoá chính: mọi khoá ngoại trong schema là ON UPDATE CASCADE, nên đổi id ở bảng gốc thì các bảng tham chiếu
- *    (tin, shop, gói, theo dõi, chat, Xu, thông báo...) tự đổi theo.
+ *    (tin, hồ sơ Đối tác, poster, gói, theo dõi, chat, Xu, thông báo...) tự đổi theo.
  *  - Cột tham chiếu không có khoá ngoại: AdminAudit.actorId/targetId, ViolationReport.targetId: đổi theo bảng id cũ → mới.
  *  - Conversation.pairKey (hai userId xếp tăng dần, nối bằng ":"): tính lại từ thành viên.
  *  - Notification.link / data / dedupeKey có chứa id: thay chuỗi id cũ bằng id mới.
@@ -23,7 +23,7 @@ const apply = process.argv.slice(2).includes('--apply');
 
 /** Bảng có id sinh UUID mặc định: bản ghi nào id không phải UUID là dữ liệu seed cũ */
 const TABLES = [
-  'User', 'Shop', 'Listing', 'ShopBanner', 'HomeBanner', 'WantedAlert', 'Promotion', 'StoreSubscription',
+  'User', 'Listing', 'PartnerApplication', 'PartnerPoster', 'HomeBanner', 'WantedAlert', 'Promotion', 'StoreSubscription',
   'StoreOrder', 'FeedPost', 'FeedComment', 'Conversation', 'Message', 'Notification', 'PushDevice', 'SearchHistory',
   'AdminAudit', 'ViolationReport', 'SupportTicket', 'SupportMessage', 'KnowledgeDocument', 'CreditTopupOrder',
   'CreditTransaction', 'CreditHold',
@@ -74,7 +74,7 @@ async function main() {
      WHERE n.nspname = 'public' AND c.contype = 'f' AND c.confupdtype <> 'c' AND c.conrelid <> '"ListingFavorite"'::regclass`);
   if (strict.length) throw new Error(`Khoá ngoại không ON UPDATE CASCADE: ${strict.map((row) => row.name).join(', ')}`);
 
-  // Mọi id cũ → mới (id seed là duy nhất giữa các bảng: shop dùng chung id với chủ shop nên cùng UUID)
+  // Mọi id cũ → mới (id seed là duy nhất giữa các bảng)
   const mapping = new Map(changes.map((change) => [change.old, change.next]));
   const olds = [...mapping.keys()];
   const nexts = olds.map((old) => mapping.get(old)!);
@@ -120,7 +120,7 @@ async function main() {
         WHERE link LIKE '%' || $1 || '%' OR "dedupeKey" LIKE '%' || $1 || '%' OR data::text LIKE '%' || $1 || '%'`, old, next);
     }
   }, { timeout: 120_000, maxWait: 10_000 });
-  console.log(`Đã đổi ${changes.length} id. Giờ có thể chạy lại npm run db:seed:shops / db:seed:demo.`);
+  console.log(`Đã đổi ${changes.length} id. Giờ có thể chạy lại npm run db:seed:partners / db:seed:demo.`);
 }
 
 main()

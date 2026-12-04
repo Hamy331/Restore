@@ -1,0 +1,36 @@
+{
+  "booking packages and limits": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "isPartner": true,
+        "paidUntil": "<date>",
+        "packages": [
+          {
+            "days": 3,
+            "price": 150
+          },
+          {
+            "days": 7,
+            "price": 315
+          },
+          {
+            "days": 14,
+            "price": 560
+          }
+        ],
+        "limits": {
+          "activeLimit": 2,
+          "monthlyLimit": 4,
+          "usedThisMonth": 0,
+          "slotsInUse": 0,
+          "homeSlots": 5,
+          "maxLeadDays": 14,
+          "cooldownUntil": null
+        },
+        "posters": []
+      }
+    }
+  }
+}

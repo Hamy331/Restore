@@ -212,24 +212,30 @@ test('admin listings name the subcategory next to the category', async () => {
   assert.equal(toAdminListing({ id: 'c', subcategoryId: null, category: null }).category, null);
 });
 
-test('listings show the partner badge for a public shop whatever the account plan', async () => {
+test('listings show Professional / Đối tác badges and the partner policy whatever the account plan', async () => {
   const { toListingDto } = await import('../../../../src/modules/listings/listing.dto.js');
   const day = 86_400_000;
   const pro = { startsAt: new Date(Date.now() - day), endsAt: new Date(Date.now() + day), package: { tier: 'PRO' } };
-  const listing = (storeSubscription: unknown, shop: unknown) => toListingDto({
+  const paid = { paidUntil: new Date(Date.now() + day) };
+  const approved = { status: 'APPROVED', warrantyMonths: 6, returnDays: 15, approvedAt: new Date(Date.now() - 30 * day) };
+  const listing = (storeSubscription: unknown, professionalSubscription: unknown, partnerApplication: unknown) => toListingDto({
     id: 'l', price: { toString: () => '1' }, allowSale: true, location: null,
     paidCredits: 0, paidDays: 0, autoExtend: false,
-    owner: { id: 'u', fullName: 'A', ratingAverage: 0, ratingCount: 0, _count: { listings: 0 }, storeSubscription, shop },
+    owner: { id: 'u', fullName: 'A', ratingAverage: 0, ratingCount: 0, _count: { listings: 0 }, storeSubscription,
+      professionalSubscription, partnerApplication },
   } as unknown as Parameters<typeof toListingDto>[0]);
-  const approved = { id: 's', name: '', status: 'APPROVED', verificationType: null };
-  assert.deepEqual([listing(pro, approved).isPartner, listing(pro, approved).shopId], [true, 's']);
-  assert.equal(listing(pro, approved).shopSummary?.name, 'A', 'bỏ trống tên shop thì dùng tên hiển thị');
-  assert.equal(listing(pro, { id: 's', name: '', status: 'PENDING', verificationType: 'CERTIFIED' }).isPartner, true, 'đã xác minh');
-  for (const shop of [null, { id: 's', status: 'PENDING', verificationType: null }, { id: 's', status: 'REJECTED', verificationType: null }]) {
-    const dto = listing(pro, shop);
-    assert.deepEqual([dto.isPartner, 'shopId' in dto], [false, false], JSON.stringify(shop));
+  const partner = listing(pro, paid, approved);
+  assert.deepEqual([partner.isProfessional, partner.isPartner, partner.partnerPolicy], [true, true, { warrantyMonths: 6, returnDays: 15 }]);
+  assert.deepEqual([listing(null, paid, approved).isPartner, listing({ ...pro, package: { tier: 'BASIC' } }, paid, approved).isPartner],
+    [true, true], 'nhãn không phụ thuộc gói Business');
+  const professional = listing(null, paid, null);
+  assert.deepEqual([professional.isProfessional, professional.isPartner, professional.partnerPolicy], [true, false, null]);
+  for (const status of ['PENDING', 'REJECTED', 'EXPIRED']) {
+    assert.equal(listing(pro, paid, { ...approved, status }).isPartner, false, status);
   }
-  assert.equal(listing({ ...pro, package: { tier: 'BASIC' } }, approved).isPartner, true, 'gói Basic');
-  assert.equal(listing(null, approved).isPartner, true, 'không có gói');
-  assert.equal((listing(null, approved).owner as Record<string, unknown>).shop, undefined, 'không lộ shop trong owner');
+  const lapsed = listing(pro, { paidUntil: new Date(Date.now() - day) }, approved);
+  assert.deepEqual([lapsed.isProfessional, lapsed.isPartner, lapsed.partnerPolicy], [false, false, null], 'Professional hết hạn');
+  const owner = partner.owner as Record<string, unknown>;
+  assert.deepEqual([owner.professionalSubscription, owner.partnerApplication, 'shopId' in partner], [undefined, undefined, false],
+    'không lộ bản ghi gốc trong owner');
 });

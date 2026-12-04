@@ -116,18 +116,6 @@ abstract class AppLocalizations {
   /// **'RoundStore partner'**
   String get sellerPartnerTitle;
 
-  /// No description provided for @sellerPartnerInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'This shop is approved by RoundStore. Ask the shop about warranty and returns for this listing.'**
-  String get sellerPartnerInfo;
-
-  /// No description provided for @sellerGotIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Got it'**
-  String get sellerGotIt;
-
   /// No description provided for @sellerOfferNote.
   ///
   /// In en, this message translates to:
@@ -193,24 +181,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get listingSavedLabel;
-
-  /// No description provided for @listingCall.
-  ///
-  /// In en, this message translates to:
-  /// **'Call'**
-  String get listingCall;
-
-  /// No description provided for @listingShowPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Show phone number'**
-  String get listingShowPhone;
-
-  /// No description provided for @listingCallUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Dial this number manually:'**
-  String get listingCallUnavailable;
 
   /// No description provided for @listingAsk.
   ///
@@ -560,12 +530,6 @@ abstract class AppLocalizations {
   /// **'Add text or a photo before posting.'**
   String get feedRequired;
 
-  /// No description provided for @feedDraftLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 2,000 characters'**
-  String get feedDraftLimit;
-
   /// No description provided for @feedDelete.
   ///
   /// In en, this message translates to:
@@ -673,12 +637,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}/2,000'**
   String feedCharCount(int count);
-
-  /// No description provided for @feedCloseImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Close image'**
-  String get feedCloseImage;
 
   /// No description provided for @accEditPage.
   ///
@@ -878,12 +836,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get accSave;
 
-  /// No description provided for @accChangeAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Change photo'**
-  String get accChangeAvatar;
-
   /// No description provided for @accRemoveAvatar.
   ///
   /// In en, this message translates to:
@@ -955,12 +907,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account plan'**
   String get accProPlan;
-
-  /// No description provided for @accCreateStore.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a Shop'**
-  String get accCreateStore;
 
   /// No description provided for @accCoins.
   ///
@@ -1046,12 +992,6 @@ abstract class AppLocalizations {
   /// **'Transaction history'**
   String get accTransactions;
 
-  /// No description provided for @accStores.
-  ///
-  /// In en, this message translates to:
-  /// **'Stores / brand pages'**
-  String get accStores;
-
   /// No description provided for @accHelp.
   ///
   /// In en, this message translates to:
@@ -1082,18 +1022,6 @@ abstract class AppLocalizations {
   /// **'More options'**
   String get accMoreOptions;
 
-  /// No description provided for @appName.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore'**
-  String get appName;
-
-  /// No description provided for @loginTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Login to your Account'**
-  String get loginTitle;
-
   /// No description provided for @email.
   ///
   /// In en, this message translates to:
@@ -1111,24 +1039,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signIn;
-
-  /// No description provided for @orSignInWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Or sign in with'**
-  String get orSignInWith;
-
-  /// No description provided for @dontHaveAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t have an account?'**
-  String get dontHaveAccount;
-
-  /// No description provided for @signUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up'**
-  String get signUp;
 
   /// No description provided for @successTitle.
   ///
@@ -1159,24 +1069,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device not supported'**
   String get deviceNotSupported;
-
-  /// No description provided for @deviceNotSupportedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The RoundStore application is currently designed and optimized exclusively for mobile handheld experiences.'**
-  String get deviceNotSupportedDesc;
-
-  /// No description provided for @loginSuccessMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Successfully logged into the system.'**
-  String get loginSuccessMsg;
-
-  /// No description provided for @loginErrorMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid email or password.'**
-  String get loginErrorMsg;
 
   /// No description provided for @verifyOtpTitle.
   ///
@@ -1256,36 +1148,6 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get accountTitle;
 
-  /// No description provided for @settingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTitle;
-
-  /// No description provided for @memberSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Member since {year}'**
-  String memberSince(String year);
-
-  /// No description provided for @editProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit profile'**
-  String get editProfile;
-
-  /// No description provided for @activeListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Active listings'**
-  String get activeListings;
-
-  /// No description provided for @soldListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Sold listings'**
-  String get soldListings;
-
   /// No description provided for @myAccount.
   ///
   /// In en, this message translates to:
@@ -1310,12 +1172,6 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notifications;
 
-  /// No description provided for @addressArea.
-  ///
-  /// In en, this message translates to:
-  /// **'Address / Area'**
-  String get addressArea;
-
   /// No description provided for @restoreAi.
   ///
   /// In en, this message translates to:
@@ -1334,24 +1190,6 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get logout;
 
-  /// No description provided for @newCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new'**
-  String newCount(int count);
-
-  /// No description provided for @editProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit profile'**
-  String get editProfileTitle;
-
-  /// No description provided for @changeAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Change profile photo'**
-  String get changeAvatar;
-
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
@@ -1363,12 +1201,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone number'**
   String get phoneNumber;
-
-  /// No description provided for @birthday.
-  ///
-  /// In en, this message translates to:
-  /// **'Date of birth'**
-  String get birthday;
 
   /// No description provided for @gender.
   ///
@@ -1394,24 +1226,6 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get other;
 
-  /// No description provided for @district1Hcm.
-  ///
-  /// In en, this message translates to:
-  /// **'District 1, Ho Chi Minh City'**
-  String get district1Hcm;
-
-  /// No description provided for @thuDucHcm.
-  ///
-  /// In en, this message translates to:
-  /// **'Thu Duc, Ho Chi Minh City'**
-  String get thuDucHcm;
-
-  /// No description provided for @district3Hcm.
-  ///
-  /// In en, this message translates to:
-  /// **'District 3, Ho Chi Minh City'**
-  String get district3Hcm;
-
   /// No description provided for @saveChanges.
   ///
   /// In en, this message translates to:
@@ -1424,47 +1238,11 @@ abstract class AppLocalizations {
   /// **'Options'**
   String get options;
 
-  /// No description provided for @receiveNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive notifications'**
-  String get receiveNotifications;
-
   /// No description provided for @privacy.
   ///
   /// In en, this message translates to:
   /// **'Privacy'**
   String get privacy;
-
-  /// No description provided for @changePassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Change password'**
-  String get changePassword;
-
-  /// No description provided for @helpSupport.
-  ///
-  /// In en, this message translates to:
-  /// **'Help / Support'**
-  String get helpSupport;
-
-  /// No description provided for @termsPolicies.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms & policies'**
-  String get termsPolicies;
-
-  /// No description provided for @savedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} saved listings'**
-  String savedCount(int count);
-
-  /// No description provided for @tapHeartToRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap ♡ to remove'**
-  String get tapHeartToRemove;
 
   /// No description provided for @emptySavedTitle.
   ///
@@ -1490,23 +1268,11 @@ abstract class AppLocalizations {
   /// **'Listings you open will show up here so you can get back to them.'**
   String get recentlyViewedEmptyBody;
 
-  /// No description provided for @exploreProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore products'**
-  String get exploreProducts;
-
   /// No description provided for @today.
   ///
   /// In en, this message translates to:
   /// **'Today'**
   String get today;
-
-  /// No description provided for @yesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get yesterday;
 
   /// No description provided for @earlier.
   ///
@@ -1514,77 +1280,11 @@ abstract class AppLocalizations {
   /// **'Earlier'**
   String get earlier;
 
-  /// No description provided for @newMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'New message'**
-  String get newMessage;
-
-  /// No description provided for @newMessageDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Minh Anh sent another photo of the Canon AE-1.'**
-  String get newMessageDescription;
-
-  /// No description provided for @newOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'New price offer'**
-  String get newOffer;
-
-  /// No description provided for @newOfferDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'There is a 2,200,000 đ offer for the Canon AE-1 listing.'**
-  String get newOfferDescription;
-
-  /// No description provided for @offerResponse.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer response'**
-  String get offerResponse;
-
-  /// No description provided for @offerResponseDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Minh Anh proposed another price: 2,300,000 đ.'**
-  String get offerResponseDescription;
-
   /// No description provided for @listingApproved.
   ///
   /// In en, this message translates to:
   /// **'Listing approved'**
   String get listingApproved;
-
-  /// No description provided for @listingApprovedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The vintage brass desk lamp listing is now visible.'**
-  String get listingApprovedDescription;
-
-  /// No description provided for @listingNeedsEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing needs changes'**
-  String get listingNeedsEdit;
-
-  /// No description provided for @listingNeedsEditDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Please add photos to the oak chair listing.'**
-  String get listingNeedsEditDescription;
-
-  /// No description provided for @listingSavedNotification.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing was saved'**
-  String get listingSavedNotification;
-
-  /// No description provided for @listingSavedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'3 people saved your Canon AE-1 listing.'**
-  String get listingSavedDescription;
 
   /// No description provided for @sellerTitle.
   ///
@@ -1597,24 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minh Anh'**
   String get sellerName;
-
-  /// No description provided for @sellerArea.
-  ///
-  /// In en, this message translates to:
-  /// **'District 1, Ho Chi Minh City'**
-  String get sellerArea;
-
-  /// No description provided for @sellerMemberSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Member since 2022'**
-  String get sellerMemberSince;
-
-  /// No description provided for @ratingValue.
-  ///
-  /// In en, this message translates to:
-  /// **'★ 4.9'**
-  String get ratingValue;
 
   /// No description provided for @ratingCount.
   ///
@@ -1634,101 +1316,17 @@ abstract class AppLocalizations {
   /// **'Chat'**
   String get chat;
 
-  /// No description provided for @viewListings.
-  ///
-  /// In en, this message translates to:
-  /// **'View listings'**
-  String get viewListings;
-
-  /// No description provided for @listingCountShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} listings ›'**
-  String listingCountShort(int count);
-
-  /// No description provided for @reportSeller.
-  ///
-  /// In en, this message translates to:
-  /// **'Report seller'**
-  String get reportSeller;
-
-  /// No description provided for @sellerRatingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Seller ratings'**
-  String get sellerRatingsTitle;
-
-  /// No description provided for @communityReviews.
-  ///
-  /// In en, this message translates to:
-  /// **'Community reviews'**
-  String get communityReviews;
-
   /// No description provided for @reviewCount.
   ///
   /// In en, this message translates to:
   /// **'{count} reviews'**
   String reviewCount(int count);
 
-  /// No description provided for @writeReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a review'**
-  String get writeReview;
-
-  /// No description provided for @leaveReviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Write review'**
-  String get leaveReviewTitle;
-
-  /// No description provided for @sellerRoleArea.
-  ///
-  /// In en, this message translates to:
-  /// **'Seller · District 1, HCMC'**
-  String get sellerRoleArea;
-
-  /// No description provided for @reviewQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'How would you rate the seller?'**
-  String get reviewQuestion;
-
-  /// No description provided for @starSelection.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} stars · {label}'**
-  String starSelection(int count, String label);
-
-  /// No description provided for @veryGood.
-  ///
-  /// In en, this message translates to:
-  /// **'Very good'**
-  String get veryGood;
-
   /// No description provided for @selected.
   ///
   /// In en, this message translates to:
   /// **'Selected'**
   String get selected;
-
-  /// No description provided for @optionalReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Review (optional)'**
-  String get optionalReview;
-
-  /// No description provided for @reviewHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your exchange experience...'**
-  String get reviewHint;
-
-  /// No description provided for @reviewGuidance.
-  ///
-  /// In en, this message translates to:
-  /// **'Reviews help the community understand sellers. Please share your exchange experience.'**
-  String get reviewGuidance;
 
   /// No description provided for @submitReview.
   ///
@@ -1754,107 +1352,11 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get report;
 
-  /// No description provided for @reportReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Report reason'**
-  String get reportReason;
-
-  /// No description provided for @inappropriateContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Inappropriate content'**
-  String get inappropriateContent;
-
-  /// No description provided for @suspectedFraud.
-  ///
-  /// In en, this message translates to:
-  /// **'Suspected fraud'**
-  String get suspectedFraud;
-
-  /// No description provided for @prohibitedProduct.
-  ///
-  /// In en, this message translates to:
-  /// **'Prohibited product'**
-  String get prohibitedProduct;
-
-  /// No description provided for @misleadingInformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Misleading information'**
-  String get misleadingInformation;
-
-  /// No description provided for @spam.
-  ///
-  /// In en, this message translates to:
-  /// **'Spam'**
-  String get spam;
-
-  /// No description provided for @otherReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Other reason'**
-  String get otherReason;
-
-  /// No description provided for @optionalDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Additional description (optional)'**
-  String get optionalDescription;
-
-  /// No description provided for @reportDescriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add information to help us review...'**
-  String get reportDescriptionHint;
-
-  /// No description provided for @submitReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit report'**
-  String get submitReport;
-
-  /// No description provided for @reportSuccessTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Report submitted'**
-  String get reportSuccessTitle;
-
-  /// No description provided for @reportSuccessDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Thank you for helping keep RoundStore safe. Our moderation team will review this content.'**
-  String get reportSuccessDescription;
-
-  /// No description provided for @goBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Go back'**
-  String get goBack;
-
-  /// No description provided for @reportedListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Canon AE-1 camera + 50mm lens'**
-  String get reportedListingTitle;
-
-  /// No description provided for @reportedListingMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing by Minh Anh · District 1'**
-  String get reportedListingMeta;
-
   /// No description provided for @aiSampleCameraQuery.
   ///
   /// In en, this message translates to:
   /// **'Find a film camera under 4 million'**
   String get aiSampleCameraQuery;
-
-  /// No description provided for @aiSampleGamingQuery.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a gaming laptop under 15 million'**
-  String get aiSampleGamingQuery;
 
   /// No description provided for @aiSampleIphoneQuery.
   ///
@@ -1892,162 +1394,6 @@ abstract class AppLocalizations {
   /// **'Start over'**
   String get aiStartOver;
 
-  /// No description provided for @aiEmptyStateMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'View empty state'**
-  String get aiEmptyStateMenu;
-
-  /// No description provided for @aiErrorStateMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'View error state'**
-  String get aiErrorStateMenu;
-
-  /// No description provided for @aiInputHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask about products, price, area...'**
-  String get aiInputHint;
-
-  /// No description provided for @askRestoreAi.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask RoundStore AI'**
-  String get askRestoreAi;
-
-  /// No description provided for @aiIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe what you need. AI will find and compare suitable RoundStore listings.'**
-  String get aiIntro;
-
-  /// No description provided for @quickPrompts.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick prompts'**
-  String get quickPrompts;
-
-  /// No description provided for @sellerOwnsListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Listings belong to sellers'**
-  String get sellerOwnsListings;
-
-  /// No description provided for @sellerOwnsListingsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a listing and contact the seller directly when interested.'**
-  String get sellerOwnsListingsDescription;
-
-  /// No description provided for @continueConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'You can continue asking in the same conversation'**
-  String get continueConversation;
-
-  /// No description provided for @continueConversationTips.
-  ///
-  /// In en, this message translates to:
-  /// **'• Limit price and area\n• Choose brand or condition\n• Compare listing information'**
-  String get continueConversationTips;
-
-  /// No description provided for @aiDefaultQuery.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a film camera under 4 million in HCMC'**
-  String get aiDefaultQuery;
-
-  /// No description provided for @aiResultsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'I found 2 matching film camera listings. Open either listing to see more.'**
-  String get aiResultsMessage;
-
-  /// No description provided for @aiFilteredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'I updated the results using your new request.'**
-  String get aiFilteredMessage;
-
-  /// No description provided for @matchingListingsDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'MATCHING LISTINGS · DEMO DATA'**
-  String get matchingListingsDemo;
-
-  /// No description provided for @canonListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Canon AE-1 + 50mm lens'**
-  String get canonListingTitle;
-
-  /// No description provided for @canonPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'2,450,000 đ'**
-  String get canonPrice;
-
-  /// No description provided for @canonLocationTime.
-  ///
-  /// In en, this message translates to:
-  /// **'District 1 · 2 hours ago'**
-  String get canonLocationTime;
-
-  /// No description provided for @nikonListingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nikon FM2 camera'**
-  String get nikonListingTitle;
-
-  /// No description provided for @nikonPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'3,800,000 đ'**
-  String get nikonPrice;
-
-  /// No description provided for @nikonLocationTime.
-  ///
-  /// In en, this message translates to:
-  /// **'District 10 · Yesterday'**
-  String get nikonLocationTime;
-
-  /// No description provided for @sellerDataCaveat.
-  ///
-  /// In en, this message translates to:
-  /// **'Price and condition are based on seller-provided information.'**
-  String get sellerDataCaveat;
-
-  /// No description provided for @youCanAskNext.
-  ///
-  /// In en, this message translates to:
-  /// **'You can ask next:'**
-  String get youCanAskNext;
-
-  /// No description provided for @canonOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Canon only'**
-  String get canonOnly;
-
-  /// No description provided for @compareTheseTwo.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare these two'**
-  String get compareTheseTwo;
-
-  /// No description provided for @comparisonMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'I compared the information in these two RoundStore listings.'**
-  String get comparisonMessage;
-
-  /// No description provided for @canonVsNikon.
-  ///
-  /// In en, this message translates to:
-  /// **'Canon AE-1 and Nikon FM2'**
-  String get canonVsNikon;
-
   /// No description provided for @listing.
   ///
   /// In en, this message translates to:
@@ -2078,71 +1424,11 @@ abstract class AppLocalizations {
   /// **'Posted'**
   String get posted;
 
-  /// No description provided for @goodCondition.
-  ///
-  /// In en, this message translates to:
-  /// **'Good'**
-  String get goodCondition;
-
   /// No description provided for @notSpecified.
   ///
   /// In en, this message translates to:
   /// **'Not specified'**
   String get notSpecified;
-
-  /// No description provided for @twoHoursAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'2 hours ago'**
-  String get twoHoursAgo;
-
-  /// No description provided for @sellerInfoOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Based only on information provided by sellers.'**
-  String get sellerInfoOnly;
-
-  /// No description provided for @viewCanon.
-  ///
-  /// In en, this message translates to:
-  /// **'View Canon →'**
-  String get viewCanon;
-
-  /// No description provided for @viewNikon.
-  ///
-  /// In en, this message translates to:
-  /// **'View Nikon →'**
-  String get viewNikon;
-
-  /// No description provided for @aiEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No matching listings'**
-  String get aiEmptyTitle;
-
-  /// No description provided for @aiEmptyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Try a wider area, a higher price range, or a shorter product description.'**
-  String get aiEmptyDescription;
-
-  /// No description provided for @adjustRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust request'**
-  String get adjustRequest;
-
-  /// No description provided for @aiErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to answer right now'**
-  String get aiErrorTitle;
-
-  /// No description provided for @aiErrorDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your conversation is preserved. You can retry without entering it again.'**
-  String get aiErrorDescription;
 
   /// No description provided for @retry.
   ///
@@ -2162,23 +1448,11 @@ abstract class AppLocalizations {
   /// **'Check your connection and try again.'**
   String get loadErrorBody;
 
-  /// No description provided for @featureApiPending.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} will be connected in the API phase.'**
-  String featureApiPending(String action);
-
   /// No description provided for @createListing.
   ///
   /// In en, this message translates to:
   /// **'Create listing'**
   String get createListing;
-
-  /// No description provided for @editListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit listing'**
-  String get editListing;
 
   /// No description provided for @close.
   ///
@@ -2192,65 +1466,17 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get back;
 
-  /// No description provided for @stepCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{current}/{total}'**
-  String stepCount(int current, int total);
-
-  /// No description provided for @productPhotosCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Product photos · {count}/10'**
-  String productPhotosCount(int count);
-
   /// No description provided for @addPhotos.
   ///
   /// In en, this message translates to:
   /// **'Add photos'**
   String get addPhotos;
 
-  /// No description provided for @firstPhotoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The first photo is the cover · Hold and drag to reorder'**
-  String get firstPhotoHint;
-
-  /// No description provided for @productName.
-  ///
-  /// In en, this message translates to:
-  /// **'Product name'**
-  String get productName;
-
   /// No description provided for @category.
   ///
   /// In en, this message translates to:
   /// **'Category'**
   String get category;
-
-  /// No description provided for @electronicsCamera.
-  ///
-  /// In en, this message translates to:
-  /// **'Electronics › Camera'**
-  String get electronicsCamera;
-
-  /// No description provided for @newCondition.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get newCondition;
-
-  /// No description provided for @usedCondition.
-  ///
-  /// In en, this message translates to:
-  /// **'Used'**
-  String get usedCondition;
-
-  /// No description provided for @photoTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip: clear photos from multiple angles make your listing more trustworthy.'**
-  String get photoTip;
 
   /// No description provided for @negotiable.
   ///
@@ -2270,12 +1496,6 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get location;
 
-  /// No description provided for @contactPreference.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferred contact'**
-  String get contactPreference;
-
   /// No description provided for @phone.
   ///
   /// In en, this message translates to:
@@ -2288,12 +1508,6 @@ abstract class AppLocalizations {
   /// **'Buyers and sellers arrange delivery and payment themselves.'**
   String get directArrangementNote;
 
-  /// No description provided for @continueAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueAction;
-
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
@@ -2305,30 +1519,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publish listing'**
   String get publishListing;
-
-  /// No description provided for @boostListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost listing'**
-  String get boostListing;
-
-  /// No description provided for @boostVisibilityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Increase visibility'**
-  String get boostVisibilityTitle;
-
-  /// No description provided for @boostVisibilityDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing is prioritized during the selected period. This does not guarantee a buyer.'**
-  String get boostVisibilityDescription;
-
-  /// No description provided for @selectBoostDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose boost duration'**
-  String get selectBoostDuration;
 
   /// No description provided for @boost24Hours.
   ///
@@ -2348,125 +1538,11 @@ abstract class AppLocalizations {
   /// **'Boost for 7 days'**
   String get boost7Days;
 
-  /// No description provided for @visible24Hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Priority visibility for 24 hours'**
-  String get visible24Hours;
-
-  /// No description provided for @visible3Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Continuous priority visibility for 3 days'**
-  String get visible3Days;
-
-  /// No description provided for @visible7Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Continuous priority visibility for 7 days'**
-  String get visible7Days;
-
-  /// No description provided for @boostPrice24.
-  ///
-  /// In en, this message translates to:
-  /// **'19,000 đ'**
-  String get boostPrice24;
-
-  /// No description provided for @boostPrice3Days.
-  ///
-  /// In en, this message translates to:
-  /// **'49,000 đ'**
-  String get boostPrice3Days;
-
-  /// No description provided for @boostPrice7Days.
-  ///
-  /// In en, this message translates to:
-  /// **'99,000 đ'**
-  String get boostPrice7Days;
-
-  /// No description provided for @boostDemoPriceNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo service price · official pricing will be confirmed later.'**
-  String get boostDemoPriceNote;
-
-  /// No description provided for @confirmPromotionService.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm promotion service'**
-  String get confirmPromotionService;
-
-  /// No description provided for @currentListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Current listing'**
-  String get currentListing;
-
-  /// No description provided for @listingVisibilityStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Visible · Current listing'**
-  String get listingVisibilityStatus;
-
-  /// No description provided for @boostPackage.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost package'**
-  String get boostPackage;
-
   /// No description provided for @duration.
   ///
   /// In en, this message translates to:
   /// **'Duration'**
   String get duration;
-
-  /// No description provided for @serviceFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Service fee'**
-  String get serviceFee;
-
-  /// No description provided for @totalServiceFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Total service fee'**
-  String get totalServiceFee;
-
-  /// No description provided for @threeDays.
-  ///
-  /// In en, this message translates to:
-  /// **'3 days'**
-  String get threeDays;
-
-  /// No description provided for @seventyTwoHours.
-  ///
-  /// In en, this message translates to:
-  /// **'72 hours'**
-  String get seventyTwoHours;
-
-  /// No description provided for @restoreServiceFee.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore service fee'**
-  String get restoreServiceFee;
-
-  /// No description provided for @boostServiceBoundary.
-  ///
-  /// In en, this message translates to:
-  /// **'You are paying to promote your listing, not paying for the product. RoundStore does not collect buyer-seller payments.'**
-  String get boostServiceBoundary;
-
-  /// No description provided for @continuePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue to payment'**
-  String get continuePayment;
-
-  /// No description provided for @servicePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Service payment'**
-  String get servicePayment;
 
   /// No description provided for @vnpay.
   ///
@@ -2474,113 +1550,11 @@ abstract class AppLocalizations {
   /// **'VNPay'**
   String get vnpay;
 
-  /// No description provided for @vnpayDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay the listing promotion fee through VNPay'**
-  String get vnpayDescription;
-
-  /// No description provided for @confirmPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm payment'**
-  String get confirmPayment;
-
-  /// No description provided for @paymentResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment result'**
-  String get paymentResult;
-
-  /// No description provided for @paymentSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment successful'**
-  String get paymentSuccess;
-
-  /// No description provided for @boostActivatedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing was boosted successfully'**
-  String get boostActivatedDescription;
-
-  /// No description provided for @transactionDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction details'**
-  String get transactionDetails;
-
-  /// No description provided for @transactionCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction code'**
-  String get transactionCode;
-
-  /// No description provided for @transactionCodeValue.
-  ///
-  /// In en, this message translates to:
-  /// **'RST-BST-260925-0842'**
-  String get transactionCodeValue;
-
   /// No description provided for @amount.
   ///
   /// In en, this message translates to:
   /// **'Amount'**
   String get amount;
-
-  /// No description provided for @boostPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost period'**
-  String get boostPeriod;
-
-  /// No description provided for @paymentMethod.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment method'**
-  String get paymentMethod;
-
-  /// No description provided for @viewListing.
-  ///
-  /// In en, this message translates to:
-  /// **'View listing'**
-  String get viewListing;
-
-  /// No description provided for @backToManageListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to manage listings'**
-  String get backToManageListings;
-
-  /// No description provided for @activeBoost.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost active'**
-  String get activeBoost;
-
-  /// No description provided for @activeBoostDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing is being prioritized until the promotion ends.'**
-  String get activeBoostDescription;
-
-  /// No description provided for @expiredBoost.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost expired'**
-  String get expiredBoost;
-
-  /// No description provided for @expiredBoostDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The promotion ended. Your listing remains publicly visible.'**
-  String get expiredBoostDescription;
-
-  /// No description provided for @boostUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost unavailable'**
-  String get boostUnavailable;
 
   /// No description provided for @boostUnavailableDescription.
   ///
@@ -2588,77 +1562,11 @@ abstract class AppLocalizations {
   /// **'Only active, approved listings can be boosted.'**
   String get boostUnavailableDescription;
 
-  /// No description provided for @boostAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost again'**
-  String get boostAgain;
-
-  /// No description provided for @boostPaymentFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment failed'**
-  String get boostPaymentFailed;
-
-  /// No description provided for @boostPaymentCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment cancelled'**
-  String get boostPaymentCancelled;
-
-  /// No description provided for @boostPaymentPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment verification pending'**
-  String get boostPaymentPending;
-
-  /// No description provided for @tryPaymentAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Try payment again'**
-  String get tryPaymentAgain;
-
-  /// No description provided for @manageListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage listings'**
-  String get manageListings;
-
   /// No description provided for @feedsTitle.
   ///
   /// In en, this message translates to:
   /// **'Feeds'**
   String get feedsTitle;
-
-  /// No description provided for @feedsComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Feeds are coming soon'**
-  String get feedsComingSoon;
-
-  /// No description provided for @newListing.
-  ///
-  /// In en, this message translates to:
-  /// **'New listing'**
-  String get newListing;
-
-  /// No description provided for @visibleStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Visible'**
-  String get visibleStatus;
-
-  /// No description provided for @pendingStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get pendingStatus;
-
-  /// No description provided for @hiddenStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden'**
-  String get hiddenStatus;
 
   /// No description provided for @soldStatus.
   ///
@@ -2666,47 +1574,11 @@ abstract class AppLocalizations {
   /// **'Sold'**
   String get soldStatus;
 
-  /// No description provided for @listingStatusCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} {status}'**
-  String listingStatusCount(int count, String status);
-
-  /// No description provided for @hideListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide'**
-  String get hideListing;
-
   /// No description provided for @markAsSold.
   ///
   /// In en, this message translates to:
   /// **'Mark as sold'**
   String get markAsSold;
-
-  /// No description provided for @deleteListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get deleteListing;
-
-  /// No description provided for @showAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Show again'**
-  String get showAgain;
-
-  /// No description provided for @pendingStatusNote.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing is being reviewed before it becomes visible.'**
-  String get pendingStatusNote;
-
-  /// No description provided for @hiddenStatusNote.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing is hidden and buyers cannot find it in search results.'**
-  String get hiddenStatusNote;
 
   /// No description provided for @soldStatusNote.
   ///
@@ -2719,18 +1591,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark listing as sold?'**
   String get markSoldTitle;
-
-  /// No description provided for @markSoldDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The listing will no longer be available to buyers.'**
-  String get markSoldDescription;
-
-  /// No description provided for @platformNoOrderPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'This action does not create an order or transaction. RoundStore does not process payment.'**
-  String get platformNoOrderPayment;
 
   /// No description provided for @cancel.
   ///
@@ -2756,47 +1616,17 @@ abstract class AppLocalizations {
   /// **'Pick a conversation'**
   String get messagesPickConversation;
 
-  /// No description provided for @listingDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing details'**
-  String get listingDetailTitle;
-
   /// No description provided for @galleryPosition.
   ///
   /// In en, this message translates to:
   /// **'{current} / {total}'**
   String galleryPosition(int current, int total);
 
-  /// No description provided for @listingLocationMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'⌖ District 1, Ho Chi Minh City · Posted 2 hours ago'**
-  String get listingLocationMeta;
-
-  /// No description provided for @usedGoodCondition.
-  ///
-  /// In en, this message translates to:
-  /// **'Used · Good condition'**
-  String get usedGoodCondition;
-
   /// No description provided for @productDescription.
   ///
   /// In en, this message translates to:
   /// **'Product description'**
   String get productDescription;
-
-  /// No description provided for @canonDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Canon AE-1 works well with an accurate light meter. Includes an FD 50mm f/1.8 lens, strap, and leather case. Available to inspect in District 1.'**
-  String get canonDescription;
-
-  /// No description provided for @sellerRatingMeta.
-  ///
-  /// In en, this message translates to:
-  /// **'★ 4.9 · 48 ratings · Quick response'**
-  String get sellerRatingMeta;
 
   /// No description provided for @similarListings.
   ///
@@ -2822,89 +1652,11 @@ abstract class AppLocalizations {
   /// **'Choose category'**
   String get chooseCategoryTitle;
 
-  /// No description provided for @categoryElectronicsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Electronics'**
-  String get categoryElectronicsTitle;
-
-  /// No description provided for @categoryElectronicsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Laptops, Cameras, Headphones,...'**
-  String get categoryElectronicsDesc;
-
-  /// No description provided for @categoryVehiclesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Vehicles'**
-  String get categoryVehiclesTitle;
-
-  /// No description provided for @categoryVehiclesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Motorbikes, Bicycles, Cars, Parts,...'**
-  String get categoryVehiclesDesc;
-
-  /// No description provided for @categoryFashionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fashion'**
-  String get categoryFashionTitle;
-
-  /// No description provided for @categoryFashionDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Clothes, Shoes, Bags,...'**
-  String get categoryFashionDesc;
-
-  /// No description provided for @categoryHomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get categoryHomeTitle;
-
-  /// No description provided for @categoryHomeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Furniture, Lighting, Kitchenware, Decor,...'**
-  String get categoryHomeDesc;
-
-  /// No description provided for @step1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos & Product'**
-  String get step1Title;
-
-  /// No description provided for @productPhotosInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Product photos · {count}/10'**
-  String productPhotosInfo(int count);
-
   /// No description provided for @coverImageHint.
   ///
   /// In en, this message translates to:
   /// **'First photo is cover · Tap a photo to set as cover'**
   String get coverImageHint;
-
-  /// No description provided for @productNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Product name'**
-  String get productNameLabel;
-
-  /// No description provided for @productNameMinLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Product name must be at least 5 characters'**
-  String get productNameMinLengthError;
-
-  /// No description provided for @categoryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get categoryLabel;
 
   /// No description provided for @conditionLabel.
   ///
@@ -2965,12 +1717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a sale price'**
   String get priceRequiredError;
-
-  /// No description provided for @sellerPersonal.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal'**
-  String get sellerPersonal;
 
   /// No description provided for @detailedInfoTitle.
   ///
@@ -3362,18 +2108,6 @@ abstract class AppLocalizations {
   /// **'{count} unread messages'**
   String unreadMessagesCount(int count);
 
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi there 👋'**
-  String get homeGreeting;
-
-  /// No description provided for @homeHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'What are you hunting for today?'**
-  String get homeHeadline;
-
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
@@ -3398,29 +2132,11 @@ abstract class AppLocalizations {
   /// **'Locating...'**
   String get homeAreaLocating;
 
-  /// No description provided for @homeForYouTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Picked for you'**
-  String get homeForYouTitle;
-
-  /// No description provided for @homeLatestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fresh listings'**
-  String get homeLatestTitle;
-
   /// No description provided for @homeSeeAll.
   ///
   /// In en, this message translates to:
   /// **'See all'**
   String get homeSeeAll;
-
-  /// No description provided for @homeFeaturedTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Hot'**
-  String get homeFeaturedTag;
 
   /// No description provided for @homeExchangeOnly.
   ///
@@ -3482,12 +2198,6 @@ abstract class AppLocalizations {
   /// **'This feature is coming soon'**
   String get featureComingSoon;
 
-  /// No description provided for @homeGreetingName.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi there, {name} 👋'**
-  String homeGreetingName(String name);
-
   /// No description provided for @homeLatestEmpty.
   ///
   /// In en, this message translates to:
@@ -3524,18 +2234,6 @@ abstract class AppLocalizations {
   /// **'Get notified when listed'**
   String get homeQuickWantedDesc;
 
-  /// No description provided for @homeQuickTrustedShops.
-  ///
-  /// In en, this message translates to:
-  /// **'Trusted shops'**
-  String get homeQuickTrustedShops;
-
-  /// No description provided for @homeQuickTrustedShopsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified and top rated'**
-  String get homeQuickTrustedShopsDesc;
-
   /// No description provided for @homeQuickFollowing.
   ///
   /// In en, this message translates to:
@@ -3545,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeQuickFollowingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Shops and people you follow'**
+  /// **'Partners and people you follow'**
   String get homeQuickFollowingDesc;
 
   /// No description provided for @homeBannerTooltip.
@@ -3553,12 +2251,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Promotion banner'**
   String get homeBannerTooltip;
-
-  /// No description provided for @productDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Product details'**
-  String get productDetailTitle;
 
   /// No description provided for @productLoadErrorTitle.
   ///
@@ -3638,18 +2330,6 @@ abstract class AppLocalizations {
   /// **'Hidden'**
   String get listingStatusHidden;
 
-  /// No description provided for @productSellerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Seller'**
-  String get productSellerTitle;
-
-  /// No description provided for @productSellerVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get productSellerVerified;
-
   /// No description provided for @productSellerNoReviews.
   ///
   /// In en, this message translates to:
@@ -3716,18 +2396,6 @@ abstract class AppLocalizations {
   /// **'Make offer'**
   String get productMakeOffer;
 
-  /// No description provided for @productBuyNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy now'**
-  String get productBuyNow;
-
-  /// No description provided for @productProposeExchange.
-  ///
-  /// In en, this message translates to:
-  /// **'Propose a swap'**
-  String get productProposeExchange;
-
   /// No description provided for @productEditListing.
   ///
   /// In en, this message translates to:
@@ -3737,7 +2405,7 @@ abstract class AppLocalizations {
   /// No description provided for @productBoost.
   ///
   /// In en, this message translates to:
-  /// **'Boost'**
+  /// **'Sell faster'**
   String get productBoost;
 
   /// No description provided for @productOfferTitle.
@@ -3764,47 +2432,11 @@ abstract class AppLocalizations {
   /// **'Enter an amount'**
   String get productOfferAmountHint;
 
-  /// No description provided for @productOfferInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter an amount greater than 0'**
-  String get productOfferInvalid;
-
   /// No description provided for @productOfferTooHigh.
   ///
   /// In en, this message translates to:
   /// **'Your offer cannot be higher than the asking price'**
   String get productOfferTooHigh;
-
-  /// No description provided for @productOfferSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Send offer'**
-  String get productOfferSubmit;
-
-  /// No description provided for @productOfferSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer sent. Continue the conversation with the seller here.'**
-  String get productOfferSent;
-
-  /// No description provided for @productOfferBelow.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent} below the asking price (-{difference})'**
-  String productOfferBelow(String percent, String difference);
-
-  /// No description provided for @productOfferAbove.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent} above the asking price (+{difference})'**
-  String productOfferAbove(String percent, String difference);
-
-  /// No description provided for @productOfferEqual.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as the asking price'**
-  String get productOfferEqual;
 
   /// No description provided for @productLiveTitle.
   ///
@@ -3841,12 +2473,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The seller just edited this listing.'**
   String get productLiveInfo;
-
-  /// No description provided for @productBuySent.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase request sent. The seller will reply in chat.'**
-  String get productBuySent;
 
   /// No description provided for @productActionFailed.
   ///
@@ -3896,12 +2522,6 @@ abstract class AppLocalizations {
   /// **'Update location'**
   String get nearbyRelocate;
 
-  /// No description provided for @nearbyFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get nearbyFilters;
-
   /// No description provided for @nearbyRadiusChip.
   ///
   /// In en, this message translates to:
@@ -3931,12 +2551,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap'**
   String get listingDealExchange;
-
-  /// No description provided for @listingSortTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort by'**
-  String get listingSortTitle;
 
   /// No description provided for @listingSortNearest.
   ///
@@ -4130,101 +2744,11 @@ abstract class AppLocalizations {
   /// **'You\'ve seen all results'**
   String get searchEndOfList;
 
-  /// No description provided for @searchShopsSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Shops'**
-  String get searchShopsSection;
-
-  /// No description provided for @searchUsersSection.
-  ///
-  /// In en, this message translates to:
-  /// **'People'**
-  String get searchUsersSection;
-
-  /// No description provided for @searchShopSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{followers} followers · {listings} listings'**
-  String searchShopSubtitle(int followers, int listings);
-
   /// No description provided for @searchUserSubtitle.
   ///
   /// In en, this message translates to:
   /// **'@{username} · {listings} listings'**
   String searchUserSubtitle(String username, int listings);
-
-  /// No description provided for @searchUserHasShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Has a trusted shop'**
-  String get searchUserHasShop;
-
-  /// No description provided for @searchShopStripTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Matching shops'**
-  String get searchShopStripTitle;
-
-  /// No description provided for @searchShopsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No shops match “{query}”'**
-  String searchShopsEmpty(String query);
-
-  /// No description provided for @searchUsersEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No people match “{query}”'**
-  String searchUsersEmpty(String query);
-
-  /// No description provided for @searchAccountsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Try the exact name, or type @ before a username.'**
-  String get searchAccountsEmptyBody;
-
-  /// No description provided for @areaSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search ward or province...'**
-  String get areaSearchHint;
-
-  /// No description provided for @areaMyLocationSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Use your current GPS location'**
-  String get areaMyLocationSubtitle;
-
-  /// No description provided for @areaRecentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recently chosen areas'**
-  String get areaRecentTitle;
-
-  /// No description provided for @areaWholeProvince.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole province / city'**
-  String get areaWholeProvince;
-
-  /// No description provided for @areaNoResultsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No matching area'**
-  String get areaNoResultsTitle;
-
-  /// No description provided for @areaNoResultsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another ward or province name.'**
-  String get areaNoResultsBody;
-
-  /// No description provided for @areaSearchErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t search areas'**
-  String get areaSearchErrorTitle;
 
   /// No description provided for @listingFilterTitle.
   ///
@@ -4363,12 +2887,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}M'**
   String priceMillions(String value);
-
-  /// No description provided for @categoryDetailSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get categoryDetailSearch;
 
   /// No description provided for @categoryDetailEmptyTitle.
   ///
@@ -4868,390 +3386,6 @@ abstract class AppLocalizations {
   /// **'Nationwide'**
   String get areaNationwide;
 
-  /// No description provided for @areaNationwideSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Any area, listings from anywhere'**
-  String get areaNationwideSubtitle;
-
-  /// No description provided for @trustedShopsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Trusted shops'**
-  String get trustedShopsTitle;
-
-  /// No description provided for @trustedShopsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Genuine stores verified by RoundStore'**
-  String get trustedShopsSubtitle;
-
-  /// No description provided for @trustedShopsAllCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get trustedShopsAllCategories;
-
-  /// No description provided for @trustedShopsOfficialTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Official brands'**
-  String get trustedShopsOfficialTitle;
-
-  /// No description provided for @trustedShopsCertifiedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore certified'**
-  String get trustedShopsCertifiedTitle;
-
-  /// No description provided for @trustedShopsShowcaseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop by brand'**
-  String get trustedShopsShowcaseTitle;
-
-  /// No description provided for @trustedShopsShowcaseSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Picks from the most followed shops'**
-  String get trustedShopsShowcaseSubtitle;
-
-  /// No description provided for @trustedShopsViewShop.
-  ///
-  /// In en, this message translates to:
-  /// **'View shop'**
-  String get trustedShopsViewShop;
-
-  /// No description provided for @trustedShopsAllProductsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'All products'**
-  String get trustedShopsAllProductsTitle;
-
-  /// No description provided for @trustedShopsAllProductsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'From every verified shop'**
-  String get trustedShopsAllProductsSubtitle;
-
-  /// No description provided for @trustedShopsEndOfList.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve seen every product from trusted shops'**
-  String get trustedShopsEndOfList;
-
-  /// No description provided for @trustedShopsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No trusted shops here yet'**
-  String get trustedShopsEmptyTitle;
-
-  /// No description provided for @trustedShopsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified shops in this category will show up here.'**
-  String get trustedShopsEmptyBody;
-
-  /// No description provided for @trustedShopsLoadErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load trusted shops'**
-  String get trustedShopsLoadErrorTitle;
-
-  /// No description provided for @trustedShopsFamousTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Famous brands'**
-  String get trustedShopsFamousTitle;
-
-  /// No description provided for @trustedShopsFamousSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Official stores of big-name brands'**
-  String get trustedShopsFamousSubtitle;
-
-  /// No description provided for @trustedShopsNewReleasesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hot new releases'**
-  String get trustedShopsNewReleasesTitle;
-
-  /// No description provided for @trustedShopsNewReleasesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fresh launches from famous brands'**
-  String get trustedShopsNewReleasesSubtitle;
-
-  /// No description provided for @trustedShopsNewReleaseTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Just launched'**
-  String get trustedShopsNewReleaseTag;
-
-  /// No description provided for @trustedShopsLaunchedDaysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Launched today} =1{Launched yesterday} other{Launched {count} days ago}}'**
-  String trustedShopsLaunchedDaysAgo(int count);
-
-  /// No description provided for @trustedShopsNewShopsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New stores'**
-  String get trustedShopsNewShopsTitle;
-
-  /// No description provided for @trustedShopsNewShopsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shops RoundStore verified recently'**
-  String get trustedShopsNewShopsSubtitle;
-
-  /// No description provided for @trustedShopsNavFamous.
-  ///
-  /// In en, this message translates to:
-  /// **'Brands'**
-  String get trustedShopsNavFamous;
-
-  /// No description provided for @trustedShopsNavNewReleases.
-  ///
-  /// In en, this message translates to:
-  /// **'New releases'**
-  String get trustedShopsNavNewReleases;
-
-  /// No description provided for @trustedShopsNavNewShops.
-  ///
-  /// In en, this message translates to:
-  /// **'New stores'**
-  String get trustedShopsNavNewShops;
-
-  /// No description provided for @trustedShopsNavShowcases.
-  ///
-  /// In en, this message translates to:
-  /// **'By brand'**
-  String get trustedShopsNavShowcases;
-
-  /// No description provided for @trustedShopsNavAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All products'**
-  String get trustedShopsNavAll;
-
-  /// No description provided for @trustedShopsSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get trustedShopsSeeAll;
-
-  /// No description provided for @shopDetailEventsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop events'**
-  String get shopDetailEventsTitle;
-
-  /// No description provided for @shopDetailEventsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Promotions approved by RoundStore'**
-  String get shopDetailEventsSubtitle;
-
-  /// No description provided for @shopVerificationOfficial.
-  ///
-  /// In en, this message translates to:
-  /// **'Official'**
-  String get shopVerificationOfficial;
-
-  /// No description provided for @shopVerificationCertified.
-  ///
-  /// In en, this message translates to:
-  /// **'Certified'**
-  String get shopVerificationCertified;
-
-  /// No description provided for @shopVerificationOfficialDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The brand\'s own store or its authorised distributor, selling genuine goods with brand warranty.'**
-  String get shopVerificationOfficialDesc;
-
-  /// No description provided for @shopVerificationCertifiedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore checked this shop\'s business licence, address and trading history before certifying it.'**
-  String get shopVerificationCertifiedDesc;
-
-  /// No description provided for @shopVerificationSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'About verified shops'**
-  String get shopVerificationSheetTitle;
-
-  /// No description provided for @shopVerificationSheetSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Only shops that pass one of these checks appear in Trusted shops'**
-  String get shopVerificationSheetSubtitle;
-
-  /// No description provided for @shopVerificationSheetNote.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.'**
-  String get shopVerificationSheetNote;
-
-  /// No description provided for @shopCertificateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop certificate'**
-  String get shopCertificateTitle;
-
-  /// No description provided for @shopCertificateCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate no.'**
-  String get shopCertificateCode;
-
-  /// No description provided for @shopVerifiedSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified on'**
-  String get shopVerifiedSince;
-
-  /// No description provided for @shopVerifiedSinceShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified {date}'**
-  String shopVerifiedSinceShort(String date);
-
-  /// No description provided for @shopFollow.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow'**
-  String get shopFollow;
-
-  /// No description provided for @shopMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Message the shop'**
-  String get shopMessage;
-
-  /// No description provided for @shopMessageFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t open the chat. Please try again.'**
-  String get shopMessageFailed;
-
-  /// No description provided for @shopFollowing.
-  ///
-  /// In en, this message translates to:
-  /// **'Following'**
-  String get shopFollowing;
-
-  /// No description provided for @shopFollowerCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} followers'**
-  String shopFollowerCount(String count);
-
-  /// No description provided for @shopListingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 product} other{{count} products}}'**
-  String shopListingCount(int count);
-
-  /// No description provided for @shopRatingCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} reviews'**
-  String shopRatingCount(String count);
-
-  /// No description provided for @shopFollowersLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Followers'**
-  String get shopFollowersLabel;
-
-  /// No description provided for @shopProductsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Products'**
-  String get shopProductsLabel;
-
-  /// No description provided for @shopWeekday.
-  ///
-  /// In en, this message translates to:
-  /// **'{day, select, 1{Monday} 2{Tuesday} 3{Wednesday} 4{Thursday} 5{Friday} 6{Saturday} other{Sunday}}'**
-  String shopWeekday(String day);
-
-  /// No description provided for @shopOpenNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Open now · Closes at {time}'**
-  String shopOpenNow(String time);
-
-  /// No description provided for @shopOpensToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed · Opens at {time}'**
-  String shopOpensToday(String time);
-
-  /// No description provided for @shopOpensOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed · Opens {day} at {time}'**
-  String shopOpensOn(String time, String day);
-
-  /// No description provided for @shopDescriptionMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Show more'**
-  String get shopDescriptionMore;
-
-  /// No description provided for @shopDescriptionLess.
-  ///
-  /// In en, this message translates to:
-  /// **'Show less'**
-  String get shopDescriptionLess;
-
-  /// No description provided for @shopDetailProductsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Products for sale'**
-  String get shopDetailProductsTitle;
-
-  /// No description provided for @shopDetailEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No products yet'**
-  String get shopDetailEmptyTitle;
-
-  /// No description provided for @shopDetailEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow this shop to hear about new products first.'**
-  String get shopDetailEmptyBody;
-
-  /// No description provided for @shopDetailEndOfList.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve seen every product from this shop'**
-  String get shopDetailEndOfList;
-
-  /// No description provided for @shopDetailLoadErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load this shop'**
-  String get shopDetailLoadErrorTitle;
-
-  /// No description provided for @postingQuotaPersonalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Posting allowance'**
-  String get postingQuotaPersonalTitle;
-
-  /// No description provided for @postingQuotaBannerMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Each item group has {min} to {max} free submissions per period. Base display time is {days} days, depending on the category.'**
-  String postingQuotaBannerMessage(int min, int max, int days);
-
   /// No description provided for @postingRulesAction.
   ///
   /// In en, this message translates to:
@@ -5269,12 +3403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All {limit} submissions used'**
   String postingQuotaFull(int limit);
-
-  /// No description provided for @postingQuotaLastSlot.
-  ///
-  /// In en, this message translates to:
-  /// **'1 slot left'**
-  String get postingQuotaLastSlot;
 
   /// No description provided for @postingQuotaRemainingInCategory.
   ///
@@ -5300,30 +3428,6 @@ abstract class AppLocalizations {
   /// **'How to get more submissions'**
   String get postingLimitWaysTitle;
 
-  /// No description provided for @postingLimitTipSold.
-  ///
-  /// In en, this message translates to:
-  /// **'Marking a listing as sold does not restore a submission.'**
-  String get postingLimitTipSold;
-
-  /// No description provided for @postingLimitTipHide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hiding a listing does not restore a submission. Showing it again uses no extra submission.'**
-  String get postingLimitTipHide;
-
-  /// No description provided for @postingLimitTipExpire.
-  ///
-  /// In en, this message translates to:
-  /// **'Listings expire after {days} days and are hidden; reactivating one counts as a new submission.'**
-  String postingLimitTipExpire(int days);
-
-  /// No description provided for @manageMyListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage my listings'**
-  String get manageMyListings;
-
   /// No description provided for @chooseAnotherCategory.
   ///
   /// In en, this message translates to:
@@ -5342,53 +3446,11 @@ abstract class AppLocalizations {
   /// **'Based on item group and Business plan'**
   String get postingRulesSubtitle;
 
-  /// No description provided for @postingRuleLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Each item group has {min} to {max} free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.'**
-  String postingRuleLimit(int min, int max);
-
-  /// No description provided for @postingRuleCounted.
-  ///
-  /// In en, this message translates to:
-  /// **'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.'**
-  String get postingRuleCounted;
-
-  /// No description provided for @postingRuleDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Base display time is {days} days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.'**
-  String postingRuleDuration(int days);
-
-  /// No description provided for @postingRuleFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.'**
-  String get postingRuleFree;
-
   /// No description provided for @postingRulePersonalUse.
   ///
   /// In en, this message translates to:
-  /// **'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.'**
+  /// **'Both Personal and Professional accounts can buy Business plans. Feeds posts do not use listing allowances.'**
   String get postingRulePersonalUse;
-
-  /// No description provided for @postingRuleBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade your Business plan for more submissions in each item group.'**
-  String postingRuleBusiness(int limit);
-
-  /// No description provided for @homeGreetingPro.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello seller {name} 👋'**
-  String homeGreetingPro(String name);
-
-  /// No description provided for @homeGreetingShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi shop owner {name} 👋'**
-  String homeGreetingShop(String name);
 
   /// No description provided for @planPersonal.
   ///
@@ -5441,7 +3503,7 @@ abstract class AppLocalizations {
   /// No description provided for @quickActionPoster.
   ///
   /// In en, this message translates to:
-  /// **'Shop poster'**
+  /// **'Poster'**
   String get quickActionPoster;
 
   /// No description provided for @quickActionBoost.
@@ -5455,318 +3517,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights'**
   String get quickActionStats;
-
-  /// No description provided for @quickActionShopManage.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage shop'**
-  String get quickActionShopManage;
-
-  /// No description provided for @trustedShopsFamousEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Official'**
-  String get trustedShopsFamousEyebrow;
-
-  /// No description provided for @trustedShopsNewReleasesEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Just launched'**
-  String get trustedShopsNewReleasesEyebrow;
-
-  /// No description provided for @trustedShopsNewShopsEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Newly verified'**
-  String get trustedShopsNewShopsEyebrow;
-
-  /// No description provided for @trustedShopsShowcaseEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'By brand'**
-  String get trustedShopsShowcaseEyebrow;
-
-  /// No description provided for @trustedShopsAllProductsEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore'**
-  String get trustedShopsAllProductsEyebrow;
-
-  /// No description provided for @feedsComposePrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s on your mind? Share an item or ask the community'**
-  String get feedsComposePrompt;
-
-  /// No description provided for @postAudienceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Who can see this post?'**
-  String get postAudienceTitle;
-
-  /// No description provided for @postAudienceEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get postAudienceEveryone;
-
-  /// No description provided for @postAudienceEveryoneDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone on RoundStore can see it'**
-  String get postAudienceEveryoneDesc;
-
-  /// No description provided for @postAudienceFollowers.
-  ///
-  /// In en, this message translates to:
-  /// **'Followers'**
-  String get postAudienceFollowers;
-
-  /// No description provided for @postAudienceFollowersDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Only people who follow you'**
-  String get postAudienceFollowersDesc;
-
-  /// No description provided for @postAudienceOnlyMe.
-  ///
-  /// In en, this message translates to:
-  /// **'Only me'**
-  String get postAudienceOnlyMe;
-
-  /// No description provided for @postAudienceOnlyMeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved privately on your page'**
-  String get postAudienceOnlyMeDesc;
-
-  /// No description provided for @postComposerSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Post'**
-  String get postComposerSubmit;
-
-  /// No description provided for @postComposerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Share an item, a buying tip or ask the community...'**
-  String get postComposerHint;
-
-  /// No description provided for @postComposerRemovePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove photo'**
-  String get postComposerRemovePhoto;
-
-  /// No description provided for @postComposerCover.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover'**
-  String get postComposerCover;
-
-  /// No description provided for @postComposerListingTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing'**
-  String get postComposerListingTag;
-
-  /// No description provided for @postComposerRemoveAttachment.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get postComposerRemoveAttachment;
-
-  /// No description provided for @postComposerWithOne.
-  ///
-  /// In en, this message translates to:
-  /// **'With {name}'**
-  String postComposerWithOne(String name);
-
-  /// No description provided for @postComposerWithMany.
-  ///
-  /// In en, this message translates to:
-  /// **'With {name} and {count} others'**
-  String postComposerWithMany(String name, int count);
-
-  /// No description provided for @postComposerBackground.
-  ///
-  /// In en, this message translates to:
-  /// **'Background colour'**
-  String get postComposerBackground;
-
-  /// No description provided for @postComposerBackgroundDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Background colours are for short posts without photos'**
-  String get postComposerBackgroundDisabled;
-
-  /// No description provided for @postComposerNoBackground.
-  ///
-  /// In en, this message translates to:
-  /// **'No background'**
-  String get postComposerNoBackground;
-
-  /// No description provided for @postComposerAttachListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Attach listing'**
-  String get postComposerAttachListing;
-
-  /// No description provided for @postComposerAttachListingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Show one of your listings in this post'**
-  String get postComposerAttachListingHint;
-
-  /// No description provided for @postComposerTopic.
-  ///
-  /// In en, this message translates to:
-  /// **'Topic'**
-  String get postComposerTopic;
-
-  /// No description provided for @postComposerTopicHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Helps the right people find your post'**
-  String get postComposerTopicHint;
-
-  /// No description provided for @postComposerTagFriends.
-  ///
-  /// In en, this message translates to:
-  /// **'Tag people'**
-  String get postComposerTagFriends;
-
-  /// No description provided for @postComposerTagFriendsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'People you follow'**
-  String get postComposerTagFriendsHint;
-
-  /// No description provided for @postComposerTaggedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} tagged'**
-  String postComposerTaggedCount(int count);
-
-  /// No description provided for @postComposerEmoji.
-  ///
-  /// In en, this message translates to:
-  /// **'Emoji'**
-  String get postComposerEmoji;
-
-  /// No description provided for @postComposerPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos'**
-  String get postComposerPhoto;
-
-  /// No description provided for @postComposerVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'Video'**
-  String get postComposerVideo;
-
-  /// No description provided for @postComposerLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Link'**
-  String get postComposerLink;
-
-  /// No description provided for @postComposerLinkHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste a web link to share'**
-  String get postComposerLinkHint;
-
-  /// No description provided for @postComposerLinkInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'This link doesn\'t look right'**
-  String get postComposerLinkInvalid;
-
-  /// No description provided for @postComposerLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Location'**
-  String get postComposerLocation;
-
-  /// No description provided for @postComposerTakePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Take photo'**
-  String get postComposerTakePhoto;
-
-  /// No description provided for @postComposerOpenGallery.
-  ///
-  /// In en, this message translates to:
-  /// **'Gallery'**
-  String get postComposerOpenGallery;
-
-  /// No description provided for @postComposerDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get postComposerDone;
-
-  /// No description provided for @postComposerLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load post options, trying again'**
-  String get postComposerLoadError;
-
-  /// No description provided for @postComposerDiscardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard this post?'**
-  String get postComposerDiscardTitle;
-
-  /// No description provided for @postComposerDiscardMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'What you\'ve written won\'t be saved'**
-  String get postComposerDiscardMessage;
-
-  /// No description provided for @postComposerKeepEditing.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep writing'**
-  String get postComposerKeepEditing;
-
-  /// No description provided for @postComposerDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard post'**
-  String get postComposerDiscard;
-
-  /// No description provided for @postComposerPhotoLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'You can add up to {count} photos'**
-  String postComposerPhotoLimit(int count);
-
-  /// No description provided for @postComposerPhotoPermission.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore needs photo access. Please allow it in Settings.'**
-  String get postComposerPhotoPermission;
-
-  /// No description provided for @postComposerNoListings.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no active listings to attach yet'**
-  String get postComposerNoListings;
-
-  /// No description provided for @postComposerError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t publish your post, please try again'**
-  String get postComposerError;
-
-  /// No description provided for @postComposerPosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Your post is live on the feed'**
-  String get postComposerPosted;
 
   /// No description provided for @authSessionExpired.
   ///
@@ -6110,42 +3860,6 @@ abstract class AppLocalizations {
   /// **'Buy points'**
   String get creditTopupAction;
 
-  /// No description provided for @creditUsesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Use points to'**
-  String get creditUsesTitle;
-
-  /// No description provided for @creditUsePostMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Post more'**
-  String get creditUsePostMore;
-
-  /// No description provided for @creditUseBoost.
-  ///
-  /// In en, this message translates to:
-  /// **'Boost a listing'**
-  String get creditUseBoost;
-
-  /// No description provided for @creditUseUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade plan'**
-  String get creditUseUpgrade;
-
-  /// No description provided for @creditRecentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get creditRecentTitle;
-
-  /// No description provided for @creditSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get creditSeeAll;
-
   /// No description provided for @creditEmptyHistory.
   ///
   /// In en, this message translates to:
@@ -6308,18 +4022,6 @@ abstract class AppLocalizations {
   /// **'Payment method'**
   String get creditPayMethodTitle;
 
-  /// No description provided for @creditMethodZalopay.
-  ///
-  /// In en, this message translates to:
-  /// **'ZaloPay'**
-  String get creditMethodZalopay;
-
-  /// No description provided for @creditMethodZalopayDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'ZaloPay wallet, local ATM card or international card.'**
-  String get creditMethodZalopayDesc;
-
   /// No description provided for @creditMethodVietqr.
   ///
   /// In en, this message translates to:
@@ -6350,16 +4052,10 @@ abstract class AppLocalizations {
   /// **'Pay {price}'**
   String creditPayAction(String price);
 
-  /// No description provided for @creditPayZalopayTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with ZaloPay'**
-  String get creditPayZalopayTitle;
-
   /// No description provided for @creditPayBankTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bank transfer'**
+  /// **'VietQR bank transfer'**
   String get creditPayBankTitle;
 
   /// No description provided for @creditOrderCode.
@@ -6367,54 +4063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order code'**
   String get creditOrderCode;
-
-  /// No description provided for @creditGatewayNotConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'ZaloPay is skipped (debug mode or no server keys). Use the buttons below to simulate the result.'**
-  String get creditGatewayNotConnected;
-
-  /// No description provided for @creditOpenGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Open ZaloPay checkout'**
-  String get creditOpenGateway;
-
-  /// No description provided for @creditGatewayOpenFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open ZaloPay. Install the ZaloPay app or a web browser, then tap the button to try again.'**
-  String get creditGatewayOpenFailed;
-
-  /// No description provided for @creditGatewayOpening.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening ZaloPay...'**
-  String get creditGatewayOpening;
-
-  /// No description provided for @creditZaloPayNotInstalled.
-  ///
-  /// In en, this message translates to:
-  /// **'The ZaloPay app is not installed (test mode: ZaloPay sandbox). Install it and tap Open ZaloPay, or pay on the ZaloPay web page.'**
-  String get creditZaloPayNotInstalled;
-
-  /// No description provided for @creditOpenZaloPayApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Open ZaloPay app'**
-  String get creditOpenZaloPayApp;
-
-  /// No description provided for @creditOpenGatewayWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay on the ZaloPay web page'**
-  String get creditOpenGatewayWeb;
-
-  /// No description provided for @creditWaitingGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish paying on the ZaloPay page, then come back here. Your points update automatically.'**
-  String get creditWaitingGateway;
 
   /// No description provided for @creditSimulateTitle.
   ///
@@ -6578,12 +4226,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong, please try again.'**
   String get creditErrorGeneric;
 
-  /// No description provided for @creditErrorCancelUnconfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t cancel yet: ZaloPay hasn\'t confirmed whether this order was paid. Try again in a few minutes. If you paid, your points will be added.'**
-  String get creditErrorCancelUnconfirmed;
-
   /// No description provided for @creditPackagesError.
   ///
   /// In en, this message translates to:
@@ -6656,29 +4298,11 @@ abstract class AppLocalizations {
   /// **'Or wait for more free submissions'**
   String get postingFreeWaysTitle;
 
-  /// No description provided for @postingQuotaTotalUsage.
-  ///
-  /// In en, this message translates to:
-  /// **'{used}/{limit} free submissions used this period'**
-  String postingQuotaTotalUsage(int used, int limit);
-
   /// No description provided for @postingQuotaPaidHint.
   ///
   /// In en, this message translates to:
   /// **'Out of submissions? Post more with points, from {credits} points per listing.'**
   String postingQuotaPaidHint(int credits);
-
-  /// No description provided for @accExpiresIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days left'**
-  String accExpiresIn(int days);
-
-  /// No description provided for @accExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get accExpired;
 
   /// No description provided for @accReactivate.
   ///
@@ -6698,29 +4322,11 @@ abstract class AppLocalizations {
   /// **'Extend listing'**
   String get accExtend;
 
-  /// No description provided for @accExtendMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Show this listing for {days} more days for {credits} points. Points are spent right away, no new review needed.'**
-  String accExtendMessage(int days, int credits);
-
   /// No description provided for @accExtendPay.
   ///
   /// In en, this message translates to:
   /// **'Extend · {credits} points'**
   String accExtendPay(int credits);
-
-  /// No description provided for @accExtendTooEarly.
-  ///
-  /// In en, this message translates to:
-  /// **'You can extend once {days} days or fewer are left.'**
-  String accExtendTooEarly(int days);
-
-  /// No description provided for @accExtended.
-  ///
-  /// In en, this message translates to:
-  /// **'Listing extended'**
-  String get accExtended;
 
   /// No description provided for @postingPayReactivate.
   ///
@@ -6896,96 +4502,6 @@ abstract class AppLocalizations {
   /// **'Active until {date}'**
   String plansCurrentUntil(String date);
 
-  /// No description provided for @plansFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get plansFree;
-
-  /// No description provided for @plansPersonalBenefitFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free submissions by item group, allocated monthly or quarterly'**
-  String get plansPersonalBenefitFree;
-
-  /// No description provided for @plansPersonalBenefitPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Post extra listings with points when the allowance is used up'**
-  String get plansPersonalBenefitPay;
-
-  /// No description provided for @plansPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'{price} points / month'**
-  String plansPrice(int price);
-
-  /// No description provided for @plansBenefitActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Submissions are allocated by item group monthly or quarterly'**
-  String plansBenefitActive(int count);
-
-  /// No description provided for @plansBenefitDaily.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {count} listing submissions per day'**
-  String plansBenefitDaily(int count);
-
-  /// No description provided for @plansBenefitDrafts.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep {count} drafts'**
-  String plansBenefitDrafts(int count);
-
-  /// No description provided for @plansBenefitBoosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Bump pricing follows the category group and Business plan discounts'**
-  String plansBenefitBoosts(int count);
-
-  /// No description provided for @plansBenefitBoostDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off Bump'**
-  String plansBenefitBoostDiscount(int percent);
-
-  /// No description provided for @plansBenefitPriority.
-  ///
-  /// In en, this message translates to:
-  /// **'Service discounts with your Business plan'**
-  String get plansBenefitPriority;
-
-  /// No description provided for @plansTaglinePersonal.
-  ///
-  /// In en, this message translates to:
-  /// **'Free submissions by item group'**
-  String get plansTaglinePersonal;
-
-  /// No description provided for @plansTaglineBasic.
-  ///
-  /// In en, this message translates to:
-  /// **'For regular sellers'**
-  String get plansTaglineBasic;
-
-  /// No description provided for @plansTaglineShop.
-  ///
-  /// In en, this message translates to:
-  /// **'The highest Business plan allowances and discounts'**
-  String get plansTaglineShop;
-
-  /// No description provided for @plansPriceUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'points / month'**
-  String get plansPriceUnit;
-
-  /// No description provided for @plansFreeForever.
-  ///
-  /// In en, this message translates to:
-  /// **'Free forever'**
-  String get plansFreeForever;
-
   /// No description provided for @plansBuy.
   ///
   /// In en, this message translates to:
@@ -7052,18 +4568,6 @@ abstract class AppLocalizations {
   /// **'Active until'**
   String get plansCheckoutUntil;
 
-  /// No description provided for @plansCheckoutCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Applies to'**
-  String get plansCheckoutCategory;
-
-  /// No description provided for @plansCheckoutCategoryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'All categories and item groups.'**
-  String get plansCheckoutCategoryHint;
-
   /// No description provided for @plansCredits.
   ///
   /// In en, this message translates to:
@@ -7124,12 +4628,6 @@ abstract class AppLocalizations {
   /// **'Put on Spotlight'**
   String get featureAction;
 
-  /// No description provided for @featureSheetMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.'**
-  String get featureSheetMessage;
-
   /// No description provided for @featureDays.
   ///
   /// In en, this message translates to:
@@ -7153,12 +4651,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This listing is on Spotlight until {date}.'**
   String featureRunning(String date);
-
-  /// No description provided for @featureUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Only visible listings can go on Spotlight.'**
-  String get featureUnavailable;
 
   /// No description provided for @featureNoOptions.
   ///
@@ -7442,12 +4934,6 @@ abstract class AppLocalizations {
   /// **'Recent promotions'**
   String get promoHistoryTitle;
 
-  /// No description provided for @promoHistoryEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing hasn\'t been promoted yet.'**
-  String get promoHistoryEmpty;
-
   /// No description provided for @promoHistoryFeature.
   ///
   /// In en, this message translates to:
@@ -7477,18 +4963,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{left} points left in your wallet after paying.'**
   String promoBalanceAfter(int left);
-
-  /// No description provided for @promoPickTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a listing to promote'**
-  String get promoPickTitle;
-
-  /// No description provided for @promoPickSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Only visible listings can be boosted or put on Spotlight'**
-  String get promoPickSubtitle;
 
   /// No description provided for @promoPickEmpty.
   ///
@@ -7610,29 +5084,11 @@ abstract class AppLocalizations {
   /// **'Insights'**
   String get insTitle;
 
-  /// No description provided for @insRangeDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days'**
-  String insRangeDays(int days);
-
   /// No description provided for @insViews.
   ///
   /// In en, this message translates to:
   /// **'Views'**
   String get insViews;
-
-  /// No description provided for @insSaves.
-  ///
-  /// In en, this message translates to:
-  /// **'Saves'**
-  String get insSaves;
-
-  /// No description provided for @insChats.
-  ///
-  /// In en, this message translates to:
-  /// **'People who messaged'**
-  String get insChats;
 
   /// No description provided for @insUp.
   ///
@@ -7652,29 +5108,11 @@ abstract class AppLocalizations {
   /// **'Same as previous period'**
   String get insSame;
 
-  /// No description provided for @insNew.
-  ///
-  /// In en, this message translates to:
-  /// **'None in previous period'**
-  String get insNew;
-
   /// No description provided for @insChartTitle.
   ///
   /// In en, this message translates to:
   /// **'Views per day'**
   String get insChartTitle;
-
-  /// No description provided for @insChartEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No views in this period yet.'**
-  String get insChartEmpty;
-
-  /// No description provided for @insChartDay.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}: {views} views · {saves} saves'**
-  String insChartDay(String date, int views, int saves);
 
   /// No description provided for @insChartHint.
   ///
@@ -7682,47 +5120,11 @@ abstract class AppLocalizations {
   /// **'Tap a bar to see that day'**
   String get insChartHint;
 
-  /// No description provided for @insListingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Listings'**
-  String get insListingsTitle;
-
-  /// No description provided for @insActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get insActive;
-
-  /// No description provided for @insPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get insPending;
-
-  /// No description provided for @insHidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden'**
-  String get insHidden;
-
-  /// No description provided for @insSold.
-  ///
-  /// In en, this message translates to:
-  /// **'Sold'**
-  String get insSold;
-
   /// No description provided for @insTopTitle.
   ///
   /// In en, this message translates to:
   /// **'Most viewed listings'**
   String get insTopTitle;
-
-  /// No description provided for @insTopStats.
-  ///
-  /// In en, this message translates to:
-  /// **'{views} views · {saves} saves'**
-  String insTopStats(int views, int saves);
 
   /// No description provided for @insTopEmpty.
   ///
@@ -7730,58 +5132,22 @@ abstract class AppLocalizations {
   /// **'No visible listings yet.'**
   String get insTopEmpty;
 
-  /// No description provided for @insTipsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tips'**
-  String get insTipsTitle;
-
-  /// No description provided for @insTipBoost.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{title}\" is your most viewed listing. Boost it to stay on top.'**
-  String insTipBoost(String title);
-
-  /// No description provided for @insTipExpiring.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} listings expire within 7 days. Extend them so they stay visible.'**
-  String insTipExpiring(int count);
-
-  /// No description provided for @insTipNoViews.
-  ///
-  /// In en, this message translates to:
-  /// **'No views yet: clear photos, a specific title and a fair price help people notice your listings.'**
-  String get insTipNoViews;
-
-  /// No description provided for @insPromotions.
-  ///
-  /// In en, this message translates to:
-  /// **'This period: {boosts} boosts · {features} Spotlight'**
-  String insPromotions(int boosts, int features);
-
   /// No description provided for @insLoadError.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t load insights'**
   String get insLoadError;
 
-  /// No description provided for @insViewsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily views are recorded from 11/11/2026.'**
-  String get insViewsNote;
-
   /// No description provided for @spTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop posters'**
+  /// **'Partner posters'**
   String get spTitle;
 
   /// No description provided for @spCreate.
   ///
   /// In en, this message translates to:
-  /// **'New poster'**
+  /// **'Book a poster'**
   String get spCreate;
 
   /// No description provided for @spLoadError.
@@ -7790,28 +5156,16 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load posters'**
   String get spLoadError;
 
-  /// No description provided for @spNoShopTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You don\'t have a shop page yet'**
-  String get spNoShopTitle;
-
-  /// No description provided for @spNoShopBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters appear on your shop page and on Trusted shops, so you need a shop page first.'**
-  String get spNoShopBody;
-
   /// No description provided for @spPartnerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Posters for Shop Professional'**
+  /// **'Posters are for RoundStore Partners'**
   String get spPartnerTitle;
 
   /// No description provided for @spPartnerBody.
   ///
   /// In en, this message translates to:
-  /// **'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.'**
+  /// **'Become a RoundStore Partner to book posters on the home banner. Approved posters run until their end date.'**
   String get spPartnerBody;
 
   /// No description provided for @spSlots.
@@ -7823,31 +5177,25 @@ abstract class AppLocalizations {
   /// No description provided for @spMonthly.
   ///
   /// In en, this message translates to:
-  /// **'Sent this month'**
+  /// **'Booked this month'**
   String get spMonthly;
-
-  /// No description provided for @spUnverified.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop isn\'t verified yet, so approved posters show on your shop page but not on Trusted shops.'**
-  String get spUnverified;
 
   /// No description provided for @spCooldown.
   ///
   /// In en, this message translates to:
-  /// **'You can\'t send posters until {date} because several were rejected.'**
+  /// **'You can\'t book posters until {date} because posters were rejected several times.'**
   String spCooldown(String date);
 
   /// No description provided for @spRules.
   ///
   /// In en, this message translates to:
-  /// **'1200×600 image (2:1), runs {min} to {max} days. Reviewed within about 24 hours.'**
-  String spRules(int min, int max);
+  /// **'1200×600 image (2:1). The home page has {slots} poster slots, first come first served. Credits are held when you submit and charged on approval; rejected or cancelled before start is fully refunded.'**
+  String spRules(int slots);
 
   /// No description provided for @spMonthlyFull.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve sent all {limit} posters for this month.'**
+  /// **'You\'ve booked all {limit} posters for this month.'**
   String spMonthlyFull(int limit);
 
   /// No description provided for @spFilterAll.
@@ -7901,7 +5249,7 @@ abstract class AppLocalizations {
   /// No description provided for @spEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Create your first poster to promote a shop campaign.'**
+  /// **'Book your first poster to promote your deals on the home page.'**
   String get spEmptyBody;
 
   /// No description provided for @spEmptyFilter.
@@ -7913,14 +5261,8 @@ abstract class AppLocalizations {
   /// No description provided for @spDates.
   ///
   /// In en, this message translates to:
-  /// **'{start} – {end} · {days} days'**
-  String spDates(String start, String end, int days);
-
-  /// No description provided for @spOpensShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens your shop page'**
-  String get spOpensShop;
+  /// **'{start} – {end} · {days} days · {price} credits'**
+  String spDates(String start, String end, int days, int price);
 
   /// No description provided for @spOpensListing.
   ///
@@ -7949,7 +5291,7 @@ abstract class AppLocalizations {
   /// No description provided for @spReasonBrandMisuse.
   ///
   /// In en, this message translates to:
-  /// **'Uses a brand or logo that isn\'t yours'**
+  /// **'Uses a logo or brand the Partner doesn\'t own'**
   String get spReasonBrandMisuse;
 
   /// No description provided for @spReasonProhibited.
@@ -7976,12 +5318,6 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get spEdit;
 
-  /// No description provided for @spResubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit and resend'**
-  String get spResubmit;
-
   /// No description provided for @spStop.
   ///
   /// In en, this message translates to:
@@ -7991,7 +5327,7 @@ abstract class AppLocalizations {
   /// No description provided for @spCancel.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw'**
+  /// **'Cancel and refund'**
   String get spCancel;
 
   /// No description provided for @spStopTitle.
@@ -8003,20 +5339,20 @@ abstract class AppLocalizations {
   /// No description provided for @spStopBody.
   ///
   /// In en, this message translates to:
-  /// **'The poster stops showing right away and can\'t be restarted.'**
+  /// **'The poster stops right away, can\'t be restarted and isn\'t refunded.'**
   String get spStopBody;
 
   /// No description provided for @spCancelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw this poster?'**
+  /// **'Cancel this poster?'**
   String get spCancelTitle;
 
   /// No description provided for @spCancelBody.
   ///
   /// In en, this message translates to:
-  /// **'It still counts toward this month\'s posters.'**
-  String get spCancelBody;
+  /// **'The poster hasn\'t started, so you get all {price} credits back and the slot is released.'**
+  String spCancelBody(int price);
 
   /// No description provided for @spConfirmStop.
   ///
@@ -8045,13 +5381,13 @@ abstract class AppLocalizations {
   /// No description provided for @spNewTitle.
   ///
   /// In en, this message translates to:
-  /// **'New poster'**
+  /// **'Book a poster'**
   String get spNewTitle;
 
   /// No description provided for @spEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit poster'**
+  /// **'Edit pending poster'**
   String get spEditTitle;
 
   /// No description provided for @spImage.
@@ -8114,12 +5450,6 @@ abstract class AppLocalizations {
   /// **'When people tap the poster'**
   String get spOpens;
 
-  /// No description provided for @spOpenShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Open shop page'**
-  String get spOpenShop;
-
   /// No description provided for @spOpenListing.
   ///
   /// In en, this message translates to:
@@ -8135,7 +5465,7 @@ abstract class AppLocalizations {
   /// No description provided for @spNoListings.
   ///
   /// In en, this message translates to:
-  /// **'Your shop has no active listings.'**
+  /// **'You have no listings for sale.'**
   String get spNoListings;
 
   /// No description provided for @spListingRequired.
@@ -8162,76 +5492,46 @@ abstract class AppLocalizations {
   /// **'Pick a date'**
   String get spStartOn;
 
-  /// No description provided for @spDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration'**
-  String get spDuration;
-
-  /// No description provided for @spDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days'**
-  String spDays(int days);
-
   /// No description provided for @spEndsOn.
   ///
   /// In en, this message translates to:
   /// **'Ends around {date}'**
   String spEndsOn(String date);
 
-  /// No description provided for @spEditRunningNote.
-  ///
-  /// In en, this message translates to:
-  /// **'A running poster is hidden until it\'s approved again.'**
-  String get spEditRunningNote;
-
-  /// No description provided for @spSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Send for review'**
-  String get spSubmit;
-
   /// No description provided for @spSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Poster sent. It\'s usually reviewed within 24 hours.'**
+  /// **'Poster submitted and credits held; an admin will review it within about 24 hours.'**
   String get spSubmitted;
 
   /// No description provided for @spErrSlotFull.
   ///
   /// In en, this message translates to:
-  /// **'That time already has the most posters you can run at once. Pick another date or stop a poster.'**
+  /// **'The home banner is full for these dates. Pick another date.'**
   String get spErrSlotFull;
 
   /// No description provided for @spErrMonthly.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve sent all your posters for this month.'**
+  /// **'You\'ve booked the maximum posters for this month.'**
   String get spErrMonthly;
 
   /// No description provided for @spErrCooldown.
   ///
   /// In en, this message translates to:
-  /// **'Sending posters is paused for your shop.'**
+  /// **'Poster booking is temporarily locked for you.'**
   String get spErrCooldown;
 
   /// No description provided for @spErrPartner.
   ///
   /// In en, this message translates to:
-  /// **'An active trial or paid Shop Professional subscription is required to submit posters.'**
+  /// **'Only active RoundStore Partners can book posters.'**
   String get spErrPartner;
-
-  /// No description provided for @spErrShop.
-  ///
-  /// In en, this message translates to:
-  /// **'You need a shop page to run posters.'**
-  String get spErrShop;
 
   /// No description provided for @spErrListing.
   ///
   /// In en, this message translates to:
-  /// **'That listing isn\'t for sale anymore. Choose another.'**
+  /// **'This listing is no longer for sale, pick another one.'**
   String get spErrListing;
 
   /// No description provided for @spErrStartLate.
@@ -8249,7 +5549,7 @@ abstract class AppLocalizations {
   /// No description provided for @spErrNotEditable.
   ///
   /// In en, this message translates to:
-  /// **'This poster has ended. Create a new one.'**
+  /// **'This poster can no longer be edited or cancelled.'**
   String get spErrNotEditable;
 
   /// No description provided for @spErrGeneric.
@@ -8261,7 +5561,7 @@ abstract class AppLocalizations {
   /// No description provided for @spSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Schedule'**
+  /// **'Package and schedule'**
   String get spSchedule;
 
   /// No description provided for @spCropTitle.
@@ -8318,41 +5618,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open this image. Try another one.'**
   String get cropLoadError;
 
-  /// No description provided for @accAvatarSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile photo'**
-  String get accAvatarSection;
-
-  /// No description provided for @accAvatarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Shown in a circle on your profile, listings and messages. Tap Adjust to choose which part shows.'**
-  String get accAvatarHint;
-
-  /// No description provided for @accAdjustAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust'**
-  String get accAdjustAvatar;
-
   /// No description provided for @accAvatarCropTitle.
   ///
   /// In en, this message translates to:
   /// **'Adjust profile photo'**
   String get accAvatarCropTitle;
-
-  /// No description provided for @accInfoSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile details'**
-  String get accInfoSection;
-
-  /// No description provided for @accApplyField.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get accApplyField;
 
   /// No description provided for @accNotProvided.
   ///
@@ -8360,28 +5630,10 @@ abstract class AppLocalizations {
   /// **'Not provided'**
   String get accNotProvided;
 
-  /// No description provided for @accRegisteredEmailHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Registration email · read only'**
-  String get accRegisteredEmailHint;
-
-  /// No description provided for @accContactReadOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Account contact information · read only'**
-  String get accContactReadOnly;
-
-  /// No description provided for @accShopDetailsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop application and Shop Professional status'**
-  String get accShopDetailsHint;
-
   /// No description provided for @accDisplayNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Jane Doe or your shop name'**
+  /// **'e.g. Jane Doe'**
   String get accDisplayNameHint;
 
   /// No description provided for @accUsernameHelper.
@@ -8393,7 +5645,7 @@ abstract class AppLocalizations {
   /// No description provided for @accBioHint.
   ///
   /// In en, this message translates to:
-  /// **'A few lines about you or your shop'**
+  /// **'A few lines about yourself'**
   String get accBioHint;
 
   /// No description provided for @profileSaved.
@@ -8444,575 +5696,17 @@ abstract class AppLocalizations {
   /// **'Plain borders removed'**
   String get cropTrimOn;
 
-  /// No description provided for @msTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage shop'**
-  String get msTitle;
-
-  /// No description provided for @msLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load your shop'**
-  String get msLoadError;
-
-  /// No description provided for @msCreateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Open your shop page'**
-  String get msCreateTitle;
-
-  /// No description provided for @msCreateBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Name your shop first, then add a logo, cover and description.'**
-  String get msCreateBody;
-
-  /// No description provided for @msCreateAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Open shop'**
-  String get msCreateAction;
-
-  /// No description provided for @msCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop page is open'**
-  String get msCreated;
-
-  /// No description provided for @msName.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop name'**
-  String get msName;
-
-  /// No description provided for @msNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Cozy Home Decor'**
-  String get msNameHint;
-
-  /// No description provided for @msNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'If you set a name, use 2 to 60 characters.'**
-  String get msNameRequired;
-
-  /// No description provided for @msNameLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved shops can\'t change their name. Contact RoundStore if you need to.'**
-  String get msNameLocked;
-
-  /// No description provided for @msTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Short tagline'**
-  String get msTagline;
-
-  /// No description provided for @msTaglineHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Handmade decor, fast local delivery'**
-  String get msTaglineHint;
-
-  /// No description provided for @msDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'About the shop'**
-  String get msDescription;
-
-  /// No description provided for @msDescriptionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What you sell, quality promise, return policy...'**
-  String get msDescriptionHint;
-
-  /// No description provided for @msAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Display address'**
-  String get msAddress;
-
-  /// No description provided for @msAddressHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. District 1, Ho Chi Minh City'**
-  String get msAddressHint;
-
-  /// No description provided for @msInfoSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop details'**
-  String get msInfoSection;
-
-  /// No description provided for @msColorSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Brand colour'**
-  String get msColorSection;
-
-  /// No description provided for @msColorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Used for the letter logo, the default cover and accents on your shop page.'**
-  String get msColorHint;
-
-  /// No description provided for @msColorAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get msColorAuto;
-
   /// No description provided for @msChangeCover.
   ///
   /// In en, this message translates to:
   /// **'Change cover'**
   String get msChangeCover;
 
-  /// No description provided for @msChangeLogo.
-  ///
-  /// In en, this message translates to:
-  /// **'Change logo'**
-  String get msChangeLogo;
-
-  /// No description provided for @msImageNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a new image'**
-  String get msImageNew;
-
-  /// No description provided for @msImageAdjust.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust again'**
-  String get msImageAdjust;
-
-  /// No description provided for @msImageRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove image'**
-  String get msImageRemove;
-
   /// No description provided for @msCoverCropTitle.
   ///
   /// In en, this message translates to:
   /// **'Adjust cover'**
   String get msCoverCropTitle;
-
-  /// No description provided for @msLogoCropTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust logo'**
-  String get msLogoCropTitle;
-
-  /// No description provided for @msStatFollowers.
-  ///
-  /// In en, this message translates to:
-  /// **'Followers'**
-  String get msStatFollowers;
-
-  /// No description provided for @msStatListings.
-  ///
-  /// In en, this message translates to:
-  /// **'Listings'**
-  String get msStatListings;
-
-  /// No description provided for @msStatPostersRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters live'**
-  String get msStatPostersRunning;
-
-  /// No description provided for @msStatPostersPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters pending'**
-  String get msStatPostersPending;
-
-  /// No description provided for @msVerifiedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified shop'**
-  String get msVerifiedTitle;
-
-  /// No description provided for @msVerifiedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop appears in Trusted shops.'**
-  String get msVerifiedBody;
-
-  /// No description provided for @msCertificate.
-  ///
-  /// In en, this message translates to:
-  /// **'Certificate: {code}.'**
-  String msCertificate(String code);
-
-  /// No description provided for @msUnverifiedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not verified yet'**
-  String get msUnverifiedTitle;
-
-  /// No description provided for @msUnverifiedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop isn\'t in Trusted shops yet. Send your business licence below to get verified and add a tick.'**
-  String get msUnverifiedBody;
-
-  /// No description provided for @msPendingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop under review'**
-  String get msPendingTitle;
-
-  /// No description provided for @msPendingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.'**
-  String get msPendingBody;
-
-  /// No description provided for @msRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop not approved'**
-  String get msRejectedTitle;
-
-  /// No description provided for @msRejectedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason: {reason}. Edit your details and tap Save changes to send it for review again.'**
-  String msRejectedBody(String reason);
-
-  /// No description provided for @msHoursSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening hours'**
-  String get msHoursSection;
-
-  /// No description provided for @msHoursHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the days and hours you are open so buyers can see whether your shop is open. Clear all days to hide opening hours.'**
-  String get msHoursHint;
-
-  /// No description provided for @msWeekdayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}'**
-  String msWeekdayShort(String day);
-
-  /// No description provided for @msHoursOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens'**
-  String get msHoursOpen;
-
-  /// No description provided for @msHoursClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Closes'**
-  String get msHoursClose;
-
-  /// No description provided for @msHoursInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening time must be before closing time.'**
-  String get msHoursInvalid;
-
-  /// No description provided for @msVerifySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your shop'**
-  String get msVerifySection;
-
-  /// No description provided for @msVerifyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Send your business licence to get the Trusted shop badge and a certificate code. Your shop will then appear in Trusted shops.'**
-  String get msVerifyBody;
-
-  /// No description provided for @msVerifyBusinessName.
-  ///
-  /// In en, this message translates to:
-  /// **'Registered business name'**
-  String get msVerifyBusinessName;
-
-  /// No description provided for @msVerifyBusinessNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Exactly as on the licence'**
-  String get msVerifyBusinessNameHint;
-
-  /// No description provided for @msVerifyBusinessNameInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter 2 to 120 characters.'**
-  String get msVerifyBusinessNameInvalid;
-
-  /// No description provided for @msVerifyTaxCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Tax code'**
-  String get msVerifyTaxCode;
-
-  /// No description provided for @msVerifyTaxCodeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'10 digits, branches add -001'**
-  String get msVerifyTaxCodeHint;
-
-  /// No description provided for @msVerifyTaxCodeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'A tax code has 10 digits; branches add -001.'**
-  String get msVerifyTaxCodeInvalid;
-
-  /// No description provided for @msVerifyDocs.
-  ///
-  /// In en, this message translates to:
-  /// **'Business licence photos'**
-  String get msVerifyDocs;
-
-  /// No description provided for @msVerifyDocsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'1-3 clear photos showing all four corners. Only RoundStore can see them.'**
-  String get msVerifyDocsHint;
-
-  /// No description provided for @msVerifyDocsRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Add at least one photo of the licence.'**
-  String get msVerifyDocsRequired;
-
-  /// No description provided for @msVerifyAddDoc.
-  ///
-  /// In en, this message translates to:
-  /// **'Add photo'**
-  String get msVerifyAddDoc;
-
-  /// No description provided for @msVerifySubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Send for verification'**
-  String get msVerifySubmit;
-
-  /// No description provided for @msVerifySent.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification request sent.'**
-  String get msVerifySent;
-
-  /// No description provided for @msVerifyPendingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification in review'**
-  String get msVerifyPendingTitle;
-
-  /// No description provided for @msVerifyPendingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore is checking your business licence. This usually takes 1-2 working days.'**
-  String get msVerifyPendingBody;
-
-  /// No description provided for @msVerifyRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification not approved'**
-  String get msVerifyRejectedTitle;
-
-  /// No description provided for @msVerifyRejectedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason: {reason}. Add the missing documents and send again below.'**
-  String msVerifyRejectedBody(String reason);
-
-  /// No description provided for @msViewPublic.
-  ///
-  /// In en, this message translates to:
-  /// **'View shop page'**
-  String get msViewPublic;
-
-  /// No description provided for @msPosters.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop posters'**
-  String get msPosters;
-
-  /// No description provided for @msPostersBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Promote your shop with posters on your shop page. Verified shops also show on Trusted shops.'**
-  String get msPostersBody;
-
-  /// No description provided for @msSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save changes'**
-  String get msSave;
-
-  /// No description provided for @msSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop details saved'**
-  String get msSaved;
-
-  /// No description provided for @msErrExists.
-  ///
-  /// In en, this message translates to:
-  /// **'You already have a shop page.'**
-  String get msErrExists;
-
-  /// No description provided for @msErrImage.
-  ///
-  /// In en, this message translates to:
-  /// **'That image is not valid. Try another one.'**
-  String get msErrImage;
-
-  /// No description provided for @msErrNameNotAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop names can\'t include phone numbers, web links or words like \"No. 1\", \"best\" or \"official\".'**
-  String get msErrNameNotAllowed;
-
-  /// No description provided for @msErrGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save. Please try again.'**
-  String get msErrGeneric;
-
-  /// No description provided for @followShopsTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Shops'**
-  String get followShopsTab;
-
-  /// No description provided for @followShopsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re not following any shops yet'**
-  String get followShopsEmpty;
-
-  /// No description provided for @followShopsEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow trusted shops to see their new listings in one place.'**
-  String get followShopsEmptyHint;
-
-  /// No description provided for @followShopsBrowse.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore trusted shops'**
-  String get followShopsBrowse;
-
-  /// No description provided for @followShopsNewCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new'**
-  String followShopsNewCount(int count);
-
-  /// No description provided for @followShopsFollowerCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} followers'**
-  String followShopsFollowerCount(int count);
-
-  /// No description provided for @followShopsFeedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shops you follow'**
-  String get followShopsFeedTitle;
-
-  /// No description provided for @followShopsFeedCta.
-  ///
-  /// In en, this message translates to:
-  /// **'See new listings'**
-  String get followShopsFeedCta;
-
-  /// No description provided for @followShopsFeedNew.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new listings in the last 7 days'**
-  String followShopsFeedNew(int count);
-
-  /// No description provided for @followShopsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Following {count} shops'**
-  String followShopsCount(int count);
-
-  /// No description provided for @followShopsStripHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a shop to open its page'**
-  String get followShopsStripHint;
-
-  /// No description provided for @followShopsLatest.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest listings'**
-  String get followShopsLatest;
-
-  /// No description provided for @followShopsLatestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Newly posted by the shops you follow'**
-  String get followShopsLatestHint;
-
-  /// No description provided for @followShopsListingsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No listings yet'**
-  String get followShopsListingsEmpty;
-
-  /// No description provided for @followShopsListingsEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The shops you follow have no active listings.'**
-  String get followShopsListingsEmptyHint;
-
-  /// No description provided for @followShopsEnd.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re all caught up'**
-  String get followShopsEnd;
-
-  /// No description provided for @followShopsLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load the shops you follow'**
-  String get followShopsLoadError;
-
-  /// No description provided for @msFollowersTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop followers'**
-  String get msFollowersTitle;
-
-  /// No description provided for @msFollowersTitleCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Followers ({count})'**
-  String msFollowersTitleCount(int count);
-
-  /// No description provided for @msFollowersEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No one follows your shop yet'**
-  String get msFollowersEmpty;
-
-  /// No description provided for @msFollowersEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Buyers who follow your shop will show up here.'**
-  String get msFollowersEmptyHint;
-
-  /// No description provided for @msFollowedSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Since {date}'**
-  String msFollowedSince(String date);
 
   /// No description provided for @followingHubTitle.
   ///
@@ -9023,13 +5717,13 @@ abstract class AppLocalizations {
   /// No description provided for @followingHubSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'New from shops and people you follow'**
+  /// **'New from partners and people you follow'**
   String get followingHubSubtitle;
 
   /// No description provided for @followingHubOnboardSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pick a few shops to get started'**
+  /// **'Pick a few partners to get started'**
   String get followingHubOnboardSubtitle;
 
   /// No description provided for @followingHubManage.
@@ -9053,13 +5747,13 @@ abstract class AppLocalizations {
   /// No description provided for @followingHubFeedTitle.
   ///
   /// In en, this message translates to:
-  /// **'New from shops you follow'**
+  /// **'New from partners you follow'**
   String get followingHubFeedTitle;
 
   /// No description provided for @followingHubFeedHint.
   ///
   /// In en, this message translates to:
-  /// **'Pick a shop to see only its listings'**
+  /// **'Pick a partner to see only its listings'**
   String get followingHubFeedHint;
 
   /// No description provided for @followingHubAll.
@@ -9068,65 +5762,59 @@ abstract class AppLocalizations {
   /// **'All'**
   String get followingHubAll;
 
-  /// No description provided for @followingHubOpenShop.
+  /// No description provided for @followingHubOpenProfile.
   ///
   /// In en, this message translates to:
-  /// **'Visit shop'**
-  String get followingHubOpenShop;
+  /// **'View profile'**
+  String get followingHubOpenProfile;
 
   /// No description provided for @followingHubSuggestHint.
   ///
   /// In en, this message translates to:
-  /// **'Shops in categories you save and follow, RoundStore partners first'**
+  /// **'Based on categories you browse and save'**
   String get followingHubSuggestHint;
 
   /// No description provided for @followingHubOnboardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Follow shops so you never miss new listings'**
+  /// **'Follow partners so you never miss new listings'**
   String get followingHubOnboardTitle;
 
   /// No description provided for @followingHubOnboardBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap Follow on the shops below and their new listings will show up here.'**
+  /// **'Tap Follow on the partners below and their new listings will show up here.'**
   String get followingHubOnboardBody;
 
   /// No description provided for @followingHubBenefitFeed.
   ///
   /// In en, this message translates to:
-  /// **'New listings from every shop in one place'**
+  /// **'New listings from every partner in one place'**
   String get followingHubBenefitFeed;
 
   /// No description provided for @followingHubBenefitFilter.
   ///
   /// In en, this message translates to:
-  /// **'Filter by shop in one tap'**
+  /// **'Filter by partner in one tap'**
   String get followingHubBenefitFilter;
 
   /// No description provided for @followingHubBenefitVerified.
   ///
   /// In en, this message translates to:
-  /// **'Only shops verified by RoundStore'**
+  /// **'Only partners verified by RoundStore'**
   String get followingHubBenefitVerified;
 
   /// No description provided for @followingHubNoSuggestions.
   ///
   /// In en, this message translates to:
-  /// **'No shops to suggest yet'**
+  /// **'No partners to suggest yet'**
   String get followingHubNoSuggestions;
 
   /// No description provided for @followingHubSeeFeed.
   ///
   /// In en, this message translates to:
-  /// **'See new listings from {count} shops'**
+  /// **'See new listings from {count} partners'**
   String followingHubSeeFeed(int count);
-
-  /// No description provided for @followShopsFollowerCountText.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} followers'**
-  String followShopsFollowerCountText(String count);
 
   /// No description provided for @followingHubPostsTitle.
   ///
@@ -9143,7 +5831,7 @@ abstract class AppLocalizations {
   /// No description provided for @followingHubForYouTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shops for you'**
+  /// **'Partners for you'**
   String get followingHubForYouTitle;
 
   /// No description provided for @followingHubPartner.
@@ -9349,12 +6037,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the notification. Please try again.'**
   String get notificationsDeleteFailed;
-
-  /// No description provided for @notificationsUnreadCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} unread'**
-  String notificationsUnreadCount(int count);
 
   /// No description provided for @notifReason.
   ///
@@ -9722,53 +6404,29 @@ abstract class AppLocalizations {
   /// **'Poster \"{title}\" was not approved.'**
   String notifPosterRejectedBody(String title);
 
-  /// No description provided for @notifShopApprovedTitle.
+  /// No description provided for @notifPartnerApprovedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop approved'**
-  String get notifShopApprovedTitle;
+  /// **'You are now a RoundStore partner'**
+  String get notifPartnerApprovedTitle;
 
-  /// No description provided for @notifShopApprovedBody.
+  /// No description provided for @notifPartnerApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your shop \"{name}\" was approved. Buyers can now see your shop page.'**
-  String notifShopApprovedBody(String name);
+  /// **'Your listings now show your partner badge and policy. You can book sponsored posters.'**
+  String get notifPartnerApprovedBody;
 
-  /// No description provided for @notifShopRejectedTitle.
+  /// No description provided for @notifPartnerRejectedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop not approved'**
-  String get notifShopRejectedTitle;
+  /// **'Partner application declined'**
+  String get notifPartnerRejectedTitle;
 
-  /// No description provided for @notifShopRejectedBody.
+  /// No description provided for @notifPartnerRejectedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your shop \"{name}\" was not approved. Edit your details and save to send it for review again.'**
-  String notifShopRejectedBody(String name);
-
-  /// No description provided for @notifShopVerifiedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop is verified'**
-  String get notifShopVerifiedTitle;
-
-  /// No description provided for @notifShopVerifiedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{name}\" is verified and now appears in Trusted shops.'**
-  String notifShopVerifiedBody(String name);
-
-  /// No description provided for @notifShopVerificationRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification not approved'**
-  String get notifShopVerificationRejectedTitle;
-
-  /// No description provided for @notifShopVerificationRejectedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The verification request for \"{name}\" was not approved. Add the missing documents and send it again.'**
-  String notifShopVerificationRejectedBody(String name);
+  /// **'Update your documents and submit your partner application again.'**
+  String get notifPartnerRejectedBody;
 
   /// No description provided for @creditBonusSheetTitle.
   ///
@@ -9836,18 +6494,6 @@ abstract class AppLocalizations {
   /// **'Tap to see expiry dates'**
   String get creditBonusTapHint;
 
-  /// No description provided for @notifShopFollowerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New shop follower'**
-  String get notifShopFollowerTitle;
-
-  /// No description provided for @notifShopFollowerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} started following {shop}.'**
-  String notifShopFollowerBody(String name, String shop);
-
   /// No description provided for @notifFavoritedManyBody.
   ///
   /// In en, this message translates to:
@@ -9865,12 +6511,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} just posted \"{title}\".'**
   String notifFollowedListingBody(String name, String title);
-
-  /// No description provided for @notifFollowedShopListingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop {name} just posted \"{title}\".'**
-  String notifFollowedShopListingBody(String name, String title);
 
   /// No description provided for @notifPriceDropTitle.
   ///
@@ -10076,24 +6716,6 @@ abstract class AppLocalizations {
   /// **'What is wrong with this listing?'**
   String get reportQuestion;
 
-  /// No description provided for @reportDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Additional details'**
-  String get reportDescription;
-
-  /// No description provided for @reportDetailsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell RoundStore what happened (optional).'**
-  String get reportDetailsHint;
-
-  /// No description provided for @reportDescriptionRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please add a description using at least 5 characters.'**
-  String get reportDescriptionRequired;
-
   /// No description provided for @reportContactHeading.
   ///
   /// In en, this message translates to:
@@ -10178,41 +6800,11 @@ abstract class AppLocalizations {
   /// **'Reporting is being updated. Please try again later.'**
   String get reportServiceUnavailable;
 
-  /// No description provided for @reportPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Your contact details are used to handle this report. They are not shown to the seller or saved to your profile.'**
-  String get reportPrivacy;
-
   /// No description provided for @reportClose.
   ///
   /// In en, this message translates to:
   /// **'Close report'**
   String get reportClose;
-
-  /// No description provided for @reportDiscardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard this report?'**
-  String get reportDiscardTitle;
-
-  /// No description provided for @reportDiscardBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your unsent entries will be lost when you close.'**
-  String get reportDiscardBody;
-
-  /// No description provided for @reportContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep editing'**
-  String get reportContinue;
-
-  /// No description provided for @reportDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get reportDiscard;
 
   /// No description provided for @reportReasonsLoadFailed.
   ///
@@ -10232,30 +6824,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get reportRetry;
 
-  /// No description provided for @tradeSellToBuyer.
-  ///
-  /// In en, this message translates to:
-  /// **'Sold to this buyer'**
-  String get tradeSellToBuyer;
-
-  /// No description provided for @tradeReceive.
-  ///
-  /// In en, this message translates to:
-  /// **'I received the item'**
-  String get tradeReceive;
-
-  /// No description provided for @tradeWait.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the buyer to confirm receipt'**
-  String get tradeWait;
-
-  /// No description provided for @tradeCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel request'**
-  String get tradeCancel;
-
   /// No description provided for @tradeBuyerReview.
   ///
   /// In en, this message translates to:
@@ -10267,12 +6835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate seller'**
   String get tradeSellerReview;
-
-  /// No description provided for @tradeReviewed.
-  ///
-  /// In en, this message translates to:
-  /// **'Review submitted'**
-  String get tradeReviewed;
 
   /// No description provided for @tradeNote.
   ///
@@ -10352,12 +6914,6 @@ abstract class AppLocalizations {
   /// **'Couldn’t complete this action. Check the transaction and try again.'**
   String get tradeError;
 
-  /// No description provided for @tradeConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get tradeConfirm;
-
   /// No description provided for @offerPendingBuyer.
   ///
   /// In en, this message translates to:
@@ -10435,12 +6991,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The {price} offer expired.'**
   String offerStatusExpired(String price);
-
-  /// No description provided for @offerAgreed.
-  ///
-  /// In en, this message translates to:
-  /// **'Agreed at {price}'**
-  String offerAgreed(String price);
 
   /// No description provided for @offerAcceptedStatus.
   ///
@@ -10874,12 +7424,6 @@ abstract class AppLocalizations {
   /// **'Check your connection and try again.'**
   String get categoryDetailLoadErrorBody;
 
-  /// No description provided for @chooseSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a subcategory'**
-  String get chooseSubcategory;
-
   /// No description provided for @listingFilterSubcategory.
   ///
   /// In en, this message translates to:
@@ -10913,7 +7457,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingSellerPro.
   ///
   /// In en, this message translates to:
-  /// **'Basic'**
+  /// **'Professional'**
   String get listingSellerPro;
 
   /// No description provided for @listingSellerPartner.
@@ -10957,12 +7501,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All categories'**
   String get categoryPickerTitle;
-
-  /// No description provided for @categoryPickerSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all categories'**
-  String get categoryPickerSeeAll;
 
   /// No description provided for @filterClear.
   ///
@@ -11036,258 +7574,6 @@ abstract class AppLocalizations {
   /// **'In {parent}'**
   String searchSubcategorySuggestion(String parent);
 
-  /// No description provided for @bsIntroTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for Shop Professional'**
-  String get bsIntroTitle;
-
-  /// No description provided for @bsIntroLead.
-  ///
-  /// In en, this message translates to:
-  /// **'Suitable if you want a shop page and Shop Professional features:'**
-  String get bsIntroLead;
-
-  /// No description provided for @bsIntroResell.
-  ///
-  /// In en, this message translates to:
-  /// **'You buy items to resell them for a regular income or profit'**
-  String get bsIntroResell;
-
-  /// No description provided for @bsIntroNew.
-  ///
-  /// In en, this message translates to:
-  /// **'You take pre-orders, or mostly sell brand-new or many similar items'**
-  String get bsIntroNew;
-
-  /// No description provided for @bsIntroVolume.
-  ///
-  /// In en, this message translates to:
-  /// **'You regularly list or sell large quantities'**
-  String get bsIntroVolume;
-
-  /// No description provided for @bsIntroService.
-  ///
-  /// In en, this message translates to:
-  /// **'You provide services'**
-  String get bsIntroService;
-
-  /// No description provided for @bsIntroBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'You have a registered household business or company'**
-  String get bsIntroBusiness;
-
-  /// No description provided for @bsIntroStore.
-  ///
-  /// In en, this message translates to:
-  /// **'You sell on several platforms or have a physical store'**
-  String get bsIntroStore;
-
-  /// No description provided for @bsIntroAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Find out how it works'**
-  String get bsIntroAction;
-
-  /// No description provided for @bsBenefitsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop Professional benefits'**
-  String get bsBenefitsTitle;
-
-  /// No description provided for @bsBenefitPageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your own shop page'**
-  String get bsBenefitPageTitle;
-
-  /// No description provided for @bsBenefitPageBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover image, logo, address, opening hours and introduction. A shop name is optional.'**
-  String get bsBenefitPageBody;
-
-  /// No description provided for @bsBenefitBadgeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Partner badge'**
-  String get bsBenefitBadgeTitle;
-
-  /// No description provided for @bsBenefitBadgeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.'**
-  String get bsBenefitBadgeBody;
-
-  /// No description provided for @bsBenefitFeedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Post on Feeds'**
-  String get bsBenefitFeedTitle;
-
-  /// No description provided for @bsBenefitFeedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.'**
-  String get bsBenefitFeedBody;
-
-  /// No description provided for @bsBenefitPosterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Spotlight and analytics'**
-  String get bsBenefitPosterTitle;
-
-  /// No description provided for @bsBenefitPosterBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.'**
-  String get bsBenefitPosterBody;
-
-  /// No description provided for @bsAgreeLead.
-  ///
-  /// In en, this message translates to:
-  /// **'By proceeding, you agree to the '**
-  String get bsAgreeLead;
-
-  /// No description provided for @bsTermsLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop Professional Agreement'**
-  String get bsTermsLink;
-
-  /// No description provided for @bsAgreeTail.
-  ///
-  /// In en, this message translates to:
-  /// **' of RoundStore.'**
-  String get bsAgreeTail;
-
-  /// No description provided for @bsSwitchAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for Shop Professional'**
-  String get bsSwitchAction;
-
-  /// No description provided for @bsRegisterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop Professional application'**
-  String get bsRegisterTitle;
-
-  /// No description provided for @bsRegisterBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You can leave the shop name blank. RoundStore reviews the application before making the shop page public.'**
-  String get bsRegisterBody;
-
-  /// No description provided for @bsFeeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Free application'**
-  String get bsFeeTitle;
-
-  /// No description provided for @bsFeeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
-  String bsFeeBody(int fee);
-
-  /// No description provided for @bsAgree.
-  ///
-  /// In en, this message translates to:
-  /// **'I have read and accept the RoundStore Shop Professional Agreement'**
-  String get bsAgree;
-
-  /// No description provided for @bsAgreeRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'You need to accept the agreement to register.'**
-  String get bsAgreeRequired;
-
-  /// No description provided for @bsPayAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit free application'**
-  String bsPayAction(int fee);
-
-  /// No description provided for @bsNotEnoughCredits.
-  ///
-  /// In en, this message translates to:
-  /// **'Your application could not be submitted. Applying is free; please try again.'**
-  String bsNotEnoughCredits(int fee);
-
-  /// No description provided for @bsTopUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Top up'**
-  String get bsTopUp;
-
-  /// No description provided for @bsDoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop application submitted!'**
-  String get bsDoneTitle;
-
-  /// No description provided for @bsDoneBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting approval'**
-  String get bsDoneBadge;
-
-  /// No description provided for @bsDoneFeatures.
-  ///
-  /// In en, this message translates to:
-  /// **'While waiting for approval'**
-  String get bsDoneFeatures;
-
-  /// No description provided for @bsDoneReview.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.'**
-  String get bsDoneReview;
-
-  /// No description provided for @bsDonePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a cover photo, logo, address and opening hours to your shop page'**
-  String get bsDonePage;
-
-  /// No description provided for @bsDoneSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Free application submitted'**
-  String get bsDoneSuccess;
-
-  /// No description provided for @bsVerifyAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your licence to get the tick'**
-  String get bsVerifyAction;
-
-  /// No description provided for @bsLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get bsLater;
-
-  /// No description provided for @bsTermsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop Professional Agreement'**
-  String get bsTermsTitle;
-
-  /// No description provided for @bsTermsVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String bsTermsVersion(String version);
-
-  /// No description provided for @accSwitchToShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop Professional'**
-  String get accSwitchToShop;
-
   /// No description provided for @profAbout.
   ///
   /// In en, this message translates to:
@@ -11318,36 +7604,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String profDays(int count);
 
-  /// No description provided for @profPartnerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore Partner'**
-  String get profPartnerTitle;
-
-  /// No description provided for @profPartnerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A shop registered with and approved by RoundStore'**
-  String get profPartnerBody;
-
-  /// No description provided for @profVerifiedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified shop'**
-  String get profVerifiedTitle;
-
-  /// No description provided for @profOfficialTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Official brand'**
-  String get profOfficialTitle;
-
-  /// No description provided for @profVerifiedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'RoundStore has checked the business licence'**
-  String get profVerifiedBody;
-
   /// No description provided for @profAccountDetails.
   ///
   /// In en, this message translates to:
@@ -11371,24 +7627,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{listings} for sale · {sold} sold'**
   String profSelling(int listings, int sold);
-
-  /// No description provided for @profMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Read more'**
-  String get profMore;
-
-  /// No description provided for @profLess.
-  ///
-  /// In en, this message translates to:
-  /// **'Show less'**
-  String get profLess;
-
-  /// No description provided for @profNoAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'No introduction yet.'**
-  String get profNoAbout;
 
   /// No description provided for @itemDetailsTitle.
   ///
@@ -11546,11 +7784,11 @@ abstract class AppLocalizations {
   /// **'Multiple available'**
   String get multipleUnitsTag;
 
-  /// No description provided for @homeTabCertified.
+  /// No description provided for @homeTabPartner.
   ///
   /// In en, this message translates to:
-  /// **'Certified'**
-  String get homeTabCertified;
+  /// **'Partners'**
+  String get homeTabPartner;
 
   /// No description provided for @homeTabNearMe.
   ///
@@ -11636,30 +7874,6 @@ abstract class AppLocalizations {
   /// **'Doesn\'t run; for restoration or parts.'**
   String get vehicleConditionForPartsDesc;
 
-  /// No description provided for @bsCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop category'**
-  String get bsCategory;
-
-  /// No description provided for @bsCategoryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What your shop mainly sells. You can still post listings in any category.'**
-  String get bsCategoryHint;
-
-  /// No description provided for @bsCategoryRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a category for your shop'**
-  String get bsCategoryRequired;
-
-  /// No description provided for @feedShopTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop · {name}'**
-  String feedShopTag(String name);
-
   /// No description provided for @feedAdminTag.
   ///
   /// In en, this message translates to:
@@ -11678,41 +7892,11 @@ abstract class AppLocalizations {
   /// **'No listings match your search'**
   String get profListingsSearchEmpty;
 
-  /// No description provided for @profLinkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop link copied'**
-  String get profLinkCopied;
-
-  /// No description provided for @revViewContact.
-  ///
-  /// In en, this message translates to:
-  /// **'View contact details'**
-  String get revViewContact;
-
-  /// No description provided for @revBackToProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to profile details'**
-  String get revBackToProfile;
-
-  /// No description provided for @revVerifiedBusiness.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified business'**
-  String get revVerifiedBusiness;
-
   /// No description provided for @revOrders.
   ///
   /// In en, this message translates to:
   /// **'Orders'**
   String get revOrders;
-
-  /// No description provided for @revTabContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact'**
-  String get revTabContact;
 
   /// No description provided for @revSortNewest.
   ///
@@ -11749,60 +7933,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review from seller'**
   String get revFromSeller;
-
-  /// No description provided for @revShowNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Show number'**
-  String get revShowNumber;
-
-  /// No description provided for @revCopy.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get revCopy;
-
-  /// No description provided for @revCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get revCopied;
-
-  /// No description provided for @revZalo.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat on Zalo'**
-  String get revZalo;
-
-  /// No description provided for @revOpenMap.
-  ///
-  /// In en, this message translates to:
-  /// **'Open map'**
-  String get revOpenMap;
-
-  /// No description provided for @revOpenWebsite.
-  ///
-  /// In en, this message translates to:
-  /// **'Open website'**
-  String get revOpenWebsite;
-
-  /// No description provided for @revOpenDaily.
-  ///
-  /// In en, this message translates to:
-  /// **'Open every day'**
-  String get revOpenDaily;
-
-  /// No description provided for @revClosedOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed on {days}'**
-  String revClosedOn(String days);
-
-  /// No description provided for @revNoContact.
-  ///
-  /// In en, this message translates to:
-  /// **'This seller hasn\'t added contact details yet'**
-  String get revNoContact;
 
   /// No description provided for @profAllListings.
   ///
@@ -11929,59 +8059,11 @@ abstract class AppLocalizations {
   /// **'Plans apply to all categories'**
   String get plansAllCategories;
 
-  /// No description provided for @plansBenefitQuota.
-  ///
-  /// In en, this message translates to:
-  /// **'×{multiplier} submissions by item group'**
-  String plansBenefitQuota(String multiplier);
-
-  /// No description provided for @plansBenefitExtraListingDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off extra listings'**
-  String plansBenefitExtraListingDiscount(int percent);
-
-  /// No description provided for @plansBenefitSpotlightDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off Spotlight · requires an active Shop Professional account'**
-  String plansBenefitSpotlightDiscount(int percent);
-
-  /// No description provided for @plansBenefitDisplayDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% extra display days'**
-  String plansBenefitDisplayDays(int percent);
-
-  /// No description provided for @plansBenefitExtendDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% off display extensions'**
-  String plansBenefitExtendDiscount(int percent);
-
-  /// No description provided for @plansBenefitNoDiscount.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard pricing'**
-  String get plansBenefitNoDiscount;
-
-  /// No description provided for @plansBenefitNoExtraDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard display duration'**
-  String get plansBenefitNoExtraDays;
-
   /// No description provided for @plansProfessionalDiscount.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% Shop Professional discount'**
+  /// **'{percent}% Professional discount'**
   String plansProfessionalDiscount(int percent);
-
-  /// No description provided for @plansTaglineGrowing.
-  ///
-  /// In en, this message translates to:
-  /// **'For growing sellers'**
-  String get plansTaglineGrowing;
 
   /// No description provided for @plansFreeBusiness.
   ///
@@ -12028,85 +8110,49 @@ abstract class AppLocalizations {
   /// No description provided for @professionalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional'**
+  /// **'Professional seller'**
   String get professionalTitle;
-
-  /// No description provided for @professionalTrialRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'Trial · {days} days left'**
-  String professionalTrialRemaining(int days);
 
   /// No description provided for @professionalPaidUntil.
   ///
   /// In en, this message translates to:
-  /// **'Paid until {date}'**
+  /// **'Professional until {date}'**
   String professionalPaidUntil(String date);
 
   /// No description provided for @professionalExpiredPersonal.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional expired · Your account is now Personal'**
+  /// **'Professional expired · Badge and benefits are hidden'**
   String get professionalExpiredPersonal;
 
   /// No description provided for @professionalActivate.
   ///
   /// In en, this message translates to:
-  /// **'Prepay'**
+  /// **'Go Professional'**
   String get professionalActivate;
 
   /// No description provided for @professionalRenew.
   ///
   /// In en, this message translates to:
-  /// **'Renew'**
+  /// **'Renew Professional'**
   String get professionalRenew;
 
   /// No description provided for @professionalManage.
   ///
   /// In en, this message translates to:
-  /// **'Manage Shop Professional'**
+  /// **'Manage Professional'**
   String get professionalManage;
-
-  /// No description provided for @professionalNameOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop name (optional)'**
-  String get professionalNameOptional;
-
-  /// No description provided for @professionalNameFallbackHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave blank to use your display name.'**
-  String get professionalNameFallbackHint;
-
-  /// No description provided for @professionalFreeRegistration.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply for free · Try Shop Professional for 1 month upon approval'**
-  String get professionalFreeRegistration;
-
-  /// No description provided for @professionalSubmitRegistration.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit free application'**
-  String get professionalSubmitRegistration;
-
-  /// No description provided for @professionalRegistrationError.
-  ///
-  /// In en, this message translates to:
-  /// **'Your application could not be submitted. Please try again.'**
-  String get professionalRegistrationError;
 
   /// No description provided for @professionalPersonalAccount.
   ///
   /// In en, this message translates to:
-  /// **'Personal account'**
+  /// **'You are selling as an individual'**
   String get professionalPersonalAccount;
 
   /// No description provided for @professionalPrepayTitle.
   ///
   /// In en, this message translates to:
-  /// **'Prepay for Shop Professional'**
+  /// **'Go Professional'**
   String get professionalPrepayTitle;
 
   /// No description provided for @professionalMonthlyPrice.
@@ -12130,37 +8176,19 @@ abstract class AppLocalizations {
   /// No description provided for @professionalStartsAt.
   ///
   /// In en, this message translates to:
-  /// **'Paid period starts'**
+  /// **'Starts'**
   String get professionalStartsAt;
 
   /// No description provided for @professionalEndsAt.
   ///
   /// In en, this message translates to:
-  /// **'Paid period ends'**
+  /// **'Ends'**
   String get professionalEndsAt;
-
-  /// No description provided for @professionalTrialPrepayHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The paid period follows any trial or paid period, as shown in the quote below.'**
-  String get professionalTrialPrepayHint;
-
-  /// No description provided for @professionalApprovalRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Your shop application must be approved before prepaying for Shop Professional.'**
-  String get professionalApprovalRequired;
-
-  /// No description provided for @professionalOpenShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop application'**
-  String get professionalOpenShop;
 
   /// No description provided for @professionalLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Could not load Shop Professional.'**
+  /// **'Couldn\'t load Professional.'**
   String get professionalLoadError;
 
   /// No description provided for @professionalQuoteError.
@@ -12184,19 +8212,13 @@ abstract class AppLocalizations {
   /// No description provided for @professionalPaymentDone.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional prepayment completed.'**
+  /// **'You are now a Professional seller.'**
   String get professionalPaymentDone;
-
-  /// No description provided for @professionalTrialPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Each account receives one {days}-day trial when its application is approved.'**
-  String professionalTrialPolicy(int days);
 
   /// No description provided for @professionalBusinessSeparate.
   ///
   /// In en, this message translates to:
-  /// **'Business plans have their own expiry dates, separate from Shop Professional.'**
+  /// **'Business plans run separately from Professional.'**
   String get professionalBusinessSeparate;
 
   /// No description provided for @professionalQuoteRetry.
@@ -12220,7 +8242,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotlightProfessionalRequired.
   ///
   /// In en, this message translates to:
-  /// **'Spotlight requires an active Shop Professional trial or subscription.'**
+  /// **'Spotlight requires an active Professional subscription.'**
   String get spotlightProfessionalRequired;
 
   /// No description provided for @bumpSevenDays.
@@ -12238,7 +8260,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedProfessionalRequired.
   ///
   /// In en, this message translates to:
-  /// **'You can view, like and comment. Posting as a Shop requires active Shop Professional access.'**
+  /// **'You can browse, like and comment. An active Professional subscription lets you post.'**
   String get feedProfessionalRequired;
 
   /// No description provided for @insPeriod.
@@ -12256,7 +8278,7 @@ abstract class AppLocalizations {
   /// No description provided for @insProfessionalRequired.
   ///
   /// In en, this message translates to:
-  /// **'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.'**
+  /// **'Professional includes period analytics, search trends and Feeds performance.'**
   String get insProfessionalRequired;
 
   /// No description provided for @insLifetimeViews.
@@ -12334,7 +8356,7 @@ abstract class AppLocalizations {
   /// No description provided for @insAskShop.
   ///
   /// In en, this message translates to:
-  /// **'Ask about my Shop'**
+  /// **'Ask about my sales'**
   String get insAskShop;
 
   /// No description provided for @insOpenDay.
@@ -12370,7 +8392,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingVideoProfessional.
   ///
   /// In en, this message translates to:
-  /// **'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.'**
+  /// **'Activate Professional to add video to your listings.'**
   String get listingVideoProfessional;
 
   /// No description provided for @listingVideoUpgrade.
@@ -12436,7 +8458,7 @@ abstract class AppLocalizations {
   /// No description provided for @spDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.'**
+  /// **'Poster booking is paused. Approved posters keep running until they end.'**
   String get spDisabled;
 
   /// No description provided for @aiComposeButton.
@@ -12642,6 +8664,1146 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can review each other until {date}'**
   String offerResultReviewUntil(String date);
+
+  /// No description provided for @phoneRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number'**
+  String get phoneRequiredTitle;
+
+  /// No description provided for @phoneRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number before posting, messaging or making offers. It helps buyers and sellers trust each other.'**
+  String get phoneRequiredBody;
+
+  /// No description provided for @phoneRequiredLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get phoneRequiredLater;
+
+  /// No description provided for @phoneRequiredVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify now'**
+  String get phoneRequiredVerify;
+
+  /// No description provided for @phoneRequiredUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number in the Android app or on the website.'**
+  String get phoneRequiredUnsupported;
+
+  /// No description provided for @phoneRequiredDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified {phone}'**
+  String phoneRequiredDone(String phone);
+
+  /// No description provided for @professionalInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.'**
+  String get professionalInvite;
+
+  /// No description provided for @professionalPrepayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active right after payment, no review needed. Renewing early adds the new period after the current one.'**
+  String get professionalPrepayHint;
+
+  /// No description provided for @professionalBenefitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Professional seller\" badge on listings and your profile'**
+  String get professionalBenefitBadge;
+
+  /// No description provided for @professionalBenefitCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo on your profile'**
+  String get professionalBenefitCover;
+
+  /// No description provided for @professionalBenefitFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to Feeds'**
+  String get professionalBenefitFeeds;
+
+  /// No description provided for @professionalBenefitInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Insights'**
+  String get professionalBenefitInsights;
+
+  /// No description provided for @professionalBenefitPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to become a RoundStore Partner'**
+  String get professionalBenefitPartner;
+
+  /// No description provided for @professionalContractTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional seller agreement'**
+  String get professionalContractTitle;
+
+  /// No description provided for @professionalContractTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in credits and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.'**
+  String get professionalContractTerms;
+
+  /// No description provided for @professionalAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the Professional seller agreement'**
+  String get professionalAgree;
+
+  /// No description provided for @professionalTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the agreement before paying.'**
+  String get professionalTermsRequired;
+
+  /// No description provided for @sellerProfessionalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional seller'**
+  String get sellerProfessionalBadge;
+
+  /// No description provided for @sellerPartnerBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get sellerPartnerBadge;
+
+  /// No description provided for @spProfessionalUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Posters must end before Professional expires ({date}).'**
+  String spProfessionalUntil(String date);
+
+  /// No description provided for @spOpensProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your profile'**
+  String get spOpensProfile;
+
+  /// No description provided for @spRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster cancelled, {price} credits refunded'**
+  String spRefunded(int price);
+
+  /// No description provided for @spOpenProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my profile'**
+  String get spOpenProfile;
+
+  /// No description provided for @spPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get spPackage;
+
+  /// No description provided for @spPackagePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days · {price} credits'**
+  String spPackagePrice(int days, int price);
+
+  /// No description provided for @spScheduleLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end} · {days} days. The schedule and package are reserved and can\'t change; cancel (refunded) and book again to change them.'**
+  String spScheduleLocked(String start, String end, int days);
+
+  /// No description provided for @spSlotFree.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s a home banner slot for these dates.'**
+  String get spSlotFree;
+
+  /// No description provided for @spSlotFullNext.
+  ///
+  /// In en, this message translates to:
+  /// **'The home banner is full for these dates. Earliest free start: {date}.'**
+  String spSlotFullNext(String date);
+
+  /// No description provided for @spPickNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this date'**
+  String get spPickNext;
+
+  /// No description provided for @spEditPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This poster is pending: you can change the image, name and link. The schedule and package stay the same.'**
+  String get spEditPendingNote;
+
+  /// No description provided for @spSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get spSave;
+
+  /// No description provided for @spSubmitPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit · {price} credits'**
+  String spSubmitPaid(int price);
+
+  /// No description provided for @spErrActive.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the maximum posters at once. Pick other dates or cancel one.'**
+  String get spErrActive;
+
+  /// No description provided for @spErrAfterProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Posters must end before Professional expires ({date}). Renew Professional or pick a shorter package.'**
+  String spErrAfterProfessional(String date);
+
+  /// No description provided for @spErrAfterProfessionalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Posters must end before Professional expires.'**
+  String get spErrAfterProfessionalShort;
+
+  /// No description provided for @spErrCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough credits for this poster. Please top up.'**
+  String get spErrCredits;
+
+  /// No description provided for @sponsoredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get sponsoredLabel;
+
+  /// No description provided for @partnerProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore Partner'**
+  String get partnerProgramTitle;
+
+  /// No description provided for @partnerIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners are Professional sellers who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.'**
+  String get partnerIntro;
+
+  /// No description provided for @partnerBenefitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Partner\" badge on listings and your profile'**
+  String get partnerBenefitBadge;
+
+  /// No description provided for @partnerBenefitPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your warranty and return policy shown on every listing'**
+  String get partnerBenefitPolicy;
+
+  /// No description provided for @partnerBenefitDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured in RoundStore Partners'**
+  String get partnerBenefitDirectory;
+
+  /// No description provided for @partnerBenefitPosters.
+  ///
+  /// In en, this message translates to:
+  /// **'Book posters on the home banner'**
+  String get partnerBenefitPosters;
+
+  /// No description provided for @partnerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your Partner status.'**
+  String get partnerLoadError;
+
+  /// No description provided for @partnerStateApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a RoundStore Partner'**
+  String get partnerStateApproved;
+
+  /// No description provided for @partnerStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Application under review'**
+  String get partnerStatePending;
+
+  /// No description provided for @partnerStateSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner badge is hidden'**
+  String get partnerStateSuspended;
+
+  /// No description provided for @partnerStateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Application not approved'**
+  String get partnerStateRejected;
+
+  /// No description provided for @partnerStateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner status expired'**
+  String get partnerStateExpired;
+
+  /// No description provided for @partnerApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved on {date}. Keep your warranty and return commitments to keep the badge.'**
+  String partnerApprovedBody(String date);
+
+  /// No description provided for @partnerPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on {date}. You can still edit your policy while waiting.'**
+  String partnerPendingBody(String date);
+
+  /// No description provided for @partnerSuspendedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional expired, so your Partner badge, policy and posters are hidden. Renew Professional before {date} to restore them; after that you\'ll need to apply again.'**
+  String partnerSuspendedBody(String date);
+
+  /// No description provided for @partnerRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {note}\nPlease fix the details and apply again.'**
+  String partnerRejectedBody(String note);
+
+  /// No description provided for @partnerResubmitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fix the details and apply again.'**
+  String get partnerResubmitHint;
+
+  /// No description provided for @partnerExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional lapsed for more than 7 days, so your Partner status ended. Apply again to return.'**
+  String get partnerExpiredBody;
+
+  /// No description provided for @partnerNeedsProfessionalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional required'**
+  String get partnerNeedsProfessionalTitle;
+
+  /// No description provided for @partnerNeedsProfessionalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active Professional sellers can apply to become RoundStore Partners.'**
+  String get partnerNeedsProfessionalBody;
+
+  /// No description provided for @partnerApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner application'**
+  String get partnerApplicationTitle;
+
+  /// No description provided for @partnerBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get partnerBusinessName;
+
+  /// No description provided for @partnerBusinessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exactly as on your business licence'**
+  String get partnerBusinessNameHint;
+
+  /// No description provided for @partnerBusinessNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the business name.'**
+  String get partnerBusinessNameRequired;
+
+  /// No description provided for @partnerTaxCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax code'**
+  String get partnerTaxCode;
+
+  /// No description provided for @partnerTaxCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'10 digits, branches add -001'**
+  String get partnerTaxCodeHelper;
+
+  /// No description provided for @partnerTaxCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax code is 10 digits; branches add \"-001\".'**
+  String get partnerTaxCodeInvalid;
+
+  /// No description provided for @partnerDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Business licence photos'**
+  String get partnerDocuments;
+
+  /// No description provided for @partnerDocumentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1-3 sharp photos showing all four corners. Only admins can see them.'**
+  String get partnerDocumentsHint;
+
+  /// No description provided for @partnerDocumentsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one licence photo.'**
+  String get partnerDocumentsRequired;
+
+  /// No description provided for @partnerDocumentN.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index}'**
+  String partnerDocumentN(int index);
+
+  /// No description provided for @partnerAddDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get partnerAddDocument;
+
+  /// No description provided for @partnerPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty and return policy'**
+  String get partnerPolicyTitle;
+
+  /// No description provided for @partnerPolicyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on all your listings. Applies to faulty or not-as-described items.'**
+  String get partnerPolicyHint;
+
+  /// No description provided for @partnerWarrantyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty (at least 3 months)'**
+  String get partnerWarrantyLabel;
+
+  /// No description provided for @partnerReturnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get partnerReturnLabel;
+
+  /// No description provided for @partnerReturnDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String partnerReturnDays(int days);
+
+  /// No description provided for @partnerPolicySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save policy'**
+  String get partnerPolicySave;
+
+  /// No description provided for @partnerPolicySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy saved and applied to all listings.'**
+  String get partnerPolicySaved;
+
+  /// No description provided for @partnerTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore Partner commitments'**
+  String get partnerTermsTitle;
+
+  /// No description provided for @partnerTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your details and business licence are genuine and valid.\n• Honour the chosen warranty and returns for faulty or not-as-described items.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.'**
+  String get partnerTerms;
+
+  /// No description provided for @partnerAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the RoundStore Partner commitments'**
+  String get partnerAgree;
+
+  /// No description provided for @partnerTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the commitments before sending.'**
+  String get partnerTermsRequired;
+
+  /// No description provided for @partnerSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send application'**
+  String get partnerSubmit;
+
+  /// No description provided for @partnerSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Application sent; RoundStore will review it within 1-2 business days.'**
+  String get partnerSubmitted;
+
+  /// No description provided for @partnerErrProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an active Professional subscription.'**
+  String get partnerErrProfessional;
+
+  /// No description provided for @partnerErrPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is already under review.'**
+  String get partnerErrPending;
+
+  /// No description provided for @partnerErrAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already a RoundStore Partner.'**
+  String get partnerErrAlready;
+
+  /// No description provided for @partnerErrRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Partners can set a policy.'**
+  String get partnerErrRequired;
+
+  /// No description provided for @partnerErrDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload the document photo, try another one.'**
+  String get partnerErrDocuments;
+
+  /// No description provided for @partnerErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are invalid, please check.'**
+  String get partnerErrInvalid;
+
+  /// No description provided for @partnerErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send, please try again.'**
+  String get partnerErrGeneric;
+
+  /// No description provided for @sellerBadgesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller badges'**
+  String get sellerBadgesTitle;
+
+  /// No description provided for @sellerBadgesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the badges on listings and profiles mean'**
+  String get sellerBadgesSubtitle;
+
+  /// No description provided for @sellerBadgeVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get sellerBadgeVerifiedTitle;
+
+  /// No description provided for @sellerBadgeVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller confirmed their phone number with a one-time code.'**
+  String get sellerBadgeVerifiedBody;
+
+  /// No description provided for @sellerBadgeProfessionalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller accepted the Professional contract and pays monthly: profile cover, Feeds posts and listing insights.'**
+  String get sellerBadgeProfessionalBody;
+
+  /// No description provided for @sellerBadgePartnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A Professional seller whose business licence and tax code RoundStore approved. Their warranty and return policy shows on every listing.'**
+  String get sellerBadgePartnerBody;
+
+  /// No description provided for @sellerBadgesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When Professional lapses the badges are hidden until the seller renews. RoundStore revokes the Partner badge if the seller breaks their commitments.'**
+  String get sellerBadgesNote;
+
+  /// No description provided for @partnerPolicyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{months}-month warranty · {days}-day returns'**
+  String partnerPolicyLine(int months, int days);
+
+  /// No description provided for @partnerSinceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner since {date}'**
+  String partnerSinceLabel(String date);
+
+  /// No description provided for @partnersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore Partners'**
+  String get partnersTitle;
+
+  /// No description provided for @partnersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed sellers with warranty and return commitments'**
+  String get partnersSubtitle;
+
+  /// No description provided for @partnersAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get partnersAllCategories;
+
+  /// No description provided for @partnersShowcaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by partner'**
+  String get partnersShowcaseTitle;
+
+  /// No description provided for @partnersShowcaseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks from the most followed partners'**
+  String get partnersShowcaseSubtitle;
+
+  /// No description provided for @partnersAllProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get partnersAllProductsTitle;
+
+  /// No description provided for @partnersAllProductsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From every RoundStore partner'**
+  String get partnersAllProductsSubtitle;
+
+  /// No description provided for @partnersEndOfList.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve seen every product from our partners'**
+  String get partnersEndOfList;
+
+  /// No description provided for @partnersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No partners yet'**
+  String get partnersEmptyTitle;
+
+  /// No description provided for @partnersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional sellers will show up here once they\'re approved as partners.'**
+  String get partnersEmptyBody;
+
+  /// No description provided for @partnersLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load RoundStore Partners'**
+  String get partnersLoadErrorTitle;
+
+  /// No description provided for @partnersFamousTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top partners'**
+  String get partnersFamousTitle;
+
+  /// No description provided for @partnersFamousSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The most followed and best rated'**
+  String get partnersFamousSubtitle;
+
+  /// No description provided for @partnersNewReleasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New from partners'**
+  String get partnersNewReleasesTitle;
+
+  /// No description provided for @partnersNewReleasesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products partners just listed'**
+  String get partnersNewReleasesSubtitle;
+
+  /// No description provided for @partnersNewReleaseTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Just listed'**
+  String get partnersNewReleaseTag;
+
+  /// No description provided for @partnersListedDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Listed today} =1{Listed yesterday} other{Listed {count} days ago}}'**
+  String partnersListedDaysAgo(int count);
+
+  /// No description provided for @partnersNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New partners'**
+  String get partnersNewTitle;
+
+  /// No description provided for @partnersNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently approved by RoundStore'**
+  String get partnersNewSubtitle;
+
+  /// No description provided for @partnersNavFamous.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get partnersNavFamous;
+
+  /// No description provided for @partnersNavNewReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'New listings'**
+  String get partnersNavNewReleases;
+
+  /// No description provided for @partnersNavNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New partners'**
+  String get partnersNavNew;
+
+  /// No description provided for @partnersNavShowcases.
+  ///
+  /// In en, this message translates to:
+  /// **'By partner'**
+  String get partnersNavShowcases;
+
+  /// No description provided for @partnersNavAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get partnersNavAll;
+
+  /// No description provided for @partnersFamousEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get partnersFamousEyebrow;
+
+  /// No description provided for @partnersNewReleasesEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just listed'**
+  String get partnersNewReleasesEyebrow;
+
+  /// No description provided for @partnersNewEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly approved'**
+  String get partnersNewEyebrow;
+
+  /// No description provided for @partnersShowcaseEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'By partner'**
+  String get partnersShowcaseEyebrow;
+
+  /// No description provided for @partnersAllProductsEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get partnersAllProductsEyebrow;
+
+  /// No description provided for @partnerFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get partnerFollow;
+
+  /// No description provided for @partnerFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get partnerFollowing;
+
+  /// No description provided for @partnerFollowerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} followers'**
+  String partnerFollowerCount(String count);
+
+  /// No description provided for @partnerListingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String partnerListingCount(int count);
+
+  /// No description provided for @followPartnersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners'**
+  String get followPartnersTab;
+
+  /// No description provided for @followPartnersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not following any partners yet'**
+  String get followPartnersEmpty;
+
+  /// No description provided for @followPartnersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow RoundStore Partners to see their new listings in one place.'**
+  String get followPartnersEmptyHint;
+
+  /// No description provided for @followPartnersBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore RoundStore Partners'**
+  String get followPartnersBrowse;
+
+  /// No description provided for @followPartnersNewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String followPartnersNewCount(int count);
+
+  /// No description provided for @followPartnersFollowerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} followers'**
+  String followPartnersFollowerCount(int count);
+
+  /// No description provided for @followPartnersFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners you follow'**
+  String get followPartnersFeedTitle;
+
+  /// No description provided for @followPartnersFeedCta.
+  ///
+  /// In en, this message translates to:
+  /// **'See new listings'**
+  String get followPartnersFeedCta;
+
+  /// No description provided for @followPartnersFeedNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new listings in the last 7 days'**
+  String followPartnersFeedNew(int count);
+
+  /// No description provided for @followPartnersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Following {count} partners'**
+  String followPartnersCount(int count);
+
+  /// No description provided for @followPartnersStripHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a partner to open their profile'**
+  String get followPartnersStripHint;
+
+  /// No description provided for @followPartnersLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest listings'**
+  String get followPartnersLatest;
+
+  /// No description provided for @followPartnersLatestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly posted by the partners you follow'**
+  String get followPartnersLatestHint;
+
+  /// No description provided for @followPartnersListingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No listings yet'**
+  String get followPartnersListingsEmpty;
+
+  /// No description provided for @followPartnersListingsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The partners you follow have no active listings.'**
+  String get followPartnersListingsEmptyHint;
+
+  /// No description provided for @followPartnersEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get followPartnersEnd;
+
+  /// No description provided for @followPartnersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the partners you follow'**
+  String get followPartnersLoadError;
+
+  /// No description provided for @followPartnersFollowerCountText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} followers'**
+  String followPartnersFollowerCountText(String count);
+
+  /// No description provided for @partnersViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get partnersViewProfile;
+
+  /// No description provided for @accBecomePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a partner'**
+  String get accBecomePartner;
+
+  /// No description provided for @quickActionPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get quickActionPartner;
+
+  /// No description provided for @homeQuickPartners.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore Partners'**
+  String get homeQuickPartners;
+
+  /// No description provided for @homeQuickPartnersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear warranty and returns'**
+  String get homeQuickPartnersDesc;
+
+  /// No description provided for @myReviewsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by me'**
+  String get myReviewsWritten;
+
+  /// No description provided for @myReviewsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get myReviewsReceived;
+
+  /// No description provided for @notifPartnerRevokedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner status revoked'**
+  String get notifPartnerRevokedTitle;
+
+  /// No description provided for @notifPartnerRevokedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner badge was removed and your posters stopped; posters that had not run were refunded. You can apply again.'**
+  String get notifPartnerRevokedBody;
+
+  /// No description provided for @cropHintSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move. Pinch or use the slider to zoom.'**
+  String get cropHintSimple;
+
+  /// No description provided for @accChangeProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get accChangeProfilePhoto;
+
+  /// No description provided for @accAvatarUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get accAvatarUpdated;
+
+  /// No description provided for @accCoverUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo updated'**
+  String get accCoverUpdated;
+
+  /// No description provided for @accPhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get accPhotoRemoved;
+
+  /// No description provided for @plansCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan details'**
+  String get plansCompareTitle;
+
+  /// No description provided for @plansCompareSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare benefits across plans'**
+  String get plansCompareSubtitle;
+
+  /// No description provided for @plansRowQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings per category group'**
+  String get plansRowQuota;
+
+  /// No description provided for @plansRowDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get plansRowDrafts;
+
+  /// No description provided for @plansRowExtraListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra listing discount'**
+  String get plansRowExtraListing;
+
+  /// No description provided for @plansRowBump.
+  ///
+  /// In en, this message translates to:
+  /// **'Bump discount'**
+  String get plansRowBump;
+
+  /// No description provided for @plansRowSpotlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotlight discount'**
+  String get plansRowSpotlight;
+
+  /// No description provided for @plansRowSpotlightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs active Professional'**
+  String get plansRowSpotlightNote;
+
+  /// No description provided for @plansRowDisplayDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing display days'**
+  String get plansRowDisplayDays;
+
+  /// No description provided for @plansDisplayStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get plansDisplayStandard;
+
+  /// No description provided for @plansRowExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Display extension discount'**
+  String get plansRowExtend;
+
+  /// No description provided for @plansRowPriceMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly price'**
+  String get plansRowPriceMonth;
+
+  /// No description provided for @plansRowPriceYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly price'**
+  String get plansRowPriceYear;
+
+  /// No description provided for @promoPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost to reach the first page and sell faster'**
+  String get promoPlaceHint;
+
+  /// No description provided for @promoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours'**
+  String promoHours(int hours);
+
+  /// No description provided for @promoExtendShort.
+  ///
+  /// In en, this message translates to:
+  /// **'+{days} days'**
+  String promoExtendShort(int days);
+
+  /// No description provided for @promoFreeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} free left'**
+  String promoFreeLeft(int left);
+
+  /// No description provided for @promoFreePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get promoFreePrice;
+
+  /// No description provided for @promoDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'-{percent}%'**
+  String promoDiscount(int percent);
+
+  /// No description provided for @spotlightShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of the home page and its category'**
+  String get spotlightShort;
+
+  /// No description provided for @promoPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing position'**
+  String get promoPlaceTitle;
+
+  /// No description provided for @promoPlaceBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String promoPlaceBubble(int page);
+
+  /// No description provided for @promoPlaceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get promoPlaceFirst;
+
+  /// No description provided for @promoPlaceLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get promoPlaceLast;
+
+  /// No description provided for @promoPlaceSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is on page {page} of {pages} in {category}.'**
+  String promoPlaceSentence(int page, int pages, String category);
+
+  /// No description provided for @accTabSold.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD ({count})'**
+  String accTabSold(int count);
+
+  /// No description provided for @accEmptySold.
+  ///
+  /// In en, this message translates to:
+  /// **'No sold listings'**
+  String get accEmptySold;
 }
 
 class _AppLocalizationsDelegate

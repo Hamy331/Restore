@@ -19,20 +19,19 @@
         "bio": null,
         "followerCount": 0,
         "followingCount": 0,
-        "followingShopCount": 0,
+        "followingPartnerCount": 0,
         "presence": {
           "isOnline": false,
           "lastActiveAt": null
         },
-        "phoneVerified": false,
-        "shopStatus": null,
+        "phoneVerified": true,
+        "isProfessional": false,
         "isPartner": false,
+        "partnerState": "NONE",
         "professional": {
           "status": "NONE",
           "active": false,
-          "endsAt": null,
-          "trialEndsAt": null,
-          "paidUntil": null
+          "endsAt": null
         },
         "canPost": false
       }
@@ -58,20 +57,19 @@
         "bio": null,
         "followerCount": 0,
         "followingCount": 0,
-        "followingShopCount": 0,
+        "followingPartnerCount": 0,
         "presence": {
           "isOnline": false,
           "lastActiveAt": null
         },
         "phoneVerified": false,
-        "shopStatus": null,
+        "isProfessional": false,
         "isPartner": false,
+        "partnerState": "NONE",
         "professional": {
           "status": "NONE",
           "active": false,
-          "endsAt": null,
-          "trialEndsAt": null,
-          "paidUntil": null
+          "endsAt": null
         },
         "canPost": true
       }
@@ -151,7 +149,7 @@
         {
           "id": "banner-1",
           "imageUrl": "https://cdn.restore.test/b1.jpg",
-          "route": "/trusted-shops"
+          "route": "/partners"
         }
       ]
     }
@@ -173,7 +171,7 @@
           "id": "banner-1",
           "title": "Banner thử",
           "imageUrl": "https://cdn.restore.test/b1.jpg",
-          "route": "/trusted-shops",
+          "route": "/partners",
           "sortOrder": 1,
           "active": true,
           "startsAt": null,
@@ -245,7 +243,7 @@
         {
           "id": "banner-1",
           "imageUrl": "https://cdn.restore.test/b1.jpg",
-          "route": "/trusted-shops"
+          "route": "/partners"
         }
       ]
     }

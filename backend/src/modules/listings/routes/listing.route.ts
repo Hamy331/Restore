@@ -166,13 +166,21 @@ listingRouter.post('/:id/boost', manageOwn, validate({ params: listingIdParams, 
 /**
  * Trang quảng bá một tin của tôi: giá Bump, Spotlight, lượt đẩy tặng, số xu, hạn đang chạy, lịch sử
  *
- * Trả về: { listingId, title, price, image, status, promotable, available, discountPercent,
+ * Trả về: { listingId, title, price, image, status, promotable, placement, available, discountPercent,
  *   boost: { credits, options: [{ days, credits }], free, freeLeft, freePerMonth, runningUntil },
  *   feature: { professional, discountPercent, runningUntil, options: [{ packageId, durationDays, credits, kind: START | EXTEND }] },
  *   history: [{ id, kind: BUMP|FEATURED, packageId, durationDays, source, startsAt, endsAt }] }
  * Lỗi 404: LISTING_NOT_FOUND
  */
 listingRouter.get('/:id/promotion', manageOwn, validate({ params: listingIdParams }), listingController.promotion);
+
+/**
+ * Tin của tôi đang ở trang mấy của danh mục (thứ tự mặc định của trang danh mục, 10 tin mỗi trang).
+ *
+ * Trả về: { categoryId, categoryName, rank, total, page, pages, pageSize } hoặc null khi tin không hiển thị
+ * Lỗi 404: LISTING_NOT_FOUND
+ */
+listingRouter.get('/:id/placement', manageOwn, validate({ params: listingIdParams }), listingController.placement);
 
 /**
  * Báo giá Spotlight (FEATURED) cho tin đang hiển thị. Chưa chạy thì chỉ có gói 24 giờ (START);
@@ -185,7 +193,7 @@ listingRouter.get('/:id/promotion', manageOwn, validate({ params: listingIdParam
 listingRouter.get('/:id/feature', manageOwn, validate({ params: listingIdParams }), listingController.featureQuote);
 
 /**
- * Mua Spotlight bằng xu (chỉ Shop Professional đang dùng thử hoặc còn hạn): giá SPOTLIGHT_1D khi bắt đầu,
+ * Mua Spotlight bằng xu (chỉ người bán Professional đang dùng thử hoặc còn hạn): giá SPOTLIGHT_1D khi bắt đầu,
  * SPOTLIGHT_EXTEND_* khi gia hạn, theo nhóm ngành, giảm theo StorePackage.spotlightDiscountPercent
  *
  * Body: { packageId: string } - gói FEATURED 1 / 3 / 7 ngày

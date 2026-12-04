@@ -41,9 +41,9 @@ mediaRouter.get(`/${VIDEO_AREA}/:name`, async (req, res, next) => {
 /**
  * Tải ảnh lên. Body là byte ảnh JPEG/PNG/WebP, tối đa 5 MB.
  *
- * Query: purpose = feed (mặc định) | avatar | poster | shop | verification (giấy tờ xác minh shop, khu riêng)
+ * Query: purpose = feed (mặc định) | avatar | cover (ảnh bìa trang cá nhân) | poster | verification (giấy tờ hồ sơ Đối tác, khu riêng)
  *
- * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|posters|shops|verifications>/<userId>_<uuid>.<ext>" }
+ * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|covers|posters|verifications>/<userId>_<uuid>.<ext>" }
  */
 mediaRouter.post('/images', verifyToken, raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
   async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -54,7 +54,7 @@ mediaRouter.post('/images', verifyToken, raw({ type: ['image/jpeg', 'image/png',
   });
 
 /**
- * Giấy tờ xác minh shop: chỉ chủ ảnh (tên file bắt đầu bằng userId) hoặc admin duyệt tin xem được, không cache.
+ * Giấy tờ hồ sơ Đối tác: chỉ chủ ảnh (tên file bắt đầu bằng userId) hoặc admin duyệt tin xem được, không cache.
  * Người khác nhận 404 như ảnh không tồn tại.
  */
 mediaRouter.get(`/${MEDIA_AREAS.verification}/:name`, verifyToken, async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -71,7 +71,7 @@ mediaRouter.get(`/${MEDIA_AREAS.verification}/:name`, verifyToken, async (req: A
 });
 
 /**
- * File ảnh. Ảnh bài viết, ảnh đại diện, shop, poster ai cũng xem được; tên file là UUID
+ * File ảnh. Ảnh bài viết, ảnh đại diện, ảnh bìa, poster ai cũng xem được; tên file là UUID
  * nên không đoán được và có thể cache lâu. Lưu trên Cloudinary thì chuyển hướng 302 sang CDN.
  *
  * Query: w? = bề ngang cần hiển thị; trả bản thu nhỏ cỡ 240 | 480 | 960 nhỏ nhất đủ rộng

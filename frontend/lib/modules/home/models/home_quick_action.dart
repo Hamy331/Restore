@@ -7,9 +7,9 @@ enum HomeQuickAction {
   /// Thẻ đặt trước: báo khi có tin khớp món người dùng đang tìm
   wantedAlert,
 
-  /// Khám phá shop đã xác minh, tương tác tốt
-  trustedShops,
+  /// Mục Đối Tác RoundStore
+  partners,
 
-  /// Shop và người dùng mình đang theo dõi
+  /// Đối tác và người dùng mình đang theo dõi
   following,
 }

@@ -6,7 +6,7 @@ import { listingBody } from './support/fixtures.js';
 
 const { ctx } = useApi('admin-listings');
 
-/** Hàng chờ duyệt tin: cũ trước, lọc theo gói người đăng, tìm theo người đăng, kèm gói và shop của người đăng */
+/** Hàng chờ duyệt tin: cũ trước, lọc theo gói người đăng, tìm theo người đăng, kèm gói và nhãn Professional / Đối tác của người đăng */
 test('admin listings: oldest pending first, seller plan filter and search', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
@@ -19,8 +19,9 @@ test('admin listings: oldest pending first, seller plan filter and search', asyn
   await pending('pending-old', 'user-seller', 'Kệ sách gửi từ lâu', 3);
   await prisma.storeSubscription.create({ data: { userId: 'user-seller', packageId: 'pro',
     startsAt: new Date(now - DAY), endsAt: new Date(now + 20 * DAY) } });
-  await prisma.shop.create({ data: { id: 'shop-seller', ownerId: 'user-seller', name: 'Nội Thất Test', categoryIds: [],
-    status: 'APPROVED', verificationType: 'CERTIFIED', verifiedAt: new Date() } });
+  await prisma.professionalSubscription.create({ data: { userId: 'user-seller', paidUntil: new Date(now + 30 * DAY) } });
+  await prisma.partnerApplication.create({ data: { userId: 'user-seller', status: 'APPROVED', businessName: 'Nội Thất Test',
+    taxCode: '0312345678', documentUrls: [], warrantyMonths: 3, returnDays: 7, termsVersion: '2026-12-partner', approvedAt: new Date() } });
   const admin = { token: tokens.admin };
   const ids = (res: { body: { data: { items: { id: string }[] } } }) => res.body.data.items.map((item) => item.id);
 
@@ -29,10 +30,10 @@ test('admin listings: oldest pending first, seller plan filter and search', asyn
   assert.deepEqual(ids(queue), ['pending-old', 'pending-new'], 'gửi sớm lên trước');
   assert.deepEqual(queue.body.data.items[0].owner, {
     id: 'user-seller', fullName: 'user-seller', email: 'user-seller@restore.test', planTier: 'PRO',
-    shop: { name: 'Nội Thất Test', status: 'APPROVED', verified: true }, history: { rejected: 0, changesRequested: 0, removed: 0, recentStrikes: 0 },
+    isProfessional: true, isPartner: true, history: { rejected: 0, changesRequested: 0, removed: 0, recentStrikes: 0 },
   });
   assert.deepEqual(queue.body.data.items[1].owner.planTier, 'PERSONAL');
-  assert.equal(queue.body.data.items[1].owner.shop, null);
+  assert.deepEqual([queue.body.data.items[1].owner.isProfessional, queue.body.data.items[1].owner.isPartner], [false, false]);
 
   assert.deepEqual(ids(await api.get('/admin/listings?status=PENDING&tier=PRO', admin)), ['pending-old']);
   assert.deepEqual(ids(await api.get('/admin/listings?status=PENDING&tier=PERSONAL', admin)), ['pending-new']);

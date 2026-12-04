@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:restore/core/utils/helpers/vietnamese_text.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
 
 import '../models/search_history_entry.dart';
 import '../models/search_user_item.dart';
@@ -15,9 +14,7 @@ class SearchState extends Equatable {
   final List<String> suggestions;
   final String suggestionsQuery;
 
-  /// Cửa hàng, người dùng khớp [accountsQuery] (vài kết quả đầu, mở thẳng
-  /// trang shop / trang cá nhân)
-  final List<TrustedShopItem> shops;
+  /// Người dùng khớp [accountsQuery] (vài kết quả đầu, mở thẳng trang cá nhân)
   final List<SearchUserItem> users;
   final String accountsQuery;
 
@@ -27,7 +24,6 @@ class SearchState extends Equatable {
     this.history = const [],
     this.suggestions = const [],
     this.suggestionsQuery = '',
-    this.shops = const [],
     this.users = const [],
     this.accountsQuery = '',
   });
@@ -60,7 +56,6 @@ class SearchState extends Equatable {
     List<SearchHistoryEntry>? history,
     List<String>? suggestions,
     String? suggestionsQuery,
-    List<TrustedShopItem>? shops,
     List<SearchUserItem>? users,
     String? accountsQuery,
   }) => SearchState(
@@ -69,7 +64,6 @@ class SearchState extends Equatable {
     history: history ?? this.history,
     suggestions: suggestions ?? this.suggestions,
     suggestionsQuery: suggestionsQuery ?? this.suggestionsQuery,
-    shops: shops ?? this.shops,
     users: users ?? this.users,
     accountsQuery: accountsQuery ?? this.accountsQuery,
   );
@@ -81,7 +75,6 @@ class SearchState extends Equatable {
     history,
     suggestions,
     suggestionsQuery,
-    shops,
     users,
     accountsQuery,
   ];

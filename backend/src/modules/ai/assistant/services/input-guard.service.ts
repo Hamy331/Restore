@@ -36,10 +36,10 @@ export function requiredTools(message: string, history: Content[]): string[] {
     q += ' ' + normalize(previous);
   }
   const tools: string[] = [];
-  if (/shop (?:cua )?(?:toi|minh)|thong ke|luot (?:mo|xem)|hieu qua (?:feeds|bai)|tu khoa.*(?:tang|quan tam)|shop insights|my shop|analytics/.test(q)) tools.push('my_shop_insights');
+  if (/shop (?:cua )?(?:toi|minh)|thong ke|luot (?:mo|xem)|hieu qua (?:feeds|bai)|tu khoa.*(?:tang|quan tam)|shop insights|my shop|analytics/.test(q)) tools.push('my_seller_insights');
   if (/han muc|goi (?:hien tai|cua (?:toi|minh|ban))|con (?:may|bao nhieu).{0,25}(?:tin|nhap|luot)|quota/.test(q)) tools.push('my_quota');
   if (/chinh sach|quy dinh|hoan tien|doi tra|tra hang|bao hanh|dieu khoan|gia goi|\bphi\b|huong dan|cach (?:dang tin|bao cao|doi|mua)|policy|refund/.test(q)) tools.push('search_knowledge');
-  if (/\b(?:tim|mua|gia|san pham|so sanh|dien thoai|laptop|iphone|samsung|re hon|cai thu|listing)\b/.test(q) && !tools.includes('my_quota') && !tools.includes('search_knowledge') && !tools.includes('my_shop_insights')) tools.push('listings');
+  if (/\b(?:tim|mua|gia|san pham|so sanh|dien thoai|laptop|iphone|samsung|re hon|cai thu|listing)\b/.test(q) && !tools.includes('my_quota') && !tools.includes('search_knowledge') && !tools.includes('my_seller_insights')) tools.push('listings');
   return tools;
 }
 

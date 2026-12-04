@@ -7,7 +7,7 @@ import { v2 as cloudinary, type UploadApiOptions } from 'cloudinary';
  * Lưu file người dùng tải lên. Hai driver, chọn bằng STORAGE_DRIVER:
  *  - disk (mặc định, máy dev / test): <STORAGE_DISK_ROOT | ./uploads>/<area>/<name>
  *  - cloudinary: asset <CLOUDINARY_ROOT_FOLDER | media>/<area>/<tên không đuôi>, cấu hình bằng CLOUDINARY_URL.
- *    Khu công khai (bảng tin, avatar, shop, poster) để kiểu "upload"; khu cần kiểm quyền để kiểu
+ *    Khu công khai (bảng tin, avatar, ảnh bìa, poster) để kiểu "upload"; khu cần kiểm quyền để kiểu
  *    "authenticated" (URL phải có chữ ký do server tạo).
  *
  * Module nghiệp vụ chỉ gọi putObject / getObject / removeObject / deliveryUrl, không biết file nằm ở đâu.
@@ -16,14 +16,15 @@ import { v2 as cloudinary, type UploadApiOptions } from 'cloudinary';
  */
 
 /** Thư mục logic: listings = ảnh tin, admin = ảnh nội dung, feeds = ảnh bảng tin, avatars = ảnh đại diện,
- *  posters = poster shop, shops = logo / ảnh bìa shop, verifications = giấy tờ xác minh, chat = tệp trong chat */
-export type StorageArea = 'listing-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'posters' | 'shops' | 'verifications' | 'chat';
+ *  covers = ảnh bìa trang cá nhân, posters = poster Đối tác, shops = ảnh bìa cũ (chỉ đọc),
+ *  verifications = giấy tờ hồ sơ Đối tác, chat = tệp trong chat */
+export type StorageArea = 'listing-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'covers' | 'posters' | 'shops' | 'verifications' | 'chat';
 
 export const STORAGE_DRIVERS = ['disk', 'cloudinary'] as const;
 export type StorageDriver = (typeof STORAGE_DRIVERS)[number];
 
 /** Khu ai cũng xem được: URL CDN không cần chữ ký */
-const PUBLIC_AREAS: readonly StorageArea[] = ['feeds', 'avatars', 'posters', 'shops'];
+const PUBLIC_AREAS: readonly StorageArea[] = ['feeds', 'avatars', 'covers', 'posters', 'shops'];
 
 const CONTENT_TYPES: Record<string, string> = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 

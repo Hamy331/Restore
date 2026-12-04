@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
-import '../../bloc/search_accounts_cubit.dart';
 import 'package:restore/modules/location/utils/listing_area.dart';
 
 import '../../bloc/search_results_cubit.dart';
@@ -11,7 +10,7 @@ import '../../bloc/search_results_state.dart';
 import '../../repositories/search_repository.dart';
 import 'search_results_mobile_view.dart';
 
-/// Tin đăng và cửa hàng phù hợp với từ khoá [query].
+/// Tin đăng và người bán phù hợp với từ khoá [query].
 /// [fromSearch] true khi mở từ trang tìm kiếm, bấm ô tìm kiếm sẽ quay lại
 /// trang đó thay vì mở trang mới.
 class SearchResultsView extends StatelessWidget {
@@ -46,11 +45,6 @@ class SearchResultsView extends StatelessWidget {
             query: query,
             filter: SearchResultsState.defaultFilter.withUserArea(context),
           )..start(),
-        ),
-        BlocProvider(
-          create: (_) =>
-              SearchAccountsCubit(searchRepository: repository, query: query)
-                ..reloadShops(),
         ),
       ],
       child: TResponsiveLayout(

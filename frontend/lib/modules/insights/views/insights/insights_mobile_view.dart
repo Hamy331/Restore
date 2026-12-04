@@ -9,7 +9,7 @@ import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
-import '../../../my_shop/views/professional/professional_view.dart';
+import '../../../professional/views/professional/professional_view.dart';
 import '../../../listings/views/product_detail/product_detail_view.dart';
 import '../../../feeds/views/feeds/feeds_view.dart';
 import '../../bloc/insights_cubit.dart';

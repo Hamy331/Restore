@@ -63,7 +63,7 @@ async function sendTurn(userId: string, id: string, requestId: string, message: 
       return await commit(session.reply);
     }
     const history = redactValue(boundedHistory((await repository.recentTurns(id)).reverse().map((turn) => turn.contents as unknown as Content[])));
-    const scope = decision.state.intent === 'insights' ? ['my_shop_insights'] : decision.state.intent === 'knowledge' ? ['search_knowledge'] : decision.state.intent === 'quota' ? ['my_quota'] : undefined;
+    const scope = decision.state.intent === 'insights' ? ['my_seller_insights'] : decision.state.intent === 'knowledge' ? ['search_knowledge'] : decision.state.intent === 'quota' ? ['my_quota'] : undefined;
     const result = await runAssistant(provider, history, message, declarations, (name, args) => session.execute(name, args), signal, options.emit, scope);
     session.reply.text = result.text;
     return await commit(session.reply, result.contents);

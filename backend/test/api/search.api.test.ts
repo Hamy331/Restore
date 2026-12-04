@@ -58,54 +58,39 @@ test('search: history, trending and suggestions', async () => {
   assert.deepEqual((await api.get('/search/history', { token: tokens.seller })).body.data, []);
 });
 
-test('search: shops and users by name or username', async () => {
+test('search: users by name or username, with Professional / Đối tác badges', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   await prisma.user.update({ where: { id: 'user-seller' }, data: { fullName: 'Trần Thị Bích', username: 'bich.shop' } });
   await prisma.user.update({ where: { id: 'user-buyer' }, data: { fullName: 'Nguyễn Văn Bình', username: 'binh_nguyen' } });
   await prisma.user.update({ where: { id: 'user-admin' }, data: { fullName: 'Bình Admin' } });
   await prisma.user.update({ where: { id: 'user-banned' }, data: { fullName: 'Bình Bị Khoá' } });
-  await prisma.shop.create({ data: {
-    id: 'shop-seller', ownerId: 'user-seller', name: 'Nội Thất Bích', verificationType: 'CERTIFIED', verifiedAt: new Date(), categoryIds: ['furniture'],
-  } });
-  await prisma.shop.create({ data: { id: 'shop-hidden', ownerId: 'user-admin', name: 'Nội Thất Chưa Duyệt', categoryIds: [] } });
   await prisma.userFollow.create({ data: { followerId: 'user-buyer', followingId: 'user-seller' } });
 
   const ids = (res: { body: { data: { id: string }[] } }) => res.body.data.map((item) => item.id);
 
-  // Shop: không dấu, đủ mọi từ; shop chưa xác minh không hiện
-  const shops = await api.get('/search/shops?q=noi%20that', { token: tokens.buyer });
-  assert.equal(shops.status, 200, JSON.stringify(shops.body));
-  assert.deepEqual(ids(shops), ['shop-seller']);
-  // Theo dõi chủ shop = theo dõi shop: cùng trạng thái và số người theo dõi
-  assert.deepEqual(
-    [shops.body.data[0].listingCount, shops.body.data[0].isFollowing, shops.body.data[0].followerCount, shops.body.data[0].ownerUsername],
-    [3, true, 1, 'bich.shop'],
-  );
-  assert.equal(shops.body.pagination.totalItems, 1);
-  assert.deepEqual(ids(await api.get('/search/shops?q=bich')), ['shop-seller']);
-  // Tên chủ shop cũng ra shop
-  assert.deepEqual(ids(await api.get('/search/shops?q=tran%20thi')), ['shop-seller']);
-  // Trùng username chủ shop cũng ra shop
-  assert.deepEqual(ids(await api.get('/search/shops?q=bich.shop')), ['shop-seller']);
-  assert.deepEqual(ids(await api.get('/search/shops?q=%40bichsh')), ['shop-seller']);
-  assert.deepEqual(ids(await api.get('/search/shops?q=ban')), []);
+  // Không còn tìm shop riêng: Đối tác hiện trong kết quả người dùng với nhãn
+  assert.equal((await api.get('/search/shops?q=bich')).status, 404);
 
   // Người dùng: tên không dấu hoặc username; admin và tài khoản bị khoá không hiện
   const binh = await api.get('/search/users?q=b%C3%ACnh', { token: tokens.seller });
   assert.deepEqual(ids(binh), ['user-buyer']);
-  assert.equal(binh.body.data[0].isFollowing, false);
-  // Chủ shop uy tín chỉ hiện một lần, ở kết quả shop
-  assert.deepEqual(ids(await api.get('/search/users?q=bich', { token: tokens.buyer })), []);
-  // Shop chưa xác minh thì chủ shop vẫn là người dùng bình thường
-  await prisma.shop.update({ where: { id: 'shop-seller' }, data: { verificationType: null } });
+  assert.deepEqual([binh.body.data[0].isFollowing, binh.body.data[0].isProfessional, binh.body.data[0].isPartner], [false, false, false]);
   const bich = await api.get('/search/users?q=bich', { token: tokens.buyer });
   assert.deepEqual(ids(bich), ['user-seller']);
   assert.deepEqual(
-    [bich.body.data[0].isFollowing, bich.body.data[0].followerCount, bich.body.data[0].listingCount, bich.body.data[0].shopId],
-    [true, 1, 3, null],
+    [bich.body.data[0].isFollowing, bich.body.data[0].followerCount, bich.body.data[0].listingCount, 'shopId' in bich.body.data[0]],
+    [true, 1, 3, false],
   );
   assert.equal(bich.body.data[0].email, undefined, 'không lộ email');
+  assert.deepEqual(ids(await api.get('/search/users?q=tran%20thi')), ['user-seller']);
+  assert.deepEqual(ids(await api.get('/search/users?q=%40bichsh')), ['user-seller']);
+  // Đối tác: Professional còn hạn và hồ sơ đã duyệt
+  await prisma.professionalSubscription.create({ data: { userId: 'user-seller', paidUntil: new Date(Date.now() + 30 * 86_400_000) } });
+  await prisma.partnerApplication.create({ data: { userId: 'user-seller', status: 'APPROVED', businessName: 'Nội Thất Bích',
+    taxCode: '0312345678', documentUrls: [], warrantyMonths: 3, returnDays: 7, termsVersion: '2026-12-partner', approvedAt: new Date() } });
+  const partner = (await api.get('/search/users?q=bich')).body.data[0];
+  assert.deepEqual([partner.isProfessional, partner.isPartner], [true, true]);
   assert.deepEqual(ids(await api.get('/search/users?q=binh_ng')), ['user-buyer']);
   // Gõ "@" thì chỉ xét username, không xét tên hiển thị
   assert.deepEqual(ids(await api.get('/search/users?q=%40binh')), ['user-buyer']);
@@ -119,5 +104,5 @@ test('search: shops and users by name or username', async () => {
   assert.deepEqual([ids(page2), page2.body.pagination.totalItems, page2.body.meta.hasMore], [['user-seller'], 2, false]);
   assert.deepEqual(ids(await api.get('/search/users?q=%20')), []);
   assert.equal((await api.get(`/search/users?q=${'a'.repeat(101)}`)).status, 400);
-  assert.equal((await api.get('/search/shops?q=a&limit=99')).status, 400);
+  assert.equal((await api.get('/search/users?q=a&limit=99')).status, 400);
 });

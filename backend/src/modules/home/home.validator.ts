@@ -23,7 +23,7 @@ export const areaQuery = z
 /** Params `:id` của banner */
 export const bannerIdParams = idParam(64);
 
-/** Đường dẫn trong app phải bắt đầu bằng "/" (VD /trusted-shops?shop=abc) */
+/** Đường dẫn trong app phải bắt đầu bằng "/" (VD /partners hoặc /users/abc) */
 function appRoute(value: unknown) {
   const route = parse(optionalStr('route', { max: 200 }), value);
   if (route && !route.startsWith('/')) throw new AppError(400, 'INVALID_INPUT', 'route phải bắt đầu bằng "/".', 'route');

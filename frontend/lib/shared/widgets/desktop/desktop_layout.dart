@@ -7,10 +7,12 @@ import 'package:restore/core/constants/app_dimesions.dart';
 
 import 'desktop_footer.dart';
 
+const desktopContentRadius = BorderRadius.all(Radius.circular(6));
+
 /// Màn hình đủ rộng để dùng bố cục web desktop (header, footer, nội dung
 /// 1200px ở giữa, hai bên để trống).
 bool isDesktopLayout(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= AppDimesions.desktopWidth;
+    AppDimesions.isDesktopWidth(MediaQuery.sizeOf(context).width);
 
 /// Trang gốc của menu Tài khoản trên desktop: vào bằng menu trái nên không
 /// cần nút quay lại.
@@ -18,12 +20,13 @@ const _desktopSectionRoots = {
   '/account',
   '/account/my-reviews',
   '/account/ratings',
+  '/account/transactions',
   '/settings',
   '/create-listing/drafts',
   '/boost',
   '/insights',
-  '/my-shop',
-  '/shop-posters',
+  '/partner',
+  '/partner-posters',
   '/following',
   '/wanted-alerts',
   '/credits',
@@ -88,13 +91,13 @@ class DesktopPage extends StatelessWidget {
           padding: padding.copyWith(left: gutter, right: gutter),
           sliver: SliverMainAxisGroup(slivers: slivers),
         ),
-        if (showFooter && width >= AppDimesions.desktopWidth)
+        if (showFooter && AppDimesions.isDesktopWidth(width))
           const SliverToBoxAdapter(child: DesktopFooter()),
       ],
     );
     final end = onEndReached;
     return ColoredBox(
-      color: AppColors.fill,
+      color: AppColors.background,
       child: end == null
           ? scroll
           : NotificationListener<ScrollNotification>(

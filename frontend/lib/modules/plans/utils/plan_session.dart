@@ -6,7 +6,7 @@ import '../models/plan_package.dart';
 import '../repositories/plans_repository.dart';
 
 /// Giữ gói Business đang dùng cho toàn app theo gói thật của tài khoản.
-/// Dùng chung [DevPlanOverride.plan], không đổi trạng thái Shop Professional.
+/// Dùng chung [DevPlanOverride.plan], không đổi trạng thái người bán Professional.
 class PlanSession {
   PlanSession._();
 

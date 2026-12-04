@@ -42,7 +42,7 @@ export async function runAssistant(provider: AiProvider, history: Content[], mes
     if (!calls.length) {
       const text = answer.parts.filter((part) => !part.thought).map((part) => part.text ?? '').join('').trim();
       if (!text || text.length > 8000) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa tạo được câu trả lời đầy đủ.');
-      const evidenceQuestion = scope?.includes('my_shop_insights') ? `Shop của tôi: ${message}` : scope?.includes('search_knowledge') ? `Chính sách RoundStore: ${message}` : scope?.includes('my_quota') ? `Hạn mức của tôi: ${message}` : message;
+      const evidenceQuestion = scope?.includes('my_seller_insights') ? `Thống kê bán hàng của tôi: ${message}` : scope?.includes('search_knowledge') ? `Chính sách RoundStore: ${message}` : scope?.includes('my_quota') ? `Hạn mức của tôi: ${message}` : message;
       const checked = await guardedAnswer(provider, evidenceQuestion, history, text, evidence, signal);
       // Store only approved user-facing prose, never rejected model claims.
       turn[turn.length - 1] = { role: 'model', parts: [{ text: checked }] };

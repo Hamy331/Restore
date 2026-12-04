@@ -11,13 +11,13 @@ const feedRouter = Router();
  * Tin mới nhất / gần bạn / trao đổi, có phân trang
  *
  * Query params:
- *  - filter?: 'newest' | 'nearby' | 'exchange' (mặc định newest)
+ *  - filter?: 'newest' | 'nearby' | 'exchange' | 'partner' | ... (mặc định newest)
  *  - page?: number (mặc định 1)
  *  - limit?: number (1-50, mặc định 10; nhận cả tên cũ pageSize)
  *  - latitude?, longitude?: number - bắt buộc khi filter = nearby
  *  - radiusKm?: number (1-100, mặc định 5) - chỉ dùng với nearby
  *  - q?, categoryId?, condition?, minPrice?, maxPrice? - bộ lọc tìm kiếm
- *  - verifiedShop?: 'true' - chỉ tin của shop uy tín (đã xác minh)
+ *  - partnerOnly?: 'true' - chỉ tin của Đối tác RoundStore
  *  - sold?: 'true' (kèm ownerId) - tin đã bán của người bán (tab Đã bán ở hồ sơ)
  *
  * Trả về: Listing[] + areaLabel, distanceKm, isFeatured, isFavorite; pagination, meta

@@ -1,6 +1,6 @@
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Hạng gói Business, độc lập với trạng thái tài khoản Shop Professional.
+/// Hạng gói Business, độc lập với trạng thái người bán Professional.
 /// [tier] khớp `StoreTier` ở backend: PERSONAL (Miễn phí), BASIC, GROWING, PRO.
 ///
 /// Mọi chỗ đổi tier sang gói trong app đi qua [fromTier], không tự so chuỗi.
@@ -14,7 +14,7 @@ enum SubscriptionPlan {
   /// Gói Growing.
   growing('GROWING'),
 
-  /// Gói Pro; quyền Shop Professional được kiểm tra riêng.
+  /// Gói Pro; quyền người bán Professional được kiểm tra riêng.
   shop('PRO');
 
   const SubscriptionPlan(this.tier);

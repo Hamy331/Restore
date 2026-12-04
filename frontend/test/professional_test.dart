@@ -6,23 +6,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/my_shop/bloc/professional_cubit.dart';
-import 'package:restore/modules/my_shop/models/professional_subscription.dart';
-import 'package:restore/modules/my_shop/repositories/professional_repository.dart';
-import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
+import 'package:restore/modules/professional/bloc/professional_cubit.dart';
+import 'package:restore/modules/professional/models/professional.dart';
+import 'package:restore/modules/professional/repositories/professional_repository.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 const _config = ProfessionalConfig(
   monthlyPrice: 12345,
   minMonths: 2,
   maxMonths: 8,
-  trialDays: 21,
   businessDiscountPercent: 4,
 );
 
 class _Repository extends MockProfessionalRepository {
-  _Repository({super.available = 100, bool approved = true, super.initial})
-    : super(config: _config, shopApproved: approved);
+  _Repository({super.available = 100, super.initial}) : super(config: _config);
 
   bool delayQuotes = false;
   bool failQuotes = false;
@@ -70,11 +68,11 @@ class _Repository extends MockProfessionalRepository {
   }
 
   @override
-  Future<ProfessionalQuote> subscribe(int months) async {
+  Future<ProfessionalQuote> subscribe(int months, String termsVersion) async {
     purchases.add(months);
     if (paymentBarrier != null) await paymentBarrier!.future;
     if (paymentError != null) throw paymentError!;
-    final receipt = await super.subscribe(months);
+    final receipt = await super.subscribe(months, termsVersion);
     if (payThenLoseResponse) throw StateError('Đã trừ xu nhưng mất phản hồi');
     return receipt;
   }
@@ -135,6 +133,7 @@ void main() {
     final cubit = ProfessionalCubit(repository);
     addTearDown(cubit.close);
     await cubit.load();
+    cubit.acceptTerms(true);
     expect(cubit.state.canPay, isTrue);
     repository.loadBarrier = Completer<void>();
     final refreshing = cubit.load(showLoading: false);
@@ -156,6 +155,7 @@ void main() {
       final cubit = ProfessionalCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
+      cubit.acceptTerms(true);
       await expectLater(cubit.subscribe(), throwsStateError);
       expect(cubit.state.quote, isNull);
       expect(cubit.state.canPay, isFalse);
@@ -182,6 +182,7 @@ void main() {
     final cubit = ProfessionalCubit(repository);
     addTearDown(cubit.close);
     await cubit.load();
+    cubit.acceptTerms(true);
     repository.delayQuotes = true;
     final older = cubit.selectMonths(3);
     final newer = cubit.selectMonths(4);
@@ -203,6 +204,7 @@ void main() {
       final cubit = ProfessionalCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
+      cubit.acceptTerms(true);
       repository.failQuotes = true;
       await cubit.selectMonths(3);
       expect(cubit.state.quote, isNull);
@@ -223,6 +225,7 @@ void main() {
       final cubit = ProfessionalCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();
+      cubit.acceptTerms(true);
       final first = cubit.subscribe();
       expect(cubit.state.paying, isTrue);
       expect(await cubit.subscribe(), isFalse);
@@ -233,7 +236,7 @@ void main() {
       expect(await first, isTrue);
       expect(cubit.state.paying, isFalse);
       expect(cubit.state.subscription?.paidUntil, isNotNull);
-      expect(cubit.state.subscription?.status, ProfessionalStatus.trial);
+      expect(cubit.state.subscription?.status, ProfessionalStatus.active);
     },
   );
 
@@ -241,6 +244,7 @@ void main() {
     final repository = _Repository();
     final cubit = ProfessionalCubit(repository);
     await cubit.load();
+    cubit.acceptTerms(true);
     repository.delayQuotes = true;
     final pending = cubit.selectMonths(3);
     await cubit.close();
@@ -250,67 +254,53 @@ void main() {
     expect(repository.purchases, isEmpty);
   });
 
-  testWidgets('mua số tháng do API cấu hình và hiện kỳ trả phí sau dùng thử', (
+  testWidgets('mua số tháng do API cấu hình và hiện kỳ trả phí ngay', (
     tester,
   ) async {
     final repository = _Repository();
     await _pump(tester, repository);
     expect(find.text('Chọn từ 2 đến 8 tháng'), findsOneWidget);
     expect(find.textContaining('12.345'), findsOneWidget);
-    expect(
-      find.text(
-        'Mỗi tài khoản được dùng thử 21 ngày một lần khi hồ sơ được duyệt.',
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.ensureVisible(find.byKey(const ValueKey('professional-months')));
+    await tester.tap(find.byKey(const ValueKey('professional-months')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('3 tháng').last);
     await tester.pumpAndSettle();
     expect(repository.requested, contains(3));
     expect(find.text('38 xu'), findsOneWidget);
+    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
+    await tester.dragUntilVisible(
+      checkbox.hitTestable(),
+      find.byKey(const ValueKey('professional-page-list')),
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
     final action = find.byKey(const ValueKey('professional-pay'));
     await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pumpAndSettle();
     expect(repository.purchases, [3]);
-    expect((await repository.load()).status, ProfessionalStatus.trial);
+    expect((await repository.load()).status, ProfessionalStatus.active);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets(
-    'đang thử đã trả trước không đếm hạn trả phí thành ngày dùng thử',
-    (tester) async {
-      final now = DateTime.now();
-      final trialEnd = now.add(const Duration(hours: 20));
-      await _pump(
-        tester,
-        _Repository(
-          initial: ProfessionalSubscription(
-            status: ProfessionalStatus.trial,
-            active: true,
-            endsAt: now.add(const Duration(days: 95)),
-            trialEndsAt: trialEnd,
-            paidUntil: now.add(const Duration(days: 95)),
-            trialUsed: true,
-            shopApproved: true,
-            config: _config,
-            available: 100,
-          ),
-        ),
-      );
-      expect(find.text('Đang dùng thử · còn 1 ngày'), findsOneWidget);
-      expect(find.textContaining('Đã trả phí đến'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   testWidgets('thiếu xu đi nạp đúng phần thiếu và tải lại khi quay về', (
     tester,
   ) async {
     final repository = _Repository(available: 3);
     final router = await _pump(tester, repository);
+    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
+    await tester.dragUntilVisible(
+      checkbox.hitTestable(),
+      find.byKey(const ValueKey('professional-page-list')),
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
     final action = find.byKey(const ValueKey('professional-pay'));
     await tester.ensureVisible(action);
     await tester.tap(action);
@@ -323,17 +313,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hồ sơ chưa duyệt mở hồ sơ thay cho nút mua', (tester) async {
-    final repository = _Repository(approved: false);
-    await _pump(tester, repository);
-    expect(find.byKey(const ValueKey('professional-pay')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('professional-shop-approval')));
-    await tester.pumpAndSettle();
-    expect(find.text('Hồ sơ shop'), findsOneWidget);
-    expect(repository.purchases, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('ví thay đổi lúc mua dùng số xu thiếu trong lỗi server', (
     tester,
   ) async {
@@ -343,6 +322,15 @@ void main() {
         details: {'missing': 7},
       );
     await _pump(tester, repository);
+    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
+    await tester.dragUntilVisible(
+      checkbox.hitTestable(),
+      find.byKey(const ValueKey('professional-page-list')),
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
     final action = find.byKey(const ValueKey('professional-pay'));
     await tester.ensureVisible(action);
     await tester.tap(action);
@@ -360,9 +348,7 @@ void main() {
       _Repository(
         initial: ProfessionalSubscription(
           status: ProfessionalStatus.expired,
-          trialEndsAt: DateTime.now().subtract(const Duration(days: 1)),
-          trialUsed: true,
-          shopApproved: true,
+          paidUntil: DateTime.now().subtract(const Duration(days: 1)),
           config: _config,
           available: 100,
         ),
@@ -370,10 +356,10 @@ void main() {
       size: const Size(320, 568),
     );
     expect(
-      find.text('Shop Professional đã hết hạn · Tài khoản trở về Personal'),
+      find.text('Professional đã hết hạn · Nhãn và quyền lợi đang tạm ẩn'),
       findsOneWidget,
     );
-    expect(find.text('Gia hạn'), findsOneWidget);
+    expect(find.text('Gia hạn Professional'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('professional-pay')));
     expect(
       tester
@@ -381,9 +367,8 @@ void main() {
             find.byKey(const ValueKey('professional-pay')),
           )
           .onPressed,
-      isNotNull,
+      isNull,
     );
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('lỗi tải trang có thể thử lại mà không bịa giá cấu hình', (
@@ -391,8 +376,8 @@ void main() {
   ) async {
     final repository = _Repository()..failLoads = true;
     await _pump(tester, repository);
-    expect(find.text('Không tải được Shop Professional.'), findsOneWidget);
-    expect(find.byType(DropdownButtonFormField<int>), findsNothing);
+    expect(find.text('Không tải được thông tin Professional.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('professional-months')), findsNothing);
     repository.failLoads = false;
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
 /// Dữ liệu mẫu cho trang tìm kiếm, đúng cấu trúc JSON của API
 /// (`GET /search/trending`, `GET /search/suggestions`, `GET /search/history`,
-/// `GET /search/users`). Shop dùng lại shop mẫu của Shop uy tín.
+/// `GET /search/users`).
 /// Tin đăng dùng lại tin mẫu của trang chủ.
 class SearchMockData {
   SearchMockData._();
@@ -55,7 +55,8 @@ class SearchMockData {
       'followerCount': 128,
       'listingCount': 6,
       'isFollowing': false,
-      'shopId': null,
+      'isProfessional': false,
+      'isPartner': false,
     },
     {
       'id': 'user_lan',
@@ -68,7 +69,8 @@ class SearchMockData {
       'followerCount': 312,
       'listingCount': 14,
       'isFollowing': true,
-      'shopId': null,
+      'isProfessional': false,
+      'isPartner': false,
     },
     {
       'id': 'user_minh',
@@ -81,20 +83,22 @@ class SearchMockData {
       'followerCount': 45,
       'listingCount': 3,
       'isFollowing': false,
-      'shopId': null,
+      'isProfessional': false,
+      'isPartner': false,
     },
     {
       'id': 'user_kodo',
       'fullName': 'Kodo Camera Official',
       'username': 'kodo.camera',
       'avatarUrl': null,
-      'bio': 'Tài khoản của shop Kodo Camera Official',
+      'bio': 'Đối tác RoundStore, bảo hành 6 tháng',
       'ratingAverage': 4.9,
       'ratingCount': 210,
       'followerCount': 1840,
       'listingCount': 4,
       'isFollowing': false,
-      'shopId': 'shop_kodo',
+      'isProfessional': true,
+      'isPartner': true,
     },
   ];
 }

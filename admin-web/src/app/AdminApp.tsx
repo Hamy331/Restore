@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Alert, Button, Card, Drawer, Form, Grid, Input, Menu, Spin, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import { Session, errorText } from '../shared/api/session';
-import { CalendarOutlined, LogoutOutlined, SyncOutlined } from '@ant-design/icons';
+import { CalendarOutlined, LogoutOutlined } from '@ant-design/icons';
 import { MarketplaceLink } from './MarketplaceLink';
 import { WorkspaceContext } from './workspace';
 import { sections } from './navigation';
@@ -17,9 +17,7 @@ type NavigationProps = {
 function Brand() {
   return (
     <div className="identity">
-      <span className="logo">
-        <SyncOutlined />
-      </span>
+      <img className="logo" src="/favicon.png" alt="" />
       <div>
         <b>RoundStore</b>
         <small>Bảng quản trị</small>

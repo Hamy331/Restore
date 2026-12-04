@@ -3,7 +3,7 @@
  *
  * - Giá gói lưu bằng VND (StorePackage.monthlyPrice / yearlyPrice), trả bằng xu: 1 xu = 1.000 đ, làm tròn lên.
  * - Kỳ tháng 30 ngày, kỳ năm 365 ngày (12 tháng, giá bằng 10 tháng theo cấu hình).
- * - Shop Professional được giảm [discountPercent] (ProfessionalConfig.businessDiscountPercent) trên giá gói.
+ * - người bán Professional được giảm [discountPercent] (ProfessionalConfig.businessDiscountPercent) trên giá gói.
  * - Mua mới: trả đủ giá, dùng một kỳ từ hôm nay.
  * - Gia hạn đúng gói đang dùng (tháng hoặc năm): trả đủ giá, cộng một kỳ nối tiếp ngày hết hạn cũ.
  * - Nâng gói giữa kỳ: có hiệu lực ngay, trừ phần giá trị còn lại của gói cũ theo thời gian còn lại của kỳ đã mua,

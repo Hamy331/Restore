@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/profile_repository.dart';
 import 'public_profile_state.dart';
-import '../../../trusted_shop/repositories/trusted_shop_repository.dart';
 
 /// Trang hồ sơ của người khác (`/users/:id`).
 class PublicProfileCubit extends Cubit<PublicProfileState> {
@@ -39,11 +38,8 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
     _request++;
     emit(PublicProfileState(profile: profile, loading: false, following: true));
     final value = !profile.followsSeller;
-    final shop = profile.storefront;
     try {
-      if (shop.verified) {
-        await ApiTrustedShopRepository().setFollowing(shop.shopId!, value);
-      } else if (value) {
+      if (value) {
         await _repository.follow(userId);
       } else {
         await _repository.unfollow(userId);
@@ -52,12 +48,10 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
       emit(
         PublicProfileState(
           loading: false,
-          profile: shop.verified
-              ? profile.copyWith(storefront: shop.withShopFollow(value))
-              : profile.copyWith(
-                  isFollowing: value,
-                  followerCount: profile.followerCount + (value ? 1 : -1),
-                ),
+          profile: profile.copyWith(
+            isFollowing: value,
+            followerCount: profile.followerCount + (value ? 1 : -1),
+          ),
         ),
       );
     } catch (_) {

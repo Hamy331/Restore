@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/views/public_profile/public_profile_view.dart';
+import 'package:restore/modules/account/views/reviews/seller_reviews_view.dart';
 import 'package:restore/modules/account/widgets/profile_header.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
@@ -18,7 +19,8 @@ void main() {
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final shop = tier == 'PRO';
+      final partner = tier == 'PRO';
+      const bio = 'Public seller biography';
       final requests = <RequestOptions>[];
       final fixture = InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -28,20 +30,19 @@ void main() {
               'id': 'seller',
               'fullName': 'Lan',
               'username': 'lan',
+              'bio': bio,
               'avatarUrl': '/api/v1/media/avatars/lan_new.png',
+              'phoneVerified': partner,
+              'isPartner': partner,
+              'isProfessional': partner,
               'createdAt': '2024-01-01',
               'ratingAverage': 4.5,
               'ratingCount': 2,
               'storefront': {
                 'tier': tier,
                 'listingCount': 1,
-                if (shop)
-                  'shop': {
-                    'id': 'store',
-                    'name': 'Lan Store',
-                    'verified': true,
-                    'logoUrl': '/api/v1/media/shops/lan_logo.png',
-                  },
+                'isProfessional': partner,
+                'isPartner': partner,
               },
             },
             '/users/seller/reviews' => {
@@ -54,7 +55,7 @@ void main() {
             },
             '/feeds' => {
               'items': [
-                if (shop)
+                if (partner)
                   {
                     'id': 'post',
                     'author': {'id': 'seller', 'fullName': 'Lan Store'},
@@ -84,48 +85,41 @@ void main() {
       );
       ApiClient().dio.interceptors.insert(0, fixture);
       addTearDown(() => ApiClient().dio.interceptors.remove(fixture));
-      await tester.pumpWidget(
-        BlocProvider(
-          create: (_) => AuthBloc(ApiAuthRepository()),
-          child: MaterialApp(
-            locale: Locale(shop ? 'vi' : 'en'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: const PublicProfileView(userId: 'seller'),
-          ),
+      Widget profileApp(Widget home) => BlocProvider(
+        create: (_) => AuthBloc(ApiAuthRepository()),
+        child: MaterialApp(
+          locale: Locale(partner ? 'vi' : 'en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: home,
         ),
+      );
+      await tester.pumpWidget(
+        profileApp(const PublicProfileView(userId: 'seller')),
       );
       await tester.pumpAndSettle();
       final l = AppLocalizations.of(tester.element(find.byType(TabBar)))!;
       // Bố cục kiểu Carousell: cửa hàng có nhãn Đối tác + dấu xác minh, ảnh bìa
       // một màu khi chưa có ảnh; gói tài khoản (BASIC) không đổi nhãn
       expect(find.widgetWithText(Tab, l.accListings), findsOneWidget);
+      expect(find.text(bio), findsNothing);
       expect(
-        find.byKey(const ValueKey('profile-partner')),
-        shop ? findsOneWidget : findsNothing,
+        find.byKey(const ValueKey('partner-badge')),
+        partner ? findsOneWidget : findsNothing,
       );
       expect(
         find.byKey(const ValueKey('profile-verified')),
-        shop ? findsOneWidget : findsNothing,
+        partner ? findsOneWidget : findsNothing,
       );
       expect(find.byKey(const ValueKey('profile-cover-plain')), findsOneWidget);
-      expect(find.text('@lan'), shop ? findsNothing : findsOneWidget);
+      expect(find.text('@lan'), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-tenure')), findsOneWidget);
       // Tên shop nằm trong Text.rich cùng dấu xác minh
+      expect(find.textContaining('Lan', findRichText: true), findsWidgets);
       expect(
-        find.textContaining(shop ? 'Lan Store' : 'Lan', findRichText: true),
-        findsWidgets,
+        tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).url,
+        endsWith('/avatars/lan_new.png'),
       );
-      // Cửa hàng hiện logo shop thay cho ảnh đại diện
-      if (shop) {
-        expect(find.byType(ProfileAvatar), findsNothing);
-        expect(find.byKey(const ValueKey('profile-shop-logo')), findsOneWidget);
-      } else {
-        expect(
-          tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).url,
-          endsWith('/avatars/lan_new.png'),
-        );
-      }
       expect(
         requests
             .singleWhere((r) => r.path == '/listings')
@@ -140,26 +134,41 @@ void main() {
       );
       await tester.tap(find.text(l.feedFollow));
       await tester.pumpAndSettle();
-      expect(
-        requests.last.path,
-        shop ? '/shops/store/follow' : '/users/seller/follow',
-      );
+      expect(requests.last.path, '/users/seller/follow');
       expect(find.text(l.feedUnfollow), findsOneWidget);
       // đầu trang cuộn đi, tab vẫn ghim
       await tester.drag(find.byType(NestedScrollView), const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(find.text('Laptop Dell'), findsOneWidget);
       // Cửa hàng: tab bài đăng gọi là Bảng tin
-      final postsTab = shop ? l.feedsTitle : l.accActivity;
+      final postsTab = partner ? l.feedsTitle : l.accActivity;
       expect(find.widgetWithText(Tab, postsTab), findsOneWidget);
       await tester.tap(find.widgetWithText(Tab, postsTab));
       await tester.pumpAndSettle();
-      expect(find.text(shop ? 'New stock' : l.feedEmpty), findsOneWidget);
+      expect(find.text(partner ? 'New stock' : l.feedEmpty), findsOneWidget);
       // Hồ sơ chỉ còn Tin đăng và Bài viết; đánh giá, giới thiệu, liên hệ
       // nằm ở trang đánh giá riêng
       expect(find.widgetWithText(Tab, l.reviews), findsNothing);
       expect(find.widgetWithText(Tab, l.profAbout), findsNothing);
       expect(find.byType(Tab), findsNWidgets(2));
+      if (partner) {
+        tester.view.physicalSize = const Size(1440, 900);
+        await tester.pumpAndSettle();
+        expect(find.text(bio, skipOffstage: false), findsNothing);
+
+        await tester.pumpWidget(
+          profileApp(
+            const SellerReviewsView(
+              userId: 'seller',
+              tab: SellerReviewsTab.about,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l.profAccountDetails), findsOneWidget);
+        expect(find.byKey(const ValueKey('about-partner')), findsOneWidget);
+        expect(find.text(bio), findsNothing);
+      }
       expect(tester.takeException(), isNull);
     });
   }

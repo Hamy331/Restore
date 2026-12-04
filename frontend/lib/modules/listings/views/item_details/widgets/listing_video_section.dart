@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import '../../../../my_shop/views/professional/professional_view.dart';
+import '../../../../professional/views/professional/professional_view.dart';
 import '../../../bloc/create_listing/create_listing_bloc.dart';
 import '../../../bloc/create_listing/create_listing_event.dart';
 import '../../../services/listing_video_service.dart';
@@ -279,7 +279,7 @@ class _ProBadge extends StatelessWidget {
         'PRO',
         style: TextStyle(
           fontSize: 10,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: AppColors.primaryDark,
         ),
       ),

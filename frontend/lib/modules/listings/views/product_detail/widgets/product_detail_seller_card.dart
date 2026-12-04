@@ -9,8 +9,9 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/bloc/public_profile/public_profile_cubit.dart';
 import 'package:restore/modules/account/bloc/public_profile/public_profile_state.dart';
 import 'package:restore/modules/account/repositories/profile_repository.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
+import 'package:restore/modules/partners/widgets/partner_info_sheet.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
+import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 import '../../../models/product_detail.dart';
 import 'product_chat_sheet.dart';
 import 'product_detail_section.dart';
@@ -72,43 +73,13 @@ class _SellerState extends State<ProductDetailSellerCard> {
     }
   }
 
-  void _partner(AppLocalizations l) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(
-                Icons.verified_user_rounded,
-                color: Colors.deepOrange,
-                size: 68,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l.sellerPartnerTitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(ctx).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              Text(l.sellerPartnerInfo),
-              const SizedBox(height: 20),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimary,
-                  foregroundColor: AppColors.onAction,
-                ),
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l.sellerGotIt),
-              ),
-            ],
-          ),
-        ),
-      ),
+  /// Sheet giải thích nhãn người bán, kèm cam kết của Đối tác này
+  void _partner() {
+    final d = widget.detail;
+    showPartnerInfoSheet(
+      context,
+      name: d.seller.fullName.isEmpty ? d.seller.username : d.seller.fullName,
+      policy: d.listing.partnerPolicy,
     );
   }
 
@@ -116,8 +87,8 @@ class _SellerState extends State<ProductDetailSellerCard> {
   Widget build(BuildContext context) {
     final d = widget.detail, s = d.seller, l = AppLocalizations.of(context)!;
     final active = d.sellerLastActive;
-    final shop = d.listing.isPartner;
-    final pro = d.sellerPlanTier == 'BASIC';
+    final partner = d.listing.isPartner;
+    final policy = partner ? d.listing.partnerPolicy : null;
     Future<void> open({bool reviews = false}) async {
       await context.push('/users/${s.id}${reviews ? '?tab=reviews' : ''}');
       if (mounted && _profile.userId == s.id) await _profile.load();
@@ -216,15 +187,12 @@ class _SellerState extends State<ProductDetailSellerCard> {
                               ),
                             ),
                           ),
-                          if (shop || pro)
-                            Tooltip(
-                              message: shop ? l.planShop : l.planBasic,
-                              child: Icon(
-                                shop
-                                    ? Icons.storefront
-                                    : Icons.workspace_premium_outlined,
-                                color: AppColors.primary,
-                                size: 17,
+                          if (partner || d.listing.isProfessional)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: SellerBadge(
+                                isProfessional: d.listing.isProfessional,
+                                isPartner: partner,
                               ),
                             ),
                         ],
@@ -355,7 +323,7 @@ class _SellerState extends State<ProductDetailSellerCard> {
               ],
             ),
           ],
-          if (shop) ...[
+          if (partner) ...[
             const Divider(),
             Material(
               type: MaterialType.transparency,
@@ -366,24 +334,17 @@ class _SellerState extends State<ProductDetailSellerCard> {
                   Icons.verified_user,
                   color: Colors.deepOrange,
                 ),
+                key: const ValueKey('seller-partner-policy'),
                 title: Text(l.sellerPartnerTitle),
+                subtitle: policy == null
+                    ? null
+                    : Text(
+                        '🛡 ${l.partnerPolicyLine(policy.warrantyMonths, policy.returnDays)}',
+                      ),
                 trailing: const Icon(Icons.expand_more),
-                onTap: () => _partner(l),
+                onTap: _partner,
               ),
             ),
-            if (d.listing.shopId case final shopId?)
-              Material(
-                type: MaterialType.transparency,
-                child: ListTile(
-                  key: const ValueKey('seller-open-shop'),
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  leading: const Icon(Icons.storefront_outlined),
-                  title: Text(l.trustedShopsViewShop),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push(ShopDetailView.location(shopId)),
-                ),
-              ),
           ],
         ],
       ),
@@ -430,7 +391,7 @@ class _Avatar extends StatelessWidget {
               _initial,
               style: const TextStyle(
                 fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: AppColors.primaryDark,
               ),
             ),

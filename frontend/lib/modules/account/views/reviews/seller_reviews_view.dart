@@ -10,14 +10,11 @@ import '../../repositories/profile_repository.dart';
 import '../public_profile/profile_about.dart';
 import '../public_profile/profile_reviews.dart';
 import '../public_profile/seller_profile_summary.dart';
-import 'widgets/contact_details_panel.dart';
-import 'widgets/profile_flip_card.dart';
+import 'widgets/profile_summary_card.dart';
 
 /// Trang đánh giá của một người bán (`/users/:id/reviews`, và "Đánh giá của
-/// tôi" ở tài khoản): thẻ hồ sơ xoay được, rồi các tab Đánh giá / Giới thiệu /
-/// Liên hệ (Liên hệ chỉ có ở cửa hàng). Lật thẻ sang mặt sau = mở tab Liên
-/// hệ và ngược lại. Điện thoại và desktop dùng chung bố cục, desktop giới hạn
-/// bề ngang ở giữa trang.
+/// tôi" ở tài khoản): thẻ hồ sơ, rồi các tab Đánh giá / Giới thiệu. Điện
+/// thoại và desktop dùng chung bố cục, desktop giới hạn bề ngang ở giữa trang.
 class SellerReviewsView extends StatelessWidget {
   const SellerReviewsView({
     super.key,
@@ -28,8 +25,7 @@ class SellerReviewsView extends StatelessWidget {
 
   final String userId;
 
-  /// Tab mở sẵn. Liên hệ chỉ có ở cửa hàng; người thường mở Liên hệ thì
-  /// rơi về Đánh giá
+  /// Tab mở sẵn
   final SellerReviewsTab tab;
   final ProfileRepository? repository;
 
@@ -61,7 +57,7 @@ class SellerReviewsView extends StatelessWidget {
 }
 
 /// Các tab của trang đánh giá, theo thứ tự hiển thị
-enum SellerReviewsTab { reviews, about, contact }
+enum SellerReviewsTab { reviews, about }
 
 class _SellerReviewsPage extends StatelessWidget {
   const _SellerReviewsPage({required this.tab});
@@ -97,15 +93,7 @@ class _SellerReviewsPage extends StatelessWidget {
                         )
                       : const CircularProgressIndicator(),
                 )
-              : _ReviewsBody(
-                  // Shop hay người thường quyết định số tab: dựng lại khi đổi
-                  key: ValueKey(p.storefront.isShop),
-                  profile: p,
-                  initial:
-                      tab == SellerReviewsTab.contact && !p.storefront.isShop
-                      ? SellerReviewsTab.reviews
-                      : tab,
-                ),
+              : _ReviewsBody(profile: p, initial: tab),
         );
       },
     );
@@ -113,7 +101,7 @@ class _SellerReviewsPage extends StatelessWidget {
 }
 
 class _ReviewsBody extends StatefulWidget {
-  const _ReviewsBody({super.key, required this.profile, required this.initial});
+  const _ReviewsBody({required this.profile, required this.initial});
   final ProfileData profile;
   final SellerReviewsTab initial;
 
@@ -123,38 +111,21 @@ class _ReviewsBody extends StatefulWidget {
 
 class _ReviewsBodyState extends State<_ReviewsBody>
     with SingleTickerProviderStateMixin {
-  late final bool _shop = widget.profile.storefront.isShop;
   late final _tabs = TabController(
-    length: _shop ? 3 : 2,
+    length: 2,
     initialIndex: widget.initial.index,
     vsync: this,
-  )..addListener(_syncCard);
-
-  /// Mặt sau của thẻ đang hiện (đồng bộ với tab Liên hệ)
-  late bool _back = widget.initial == SellerReviewsTab.contact;
-
-  void _syncCard() {
-    final back = _shop && _tabs.index == 2;
-    if (back != _back) setState(() => _back = back);
-  }
-
-  void _flip(bool back) {
-    setState(() => _back = back);
-    _tabs.animateTo(back ? 2 : 0);
-  }
+  );
 
   @override
   void dispose() {
-    _tabs
-      ..removeListener(_syncCard)
-      ..dispose();
+    _tabs.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!, p = widget.profile;
-    final s = p.storefront;
     final tabBar = TabBar(
       controller: _tabs,
       indicatorSize: TabBarIndicatorSize.tab,
@@ -170,7 +141,6 @@ class _ReviewsBodyState extends State<_ReviewsBody>
       tabs: [
         Tab(text: l.reviews),
         Tab(text: l.profAbout),
-        if (_shop) Tab(text: l.revTabContact),
       ],
     );
     return Center(
@@ -185,11 +155,9 @@ class _ReviewsBodyState extends State<_ReviewsBody>
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
-                    child: ProfileFlipCard(
-                      key: const ValueKey('reviews-flip-card'),
+                    child: ProfileSummaryCard(
+                      key: const ValueKey('reviews-summary-card'),
                       profile: p,
-                      showBack: _back,
-                      onFlip: _shop ? _flip : null,
                     ),
                   ),
                 ),
@@ -203,15 +171,12 @@ class _ReviewsBodyState extends State<_ReviewsBody>
               ProfileReviews(profile: p),
               ProfileAbout(
                 profile: p,
-                followerCount: s.verified ? s.shopFollowers : p.followerCount,
-                onFollowers: s.verified
-                    ? null
-                    : () =>
-                          context.push('/users/${p.id}/follows?tab=followers'),
+                followerCount: p.followerCount,
+                onFollowers: () =>
+                    context.push('/users/${p.id}/follows?tab=followers'),
                 onFollowing: () =>
                     context.push('/users/${p.id}/follows?tab=following'),
               ),
-              if (_shop) ContactDetailsPanel(profile: p),
             ],
           ),
         ),

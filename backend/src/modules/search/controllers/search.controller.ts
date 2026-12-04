@@ -44,12 +44,6 @@ export async function clearHistory(req: AuthRequest, res: Response) {
   noContent(res);
 }
 
-export async function shops(req: AuthRequest, res: Response) {
-  const { query } = getInput<ValidatedInput<AccountSearchQuery>>(res);
-  const { items, page } = await searchService.searchShops(req.user?.userId, query);
-  paginated(res, items, page);
-}
-
 export async function users(req: AuthRequest, res: Response) {
   const { query } = getInput<ValidatedInput<AccountSearchQuery>>(res);
   const { items, page } = await searchService.searchUsers(req.user?.userId, query);

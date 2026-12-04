@@ -8,7 +8,10 @@ import { type ProfessionalConfig } from './pricingTypes';
 
 type Fields = Omit<ProfessionalConfig, 'updatedAt'>;
 
-/** Cấu hình Shop Professional: phí tháng, số tháng trả trước tối thiểu, ngày dùng thử, % giảm gói Business */
+/**
+ * Cấu hình người bán Professional (phí tháng, số tháng trả trước tối thiểu, % giảm gói Business) và poster Đối tác
+ * (hạn mức, số chỗ trang chủ, giá gói 3 / 7 / 14 ngày)
+ */
 export function ProfessionalSettings({ session }: { session: Session }) {
   const { data, error, reload } = useResource<ProfessionalConfig>(session, '/admin/professional-config');
   const [form] = Form.useForm<Fields>();
@@ -37,18 +40,22 @@ export function ProfessionalSettings({ session }: { session: Session }) {
         onFinish={save}
         onValuesChange={() => state.saved && setState({})}
       >
-        <PriceField name="monthlyPrice" label="Phí mỗi tháng sau dùng thử (đồng)" free />
+        <PriceField name="monthlyPrice" label="Phí mỗi tháng (đồng)" free />
         <NumberField name="minMonths" label="Số tháng trả trước tối thiểu" min={1} max={36} />
-        <NumberField name="trialDays" label="Số ngày dùng thử (mỗi tài khoản một lần)" min={0} max={365} />
         <NumberField
           name="businessDiscountPercent"
-          label="Giảm giá khi Shop Professional mua gói Business (%)"
+          label="Giảm giá khi người bán Professional mua gói Business (%)"
           min={0}
           max={100}
         />
-        <NumberField name="posterActiveLimit" label="Poster chạy hoặc chờ duyệt cùng lúc" min={0} max={1000} />
-        <NumberField name="posterMonthlyLimit" label="Poster gửi duyệt mỗi tháng" min={0} max={10000} />
-        <Alert type="info" className="notice" title="Hạn mức poster áp dụng cho Shop Professional còn hiệu lực, từ lần gửi tiếp theo. Đặt một trong hai hạn mức bằng 0 để tạm dừng gửi. Poster đã duyệt tiếp tục chạy hết lịch." />
+        <h4>Poster Đối tác</h4>
+        <NumberField name="posterHomeSlots" label="Số chỗ poster trên banner trang chủ" min={0} max={5} />
+        <NumberField name="posterPrice3d" label="Giá gói 3 ngày (xu)" min={0} max={100000} />
+        <NumberField name="posterPrice7d" label="Giá gói 7 ngày (xu)" min={0} max={100000} />
+        <NumberField name="posterPrice14d" label="Giá gói 14 ngày (xu)" min={0} max={100000} />
+        <NumberField name="posterActiveLimit" label="Poster chạy hoặc chờ duyệt cùng lúc (mỗi Đối tác)" min={0} max={2} />
+        <NumberField name="posterMonthlyLimit" label="Poster gửi duyệt mỗi tháng (mỗi Đối tác)" min={0} max={4} />
+        <Alert type="info" className="notice" title="Giá và hạn mức poster áp dụng từ lần đặt tiếp theo. Đặt số chỗ hoặc một hạn mức bằng 0 để tạm dừng đặt poster. Poster đã duyệt tiếp tục chạy hết lịch." />
         {Number(monthly) > 0 && Number(months) > 0 && (
           <Descriptions size="small" column={1} className="notice">
             <Descriptions.Item label="Thanh toán tối thiểu mỗi lần">
@@ -57,7 +64,7 @@ export function ProfessionalSettings({ session }: { session: Session }) {
           </Descriptions>
         )}
         {state.error && <Alert type="error" title={state.error} className="notice" />}
-        {state.saved && <Alert type="success" title="Đã lưu. Giá và thời hạn áp dụng cho lần mua mới; hạn mức poster áp dụng cho lần gửi tiếp theo." className="notice" />}
+        {state.saved && <Alert type="success" title="Đã lưu. Giá Professional áp dụng cho lần mua mới; giá và hạn mức poster áp dụng cho lần đặt tiếp theo." className="notice" />}
         <Button type="primary" htmlType="submit" loading={state.busy}>
           Lưu cấu hình
         </Button>

@@ -45,6 +45,8 @@ model User {
   /// Lúc xác minh số điện thoại bằng OTP (null: chưa xác minh hoặc đã đổi số sau khi xác minh)
   phoneVerifiedAt DateTime?
   avatarUrl      String?
+  /// Ảnh bìa trang cá nhân (người bán Professional còn hạn mới đổi được và mới hiện)
+  coverUrl       String?
   bio            String?        @db.VarChar(300)
   lastActiveAt   DateTime?
   role           Role          @default(USER)
@@ -80,7 +82,8 @@ model User {
 
   followers      UserFollow[]  @relation("FollowedUser")
   following      UserFollow[]  @relation("FollowingUser")
-  shop           Shop?
+  partnerApplication PartnerApplication? @relation("PartnerApplicant")
+  posters        PartnerPoster[] @relation("PosterOwner")
   searchHistory  SearchHistory[]
   searchKeywordDays SearchKeywordDaily[]
   feedReach FeedPostReach[]
@@ -97,8 +100,8 @@ model User {
   supportTickets SupportTicket[]
   supportMessages SupportMessage[]
   violationReports ViolationReport[]
-  reviewedShopVerifications ShopVerification[] @relation("ShopVerificationReviewer")
-  reviewedShopBanners ShopBanner[] @relation("ShopBannerReviewer")
+  reviewedPartnerApplications PartnerApplication[] @relation("PartnerReviewer")
+  reviewedPosters PartnerPoster[] @relation("PosterReviewer")
 
   @@index([status, suspendedUntil])
 }
@@ -607,7 +610,7 @@ model Listing {
   recentViews   ListingRecentView[]
   wantedAlertMatches WantedAlertMatch[]
   viewDays      ListingViewDaily[]
-  posters       ShopBanner[]
+  posters       PartnerPoster[]
   /// Bản sửa đang chờ duyệt lại (chỉ tin đã duyệt: đang hiển thị / đã ẩn)
   revision      ListingRevision?
   offers        Offer[]
@@ -701,7 +704,7 @@ model StorePackage {
   quotaMultiplierPercent Int                @default(100)
   /// Giảm giá (%) khi đăng thêm 1 tin lúc hết lượt
   extraListingDiscountPercent Int           @default(0)
-  /// Giảm giá (%) Spotlight lẻ, chỉ áp dụng khi Shop Professional có hiệu lực
+  /// Giảm giá (%) Spotlight lẻ, chỉ áp dụng khi người bán Professional có hiệu lực
   spotlightDiscountPercent Int              @default(0)
   active                Boolean             @default(true)
   dailyListingLimit     Int
@@ -746,7 +749,7 @@ model StoreOrder {
   package    StorePackage     @relation(fields: [packageId], references: [id])
   /// Kỳ mua: 1 = tháng, 12 = năm
   periodMonths Int            @default(1)
-  /// Giảm giá (%) đã áp dụng lúc mua (VD 3% cho Shop Professional)
+  /// Giảm giá (%) đã áp dụng lúc mua (VD 3% cho người bán Professional)
   discountPercent Int         @default(0)
   amount     Decimal
   status     PurchaseStatus @default(PENDING)
@@ -1067,7 +1070,7 @@ model CreditPackage {
   orders       CreditTopupOrder[]
 }
 
-/// Đơn nạp xu; chỉ chuyển PAID khi cổng xác nhận (IPN có chữ ký) hoặc cổng thử
+/// Đơn nạp xu; chỉ chuyển PAID khi SePay xác nhận chuyển khoản hoặc khi giả lập trong sandbox
 model CreditTopupOrder {
   id            String              @id @default(uuid())
   /// Mã ngắn ghi vào nội dung chuyển khoản
@@ -1190,6 +1193,8 @@ model CreditHold {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
   transactions CreditTransaction[]
+  /// Poster Đối tác đang giữ / đã tiêu số xu này
+  poster       PartnerPoster?
 
   @@index([userId, status])
   @@index([listingId, status])
@@ -1211,7 +1216,7 @@ enum ServiceCode {
   BUMP_1D
   BUMP_3D
   BUMP_7D
-  /// Đăng vào Spotlight 24 giờ (chỉ Shop Professional)
+  /// Đăng vào Spotlight 24 giờ (chỉ người bán Professional)
   SPOTLIGHT_1D
   SPOTLIGHT_EXTEND_1D
   SPOTLIGHT_EXTEND_3D
@@ -1258,41 +1263,45 @@ model QuotaGroupMember {
   @@index([groupId])
 }
 
-/// Cấu hình Shop Professional (một dòng id = "default"). Admin sửa giá và thời hạn
+/// Cấu hình người bán Professional (một dòng id = "default"). Admin sửa giá, thời hạn, hạn mức và bảng giá poster Đối tác
 model ProfessionalConfig {
   id                      String   @id @default("default")
-  /// Phí mỗi tháng sau dùng thử, VND
+  /// Phí mỗi tháng, VND
   monthlyPrice            Decimal
   /// Số tháng trả trước tối thiểu mỗi lần
   minMonths               Int      @default(3)
-  trialDays               Int      @default(30)
-  /// Giảm giá (%) khi Shop Professional mua gói Business
+  /// Giảm giá (%) khi người bán Professional mua gói Business
   businessDiscountPercent Int      @default(0)
-  /// Poster chạy hoặc chờ duyệt cùng lúc cho mỗi Shop Professional
+  /// Poster chạy hoặc chờ duyệt cùng lúc cho mỗi Đối tác
   posterActiveLimit       Int      @default(2)
-  /// Poster gửi duyệt mỗi tháng cho mỗi Shop Professional
+  /// Poster gửi duyệt mỗi tháng cho mỗi Đối tác
   posterMonthlyLimit      Int      @default(4)
+  /// Số poster Đối tác chạy cùng lúc ở banner trang chủ (slot mỗi ngày); 0 = tắt nhận poster mới
+  posterHomeSlots         Int      @default(5)
+  /// Giá poster (xu) theo gói 3 / 7 / 14 ngày
+  posterPrice3d           Int      @default(150)
+  posterPrice7d           Int      @default(315)
+  posterPrice14d          Int      @default(560)
   updatedAt               DateTime @updatedAt
 }
 
-/// Quyền Shop Professional của một tài khoản. Có hiệu lực khi đang dùng thử hoặc paidUntil còn hạn
+/// Quyền người bán Professional của một tài khoản: có hiệu lực khi paidUntil còn hạn (trả xu ngay, không dùng thử)
 model ProfessionalSubscription {
   id            String    @id @default(uuid())
   userId        String    @unique
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Dùng thử bắt đầu từ ngày hồ sơ cửa hàng được duyệt; mỗi tài khoản một lần
-  trialStartsAt DateTime?
-  trialEndsAt   DateTime?
-  /// Hạn kỳ trả phí; kỳ đầu tính nối tiếp sau trialEndsAt
+  /// Hạn kỳ trả phí
   paidUntil     DateTime?
+  /// Phiên bản hợp đồng Professional đã đồng ý ở lần trả phí gần nhất
+  termsVersion  String?
+  termsAcceptedAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   @@index([paidUntil])
-  @@index([trialEndsAt])
 }
 
-/// Đơn trả phí Shop Professional (tối thiểu ProfessionalConfig.minMonths tháng)
+/// Đơn trả phí người bán Professional (tối thiểu ProfessionalConfig.minMonths tháng)
 model ProfessionalOrder {
   id          String         @id @default(uuid())
   userId      String
@@ -1310,22 +1319,59 @@ model ProfessionalOrder {
   @@index([userId, status])
 }
 
-/// Cách shop được xác minh: shop gốc của thương hiệu, hoặc ReStore kiểm tra giấy tờ và cấp chứng nhận
-enum ShopVerificationType {
-  OFFICIAL_BRAND
-  CERTIFIED
-}
-
-enum ShopBannerStatus {
+/// Hồ sơ Đối tác RoundStore: PENDING chờ duyệt, APPROVED đã duyệt, REJECTED bị từ chối (sửa rồi gửi lại),
+/// EXPIRED mất tư cách vì Professional hết hạn quá 7 ngày (phải gửi lại giấy phép)
+enum PartnerStatus {
   PENDING
   APPROVED
   REJECTED
-  /// Shop tự dừng (poster đang chạy) hoặc hủy (poster chờ duyệt)
+  EXPIRED
+}
+
+/// Hồ sơ Đối tác của người bán Professional: giấy phép kinh doanh, mã số thuế và chính sách cam kết
+/// (bảo hành, đổi trả khi hàng lỗi / sai mô tả). Mỗi người một hồ sơ, gửi lại thì ghi đè.
+/// Tên doanh nghiệp và giấy tờ chỉ chủ hồ sơ và admin xem được; công khai chỉ có nhãn Đối tác và chính sách.
+model PartnerApplication {
+  id             String        @id @default(uuid())
+  userId         String        @unique
+  user           User          @relation("PartnerApplicant", fields: [userId], references: [id], onDelete: Cascade)
+  status         PartnerStatus @default(PENDING)
+  /// Tên doanh nghiệp / hộ kinh doanh trên giấy phép
+  businessName   String
+  /// Mã số doanh nghiệp / mã số thuế: 10 số, chi nhánh thêm "-001"
+  taxCode        String
+  /// Ảnh giấy phép kinh doanh (1-3 ảnh, /api/v1/media/verifications/...)
+  documentUrls   String[]
+  /// Bảo hành tối thiểu 3 tháng
+  warrantyMonths Int
+  /// Đổi trả khi hàng lỗi / sai mô tả: 7, 15 hoặc 30 ngày
+  returnDays     Int
+  /// Phiên bản cam kết Đối tác đã đồng ý khi gửi hồ sơ
+  termsVersion   String
+  submittedAt    DateTime      @default(now())
+  reviewedAt     DateTime?
+  reviewedById   String?
+  reviewedBy     User?         @relation("PartnerReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  rejectNote     String?
+  /// Lần được duyệt gần nhất (mục "Đối tác mới")
+  approvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, submittedAt])
+  @@index([status, approvedAt])
+}
+
+enum PosterStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  /// Đối tác tự dừng (poster đang chạy) hoặc hủy (poster chưa chạy)
   STOPPED
 }
 
-/// Lý do admin từ chối poster shop
-enum ShopBannerRejectReason {
+/// Lý do admin từ chối poster
+enum PosterRejectReason {
   WRONG_SIZE
   MISLEADING_PRICE
   BRAND_MISUSE
@@ -1334,106 +1380,39 @@ enum ShopBannerRejectReason {
   OTHER
 }
 
-/// Duyệt cửa hàng: mở shop hoặc sửa shop bị từ chối thì chờ duyệt.
-/// Chỉ shop đã duyệt (hoặc đã xác minh) mới có trang công khai
-enum ShopStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-/// Gian hàng của một tài khoản bán (thường là gói Cửa hàng). Chỉ hiện ở "Shop uy tín" khi đã xác minh
-model Shop {
-  id               String                @id @default(uuid())
-  ownerId          String                @unique
-  owner            User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  name             String
-  tagline          String                @default("")
-  description      String                @default("")
-  logoUrl          String?
-  coverUrl         String?
-  /// Màu nhận diện hex, VD "#1428A0"
-  accentColor      String?
-  /// null = chưa xác minh
-  verificationType ShopVerificationType?
-  verifiedAt       DateTime?
-  /// Mã chứng nhận ReStore cấp, VD "RS-2026-00128"
-  certificateCode  String?
-  categoryIds      String[]
-  /// Địa chỉ hiển thị, VD "Quận 1, TP. Hồ Chí Minh"
-  address          String?
-  /// Liên hệ công khai ở trang shop (mục Thông tin liên hệ); null = chưa đặt (số điện thoại thì dùng số của chủ shop)
-  contactPhone     String?
-  businessEmail    String?
-  website          String?
-  status           ShopStatus            @default(PENDING)
-  /// Lần gửi duyệt gần nhất (mở shop, hoặc sửa sau khi bị từ chối); hàng chờ duyệt xếp cũ trước
-  submittedAt      DateTime              @default(now())
-  reviewedAt       DateTime?
-  /// Lý do admin từ chối; chủ shop sửa rồi lưu là gửi duyệt lại
-  rejectNote       String?
-  /// Giờ mở cửa theo thứ: [{ day: 1-7 (1 = thứ Hai, 7 = Chủ nhật), open: "08:00", close: "21:00" }]; null = chưa đặt
-  openingHours     Json?
-  /// Phiên bản hợp đồng Cửa hàng chủ shop đã đồng ý lúc đăng ký, VD "2026-11"; null = shop cũ, mở trước khi có hợp đồng
-  termsVersion     String?
-  termsAcceptedAt  DateTime?
-  /// Phí đăng ký cửa hàng đã trả (xu)
-  registrationCredits Int?
-  createdAt        DateTime              @default(now())
-  updatedAt        DateTime              @updatedAt
-  banners          ShopBanner[]
-  verification     ShopVerification?
-
-  @@index([verificationType, verifiedAt])
-  @@index([status, submittedAt])
-}
-
-/// Hồ sơ xin xác minh shop (giấy phép kinh doanh): mỗi shop một hồ sơ, gửi lại thì ghi đè. Duyệt thì shop
-/// có verificationType (hiện ở Shop uy tín). Ảnh giấy tờ ở khu riêng, chỉ chủ shop và admin xem được
-model ShopVerification {
-  id           String     @id @default(uuid())
-  shopId       String     @unique
-  shop         Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  status       ShopStatus @default(PENDING)
-  /// Tên doanh nghiệp / hộ kinh doanh trên giấy phép
-  businessName String
-  /// Mã số doanh nghiệp / mã số thuế: 10 số, chi nhánh thêm "-001"
-  taxCode      String
-  /// Ảnh giấy phép kinh doanh (1-3 ảnh, /api/v1/media/verifications/...)
-  documentUrls String[]
-  submittedAt  DateTime   @default(now())
-  reviewedAt   DateTime?
-  reviewedById String?
-  reviewedBy   User?      @relation("ShopVerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
-  rejectNote   String?
-
-  @@index([status, submittedAt])
-}
-
-/// Banner sự kiện shop gửi lên (ảnh 1200 x 600), admin duyệt rồi mới hiện
-model ShopBanner {
-  id        String           @id @default(uuid())
-  shopId    String
-  shop      Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  title     String
-  imageUrl  String
-  startsAt  DateTime?
-  endsAt    DateTime?
-  status    ShopBannerStatus @default(PENDING)
-  /// Bấm poster mở tin này của shop; null = mở trang shop
-  listingId String?
-  listing   Listing?         @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  rejectReason ShopBannerRejectReason?
+/// Poster quảng cáo Đối tác thuê (ảnh 1200 x 600, gói 3 / 7 / 14 ngày, trả xu), admin duyệt rồi mới hiện ở banner
+/// trang chủ, đầu mục Đối Tác RoundStore và trang cá nhân. Gửi là giữ slot và giữ xu; duyệt thì tiêu xu, từ chối / hủy
+/// trước ngày chạy thì hoàn xu.
+model PartnerPoster {
+  id           String              @id @default(uuid())
+  userId       String
+  user         User                @relation("PosterOwner", fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  imageUrl     String
+  startsAt     DateTime
+  endsAt       DateTime
+  /// Gói thuê: 3, 7 hoặc 14 ngày
+  days         Int
+  /// Giá đã trả (xu)
+  priceCredits Int                 @default(0)
+  /// Xu đang giữ / đã tiêu cho poster
+  holdId       String?             @unique
+  hold         CreditHold?         @relation(fields: [holdId], references: [id], onDelete: SetNull)
+  status       PosterStatus        @default(PENDING)
+  /// Bấm poster mở tin này; null = mở trang cá nhân của Đối tác
+  listingId    String?
+  listing      Listing?            @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  rejectReason PosterRejectReason?
   /// Ghi chú thêm của admin khi từ chối
   rejectNote   String?
   reviewedAt   DateTime?
   reviewedById String?
-  reviewedBy   User?         @relation("ShopBannerReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @default(now()) @updatedAt
+  reviewedBy   User?               @relation("PosterReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @default(now()) @updatedAt
 
-  @@index([shopId, status])
-  @@index([status, createdAt])
+  @@index([userId, status])
+  @@index([status, startsAt, endsAt])
 }
 
 /// Địa chỉ đã lưu để chọn lại khi đăng tin (tối đa 5 mỗi người, tự lưu khi đăng / sửa tin)

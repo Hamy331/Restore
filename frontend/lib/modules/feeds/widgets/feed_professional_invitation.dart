@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import '../../my_shop/views/professional/professional_view.dart';
+import '../../professional/views/professional/professional_view.dart';
 
 /// Personal vẫn xem và tương tác; quyền viết bài lấy từ hồ sơ mới nhất.
 class FeedProfessionalInvitation extends StatelessWidget {

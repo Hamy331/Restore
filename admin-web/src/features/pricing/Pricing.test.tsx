@@ -10,20 +10,22 @@ import { ProfessionalSettings } from './ProfessionalSettings';
 
 afterEach(cleanup);
 
-it('admin chỉnh hạn mức poster của Professional và lưu cùng cấu hình hiện tại', async () => {
-  const config = { monthlyPrice: '99000', minMonths: 3, trialDays: 30, businessDiscountPercent: 3,
-    posterActiveLimit: 2, posterMonthlyLimit: 4, updatedAt: '2026-11-30T00:00:00Z' };
+it('admin chỉnh giá và hạn mức poster Đối tác, lưu cùng cấu hình Professional hiện tại (không còn dùng thử)', async () => {
+  const config = { monthlyPrice: '99000', minMonths: 3, businessDiscountPercent: 3, posterActiveLimit: 2, posterMonthlyLimit: 4,
+    posterHomeSlots: 5, posterPrice3d: 150, posterPrice7d: 315, posterPrice14d: 560, updatedAt: '2026-11-30T00:00:00Z' };
   const call = vi.fn().mockResolvedValue(config);
   const put = vi.fn().mockResolvedValue({});
   render(<ProfessionalSettings session={{ call, put } as unknown as Session} />);
-  const active = await screen.findByLabelText('Poster chạy hoặc chờ duyệt cùng lúc');
+  const active = await screen.findByLabelText('Poster chạy hoặc chờ duyệt cùng lúc (mỗi Đối tác)');
   expect((active as HTMLInputElement).value).toBe('2');
-  fireEvent.change(active, { target: { value: '3' } });
-  fireEvent.change(screen.getByLabelText('Poster gửi duyệt mỗi tháng'), { target: { value: '8' } });
+  expect(screen.queryByLabelText(/dùng thử/)).toBeNull();
+  fireEvent.change(active, { target: { value: '1' } });
+  fireEvent.change(screen.getByLabelText('Poster gửi duyệt mỗi tháng (mỗi Đối tác)'), { target: { value: '3' } });
+  fireEvent.change(screen.getByLabelText('Giá gói 7 ngày (xu)'), { target: { value: '350' } });
   fireEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
   await waitFor(() => expect(put).toHaveBeenCalledWith('/admin/professional-config', {
-    monthlyPrice: '99000', minMonths: 3, trialDays: 30, businessDiscountPercent: 3,
-    posterActiveLimit: 3, posterMonthlyLimit: 8,
+    monthlyPrice: '99000', minMonths: 3, businessDiscountPercent: 3, posterHomeSlots: 5,
+    posterPrice3d: 150, posterPrice7d: 350, posterPrice14d: 560, posterActiveLimit: 1, posterMonthlyLimit: 3,
   }));
 });
 

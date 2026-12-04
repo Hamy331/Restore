@@ -28,7 +28,7 @@ class AiFeatureFlags extends Equatable {
   List<Object?> get props => [compose, assistant];
 }
 
-/// Công tắc AI do admin bật / tắt, dùng chung cả app (như ShopSession).
+/// Công tắc AI do admin bật / tắt, dùng chung cả app (như SellerSession).
 ///
 /// Mặc định coi như bật để không nháy ẩn / hiện lúc mở app; máy chủ vẫn chặn
 /// khi tính năng tắt (503 `AI_DISABLED`), khi đó gọi [markDisabled] để ẩn ngay.

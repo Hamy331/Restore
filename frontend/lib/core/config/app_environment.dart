@@ -27,15 +27,6 @@ class AppEnvironment {
     defaultValue: false,
   );
 
-  /// Mở trang `/admin-preview` (giao diện admin dữ liệu mẫu) ở bản release.
-  /// Bản debug luôn mở.
-  static const bool _adminPreviewDefine = bool.fromEnvironment(
-    'ENABLE_ADMIN_PREVIEW',
-    defaultValue: false,
-  );
-
-  static bool get enableAdminPreview => kDebugMode || _adminPreviewDefine;
-
   /// Hiện nút TEST đổi gói ở trang chủ (xem DevPlanOverride)
   static const bool devPlanSwitch = bool.fromEnvironment(
     'DEV_PLAN_SWITCH',

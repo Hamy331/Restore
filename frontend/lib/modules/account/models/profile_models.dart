@@ -1,109 +1,60 @@
 import '../../../core/network/media_url.dart';
-import 'package:restore/data/models/shop_opening_hours.dart';
+import 'package:restore/data/models/partner_policy.dart';
+import 'package:restore/data/models/running_poster_model.dart';
 import 'package:equatable/equatable.dart';
-import '../../my_shop/models/professional_subscription.dart';
+import '../../professional/models/professional.dart';
 
+/// Phần người bán của hồ sơ công khai (`storefront` trong `GET /users/:id`):
+/// nhãn Professional / Đối tác, chính sách Đối tác, ảnh bìa (chỉ người bán
+/// Professional), poster Đối tác đang chạy và số tin. Không có trang shop riêng.
 class SellerStorefront extends Equatable {
   const SellerStorefront({
     this.tier = 'PERSONAL',
-    this.shopId,
-    this.name,
-    this.logo,
+    this.isProfessional = false,
+    this.isPartner = false,
+    this.partnerPolicy,
+    this.partnerSince,
     this.cover,
-    this.address,
-    this.description,
-    this.phone,
-    this.businessEmail,
-    this.website,
-    this.verified = false,
-    this.verificationType,
-    this.openingHours = const [],
-    this.shopFollowers = 0,
-    this.followsShop = false,
+    this.posters = const [],
     this.listings = 0,
     this.sold = 0,
   });
+
+  /// Gói Business đang dùng (PERSONAL | BASIC | GROWING | PRO), chỉ để tham khảo
   final String tier;
-  final String? shopId, name, logo, cover, address, description, phone;
+  final bool isProfessional, isPartner;
+  final PartnerPolicy? partnerPolicy;
+  final DateTime? partnerSince;
 
-  /// Liên hệ công khai của shop (mục Thông tin liên hệ)
-  final String? businessEmail, website;
+  /// Ảnh bìa trang cá nhân (null khi không còn Professional)
+  final String? cover;
 
-  /// CERTIFIED | OFFICIAL_BRAND khi đã xác minh
-  final String? verificationType;
-  final List<ShopOpeningDay> openingHours;
-  final bool verified, followsShop;
-  final int shopFollowers, listings, sold;
+  /// Poster Đối tác đang chạy
+  final List<RunningPosterModel> posters;
+  final int listings, sold;
 
-  /// Đã lên Cửa hàng và được duyệt / xác minh: có nhãn Đối tác (không phụ thuộc gói tài khoản)
-  bool get isShop => shopId != null;
-
-  SellerStorefront withShopFollow(bool value) => SellerStorefront(
-    tier: tier,
-    shopId: shopId,
-    name: name,
-    logo: logo,
-    cover: cover,
-    address: address,
-    description: description,
-    phone: phone,
-    businessEmail: businessEmail,
-    website: website,
-    verified: verified,
-    verificationType: verificationType,
-    openingHours: openingHours,
-    listings: listings,
-    sold: sold,
-    followsShop: value,
-    shopFollowers:
-        shopFollowers +
-        (value == followsShop
-            ? 0
-            : value
-            ? 1
-            : -1),
-  );
-
-  factory SellerStorefront.fromJson(Map<String, dynamic> data) {
-    final shop = data['shop'] as Map?;
-    return SellerStorefront(
-      tier: data['tier'] as String? ?? 'PERSONAL',
-      phone: data['phone'] as String?,
-      listings: data['listingCount'] as int? ?? 0,
-      sold: data['soldCount'] as int? ?? 0,
-      shopId: shop?['id'] as String?,
-      name: shop?['name'] as String?,
-      logo: resolveMediaUrl(shop?['logoUrl'] as String?),
-      cover: resolveMediaUrl(shop?['coverUrl'] as String?),
-      address: shop?['address'] as String?,
-      description: shop?['description'] as String?,
-      businessEmail: shop?['businessEmail'] as String?,
-      website: shop?['website'] as String?,
-      verified: shop?['verified'] == true,
-      verificationType: shop?['verificationType'] as String?,
-      openingHours: ShopOpeningDay.listFromJson(shop?['openingHours']),
-      shopFollowers: shop?['followerCount'] as int? ?? 0,
-      followsShop: shop?['isFollowing'] == true,
-    );
-  }
+  factory SellerStorefront.fromJson(Map<String, dynamic> data) =>
+      SellerStorefront(
+        tier: data['tier'] as String? ?? 'PERSONAL',
+        isProfessional: data['isProfessional'] == true,
+        isPartner: data['isPartner'] == true,
+        partnerPolicy: PartnerPolicy.fromJson(data['partnerPolicy']),
+        partnerSince: DateTime.tryParse('${data['partnerSince'] ?? ''}'),
+        cover: resolveMediaUrl(data['coverUrl'] as String?),
+        posters: RunningPosterModel.listFromJson(data['posters']),
+        listings: (data['listingCount'] as num?)?.toInt() ?? 0,
+        sold: (data['soldCount'] as num?)?.toInt() ?? 0,
+      );
 
   @override
   List<Object?> get props => [
     tier,
-    shopId,
-    name,
-    logo,
+    isProfessional,
+    isPartner,
+    partnerPolicy,
+    partnerSince,
     cover,
-    address,
-    description,
-    phone,
-    businessEmail,
-    website,
-    verified,
-    verificationType,
-    openingHours,
-    shopFollowers,
-    followsShop,
+    posters,
     listings,
     sold,
   ];
@@ -123,13 +74,15 @@ class ProfileData extends Equatable {
     this.email,
     this.phone,
     this.isFollowing = false,
-    this.followingShopCount = 0,
+    this.followingPartnerCount = 0,
     this.storefront = const SellerStorefront(),
     this.joined,
     this.lastActive,
     this.online = false,
-    this.shopStatus,
+    this.coverUrl,
+    this.partnerState,
     this.professional,
+    this.isProfessional = false,
     this.isPartner = false,
     this.canPost = false,
     this.phoneVerified = false,
@@ -140,9 +93,13 @@ class ProfileData extends Equatable {
   /// có cờ này, không có số)
   final bool phoneVerified;
 
-  /// Chỉ có ở /users/me: PENDING | APPROVED | REJECTED, null = chưa lên Cửa hàng
-  final String? shopStatus;
+  /// Ảnh bìa đã lưu (chỉ /users/me; hồ sơ công khai dùng [SellerStorefront.cover])
+  final String? coverUrl;
+
+  /// Chỉ có ở /users/me: NONE | PENDING | APPROVED | SUSPENDED | REJECTED | EXPIRED
+  final String? partnerState;
   final ProfessionalAccess? professional;
+  final bool isProfessional;
   final bool isPartner;
   final bool canPost;
   final DateTime? joined, lastActive;
@@ -157,15 +114,14 @@ class ProfileData extends Equatable {
   final int followerCount;
   final int followingCount;
 
-  /// Số shop uy tín đang theo dõi (tab "Shop" ở trang Đang theo dõi)
-  final int followingShopCount;
+  /// Số Đối tác đang theo dõi (tab "Đối tác" ở trang Đang theo dõi)
+  final int followingPartnerCount;
   final double ratingAverage;
   final int ratingCount;
 
   /// Người đang xem có theo dõi hồ sơ này không (chỉ có ở hồ sơ công khai).
   final bool isFollowing;
-  bool get followsSeller =>
-      storefront.verified ? storefront.followsShop : isFollowing;
+  bool get followsSeller => isFollowing;
 
   factory ProfileData.fromJson(Map<String, dynamic> json) => ProfileData(
     id: '${json['id'] ?? ''}',
@@ -186,13 +142,18 @@ class ProfileData extends Equatable {
     lastActive: DateTime.tryParse('${json['presence']?['lastActiveAt']}'),
     online: json['presence']?['isOnline'] == true,
     isFollowing: json['isFollowing'] == true,
-    followingShopCount: (json['followingShopCount'] as num?)?.toInt() ?? 0,
-    shopStatus: json['shopStatus'] as String?,
+    followingPartnerCount:
+        (json['followingPartnerCount'] as num?)?.toInt() ?? 0,
+    coverUrl: resolveMediaUrl(
+      (json['coverUrl'] ?? json['storefront']?['coverUrl']) as String?,
+    ),
+    partnerState: json['partnerState'] as String?,
     professional: json['professional'] is Map
         ? ProfessionalAccess.fromJson(
             Map<String, dynamic>.from(json['professional'] as Map),
           )
         : null,
+    isProfessional: json['isProfessional'] == true,
     isPartner: json['isPartner'] == true,
     canPost: json['canPost'] == true,
     phoneVerified: json['phoneVerified'] == true,
@@ -206,6 +167,8 @@ class ProfileData extends Equatable {
     String? phone,
     String? avatarUrl,
     bool clearAvatar = false,
+    String? coverUrl,
+    bool clearCover = false,
     bool clearPhone = false,
     SellerStorefront? storefront,
     int? followerCount,
@@ -228,9 +191,11 @@ class ProfileData extends Equatable {
     ratingAverage: ratingAverage,
     ratingCount: ratingCount,
     isFollowing: isFollowing ?? this.isFollowing,
-    followingShopCount: followingShopCount,
-    shopStatus: shopStatus,
+    followingPartnerCount: followingPartnerCount,
+    coverUrl: clearCover ? null : coverUrl ?? this.coverUrl,
+    partnerState: partnerState,
     professional: professional,
+    isProfessional: isProfessional,
     isPartner: isPartner,
     canPost: canPost,
     phoneVerified: phoneVerified ?? this.phoneVerified,
@@ -250,14 +215,16 @@ class ProfileData extends Equatable {
     ratingAverage,
     ratingCount,
     isFollowing,
-    followingShopCount,
+    followingPartnerCount,
     storefront,
     joined,
     lastActive,
     online,
     phoneVerified,
-    shopStatus,
+    coverUrl,
+    partnerState,
     professional,
+    isProfessional,
     isPartner,
     canPost,
   ];

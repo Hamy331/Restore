@@ -2,7 +2,8 @@ import { Button, Skeleton, Table } from 'antd';
 import {
   SafetyCertificateOutlined,
   FlagOutlined,
-  ShopOutlined,
+  ShoppingOutlined,
+  NotificationOutlined,
   TeamOutlined,
   EyeOutlined,
   AppstoreOutlined,
@@ -11,7 +12,7 @@ import {
   ReloadOutlined,
   CheckCircleOutlined,
   EditOutlined,
-  SolutionOutlined,
+  IdcardOutlined,
 } from '@ant-design/icons';
 import { useWorkspace } from '../../app/workspace';
 import { auditColumns } from '../audit/AuditTable';
@@ -37,8 +38,9 @@ const queue = [
     icon: EditOutlined,
   },
   { key: 'openReports', section: 'reports', label: 'Báo cáo đang mở', icon: FlagOutlined },
-  { key: 'pendingStores', section: 'stores', label: 'Đơn cửa hàng chờ xử lý', icon: ShopOutlined },
-  { key: 'pendingShops', section: 'shopReviews', label: 'Cửa hàng chờ duyệt', icon: SolutionOutlined },
+  { key: 'pendingStores', section: 'stores', label: 'Đơn gói Business chờ xử lý', icon: ShoppingOutlined },
+  { key: 'pendingPartners', section: 'partnerApplications', label: 'Hồ sơ Đối tác chờ duyệt', icon: IdcardOutlined },
+  { key: 'pendingPosters', section: 'partnerPosters', label: 'Poster Đối tác chờ duyệt', icon: NotificationOutlined },
 ] as const;
 type Overview = Record<(typeof queue)[number]['key'] | 'activeListings' | 'activeUsers', number> & {
   logs: Entry[];

@@ -10,7 +10,7 @@ const DAY = 86_400_000;
 /**
  * Hạn mức theo nhóm mặt hàng cho tài khoản Personal (nhóm thử "Đồ cổ": 2 lượt / tháng; nhóm giá "khác":
  * đăng thêm 9 xu, Bump 9 / 24 / 54 xu, gia hạn 30 ngày 6 xu, Spotlight 24 giờ 20 xu), trả xu khi vượt lượt,
- * hết hạn / kích hoạt lại / gia hạn, Bump, Spotlight chỉ cho Shop Professional, chặn tin trùng.
+ * hết hạn / kích hoạt lại / gia hạn, Bump, Spotlight chỉ cho người bán Professional, chặn tin trùng.
  */
 test('posting quota: pay with points, expiry, reactivate, extend, duplicates', async () => {
   const { api, tokens } = ctx;
@@ -111,7 +111,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   assert.equal(expect('boost too soon', await api.post(`/listings/${a}/boost`, { token })).body.code, 'BOOST_TOO_SOON');
   expect('boost hidden', await api.post('/listings/listing-1/boost', { token }));
 
-  // Spotlight: chỉ Shop Professional; Personal xem được giá 24 giờ nhưng không mua được
+  // Spotlight: chỉ người bán Professional; Personal xem được giá 24 giờ nhưng không mua được
   const quote = expect('feature quote', await api.get(`/listings/${a}/feature`, { token })).body.data;
   assert.deepEqual([quote.professional, quote.runningUntil, quote.available], [false, null, 24]);
   assert.deepEqual(quote.options.map((o: { packageId: string; credits: number; kind: string }) => [o.packageId, o.credits, o.kind]),
@@ -120,8 +120,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
     'PROFESSIONAL_REQUIRED');
   assert.equal((await wallet()).available, 24);
 
-  // Lên Shop Professional (shop đã duyệt, còn hạn): mua Spotlight 24 giờ, sau đó chỉ còn gói gia hạn
-  await prisma.shop.create({ data: { ownerId: 'user-buyer', name: 'Đồ cổ Test', categoryIds: ['other'], status: 'APPROVED' } });
+  // Lên người bán Professional (còn hạn): mua Spotlight 24 giờ, sau đó chỉ còn gói gia hạn
   await prisma.professionalSubscription.create({ data: { userId: 'user-buyer', paidUntil: new Date(Date.now() + 30 * DAY) } });
   assert.equal(expect('feature extend before start', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-3' } })).body.code,
     'SPOTLIGHT_START_REQUIRED');
@@ -141,6 +140,13 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   assert.deepEqual(overview.boost.options.map((o: { days: number; credits: number }) => [o.days, o.credits]), [[1, 9], [3, 24], [7, 54]]);
   assert.ok(overview.boost.runningUntil && overview.feature.runningUntil);
   assert.deepEqual(overview.history.map((h: { kind: string }) => h.kind), ['FEATURED', 'BUMP']);
+  // Đang Spotlight nên đứng trang 1 của danh mục
+  assert.deepEqual([overview.placement.page, overview.placement.pageSize], [1, 10]);
+  assert.ok(overview.placement.rank >= 1 && overview.placement.total >= overview.placement.rank && overview.placement.categoryName);
+  const placement = await api.get(`/listings/${a}/placement`, { token });
+  assert.equal(placement.status, 200);
+  assert.deepEqual(placement.body.data, overview.placement);
+  assert.equal((await api.get('/listings/listing-1/placement', { token })).status, 404, 'tin của người khác');
   assert.equal((await api.get('/listings/listing-1/promotion', { token })).status, 404, 'tin của người khác');
   assert.equal((await api.get(`/listings/${a}/promotion`)).status, 401);
   const hub = (await api.get('/listings/promotions', { token })).body.data;

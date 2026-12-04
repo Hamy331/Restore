@@ -1,33 +1,32 @@
 /**
- * Shop Professional (chính sách người bán, mục 1.1). Phần tính toán thuần để test được.
+ * Người bán Professional (chính sách người bán, mục 1.1). Phần tính toán thuần để test được.
  *
- * - Dùng thử [trialDays] ngày từ ngày hồ sơ cửa hàng được duyệt, mỗi tài khoản một lần.
- * - Sau dùng thử trả trước tối thiểu [minMonths] tháng (1 tháng = 30 ngày) theo giá tháng.
- *   Kỳ trả phí nối tiếp sau hạn dùng thử hoặc hạn đã trả, không mất ngày nào.
- * - Hết hạn mà không gia hạn thì trở về Personal (quyền Professional tắt, gói Business giữ tới hạn riêng).
+ * - Người bán tự chuyển sang Professional: đồng ý hợp đồng rồi trả trước tối thiểu [minMonths] tháng
+ *   (1 tháng = 30 ngày) bằng xu, có hiệu lực ngay, không dùng thử, không cần duyệt hồ sơ.
+ * - Gia hạn nối tiếp sau hạn đã trả, không mất ngày nào.
+ * - Hết hạn mà không gia hạn thì trở về Cá nhân (ẩn nhãn, ảnh bìa; gói Business giữ tới hạn riêng).
  */
 
 export const PROFESSIONAL_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 /** Số tháng tối đa trả trước một lần */
 export const PROFESSIONAL_MAX_MONTHS = 36;
 
-export type ProfessionalState = { trialStartsAt: Date | null; trialEndsAt: Date | null; paidUntil: Date | null } | null;
+/** Phiên bản hợp đồng Professional hiện hành; đổi nội dung hợp đồng ở app thì tăng số này ở cả hai bên */
+export const PROFESSIONAL_TERMS_VERSION = '2026-12-professional';
 
-const after = (date: Date | null | undefined, now: Date) => !!date && date.getTime() > now.getTime();
+export type ProfessionalState = { paidUntil: Date | null } | null;
 
-/** Trạng thái Professional: TRIAL (đang dùng thử), PAID (còn hạn trả phí), EXPIRED (đã hết), NONE (chưa từng có) */
+/** Trạng thái Professional: ACTIVE (còn hạn), EXPIRED (đã hết), NONE (chưa từng trả phí) */
 export function professionalStatus(state: ProfessionalState, now: Date) {
-  const trial = after(state?.trialEndsAt, now) && (!state!.trialStartsAt || state!.trialStartsAt.getTime() <= now.getTime());
-  const paid = after(state?.paidUntil, now);
-  const ends = [state?.trialEndsAt, state?.paidUntil].filter((date): date is Date => !!date && date.getTime() > now.getTime());
-  const endsAt = ends.length ? new Date(Math.max(...ends.map((date) => date.getTime()))) : null;
-  const status = paid && !trial ? 'PAID' : trial ? 'TRIAL' : state ? 'EXPIRED' : 'NONE';
-  return { status, active: trial || paid, endsAt, trialUsed: !!state?.trialStartsAt } as const;
+  const paidUntil = state?.paidUntil ?? null;
+  const active = !!paidUntil && paidUntil.getTime() > now.getTime();
+  const status = active ? 'ACTIVE' : paidUntil ? 'EXPIRED' : 'NONE';
+  return { status, active, endsAt: active ? paidUntil : null } as const;
 }
 
-/** Kỳ trả phí [months] tháng: bắt đầu sau hạn dùng thử / hạn đã trả (cái nào muộn hơn), hoặc từ bây giờ */
+/** Kỳ trả phí [months] tháng: bắt đầu sau hạn đã trả (nếu còn), hoặc từ bây giờ */
 export function professionalPeriod(state: ProfessionalState, months: number, now: Date) {
-  const starts = Math.max(now.getTime(), state?.trialEndsAt?.getTime() ?? 0, state?.paidUntil?.getTime() ?? 0);
+  const starts = Math.max(now.getTime(), state?.paidUntil?.getTime() ?? 0);
   return { startsAt: new Date(starts), endsAt: new Date(starts + months * PROFESSIONAL_MONTH_MS) };
 }
 

@@ -28,7 +28,7 @@ export const listPackages = async (includeFree = false) =>
     ? [StoreTier.PERSONAL, ...PURCHASABLE_STORE_TIERS]
     : [...PURCHASABLE_STORE_TIERS])).map(withCredits);
 
-/** % giảm khi mua gói Business: Shop Professional đang hiệu lực được ProfessionalConfig.businessDiscountPercent */
+/** % giảm khi mua gói Business: người bán Professional đang hiệu lực được ProfessionalConfig.businessDiscountPercent */
 async function businessDiscount(tx: Db, userId: string, now: Date) {
   const professional = await professionalOf(tx, userId, now);
   return professional.active ? (await professionalConfig(tx)).businessDiscountPercent : 0;

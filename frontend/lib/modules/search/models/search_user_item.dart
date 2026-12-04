@@ -15,8 +15,9 @@ class SearchUserItem extends Equatable {
   final int listingCount;
   final bool isFollowing;
 
-  /// Shop uy tín của người này, null nếu không có
-  final String? shopId;
+  /// Nhãn người bán: Professional còn hạn, Đối tác đã duyệt
+  final bool isProfessional;
+  final bool isPartner;
 
   const SearchUserItem({
     required this.id,
@@ -29,7 +30,8 @@ class SearchUserItem extends Equatable {
     this.followerCount = 0,
     this.listingCount = 0,
     this.isFollowing = false,
-    this.shopId,
+    this.isProfessional = false,
+    this.isPartner = false,
   });
 
   factory SearchUserItem.fromJson(Map<String, dynamic> json) => SearchUserItem(
@@ -43,10 +45,9 @@ class SearchUserItem extends Equatable {
     followerCount: (json['followerCount'] as num?)?.toInt() ?? 0,
     listingCount: (json['listingCount'] as num?)?.toInt() ?? 0,
     isFollowing: json['isFollowing'] as bool? ?? false,
-    shopId: json['shopId'] as String?,
+    isProfessional: json['isProfessional'] == true,
+    isPartner: json['isPartner'] == true,
   );
-
-  bool get hasShop => shopId != null;
 
   /// Đổi trạng thái theo dõi, số người theo dõi tăng / giảm theo
   SearchUserItem withFollowing(bool following) {
@@ -63,7 +64,8 @@ class SearchUserItem extends Equatable {
       followerCount: count < 0 ? 0 : count,
       listingCount: listingCount,
       isFollowing: following,
-      shopId: shopId,
+      isProfessional: isProfessional,
+      isPartner: isPartner,
     );
   }
 
@@ -79,6 +81,7 @@ class SearchUserItem extends Equatable {
     followerCount,
     listingCount,
     isFollowing,
-    shopId,
+    isProfessional,
+    isPartner,
   ];
 }

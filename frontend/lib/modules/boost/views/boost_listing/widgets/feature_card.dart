@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../my_shop/views/professional/professional_view.dart';
+import '../../../../professional/views/professional/professional_view.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -12,7 +12,8 @@ import '../../../../listings/repositories/listings_repository.dart'
 import '../../../models/listing_promotion.dart';
 import 'promotion_section.dart';
 
-/// Spotlight: mua mới 24 giờ hoặc gia hạn nối tiếp theo báo giá từ API.
+/// Spotlight: một dòng mô tả ngắn, các ô gói (24 giờ khi chưa chạy, +1 / +3 /
+/// +7 ngày khi đang chạy) và nút mua.
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     super.key,
@@ -22,16 +23,24 @@ class FeatureCard extends StatelessWidget {
     required this.selectedPackageId,
     required this.onSelect,
     required this.onBuy,
+    this.loading = false,
     this.onProfessionalReturn,
   });
 
   final ListingPromotion promotion;
   final DateTime now;
+
+  /// Đang có yêu cầu quảng bá bất kỳ: khoá nút và lựa chọn
   final bool busy;
+
+  /// Yêu cầu mua Spotlight của thẻ này đang chạy: nút hiện đang tải
+  final bool loading;
   final String? selectedPackageId;
   final ValueChanged<String> onSelect;
   final VoidCallback onBuy;
   final Future<void> Function()? onProfessionalReturn;
+
+  static const _title = 'Spotlight';
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +49,12 @@ class FeatureCard extends StatelessWidget {
       return PromotionSection(
         key: const ValueKey('promo-feature-card'),
         icon: AppIcons.hot,
-        title: l.featureAction,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        title: _title,
+        child: Row(
           children: [
-            Text(l.spotlightProfessionalRequired),
+            Expanded(
+              child: Text(l.spotlightProfessionalRequired, style: _subtitle),
+            ),
             TextButton(
               onPressed: busy
                   ? null
@@ -71,42 +81,44 @@ class FeatureCard extends StatelessWidget {
     return PromotionSection(
       key: const ValueKey('promo-feature-card'),
       icon: AppIcons.hot,
-      title: l.featureAction,
+      title: _title,
+      trailing: discount > 0
+          ? PromotionChip(
+              label: l.promoDiscount(discount),
+              color: AppColors.actionPrimaryDark,
+              background: AppColors.actionSoft,
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            discount > 0
-                ? '${l.featureSheetMessage} ${l.boostDiscountNote(discount)}'
-                : l.featureSheetMessage,
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.45,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          if (running) ...[
-            const SizedBox(height: 10),
+          if (running)
             PromotionRunningLine(
               text: l.featureRunning(CreditFormat.dateTime(context, until)),
-            ),
-          ],
-          const SizedBox(height: 12),
-          if (options.isEmpty)
-            Text(
-              l.featureNoOptions,
-              style: const TextStyle(color: AppColors.textSecondary),
             )
           else
-            for (final option in options) ...[
-              _OptionTile(
-                option: option,
-                selected: option.packageId == selected?.packageId,
-                onTap: busy ? null : () => onSelect(option.packageId),
-              ),
-              const SizedBox(height: 8),
-            ],
-          const SizedBox(height: 6),
+            Text(l.spotlightShort, style: _subtitle),
+          const SizedBox(height: 12),
+          if (options.isEmpty)
+            Text(l.featureNoOptions, style: _subtitle)
+          else
+            PromotionOptionRow(
+              options: [
+                for (final option in options)
+                  PromotionOption(
+                    key: ValueKey('promo-option-${option.packageId}'),
+                    label: option.kind == 'EXTEND'
+                        ? l.promoExtendShort(option.durationDays)
+                        : option.kind == 'START'
+                        ? l.spotlightStartDuration
+                        : l.featureDays(option.durationDays),
+                    price: CreditFormat.points(context, option.credits),
+                    selected: option.packageId == selected?.packageId,
+                  ),
+              ],
+              onTap: busy ? null : (i) => onSelect(options[i].packageId),
+            ),
+          const SizedBox(height: 14),
           AppPrimaryActionButton(
             key: const ValueKey('promo-feature-button'),
             label: selected == null
@@ -114,87 +126,18 @@ class FeatureCard extends StatelessWidget {
                 : enough
                 ? l.featurePay(selected.credits)
                 : l.postingTopUp,
-            icon: running
-                ? AppIcons.clock
-                : enough
-                ? AppIcons.hot
-                : AppIcons.wallet,
-            isLoading: busy,
+            icon: enough ? AppIcons.hot : AppIcons.coin,
+            isLoading: loading,
             onPressed: busy || selected == null ? null : onBuy,
           ),
         ],
       ),
     );
   }
-}
 
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.option,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final FeatureOption option;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    return Material(
-      color: selected
-          ? AppColors.primary.withValues(alpha: 0.10)
-          : AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
-          width: selected ? 1.5 : 1,
-        ),
-      ),
-      child: InkWell(
-        key: ValueKey('promo-option-${option.packageId}'),
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(
-                selected ? AppIcons.checkCircleActive : AppIcons.clock,
-                size: 18,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  option.kind == 'EXTEND'
-                      ? l.spotlightExtendDays(option.durationDays)
-                      : option.kind == 'START'
-                      ? l.spotlightStartDuration
-                      : l.featureDays(option.durationDays),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Text(
-                CreditFormat.points(context, option.credits),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? AppColors.primaryDark
-                      : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  static const _subtitle = TextStyle(
+    fontSize: 13.5,
+    height: 1.4,
+    color: AppColors.textSecondary,
+  );
 }

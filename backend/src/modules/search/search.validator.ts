@@ -22,7 +22,7 @@ export const suggestionsQuery = z.object({
 export const historyIdParams = idParam();
 
 /**
- * Query GET /search/shops, /search/users: q (tối đa 100 ký tự), page, limit (1-30, mặc định 10).
+ * Query GET /search/users: q (tối đa 100 ký tự), page, limit (1-30, mặc định 10).
  * Gõ "@abc" thì chỉ tìm theo username. Kết quả: { words, handle, usernameOnly, pagination }
  *  - words: các từ đã bỏ dấu; handle: các từ ghép liền (so với username đã bỏ ký tự đặc biệt)
  */

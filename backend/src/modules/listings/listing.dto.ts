@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 import { publicLocation } from '../catalog/index.js';
 import { findSubcategory } from '../catalog/category-tree.js';
-import { shopDisplayName } from '../shops/shop-name.js';
+import { sellerBadges, sellerBadgeSelect } from '../partners/seller-badges.js';
 import type {
   adminDecisionBody, autoExtendBody, extendBody, adminListingQuery, createListingBody, decisionBody, draftBody, favoritesQuery, featureBody, feedQuery, listingViewQuery, mineQuery, recommendedQuery, searchQuery, statusBody,
 } from './listing.validator.js';
@@ -59,7 +59,7 @@ export const listingSelect = {
   owner: { select: {
     id: true, fullName: true, avatarUrl: true, ratingAverage: true, ratingCount: true,
     storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
-    shop: { select: { id: true, name: true, logoUrl: true, accentColor: true, status: true, verificationType: true } },
+    ...sellerBadgeSelect,
     _count: { select: { listings: { where: { status: 'SOLD' } } } },
   } },
 } as const;
@@ -90,7 +90,8 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
  *   isFree (cho tặng), multipleUnits (có nhiều món giống nhau), meetUp (gặp mặt giao dịch), condition, status,
  *   allowSale, allowExchange, exchangeWish, sellerType, attributes, location, images[], reviewReason,
  *   categoryId, subcategoryId, category { id, name }, owner { id, fullName, ratingAverage, ratingCount },
- *   isPartner (cửa hàng đã duyệt / đã xác minh, gói nào cũng được), shopId (chỉ có khi isPartner: trang shop của người bán),
+ *   isProfessional (người bán Professional còn hạn), isPartner (Đối tác RoundStore),
+ *   partnerPolicy { warrantyMonths, returnDays } | null (chính sách cam kết của Đối tác: "Bảo hành 3 tháng · Đổi trả 7 ngày"),
  *   viewCount, createdAt, updatedAt, publishedAt, expiresAt, startsAt, displayDays, areaLabel }
  *   (+ paidCredits, paidDays, autoExtend, aiAssisted (đã dùng gợi ý AI soạn tin) cho chủ tin)
  *
@@ -98,18 +99,13 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
  * areaLabel: "Phường, Tỉnh" để hiện trên thẻ tin.
  */
 export function toListingDto(listing: ListingRecord, owner = false) {
-  const { paidCredits, paidDays, autoExtend, aiAssisted, owner:{ storeSubscription: _plan, shop, _count, ...publicOwner }, ...rest } = listing;
-  // Đối tác: đã lên cửa hàng và shop đã duyệt / đã xác minh (không phụ thuộc gói tài khoản), giống điều kiện trang shop
-  const isPartner = !!shop && (shop.status === 'APPROVED' || shop.verificationType !== null);
+  const { paidCredits, paidDays, autoExtend, aiAssisted,
+    owner: { storeSubscription: _plan, professionalSubscription, partnerApplication, _count, ...publicOwner }, ...rest } = listing;
+  // Nhãn người bán: Professional còn hạn, Đối tác = Professional có hồ sơ giấy phép đã duyệt (không phụ thuộc gói Business)
+  const { isProfessional, isPartner, partnerPolicy } = sellerBadges({ professionalSubscription, partnerApplication });
   const location = owner ? listing.location : publicLocation(listing.location);
   const address = listing.location as { province?: { name?: string }; ward?: { name?: string } } | null;
-  const shopSummary = isPartner ? {
-    id: shop!.id, ownerId: publicOwner.id, name: shopDisplayName(shop!.name, publicOwner.fullName), logoUrl: shop!.logoUrl,
-    accentColor: shop!.accentColor, verificationType: shop!.verificationType,
-    ratingAverage: publicOwner.ratingAverage, ratingCount: publicOwner.ratingCount,
-    soldCount: _count?.listings ?? 0,
-  } : null;
-  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isPartner, ...(isPartner && { shopId: shop!.id }), shopSummary, ...(owner && { paidCredits, paidDays, autoExtend, aiAssisted }), price: listing.price.toString(),
+  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isProfessional, isPartner, partnerPolicy, ...(owner && { paidCredits, paidDays, autoExtend, aiAssisted }), price: listing.price.toString(),
     location,
     areaLabel: address ? [address.ward?.name, address.province?.name].filter(Boolean).join(', ') : '' };
 }
@@ -137,7 +133,7 @@ export const adminListingSelect = {
     select: {
       id: true, fullName: true, email: true,
       storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
-      shop: { select: { name: true, status: true, verificationType: true } },
+      ...sellerBadgeSelect,
     },
   },
   category: { select: { id: true, name: true, metadata: true } },
@@ -145,13 +141,11 @@ export const adminListingSelect = {
 
 type AdminOwnerRecord = Prisma.UserGetPayload<{ select: typeof adminListingSelect.owner.select }>;
 
-/** Người đăng cho trang quản trị: gói đang dùng (hết hạn hoặc chưa bắt đầu tính là Cá nhân) và shop nếu có */
-function toAdminOwner({ storeSubscription: plan, shop, ...owner }: AdminOwnerRecord, now: Date) {
+/** Người đăng cho trang quản trị: gói đang dùng (hết hạn hoặc chưa bắt đầu tính là Cá nhân), nhãn Professional / Đối tác */
+function toAdminOwner({ storeSubscription: plan, professionalSubscription, partnerApplication, ...owner }: AdminOwnerRecord, now: Date) {
   const active = plan && plan.startsAt <= now && plan.endsAt > now;
-  return {
-    ...owner, planTier: active ? plan.package.tier : 'PERSONAL',
-    shop: shop && { name: shopDisplayName(shop.name, owner.fullName), status: shop.status, verified: shop.verificationType !== null },
-  };
+  const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication }, now);
+  return { ...owner, planTier: active ? plan.package.tier : 'PERSONAL', isProfessional, isPartner };
 }
 
 /** Tin cho trang quản trị: tên danh mục kèm danh mục con ("Điện tử › Điện thoại"), không trả metadata danh mục */

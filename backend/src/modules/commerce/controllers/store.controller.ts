@@ -36,7 +36,7 @@ export async function professionalQuote(req: AuthRequest, res: Response) {
 
 export async function subscribeProfessional(req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, ProfessionalInput>>(res);
-  ok(res, await professionalService.subscribeProfessional(req.user!.userId, body.months));
+  ok(res, await professionalService.subscribeProfessional(req.user!.userId, body.months, body.termsVersion));
 }
 
 export async function subscribe(req: AuthRequest, res: Response) {

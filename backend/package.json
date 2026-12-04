@@ -39,7 +39,7 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "db:seed:demo": "tsx prisma/seed-demo.ts",
-    "db:seed:shops": "tsx prisma/seed-shops.ts",
+    "db:seed:partners": "tsx prisma/seed-partners.ts",
     "test:api": "node --import tsx --test --test-concurrency=1 \"test/api/*.api.test.ts\"",
     "ai:eval": "tsx scripts/evaluate-ai.ts",
     "ai:qdrant:check": "tsx scripts/check-qdrant.ts",

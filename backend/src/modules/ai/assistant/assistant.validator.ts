@@ -18,8 +18,3 @@ export const searchArgs = z.object({
 export const detailsArgs = z.object({ ids: z.array(z.string().min(1).max(100)).min(1).max(3) }).strict();
 export const knowledgeArgs = z.object({ query: z.string().trim().min(2).max(300) }).strict();
 export const noArgs = z.object({}).strict();
-export const draftArgs = z.object({
-  title: z.string().trim().min(5).max(70),
-  description: z.string().trim().min(10).max(1500),
-  price: z.string().regex(/^(0|[1-9]\d{0,11})$/),
-}).strict();

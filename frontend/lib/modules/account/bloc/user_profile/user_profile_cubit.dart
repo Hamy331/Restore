@@ -111,4 +111,11 @@ class UserProfileCubit extends Cubit<UserProfileState> {
         bytes,
         purpose: ImagePurpose.avatar,
       );
+
+  /// Ảnh bìa trang cá nhân (chỉ người bán Professional lưu được)
+  Future<String> uploadCover(Uint8List bytes) =>
+      (_uploader ?? ImageUploadService()).uploadBytes(
+        bytes,
+        purpose: ImagePurpose.cover,
+      );
 }

@@ -18,13 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerPartnerTitle => 'RoundStore partner';
 
   @override
-  String get sellerPartnerInfo =>
-      'This shop is approved by RoundStore. Ask the shop about warranty and returns for this listing.';
-
-  @override
-  String get sellerGotIt => 'Got it';
-
-  @override
   String get sellerOfferNote => 'Would you accept this price?';
 
   @override
@@ -58,15 +51,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingSavedLabel => 'Saved';
-
-  @override
-  String get listingCall => 'Call';
-
-  @override
-  String get listingShowPhone => 'Show phone number';
-
-  @override
-  String get listingCallUnavailable => 'Dial this number manually:';
 
   @override
   String get listingAsk => 'I\'d like to ask';
@@ -286,9 +270,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedRequired => 'Add text or a photo before posting.';
 
   @override
-  String get feedDraftLimit => 'Up to 2,000 characters';
-
-  @override
   String get feedDelete => 'Delete post';
 
   @override
@@ -343,9 +324,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedCharCount(int count) {
     return '$count/2,000';
   }
-
-  @override
-  String get feedCloseImage => 'Close image';
 
   @override
   String get accEditPage => 'Edit profile';
@@ -459,9 +437,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accSave => 'Save';
 
   @override
-  String get accChangeAvatar => 'Change photo';
-
-  @override
   String get accRemoveAvatar => 'Remove photo';
 
   @override
@@ -499,9 +474,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accProPlan => 'Account plan';
-
-  @override
-  String get accCreateStore => 'Become a Shop';
 
   @override
   String get accCoins => 'RoundStore Points';
@@ -547,9 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accTransactions => 'Transaction history';
 
   @override
-  String get accStores => 'Stores / brand pages';
-
-  @override
   String get accHelp => 'Help';
 
   @override
@@ -565,12 +534,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accMoreOptions => 'More options';
 
   @override
-  String get appName => 'RoundStore';
-
-  @override
-  String get loginTitle => 'Login to your Account';
-
-  @override
   String get email => 'Email';
 
   @override
@@ -578,15 +541,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signIn => 'Sign in';
-
-  @override
-  String get orSignInWith => 'Or sign in with';
-
-  @override
-  String get dontHaveAccount => 'Don\'t have an account?';
-
-  @override
-  String get signUp => 'Sign up';
 
   @override
   String get successTitle => 'Success';
@@ -602,16 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceNotSupported => 'Device not supported';
-
-  @override
-  String get deviceNotSupportedDesc =>
-      'The RoundStore application is currently designed and optimized exclusively for mobile handheld experiences.';
-
-  @override
-  String get loginSuccessMsg => 'Successfully logged into the system.';
-
-  @override
-  String get loginErrorMsg => 'Invalid email or password.';
 
   @override
   String get verifyOtpTitle => 'Verify OTP';
@@ -659,23 +603,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountTitle => 'Account';
 
   @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String memberSince(String year) {
-    return 'Member since $year';
-  }
-
-  @override
-  String get editProfile => 'Edit profile';
-
-  @override
-  String get activeListings => 'Active listings';
-
-  @override
-  String get soldListings => 'Sold listings';
-
-  @override
   String get myAccount => 'My account';
 
   @override
@@ -688,9 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
-  String get addressArea => 'Address / Area';
-
-  @override
   String get restoreAi => 'RoundStore AI';
 
   @override
@@ -700,24 +624,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
-  String newCount(int count) {
-    return '$count new';
-  }
-
-  @override
-  String get editProfileTitle => 'Edit profile';
-
-  @override
-  String get changeAvatar => 'Change profile photo';
-
-  @override
   String get fullName => 'Full name';
 
   @override
   String get phoneNumber => 'Phone number';
-
-  @override
-  String get birthday => 'Date of birth';
 
   @override
   String get gender => 'Gender';
@@ -732,42 +642,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get other => 'Other';
 
   @override
-  String get district1Hcm => 'District 1, Ho Chi Minh City';
-
-  @override
-  String get thuDucHcm => 'Thu Duc, Ho Chi Minh City';
-
-  @override
-  String get district3Hcm => 'District 3, Ho Chi Minh City';
-
-  @override
   String get saveChanges => 'Save changes';
 
   @override
   String get options => 'Options';
 
   @override
-  String get receiveNotifications => 'Receive notifications';
-
-  @override
   String get privacy => 'Privacy';
-
-  @override
-  String get changePassword => 'Change password';
-
-  @override
-  String get helpSupport => 'Help / Support';
-
-  @override
-  String get termsPolicies => 'Terms & policies';
-
-  @override
-  String savedCount(int count) {
-    return '$count saved listings';
-  }
-
-  @override
-  String get tapHeartToRemove => 'Tap ♡ to remove';
 
   @override
   String get emptySavedTitle => 'No saved listings yet';
@@ -784,73 +665,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Listings you open will show up here so you can get back to them.';
 
   @override
-  String get exploreProducts => 'Explore products';
-
-  @override
   String get today => 'Today';
-
-  @override
-  String get yesterday => 'Yesterday';
 
   @override
   String get earlier => 'Earlier';
 
   @override
-  String get newMessage => 'New message';
-
-  @override
-  String get newMessageDescription =>
-      'Minh Anh sent another photo of the Canon AE-1.';
-
-  @override
-  String get newOffer => 'New price offer';
-
-  @override
-  String get newOfferDescription =>
-      'There is a 2,200,000 đ offer for the Canon AE-1 listing.';
-
-  @override
-  String get offerResponse => 'Offer response';
-
-  @override
-  String get offerResponseDescription =>
-      'Minh Anh proposed another price: 2,300,000 đ.';
-
-  @override
   String get listingApproved => 'Listing approved';
-
-  @override
-  String get listingApprovedDescription =>
-      'The vintage brass desk lamp listing is now visible.';
-
-  @override
-  String get listingNeedsEdit => 'Listing needs changes';
-
-  @override
-  String get listingNeedsEditDescription =>
-      'Please add photos to the oak chair listing.';
-
-  @override
-  String get listingSavedNotification => 'Your listing was saved';
-
-  @override
-  String get listingSavedDescription =>
-      '3 people saved your Canon AE-1 listing.';
 
   @override
   String get sellerTitle => 'Seller';
 
   @override
   String get sellerName => 'Minh Anh';
-
-  @override
-  String get sellerArea => 'District 1, Ho Chi Minh City';
-
-  @override
-  String get sellerMemberSince => 'Member since 2022';
-
-  @override
-  String get ratingValue => '★ 4.9';
 
   @override
   String ratingCount(int count) {
@@ -864,59 +691,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chat => 'Chat';
 
   @override
-  String get viewListings => 'View listings';
-
-  @override
-  String listingCountShort(int count) {
-    return '$count listings ›';
-  }
-
-  @override
-  String get reportSeller => 'Report seller';
-
-  @override
-  String get sellerRatingsTitle => 'Seller ratings';
-
-  @override
-  String get communityReviews => 'Community reviews';
-
-  @override
   String reviewCount(int count) {
     return '$count reviews';
   }
 
   @override
-  String get writeReview => 'Write a review';
-
-  @override
-  String get leaveReviewTitle => 'Write review';
-
-  @override
-  String get sellerRoleArea => 'Seller · District 1, HCMC';
-
-  @override
-  String get reviewQuestion => 'How would you rate the seller?';
-
-  @override
-  String starSelection(int count, String label) {
-    return '$count stars · $label';
-  }
-
-  @override
-  String get veryGood => 'Very good';
-
-  @override
   String get selected => 'Selected';
-
-  @override
-  String get optionalReview => 'Review (optional)';
-
-  @override
-  String get reviewHint => 'Share your exchange experience...';
-
-  @override
-  String get reviewGuidance =>
-      'Reviews help the community understand sellers. Please share your exchange experience.';
 
   @override
   String get submitReview => 'Submit review';
@@ -931,56 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report => 'Report';
 
   @override
-  String get reportReason => 'Report reason';
-
-  @override
-  String get inappropriateContent => 'Inappropriate content';
-
-  @override
-  String get suspectedFraud => 'Suspected fraud';
-
-  @override
-  String get prohibitedProduct => 'Prohibited product';
-
-  @override
-  String get misleadingInformation => 'Misleading information';
-
-  @override
-  String get spam => 'Spam';
-
-  @override
-  String get otherReason => 'Other reason';
-
-  @override
-  String get optionalDescription => 'Additional description (optional)';
-
-  @override
-  String get reportDescriptionHint => 'Add information to help us review...';
-
-  @override
-  String get submitReport => 'Submit report';
-
-  @override
-  String get reportSuccessTitle => 'Report submitted';
-
-  @override
-  String get reportSuccessDescription =>
-      'Thank you for helping keep RoundStore safe. Our moderation team will review this content.';
-
-  @override
-  String get goBack => 'Go back';
-
-  @override
-  String get reportedListingTitle => 'Canon AE-1 camera + 50mm lens';
-
-  @override
-  String get reportedListingMeta => 'Listing by Minh Anh · District 1';
-
-  @override
   String get aiSampleCameraQuery => 'Find a film camera under 4 million';
-
-  @override
-  String get aiSampleGamingQuery => 'Find a gaming laptop under 15 million';
 
   @override
   String get aiSampleIphoneQuery => 'Find an old iPhone under 10 million';
@@ -1001,92 +732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiStartOver => 'Start over';
 
   @override
-  String get aiEmptyStateMenu => 'View empty state';
-
-  @override
-  String get aiErrorStateMenu => 'View error state';
-
-  @override
-  String get aiInputHint => 'Ask about products, price, area...';
-
-  @override
-  String get askRestoreAi => 'Ask RoundStore AI';
-
-  @override
-  String get aiIntro =>
-      'Describe what you need. AI will find and compare suitable RoundStore listings.';
-
-  @override
-  String get quickPrompts => 'Quick prompts';
-
-  @override
-  String get sellerOwnsListings => 'Listings belong to sellers';
-
-  @override
-  String get sellerOwnsListingsDescription =>
-      'Open a listing and contact the seller directly when interested.';
-
-  @override
-  String get continueConversation =>
-      'You can continue asking in the same conversation';
-
-  @override
-  String get continueConversationTips =>
-      '• Limit price and area\n• Choose brand or condition\n• Compare listing information';
-
-  @override
-  String get aiDefaultQuery => 'Find a film camera under 4 million in HCMC';
-
-  @override
-  String get aiResultsMessage =>
-      'I found 2 matching film camera listings. Open either listing to see more.';
-
-  @override
-  String get aiFilteredMessage =>
-      'I updated the results using your new request.';
-
-  @override
-  String get matchingListingsDemo => 'MATCHING LISTINGS · DEMO DATA';
-
-  @override
-  String get canonListingTitle => 'Canon AE-1 + 50mm lens';
-
-  @override
-  String get canonPrice => '2,450,000 đ';
-
-  @override
-  String get canonLocationTime => 'District 1 · 2 hours ago';
-
-  @override
-  String get nikonListingTitle => 'Nikon FM2 camera';
-
-  @override
-  String get nikonPrice => '3,800,000 đ';
-
-  @override
-  String get nikonLocationTime => 'District 10 · Yesterday';
-
-  @override
-  String get sellerDataCaveat =>
-      'Price and condition are based on seller-provided information.';
-
-  @override
-  String get youCanAskNext => 'You can ask next:';
-
-  @override
-  String get canonOnly => 'Canon only';
-
-  @override
-  String get compareTheseTwo => 'Compare these two';
-
-  @override
-  String get comparisonMessage =>
-      'I compared the information in these two RoundStore listings.';
-
-  @override
-  String get canonVsNikon => 'Canon AE-1 and Nikon FM2';
-
-  @override
   String get listing => 'Listing';
 
   @override
@@ -1102,39 +747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posted => 'Posted';
 
   @override
-  String get goodCondition => 'Good';
-
-  @override
   String get notSpecified => 'Not specified';
-
-  @override
-  String get twoHoursAgo => '2 hours ago';
-
-  @override
-  String get sellerInfoOnly => 'Based only on information provided by sellers.';
-
-  @override
-  String get viewCanon => 'View Canon →';
-
-  @override
-  String get viewNikon => 'View Nikon →';
-
-  @override
-  String get aiEmptyTitle => 'No matching listings';
-
-  @override
-  String get aiEmptyDescription =>
-      'Try a wider area, a higher price range, or a shorter product description.';
-
-  @override
-  String get adjustRequest => 'Adjust request';
-
-  @override
-  String get aiErrorTitle => 'Unable to answer right now';
-
-  @override
-  String get aiErrorDescription =>
-      'Your conversation is preserved. You can retry without entering it again.';
 
   @override
   String get retry => 'Retry';
@@ -1146,15 +759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorBody => 'Check your connection and try again.';
 
   @override
-  String featureApiPending(String action) {
-    return '$action will be connected in the API phase.';
-  }
-
-  @override
   String get createListing => 'Create listing';
-
-  @override
-  String get editListing => 'Edit listing';
 
   @override
   String get close => 'Close';
@@ -1163,40 +768,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String stepCount(int current, int total) {
-    return '$current/$total';
-  }
-
-  @override
-  String productPhotosCount(int count) {
-    return 'Product photos · $count/10';
-  }
-
-  @override
   String get addPhotos => 'Add photos';
 
   @override
-  String get firstPhotoHint =>
-      'The first photo is the cover · Hold and drag to reorder';
-
-  @override
-  String get productName => 'Product name';
-
-  @override
   String get category => 'Category';
-
-  @override
-  String get electronicsCamera => 'Electronics › Camera';
-
-  @override
-  String get newCondition => 'New';
-
-  @override
-  String get usedCondition => 'Used';
-
-  @override
-  String get photoTip =>
-      'Tip: clear photos from multiple angles make your listing more trustworthy.';
 
   @override
   String get negotiable => 'Negotiable';
@@ -1208,9 +783,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get contactPreference => 'Preferred contact';
-
-  @override
   String get phone => 'Phone';
 
   @override
@@ -1218,26 +790,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Buyers and sellers arrange delivery and payment themselves.';
 
   @override
-  String get continueAction => 'Continue';
-
-  @override
   String get preview => 'Preview';
 
   @override
   String get publishListing => 'Publish listing';
-
-  @override
-  String get boostListing => 'Boost listing';
-
-  @override
-  String get boostVisibilityTitle => 'Increase visibility';
-
-  @override
-  String get boostVisibilityDescription =>
-      'Your listing is prioritized during the selected period. This does not guarantee a buyer.';
-
-  @override
-  String get selectBoostDuration => 'Choose boost duration';
 
   @override
   String get boost24Hours => 'Boost for 24 hours';
@@ -1249,194 +805,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boost7Days => 'Boost for 7 days';
 
   @override
-  String get visible24Hours => 'Priority visibility for 24 hours';
-
-  @override
-  String get visible3Days => 'Continuous priority visibility for 3 days';
-
-  @override
-  String get visible7Days => 'Continuous priority visibility for 7 days';
-
-  @override
-  String get boostPrice24 => '19,000 đ';
-
-  @override
-  String get boostPrice3Days => '49,000 đ';
-
-  @override
-  String get boostPrice7Days => '99,000 đ';
-
-  @override
-  String get boostDemoPriceNote =>
-      'Demo service price · official pricing will be confirmed later.';
-
-  @override
-  String get confirmPromotionService => 'Confirm promotion service';
-
-  @override
-  String get currentListing => 'Current listing';
-
-  @override
-  String get listingVisibilityStatus => 'Visible · Current listing';
-
-  @override
-  String get boostPackage => 'Boost package';
-
-  @override
   String get duration => 'Duration';
-
-  @override
-  String get serviceFee => 'Service fee';
-
-  @override
-  String get totalServiceFee => 'Total service fee';
-
-  @override
-  String get threeDays => '3 days';
-
-  @override
-  String get seventyTwoHours => '72 hours';
-
-  @override
-  String get restoreServiceFee => 'RoundStore service fee';
-
-  @override
-  String get boostServiceBoundary =>
-      'You are paying to promote your listing, not paying for the product. RoundStore does not collect buyer-seller payments.';
-
-  @override
-  String get continuePayment => 'Continue to payment';
-
-  @override
-  String get servicePayment => 'Service payment';
 
   @override
   String get vnpay => 'VNPay';
 
   @override
-  String get vnpayDescription => 'Pay the listing promotion fee through VNPay';
-
-  @override
-  String get confirmPayment => 'Confirm payment';
-
-  @override
-  String get paymentResult => 'Payment result';
-
-  @override
-  String get paymentSuccess => 'Payment successful';
-
-  @override
-  String get boostActivatedDescription =>
-      'Your listing was boosted successfully';
-
-  @override
-  String get transactionDetails => 'Transaction details';
-
-  @override
-  String get transactionCode => 'Transaction code';
-
-  @override
-  String get transactionCodeValue => 'RST-BST-260925-0842';
-
-  @override
   String get amount => 'Amount';
-
-  @override
-  String get boostPeriod => 'Boost period';
-
-  @override
-  String get paymentMethod => 'Payment method';
-
-  @override
-  String get viewListing => 'View listing';
-
-  @override
-  String get backToManageListings => 'Back to manage listings';
-
-  @override
-  String get activeBoost => 'Boost active';
-
-  @override
-  String get activeBoostDescription =>
-      'This listing is being prioritized until the promotion ends.';
-
-  @override
-  String get expiredBoost => 'Boost expired';
-
-  @override
-  String get expiredBoostDescription =>
-      'The promotion ended. Your listing remains publicly visible.';
-
-  @override
-  String get boostUnavailable => 'Boost unavailable';
 
   @override
   String get boostUnavailableDescription =>
       'Only active, approved listings can be boosted.';
 
   @override
-  String get boostAgain => 'Boost again';
-
-  @override
-  String get boostPaymentFailed => 'Payment failed';
-
-  @override
-  String get boostPaymentCancelled => 'Payment cancelled';
-
-  @override
-  String get boostPaymentPending => 'Payment verification pending';
-
-  @override
-  String get tryPaymentAgain => 'Try payment again';
-
-  @override
-  String get manageListings => 'Manage listings';
-
-  @override
   String get feedsTitle => 'Feeds';
-
-  @override
-  String get feedsComingSoon => 'Feeds are coming soon';
-
-  @override
-  String get newListing => 'New listing';
-
-  @override
-  String get visibleStatus => 'Visible';
-
-  @override
-  String get pendingStatus => 'Pending';
-
-  @override
-  String get hiddenStatus => 'Hidden';
 
   @override
   String get soldStatus => 'Sold';
 
   @override
-  String listingStatusCount(int count, String status) {
-    return '$count $status';
-  }
-
-  @override
-  String get hideListing => 'Hide';
-
-  @override
   String get markAsSold => 'Mark as sold';
-
-  @override
-  String get deleteListing => 'Delete';
-
-  @override
-  String get showAgain => 'Show again';
-
-  @override
-  String get pendingStatusNote =>
-      'This listing is being reviewed before it becomes visible.';
-
-  @override
-  String get hiddenStatusNote =>
-      'This listing is hidden and buyers cannot find it in search results.';
 
   @override
   String get soldStatusNote =>
@@ -1444,14 +832,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markSoldTitle => 'Mark listing as sold?';
-
-  @override
-  String get markSoldDescription =>
-      'The listing will no longer be available to buyers.';
-
-  @override
-  String get platformNoOrderPayment =>
-      'This action does not create an order or transaction. RoundStore does not process payment.';
 
   @override
   String get cancel => 'Cancel';
@@ -1466,29 +846,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesPickConversation => 'Pick a conversation';
 
   @override
-  String get listingDetailTitle => 'Listing details';
-
-  @override
   String galleryPosition(int current, int total) {
     return '$current / $total';
   }
 
   @override
-  String get listingLocationMeta =>
-      '⌖ District 1, Ho Chi Minh City · Posted 2 hours ago';
-
-  @override
-  String get usedGoodCondition => 'Used · Good condition';
-
-  @override
   String get productDescription => 'Product description';
-
-  @override
-  String get canonDescription =>
-      'Canon AE-1 works well with an accurate light meter. Includes an FD 50mm f/1.8 lens, strap, and leather case. Available to inspect in District 1.';
-
-  @override
-  String get sellerRatingMeta => '★ 4.9 · 48 ratings · Quick response';
 
   @override
   String get similarListings => 'Similar listings';
@@ -1503,50 +866,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseCategoryTitle => 'Choose category';
 
   @override
-  String get categoryElectronicsTitle => 'Electronics';
-
-  @override
-  String get categoryElectronicsDesc => 'Laptops, Cameras, Headphones,...';
-
-  @override
-  String get categoryVehiclesTitle => 'Vehicles';
-
-  @override
-  String get categoryVehiclesDesc => 'Motorbikes, Bicycles, Cars, Parts,...';
-
-  @override
-  String get categoryFashionTitle => 'Fashion';
-
-  @override
-  String get categoryFashionDesc => 'Clothes, Shoes, Bags,...';
-
-  @override
-  String get categoryHomeTitle => 'Household';
-
-  @override
-  String get categoryHomeDesc => 'Furniture, Lighting, Kitchenware, Decor,...';
-
-  @override
-  String get step1Title => 'Photos & Product';
-
-  @override
-  String productPhotosInfo(int count) {
-    return 'Product photos · $count/10';
-  }
-
-  @override
   String get coverImageHint =>
       'First photo is cover · Tap a photo to set as cover';
-
-  @override
-  String get productNameLabel => 'Product name';
-
-  @override
-  String get productNameMinLengthError =>
-      'Product name must be at least 5 characters';
-
-  @override
-  String get categoryLabel => 'Category';
 
   @override
   String get conditionLabel => 'Condition';
@@ -1583,9 +904,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceRequiredError => 'Please enter a sale price';
-
-  @override
-  String get sellerPersonal => 'Personal';
 
   @override
   String get detailedInfoTitle => 'Detailed information';
@@ -1803,12 +1121,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeGreeting => 'Hi there 👋';
-
-  @override
-  String get homeHeadline => 'What are you hunting for today?';
-
-  @override
   String get homeSearchHint => 'Search pre-loved and swap items...';
 
   @override
@@ -1821,16 +1133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAreaLocating => 'Locating...';
 
   @override
-  String get homeForYouTitle => 'Picked for you';
-
-  @override
-  String get homeLatestTitle => 'Fresh listings';
-
-  @override
   String get homeSeeAll => 'See all';
-
-  @override
-  String get homeFeaturedTag => 'Hot';
 
   @override
   String get homeExchangeOnly => 'Swap only';
@@ -1880,11 +1183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureComingSoon => 'This feature is coming soon';
 
   @override
-  String homeGreetingName(String name) {
-    return 'Hi there, $name 👋';
-  }
-
-  @override
   String get homeLatestEmpty => 'No listings here yet';
 
   @override
@@ -1903,22 +1201,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickWantedDesc => 'Get notified when listed';
 
   @override
-  String get homeQuickTrustedShops => 'Trusted shops';
-
-  @override
-  String get homeQuickTrustedShopsDesc => 'Verified and top rated';
-
-  @override
   String get homeQuickFollowing => 'Following';
 
   @override
-  String get homeQuickFollowingDesc => 'Shops and people you follow';
+  String get homeQuickFollowingDesc => 'Partners and people you follow';
 
   @override
   String get homeBannerTooltip => 'Promotion banner';
-
-  @override
-  String get productDetailTitle => 'Product details';
 
   @override
   String get productLoadErrorTitle => 'Couldn\'t load this listing';
@@ -1963,12 +1252,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingStatusHidden => 'Hidden';
 
   @override
-  String get productSellerTitle => 'Seller';
-
-  @override
-  String get productSellerVerified => 'Verified';
-
-  @override
   String get productSellerNoReviews => 'No reviews yet';
 
   @override
@@ -2007,16 +1290,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productMakeOffer => 'Make offer';
 
   @override
-  String get productBuyNow => 'Buy now';
-
-  @override
-  String get productProposeExchange => 'Propose a swap';
-
-  @override
   String get productEditListing => 'Edit listing';
 
   @override
-  String get productBoost => 'Boost';
+  String get productBoost => 'Sell faster';
 
   @override
   String get productOfferTitle => 'Make an offer';
@@ -2033,31 +1310,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productOfferAmountHint => 'Enter an amount';
 
   @override
-  String get productOfferInvalid => 'Enter an amount greater than 0';
-
-  @override
   String get productOfferTooHigh =>
       'Your offer cannot be higher than the asking price';
-
-  @override
-  String get productOfferSubmit => 'Send offer';
-
-  @override
-  String get productOfferSent =>
-      'Offer sent. Continue the conversation with the seller here.';
-
-  @override
-  String productOfferBelow(String percent, String difference) {
-    return '$percent below the asking price (-$difference)';
-  }
-
-  @override
-  String productOfferAbove(String percent, String difference) {
-    return '$percent above the asking price (+$difference)';
-  }
-
-  @override
-  String get productOfferEqual => 'Same as the asking price';
 
   @override
   String get productLiveTitle => 'Listing just updated';
@@ -2081,10 +1335,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productLiveInfo => 'The seller just edited this listing.';
-
-  @override
-  String get productBuySent =>
-      'Purchase request sent. The seller will reply in chat.';
 
   @override
   String get productActionFailed => 'Couldn\'t send. Please try again.';
@@ -2112,9 +1362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyRelocate => 'Update location';
 
   @override
-  String get nearbyFilters => 'Filters';
-
-  @override
   String nearbyRadiusChip(String distance) {
     return 'Within $distance';
   }
@@ -2132,9 +1379,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingDealExchange => 'Swap';
-
-  @override
-  String get listingSortTitle => 'Sort by';
 
   @override
   String get listingSortNearest => 'Nearest';
@@ -2245,61 +1489,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchEndOfList => 'You\'ve seen all results';
 
   @override
-  String get searchShopsSection => 'Shops';
-
-  @override
-  String get searchUsersSection => 'People';
-
-  @override
-  String searchShopSubtitle(int followers, int listings) {
-    return '$followers followers · $listings listings';
-  }
-
-  @override
   String searchUserSubtitle(String username, int listings) {
     return '@$username · $listings listings';
   }
-
-  @override
-  String get searchUserHasShop => 'Has a trusted shop';
-
-  @override
-  String get searchShopStripTitle => 'Matching shops';
-
-  @override
-  String searchShopsEmpty(String query) {
-    return 'No shops match “$query”';
-  }
-
-  @override
-  String searchUsersEmpty(String query) {
-    return 'No people match “$query”';
-  }
-
-  @override
-  String get searchAccountsEmptyBody =>
-      'Try the exact name, or type @ before a username.';
-
-  @override
-  String get areaSearchHint => 'Search ward or province...';
-
-  @override
-  String get areaMyLocationSubtitle => 'Use your current GPS location';
-
-  @override
-  String get areaRecentTitle => 'Recently chosen areas';
-
-  @override
-  String get areaWholeProvince => 'Whole province / city';
-
-  @override
-  String get areaNoResultsTitle => 'No matching area';
-
-  @override
-  String get areaNoResultsBody => 'Try another ward or province name.';
-
-  @override
-  String get areaSearchErrorTitle => 'Couldn\'t search areas';
 
   @override
   String get listingFilterTitle => 'Filters';
@@ -2382,9 +1574,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceMillions(String value) {
     return '${value}M';
   }
-
-  @override
-  String get categoryDetailSearch => 'Search';
 
   @override
   String get categoryDetailEmptyTitle => 'No listings in this category yet';
@@ -2705,250 +1894,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areaNationwide => 'Nationwide';
 
   @override
-  String get areaNationwideSubtitle => 'Any area, listings from anywhere';
-
-  @override
-  String get trustedShopsTitle => 'Trusted shops';
-
-  @override
-  String get trustedShopsSubtitle => 'Genuine stores verified by RoundStore';
-
-  @override
-  String get trustedShopsAllCategories => 'All';
-
-  @override
-  String get trustedShopsOfficialTitle => 'Official brands';
-
-  @override
-  String get trustedShopsCertifiedTitle => 'RoundStore certified';
-
-  @override
-  String get trustedShopsShowcaseTitle => 'Shop by brand';
-
-  @override
-  String get trustedShopsShowcaseSubtitle =>
-      'Picks from the most followed shops';
-
-  @override
-  String get trustedShopsViewShop => 'View shop';
-
-  @override
-  String get trustedShopsAllProductsTitle => 'All products';
-
-  @override
-  String get trustedShopsAllProductsSubtitle => 'From every verified shop';
-
-  @override
-  String get trustedShopsEndOfList =>
-      'You\'ve seen every product from trusted shops';
-
-  @override
-  String get trustedShopsEmptyTitle => 'No trusted shops here yet';
-
-  @override
-  String get trustedShopsEmptyBody =>
-      'Verified shops in this category will show up here.';
-
-  @override
-  String get trustedShopsLoadErrorTitle => 'Couldn\'t load trusted shops';
-
-  @override
-  String get trustedShopsFamousTitle => 'Famous brands';
-
-  @override
-  String get trustedShopsFamousSubtitle => 'Official stores of big-name brands';
-
-  @override
-  String get trustedShopsNewReleasesTitle => 'Hot new releases';
-
-  @override
-  String get trustedShopsNewReleasesSubtitle =>
-      'Fresh launches from famous brands';
-
-  @override
-  String get trustedShopsNewReleaseTag => 'Just launched';
-
-  @override
-  String trustedShopsLaunchedDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Launched $count days ago',
-      one: 'Launched yesterday',
-      zero: 'Launched today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trustedShopsNewShopsTitle => 'New stores';
-
-  @override
-  String get trustedShopsNewShopsSubtitle =>
-      'Shops RoundStore verified recently';
-
-  @override
-  String get trustedShopsNavFamous => 'Brands';
-
-  @override
-  String get trustedShopsNavNewReleases => 'New releases';
-
-  @override
-  String get trustedShopsNavNewShops => 'New stores';
-
-  @override
-  String get trustedShopsNavShowcases => 'By brand';
-
-  @override
-  String get trustedShopsNavAll => 'All products';
-
-  @override
-  String get trustedShopsSeeAll => 'See all';
-
-  @override
-  String get shopDetailEventsTitle => 'Shop events';
-
-  @override
-  String get shopDetailEventsSubtitle => 'Promotions approved by RoundStore';
-
-  @override
-  String get shopVerificationOfficial => 'Official';
-
-  @override
-  String get shopVerificationCertified => 'Certified';
-
-  @override
-  String get shopVerificationOfficialDesc =>
-      'The brand\'s own store or its authorised distributor, selling genuine goods with brand warranty.';
-
-  @override
-  String get shopVerificationCertifiedDesc =>
-      'RoundStore checked this shop\'s business licence, address and trading history before certifying it.';
-
-  @override
-  String get shopVerificationSheetTitle => 'About verified shops';
-
-  @override
-  String get shopVerificationSheetSubtitle =>
-      'Only shops that pass one of these checks appear in Trusted shops';
-
-  @override
-  String get shopVerificationSheetNote =>
-      'RoundStore reviews verified shops regularly and removes the badge if a shop breaks the rules or gets repeated complaints.';
-
-  @override
-  String get shopCertificateTitle => 'Shop certificate';
-
-  @override
-  String get shopCertificateCode => 'Certificate no.';
-
-  @override
-  String get shopVerifiedSince => 'Verified on';
-
-  @override
-  String shopVerifiedSinceShort(String date) {
-    return 'Verified $date';
-  }
-
-  @override
-  String get shopFollow => 'Follow';
-
-  @override
-  String get shopMessage => 'Message the shop';
-
-  @override
-  String get shopMessageFailed => 'Couldn\'t open the chat. Please try again.';
-
-  @override
-  String get shopFollowing => 'Following';
-
-  @override
-  String shopFollowerCount(String count) {
-    return '$count followers';
-  }
-
-  @override
-  String shopListingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count products',
-      one: '1 product',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shopRatingCount(String count) {
-    return '$count reviews';
-  }
-
-  @override
-  String get shopFollowersLabel => 'Followers';
-
-  @override
-  String get shopProductsLabel => 'Products';
-
-  @override
-  String shopWeekday(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      '1': 'Monday',
-      '2': 'Tuesday',
-      '3': 'Wednesday',
-      '4': 'Thursday',
-      '5': 'Friday',
-      '6': 'Saturday',
-      'other': 'Sunday',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String shopOpenNow(String time) {
-    return 'Open now · Closes at $time';
-  }
-
-  @override
-  String shopOpensToday(String time) {
-    return 'Closed · Opens at $time';
-  }
-
-  @override
-  String shopOpensOn(String time, String day) {
-    return 'Closed · Opens $day at $time';
-  }
-
-  @override
-  String get shopDescriptionMore => 'Show more';
-
-  @override
-  String get shopDescriptionLess => 'Show less';
-
-  @override
-  String get shopDetailProductsTitle => 'Products for sale';
-
-  @override
-  String get shopDetailEmptyTitle => 'No products yet';
-
-  @override
-  String get shopDetailEmptyBody =>
-      'Follow this shop to hear about new products first.';
-
-  @override
-  String get shopDetailEndOfList => 'You\'ve seen every product from this shop';
-
-  @override
-  String get shopDetailLoadErrorTitle => 'Couldn\'t load this shop';
-
-  @override
-  String get postingQuotaPersonalTitle => 'Posting allowance';
-
-  @override
-  String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Each item group has $min to $max free submissions per period. Base display time is $days days, depending on the category.';
-  }
-
-  @override
   String get postingRulesAction => 'View rules';
 
   @override
@@ -2960,9 +1905,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String postingQuotaFull(int limit) {
     return 'All $limit submissions used';
   }
-
-  @override
-  String get postingQuotaLastSlot => '1 slot left';
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
@@ -2981,22 +1923,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingLimitWaysTitle => 'How to get more submissions';
 
   @override
-  String get postingLimitTipSold =>
-      'Marking a listing as sold does not restore a submission.';
-
-  @override
-  String get postingLimitTipHide =>
-      'Hiding a listing does not restore a submission. Showing it again uses no extra submission.';
-
-  @override
-  String postingLimitTipExpire(int days) {
-    return 'Listings expire after $days days and are hidden; reactivating one counts as a new submission.';
-  }
-
-  @override
-  String get manageMyListings => 'Manage my listings';
-
-  @override
   String get chooseAnotherCategory => 'Other category';
 
   @override
@@ -3006,41 +1932,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingRulesSubtitle => 'Based on item group and Business plan';
 
   @override
-  String postingRuleLimit(int min, int max) {
-    return 'Each item group has $min to $max free submissions per period, depending on the Business plan. Allowances reset monthly or quarterly in Vietnam time.';
-  }
-
-  @override
-  String get postingRuleCounted =>
-      'Each submission uses one allowance for the period. Rejected listings restore it; listings paid with points do not use it.';
-
-  @override
-  String postingRuleDuration(int days) {
-    return 'Base display time is $days days, depending on the category, starting at approval. Scheduled listings start at their scheduled time or approval time, whichever is later.';
-  }
-
-  @override
-  String get postingRuleFree =>
-      'Posting is free within the group allowance; extra listings can be paid with points. Every listing is reviewed before it goes live.';
-
-  @override
   String get postingRulePersonalUse =>
-      'Both Personal and Shop Professional accounts can buy Business plans. Feeds posts do not use listing allowances.';
-
-  @override
-  String postingRuleBusiness(int limit) {
-    return 'Upgrade your Business plan for more submissions in each item group.';
-  }
-
-  @override
-  String homeGreetingPro(String name) {
-    return 'Hello seller $name 👋';
-  }
-
-  @override
-  String homeGreetingShop(String name) {
-    return 'Hi shop owner $name 👋';
-  }
+      'Both Personal and Professional accounts can buy Business plans. Feeds posts do not use listing allowances.';
 
   @override
   String get planPersonal => 'Personal';
@@ -3067,186 +1960,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickActionPost => 'Post';
 
   @override
-  String get quickActionPoster => 'Shop poster';
+  String get quickActionPoster => 'Poster';
 
   @override
   String get quickActionBoost => 'Boost';
 
   @override
   String get quickActionStats => 'Insights';
-
-  @override
-  String get quickActionShopManage => 'Manage shop';
-
-  @override
-  String get trustedShopsFamousEyebrow => 'Official';
-
-  @override
-  String get trustedShopsNewReleasesEyebrow => 'Just launched';
-
-  @override
-  String get trustedShopsNewShopsEyebrow => 'Newly verified';
-
-  @override
-  String get trustedShopsShowcaseEyebrow => 'By brand';
-
-  @override
-  String get trustedShopsAllProductsEyebrow => 'Explore';
-
-  @override
-  String get feedsComposePrompt =>
-      'What\'s on your mind? Share an item or ask the community';
-
-  @override
-  String get postAudienceTitle => 'Who can see this post?';
-
-  @override
-  String get postAudienceEveryone => 'Everyone';
-
-  @override
-  String get postAudienceEveryoneDesc => 'Anyone on RoundStore can see it';
-
-  @override
-  String get postAudienceFollowers => 'Followers';
-
-  @override
-  String get postAudienceFollowersDesc => 'Only people who follow you';
-
-  @override
-  String get postAudienceOnlyMe => 'Only me';
-
-  @override
-  String get postAudienceOnlyMeDesc => 'Saved privately on your page';
-
-  @override
-  String get postComposerSubmit => 'Post';
-
-  @override
-  String get postComposerHint =>
-      'Share an item, a buying tip or ask the community...';
-
-  @override
-  String get postComposerRemovePhoto => 'Remove photo';
-
-  @override
-  String get postComposerCover => 'Cover';
-
-  @override
-  String get postComposerListingTag => 'Your listing';
-
-  @override
-  String get postComposerRemoveAttachment => 'Remove';
-
-  @override
-  String postComposerWithOne(String name) {
-    return 'With $name';
-  }
-
-  @override
-  String postComposerWithMany(String name, int count) {
-    return 'With $name and $count others';
-  }
-
-  @override
-  String get postComposerBackground => 'Background colour';
-
-  @override
-  String get postComposerBackgroundDisabled =>
-      'Background colours are for short posts without photos';
-
-  @override
-  String get postComposerNoBackground => 'No background';
-
-  @override
-  String get postComposerAttachListing => 'Attach listing';
-
-  @override
-  String get postComposerAttachListingHint =>
-      'Show one of your listings in this post';
-
-  @override
-  String get postComposerTopic => 'Topic';
-
-  @override
-  String get postComposerTopicHint => 'Helps the right people find your post';
-
-  @override
-  String get postComposerTagFriends => 'Tag people';
-
-  @override
-  String get postComposerTagFriendsHint => 'People you follow';
-
-  @override
-  String postComposerTaggedCount(int count) {
-    return '$count tagged';
-  }
-
-  @override
-  String get postComposerEmoji => 'Emoji';
-
-  @override
-  String get postComposerPhoto => 'Photos';
-
-  @override
-  String get postComposerVideo => 'Video';
-
-  @override
-  String get postComposerLink => 'Link';
-
-  @override
-  String get postComposerLinkHint => 'Paste a web link to share';
-
-  @override
-  String get postComposerLinkInvalid => 'This link doesn\'t look right';
-
-  @override
-  String get postComposerLocation => 'Location';
-
-  @override
-  String get postComposerTakePhoto => 'Take photo';
-
-  @override
-  String get postComposerOpenGallery => 'Gallery';
-
-  @override
-  String get postComposerDone => 'Done';
-
-  @override
-  String get postComposerLoadError =>
-      'Couldn\'t load post options, trying again';
-
-  @override
-  String get postComposerDiscardTitle => 'Discard this post?';
-
-  @override
-  String get postComposerDiscardMessage =>
-      'What you\'ve written won\'t be saved';
-
-  @override
-  String get postComposerKeepEditing => 'Keep writing';
-
-  @override
-  String get postComposerDiscard => 'Discard post';
-
-  @override
-  String postComposerPhotoLimit(int count) {
-    return 'You can add up to $count photos';
-  }
-
-  @override
-  String get postComposerPhotoPermission =>
-      'RoundStore needs photo access. Please allow it in Settings.';
-
-  @override
-  String get postComposerNoListings =>
-      'You have no active listings to attach yet';
-
-  @override
-  String get postComposerError =>
-      'Couldn\'t publish your post, please try again';
-
-  @override
-  String get postComposerPosted => 'Your post is live on the feed';
 
   @override
   String get authSessionExpired =>
@@ -3479,24 +2199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditTopupAction => 'Buy points';
 
   @override
-  String get creditUsesTitle => 'Use points to';
-
-  @override
-  String get creditUsePostMore => 'Post more';
-
-  @override
-  String get creditUseBoost => 'Boost a listing';
-
-  @override
-  String get creditUseUpgrade => 'Upgrade plan';
-
-  @override
-  String get creditRecentTitle => 'Recent activity';
-
-  @override
-  String get creditSeeAll => 'See all';
-
-  @override
   String get creditEmptyHistory => 'No point activity yet';
 
   @override
@@ -3588,13 +2290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditPayMethodTitle => 'Payment method';
 
   @override
-  String get creditMethodZalopay => 'ZaloPay';
-
-  @override
-  String get creditMethodZalopayDesc =>
-      'ZaloPay wallet, local ATM card or international card.';
-
-  @override
   String get creditMethodVietqr => 'VietQR bank transfer';
 
   @override
@@ -3615,41 +2310,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get creditPayZalopayTitle => 'Pay with ZaloPay';
-
-  @override
-  String get creditPayBankTitle => 'Bank transfer';
+  String get creditPayBankTitle => 'VietQR bank transfer';
 
   @override
   String get creditOrderCode => 'Order code';
-
-  @override
-  String get creditGatewayNotConnected =>
-      'ZaloPay is skipped (debug mode or no server keys). Use the buttons below to simulate the result.';
-
-  @override
-  String get creditOpenGateway => 'Open ZaloPay checkout';
-
-  @override
-  String get creditGatewayOpenFailed =>
-      'Could not open ZaloPay. Install the ZaloPay app or a web browser, then tap the button to try again.';
-
-  @override
-  String get creditGatewayOpening => 'Opening ZaloPay...';
-
-  @override
-  String get creditZaloPayNotInstalled =>
-      'The ZaloPay app is not installed (test mode: ZaloPay sandbox). Install it and tap Open ZaloPay, or pay on the ZaloPay web page.';
-
-  @override
-  String get creditOpenZaloPayApp => 'Open ZaloPay app';
-
-  @override
-  String get creditOpenGatewayWeb => 'Pay on the ZaloPay web page';
-
-  @override
-  String get creditWaitingGateway =>
-      'Finish paying on the ZaloPay page, then come back here. Your points update automatically.';
 
   @override
   String get creditSimulateTitle =>
@@ -3743,10 +2407,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditErrorGeneric => 'Something went wrong, please try again.';
 
   @override
-  String get creditErrorCancelUnconfirmed =>
-      'Can\'t cancel yet: ZaloPay hasn\'t confirmed whether this order was paid. Try again in a few minutes. If you paid, your points will be added.';
-
-  @override
   String get creditPackagesError => 'Couldn\'t load point packs';
 
   @override
@@ -3798,22 +2458,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postingFreeWaysTitle => 'Or wait for more free submissions';
 
   @override
-  String postingQuotaTotalUsage(int used, int limit) {
-    return '$used/$limit free submissions used this period';
-  }
-
-  @override
   String postingQuotaPaidHint(int credits) {
     return 'Out of submissions? Post more with points, from $credits points per listing.';
   }
-
-  @override
-  String accExpiresIn(int days) {
-    return '$days days left';
-  }
-
-  @override
-  String get accExpired => 'Expired';
 
   @override
   String get accReactivate => 'Reactivate';
@@ -3825,22 +2472,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accExtend => 'Extend listing';
 
   @override
-  String accExtendMessage(int days, int credits) {
-    return 'Show this listing for $days more days for $credits points. Points are spent right away, no new review needed.';
-  }
-
-  @override
   String accExtendPay(int credits) {
     return 'Extend · $credits points';
   }
-
-  @override
-  String accExtendTooEarly(int days) {
-    return 'You can extend once $days days or fewer are left.';
-  }
-
-  @override
-  String get accExtended => 'Listing extended';
 
   @override
   String postingPayReactivate(int credits) {
@@ -3951,67 +2585,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plansFree => 'Free';
-
-  @override
-  String get plansPersonalBenefitFree =>
-      'Free submissions by item group, allocated monthly or quarterly';
-
-  @override
-  String get plansPersonalBenefitPay =>
-      'Post extra listings with points when the allowance is used up';
-
-  @override
-  String plansPrice(int price) {
-    return '$price points / month';
-  }
-
-  @override
-  String plansBenefitActive(int count) {
-    return 'Submissions are allocated by item group monthly or quarterly';
-  }
-
-  @override
-  String plansBenefitDaily(int count) {
-    return 'Up to $count listing submissions per day';
-  }
-
-  @override
-  String plansBenefitDrafts(int count) {
-    return 'Keep $count drafts';
-  }
-
-  @override
-  String plansBenefitBoosts(int count) {
-    return 'Bump pricing follows the category group and Business plan discounts';
-  }
-
-  @override
-  String plansBenefitBoostDiscount(int percent) {
-    return '$percent% off Bump';
-  }
-
-  @override
-  String get plansBenefitPriority =>
-      'Service discounts with your Business plan';
-
-  @override
-  String get plansTaglinePersonal => 'Free submissions by item group';
-
-  @override
-  String get plansTaglineBasic => 'For regular sellers';
-
-  @override
-  String get plansTaglineShop =>
-      'The highest Business plan allowances and discounts';
-
-  @override
-  String get plansPriceUnit => 'points / month';
-
-  @override
-  String get plansFreeForever => 'Free forever';
-
-  @override
   String get plansBuy => 'Get this plan';
 
   @override
@@ -4044,12 +2617,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansCheckoutUntil => 'Active until';
-
-  @override
-  String get plansCheckoutCategory => 'Applies to';
-
-  @override
-  String get plansCheckoutCategoryHint => 'All categories and item groups.';
 
   @override
   String plansCredits(int count) {
@@ -4088,10 +2655,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureAction => 'Put on Spotlight';
 
   @override
-  String get featureSheetMessage =>
-      'Your listing shows in Spotlight on the home page and at the top of its category, above other listings, for the time you choose.';
-
-  @override
   String featureDays(int days) {
     return '$days days';
   }
@@ -4108,9 +2671,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String featureRunning(String date) {
     return 'This listing is on Spotlight until $date.';
   }
-
-  @override
-  String get featureUnavailable => 'Only visible listings can go on Spotlight.';
 
   @override
   String get featureNoOptions => 'No Spotlight packages are on sale right now.';
@@ -4301,9 +2861,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promoHistoryTitle => 'Recent promotions';
 
   @override
-  String get promoHistoryEmpty => 'This listing hasn\'t been promoted yet.';
-
-  @override
   String promoHistoryFeature(int days) {
     return 'Spotlight $days days';
   }
@@ -4321,13 +2878,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String promoBalanceAfter(int left) {
     return '$left points left in your wallet after paying.';
   }
-
-  @override
-  String get promoPickTitle => 'Pick a listing to promote';
-
-  @override
-  String get promoPickSubtitle =>
-      'Only visible listings can be boosted or put on Spotlight';
 
   @override
   String get promoPickEmpty => 'You have no visible listings yet.';
@@ -4419,18 +2969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insTitle => 'Insights';
 
   @override
-  String insRangeDays(int days) {
-    return '$days days';
-  }
-
-  @override
   String get insViews => 'Views';
-
-  @override
-  String get insSaves => 'Saves';
-
-  @override
-  String get insChats => 'People who messaged';
 
   @override
   String insUp(int percent) {
@@ -4446,122 +2985,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insSame => 'Same as previous period';
 
   @override
-  String get insNew => 'None in previous period';
-
-  @override
   String get insChartTitle => 'Views per day';
-
-  @override
-  String get insChartEmpty => 'No views in this period yet.';
-
-  @override
-  String insChartDay(String date, int views, int saves) {
-    return '$date: $views views · $saves saves';
-  }
 
   @override
   String get insChartHint => 'Tap a bar to see that day';
 
   @override
-  String get insListingsTitle => 'Listings';
-
-  @override
-  String get insActive => 'Active';
-
-  @override
-  String get insPending => 'Pending';
-
-  @override
-  String get insHidden => 'Hidden';
-
-  @override
-  String get insSold => 'Sold';
-
-  @override
   String get insTopTitle => 'Most viewed listings';
-
-  @override
-  String insTopStats(int views, int saves) {
-    return '$views views · $saves saves';
-  }
 
   @override
   String get insTopEmpty => 'No visible listings yet.';
 
   @override
-  String get insTipsTitle => 'Tips';
-
-  @override
-  String insTipBoost(String title) {
-    return '\"$title\" is your most viewed listing. Boost it to stay on top.';
-  }
-
-  @override
-  String insTipExpiring(int count) {
-    return '$count listings expire within 7 days. Extend them so they stay visible.';
-  }
-
-  @override
-  String get insTipNoViews =>
-      'No views yet: clear photos, a specific title and a fair price help people notice your listings.';
-
-  @override
-  String insPromotions(int boosts, int features) {
-    return 'This period: $boosts boosts · $features Spotlight';
-  }
-
-  @override
   String get insLoadError => 'Couldn\'t load insights';
 
   @override
-  String get insViewsNote => 'Daily views are recorded from 11/11/2026.';
+  String get spTitle => 'Partner posters';
 
   @override
-  String get spTitle => 'Shop posters';
-
-  @override
-  String get spCreate => 'New poster';
+  String get spCreate => 'Book a poster';
 
   @override
   String get spLoadError => 'Couldn\'t load posters';
 
   @override
-  String get spNoShopTitle => 'You don\'t have a shop page yet';
-
-  @override
-  String get spNoShopBody =>
-      'Posters appear on your shop page and on Trusted shops, so you need a shop page first.';
-
-  @override
-  String get spPartnerTitle => 'Posters for Shop Professional';
+  String get spPartnerTitle => 'Posters are for RoundStore Partners';
 
   @override
   String get spPartnerBody =>
-      'Activate or renew Shop Professional to submit posters. Approved posters continue until their scheduled end.';
+      'Become a RoundStore Partner to book posters on the home banner. Approved posters run until their end date.';
 
   @override
   String get spSlots => 'Posters at once';
 
   @override
-  String get spMonthly => 'Sent this month';
-
-  @override
-  String get spUnverified =>
-      'Your shop isn\'t verified yet, so approved posters show on your shop page but not on Trusted shops.';
+  String get spMonthly => 'Booked this month';
 
   @override
   String spCooldown(String date) {
-    return 'You can\'t send posters until $date because several were rejected.';
+    return 'You can\'t book posters until $date because posters were rejected several times.';
   }
 
   @override
-  String spRules(int min, int max) {
-    return '1200×600 image (2:1), runs $min to $max days. Reviewed within about 24 hours.';
+  String spRules(int slots) {
+    return '1200×600 image (2:1). The home page has $slots poster slots, first come first served. Credits are held when you submit and charged on approval; rejected or cancelled before start is fully refunded.';
   }
 
   @override
   String spMonthlyFull(int limit) {
-    return 'You\'ve sent all $limit posters for this month.';
+    return 'You\'ve booked all $limit posters for this month.';
   }
 
   @override
@@ -4590,18 +3062,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spEmptyBody =>
-      'Create your first poster to promote a shop campaign.';
+      'Book your first poster to promote your deals on the home page.';
 
   @override
   String get spEmptyFilter => 'No posters here.';
 
   @override
-  String spDates(String start, String end, int days) {
-    return '$start – $end · $days days';
+  String spDates(String start, String end, int days, int price) {
+    return '$start – $end · $days days · $price credits';
   }
-
-  @override
-  String get spOpensShop => 'Opens your shop page';
 
   @override
   String spOpensListing(String title) {
@@ -4620,7 +3089,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spReasonMisleadingPrice => 'Misleading price or offer';
 
   @override
-  String get spReasonBrandMisuse => 'Uses a brand or logo that isn\'t yours';
+  String get spReasonBrandMisuse =>
+      'Uses a logo or brand the Partner doesn\'t own';
 
   @override
   String get spReasonProhibited => 'Prohibited content';
@@ -4635,26 +3105,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spEdit => 'Edit';
 
   @override
-  String get spResubmit => 'Edit and resend';
-
-  @override
   String get spStop => 'Stop';
 
   @override
-  String get spCancel => 'Withdraw';
+  String get spCancel => 'Cancel and refund';
 
   @override
   String get spStopTitle => 'Stop this poster?';
 
   @override
   String get spStopBody =>
-      'The poster stops showing right away and can\'t be restarted.';
+      'The poster stops right away, can\'t be restarted and isn\'t refunded.';
 
   @override
-  String get spCancelTitle => 'Withdraw this poster?';
+  String get spCancelTitle => 'Cancel this poster?';
 
   @override
-  String get spCancelBody => 'It still counts toward this month\'s posters.';
+  String spCancelBody(int price) {
+    return 'The poster hasn\'t started, so you get all $price credits back and the slot is released.';
+  }
 
   @override
   String get spConfirmStop => 'Stop poster';
@@ -4669,10 +3138,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spStopped => 'Poster stopped';
 
   @override
-  String get spNewTitle => 'New poster';
+  String get spNewTitle => 'Book a poster';
 
   @override
-  String get spEditTitle => 'Edit poster';
+  String get spEditTitle => 'Edit pending poster';
 
   @override
   String get spImage => 'Poster image';
@@ -4707,16 +3176,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spOpens => 'When people tap the poster';
 
   @override
-  String get spOpenShop => 'Open shop page';
-
-  @override
   String get spOpenListing => 'Open a listing';
 
   @override
   String get spChooseListing => 'Choose listing';
 
   @override
-  String get spNoListings => 'Your shop has no active listings.';
+  String get spNoListings => 'You have no listings for sale.';
 
   @override
   String get spListingRequired => 'Choose a listing.';
@@ -4731,49 +3197,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spStartOn => 'Pick a date';
 
   @override
-  String get spDuration => 'Duration';
-
-  @override
-  String spDays(int days) {
-    return '$days days';
-  }
-
-  @override
   String spEndsOn(String date) {
     return 'Ends around $date';
   }
 
   @override
-  String get spEditRunningNote =>
-      'A running poster is hidden until it\'s approved again.';
-
-  @override
-  String get spSubmit => 'Send for review';
-
-  @override
   String get spSubmitted =>
-      'Poster sent. It\'s usually reviewed within 24 hours.';
+      'Poster submitted and credits held; an admin will review it within about 24 hours.';
 
   @override
   String get spErrSlotFull =>
-      'That time already has the most posters you can run at once. Pick another date or stop a poster.';
+      'The home banner is full for these dates. Pick another date.';
 
   @override
-  String get spErrMonthly => 'You\'ve sent all your posters for this month.';
+  String get spErrMonthly =>
+      'You\'ve booked the maximum posters for this month.';
 
   @override
-  String get spErrCooldown => 'Sending posters is paused for your shop.';
+  String get spErrCooldown => 'Poster booking is temporarily locked for you.';
 
   @override
   String get spErrPartner =>
-      'An active trial or paid Shop Professional subscription is required to submit posters.';
-
-  @override
-  String get spErrShop => 'You need a shop page to run posters.';
+      'Only active RoundStore Partners can book posters.';
 
   @override
   String get spErrListing =>
-      'That listing isn\'t for sale anymore. Choose another.';
+      'This listing is no longer for sale, pick another one.';
 
   @override
   String get spErrStartLate => 'The start date can be at most 14 days ahead.';
@@ -4782,13 +3231,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spErrImage => 'Couldn\'t upload the image. Try another one.';
 
   @override
-  String get spErrNotEditable => 'This poster has ended. Create a new one.';
+  String get spErrNotEditable =>
+      'This poster can no longer be edited or cancelled.';
 
   @override
   String get spErrGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get spSchedule => 'Schedule';
+  String get spSchedule => 'Package and schedule';
 
   @override
   String get spCropTitle => 'Adjust poster';
@@ -4820,46 +3270,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropLoadError => 'Couldn\'t open this image. Try another one.';
 
   @override
-  String get accAvatarSection => 'Profile photo';
-
-  @override
-  String get accAvatarHint =>
-      'Shown in a circle on your profile, listings and messages. Tap Adjust to choose which part shows.';
-
-  @override
-  String get accAdjustAvatar => 'Adjust';
-
-  @override
   String get accAvatarCropTitle => 'Adjust profile photo';
-
-  @override
-  String get accInfoSection => 'Profile details';
-
-  @override
-  String get accApplyField => 'Apply';
 
   @override
   String get accNotProvided => 'Not provided';
 
   @override
-  String get accRegisteredEmailHint => 'Registration email · read only';
-
-  @override
-  String get accContactReadOnly => 'Account contact information · read only';
-
-  @override
-  String get accShopDetailsHint =>
-      'Shop application and Shop Professional status';
-
-  @override
-  String get accDisplayNameHint => 'e.g. Jane Doe or your shop name';
+  String get accDisplayNameHint => 'e.g. Jane Doe';
 
   @override
   String get accUsernameHelper =>
       '3–30 characters: lowercase letters, numbers, dots or underscores. Can be changed once every 14 days.';
 
   @override
-  String get accBioHint => 'A few lines about you or your shop';
+  String get accBioHint => 'A few lines about yourself';
 
   @override
   String get profileSaved => 'Profile saved';
@@ -4886,343 +3310,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropTrimOn => 'Plain borders removed';
 
   @override
-  String get msTitle => 'Manage shop';
-
-  @override
-  String get msLoadError => 'Couldn\'t load your shop';
-
-  @override
-  String get msCreateTitle => 'Open your shop page';
-
-  @override
-  String get msCreateBody =>
-      'Name your shop first, then add a logo, cover and description.';
-
-  @override
-  String get msCreateAction => 'Open shop';
-
-  @override
-  String get msCreated => 'Your shop page is open';
-
-  @override
-  String get msName => 'Shop name';
-
-  @override
-  String get msNameHint => 'e.g. Cozy Home Decor';
-
-  @override
-  String get msNameRequired => 'If you set a name, use 2 to 60 characters.';
-
-  @override
-  String get msNameLocked =>
-      'Approved shops can\'t change their name. Contact RoundStore if you need to.';
-
-  @override
-  String get msTagline => 'Short tagline';
-
-  @override
-  String get msTaglineHint => 'e.g. Handmade decor, fast local delivery';
-
-  @override
-  String get msDescription => 'About the shop';
-
-  @override
-  String get msDescriptionHint =>
-      'What you sell, quality promise, return policy...';
-
-  @override
-  String get msAddress => 'Display address';
-
-  @override
-  String get msAddressHint => 'e.g. District 1, Ho Chi Minh City';
-
-  @override
-  String get msInfoSection => 'Shop details';
-
-  @override
-  String get msColorSection => 'Brand colour';
-
-  @override
-  String get msColorHint =>
-      'Used for the letter logo, the default cover and accents on your shop page.';
-
-  @override
-  String get msColorAuto => 'Default';
-
-  @override
   String get msChangeCover => 'Change cover';
-
-  @override
-  String get msChangeLogo => 'Change logo';
-
-  @override
-  String get msImageNew => 'Choose a new image';
-
-  @override
-  String get msImageAdjust => 'Adjust again';
-
-  @override
-  String get msImageRemove => 'Remove image';
 
   @override
   String get msCoverCropTitle => 'Adjust cover';
 
   @override
-  String get msLogoCropTitle => 'Adjust logo';
-
-  @override
-  String get msStatFollowers => 'Followers';
-
-  @override
-  String get msStatListings => 'Listings';
-
-  @override
-  String get msStatPostersRunning => 'Posters live';
-
-  @override
-  String get msStatPostersPending => 'Posters pending';
-
-  @override
-  String get msVerifiedTitle => 'Verified shop';
-
-  @override
-  String get msVerifiedBody => 'Your shop appears in Trusted shops.';
-
-  @override
-  String msCertificate(String code) {
-    return 'Certificate: $code.';
-  }
-
-  @override
-  String get msUnverifiedTitle => 'Not verified yet';
-
-  @override
-  String get msUnverifiedBody =>
-      'Your shop isn\'t in Trusted shops yet. Send your business licence below to get verified and add a tick.';
-
-  @override
-  String get msPendingTitle => 'Shop under review';
-
-  @override
-  String get msPendingBody =>
-      'RoundStore is checking your shop name, images and description. Buyers can see your shop page once it is approved.';
-
-  @override
-  String get msRejectedTitle => 'Shop not approved';
-
-  @override
-  String msRejectedBody(String reason) {
-    return 'Reason: $reason. Edit your details and tap Save changes to send it for review again.';
-  }
-
-  @override
-  String get msHoursSection => 'Opening hours';
-
-  @override
-  String get msHoursHint =>
-      'Pick the days and hours you are open so buyers can see whether your shop is open. Clear all days to hide opening hours.';
-
-  @override
-  String msWeekdayShort(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      '1': 'Mon',
-      '2': 'Tue',
-      '3': 'Wed',
-      '4': 'Thu',
-      '5': 'Fri',
-      '6': 'Sat',
-      'other': 'Sun',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get msHoursOpen => 'Opens';
-
-  @override
-  String get msHoursClose => 'Closes';
-
-  @override
-  String get msHoursInvalid => 'Opening time must be before closing time.';
-
-  @override
-  String get msVerifySection => 'Verify your shop';
-
-  @override
-  String get msVerifyBody =>
-      'Send your business licence to get the Trusted shop badge and a certificate code. Your shop will then appear in Trusted shops.';
-
-  @override
-  String get msVerifyBusinessName => 'Registered business name';
-
-  @override
-  String get msVerifyBusinessNameHint => 'Exactly as on the licence';
-
-  @override
-  String get msVerifyBusinessNameInvalid => 'Enter 2 to 120 characters.';
-
-  @override
-  String get msVerifyTaxCode => 'Tax code';
-
-  @override
-  String get msVerifyTaxCodeHint => '10 digits, branches add -001';
-
-  @override
-  String get msVerifyTaxCodeInvalid =>
-      'A tax code has 10 digits; branches add -001.';
-
-  @override
-  String get msVerifyDocs => 'Business licence photos';
-
-  @override
-  String get msVerifyDocsHint =>
-      '1-3 clear photos showing all four corners. Only RoundStore can see them.';
-
-  @override
-  String get msVerifyDocsRequired => 'Add at least one photo of the licence.';
-
-  @override
-  String get msVerifyAddDoc => 'Add photo';
-
-  @override
-  String get msVerifySubmit => 'Send for verification';
-
-  @override
-  String get msVerifySent => 'Verification request sent.';
-
-  @override
-  String get msVerifyPendingTitle => 'Verification in review';
-
-  @override
-  String get msVerifyPendingBody =>
-      'RoundStore is checking your business licence. This usually takes 1-2 working days.';
-
-  @override
-  String get msVerifyRejectedTitle => 'Verification not approved';
-
-  @override
-  String msVerifyRejectedBody(String reason) {
-    return 'Reason: $reason. Add the missing documents and send again below.';
-  }
-
-  @override
-  String get msViewPublic => 'View shop page';
-
-  @override
-  String get msPosters => 'Shop posters';
-
-  @override
-  String get msPostersBody =>
-      'Promote your shop with posters on your shop page. Verified shops also show on Trusted shops.';
-
-  @override
-  String get msSave => 'Save changes';
-
-  @override
-  String get msSaved => 'Shop details saved';
-
-  @override
-  String get msErrExists => 'You already have a shop page.';
-
-  @override
-  String get msErrImage => 'That image is not valid. Try another one.';
-
-  @override
-  String get msErrNameNotAllowed =>
-      'Shop names can\'t include phone numbers, web links or words like \"No. 1\", \"best\" or \"official\".';
-
-  @override
-  String get msErrGeneric => 'Couldn\'t save. Please try again.';
-
-  @override
-  String get followShopsTab => 'Shops';
-
-  @override
-  String get followShopsEmpty => 'You\'re not following any shops yet';
-
-  @override
-  String get followShopsEmptyHint =>
-      'Follow trusted shops to see their new listings in one place.';
-
-  @override
-  String get followShopsBrowse => 'Explore trusted shops';
-
-  @override
-  String followShopsNewCount(int count) {
-    return '$count new';
-  }
-
-  @override
-  String followShopsFollowerCount(int count) {
-    return '$count followers';
-  }
-
-  @override
-  String get followShopsFeedTitle => 'Shops you follow';
-
-  @override
-  String get followShopsFeedCta => 'See new listings';
-
-  @override
-  String followShopsFeedNew(int count) {
-    return '$count new listings in the last 7 days';
-  }
-
-  @override
-  String followShopsCount(int count) {
-    return 'Following $count shops';
-  }
-
-  @override
-  String get followShopsStripHint => 'Tap a shop to open its page';
-
-  @override
-  String get followShopsLatest => 'Latest listings';
-
-  @override
-  String get followShopsLatestHint => 'Newly posted by the shops you follow';
-
-  @override
-  String get followShopsListingsEmpty => 'No listings yet';
-
-  @override
-  String get followShopsListingsEmptyHint =>
-      'The shops you follow have no active listings.';
-
-  @override
-  String get followShopsEnd => 'You\'re all caught up';
-
-  @override
-  String get followShopsLoadError => 'Couldn\'t load the shops you follow';
-
-  @override
-  String get msFollowersTitle => 'Shop followers';
-
-  @override
-  String msFollowersTitleCount(int count) {
-    return 'Followers ($count)';
-  }
-
-  @override
-  String get msFollowersEmpty => 'No one follows your shop yet';
-
-  @override
-  String get msFollowersEmptyHint =>
-      'Buyers who follow your shop will show up here.';
-
-  @override
-  String msFollowedSince(String date) {
-    return 'Since $date';
-  }
-
-  @override
   String get followingHubTitle => 'Following';
 
   @override
-  String get followingHubSubtitle => 'New from shops and people you follow';
+  String get followingHubSubtitle => 'New from partners and people you follow';
 
   @override
-  String get followingHubOnboardSubtitle => 'Pick a few shops to get started';
+  String get followingHubOnboardSubtitle =>
+      'Pick a few partners to get started';
 
   @override
   String get followingHubManage => 'Manage who you follow';
@@ -5234,50 +3335,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followingHubSeeAll => 'See all';
 
   @override
-  String get followingHubFeedTitle => 'New from shops you follow';
+  String get followingHubFeedTitle => 'New from partners you follow';
 
   @override
-  String get followingHubFeedHint => 'Pick a shop to see only its listings';
+  String get followingHubFeedHint => 'Pick a partner to see only its listings';
 
   @override
   String get followingHubAll => 'All';
 
   @override
-  String get followingHubOpenShop => 'Visit shop';
+  String get followingHubOpenProfile => 'View profile';
 
   @override
   String get followingHubSuggestHint =>
-      'Shops in categories you save and follow, RoundStore partners first';
+      'Based on categories you browse and save';
 
   @override
   String get followingHubOnboardTitle =>
-      'Follow shops so you never miss new listings';
+      'Follow partners so you never miss new listings';
 
   @override
   String get followingHubOnboardBody =>
-      'Tap Follow on the shops below and their new listings will show up here.';
+      'Tap Follow on the partners below and their new listings will show up here.';
 
   @override
   String get followingHubBenefitFeed =>
-      'New listings from every shop in one place';
+      'New listings from every partner in one place';
 
   @override
-  String get followingHubBenefitFilter => 'Filter by shop in one tap';
+  String get followingHubBenefitFilter => 'Filter by partner in one tap';
 
   @override
-  String get followingHubBenefitVerified => 'Only shops verified by RoundStore';
+  String get followingHubBenefitVerified =>
+      'Only partners verified by RoundStore';
 
   @override
-  String get followingHubNoSuggestions => 'No shops to suggest yet';
+  String get followingHubNoSuggestions => 'No partners to suggest yet';
 
   @override
   String followingHubSeeFeed(int count) {
-    return 'See new listings from $count shops';
-  }
-
-  @override
-  String followShopsFollowerCountText(String count) {
-    return '$count followers';
+    return 'See new listings from $count partners';
   }
 
   @override
@@ -5287,7 +3384,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followingHubPostsHint => 'New posts from people you follow';
 
   @override
-  String get followingHubForYouTitle => 'Shops for you';
+  String get followingHubForYouTitle => 'Partners for you';
 
   @override
   String get followingHubPartner => 'Partner';
@@ -5405,11 +3502,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsDeleteFailed =>
       'Couldn\'t delete the notification. Please try again.';
-
-  @override
-  String notificationsUnreadCount(int count) {
-    return '$count unread';
-  }
 
   @override
   String notifReason(String reason) {
@@ -5661,36 +3753,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifShopApprovedTitle => 'Shop approved';
+  String get notifPartnerApprovedTitle => 'You are now a RoundStore partner';
 
   @override
-  String notifShopApprovedBody(String name) {
-    return 'Your shop \"$name\" was approved. Buyers can now see your shop page.';
-  }
+  String get notifPartnerApprovedBody =>
+      'Your listings now show your partner badge and policy. You can book sponsored posters.';
 
   @override
-  String get notifShopRejectedTitle => 'Shop not approved';
+  String get notifPartnerRejectedTitle => 'Partner application declined';
 
   @override
-  String notifShopRejectedBody(String name) {
-    return 'Your shop \"$name\" was not approved. Edit your details and save to send it for review again.';
-  }
-
-  @override
-  String get notifShopVerifiedTitle => 'Your shop is verified';
-
-  @override
-  String notifShopVerifiedBody(String name) {
-    return '\"$name\" is verified and now appears in Trusted shops.';
-  }
-
-  @override
-  String get notifShopVerificationRejectedTitle => 'Verification not approved';
-
-  @override
-  String notifShopVerificationRejectedBody(String name) {
-    return 'The verification request for \"$name\" was not approved. Add the missing documents and send it again.';
-  }
+  String get notifPartnerRejectedBody =>
+      'Update your documents and submit your partner application again.';
 
   @override
   String get creditBonusSheetTitle => 'Bonus points and expiry';
@@ -5741,14 +3815,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditBonusTapHint => 'Tap to see expiry dates';
 
   @override
-  String get notifShopFollowerTitle => 'New shop follower';
-
-  @override
-  String notifShopFollowerBody(String name, String shop) {
-    return '$name started following $shop.';
-  }
-
-  @override
   String notifFavoritedManyBody(String name, int others, String title) {
     String _temp0 = intl.Intl.pluralLogic(
       others,
@@ -5765,11 +3831,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifFollowedListingBody(String name, String title) {
     return '$name just posted \"$title\".';
-  }
-
-  @override
-  String notifFollowedShopListingBody(String name, String title) {
-    return 'Shop $name just posted \"$title\".';
   }
 
   @override
@@ -5907,16 +3968,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportQuestion => 'What is wrong with this listing?';
 
   @override
-  String get reportDescription => 'Additional details';
-
-  @override
-  String get reportDetailsHint => 'Tell RoundStore what happened (optional).';
-
-  @override
-  String get reportDescriptionRequired =>
-      'Please add a description using at least 5 characters.';
-
-  @override
   String get reportContactHeading =>
       'Contact details for RoundStore to reach you if needed';
 
@@ -5967,24 +4018,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reporting is being updated. Please try again later.';
 
   @override
-  String get reportPrivacy =>
-      'Your contact details are used to handle this report. They are not shown to the seller or saved to your profile.';
-
-  @override
   String get reportClose => 'Close report';
-
-  @override
-  String get reportDiscardTitle => 'Discard this report?';
-
-  @override
-  String get reportDiscardBody =>
-      'Your unsent entries will be lost when you close.';
-
-  @override
-  String get reportContinue => 'Keep editing';
-
-  @override
-  String get reportDiscard => 'Discard';
 
   @override
   String get reportReasonsLoadFailed =>
@@ -5998,25 +4032,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportRetry => 'Retry';
 
   @override
-  String get tradeSellToBuyer => 'Sold to this buyer';
-
-  @override
-  String get tradeReceive => 'I received the item';
-
-  @override
-  String get tradeWait => 'Waiting for the buyer to confirm receipt';
-
-  @override
-  String get tradeCancel => 'Cancel request';
-
-  @override
   String get tradeBuyerReview => 'Rate buyer';
 
   @override
   String get tradeSellerReview => 'Rate seller';
-
-  @override
-  String get tradeReviewed => 'Review submitted';
 
   @override
   String get tradeNote => 'Comment (optional)';
@@ -6057,9 +4076,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tradeError =>
       'Couldn’t complete this action. Check the transaction and try again.';
-
-  @override
-  String get tradeConfirm => 'Confirm';
 
   @override
   String offerPendingBuyer(String price) {
@@ -6117,11 +4133,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String offerStatusExpired(String price) {
     return 'The $price offer expired.';
-  }
-
-  @override
-  String offerAgreed(String price) {
-    return 'Agreed at $price';
   }
 
   @override
@@ -6367,9 +4378,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your connection and try again.';
 
   @override
-  String get chooseSubcategory => 'Choose a subcategory';
-
-  @override
   String listingFilterSubcategory(String category) {
     return 'Type of $category';
   }
@@ -6387,7 +4395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingSellerPersonal => 'Individual';
 
   @override
-  String get listingSellerPro => 'Basic';
+  String get listingSellerPro => 'Professional';
 
   @override
   String get listingSellerPartner => 'Partner';
@@ -6411,9 +4419,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryPickerTitle => 'All categories';
-
-  @override
-  String get categoryPickerSeeAll => 'See all categories';
 
   @override
   String get filterClear => 'Clear';
@@ -6458,153 +4463,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Apply for Shop Professional';
-
-  @override
-  String get bsIntroLead =>
-      'Suitable if you want a shop page and Shop Professional features:';
-
-  @override
-  String get bsIntroResell =>
-      'You buy items to resell them for a regular income or profit';
-
-  @override
-  String get bsIntroNew =>
-      'You take pre-orders, or mostly sell brand-new or many similar items';
-
-  @override
-  String get bsIntroVolume => 'You regularly list or sell large quantities';
-
-  @override
-  String get bsIntroService => 'You provide services';
-
-  @override
-  String get bsIntroBusiness =>
-      'You have a registered household business or company';
-
-  @override
-  String get bsIntroStore =>
-      'You sell on several platforms or have a physical store';
-
-  @override
-  String get bsIntroAction => 'Find out how it works';
-
-  @override
-  String get bsBenefitsTitle => 'Shop Professional benefits';
-
-  @override
-  String get bsBenefitPageTitle => 'Your own shop page';
-
-  @override
-  String get bsBenefitPageBody =>
-      'Cover image, logo, address, opening hours and introduction. A shop name is optional.';
-
-  @override
-  String get bsBenefitBadgeTitle => 'Partner badge';
-
-  @override
-  String get bsBenefitBadgeBody =>
-      'The Partner badge appears on your profile and listings while Shop Professional is active. You can submit a business licence for verification.';
-
-  @override
-  String get bsBenefitFeedTitle => 'Post on Feeds';
-
-  @override
-  String get bsBenefitFeedBody =>
-      'Post as your Shop while Professional is active. Feeds posts do not use listing allowances; Personal accounts can still view, like and comment.';
-
-  @override
-  String get bsBenefitPosterTitle => 'Spotlight and analytics';
-
-  @override
-  String get bsBenefitPosterBody =>
-      'Use Spotlight and period analytics while Shop Professional is active. Promotion services are paid separately.';
-
-  @override
-  String get bsAgreeLead => 'By proceeding, you agree to the ';
-
-  @override
-  String get bsTermsLink => 'Shop Professional Agreement';
-
-  @override
-  String get bsAgreeTail => ' of RoundStore.';
-
-  @override
-  String get bsSwitchAction => 'Apply for Shop Professional';
-
-  @override
-  String get bsRegisterTitle => 'Shop Professional application';
-
-  @override
-  String get bsRegisterBody =>
-      'You can leave the shop name blank. RoundStore reviews the application before making the shop page public.';
-
-  @override
-  String get bsFeeTitle => 'Free application';
-
-  @override
-  String bsFeeBody(int fee) {
-    return 'Apply for free · Try Shop Professional for 1 month upon approval';
-  }
-
-  @override
-  String get bsAgree =>
-      'I have read and accept the RoundStore Shop Professional Agreement';
-
-  @override
-  String get bsAgreeRequired => 'You need to accept the agreement to register.';
-
-  @override
-  String bsPayAction(int fee) {
-    return 'Submit free application';
-  }
-
-  @override
-  String bsNotEnoughCredits(int fee) {
-    return 'Your application could not be submitted. Applying is free; please try again.';
-  }
-
-  @override
-  String get bsTopUp => 'Top up';
-
-  @override
-  String get bsDoneTitle => 'Shop application submitted!';
-
-  @override
-  String get bsDoneBadge => 'Awaiting approval';
-
-  @override
-  String get bsDoneFeatures => 'While waiting for approval';
-
-  @override
-  String get bsDoneReview =>
-      'RoundStore is reviewing your application. Approval starts your 30-day Shop Professional trial if you have not used a trial before.';
-
-  @override
-  String get bsDonePage =>
-      'Add a cover photo, logo, address and opening hours to your shop page';
-
-  @override
-  String get bsDoneSuccess => 'Free application submitted';
-
-  @override
-  String get bsVerifyAction => 'Verify your licence to get the tick';
-
-  @override
-  String get bsLater => 'Later';
-
-  @override
-  String get bsTermsTitle => 'Shop Professional Agreement';
-
-  @override
-  String bsTermsVersion(String version) {
-    return 'Version $version';
-  }
-
-  @override
-  String get accSwitchToShop => 'Shop Professional';
-
-  @override
   String get profAbout => 'About';
 
   @override
@@ -6644,22 +4502,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profPartnerTitle => 'RoundStore Partner';
-
-  @override
-  String get profPartnerBody =>
-      'A shop registered with and approved by RoundStore';
-
-  @override
-  String get profVerifiedTitle => 'Verified shop';
-
-  @override
-  String get profOfficialTitle => 'Official brand';
-
-  @override
-  String get profVerifiedBody => 'RoundStore has checked the business licence';
-
-  @override
   String get profAccountDetails => 'Account details';
 
   @override
@@ -6682,15 +4524,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String profSelling(int listings, int sold) {
     return '$listings for sale · $sold sold';
   }
-
-  @override
-  String get profMore => 'Read more';
-
-  @override
-  String get profLess => 'Show less';
-
-  @override
-  String get profNoAbout => 'No introduction yet.';
 
   @override
   String get itemDetailsTitle => 'Item details';
@@ -6775,7 +4608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get multipleUnitsTag => 'Multiple available';
 
   @override
-  String get homeTabCertified => 'Certified';
+  String get homeTabPartner => 'Partners';
 
   @override
   String get homeTabNearMe => 'Near me';
@@ -6826,21 +4659,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Doesn\'t run; for restoration or parts.';
 
   @override
-  String get bsCategory => 'Shop category';
-
-  @override
-  String get bsCategoryHint =>
-      'What your shop mainly sells. You can still post listings in any category.';
-
-  @override
-  String get bsCategoryRequired => 'Choose a category for your shop';
-
-  @override
-  String feedShopTag(String name) {
-    return 'Shop · $name';
-  }
-
-  @override
   String get feedAdminTag => 'Admin RoundStore';
 
   @override
@@ -6850,22 +4668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profListingsSearchEmpty => 'No listings match your search';
 
   @override
-  String get profLinkCopied => 'Shop link copied';
-
-  @override
-  String get revViewContact => 'View contact details';
-
-  @override
-  String get revBackToProfile => 'Back to profile details';
-
-  @override
-  String get revVerifiedBusiness => 'Verified business';
-
-  @override
   String get revOrders => 'Orders';
-
-  @override
-  String get revTabContact => 'Contact';
 
   @override
   String get revSortNewest => 'Newest';
@@ -6884,35 +4687,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get revFromSeller => 'Review from seller';
-
-  @override
-  String get revShowNumber => 'Show number';
-
-  @override
-  String get revCopy => 'Copy';
-
-  @override
-  String get revCopied => 'Copied';
-
-  @override
-  String get revZalo => 'Chat on Zalo';
-
-  @override
-  String get revOpenMap => 'Open map';
-
-  @override
-  String get revOpenWebsite => 'Open website';
-
-  @override
-  String get revOpenDaily => 'Open every day';
-
-  @override
-  String revClosedOn(String days) {
-    return 'Closed on $days';
-  }
-
-  @override
-  String get revNoContact => 'This seller hasn\'t added contact details yet';
 
   @override
   String profAllListings(int count) {
@@ -6997,43 +4771,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansAllCategories => 'Plans apply to all categories';
 
   @override
-  String plansBenefitQuota(String multiplier) {
-    return '×$multiplier submissions by item group';
-  }
-
-  @override
-  String plansBenefitExtraListingDiscount(int percent) {
-    return '$percent% off extra listings';
-  }
-
-  @override
-  String plansBenefitSpotlightDiscount(int percent) {
-    return '$percent% off Spotlight · requires an active Shop Professional account';
-  }
-
-  @override
-  String plansBenefitDisplayDays(int percent) {
-    return '$percent% extra display days';
-  }
-
-  @override
-  String plansBenefitExtendDiscount(int percent) {
-    return '$percent% off display extensions';
-  }
-
-  @override
-  String get plansBenefitNoDiscount => 'Standard pricing';
-
-  @override
-  String get plansBenefitNoExtraDays => 'Standard display duration';
-
-  @override
   String plansProfessionalDiscount(int percent) {
-    return '$percent% Shop Professional discount';
+    return '$percent% Professional discount';
   }
-
-  @override
-  String get plansTaglineGrowing => 'For growing sellers';
 
   @override
   String get plansFreeBusiness => 'Free';
@@ -7059,54 +4799,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'This plan is not available for the selected billing period';
 
   @override
-  String get professionalTitle => 'Shop Professional';
-
-  @override
-  String professionalTrialRemaining(int days) {
-    return 'Trial · $days days left';
-  }
+  String get professionalTitle => 'Professional seller';
 
   @override
   String professionalPaidUntil(String date) {
-    return 'Paid until $date';
+    return 'Professional until $date';
   }
 
   @override
   String get professionalExpiredPersonal =>
-      'Shop Professional expired · Your account is now Personal';
+      'Professional expired · Badge and benefits are hidden';
 
   @override
-  String get professionalActivate => 'Prepay';
+  String get professionalActivate => 'Go Professional';
 
   @override
-  String get professionalRenew => 'Renew';
+  String get professionalRenew => 'Renew Professional';
 
   @override
-  String get professionalManage => 'Manage Shop Professional';
+  String get professionalManage => 'Manage Professional';
 
   @override
-  String get professionalNameOptional => 'Shop name (optional)';
+  String get professionalPersonalAccount => 'You are selling as an individual';
 
   @override
-  String get professionalNameFallbackHint =>
-      'Leave blank to use your display name.';
-
-  @override
-  String get professionalFreeRegistration =>
-      'Apply for free · Try Shop Professional for 1 month upon approval';
-
-  @override
-  String get professionalSubmitRegistration => 'Submit free application';
-
-  @override
-  String get professionalRegistrationError =>
-      'Your application could not be submitted. Please try again.';
-
-  @override
-  String get professionalPersonalAccount => 'Personal account';
-
-  @override
-  String get professionalPrepayTitle => 'Prepay for Shop Professional';
+  String get professionalPrepayTitle => 'Go Professional';
 
   @override
   String professionalMonthlyPrice(String price) {
@@ -7122,24 +4839,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get professionalStartsAt => 'Paid period starts';
+  String get professionalStartsAt => 'Starts';
 
   @override
-  String get professionalEndsAt => 'Paid period ends';
+  String get professionalEndsAt => 'Ends';
 
   @override
-  String get professionalTrialPrepayHint =>
-      'The paid period follows any trial or paid period, as shown in the quote below.';
-
-  @override
-  String get professionalApprovalRequired =>
-      'Your shop application must be approved before prepaying for Shop Professional.';
-
-  @override
-  String get professionalOpenShop => 'Shop application';
-
-  @override
-  String get professionalLoadError => 'Could not load Shop Professional.';
+  String get professionalLoadError => 'Couldn\'t load Professional.';
 
   @override
   String get professionalQuoteError =>
@@ -7154,17 +4860,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The number of months no longer matches the configuration. Please reload.';
 
   @override
-  String get professionalPaymentDone =>
-      'Shop Professional prepayment completed.';
-
-  @override
-  String professionalTrialPolicy(int days) {
-    return 'Each account receives one $days-day trial when its application is approved.';
-  }
+  String get professionalPaymentDone => 'You are now a Professional seller.';
 
   @override
   String get professionalBusinessSeparate =>
-      'Business plans have their own expiry dates, separate from Shop Professional.';
+      'Business plans run separately from Professional.';
 
   @override
   String get professionalQuoteRetry => 'Reload quote';
@@ -7181,7 +4881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spotlightProfessionalRequired =>
-      'Spotlight requires an active Shop Professional trial or subscription.';
+      'Spotlight requires an active Professional subscription.';
 
   @override
   String get bumpSevenDays => 'Bump 7 days';
@@ -7191,7 +4891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedProfessionalRequired =>
-      'You can view, like and comment. Posting as a Shop requires active Shop Professional access.';
+      'You can browse, like and comment. An active Professional subscription lets you post.';
 
   @override
   String insPeriod(String start, String end) {
@@ -7205,7 +4905,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insProfessionalRequired =>
-      'Shop Professional includes period analytics, search trends, Feed performance and a Shop assistant.';
+      'Professional includes period analytics, search trends and Feeds performance.';
 
   @override
   String get insLifetimeViews => 'Lifetime opens per listing';
@@ -7267,7 +4967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insNoData => 'No data recorded for this period.';
 
   @override
-  String get insAskShop => 'Ask about my Shop';
+  String get insAskShop => 'Ask about my sales';
 
   @override
   String insOpenDay(String date, int views) {
@@ -7295,7 +4995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingVideoProfessional =>
-      'Video is only for Shop Professional accounts with an approved shop. Upgrade to add a video.';
+      'Activate Professional to add video to your listings.';
 
   @override
   String get listingVideoUpgrade => 'Upgrade';
@@ -7331,7 +5031,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spDisabled =>
-      'Poster submissions are temporarily unavailable. Approved posters continue until their scheduled end.';
+      'Poster booking is paused. Approved posters keep running until they end.';
 
   @override
   String get aiComposeButton => 'Write with AI';
@@ -7460,4 +5160,689 @@ class AppLocalizationsEn extends AppLocalizations {
   String offerResultReviewUntil(String date) {
     return 'You can review each other until $date';
   }
+
+  @override
+  String get phoneRequiredTitle => 'Verify your phone number';
+
+  @override
+  String get phoneRequiredBody =>
+      'Verify your phone number before posting, messaging or making offers. It helps buyers and sellers trust each other.';
+
+  @override
+  String get phoneRequiredLater => 'Later';
+
+  @override
+  String get phoneRequiredVerify => 'Verify now';
+
+  @override
+  String get phoneRequiredUnsupported =>
+      'Verify your phone number in the Android app or on the website.';
+
+  @override
+  String phoneRequiredDone(String phone) {
+    return 'Verified $phone';
+  }
+
+  @override
+  String get professionalInvite =>
+      'Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.';
+
+  @override
+  String get professionalPrepayHint =>
+      'Active right after payment, no review needed. Renewing early adds the new period after the current one.';
+
+  @override
+  String get professionalBenefitBadge =>
+      '\"Professional seller\" badge on listings and your profile';
+
+  @override
+  String get professionalBenefitCover => 'Cover photo on your profile';
+
+  @override
+  String get professionalBenefitFeeds => 'Post to Feeds';
+
+  @override
+  String get professionalBenefitInsights => 'Sales Insights';
+
+  @override
+  String get professionalBenefitPartner =>
+      'Apply to become a RoundStore Partner';
+
+  @override
+  String get professionalContractTitle => 'Professional seller agreement';
+
+  @override
+  String get professionalContractTerms =>
+      '• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in credits and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.';
+
+  @override
+  String get professionalAgree =>
+      'I have read and agree to the Professional seller agreement';
+
+  @override
+  String get professionalTermsRequired =>
+      'Please accept the agreement before paying.';
+
+  @override
+  String get sellerProfessionalBadge => 'Professional seller';
+
+  @override
+  String get sellerPartnerBadge => 'Partner';
+
+  @override
+  String spProfessionalUntil(String date) {
+    return 'Posters must end before Professional expires ($date).';
+  }
+
+  @override
+  String get spOpensProfile => 'Opens your profile';
+
+  @override
+  String spRefunded(int price) {
+    return 'Poster cancelled, $price credits refunded';
+  }
+
+  @override
+  String get spOpenProfile => 'Open my profile';
+
+  @override
+  String get spPackage => 'Package';
+
+  @override
+  String spPackagePrice(int days, int price) {
+    return '$days days · $price credits';
+  }
+
+  @override
+  String spScheduleLocked(String start, String end, int days) {
+    return '$start – $end · $days days. The schedule and package are reserved and can\'t change; cancel (refunded) and book again to change them.';
+  }
+
+  @override
+  String get spSlotFree => 'There\'s a home banner slot for these dates.';
+
+  @override
+  String spSlotFullNext(String date) {
+    return 'The home banner is full for these dates. Earliest free start: $date.';
+  }
+
+  @override
+  String get spPickNext => 'Use this date';
+
+  @override
+  String get spEditPendingNote =>
+      'This poster is pending: you can change the image, name and link. The schedule and package stay the same.';
+
+  @override
+  String get spSave => 'Save changes';
+
+  @override
+  String spSubmitPaid(int price) {
+    return 'Submit · $price credits';
+  }
+
+  @override
+  String get spErrActive =>
+      'You already have the maximum posters at once. Pick other dates or cancel one.';
+
+  @override
+  String spErrAfterProfessional(String date) {
+    return 'Posters must end before Professional expires ($date). Renew Professional or pick a shorter package.';
+  }
+
+  @override
+  String get spErrAfterProfessionalShort =>
+      'Posters must end before Professional expires.';
+
+  @override
+  String get spErrCredits =>
+      'Not enough credits for this poster. Please top up.';
+
+  @override
+  String get sponsoredLabel => 'Sponsored';
+
+  @override
+  String get partnerProgramTitle => 'RoundStore Partner';
+
+  @override
+  String get partnerIntro =>
+      'Partners are Professional sellers who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.';
+
+  @override
+  String get partnerBenefitBadge =>
+      '\"Partner\" badge on listings and your profile';
+
+  @override
+  String get partnerBenefitPolicy =>
+      'Your warranty and return policy shown on every listing';
+
+  @override
+  String get partnerBenefitDirectory => 'Featured in RoundStore Partners';
+
+  @override
+  String get partnerBenefitPosters => 'Book posters on the home banner';
+
+  @override
+  String get partnerLoadError => 'Couldn\'t load your Partner status.';
+
+  @override
+  String get partnerStateApproved => 'You are a RoundStore Partner';
+
+  @override
+  String get partnerStatePending => 'Application under review';
+
+  @override
+  String get partnerStateSuspended => 'Partner badge is hidden';
+
+  @override
+  String get partnerStateRejected => 'Application not approved';
+
+  @override
+  String get partnerStateExpired => 'Partner status expired';
+
+  @override
+  String partnerApprovedBody(String date) {
+    return 'Approved on $date. Keep your warranty and return commitments to keep the badge.';
+  }
+
+  @override
+  String partnerPendingBody(String date) {
+    return 'Sent on $date. You can still edit your policy while waiting.';
+  }
+
+  @override
+  String partnerSuspendedBody(String date) {
+    return 'Professional expired, so your Partner badge, policy and posters are hidden. Renew Professional before $date to restore them; after that you\'ll need to apply again.';
+  }
+
+  @override
+  String partnerRejectedBody(String note) {
+    return 'Reason: $note\nPlease fix the details and apply again.';
+  }
+
+  @override
+  String get partnerResubmitHint => 'Please fix the details and apply again.';
+
+  @override
+  String get partnerExpiredBody =>
+      'Professional lapsed for more than 7 days, so your Partner status ended. Apply again to return.';
+
+  @override
+  String get partnerNeedsProfessionalTitle => 'Professional required';
+
+  @override
+  String get partnerNeedsProfessionalBody =>
+      'Only active Professional sellers can apply to become RoundStore Partners.';
+
+  @override
+  String get partnerApplicationTitle => 'Partner application';
+
+  @override
+  String get partnerBusinessName => 'Business name';
+
+  @override
+  String get partnerBusinessNameHint => 'Exactly as on your business licence';
+
+  @override
+  String get partnerBusinessNameRequired => 'Please enter the business name.';
+
+  @override
+  String get partnerTaxCode => 'Tax code';
+
+  @override
+  String get partnerTaxCodeHelper => '10 digits, branches add -001';
+
+  @override
+  String get partnerTaxCodeInvalid =>
+      'Tax code is 10 digits; branches add \"-001\".';
+
+  @override
+  String get partnerDocuments => 'Business licence photos';
+
+  @override
+  String get partnerDocumentsHint =>
+      '1-3 sharp photos showing all four corners. Only admins can see them.';
+
+  @override
+  String get partnerDocumentsRequired => 'Add at least one licence photo.';
+
+  @override
+  String partnerDocumentN(int index) {
+    return 'Photo $index';
+  }
+
+  @override
+  String get partnerAddDocument => 'Add photo';
+
+  @override
+  String get partnerPolicyTitle => 'Warranty and return policy';
+
+  @override
+  String get partnerPolicyHint =>
+      'Shown on all your listings. Applies to faulty or not-as-described items.';
+
+  @override
+  String get partnerWarrantyLabel => 'Warranty (at least 3 months)';
+
+  @override
+  String get partnerReturnLabel => 'Returns';
+
+  @override
+  String partnerReturnDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get partnerPolicySave => 'Save policy';
+
+  @override
+  String get partnerPolicySaved => 'Policy saved and applied to all listings.';
+
+  @override
+  String get partnerTermsTitle => 'RoundStore Partner commitments';
+
+  @override
+  String get partnerTerms =>
+      '• Your details and business licence are genuine and valid.\n• Honour the chosen warranty and returns for faulty or not-as-described items.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.';
+
+  @override
+  String get partnerAgree => 'I agree to the RoundStore Partner commitments';
+
+  @override
+  String get partnerTermsRequired =>
+      'Please accept the commitments before sending.';
+
+  @override
+  String get partnerSubmit => 'Send application';
+
+  @override
+  String get partnerSubmitted =>
+      'Application sent; RoundStore will review it within 1-2 business days.';
+
+  @override
+  String get partnerErrProfessional =>
+      'You need an active Professional subscription.';
+
+  @override
+  String get partnerErrPending => 'Your application is already under review.';
+
+  @override
+  String get partnerErrAlready => 'You are already a RoundStore Partner.';
+
+  @override
+  String get partnerErrRequired => 'Only Partners can set a policy.';
+
+  @override
+  String get partnerErrDocuments =>
+      'Couldn\'t upload the document photo, try another one.';
+
+  @override
+  String get partnerErrInvalid => 'Some details are invalid, please check.';
+
+  @override
+  String get partnerErrGeneric => 'Couldn\'t send, please try again.';
+
+  @override
+  String get sellerBadgesTitle => 'Seller badges';
+
+  @override
+  String get sellerBadgesSubtitle =>
+      'What the badges on listings and profiles mean';
+
+  @override
+  String get sellerBadgeVerifiedTitle => 'Verified';
+
+  @override
+  String get sellerBadgeVerifiedBody =>
+      'The seller confirmed their phone number with a one-time code.';
+
+  @override
+  String get sellerBadgeProfessionalBody =>
+      'The seller accepted the Professional contract and pays monthly: profile cover, Feeds posts and listing insights.';
+
+  @override
+  String get sellerBadgePartnerBody =>
+      'A Professional seller whose business licence and tax code RoundStore approved. Their warranty and return policy shows on every listing.';
+
+  @override
+  String get sellerBadgesNote =>
+      'When Professional lapses the badges are hidden until the seller renews. RoundStore revokes the Partner badge if the seller breaks their commitments.';
+
+  @override
+  String partnerPolicyLine(int months, int days) {
+    return '$months-month warranty · $days-day returns';
+  }
+
+  @override
+  String partnerSinceLabel(String date) {
+    return 'Partner since $date';
+  }
+
+  @override
+  String get partnersTitle => 'RoundStore Partners';
+
+  @override
+  String get partnersSubtitle =>
+      'Licensed sellers with warranty and return commitments';
+
+  @override
+  String get partnersAllCategories => 'All';
+
+  @override
+  String get partnersShowcaseTitle => 'Shop by partner';
+
+  @override
+  String get partnersShowcaseSubtitle =>
+      'Picks from the most followed partners';
+
+  @override
+  String get partnersAllProductsTitle => 'All products';
+
+  @override
+  String get partnersAllProductsSubtitle => 'From every RoundStore partner';
+
+  @override
+  String get partnersEndOfList =>
+      'You\'ve seen every product from our partners';
+
+  @override
+  String get partnersEmptyTitle => 'No partners yet';
+
+  @override
+  String get partnersEmptyBody =>
+      'Professional sellers will show up here once they\'re approved as partners.';
+
+  @override
+  String get partnersLoadErrorTitle => 'Couldn\'t load RoundStore Partners';
+
+  @override
+  String get partnersFamousTitle => 'Top partners';
+
+  @override
+  String get partnersFamousSubtitle => 'The most followed and best rated';
+
+  @override
+  String get partnersNewReleasesTitle => 'New from partners';
+
+  @override
+  String get partnersNewReleasesSubtitle => 'Products partners just listed';
+
+  @override
+  String get partnersNewReleaseTag => 'Just listed';
+
+  @override
+  String partnersListedDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Listed $count days ago',
+      one: 'Listed yesterday',
+      zero: 'Listed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnersNewTitle => 'New partners';
+
+  @override
+  String get partnersNewSubtitle => 'Recently approved by RoundStore';
+
+  @override
+  String get partnersNavFamous => 'Top';
+
+  @override
+  String get partnersNavNewReleases => 'New listings';
+
+  @override
+  String get partnersNavNew => 'New partners';
+
+  @override
+  String get partnersNavShowcases => 'By partner';
+
+  @override
+  String get partnersNavAll => 'All products';
+
+  @override
+  String get partnersFamousEyebrow => 'Top';
+
+  @override
+  String get partnersNewReleasesEyebrow => 'Just listed';
+
+  @override
+  String get partnersNewEyebrow => 'Newly approved';
+
+  @override
+  String get partnersShowcaseEyebrow => 'By partner';
+
+  @override
+  String get partnersAllProductsEyebrow => 'Explore';
+
+  @override
+  String get partnerFollow => 'Follow';
+
+  @override
+  String get partnerFollowing => 'Following';
+
+  @override
+  String partnerFollowerCount(String count) {
+    return '$count followers';
+  }
+
+  @override
+  String partnerListingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get followPartnersTab => 'Partners';
+
+  @override
+  String get followPartnersEmpty => 'You\'re not following any partners yet';
+
+  @override
+  String get followPartnersEmptyHint =>
+      'Follow RoundStore Partners to see their new listings in one place.';
+
+  @override
+  String get followPartnersBrowse => 'Explore RoundStore Partners';
+
+  @override
+  String followPartnersNewCount(int count) {
+    return '$count new';
+  }
+
+  @override
+  String followPartnersFollowerCount(int count) {
+    return '$count followers';
+  }
+
+  @override
+  String get followPartnersFeedTitle => 'Partners you follow';
+
+  @override
+  String get followPartnersFeedCta => 'See new listings';
+
+  @override
+  String followPartnersFeedNew(int count) {
+    return '$count new listings in the last 7 days';
+  }
+
+  @override
+  String followPartnersCount(int count) {
+    return 'Following $count partners';
+  }
+
+  @override
+  String get followPartnersStripHint => 'Tap a partner to open their profile';
+
+  @override
+  String get followPartnersLatest => 'Latest listings';
+
+  @override
+  String get followPartnersLatestHint =>
+      'Newly posted by the partners you follow';
+
+  @override
+  String get followPartnersListingsEmpty => 'No listings yet';
+
+  @override
+  String get followPartnersListingsEmptyHint =>
+      'The partners you follow have no active listings.';
+
+  @override
+  String get followPartnersEnd => 'You\'re all caught up';
+
+  @override
+  String get followPartnersLoadError =>
+      'Couldn\'t load the partners you follow';
+
+  @override
+  String followPartnersFollowerCountText(String count) {
+    return '$count followers';
+  }
+
+  @override
+  String get partnersViewProfile => 'View profile';
+
+  @override
+  String get accBecomePartner => 'Become a partner';
+
+  @override
+  String get quickActionPartner => 'Partner';
+
+  @override
+  String get homeQuickPartners => 'RoundStore Partners';
+
+  @override
+  String get homeQuickPartnersDesc => 'Clear warranty and returns';
+
+  @override
+  String get myReviewsWritten => 'Written by me';
+
+  @override
+  String get myReviewsReceived => 'Received';
+
+  @override
+  String get notifPartnerRevokedTitle => 'Partner status revoked';
+
+  @override
+  String get notifPartnerRevokedBody =>
+      'Your partner badge was removed and your posters stopped; posters that had not run were refunded. You can apply again.';
+
+  @override
+  String get cropHintSimple => 'Drag to move. Pinch or use the slider to zoom.';
+
+  @override
+  String get accChangeProfilePhoto => 'Change profile photo';
+
+  @override
+  String get accAvatarUpdated => 'Profile photo updated';
+
+  @override
+  String get accCoverUpdated => 'Cover photo updated';
+
+  @override
+  String get accPhotoRemoved => 'Photo removed';
+
+  @override
+  String get plansCompareTitle => 'Plan details';
+
+  @override
+  String get plansCompareSubtitle => 'Compare benefits across plans';
+
+  @override
+  String get plansRowQuota => 'Listings per category group';
+
+  @override
+  String get plansRowDrafts => 'Drafts';
+
+  @override
+  String get plansRowExtraListing => 'Extra listing discount';
+
+  @override
+  String get plansRowBump => 'Bump discount';
+
+  @override
+  String get plansRowSpotlight => 'Spotlight discount';
+
+  @override
+  String get plansRowSpotlightNote => 'Needs active Professional';
+
+  @override
+  String get plansRowDisplayDays => 'Listing display days';
+
+  @override
+  String get plansDisplayStandard => 'Standard';
+
+  @override
+  String get plansRowExtend => 'Display extension discount';
+
+  @override
+  String get plansRowPriceMonth => 'Monthly price';
+
+  @override
+  String get plansRowPriceYear => 'Yearly price';
+
+  @override
+  String get promoPlaceHint => 'Boost to reach the first page and sell faster';
+
+  @override
+  String promoHours(int hours) {
+    return '$hours hours';
+  }
+
+  @override
+  String promoExtendShort(int days) {
+    return '+$days days';
+  }
+
+  @override
+  String promoFreeLeft(int left) {
+    return '$left free left';
+  }
+
+  @override
+  String get promoFreePrice => 'Free';
+
+  @override
+  String promoDiscount(int percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String get spotlightShort => 'Top of the home page and its category';
+
+  @override
+  String get promoPlaceTitle => 'Listing position';
+
+  @override
+  String promoPlaceBubble(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get promoPlaceFirst => 'First page';
+
+  @override
+  String get promoPlaceLast => 'Last page';
+
+  @override
+  String promoPlaceSentence(int page, int pages, String category) {
+    return 'Your listing is on page $page of $pages in $category.';
+  }
+
+  @override
+  String accTabSold(int count) {
+    return 'SOLD ($count)';
+  }
+
+  @override
+  String get accEmptySold => 'No sold listings';
 }

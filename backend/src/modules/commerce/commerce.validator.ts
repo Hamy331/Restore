@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { boolean, choice, integer, object, page, text } from '../../common/validation/admin-input.js';
 import { PLAN_PERIODS } from './commerce.type.js';
+import { PROFESSIONAL_TERMS_VERSION } from './professional.js';
 
 /* ---------- Gói cửa hàng ---------- */
 
@@ -34,7 +35,7 @@ export const subscribeBody = z.unknown().transform(planBody);
 /** Query GET /stores/quote: { packageId, periodMonths? } */
 export const quoteQuery = z.record(z.string(), z.unknown()).transform(planBody);
 
-/** Số tháng trả trước Shop Professional (kiểm tra tối thiểu / tối đa ở service theo cấu hình) */
+/** Số tháng trả trước Professional (kiểm tra tối thiểu / tối đa ở service theo cấu hình) */
 function professionalMonths(value: unknown) {
   const months = Number(value);
   if (!Number.isInteger(months) || months < 1 || months > 120) {
@@ -43,8 +44,14 @@ function professionalMonths(value: unknown) {
   return months;
 }
 
-/** Body POST /stores/professional/subscribe: { months } */
-export const professionalBody = z.unknown().transform((body) => ({ months: professionalMonths((body as { months?: unknown } | null)?.months) }));
+/** Body POST /stores/professional/subscribe: { months, termsVersion (hợp đồng Professional hiện hành) } */
+export const professionalBody = z.unknown().transform((raw) => {
+  const body = (raw ?? {}) as { months?: unknown; termsVersion?: unknown };
+  if (body.termsVersion !== PROFESSIONAL_TERMS_VERSION) {
+    throw new AppError(400, 'TERMS_NOT_ACCEPTED', 'Bạn cần đồng ý hợp đồng người bán Professional hiện hành.', 'termsVersion');
+  }
+  return { months: professionalMonths(body.months), termsVersion: PROFESSIONAL_TERMS_VERSION };
+});
 
 /** Query GET /stores/professional/quote: { months } */
 export const professionalQuery = z.record(z.string(), z.unknown()).transform((query) => ({ months: professionalMonths(query.months) }));

@@ -7,7 +7,7 @@ import 'app_environment.dart';
 /// Dùng để demo giao diện mà không cần đăng ký thật;
 /// đổi gói ở đây chỉ đổi giao diện trong app, backend vẫn tính theo gói
 /// thật. Chỉ bật khi cần demo: đặt `"DEV_PLAN_SWITCH": true` trong file env.
-/// Trạng thái Shop Professional được quản lý riêng.
+/// Trạng thái người bán Professional được quản lý riêng.
 class DevPlanOverride {
   DevPlanOverride._();
 

@@ -1,4 +1,4 @@
-import { ShopOutlined } from '@ant-design/icons';
+import { ShoppingOutlined } from '@ant-design/icons';
 import { EmptyState } from '../../shared/ui/Panel';
 import { useState } from 'react';
 import { Alert, Button, Checkbox, Form, Input, Select, Space, Table } from 'antd';
@@ -22,7 +22,7 @@ type Order = {
 };
 type Decision = { row: Order; action: 'confirm' | 'reject' };
 
-/** Đơn mua gói cửa hàng chờ đối soát */
+/** Đơn mua gói Business chờ đối soát */
 export function Orders({ session }: { session: Session }) {
   const [page, setPage] = useState(1),
     [status, setStatus] = useState('PENDING'),
@@ -50,7 +50,7 @@ export function Orders({ session }: { session: Session }) {
   return (
     <>
       <div className="toolbar compact">
-        <strong>Đơn đăng ký cửa hàng</strong>
+        <strong>Đơn đăng ký gói Business</strong>
         <span className="toolbar-end">{data && data.total + ' đơn'}</span>
         <Select
           className="notice"
@@ -74,7 +74,7 @@ export function Orders({ session }: { session: Session }) {
         <Failure error={error} reload={reload} />
       ) : data?.total === 0 ? (
         <EmptyState
-          icon={<ShopOutlined />}
+          icon={<ShoppingOutlined />}
           cleared={status === 'PENDING'}
           title={status === 'PENDING' ? 'Không có đơn nào chờ xử lý' : 'Không có đơn phù hợp'}
           detail={

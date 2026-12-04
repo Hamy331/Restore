@@ -7,9 +7,9 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
-import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import 'package:restore/data/models/partner_model.dart';
+import 'package:restore/core/routes/profile_path.dart';
+import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_bottom_action_bar.dart';
 import 'package:restore/shared/widgets/app_circle_icon_button.dart';
@@ -27,11 +27,11 @@ import '../../bloc/following_hub_cubit.dart';
 import '../../bloc/following_hub_state.dart';
 import 'widgets/following_onboarding_hero.dart';
 import 'widgets/following_people_row.dart';
-import 'widgets/following_selected_shop.dart';
-import 'widgets/following_shop_filter.dart';
+import 'widgets/following_selected_partner.dart';
+import 'widgets/following_partner_filter.dart';
 import 'widgets/following_posts_row.dart';
 import 'widgets/following_section_title.dart';
-import 'widgets/shop_suggestion_card.dart';
+import 'widgets/partner_suggestion_card.dart';
 import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
 
 class FollowingHubMobileView extends StatelessWidget {
@@ -111,7 +111,7 @@ class FollowingHubMobileView extends StatelessWidget {
           SliverFillRemaining(
             hasScrollBody: false,
             child: AppLoadErrorView(
-              title: l.followShopsLoadError,
+              title: l.followPartnersLoadError,
               onRetry: cubit.load,
             ),
           ),
@@ -174,7 +174,7 @@ class FollowingHubMobileView extends StatelessWidget {
   List<Widget> _feed(BuildContext context, FollowingHubState state) {
     final l = AppLocalizations.of(context)!;
     final cubit = context.read<FollowingHubCubit>();
-    final selected = state.selectedShop;
+    final selected = state.selectedPartner;
     return [
       ..._social(context, state),
       _gap(state.posts.isEmpty && state.people.isEmpty ? 8 : 22),
@@ -186,18 +186,18 @@ class FollowingHubMobileView extends StatelessWidget {
       ),
       SliverPersistentHeader(
         pinned: true,
-        delegate: FollowingShopFilterDelegate(
-          shops: state.shops,
-          selectedId: state.selectedShopId,
-          onSelect: cubit.selectShop,
+        delegate: FollowingPartnerFilterDelegate(
+          partners: state.partners,
+          selectedId: state.selectedPartnerId,
+          onSelect: cubit.selectPartner,
         ),
       ),
       if (selected != null) ...[
         _gap(4),
         SliverToBoxAdapter(
-          child: FollowingSelectedShop(
-            shop: selected,
-            onOpen: () => _openShop(context, selected.item),
+          child: FollowingSelectedPartner(
+            partner: selected,
+            onOpen: () => _openPartner(context, selected.partner),
           ),
         ),
       ],
@@ -208,8 +208,8 @@ class FollowingHubMobileView extends StatelessWidget {
         SliverToBoxAdapter(
           child: FeedbackView(
             icon: AppIcons.searchEmpty,
-            title: l.followShopsListingsEmpty,
-            message: l.followShopsListingsEmptyHint,
+            title: l.followPartnersListingsEmpty,
+            message: l.followPartnersListingsEmptyHint,
           ),
         )
       else ...[
@@ -228,11 +228,11 @@ class FollowingHubMobileView extends StatelessWidget {
           child: AppLoadMoreFooter(
             isLoading: state.isLoadingMore,
             hasMore: state.hasMore,
-            endText: l.followShopsEnd,
+            endText: l.followPartnersEnd,
           ),
         ),
       ],
-      // Hết tin thì gợi ý thêm vài shop để theo dõi
+      // Hết tin thì gợi ý thêm vài Đối tác để theo dõi
       if (!state.hasMore &&
           !state.isLoadingListings &&
           state.suggestions.isNotEmpty) ...[
@@ -283,10 +283,10 @@ class FollowingHubMobileView extends StatelessWidget {
           child: FeedbackView(
             icon: AppIcons.shop,
             title: l.followingHubNoSuggestions,
-            message: l.followShopsEmptyHint,
+            message: l.followPartnersEmptyHint,
             action: FilledButton(
-              onPressed: () => context.push(TrustedShopsView.path),
-              child: Text(l.followShopsBrowse),
+              onPressed: () => context.push(PartnersDirectoryView.path),
+              child: Text(l.followPartnersBrowse),
             ),
           ),
         )
@@ -303,10 +303,10 @@ class FollowingHubMobileView extends StatelessWidget {
         SliverToBoxAdapter(
           child: Center(
             child: TextButton.icon(
-              onPressed: () => context.push(TrustedShopsView.path),
+              onPressed: () => context.push(PartnersDirectoryView.path),
               iconAlignment: IconAlignment.end,
               icon: const Icon(AppIcons.chevronRight, size: 16),
-              label: Text(l.followShopsBrowse),
+              label: Text(l.followPartnersBrowse),
             ),
           ),
         ),
@@ -322,11 +322,11 @@ class FollowingHubMobileView extends StatelessWidget {
   }) {
     final cubit = context.read<FollowingHubCubit>();
     final suggestion = state.suggestions[index];
-    return ShopSuggestionCard(
+    return PartnerSuggestionCard(
       key: ValueKey('suggestion-${suggestion.id}'),
       width: width,
       suggestion: suggestion,
-      onTap: () => _openShop(context, suggestion.item, suggestion: true),
+      onTap: () => _openPartner(context, suggestion.partner),
       onFollowTap: () => cubit.toggleSuggestion(suggestion),
       onListingTap: (item) => context.push(
         ProductDetailView.location(
@@ -339,22 +339,11 @@ class FollowingHubMobileView extends StatelessWidget {
     );
   }
 
-  /// Mở trang shop; quay lại mà đã đổi theo dõi thì cập nhật. Shop gợi ý chỉ
-  /// đổi thẻ (đang chọn shop để theo dõi), shop đang theo dõi thì tải lại.
-  Future<void> _openShop(
-    BuildContext context,
-    TrustedShopItem item, {
-    bool suggestion = false,
-  }) async {
+  /// Mở trang cá nhân Đối tác; quay lại thì tải lại vì có thể đã đổi theo dõi
+  Future<void> _openPartner(BuildContext context, PartnerModel item) async {
     final cubit = context.read<FollowingHubCubit>();
-    final following = await context.push<bool>(
-      ShopDetailView.location(item.shop.id, name: item.shop.name),
-      extra: item,
-    );
-    if (following == null || following == item.isFollowing) return;
-    suggestion
-        ? cubit.syncSuggestion(item.shop.id, following)
-        : await cubit.load(showLoading: false);
+    await context.push(profilePath(id: item.id, username: item.username));
+    await cubit.load(showLoading: false);
   }
 
   Future<void> _openListing(BuildContext context, ListingCardItem item) async {
@@ -371,7 +360,7 @@ class FollowingHubMobileView extends StatelessWidget {
     if (favorite != null) cubit.syncFavorite(id, favorite);
   }
 
-  /// Danh sách theo dõi của mình ([tab] following | shops), quay lại thì
+  /// Danh sách theo dõi của mình ([tab] following | partners), quay lại thì
   /// tải lại vì có thể đã bỏ theo dõi
   Future<void> _openFollows(
     BuildContext context,
@@ -420,7 +409,8 @@ class _Header extends StatelessWidget {
           : AppCircleIconButton(
               icon: AppIcons.followUser,
               tooltip: l.followingHubManage,
-              onTap: () => context.push('/users/$myId/follows?tab=shops&me=1'),
+              onTap: () =>
+                  context.push('/users/$myId/follows?tab=partners&me=1'),
             ),
     );
   }

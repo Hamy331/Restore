@@ -22,7 +22,7 @@ const moderate = authorizePermission(PERMISSION.LISTING_MODERATE);
  *  - offender?: '1' - chỉ tin của người đăng tái phạm (từ 3 lần bị từ chối / gỡ trong 30 ngày)
  *  - page?: number (mặc định 1)
  *
- * Trả về: { items: [tin kèm owner (planTier, shop, history { rejected, changesRequested, removed, recentStrikes }), category], total, page }
+ * Trả về: { items: [tin kèm owner (planTier, isProfessional, isPartner, history { rejected, changesRequested, removed, recentStrikes }), category], total, page }
  * Tin có bản sửa thêm pendingEdit (nội dung bản sửa, updatedAt của bản sửa) và current (nội dung đang hiển thị để so sánh).
  */
 adminListingRouter.get('/listings', moderate, validate({ query: adminListingQuery }), moderationController.listForAdmin);

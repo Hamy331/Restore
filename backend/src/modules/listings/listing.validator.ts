@@ -112,7 +112,7 @@ function csv(value: unknown): string[] | null {
   return [...new Set((items as string[]).flatMap((item) => item.split(',')).map((item) => item.trim()).filter(Boolean))];
 }
 
-/** "Đăng bởi": personal = Cá nhân (không gói), pro = Bán chuyên (gói BASIC), partner = Đối tác (gói PRO) */
+/** "Đăng bởi": personal = Cá nhân, pro = Professional chưa là Đối tác, partner = Đối tác RoundStore */
 export const SELLER_KINDS = ['personal', 'pro', 'partner'] as const;
 export type SellerKind = (typeof SELLER_KINDS)[number];
 
@@ -154,7 +154,7 @@ export function attributeFilterQuery(raw: unknown): AttributeFilter[] {
 
 /**
  * Bộ lọc tìm kiếm tin đăng dùng chung cho GET /listings, tìm kiếm, gần bạn.
- * Query: q, categoryId, subcategoryId, attrs (xem attributeFilterQuery), seller (personal,pro,partner), condition (một hoặc nhiều, cách nhau dấu phẩy), deal (buy,exchange),
+ * Query: q, categoryId, subcategoryId, attrs (xem attributeFilterQuery), seller (personal,pro,partner: Cá nhân / Professional / Đối tác), condition (một hoặc nhiều, cách nhau dấu phẩy), deal (buy,exchange),
  * minPrice, maxPrice, latitude + longitude (+ radiusKm), allowExchange, provinceCode, wardCode.
  * q được tách thành words (bỏ dấu, chữ thường): tin khớp khi tiêu đề chứa đủ mọi từ.
  */
@@ -414,8 +414,8 @@ export const feedQuery = z.record(z.string(), z.unknown()).transform((raw) => {
     ...(raw.ownerId !== undefined && raw.sold === 'true' ? { soldOnly: true } : {}),
     ...(filter === 'nearby' || (filter !== 'newest' && nearby) ? { nearby } : {}),
     ...(filter === 'exchange' || allowExchange ? { allowExchange: true } : {}),
-    // Trang Shop uy tín: chỉ tin của shop đã xác minh
-    ...(raw.verifiedShop === 'true' ? { verifiedShop: true } : {}),
+    // Trang Đối Tác RoundStore: chỉ tin của Đối tác
+    ...(raw.partnerOnly === 'true' ? { partnerOnly: true } : {}),
   };
   return { filter, pagination, filters, sort: sort === 'price_asc' || sort === 'price_desc' ? sort : undefined };
 });
