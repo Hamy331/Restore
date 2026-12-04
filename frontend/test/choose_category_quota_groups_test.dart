@@ -7,6 +7,8 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/account/models/profile_models.dart';
+import 'package:restore/modules/account/repositories/profile_repository.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
 import 'package:restore/modules/listings/models/posting_quota.dart';
@@ -15,6 +17,8 @@ import 'package:restore/modules/listings/repositories/listings_repository.dart';
 import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
 import 'package:restore/modules/listings/views/choose_category/choose_category_view.dart';
 import 'package:restore/shared/models/localized_text.dart';
+
+import 'support/fake_profile_repository.dart';
 
 const _vehicles = CategoryModel(
   id: 'vehicles',
@@ -211,16 +215,19 @@ Future<({CreateListingBloc bloc, GoRouter router})> _open(
   addTearDown(bloc.close);
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    BlocProvider.value(
-      value: bloc,
-      child: ScreenUtilInit(
-        designSize: const Size(375, 812),
-        builder: (_, _) => MaterialApp.router(
-          routerConfig: router,
-          theme: AppTheme.lightTheme,
-          locale: locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+    RepositoryProvider<ProfileRepository>(
+      create: (_) => _VerifiedProfiles(),
+      child: BlocProvider.value(
+        value: bloc,
+        child: ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, _) => MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.lightTheme,
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+          ),
         ),
       ),
     ),
@@ -228,6 +235,20 @@ Future<({CreateListingBloc bloc, GoRouter router})> _open(
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
   return (bloc: bloc, router: router);
+}
+
+/// Người đăng đã xác minh số điện thoại (không hiện hộp mời xác minh)
+class _VerifiedProfiles extends FakeProfileRepository {
+  @override
+  Future<ProfileData> getMe() async => const ProfileData(
+    id: 'me',
+    fullName: 'Người bán',
+    username: 'nguoiban',
+    followerCount: 0,
+    followingCount: 0,
+    ratingAverage: 0,
+    phoneVerified: true,
+  );
 }
 
 void main() {

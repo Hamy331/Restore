@@ -20,6 +20,7 @@ import { removeStoredImages, revisionOnlyImages } from './image.service.js';
 import { assertPostingSlot, chargeListing, displayRuleOf, listingPricing, postingQuota } from './posting-quota.service.js';
 import { recordRecentView } from './favorite.service.js';
 import { isFlagged } from '../content-flags.js';
+import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 
 type Viewer = AuthRequest['user'];
 
@@ -114,6 +115,7 @@ export async function withListingWriteTransaction<T>(work: (tx: Db) => Promise<T
  * xu được giữ ngay, duyệt thì trừ hẳn, từ chối thì hoàn.
  */
 export async function createListing(ownerId: string, data: ListingInput, payWithCredits = false, allowDuplicate = false) {
+  await assertVerifiedPhone(ownerId);
   const listing = await withListingWriteTransaction(async (tx) => {
     const now = new Date();
     await assertListingVideo(tx, ownerId, data.videoUrl);

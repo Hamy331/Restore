@@ -20,6 +20,14 @@ class ApiClient {
   /// AuthBloc nghe để chuyển về trạng thái chưa đăng nhập.
   Stream<void> get sessionExpired => _sessionExpired.stream;
 
+  final _phoneVerificationRequired = StreamController<void>.broadcast();
+
+  /// Phát khi máy chủ từ chối thao tác vì tài khoản chưa xác minh số điện
+  /// thoại (403 `PHONE_NOT_VERIFIED`: đăng tin, nhắn tin, trả giá). App nghe để
+  /// mời người dùng xác minh; lỗi vẫn trả về nơi gọi như bình thường.
+  Stream<void> get phoneVerificationRequired =>
+      _phoneVerificationRequired.stream;
+
   factory ApiClient() => _instance;
 
   ApiClient._internal() {
@@ -41,6 +49,7 @@ class ApiClient {
           handler.next(options);
         },
         onError: (error, handler) async {
+          if (isPhoneNotVerified(error)) _phoneVerificationRequired.add(null);
           final request = error.requestOptions;
           final canRefresh =
               error.response?.statusCode == 401 &&
@@ -63,6 +72,15 @@ class ApiClient {
         },
       ),
     );
+  }
+
+  /// Lỗi 403 `PHONE_NOT_VERIFIED`: tài khoản chưa xác minh số điện thoại
+  static bool isPhoneNotVerified(Object error) {
+    if (error is! DioException || error.response?.statusCode != 403) {
+      return false;
+    }
+    final body = error.response?.data;
+    return body is Map && body['code'] == 'PHONE_NOT_VERIFIED';
   }
 
   /// Đổi refresh token lấy cặp token mới.

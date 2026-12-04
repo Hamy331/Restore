@@ -10,6 +10,7 @@ import { imageExtension } from '../../media/services/media.service.js';
 import { parseId } from '../chat.validator.js';
 import * as chat from '../repositories/chat.repository.js';
 import { publishChange } from '../services/chat.service.js';
+import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 
 export function attachmentExtension(bytes: Buffer) {
   if (!Buffer.isBuffer(bytes) || bytes.length === 0)
@@ -31,6 +32,7 @@ export async function sendMedia(req: AuthRequest, res: Response, next: NextFunct
   try {
     const user = req.user!.userId,
       root = await chat.threadFor(parseId(req.params.id, 'id'), user);
+    await assertVerifiedPhone(user, { peerIds: (await chat.findMembers(root)).map((member) => member.userId) });
     const clientId = parseId(req.query.clientId, 'clientId'),
       bytes = req.body;
     const ext = attachmentExtension(bytes);

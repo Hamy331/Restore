@@ -33,6 +33,7 @@ String? chatApiErrorMessage(
     'CONVERSATION_NOT_FOUND' => l.errConversationNotFound,
     'CHAT_BLOCKED' => l.errChatBlocked,
     'INVALID_MESSAGE' => l.errInvalidMessage,
+    'PHONE_NOT_VERIFIED' => l.phoneRequiredBody,
     _ => null,
   };
 }

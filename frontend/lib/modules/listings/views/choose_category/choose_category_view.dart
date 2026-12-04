@@ -7,6 +7,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/account/widgets/phone_verification_prompt.dart';
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/modules/search/utils/category_matches.dart';
 import 'package:restore/shared/widgets/app_category_icon.dart';
@@ -66,6 +67,8 @@ class _ChooseCategoryViewState extends State<ChooseCategoryView> {
     if (_selecting) return;
     _selecting = true;
     try {
+      // Chưa xác minh số điện thoại thì mời xác minh trước khi điền tin
+      if (!await ensurePhoneVerified(context) || !mounted) return;
       if (!await _checkQuota(category, subcategoryId) || !mounted) return;
       context.read<CreateListingBloc>().add(
         CategorySelected(category.id, subcategoryId),
