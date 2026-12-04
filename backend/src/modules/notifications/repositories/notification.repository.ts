@@ -1,7 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { notificationSelect } from '../notification.dto.js';
-import { shopDisplayName } from '../../shops/shop-name.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -47,16 +46,7 @@ export const findActiveUser = (id: string) =>
 export const findListingBrief = (id: string) =>
   prisma.listing.findUnique({ where: { id }, select: { id: true, ownerId: true, title: true, images: true, status: true } });
 
-/** Shop đã duyệt / xác minh của [ownerId]; shop chờ duyệt hoặc bị từ chối chưa hiện tên trong thông báo */
-export const findShopOfOwner = async (ownerId: string) => {
-  const shop = await prisma.shop.findFirst({
-    where: { ownerId, OR: [{ status: 'APPROVED' }, { verificationType: { not: null } }] },
-    select: { id: true, name: true, logoUrl: true, owner: { select: { fullName: true } } },
-  });
-  return shop ? { id: shop.id, name: shopDisplayName(shop.name, shop.owner.fullName), logoUrl: shop.logoUrl } : null;
-};
-
-/** Người theo dõi [ownerId] (theo dõi shop = theo dõi chủ shop; tài khoản còn hoạt động, không gồm chính chủ) */
+/** Người theo dõi [ownerId] (tài khoản còn hoạt động, không gồm chính chủ) */
 export async function findFollowerIds(ownerId: string) {
   const rows = await prisma.userFollow.findMany({
     where: { followingId: ownerId, followerId: { not: ownerId }, follower: { status: 'ACTIVE' } }, select: { followerId: true },

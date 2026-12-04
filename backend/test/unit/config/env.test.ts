@@ -35,7 +35,7 @@ function withEnv(t: { after: (fn: () => void) => void }, values: Record<string, 
 
 test('EMAIL_FROM works as a bare address or with a sender name', t => {
   withEnv(t, { EMAIL_FROM: 'no-reply@roundstore.app' });
-  assert.deepEqual(emailSender(), { address: 'no-reply@roundstore.app', from: 'ReStore <no-reply@roundstore.app>' });
+  assert.deepEqual(emailSender(), { address: 'no-reply@roundstore.app', from: 'RoundStore <no-reply@roundstore.app>' });
 
   process.env.EMAIL_FROM = 'RoundStore <no-reply@roundstore.app>';
   assert.deepEqual(emailSender(), { address: 'no-reply@roundstore.app', from: 'RoundStore <no-reply@roundstore.app>' });

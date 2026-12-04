@@ -3,20 +3,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
+import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import 'package:restore/shared/widgets/app_page_header.dart';
+import 'package:restore/shared/widgets/app_sliding_segmented_control.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/glass/app_glass_background.dart';
+import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
 
 import '../../bloc/plans_cubit.dart';
 import '../../bloc/plans_state.dart';
 import '../../models/plan_package.dart';
-import 'widgets/plan_card.dart';
+import 'widgets/plan_compare_table.dart';
 import 'widgets/plan_checkout_sheet.dart';
 
 class PlansMobileView extends StatefulWidget {
@@ -186,194 +189,189 @@ class _PlanList extends StatelessWidget {
   final ValueChanged<int> onPeriod;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => _build(context, constraints.maxWidth),
-  );
-
-  Widget _build(BuildContext context, double maxWidth) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final desktop = isDesktopLayout(context);
-    final padding = desktop
-        ? const EdgeInsets.fromLTRB(28, 20, 28, 32)
-        : const EdgeInsets.fromLTRB(16, 4, 16, 32);
-    final width = maxWidth - padding.horizontal;
+    final yearly = state.periodMonths == 12;
     final current = state.current;
     final active = current != null && current.isActiveAt(DateTime.now())
         ? current
         : null;
-    // Gói miễn phí (Personal) không hiện thành thẻ, chỉ liệt kê các gói trả phí
+    // Gói miễn phí (Personal) không có cột, chỉ so sánh các gói trả phí
     final packages = state.packages
         .where((package) => !package.isPersonal)
         .toList();
-    final maxColumns = width >= 1040 ? 3 : (width >= 640 ? 2 : 1);
-    final columns = packages.isEmpty
-        ? 1
-        : (packages.length < maxColumns ? packages.length : maxColumns);
-    final cards = <Widget>[
+    var anyLocked = false, anyUnavailable = false;
+    final columns = [
       for (final package in packages)
-        _card(l10n, locale, package, active, columns > 1),
+        () {
+          final isCurrent = active?.package.id == package.id;
+          final lower =
+              active != null &&
+              !isCurrent &&
+              package.priorityLevel <= active.package.priorityLevel;
+          final price = package.creditsForPeriod(state.periodMonths);
+          final unavailable = price <= 0;
+          anyLocked |= lower;
+          anyUnavailable |= unavailable;
+          return PlanColumn(
+            package: package,
+            price: unavailable
+                ? '—'
+                : NumberFormat.decimalPattern(locale).format(price),
+            isCurrent: isCurrent,
+            actionLabel: isCurrent
+                ? l10n.plansRenew
+                : active == null
+                ? l10n.plansBuy
+                : lower
+                ? l10n.plansDowngrade
+                : l10n.plansUpgrade,
+            onAction: lower || unavailable || busy
+                ? null
+                : () => onChoose(package),
+          );
+        }(),
     ];
     final professionalDiscount = current?.businessDiscountPercent ?? 0;
+    final chips = [
+      if (yearly) _InfoChip(icon: AppIcons.coin, label: l10n.plansYearValue),
+      if (professionalDiscount > 0)
+        _InfoChip(
+          icon: AppIcons.verified,
+          label: l10n.plansProfessionalDiscount(professionalDiscount),
+        ),
+      if (active != null)
+        _InfoChip(
+          icon: AppIcons.calendar,
+          label:
+              '${l10n.plansCurrent}: ${active.package.plan.label(l10n)} · '
+              '${l10n.plansCurrentUntil(DateFormat('dd/MM/yyyy').format(active.endsAt!))}',
+        ),
+    ];
     return ListView(
       key: const ValueKey('business-plan-list'),
-      padding: padding,
+      padding: desktop
+          ? const EdgeInsets.fromLTRB(28, 20, 28, 32)
+          : const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SegmentedButton<int>(
-            key: const ValueKey('business-plan-period'),
-            segments: [
-              ButtonSegment(value: 1, label: Text(l10n.plansMonth)),
-              ButtonSegment(value: 12, label: Text(l10n.plansYear)),
-            ],
-            selected: {state.periodMonths},
-            onSelectionChanged: busy
-                ? null
-                : (selection) => onPeriod(selection.single),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.plansAllCategories,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
-        if (state.periodMonths == 12) ...[
-          const SizedBox(height: 4),
-          Text(
-            l10n.plansYearValue,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
-            ),
-          ),
-        ],
-        if (professionalDiscount > 0) ...[
-          const SizedBox(height: 4),
-          Text(
-            l10n.plansProfessionalDiscount(professionalDiscount),
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
-            ),
-          ),
-        ],
-        if (active != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            '${l10n.plansCurrent}: ${active.package.plan.label(l10n)} · '
-            '${l10n.plansCurrentUntil(DateFormat('dd/MM/yyyy').format(active.endsAt!))}',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        for (var start = 0; start < cards.length; start += columns) ...[
-          if (start > 0) const SizedBox(height: 12),
-          if (columns == 1)
-            cards[start]
-          else
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var offset = 0; offset < columns; offset++) ...[
-                    if (offset > 0) const SizedBox(width: 16),
-                    Expanded(
-                      child: start + offset < cards.length
-                          ? cards[start + offset]
-                          : const SizedBox.shrink(),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 860),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: SizedBox(
+                    width: 240,
+                    child: AppSlidingSegmentedControl<int>(
+                      key: const ValueKey('business-plan-period'),
+                      first: (1, l10n.plansMonth),
+                      second: (12, l10n.plansYear),
+                      value: state.periodMonths,
+                      onChanged: busy ? null : onPeriod,
                     ),
-                  ],
+                  ),
+                ),
+                if (chips.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: chips,
+                  ),
                 ],
-              ),
+                const SizedBox(height: 16),
+                PlanCompareTable(
+                  columns: columns,
+                  priceLabel: yearly
+                      ? l10n.plansRowPriceYear
+                      : l10n.plansRowPriceMonth,
+                  priceUnit: yearly
+                      ? l10n.plansYearPriceUnit
+                      : l10n.plansMonthPriceUnit,
+                ),
+                if (anyLocked || anyUnavailable) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    [
+                      if (anyLocked) l10n.plansLowerLocked,
+                      if (anyUnavailable) l10n.plansPeriodUnavailable,
+                    ].join('\n'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                AppGlassContainer(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  showShadow: false,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        AppIcons.info,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.plansNote,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.45,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-        ],
-        const SizedBox(height: 16),
-        Text(
-          l10n.plansNote,
-          style: const TextStyle(
-            fontSize: 12,
-            height: 1.45,
-            color: AppColors.textSecondary,
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _card(
-    AppLocalizations l10n,
-    String locale,
-    PlanPackage package,
-    CurrentPlan? active,
-    bool fillHeight,
-  ) {
-    final free = package.isPersonal;
-    final isCurrent = free ? active == null : active?.package.id == package.id;
-    final lower =
-        active != null &&
-        !isCurrent &&
-        package.priorityLevel <= active.package.priorityLevel;
-    final price = package.creditsForPeriod(state.periodMonths);
-    final unavailable = !free && price <= 0;
-    final multiplier = NumberFormat(
-      '0.##',
-      locale,
-    ).format(package.quotaMultiplierPercent / 100);
-    final extraDaysPercent = package.freeDaysPercent - 100;
-    return PlanCard(
-      key: ValueKey('business-plan-${package.tier}'),
-      plan: package.plan,
-      title: free ? l10n.plansFreeBusiness : package.plan.label(l10n),
-      priceAmount: unavailable
-          ? '—'
-          : NumberFormat.decimalPattern(locale).format(price),
-      priceUnit: free
-          ? l10n.plansFreeForever
-          : state.periodMonths == 12
-          ? l10n.plansYearPriceUnit
-          : l10n.plansMonthPriceUnit,
-      isCurrent: isCurrent,
-      fillHeight: fillHeight,
-      benefits: [
-        l10n.plansBenefitQuota(multiplier),
-        l10n.plansBenefitDrafts(package.draftLimit),
-        l10n.plansBenefitExtraListingDiscount(
-          package.extraListingDiscountPercent,
+/// Thẻ nhỏ thông tin ưu đãi / gói hiện tại phía trên bảng
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    decoration: BoxDecoration(
+      color: AppColors.actionSoft,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: AppColors.actionPrimary),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.actionPrimaryDark,
+            ),
+          ),
         ),
-        l10n.plansBenefitBoostDiscount(package.boostDiscountPercent),
-        l10n.plansBenefitSpotlightDiscount(package.spotlightDiscountPercent),
-        if (extraDaysPercent > 0)
-          l10n.plansBenefitDisplayDays(extraDaysPercent)
-        else
-          l10n.plansBenefitNoExtraDays,
-        l10n.plansBenefitExtendDiscount(package.extendDiscountPercent),
       ],
-      actionLabel: free
-          ? null
-          : isCurrent
-          ? l10n.plansRenew
-          : active == null
-          ? l10n.plansBuy
-          : lower
-          ? l10n.plansDowngrade
-          : l10n.plansUpgrade,
-      onAction: free || lower || unavailable || busy
-          ? null
-          : () => onChoose(package),
-      lockedHint: free
-          ? null
-          : unavailable
-          ? l10n.plansPeriodUnavailable
-          : lower
-          ? l10n.plansLowerLocked
-          : null,
-    );
-  }
+    ),
+  );
 }

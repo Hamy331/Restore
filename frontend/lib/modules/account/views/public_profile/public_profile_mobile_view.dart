@@ -4,10 +4,7 @@ import 'package:restore/core/routes/profile_path.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/data/models/shop_model.dart';
-import 'package:restore/modules/trusted_shop/repositories/trusted_shop_repository.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_verification_sheet.dart';
+import 'package:restore/modules/partners/widgets/partner_info_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
@@ -22,11 +19,10 @@ import '../../widgets/profile_posts.dart';
 import '../reviews/seller_reviews_view.dart';
 import 'seller_listings.dart';
 import 'seller_profile_summary.dart';
-import 'shop_poster_strip.dart';
+import 'partner_poster_strip.dart';
 
 class PublicProfileMobileView extends StatefulWidget {
-  const PublicProfileMobileView({super.key, this.returnShopFollow = false});
-  final bool returnShopFollow;
+  const PublicProfileMobileView({super.key});
   @override
   State<PublicProfileMobileView> createState() =>
       _PublicProfileMobileViewState();
@@ -36,8 +32,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     with SingleTickerProviderStateMixin {
   // Chỉ Tin đăng và Bài viết; đánh giá, giới thiệu, liên hệ ở trang riêng
   late final TabController _tabs = TabController(length: 2, vsync: this);
-  bool _chatBusy = false, _certBusy = false;
-  bool? _shopFollowing;
+  bool _chatBusy = false;
   @override
   void dispose() {
     _tabs.dispose();
@@ -59,54 +54,29 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     }
   }
 
-  Future<void> _follow(ProfileData p) async {
-    final cubit = context.read<PublicProfileCubit>();
-    await cubit.toggleFollow();
-    final current = cubit.state.profile;
-    if (mounted &&
-        p.storefront.verified &&
-        current != null &&
-        p.followsSeller != current.followsSeller) {
-      setState(() => _shopFollowing = current.followsSeller);
-    }
-  }
-
-  /// Sao chép liên kết trang shop / trang cá nhân (web: kèm tên miền đang chạy)
+  /// Sao chép liên kết trang cá nhân (web: kèm tên miền đang chạy)
   Future<void> _share(ProfileData p) async {
     final l = AppLocalizations.of(context)!;
-    final shopId = p.storefront.shopId;
-    final path = shopId == null
-        ? profilePath(id: p.id, username: p.username)
-        : ShopDetailView.location(shopId, name: storefrontName(p));
+    final path = profilePath(id: p.id, username: p.username);
     final base = Uri.base;
     final url = base.scheme == 'http' || base.scheme == 'https'
         ? '${base.origin}$path'
         : path;
     await Clipboard.setData(ClipboardData(text: url));
-    if (mounted) {
-      _notice(shopId == null ? l.profProfileLinkCopied : l.profLinkCopied);
-    }
+    if (mounted) _notice(l.profProfileLinkCopied);
   }
 
-  /// Bảng chứng nhận của shop (mã, ngày xác minh); tải thông tin shop khi bấm
-  Future<void> _certificate(ProfileData p) async {
-    final shopId = p.storefront.shopId;
-    if (shopId == null || _certBusy) return;
-    _certBusy = true;
-    ShopModel? shop;
-    try {
-      shop = (await ApiTrustedShopRepository().getShop(shopId)).shop;
-    } catch (_) {
-      // Không tải được thì vẫn mở bảng giải thích chung
-    } finally {
-      _certBusy = false;
-    }
-    if (mounted) await showShopVerificationSheet(context, shop: shop);
-  }
+  /// Sheet giải thích các nhãn người bán, kèm cam kết của Đối tác này
+  void _badges(ProfileData p) => showPartnerInfoSheet(
+    context,
+    name: storefrontName(p),
+    policy: p.storefront.isPartner ? p.storefront.partnerPolicy : null,
+    partnerSince: p.storefront.partnerSince,
+  );
 
   void _close() {
     if (context.canPop()) {
-      context.pop(widget.returnShopFollow ? _shopFollowing : null);
+      context.pop();
     } else {
       context.go('/home');
     }
@@ -130,39 +100,35 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
         final wide = isDesktopLayout(context);
         // Điện thoại: ảnh bìa (hoặc nền màu cố định) lên tận mép trên, nút
         // quay lại nổi trên bìa thay cho thanh tiêu đề
-        final shopCover = p != null && !wide;
+        final coverHeader = p != null && !wide;
         Widget summary() => SellerProfileSummary(
           profile: p!,
-          showShopLogo: widget.returnShopFollow,
           following: p.followsSeller,
-          onFollow: own ? null : () => _follow(p),
+          onFollow: own ? null : cubit.toggleFollow,
           onChat: wide && contact && !_chatBusy ? () => _chat(p) : null,
           // Trang đánh giá riêng (thẻ xoay, lời khen, liên hệ): bấm số sao
           // mở tab Đánh giá, bấm khung hồ sơ hoặc "trên RoundStore" mở Giới thiệu
           onReviews: () => context.push(SellerReviewsView.location(p.id)),
-          onBack: shopCover ? _close : null,
+          onBack: coverHeader ? _close : null,
           onShare: () => _share(p),
           onAbout: () => context.push(
             SellerReviewsView.location(p.id, tab: SellerReviewsTab.about),
           ),
-          onCertificate: s!.verified ? () => _certificate(p) : null,
+          onBadges: s!.isProfessional || s.isPartner ? () => _badges(p) : null,
           onReport: own
               ? null
               : () => reportUser(context, userId: p.id, username: p.username),
         );
-        // Poster đang chạy của cửa hàng Đối tác, dưới phần đầu trang
+        // Poster đang chạy của Đối tác, dưới phần đầu trang
         // Desktop: poster rộng tối đa 560px để không chiếm cả màn hình
-        Widget posters() => s!.isShop
+        Widget posters() => s!.posters.isNotEmpty
             ? Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: wide ? 560 : double.infinity,
                   ),
-                  child: ShopPosterStrip(
-                    key: ValueKey(s.shopId),
-                    shopId: s.shopId!,
-                  ),
+                  child: PartnerPosterStrip(posters: s.posters),
                 ),
               )
             : const SizedBox.shrink();
@@ -174,7 +140,9 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
           unselectedLabelColor: Colors.black87,
           tabs: [
             Tab(text: l.accListings),
-            Tab(text: (s?.isShop ?? false) ? l.feedsTitle : l.accActivity),
+            Tab(
+              text: (s?.isProfessional ?? false) ? l.feedsTitle : l.accActivity,
+            ),
           ],
         );
         Widget tabs() => TabBarView(
@@ -205,13 +173,10 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
           ],
         );
         return PopScope(
-          canPop: !widget.returnShopFollow || _shopFollowing == null,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _close();
-          },
+          canPop: true,
           child: Scaffold(
             backgroundColor: Colors.white,
-            appBar: shopCover
+            appBar: coverHeader
                 ? null
                 : AppBar(
                     backgroundColor: Colors.white,
@@ -245,7 +210,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
                 : Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
-                      // Ảnh bìa, thẻ hồ sơ nổi, giới thiệu, poster, rồi tab
+                      // Ảnh bìa, thẻ hồ sơ nổi, poster, rồi tab
                       // ghim khi cuộn
                       child: NestedScrollView(
                         headerSliverBuilder: (_, _) => [
@@ -258,7 +223,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
                               tabBar(),
                               // Không có thanh tiêu đề: tab ghim chừa chỗ
                               // cho thanh trạng thái
-                              top: shopCover
+                              top: coverHeader
                                   ? MediaQuery.paddingOf(context).top
                                   : 0,
                             ),

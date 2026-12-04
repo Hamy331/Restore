@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/blocs/language/language_bloc.dart';
-import 'package:restore/core/blocs/language/language_event.dart';
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
@@ -13,12 +11,9 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/views/account/widgets/account_menu.dart'
-    show confirmLogout;
+import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
 import 'package:restore/modules/account/widgets/profile_header.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/notifications/bloc/notification_badge/notification_badge_cubit.dart';
 import 'package:restore/modules/notifications/widgets/notifications_dropdown_panel.dart';
 import 'package:restore/shared/widgets/app_count_badge.dart';
@@ -38,8 +33,6 @@ import 'package:restore/modules/search/utils/open_listing_search.dart';
 import 'package:restore/modules/search/views/search/widgets/search_idle_content.dart';
 import 'package:restore/modules/search/views/search/widgets/search_suggestion_list.dart';
 import 'package:restore/modules/search/views/search_results/search_results_view.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
 import 'package:restore/shared/utils/filter_categories.dart';
 
 /// Đầu trang web desktop nền trắng (giống đầu trang trên điện thoại), hai hàng:
@@ -54,6 +47,7 @@ class DesktopHeader extends StatefulWidget {
     required this.location,
     required this.unreadMessages,
     required this.onMessagesTap,
+    required this.accountGroups,
     this.listingSearchQuery,
   });
 
@@ -62,6 +56,7 @@ class DesktopHeader extends StatefulWidget {
   final String? listingSearchQuery;
   final int unreadMessages;
   final VoidCallback onMessagesTap;
+  final ValueNotifier<Map<int, bool>> accountGroups;
 
   /// Trang tìm kiếm riêng không dùng trên desktop: nơi khác gọi hàm này để mở
   /// ô tìm kiếm trên header (kèm khung gợi ý) thay vì mở trang `/search`
@@ -155,14 +150,6 @@ class _DesktopHeaderState extends State<DesktopHeader> {
     );
   }
 
-  void _openShop(TrustedShopItem item) {
-    _closeSuggestions();
-    context.push(
-      ShopDetailView.location(item.shop.id, name: item.shop.name),
-      extra: item,
-    );
-  }
-
   void _openUser(SearchUserItem user) {
     _closeSuggestions();
     context.push(profilePath(id: user.id, username: user.username));
@@ -191,23 +178,22 @@ class _DesktopHeaderState extends State<DesktopHeader> {
 
   /// Chuông: bấm thì thả khung thông báo xuống (chưa đăng nhập thì mở trang
   /// đăng nhập)
-  Widget _bellAction({required String tooltip, int count = 0}) =>
-      OverlayPortal(
-        controller: _bell,
-        overlayChildBuilder: _bellPanel,
-        child: CompositedTransformTarget(
-          link: _bellLink,
-          child: TapRegion(
-            groupId: _bellGroup,
-            child: _iconAction(
-              icon: AppIcons.notification,
-              tooltip: tooltip,
-              count: count,
-              onTap: _bell.toggle,
-            ),
-          ),
+  Widget _bellAction({required String tooltip, int count = 0}) => OverlayPortal(
+    controller: _bell,
+    overlayChildBuilder: _bellPanel,
+    child: CompositedTransformTarget(
+      link: _bellLink,
+      child: TapRegion(
+        groupId: _bellGroup,
+        child: _iconAction(
+          icon: AppIcons.notification,
+          tooltip: tooltip,
+          count: count,
+          onTap: _bell.toggle,
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _suggestionPanel(BuildContext context) => CompositedTransformFollower(
     link: _suggestLink,
@@ -237,7 +223,6 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                           onSubmit: (text) => _search(text),
                           onFill: _fill,
                           onRemoveHistory: _cubit.removeHistory,
-                          onOpenShop: _openShop,
                           onOpenUser: _openUser,
                           categories: matchCategories(
                             _categories,
@@ -427,7 +412,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                         for (final (label, path, go) in [
                           (l10n.feedsTitle, '/feeds', true),
                           (l10n.hotSaleTitle, '/hot-sale', false),
-                          (l10n.homeQuickTrustedShops, '/trusted-shops', false),
+                          (l10n.homeQuickPartners, '/partners', false),
                         ])
                           _NavLink(
                             label: label,
@@ -442,7 +427,10 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                     ),
                   ),
                 ),
-                _AccountMenu(location: widget.location),
+                _AccountMenu(
+                  location: widget.location,
+                  expandedGroups: widget.accountGroups,
+                ),
                 const SizedBox(width: 4),
                 _iconAction(
                   icon: AppIcons.favorite,
@@ -579,14 +567,13 @@ class _DesktopHeaderState extends State<DesktopHeader> {
 /// xu, gói thành viên, đang theo dõi, báo khi có hàng, ngôn ngữ, đăng xuất).
 /// Chưa đăng nhập thì là nút Đăng nhập.
 class _AccountMenu extends StatelessWidget {
-  const _AccountMenu({required this.location});
+  const _AccountMenu({required this.location, required this.expandedGroups});
   final String location;
+  final ValueNotifier<Map<int, bool>> expandedGroups;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
     final user = context.watchUser();
     if (user == null) {
       return _BarButton(
@@ -608,71 +595,23 @@ class _AccountMenu extends StatelessWidget {
         ),
       );
     }
-    MenuItemButton item(IconData icon, String label, VoidCallback onTap) =>
-        MenuItemButton(
-          leadingIcon: Icon(icon, size: 20),
-          onPressed: onTap,
-          style: MenuItemButton.styleFrom(
-            minimumSize: const Size(240, 44),
-            textStyle: const TextStyle(fontSize: 14),
-          ),
-          child: Text(label),
-        );
     return MenuAnchor(
       alignmentOffset: const Offset(0, 6),
       style: MenuStyle(
         backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(vertical: 6),
-        ),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
       ),
       menuChildren: [
-        item(
-          AppIcons.user,
-          t('Hồ sơ của tôi', 'My profile'),
-          () => context.push(profilePath(id: user.id, username: user.username)),
-        ),
-        item(
-          AppIcons.settings,
-          l10n.accountTitle,
-          () => context.go('/account'),
-        ),
-        item(
-          AppIcons.wallet,
-          t('Ví xu', 'Coin wallet'),
-          () => context.push('/credits'),
-        ),
-        item(
-          AppIcons.star,
-          t('Gói thành viên', 'Membership'),
-          () => context.push('/plans'),
-        ),
-        item(
-          AppIcons.following,
-          l10n.homeQuickFollowing,
-          () => context.push('/following'),
-        ),
-        item(
-          AppIcons.notification,
-          l10n.homeQuickWanted,
-          () => context.push('/wanted-alerts'),
-        ),
-        const Divider(height: 9),
-        item(
-          AppIcons.globe,
-          vi ? 'English' : 'Tiếng Việt',
-          () => context.read<LanguageBloc>().add(
-            ChangeLanguage(Locale(vi ? 'en' : 'vi')),
+        SizedBox(
+          width: 240,
+          child: DesktopAccountNavigation(
+            location: location,
+            expandedGroups: expandedGroups,
           ),
         ),
-        item(AppIcons.logout, l10n.accLogout, () async {
-          if (await confirmLogout(context) && context.mounted) {
-            context.read<AuthBloc>().add(LoggedOut());
-          }
-        }),
       ],
       builder: (context, controller, _) => _BarButton(
         tooltip: l10n.accountTitle,
@@ -699,7 +638,7 @@ class _AccountMenu extends StatelessWidget {
               ),
             ),
             const Icon(
-              Icons.expand_more,
+              AppIcons.chevronDown,
               size: 20,
               color: AppColors.textPrimary,
             ),

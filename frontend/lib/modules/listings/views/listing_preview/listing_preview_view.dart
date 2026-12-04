@@ -118,9 +118,9 @@ class ListingPreviewView extends StatelessWidget {
       context,
       title: l10n.displayDaysShortTitle,
       subtitle: l10n.displayDaysShortBody(state.creditsMissing),
-      icon: AppIcons.wallet,
+      icon: AppIcons.coin,
       options: [
-        AppSheetOption('topup', l10n.postingTopUp, icon: AppIcons.wallet),
+        AppSheetOption('topup', l10n.postingTopUp, icon: AppIcons.coin),
         AppSheetOption(
           'free',
           l10n.displayDaysUseFree(free),
@@ -387,7 +387,7 @@ class _PreviewSummary extends StatelessWidget {
                   : CurrencyFormatter.formatVnd(price, locale: locale),
               style: TextStyle(
                 fontSize: 26,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 color: draft.isFree ? AppColors.success : AppColors.error,
               ),
             ),
@@ -517,7 +517,7 @@ class _SectionTitle extends StatelessWidget {
         text,
         style: const TextStyle(
           fontSize: 18,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
       ),

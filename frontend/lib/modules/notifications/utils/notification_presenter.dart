@@ -5,8 +5,8 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/enums/notification_type.dart';
 import 'package:restore/data/models/notification_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/shop_posters/models/shop_poster.dart';
-import 'package:restore/modules/shop_posters/utils/poster_labels.dart';
+import 'package:restore/modules/partner_posters/models/partner_poster.dart';
+import 'package:restore/modules/partner_posters/utils/poster_labels.dart';
 
 /// Câu chữ, icon và màu của một thông báo theo loại.
 ///
@@ -46,13 +46,13 @@ class NotificationPresenter {
     NotificationType.planExpired => l10n.notifPlanExpiredTitle,
     NotificationType.posterApproved => l10n.notifPosterApprovedTitle,
     NotificationType.posterRejected => l10n.notifPosterRejectedTitle,
-    NotificationType.shopApproved => l10n.notifShopApprovedTitle,
-    NotificationType.shopRejected => l10n.notifShopRejectedTitle,
+    NotificationType.partnerApproved => l10n.notifPartnerApprovedTitle,
+    NotificationType.partnerRejected =>
+      _revoked(item)
+          ? l10n.notifPartnerRevokedTitle
+          : l10n.notifPartnerRejectedTitle,
     NotificationType.wantedAlertMatch => l10n.notifWantedMatchTitle,
-    NotificationType.newFollower =>
-      item.text('shopName') != null
-          ? l10n.notifShopFollowerTitle
-          : l10n.notifNewFollowerTitle,
+    NotificationType.newFollower => l10n.notifNewFollowerTitle,
     NotificationType.listingFavorited => l10n.notifFavoritedTitle,
     NotificationType.followedNewListing => l10n.notifFollowedListingTitle,
     NotificationType.savedListingPriceDrop => l10n.notifPriceDropTitle,
@@ -105,6 +105,9 @@ class NotificationPresenter {
   static bool _featured(NotificationModel item) =>
       item.text('kind') == 'FEATURED';
 
+  /// Admin thu hồi tư cách Đối tác (khác với từ chối hồ sơ)
+  static bool _revoked(NotificationModel item) => item.data['revoked'] == true;
+
   /// Lý do từ chối poster: nhãn theo mã (đa ngôn ngữ) kèm ghi chú của admin
   static String? _posterReason(AppLocalizations l10n, NotificationModel item) {
     final code = PosterRejectReason.fromApi(item.text('reasonCode'));
@@ -130,7 +133,7 @@ class NotificationPresenter {
     NotificationType.listingEditRejected,
     NotificationType.orderRejected,
     NotificationType.posterRejected,
-    NotificationType.shopRejected,
+    NotificationType.partnerRejected,
   };
 
   static String? _body(AppLocalizations l10n, NotificationModel item) {
@@ -141,7 +144,6 @@ class NotificationPresenter {
     final plan = item.text('planName') ?? item.text('packageName');
     final date = _date(item);
     final poster = item.text('posterTitle');
-    final shop = item.text('shopName');
     final comment = item.text('commentText');
     // Thông báo gộp: số người khác ngoài người mới nhất
     final others = ((item.number('count') ?? 1) - 1).clamp(0, 1 << 30).toInt();
@@ -208,16 +210,14 @@ class NotificationPresenter {
         l10n.notifPosterApprovedBody(poster),
       NotificationType.posterRejected when poster != null =>
         l10n.notifPosterRejectedBody(poster),
-      NotificationType.shopApproved when shop != null =>
-        l10n.notifShopApprovedBody(shop),
-      NotificationType.shopRejected when shop != null =>
-        l10n.notifShopRejectedBody(shop),
+      NotificationType.partnerApproved => l10n.notifPartnerApprovedBody,
+      NotificationType.partnerRejected =>
+        _revoked(item)
+            ? l10n.notifPartnerRevokedBody
+            : l10n.notifPartnerRejectedBody,
       NotificationType.wantedAlertMatch
           when title != null && item.text('alertKeywords') != null =>
         l10n.notifWantedMatchBody(title, item.text('alertKeywords')!),
-      NotificationType.newFollower
-          when name != null && item.text('shopName') != null =>
-        l10n.notifShopFollowerBody(name, item.text('shopName')!),
       NotificationType.newFollower when name != null =>
         l10n.notifNewFollowerBody(name),
       NotificationType.listingFavorited
@@ -226,9 +226,7 @@ class NotificationPresenter {
       NotificationType.listingFavorited when name != null && title != null =>
         l10n.notifFavoritedBody(name, title),
       NotificationType.followedNewListing when name != null && title != null =>
-        item.data['shop'] == true
-            ? l10n.notifFollowedShopListingBody(name, title)
-            : l10n.notifFollowedListingBody(name, title),
+        l10n.notifFollowedListingBody(name, title),
       NotificationType.savedListingPriceDrop when title != null => switch ((
         _price(item, 'oldPrice'),
         _price(item, 'price'),
@@ -278,8 +276,8 @@ class NotificationPresenter {
     NotificationType.planExpired => AppIcons.pro,
     NotificationType.posterApproved ||
     NotificationType.posterRejected => AppIcons.image,
-    NotificationType.shopApproved ||
-    NotificationType.shopRejected => AppIcons.store,
+    NotificationType.partnerApproved ||
+    NotificationType.partnerRejected => AppIcons.store,
     NotificationType.wantedAlertMatch => AppIcons.wantedAlert,
     NotificationType.newFollower => AppIcons.followUser,
     NotificationType.listingFavorited ||
@@ -303,13 +301,13 @@ class NotificationPresenter {
     NotificationType.creditTopupSuccess ||
     NotificationType.planActivated ||
     NotificationType.posterApproved ||
-    NotificationType.shopApproved => AppColors.success,
+    NotificationType.partnerApproved => AppColors.success,
     NotificationType.listingRejected ||
     NotificationType.listingRemoved ||
     NotificationType.creditTopupFailed ||
     NotificationType.orderRejected ||
     NotificationType.posterRejected ||
-    NotificationType.shopRejected ||
+    NotificationType.partnerRejected ||
     NotificationType.listingFavorited ||
     NotificationType.feedPostLiked ||
     NotificationType.feedCommentLiked => AppColors.error,

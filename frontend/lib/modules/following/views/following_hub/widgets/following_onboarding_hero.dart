@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/trusted_shop/models/followed_shop.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_logo.dart';
+import 'package:restore/modules/partners/models/followed_partner.dart';
+import 'package:restore/modules/partners/widgets/partner_avatar.dart';
 
 import 'following_palette.dart';
 
-/// Banner mời theo dõi shop khi chưa theo dõi shop nào: lời mời bên trái,
-/// logo vài shop gợi ý xoè ra bên phải, ba điều trang làm được ở dưới
+/// Banner mời theo dõi Đối tác khi chưa theo dõi Đối tác nào: lời mời bên trái,
+/// ảnh vài Đối tác gợi ý xoè ra bên phải, ba điều trang làm được ở dưới
 class FollowingOnboardingHero extends StatelessWidget {
   const FollowingOnboardingHero({super.key, required this.suggestions});
 
-  final List<ShopSuggestion> suggestions;
+  final List<PartnerSuggestion> suggestions;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +59,7 @@ class FollowingOnboardingHero extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 19,
                                 height: 1.25,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
                               ),
                             ),
@@ -129,11 +129,11 @@ class FollowingOnboardingHero extends StatelessWidget {
   }
 }
 
-/// Logo shop gợi ý xếp chồng, hơi nghiêng như một xấp thẻ
+/// Ảnh Đối tác gợi ý xếp chồng, hơi nghiêng như một xấp thẻ
 class _LogoFan extends StatelessWidget {
   const _LogoFan({required this.suggestions});
 
-  final List<ShopSuggestion> suggestions;
+  final List<PartnerSuggestion> suggestions;
 
   static const double _size = 50;
 
@@ -149,7 +149,10 @@ class _LogoFan extends StatelessWidget {
             top: [6.0, 0.0, 40.0][i],
             child: Transform.rotate(
               angle: [-0.12, 0.1, -0.02][i],
-              child: ShopLogo(shop: suggestions[i].item.shop, size: _size),
+              child: PartnerAvatar(
+                partner: suggestions[i].partner,
+                size: _size,
+              ),
             ),
           ),
       ],

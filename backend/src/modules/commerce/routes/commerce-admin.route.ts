@@ -55,20 +55,21 @@ commerceAdminRouter.get('/store-orders', manageStores, validate({ query: adminOr
 commerceAdminRouter.put('/store-packages/:id', manageStores, validate({ params: idParams, body: storePackageBody }), storeController.updatePackage);
 
 /**
- * Cấu hình Shop Professional: { id, monthlyPrice, minMonths, trialDays, businessDiscountPercent, updatedAt }
+ * Cấu hình Professional: { id, monthlyPrice, minMonths, businessDiscountPercent, posterActiveLimit, posterMonthlyLimit, posterHomeSlots, posterPrice3d, posterPrice7d, posterPrice14d, updatedAt }
  */
 commerceAdminRouter.get('/professional-config', manageStores, pricingController.getProfessionalConfig);
 
 /**
- * Sửa cấu hình Shop Professional, ghi AdminAudit. Giá và thời hạn áp dụng cho lần mua mới; hạn mức poster áp dụng cho lần gửi tiếp theo.
+ * Sửa cấu hình Professional, ghi AdminAudit. Giá và thời hạn áp dụng cho lần mua mới; hạn mức và giá poster áp dụng cho lần gửi tiếp theo.
  *
  * Body:
  *  - monthlyPrice: string - VND mỗi tháng
  *  - minMonths: number (1-36) - số tháng trả trước tối thiểu
- *  - trialDays: number (0-365) - số ngày dùng thử
- *  - posterActiveLimit?: number (0-1000) - poster cùng lúc, 0 = tắt gửi
- *  - posterMonthlyLimit?: number (0-10000) - poster gửi mỗi tháng, 0 = tắt gửi
  *  - businessDiscountPercent: number (0-100) - % giảm khi mua gói Business
+ *  - posterActiveLimit?: number (0-2) - poster cùng lúc mỗi Đối tác, 0 = tắt gửi
+ *  - posterMonthlyLimit?: number (0-4) - poster gửi mỗi tháng mỗi Đối tác, 0 = tắt gửi
+ *  - posterHomeSlots?: number (0-5) - poster Đối tác chạy cùng lúc ở banner trang chủ, 0 = tắt nhận poster mới
+ *  - posterPrice3d?, posterPrice7d?, posterPrice14d?: number (xu) - giá gói poster 3 / 7 / 14 ngày
  */
 commerceAdminRouter.put('/professional-config', manageStores, validate({ body: professionalConfigBody }), pricingController.updateProfessionalConfig);
 

@@ -21,6 +21,9 @@ abstract class PromotionRepository {
 
   Future<ListingPromotion> overview(String listingId);
 
+  /// Tin của mình đang ở trang mấy của danh mục; null khi tin không hiển thị
+  Future<ListingPlacement?> placement(String listingId);
+
   /// Gia hạn tin thêm [days] ngày bằng xu (lỗi ném
   /// `AccountListingActionException`, VD NOT_ENOUGH_CREDITS, EXTEND_TOO_LONG)
   Future<void> extend(String listingId, int days);
@@ -36,7 +39,8 @@ abstract class PromotionRepository {
 }
 
 /// Gọi backend:
-/// - `GET /listings/promotions`, `GET /listings/:id/promotion`
+/// - `GET /listings/promotions`, `GET /listings/:id/promotion`,
+///   `GET /listings/:id/placement`
 /// - `POST /listings/:id/boost`, `POST /listings/:id/feature { packageId }`
 /// - `POST /listings/:id/extend { days }`, `GET /listings/posting-quota`
 class ApiPromotionRepository implements PromotionRepository {
@@ -78,6 +82,17 @@ class ApiPromotionRepository implements PromotionRepository {
     final data = response.data?['data'];
     if (data is! Map) throw const FormatException('Missing promotion data');
     return ListingPromotion.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<ListingPlacement?> placement(String listingId) async {
+    final response = await _apiClient.dio.get<Map<String, dynamic>>(
+      '/listings/${Uri.encodeComponent(listingId)}/placement',
+    );
+    final data = response.data?['data'];
+    return data is Map
+        ? ListingPlacement.fromJson(Map<String, dynamic>.from(data))
+        : null;
   }
 
   @override
@@ -249,8 +264,30 @@ class MockPromotionRepository implements PromotionRepository {
           ),
       ],
       history: List.unmodifiable(_history),
+      // Đang đẩy / Spotlight thì lên trang đầu, không thì nằm trang 4
+      placement:
+          _running(PromotionKind.bump) != null ||
+              _running(PromotionKind.featured) != null
+          ? const ListingPlacement(
+              categoryName: 'Điện thoại',
+              rank: 2,
+              total: 58,
+              page: 1,
+              pages: 6,
+            )
+          : const ListingPlacement(
+              categoryName: 'Điện thoại',
+              rank: 37,
+              total: 58,
+              page: 4,
+              pages: 6,
+            ),
     );
   }
+
+  @override
+  Future<ListingPlacement?> placement(String listingId) async =>
+      (await overview(listingId)).placement;
 
   @override
   Future<BoostResult> boost(String listingId, {int days = 1}) async {

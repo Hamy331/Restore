@@ -7,7 +7,6 @@ import { startAccountStatusJob } from './jobs/account-status.job.js';
 import { startListingExpiryJob } from './jobs/listing-expiry.job.js';
 import { startNotificationPushJob } from './jobs/notification-push.job.js';
 import { startWalletReminderJob } from './jobs/wallet-reminder.job.js';
-import { startZaloPayQueryJob } from './jobs/zalopay-query.job.js';
 import { startTradeJob } from './jobs/trade.job.js';
 
 import { startRagCleanupJob } from './jobs/rag-cleanup.job.js';
@@ -21,7 +20,6 @@ startAccountStatusJob();
 startListingExpiryJob();
 startNotificationPushJob();
 startWalletReminderJob();
-startZaloPayQueryJob();
 startTradeJob();
 startRagCleanupJob();
 startListingAiIndexJob();

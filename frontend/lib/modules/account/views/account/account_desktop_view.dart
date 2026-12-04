@@ -6,17 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/views/my_reviews/my_reviews_view.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
-import 'package:restore/modules/credits/views/credit_wallet/credit_wallet_view.dart';
-import 'package:restore/modules/listings/models/create_listing_step.dart';
-import 'package:restore/modules/plans/views/plans/plans_view.dart';
-import 'package:restore/modules/my_shop/views/my_shop/widgets/professional_status_card.dart';
-import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
-import 'package:restore/shared/widgets/app_image_icon.dart';
+import 'package:restore/modules/professional/widgets/professional_status_card.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
 
 import '../../../feeds/bloc/feeds/feeds_cubit.dart';
 import '../../../feeds/repositories/feeds_repository.dart';
@@ -35,7 +30,7 @@ import 'widgets/my_account_header.dart';
 enum _Section { listings, posts }
 
 /// Trang "Hồ sơ của tôi" trên web desktop, nằm bên phải menu Tài khoản
-/// (AccountDesktopShell): thông tin hồ sơ, ví / gói, tin đăng và bài viết.
+/// (AccountDesktopShell): thông tin hồ sơ, tin đăng và bài viết.
 class AccountDesktopView extends StatefulWidget {
   const AccountDesktopView({super.key});
 
@@ -172,7 +167,6 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                                   ),
                             onRatingTap: () =>
                                 context.push(MyReviewsView.ratingsPath),
-                            onBioTap: _openEditProfile,
                             onFollowingTap: profile == null
                                 ? null
                                 : () => _openFollows(
@@ -199,79 +193,11 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
                                   ),
                                 ),
                           ),
-                        const SizedBox(height: 24),
-                        // Ví xu, gói tài khoản, đăng tin: ba ô cao bằng nhau dù
-                        // chữ mô tả xuống một hay hai dòng
-                        // Khung hẹp (tablet): ba ô xếp dọc cho khỏi bóp chữ
-                        LayoutBuilder(
-                          builder: (context, box) {
-                            final cards = <Widget>[
-                              _QuickCard(
-                                image: AppImages.uiIcons.coin,
-                                fallback: AppIcons.wallet,
-                                title: l.accCoins,
-                                subtitle: t(
-                                  'Nạp xu, đẩy tin, Spotlight',
-                                  'Top up, boost, Spotlight',
-                                ),
-                                onTap: () =>
-                                    context.push(CreditWalletView.path),
-                              ),
-                              _QuickCard(
-                                image: AppImages.uiIcons.crown,
-                                fallback: AppIcons.pro,
-                                title: l.accProPlan,
-                                subtitle: t(
-                                  'Nâng cấp để đăng nhiều tin hơn',
-                                  'Upgrade for more listings',
-                                ),
-                                onTap: () => context.push(PlansView.path),
-                              ),
-                              _QuickCard(
-                                image: AppImages.uiIcons.post,
-                                fallback: AppIcons.post,
-                                title: t('Đăng tin mới', 'New listing'),
-                                subtitle: t(
-                                  'Bán hoặc trao đổi món đồ của bạn',
-                                  'Sell or swap an item',
-                                ),
-                                onTap: () => context.push(
-                                  CreateListingStep.category.path,
-                                ),
-                              ),
-                            ];
-                            if (box.maxWidth < 620) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (final card in cards) ...[
-                                    card,
-                                    if (card != cards.last)
-                                      const SizedBox(height: 10),
-                                  ],
-                                ],
-                              );
-                            }
-                            return IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (final card in cards) ...[
-                                    Expanded(child: card),
-                                    if (card != cards.last)
-                                      const SizedBox(width: 14),
-                                  ],
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 26),
+                        const SizedBox(height: 20),
                         if (profile != null)
                           ProfessionalStatusCard(
                             key: const ValueKey('account-professional'),
                             access: profile.professional,
-                            hasShop: profile.shopStatus != null,
                             onOpen: () async {
                               await context.push(ProfessionalView.path);
                               if (context.mounted) await userCubit.load();
@@ -320,75 +246,6 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
       ),
     );
   }
-}
-
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({
-    required this.image,
-    required this.fallback,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final String image;
-  final IconData fallback;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.cream,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-      side: const BorderSide(color: AppColors.border),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            AppImageIcon(image, size: 44, fallback: fallback),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              AppIcons.chevronRight,
-              size: 18,
-              color: AppColors.primaryDark,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _SectionTab extends StatelessWidget {

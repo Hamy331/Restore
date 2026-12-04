@@ -14,7 +14,7 @@ import { notificationRouter } from './modules/notifications/index.js';
 import { chatRouter } from './modules/chat/index.js';
 import { feedRouter } from './modules/feeds/index.js';
 import { mediaRouter } from './modules/media/routes/media.route.js';
-import { shopRouter } from './modules/shops/index.js';
+import { partnerRouter } from './modules/partners/index.js';
 import { aiFeaturesRouter, assistantRouter, ragRouter } from './modules/ai/index.js';
 
 /** Toàn bộ API, gắn dưới tiền tố /api/v1 trong app.ts. */
@@ -31,7 +31,7 @@ apiRouter.use('/wanted-alerts', wantedAlertRouter);
 apiRouter.use('/notifications', notificationRouter);
 
 apiRouter.use('/stores', storeRouter);
-apiRouter.use('/shops', shopRouter);
+apiRouter.use('/partners', partnerRouter);
 apiRouter.use('/promotions', promotionRouter);
 apiRouter.use('/credits', creditRouter);
 apiRouter.use('/payments', paymentRouter);

@@ -36,7 +36,11 @@ class HomeCategoryStrip extends StatelessWidget {
             return _StripItem(
               label: AppLocalizations.of(context)!.homeLikesTitle,
               onTap: likes,
-              icon: const Icon(AppIcons.favorite, size: 28, color: AppColors.error),
+              icon: const Icon(
+                AppIcons.favorite,
+                size: 28,
+                color: AppColors.error,
+              ),
             );
           }
           final category = categories[index - (likes == null ? 0 : 1)];

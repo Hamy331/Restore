@@ -7,24 +7,24 @@ class HomeMockData {
   static const String _lamp = 'assets/images/marketplace/listing-lamp.png';
   static const String _chair = 'assets/images/marketplace/listing-chair.png';
 
-  /// Banner trang chủ (ảnh 1200 × 600). Banner sự kiện của shop uy tín đã được
-  /// admin duyệt đứng đầu, bấm vào mở trang Shop uy tín rồi vào thẳng shop.
-  /// Banner của app chưa có ảnh nên để imageUrl null, app hiện khung trống.
+  /// Banner admin trên trang chủ (ảnh 1200 × 600); poster Đối tác (nhãn "Tài
+  /// trợ") đứng sau các banner này. Banner chưa có ảnh để imageUrl null, app
+  /// hiện khung trống.
   static final List<Map<String, dynamic>> banners = [
     {
-      'id': 'banner-shop-kodo',
+      'id': 'banner-partners-week',
       'imageUrl': 'assets/images/banners/banner-kodo-week.jpg',
-      'route': '/trusted-shops?shop=shop_kodo',
+      'route': '/partners',
     },
     {
-      'id': 'banner-shop-lumi',
+      'id': 'banner-super-sale',
       'imageUrl': 'assets/images/banners/banner-super-sale.jpg',
-      'route': '/trusted-shops?shop=shop_lumi',
+      'route': '/partners',
     },
     {
-      'id': 'banner-shop-mirai',
+      'id': 'banner-black-friday',
       'imageUrl': 'assets/images/banners/banner-black-friday.jpg',
-      'route': '/trusted-shops?shop=shop_mirai',
+      'route': '/partners',
     },
     {'id': 'banner-1', 'imageUrl': null, 'route': '/create-listing/category'},
     {'id': 'banner-2', 'imageUrl': null, 'route': null},

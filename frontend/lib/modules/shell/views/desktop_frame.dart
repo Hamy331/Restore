@@ -11,7 +11,7 @@ import 'package:restore/modules/ai/services/ai_features.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
-import 'package:restore/modules/my_shop/utils/shop_session.dart';
+import 'package:restore/modules/partners/utils/seller_session.dart';
 import 'package:restore/modules/plans/utils/plan_session.dart';
 import 'package:restore/shared/widgets/desktop/desktop_footer.dart';
 import 'package:restore/shared/widgets/desktop/desktop_header.dart';
@@ -36,7 +36,7 @@ enum DesktopPageKind {
 DesktopPageKind desktopPageKindOf(String path, {String? userId}) {
   if (path == '/home' ||
       path == '/feeds' ||
-      path == '/trusted-shops' ||
+      path == '/partners' ||
       path.startsWith('/categories/') ||
       path.startsWith('/listings/')) {
     return DesktopPageKind.wide;
@@ -85,18 +85,23 @@ class _DesktopFrameState extends State<DesktopFrame> {
   bool _desktop = false;
   bool _inboxUpdateScheduled = false;
   AppLifecycleState? _appState;
+  String? _sellerUserId;
+  final _sidebarGroups = ValueNotifier<Map<int, bool>>(const {});
+  final _avatarMenuGroups = ValueNotifier<Map<int, bool>>(const {});
 
   @override
   void initState() {
     super.initState();
-    // Gói thật và trạng thái cửa hàng của tài khoản cho menu nút giữa
+    // Gói thật và nhãn người bán của tài khoản cho menu nút giữa
     unawaited(PlanSession.refresh());
-    unawaited(ShopSession.refresh());
     _badges = ShellBadgesCubit(chatRepository: _repository)..refresh();
     _appState = WidgetsBinding.instance.lifecycleState;
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
         _appState = state;
+        if (state == AppLifecycleState.resumed) {
+          unawaited(SellerSession.refresh(_sellerUserId));
+        }
         if (_appVisible) {
           _scheduleInboxUpdate();
         } else {
@@ -141,6 +146,11 @@ class _DesktopFrameState extends State<DesktopFrame> {
   void didUpdateWidget(DesktopFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location &&
+        (widget.location == '/partner' ||
+            oldWidget.location == '/professional')) {
+      unawaited(SellerSession.refresh(_sellerUserId));
+    }
+    if (oldWidget.location != widget.location &&
         widget.location.startsWith('/messages')) {
       // Đã sang trang Tin nhắn đầy đủ thì thu cửa sổ nổi lại
       _chat.close();
@@ -153,19 +163,31 @@ class _DesktopFrameState extends State<DesktopFrame> {
     _chat.removeListener(_scheduleInboxUpdate);
     _chat.dispose();
     _badges.close();
+    _sidebarGroups.dispose();
+    _avatarMenuGroups.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final userId = context.watchUser()?.id;
+    if (_sellerUserId != userId) {
+      _sellerUserId = userId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _sellerUserId == userId) {
+          _sidebarGroups.value = const {};
+          _avatarMenuGroups.value = const {};
+          unawaited(SellerSession.refresh(userId));
+        }
+      });
+    }
     return BlocProvider.value(
       value: _badges,
       child: DesktopChatScope(
         controller: _chat,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            _desktop = constraints.maxWidth >= AppDimesions.desktopWidth;
+            _desktop = AppDimesions.isDesktopWidth(constraints.maxWidth);
             _scheduleInboxUpdate();
             if (!_desktop) return widget.child;
             final location = widget.location;
@@ -174,6 +196,7 @@ class _DesktopFrameState extends State<DesktopFrame> {
               DesktopPageKind.wide => widget.child,
               DesktopPageKind.account => AccountDesktopShell(
                 location: location,
+                expandedGroups: _sidebarGroups,
                 child: widget.child,
               ),
               DesktopPageKind.narrow => _NarrowPage(child: widget.child),
@@ -182,12 +205,13 @@ class _DesktopFrameState extends State<DesktopFrame> {
             // và Tin nhắn (khung chat cao hết màn hình) thì không thêm
             final body = _hasOwnFooter(location) ? page : _WithFooter(page);
             return Material(
-              color: AppColors.fill,
+              color: AppColors.background,
               child: Column(
                 children: [
                   BlocBuilder<ShellBadgesCubit, int>(
                     builder: (context, unread) => DesktopHeader(
                       location: location,
+                      accountGroups: _avatarMenuGroups,
                       listingSearchQuery: widget.listingSearchQuery,
                       unreadMessages: unread,
                       onMessagesTap: _chat.toggle,
@@ -244,7 +268,7 @@ class _NarrowPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.fill,
+    color: AppColors.background,
     child: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(

@@ -81,7 +81,7 @@ class BoostListingCubit extends Cubit<BoostListingState>
     Future<void> Function() action,
   ) async {
     if (state.busy) return null;
-    emit(state.copyWith(busy: true));
+    emit(state.copyWith(busyKind: () => kind));
     PromotionOutcome outcome;
     try {
       await action();
@@ -103,7 +103,7 @@ class BoostListingCubit extends Cubit<BoostListingState>
       outcome = const PromotionFailed();
     }
     await _reload();
-    emit(state.copyWith(busy: false));
+    emit(state.copyWith(busyKind: () => null));
     return outcome;
   }
 

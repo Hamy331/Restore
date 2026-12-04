@@ -11,7 +11,9 @@ class HomeSearchHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onTap;
   final String areaName;
   final String areaTooltip;
-  final VoidCallback onAreaTap;
+
+  /// Nhận context của nút khu vực để bảng chọn mở ngay dưới nút
+  final ValueChanged<BuildContext> onAreaTap;
 
   HomeSearchHeaderDelegate({
     required this.hintText,
@@ -83,41 +85,43 @@ class HomeSearchHeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
                 Container(width: 1, height: 22, color: AppColors.border),
-                Tooltip(
-                  message: areaTooltip,
-                  child: InkWell(
-                    onTap: onAreaTap,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 150),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              AppIcons.location,
-                              size: 17,
-                              color: AppColors.textPrimary,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                areaName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                Builder(
+                  builder: (anchor) => Tooltip(
+                    message: areaTooltip,
+                    child: InkWell(
+                      onTap: () => onAreaTap(anchor),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 150),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                AppIcons.location,
+                                size: 17,
+                                color: AppColors.textPrimary,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  areaName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(
-                              AppIcons.chevronDown,
-                              size: 16,
-                              color: AppColors.textPrimary,
-                            ),
-                          ],
+                              const Icon(
+                                AppIcons.chevronDown,
+                                size: 16,
+                                color: AppColors.textPrimary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

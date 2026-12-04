@@ -1,5 +1,5 @@
-/** Khoá của cổng thanh toán (SePay, ZaloPay): không bao giờ để lọt vào log */
-const PAYMENT_SECRETS = ['SEPAY_API_TOKEN', 'SEPAY_WEBHOOK_SECRET', 'SEPAY_WEBHOOK_API_KEY', 'ZALOPAY_KEY1', 'ZALOPAY_KEY2'];
+/** Khoá SePay: không bao giờ để lọt vào log */
+const PAYMENT_SECRETS = ['SEPAY_API_TOKEN', 'SEPAY_WEBHOOK_SECRET', 'SEPAY_WEBHOOK_API_KEY'];
 
 /** Best-effort redaction before persistence, provider calls and application logs. */
 export function redact(text: string): string {

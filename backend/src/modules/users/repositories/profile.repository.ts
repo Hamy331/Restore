@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
-import { shopDisplayName } from '../../shops/shop-name.js';
+import { listRunningPostersOf, partnerWhere, sellerBadges, sellerBadgeSelect } from '../../partners/index.js';
 
 export const profileSelect = {
   id: true, fullName: true, username: true, avatarUrl: true, bio: true, status: true,
@@ -8,12 +8,9 @@ export const profileSelect = {
   _count: { select: { followers: true, following: true } },
 } satisfies Prisma.UserSelect;
 
-/** Số shop uy tín [id] đang theo dõi (theo dõi shop = theo dõi chủ shop, nên nằm trong số "đang theo dõi") */
-export const countFollowedShops = (id: string) =>
-  prisma.userFollow.count({
-    where: { followerId: id, following: { status: 'ACTIVE', shop: { is: { verificationType: { not: null } } } } },
-  });
-
+/** Số Đối tác (đang hiệu lực) [id] đang theo dõi; cũng nằm trong số "đang theo dõi" */
+export const countFollowedPartners = (id: string) =>
+  prisma.userFollow.count({ where: { followerId: id, following: partnerWhere(new Date()) } });
 
 export const findProfile = (id: string) =>
   prisma.user.findUnique({ where: { id }, select: profileSelect });
@@ -26,11 +23,8 @@ export async function findStorefront(id: string, viewerId: string) {
         ...profileSelect,
         followers: { where: { followerId: viewerId }, select: { followerId: true } },
         storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
-        shop: { select: {
-          id: true, name: true, address: true, logoUrl: true, coverUrl: true, description: true,
-          verificationType: true, status: true, openingHours: true,
-          contactPhone: true, businessEmail: true, website: true,
-        } },
+        coverUrl: true,
+        ...sellerBadgeSelect,
       },
     }),
     prisma.listing.groupBy({ by: ['status'], where: { ownerId: id, status: { in: ['AVAILABLE', 'SOLD'] } }, _count: true }),
@@ -40,20 +34,13 @@ export async function findStorefront(id: string, viewerId: string) {
   const now = new Date();
   const sub = user.storeSubscription;
   const tier = sub && sub.startsAt <= now && now < sub.endsAt ? sub.package.tier : 'PERSONAL';
-  const shop = user.shop;
-  // Cửa hàng (Đối tác) hiện lên trang cá nhân khi đã duyệt hoặc đã xác minh, không phụ thuộc gói tài khoản
-  const branding = shop && (shop.verificationType || shop.status === 'APPROVED') ? {
-    id: shop.id, name: shopDisplayName(shop.name, user.fullName), address: shop.address, logoUrl: shop.logoUrl,
-    coverUrl: shop.coverUrl, description: shop.description, verified: !!shop.verificationType,
-    verificationType: shop.verificationType, openingHours: shop.openingHours,
-    businessEmail: shop.businessEmail, website: shop.website,
-    // Theo dõi shop = theo dõi chủ shop: dùng chung số người theo dõi và trạng thái của chủ shop
-    followerCount: user._count.followers, isFollowing: user.followers.length > 0,
-  } : null;
-  const listingCount = count('AVAILABLE');
-  return { user, storefront: { tier, shop: branding, listingCount, soldCount: count('SOLD'),
-    // Chỉ số liên hệ riêng mà shop tự khai; không bao giờ lộ số cá nhân của chủ tài khoản
-    phone: branding && shop?.contactPhone ? shop.contactPhone : null } };
+  const badges = sellerBadges(user, now);
+  // Ảnh bìa và dải poster chỉ hiện khi đang là người bán Professional / Đối tác
+  const posters = badges.isPartner ? await listRunningPostersOf(id, now) : [];
+  return { user, storefront: {
+    tier, ...badges, coverUrl: badges.isProfessional ? user.coverUrl : null, posters,
+    listingCount: count('AVAILABLE'), soldCount: count('SOLD'),
+  } };
 }
 
 export const findFollow = (id: string, viewerId: string) =>

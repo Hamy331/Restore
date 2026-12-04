@@ -71,10 +71,13 @@ export async function autoExtendDueListings() {
   return 0;
 }
 
-/** Trừ hẳn [price] xu cho tin không cần duyệt lại (kích hoạt lại, gia hạn) */
-export async function spendForListing(tx: Db, userId: string, listingId: string, price: number, note: string) {
+/**
+ * Trừ hẳn [price] xu cho tin không cần duyệt lại (kích hoạt lại, gia hạn, đẩy tin, Spotlight).
+ * [purpose] là việc đang làm, hiện trong lỗi thiếu xu: "Cần N xu để [purpose]".
+ */
+export async function spendForListing(tx: Db, userId: string, listingId: string, price: number, note: string, purpose: string) {
   if (price <= 0) return;
-  await holdForListing(tx, { userId, listingId, amount: price, note: note.slice(0, 200) });
+  await holdForListing(tx, { userId, listingId, amount: price, note: note.slice(0, 200), purpose });
   await captureListingHold(tx, listingId);
 }
 

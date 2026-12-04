@@ -4,10 +4,12 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_local_image.dart';
+import '../../../shared/widgets/listing/listing_partner_badge.dart';
 import '../bloc/feeds/feeds_cubit.dart';
 import '../models/feed_models.dart';
 import 'feed_comments_sheet.dart';
 import 'feed_image_viewer.dart';
+import '../../../shared/widgets/gallery/app_photo_viewer.dart';
 import 'feed_shared.dart';
 
 /// Mở trang hồ sơ của tác giả; bài của mình thì về tab Tài khoản.
@@ -145,9 +147,18 @@ class FeedPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final name = post.author.name.isEmpty && post.isMine
+    final author = post.author;
+    final name = author.name.isEmpty && post.isMine
         ? l.feedYourName
-        : post.author.name;
+        : author.name;
+    final badge = author.isAdmin
+        ? const _AdminTag()
+        : author.isPartner || author.isProfessional
+        ? SellerBadge(
+            isProfessional: author.isProfessional,
+            isPartner: author.isPartner,
+          )
+        : null;
     // Trên trang hồ sơ, bài nào cũng là của người đang xem nên không mở lại.
     final onAuthorTap = cubit.authorId == null
         ? () => openFeedAuthor(context, post)
@@ -176,18 +187,40 @@ class FeedPostCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: GestureDetector(
-                          onTap: onAuthorTap,
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: LayoutBuilder(
+                            builder: (context, box) => Row(
+                              children: [
+                                Flexible(
+                                  child: GestureDetector(
+                                    onTap: onAuthorTap,
+                                    child: Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            color: AppColors.textPrimary,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
                                 ),
+                                if (badge != null) ...[
+                                  const SizedBox(width: 8),
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: box.maxWidth * 0.65,
+                                    ),
+                                    child: badge,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -213,11 +246,6 @@ class FeedPostCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (post.author.shopName != null || post.author.isAdmin)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: _AuthorTag(author: post.author),
-                    ),
                   if (post.text.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -234,7 +262,9 @@ class FeedPostCard extends StatelessWidget {
                         heroTag: 'feed-image-${post.id}',
                       ),
                       child: Hero(
-                        tag: 'feed-image-${post.id}',
+                        tag: appGalleryHeroTag('feed-image-${post.id}', 0),
+                        flightShuttleBuilder: (_, animation, _, _, _) =>
+                            appGalleryHeroShuttle(post.image!, animation),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: ConstrainedBox(
@@ -350,18 +380,13 @@ class _LikePill extends StatelessWidget {
   }
 }
 
-/// Nhãn dưới tên tác giả: "Shop · tên shop" cho cửa hàng Đối tác, "Admin RoundStore" cho admin
-class _AuthorTag extends StatelessWidget {
-  const _AuthorTag({required this.author});
-  final FeedUser author;
+class _AdminTag extends StatelessWidget {
+  const _AdminTag();
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final shop = author.shopName;
-    final color = shop != null
-        ? const Color(0xFFE8590C)
-        : AppColors.actionPrimary;
+    const color = AppColors.actionPrimary;
     return Container(
       key: const ValueKey('feed-author-tag'),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -372,15 +397,11 @@ class _AuthorTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            shop != null ? AppIcons.store : AppIcons.verified,
-            size: 12,
-            color: color,
-          ),
+          const Icon(AppIcons.shield, size: 12, color: color),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              shop != null ? l.feedShopTag(shop) : l.feedAdminTag,
+              l.feedAdminTag,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

@@ -43,6 +43,7 @@ bool isPublicRoute(String path) {
 /// Toàn bộ điều hướng theo trạng thái đăng nhập (router gọi lại mỗi khi AuthBloc đổi state).
 ///
 /// - Đang khôi phục phiên: giữ ở /splash, nhớ trang đang định vào trong `?from=`.
+/// - Mở app từ đầu: vào /home sau khi kiểm tra phiên, cả khi chưa đăng nhập.
 /// - Chưa đăng nhập mà vào trang cần tài khoản: sang /login?from=..., đăng nhập
 ///   xong quay lại đúng trang đó.
 /// - Đã đăng nhập mà ở trang dành cho khách: về `from` hoặc /home.
@@ -64,9 +65,7 @@ String? authRouteRedirect(AuthState authState, Uri uri) {
 
   // Chưa đăng nhập
   if (path == splashPath) {
-    return from != null && isPublicRoute(Uri.parse(from).path)
-        ? from
-        : '/welcome';
+    return from != null && isPublicRoute(Uri.parse(from).path) ? from : '/home';
   }
   if (!isPublicRoute(path)) return _withFrom('/login', uri.toString());
   return null;

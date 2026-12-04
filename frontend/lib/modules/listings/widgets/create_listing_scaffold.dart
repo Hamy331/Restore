@@ -116,7 +116,7 @@ class CreateListingScaffold extends StatelessWidget {
           if (!didPop && !busy) closeCreateListingFlow(context);
         },
         child: Scaffold(
-          backgroundColor: desktop ? AppColors.fill : AppColors.background,
+          backgroundColor: AppColors.background,
           body: SafeArea(
             bottom: false,
             child: Column(
@@ -350,7 +350,7 @@ class _Body extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 26,
                 height: 1.2,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.4,
                 color: AppColors.textPrimary,
               ),
@@ -415,7 +415,7 @@ class CreateListingBottomBar extends StatelessWidget {
                         l10n.back,
                         style: const TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -442,7 +442,7 @@ class CreateListingBottomBar extends StatelessWidget {
                         primaryLabel,
                         style: const TextStyle(
                           fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
               ),

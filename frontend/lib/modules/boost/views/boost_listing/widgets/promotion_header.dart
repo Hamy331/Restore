@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
-import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/shared/widgets/app_image_icon.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
@@ -11,18 +8,16 @@ import '../../../models/listing_promotion.dart';
 import 'promotion_section.dart';
 import 'promotion_thumb.dart';
 
-/// Tin đang quảng bá (ảnh, tên, giá, nhãn đang chạy) và số xu trong ví
+/// Tin đang quảng bá: ảnh, tên, giá và nhãn quảng bá đang chạy
 class PromotionHeader extends StatelessWidget {
   const PromotionHeader({
     super.key,
     required this.promotion,
     required this.now,
-    required this.onTopUp,
   });
 
   final ListingPromotion promotion;
   final DateTime now;
-  final VoidCallback onTopUp;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +55,7 @@ class PromotionHeader extends StatelessWidget {
                         CreditFormat.vnd(context, price),
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.primaryDark,
                         ),
                       ),
@@ -89,29 +84,6 @@ class PromotionHeader extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-          const Divider(height: 24),
-          Row(
-            children: [
-              AppImageIcon(
-                AppImages.uiIcons.wallet,
-                size: 22,
-                fallback: AppIcons.wallet,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l.postingPayBalance(promotion.available),
-                  key: const ValueKey('promo-balance'),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              TextButton(onPressed: onTopUp, child: Text(l.postingTopUp)),
             ],
           ),
         ],

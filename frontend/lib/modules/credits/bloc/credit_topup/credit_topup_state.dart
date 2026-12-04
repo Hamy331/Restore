@@ -30,7 +30,7 @@ class CreditTopupState extends Equatable {
     this.loadStatus = TopupLoadStatus.loading,
     this.packages = const [],
     this.selectedId,
-    this.method = CreditPayMethod.zaloPay,
+    this.method = CreditPayMethod.vietQr,
     this.agreed = false,
     this.busy = false,
     this.order,

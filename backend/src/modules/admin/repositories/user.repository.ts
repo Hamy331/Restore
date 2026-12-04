@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { adminUserSelect } from '../../users/index.js';
+import { sellerBadgeSelect } from '../../partners/index.js';
 import { MEMBER_TYPES, type MemberType } from '../admin.type.js';
 
 /** Điều kiện lọc theo phân loại; gói hết hạn tính là Cá nhân */
@@ -15,7 +16,7 @@ function typeWhere(type: MemberType | undefined, now: Date): Prisma.UserWhereInp
 
 /**
  * Thành viên, tìm theo họ tên hoặc email; mới đăng ký trước.
- * Không có type: chỉ role USER (như cũ). details: thêm sđt, số tin, gói đang dùng, shop.
+ * Không có type: chỉ role USER (như cũ). details: thêm sđt, số tin, gói đang dùng, nhãn Professional / Đối tác.
  */
 export function findMemberPage(
   q: { name: string; email: string } | undefined,
@@ -34,7 +35,7 @@ export function findMemberPage(
   const extra = details ? {
     phone: true, _count: { select: { listings: true } },
     storeSubscription: { select: { endsAt: true, package: { select: { tier: true } } } },
-    shop: { select: { name: true, verificationType: true } },
+    ...sellerBadgeSelect,
   } : {};
   // Promise.all thay $transaction: chạy song song trên pool thay vì lần lượt trong một giao dịch
   return Promise.all([

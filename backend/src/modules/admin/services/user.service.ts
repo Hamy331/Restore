@@ -6,7 +6,7 @@ import { sanctionUser } from '../../users/index.js';
 import type { UserActionInput, UserListQuery } from '../admin.dto.js';
 import type { AuthUser } from '../../auth/repositories/auth.repository.js';
 import * as userRepository from '../repositories/user.repository.js';
-import { shopDisplayName } from '../../shops/shop-name.js';
+import { sellerBadges, type SellerBadgeRecord } from '../../partners/index.js';
 
 /** Hồ sơ của admin đang đăng nhập, từ bản ghi middleware xác thực đã đọc (không truy vấn lại) */
 export function getSelf({ id, email, fullName, username, role, status, suspendedUntil, updatedAt, createdAt }: AuthUser) {
@@ -15,24 +15,25 @@ export function getSelf({ id, email, fullName, username, role, status, suspended
 
 /** Thành viên, 25 mỗi trang */
 export async function listMembers({ q, status, page, details, type }: UserListQuery, now = new Date()) {
-  // details (bảng quản trị web): gói đang dùng planTier (hết hạn = PERSONAL), shop, số tài khoản mỗi phân loại; đếm song song với trang
+  // details (bảng quản trị web): gói đang dùng planTier (hết hạn = PERSONAL), isProfessional / isPartner, số tài khoản mỗi phân loại; đếm song song với trang
   const [[items, total], counts] = await Promise.all([
     userRepository.findMemberPage(q, status, (page - 1) * ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZE, details, type, now),
     details ? userRepository.countMemberTypes(q, status, now) : undefined,
   ]);
   if (!details) return { items, total, page };
   return {
-    items: items.map(({ storeSubscription: subscription, shop: rawShop, ...member }) => {
-      const storeSubscription = subscription as { endsAt: Date; package: { tier: string } } | null | undefined;
-      const shop = rawShop as { name: string; verificationType: string | null } | null | undefined;
-      const active = !!storeSubscription && storeSubscription.endsAt > now;
-      return {
-        ...member,
-        planTier: active ? storeSubscription!.package.tier : 'PERSONAL',
-        planEndsAt: active ? storeSubscription!.endsAt : null,
-        shop: shop ? { name: shopDisplayName(shop.name, member.fullName), verified: shop.verificationType !== null } : null,
-      };
-    }),
+    items: (items as Array<(typeof items)[number] & Partial<SellerBadgeRecord> & { storeSubscription?: unknown }>)
+      .map(({ storeSubscription: subscription, professionalSubscription, partnerApplication, ...member }) => {
+        const storeSubscription = subscription as { endsAt: Date; package: { tier: string } } | null | undefined;
+        const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication }, now);
+        const active = !!storeSubscription && storeSubscription.endsAt > now;
+        return {
+          ...member,
+          planTier: active ? storeSubscription!.package.tier : 'PERSONAL',
+          planEndsAt: active ? storeSubscription!.endsAt : null,
+          isProfessional, isPartner,
+        };
+      }),
     total, page, counts,
   };
 }

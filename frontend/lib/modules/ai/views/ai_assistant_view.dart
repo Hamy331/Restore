@@ -574,7 +574,7 @@ class _ListingResult extends StatelessWidget {
                                     ),
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.error,
                               ),
                             ),

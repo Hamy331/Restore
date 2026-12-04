@@ -6,7 +6,7 @@ import { CATEGORIES } from '../prisma/seed/categories.js';
 import { DEMO_LISTINGS } from '../prisma/seed/demo.js';
 import { DEMO_PENDING_LISTINGS } from '../prisma/seed/demo-wanted-alerts.js';
 import { mapLegacyListing } from '../prisma/seed/legacy-categories.js';
-import { PRO_SELLERS, SHOPS } from '../prisma/seed/shops.js';
+import { PARTNERS, PRO_SELLERS } from '../prisma/seed/partners.js';
 import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
 import { effectiveMetadata, subcategoriesOf } from '../src/modules/catalog/category-tree.js';
 import { validateAttributes } from '../src/modules/listings/listing.validator.js';
@@ -46,8 +46,8 @@ test('mapLegacyListing: tin cũ sang danh mục con mới, đổi thuộc tính 
   assert.deepEqual([stationery.categoryId, stationery.subcategoryId], ['office', 'do-dung-van-phong']);
 });
 
-test('mọi tin mẫu (demo, shop) chuyển xong đều hợp lệ với danh mục con mới', () => {
-  const samples = [...DEMO_LISTINGS, ...DEMO_PENDING_LISTINGS, ...SHOPS.flatMap((shop) => shop.listings),
+test('mọi tin mẫu (demo, Đối tác) chuyển xong đều hợp lệ với danh mục con mới', () => {
+  const samples = [...DEMO_LISTINGS, ...DEMO_PENDING_LISTINGS, ...PARTNERS.flatMap((partner) => partner.listings),
     ...PRO_SELLERS.flatMap((seller) => seller.listings)];
   for (const item of samples) {
     const mapped = mapLegacyListing(item);

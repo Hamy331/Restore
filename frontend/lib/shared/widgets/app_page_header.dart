@@ -108,7 +108,7 @@ class AppPageTitleRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 21,
                     height: 1.2,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.4,
                     color: onDark
                         ? AppHeaderPalette.foreground

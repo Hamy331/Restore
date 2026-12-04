@@ -96,7 +96,7 @@ export function BusinessPlans({ session }: { session: Session }) {
           <NumberField name="boostDiscountPercent" label="Giảm giá Bump lẻ (%)" min={0} max={100} />
           <NumberField
             name="spotlightDiscountPercent"
-            label="Giảm giá Spotlight lẻ (%), khi Shop Professional có hiệu lực"
+            label="Giảm giá Spotlight lẻ (%), khi người bán Professional có hiệu lực"
             min={0}
             max={100}
           />

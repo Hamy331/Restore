@@ -127,7 +127,7 @@ class ListingMeetUpSection extends StatelessWidget {
                               : l10n.meetUpEdit,
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.actionPrimary,
                           ),
                         ),

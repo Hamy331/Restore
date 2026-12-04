@@ -8,7 +8,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../auth/bloc/auth/auth_bloc.dart';
 import '../../../../auth/bloc/auth/auth_event.dart';
 import '../../../../credits/views/credit_wallet/credit_wallet_view.dart';
-import '../../../../trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import '../../../../partners/views/partners_directory/partners_directory_view.dart';
 import '../../../widgets/profile_header.dart';
 import '../../my_reviews/my_reviews_view.dart';
 import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
@@ -55,7 +55,7 @@ void showAccountMenu(BuildContext context) {
                     _MenuGroup(
                       items: [
                         _MenuItem(
-                          AppIcons.wallet,
+                          AppIcons.coin,
                           l.accCoins,
                           onTap: () => open(CreditWalletView.path),
                         ),
@@ -106,9 +106,9 @@ void showAccountMenu(BuildContext context) {
                           onTap: () => open(MyReviewsView.transactionsPath),
                         ),
                         _MenuItem(
-                          AppIcons.store,
-                          l.accStores,
-                          onTap: () => open(TrustedShopsView.path),
+                          AppIcons.shield,
+                          l.partnersTitle,
+                          onTap: () => open(PartnersDirectoryView.path),
                         ),
                       ],
                     ),

@@ -7,7 +7,7 @@ import '../../../../credits/utils/credit_format.dart';
 import '../../../models/listing_promotion.dart';
 import 'promotion_section.dart';
 
-/// Các lượt đẩy tin / Hot sale gần đây của tin, mới trước
+/// Các lượt đẩy tin / Spotlight gần đây của tin, mới trước (chưa có thì ẩn)
 class PromotionHistory extends StatelessWidget {
   const PromotionHistory({super.key, required this.history, required this.now});
 
@@ -17,23 +17,19 @@ class PromotionHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    if (history.isEmpty) return const SizedBox.shrink();
     return PromotionSection(
       key: const ValueKey('promo-history'),
       icon: AppIcons.history,
       title: l.promoHistoryTitle,
-      child: history.isEmpty
-          ? Text(
-              l.promoHistoryEmpty,
-              style: const TextStyle(color: AppColors.textSecondary),
-            )
-          : Column(
-              children: [
-                for (final (index, item) in history.indexed) ...[
-                  if (index > 0) const Divider(height: 16),
-                  _Row(item: item, now: now),
-                ],
-              ],
-            ),
+      child: Column(
+        children: [
+          for (final (index, item) in history.indexed) ...[
+            if (index > 0) const Divider(height: 16),
+            _Row(item: item, now: now),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -42,6 +38,13 @@ class _Row extends StatelessWidget {
   const _Row({required this.item, required this.now});
   final PromotionRecord item;
   final DateTime now;
+
+  /// Tên lượt đẩy tin theo đúng gói đã mua (bump-1 / bump-3 / bump-7)
+  static String _bumpLabel(AppLocalizations l, int days) => switch (days) {
+    7 => l.boost7Days,
+    3 => l.boost3Days,
+    _ => l.boost24Hours,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,7 @@ class _Row extends StatelessWidget {
             children: [
               Text(
                 bump
-                    ? l.boost24Hours
+                    ? _bumpLabel(l, item.durationDays)
                     : l.promoHistoryFeature(item.durationDays),
                 style: const TextStyle(
                   fontSize: 14,

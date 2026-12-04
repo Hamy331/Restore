@@ -1,3 +1,4 @@
+import { sellerBadgeSelect } from '../../partners/index.js';
 import { vietnamDay } from '../../listings/insight-period.js';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
@@ -86,7 +87,7 @@ export async function findSuggestions(query: { words: string[]; exactWords?: str
   return [...keywords, ...titles].map((row) => row.text);
 }
 
-/* ---------- Tìm cửa hàng, người dùng ---------- */
+/* ---------- Tìm người dùng ---------- */
 
 /** Username bỏ ký tự đặc biệt (VD "tu_lanh.99" → "tulanh99") để so với từ khoá ghép liền */
 const usernameKey = (column: Prisma.Sql) => Prisma.sql`regexp_replace(lower(${column}), '[^a-z0-9]', '', 'g')`;
@@ -94,34 +95,7 @@ const usernameKey = (column: Prisma.Sql) => Prisma.sql`regexp_replace(lower(${co
 type Page = { limit: number; skip: number };
 
 /**
- * Shop uy tín (đã xác minh, chủ shop còn hoạt động) có tên shop hoặc tên chủ shop chứa đủ mọi từ đã gõ, hoặc
- * username chủ shop chứa [handle]; [usernameOnly] (gõ "@...") thì chỉ xét username. Chủ shop không hiện lại
- * trong kết quả người dùng: shop và chủ shop là một mục. Xếp: trùng tên → tên bắt đầu bằng từ khoá →
- * nhiều người theo dõi (chủ shop) → tên. Trả về id theo thứ tự, kèm tổng số.
- */
-export async function findShopIds(words: string[], handle: string, usernameOnly: boolean, { limit, skip }: Page) {
-  const phrase = words.join(' ');
-  const displayName = Prisma.sql`COALESCE(NULLIF(btrim(s.name), ''), u."fullName")`;
-  const name = foldedText(displayName);
-  const byUsername = Prisma.sql`POSITION(${handle} IN ${usernameKey(Prisma.sql`u.username`)}) > 0`;
-  const match = usernameOnly ? byUsername
-    : Prisma.sql`(${containsAll(name, words)} OR ${containsAll(foldedText(Prisma.sql`u."fullName"`), words)} OR ${byUsername})`;
-  const where = Prisma.sql`s."verificationType" IS NOT NULL AND u.status = 'ACTIVE' AND ${match}`;
-  const [rows, total] = await Promise.all([
-    prisma.$queryRaw<{ id: string }[]>`
-      SELECT s.id FROM "Shop" s JOIN "User" u ON u.id = s."ownerId"
-      WHERE ${where}
-      ORDER BY (${name} = ${phrase}) DESC, (POSITION(${phrase} IN ${name}) = 1) DESC,
-        (SELECT COUNT(*) FROM "UserFollow" f WHERE f."followingId" = s."ownerId") DESC, ${displayName}, s.id
-      LIMIT ${limit} OFFSET ${skip}`,
-    prisma.$queryRaw<{ count: bigint }[]>`
-      SELECT COUNT(*) AS count FROM "Shop" s JOIN "User" u ON u.id = s."ownerId" WHERE ${where}`,
-  ]);
-  return { ids: rows.map((row) => row.id), totalItems: Number(total[0]?.count ?? 0) };
-}
-
-/**
- * Người dùng (đang hoạt động, không phải admin, không có shop uy tín: người có shop hiện ở kết quả shop) có tên hiển thị chứa đủ mọi từ đã gõ, hoặc username chứa
+ * Người dùng (đang hoạt động, không phải admin) có tên hiển thị chứa đủ mọi từ đã gõ, hoặc username chứa
  * [handle]; [usernameOnly] (gõ "@...") thì chỉ xét username. Xếp: trùng username → username bắt đầu bằng
  * từ khoá → tên bắt đầu bằng từ khoá → nhiều người theo dõi → tên. Trả về id theo thứ tự, kèm tổng số.
  */
@@ -131,8 +105,7 @@ export async function findUserIds(words: string[], handle: string, usernameOnly:
   const key = usernameKey(Prisma.sql`u.username`);
   const byUsername = Prisma.sql`POSITION(${handle} IN ${key}) > 0`;
   const match = usernameOnly ? byUsername : Prisma.sql`(${containsAll(name, words)} OR ${byUsername})`;
-  const where = Prisma.sql`u.status = 'ACTIVE' AND u.role = 'USER' AND ${match}
-    AND NOT EXISTS (SELECT 1 FROM "Shop" s WHERE s."ownerId" = u.id AND s."verificationType" IS NOT NULL)`;
+  const where = Prisma.sql`u.status = 'ACTIVE' AND u.role = 'USER' AND ${match}`;
   const [rows, total] = await Promise.all([
     prisma.$queryRaw<{ id: string }[]>`
       SELECT u.id FROM "User" u
@@ -153,7 +126,7 @@ export const findUsers = (ids: string[]) =>
     select: {
       id: true, fullName: true, username: true, avatarUrl: true, bio: true, ratingAverage: true, ratingCount: true,
       _count: { select: { followers: true } },
-      shop: { select: { id: true, verificationType: true } },
+      ...sellerBadgeSelect,
     },
   });
 

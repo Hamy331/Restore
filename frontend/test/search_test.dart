@@ -7,13 +7,10 @@ import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_follow_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/search/bloc/search_accounts_cubit.dart';
 import 'package:restore/modules/search/bloc/search_cubit.dart';
 import 'package:restore/modules/search/bloc/search_results_cubit.dart';
-import 'package:restore/modules/search/bloc/search_results_state.dart';
 import 'package:restore/modules/search/views/search_results/search_results_mobile_view.dart';
 import 'package:restore/modules/search/bloc/search_state.dart';
 import 'package:restore/modules/search/views/search/widgets/search_suggestion_list.dart';
@@ -158,10 +155,6 @@ void main() {
     'mock account search matches names without accents and @username',
     () async {
       final repository = MockSearchRepository(latency: Duration.zero);
-      final shops = await repository.searchShops('kodo');
-      expect(shops.items.map((item) => item.shop.id), ['shop_kodo']);
-      expect((await repository.searchShops('@kodo.cam')).items, hasLength(1));
-
       final binh = await repository.searchUsers('binh');
       expect(binh.items.map((user) => user.id), ['user_binh']);
       expect(
@@ -185,7 +178,7 @@ void main() {
           'followerCount': 3,
           'listingCount': 2,
           'isFollowing': true,
-          'shopId': 's1',
+          'isPartner': true,
         },
       ],
       'meta': {'hasMore': false},
@@ -198,7 +191,7 @@ void main() {
     expect(requests.last.queryParameters, {'q': 'binh', 'page': 1, 'limit': 2});
     final user = users.items.single;
     expect(
-      [user.fullName, user.isFollowing, user.hasShop],
+      [user.fullName, user.isFollowing, user.isPartner],
       ['Nguyễn Văn Bình', true, true],
     );
     expect(users.hasMore, isFalse);
@@ -211,11 +204,8 @@ void main() {
     );
     await cubit.start();
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    expect(cubit.state.shops.map((item) => item.shop.id), ['shop_kodo']);
-    // Chủ shop chỉ hiện một lần, ở dạng shop
-    expect(cubit.state.users, isEmpty);
+    expect(cubit.state.users.map((user) => user.id), contains('user_kodo'));
     cubit.queryChanged('');
-    expect(cubit.state.shops, isEmpty);
     expect(cubit.state.users, isEmpty);
     await cubit.close();
   });
@@ -228,12 +218,10 @@ void main() {
     await tester.runAsync(() async {
       state = SearchState(
         query: 'kodo',
-        shops: (await repository.searchShops('kodo')).items,
         users: (await repository.searchUsers('lan')).items,
         accountsQuery: 'kodo',
       );
     });
-    String? openedShop;
     String? openedUser;
     await tester.pumpWidget(
       MaterialApp(
@@ -251,64 +239,15 @@ void main() {
             onSubmit: (_) {},
             onFill: (_) {},
             onRemoveHistory: (_) {},
-            onOpenShop: (item) => openedShop = item.shop.id,
             onOpenUser: (user) => openedUser = user.id,
             onOpenCategory: (_) {},
           ),
         ),
       ),
     );
-    expect(find.textContaining('tin đang bán'), findsNWidgets(2));
-    // Dòng shop có @username chủ shop
-    expect(find.textContaining('@kodo.camera ·'), findsOneWidget);
-    await tester.tap(find.textContaining('@kodo.camera'));
+    expect(find.textContaining('tin đang bán'), findsOneWidget);
     await tester.tap(find.textContaining('@lan.decor'));
-    expect([openedShop, openedUser], ['shop_kodo', 'user_lan']);
-  });
-
-  test('results page loads matching shops and users with paging', () async {
-    final cubit = SearchAccountsCubit(
-      searchRepository: MockSearchRepository(latency: Duration.zero),
-      query: 'o',
-    );
-    await cubit.start();
-    expect(cubit.state.shops.status, SearchResultsStatus.ready);
-    expect(cubit.state.shops.items, isNotEmpty);
-    expect(
-      cubit.state.users.items.map((user) => user.id),
-      isNot(contains('user_kodo')),
-      reason: 'chủ shop hiện ở tab Cửa hàng',
-    );
-    final shop = cubit.state.shops.items.first;
-    cubit.syncShopFollowing(shop.shop.id, !shop.isFollowing);
-    expect(cubit.state.shops.items.first.isFollowing, !shop.isFollowing);
-    await cubit.close();
-  });
-
-  test('follow buttons toggle shops and users right away', () async {
-    final repository = MockSearchRepository(latency: Duration.zero);
-    final cubit = SearchAccountsCubit(searchRepository: repository, query: 'n');
-    await cubit.start();
-    final shop = cubit.state.shops.items.first;
-    final user = cubit.state.users.items.firstWhere((u) => !u.isFollowing);
-    await cubit.toggleShopFollowing(shop);
-    await cubit.toggleUserFollowing(user);
-    expect(cubit.state.shops.items.first.isFollowing, !shop.isFollowing);
-    expect(
-      cubit.state.users.items.firstWhere((u) => u.id == user.id).isFollowing,
-      isTrue,
-    );
-    // Mock giữ trạng thái khi tải lại
-    await cubit.reloadUsers();
-    expect(
-      cubit.state.users.items.firstWhere((u) => u.id == user.id).isFollowing,
-      isTrue,
-    );
-    await cubit.toggleUserFollowing(
-      cubit.state.users.items.firstWhere((u) => u.id == user.id),
-    );
-    await cubit.toggleShopFollowing(cubit.state.shops.items.first);
-    await cubit.close();
+    expect(openedUser, 'user_lan');
   });
 
   testWidgets('results show listing filters and matching shops without tabs', (
@@ -319,13 +258,7 @@ void main() {
       searchRepository: repository,
       query: 'kodo',
     );
-    final accounts = SearchAccountsCubit(
-      searchRepository: repository,
-      query: 'kodo',
-    );
-    await tester.runAsync(
-      () => Future.wait([results.start(), accounts.start()]),
-    );
+    await tester.runAsync(results.start);
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -337,7 +270,6 @@ void main() {
                     AuthBloc(MockAuthRepository(latency: Duration.zero)),
               ),
               BlocProvider.value(value: results),
-              BlocProvider.value(value: accounts),
             ],
             child: const SearchResultsMobileView(),
           ),
@@ -358,19 +290,14 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Cửa hàng phù hợp'), findsOneWidget);
+    expect(find.text('Cửa hàng phù hợp'), findsNothing);
     expect(find.text('Lọc'), findsOneWidget);
 
     expect(find.text('Tin đăng'), findsNothing);
     expect(find.text('Cửa hàng'), findsNothing);
     expect(find.text('Người dùng'), findsNothing);
-    await tester.tap(find.text('Xem tất cả'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('@kodo.camera ·'), findsOneWidget);
-    expect(find.byType(ShopFollowButton), findsWidgets);
     // Chờ danh mục mẫu (trễ giả lập) tải xong trước khi đóng trang
     await tester.pump(const Duration(seconds: 1));
     await results.close();
-    await accounts.close();
   });
 }

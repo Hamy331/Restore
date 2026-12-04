@@ -15,7 +15,7 @@ import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
 import 'package:restore/modules/notifications/views/notifications/notifications_view.dart';
 import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
-import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alerts/wanted_alerts_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
@@ -82,9 +82,13 @@ class _HomeMobileViewState extends State<HomeMobileView> {
       };
 
   /// Chọn khu vực khác (có thêm "Toàn quốc")
-  Future<void> _pickArea() async {
+  /// [anchor]: nút khu vực trên ô tìm kiếm, để màn rộng mở bảng ngay dưới nút
+  Future<void> _pickArea([BuildContext? anchor]) async {
     final userArea = context.read<UserAreaCubit>();
-    final result = await showAreaPicker(context, current: userArea.state.area);
+    final result = await showAreaPicker(
+      anchor ?? context,
+      current: userArea.state.area,
+    );
     if (result == null) return;
     if (result.nationwide) {
       userArea.selectNationwide();
@@ -130,8 +134,8 @@ class _HomeMobileViewState extends State<HomeMobileView> {
         context.push(_nearbyPath);
       case HomeQuickAction.wantedAlert:
         context.push(WantedAlertsView.path);
-      case HomeQuickAction.trustedShops:
-        context.push(TrustedShopsView.path);
+      case HomeQuickAction.partners:
+        context.push(PartnersDirectoryView.path);
       case HomeQuickAction.following:
         context.push(FollowingHubView.path);
     }

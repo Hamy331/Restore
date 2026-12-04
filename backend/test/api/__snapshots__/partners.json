@@ -1,0 +1,71 @@
+{
+  "personal applicant": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "state": "NONE",
+        "graceEndsAt": null,
+        "professional": {
+          "status": "NONE",
+          "active": false,
+          "endsAt": null
+        },
+        "termsVersion": "2026-12-partner",
+        "policyOptions": {
+          "warrantyMinMonths": 3,
+          "warrantyMaxMonths": 36,
+          "returnDays": [
+            7,
+            15,
+            30
+          ]
+        },
+        "application": null,
+        "canApply": false
+      }
+    }
+  },
+  "pending application": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "state": "PENDING",
+        "graceEndsAt": null,
+        "professional": {
+          "status": "ACTIVE",
+          "active": true,
+          "endsAt": "<date>"
+        },
+        "termsVersion": "2026-12-partner",
+        "policyOptions": {
+          "warrantyMinMonths": 3,
+          "warrantyMaxMonths": 36,
+          "returnDays": [
+            7,
+            15,
+            30
+          ]
+        },
+        "application": {
+          "id": "<uuid>",
+          "status": "PENDING",
+          "businessName": "Hộ kinh doanh Nội Thất Test",
+          "taxCode": "0312345678",
+          "documentUrls": [
+            "/api/v1/media/verifications/user-seller_<uuid>.png"
+          ],
+          "warrantyMonths": 3,
+          "returnDays": 7,
+          "termsVersion": "2026-12-partner",
+          "submittedAt": "<date>",
+          "reviewedAt": null,
+          "rejectNote": null,
+          "approvedAt": null
+        },
+        "canApply": false
+      }
+    }
+  }
+}

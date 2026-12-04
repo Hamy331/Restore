@@ -55,7 +55,8 @@
         "activeUsers": 2,
         "activeListings": 3,
         "pendingStores": 0,
-        "pendingShops": 0,
+        "pendingPartners": 0,
+        "pendingPosters": 0,
         "logs": []
       }
     }
@@ -88,7 +89,8 @@
               "fullName": "user-seller",
               "email": "user-seller@restore.test",
               "planTier": "PERSONAL",
-              "shop": null,
+              "isProfessional": false,
+              "isPartner": false,
               "history": {
                 "rejected": 0,
                 "changesRequested": 0,

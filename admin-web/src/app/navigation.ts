@@ -35,23 +35,20 @@ const Promotions = lazy(() =>
 const HomeBanners = lazy(() =>
   import('../features/banners/HomeBanners').then((m) => ({ default: m.HomeBanners })),
 );
-const ShopPosters = lazy(() =>
-  import('../features/shop-posters/ShopPosters').then((m) => ({ default: m.ShopPosters })),
+const PartnerPosters = lazy(() =>
+  import('../features/partners/PartnerPosters').then((m) => ({ default: m.PartnerPosters })),
 );
-const ShopReviews = lazy(() =>
-  import('../features/shop-reviews/ShopReviews').then((m) => ({ default: m.ShopReviews })),
+const PartnerApplications = lazy(() =>
+  import('../features/partners/PartnerApplications').then((m) => ({ default: m.PartnerApplications })),
 );
 const Ai = lazy(() => import('../features/ai/Ai').then((m) => ({ default: m.Ai })));
-const ShopVerifications = lazy(() =>
-  import('../features/shop-verifications/ShopVerifications').then((m) => ({ default: m.ShopVerifications })),
-);
 
 import {
   AppstoreOutlined,
   DollarOutlined,
   SafetyCertificateOutlined,
   FlagOutlined,
-  ShopOutlined,
+  ShoppingOutlined,
   RocketOutlined,
   TeamOutlined,
   ApartmentOutlined,
@@ -60,7 +57,6 @@ import {
   HistoryOutlined,
   PictureOutlined,
   NotificationOutlined,
-  SolutionOutlined,
   IdcardOutlined,
   RobotOutlined,
 } from '@ant-design/icons';
@@ -85,31 +81,22 @@ export const sections = [
     View: Listings,
   },
   {
-    key: 'shopReviews',
-    label: 'Duyệt cửa hàng',
-    group: 'Vận hành',
-    icon: SolutionOutlined,
-    detail: 'Duyệt tên, ảnh và mô tả của cửa hàng mới mở trước khi người mua xem được.',
-    permission: 'listing:moderate',
-    View: ShopReviews,
-  },
-  {
-    key: 'shopVerifications',
-    label: 'Xác minh cửa hàng',
+    key: 'partnerApplications',
+    label: 'Hồ sơ Đối tác',
     group: 'Vận hành',
     icon: IdcardOutlined,
-    detail: 'Đối chiếu giấy phép kinh doanh để cấp nhãn Shop uy tín cho cửa hàng.',
+    detail: 'Đối chiếu giấy phép kinh doanh của người bán Professional để cấp tư cách Đối tác RoundStore.',
     permission: 'listing:moderate',
-    View: ShopVerifications,
+    View: PartnerApplications,
   },
   {
-    key: 'shopPosters',
-    label: 'Duyệt banner shop',
+    key: 'partnerPosters',
+    label: 'Poster Đối tác',
     group: 'Vận hành',
     icon: NotificationOutlined,
-    detail: 'Duyệt poster quảng bá mà cửa hàng Đối tác gửi lên.',
+    detail: 'Duyệt poster quảng cáo Đối tác thuê trên trang chủ.',
     permission: 'banner:manage',
-    View: ShopPosters,
+    View: PartnerPosters,
   },
   {
     key: 'reports',
@@ -122,9 +109,9 @@ export const sections = [
   },
   {
     key: 'stores',
-    label: 'Cửa hàng',
+    label: 'Đơn gói Business',
     group: 'Vận hành',
-    icon: ShopOutlined,
+    icon: ShoppingOutlined,
     detail: 'Đối soát đơn mua gói Business.',
     permission: 'store:order-manage',
     View: Stores,
@@ -134,7 +121,7 @@ export const sections = [
     label: 'Gói và giá bán',
     group: 'Vận hành',
     icon: DollarOutlined,
-    detail: 'Chỉnh giá gói Business, Shop Professional, giá dịch vụ và hạn mức đăng tin.',
+    detail: 'Chỉnh giá gói Business, người bán Professional, poster Đối tác, giá dịch vụ và hạn mức đăng tin.',
     permission: 'store:order-manage',
     View: Pricing,
   },

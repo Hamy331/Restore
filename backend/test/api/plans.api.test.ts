@@ -6,7 +6,7 @@ const { ctx, expect } = useApi('plans');
 
 /**
  * Gói Business áp dụng mọi ngành (Basic 49, Growing 99, Pro 179 xu / tháng; gói năm bằng giá 10 tháng):
- * mua, nâng cấp được trừ phần chưa dùng, gia hạn nối tiếp, hạ gói lúc còn hạn bị chặn, Shop Professional giảm 3%.
+ * mua, nâng cấp được trừ phần chưa dùng, gia hạn nối tiếp, hạ gói lúc còn hạn bị chặn, người bán Professional giảm 3%.
  */
 test('plans: buy, upgrade with credit for unused days, renew, no downgrade', async () => {
   const { api, tokens } = ctx;
@@ -46,8 +46,7 @@ test('plans: buy, upgrade with credit for unused days, renew, no downgrade', asy
   expect('renew pro', await api.post('/stores/subscribe', { token, body: { packageId: 'pro' } }));
   assert.equal(await wallet(), 141);
 
-  // Shop Professional đang hiệu lực được giảm 3% giá gói Business: 1.790 x 97% = 1.736,3 làm tròn lên 1.737 xu
-  await prisma.shop.create({ data: { ownerId: 'user-buyer', name: 'Shop thử gói', categoryIds: [], status: 'APPROVED' } });
+  // Người bán Professional đang hiệu lực được giảm 3% giá gói Business: 1.790 x 97% = 1.736,3 làm tròn lên 1.737 xu
   await prisma.professionalSubscription.create({ data: { userId: 'user-buyer', paidUntil: new Date(Date.now() + 30 * 86_400_000) } });
   const discounted = expect('quote renew yearly with Professional', await api.get('/stores/quote?packageId=pro&periodMonths=12', { token })).body.data;
   assert.deepEqual([discounted.mode, discounted.discountPercent, discounted.amount], ['RENEW', 3, 1737]);

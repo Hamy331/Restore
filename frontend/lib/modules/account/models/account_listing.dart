@@ -6,7 +6,8 @@ import '../../../data/models/listing_revision_model.dart';
 enum AccountListingStatus {
   visible(ListingStatus.available),
   pending(ListingStatus.pending),
-  hidden(ListingStatus.hidden);
+  hidden(ListingStatus.hidden),
+  sold(ListingStatus.sold);
 
   const AccountListingStatus(this.listingStatus);
   final ListingStatus listingStatus;

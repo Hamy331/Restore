@@ -33,19 +33,20 @@ export type DomainEvents = {
   'plan.expiring': PlanRef & { daysLeft: number };
   /** Job: gói cửa hàng đã hết hạn, tài khoản về gói Cá nhân (2.9) */
   'plan.expired': PlanRef;
-  /** Admin duyệt / từ chối poster của shop (2.10) */
+  /** Admin duyệt / từ chối poster của Đối tác (2.10); refunded = số xu đã hoàn khi từ chối */
   'poster.reviewed': { ownerId: string; posterId: string; title: string; imageUrl: string | null; approved: boolean;
-    reason: string | null; note: string | null };
-  /** Admin duyệt / từ chối cửa hàng; note = lý do từ chối */
-  'shop.reviewed': { ownerId: string; shopId: string; shopName: string; approved: boolean; note: string | null };
-  /** Admin duyệt / từ chối hồ sơ xác minh shop; note = lý do từ chối */
-  'shop.verificationReviewed': { ownerId: string; shopId: string; shopName: string; approved: boolean; note: string | null;
-    certificateCode: string | null };
+    reason: string | null; note: string | null; refunded: number };
+  /** Admin duyệt / từ chối hồ sơ Đối tác; note = lý do từ chối */
+  'partner.reviewed': {
+    userId: string; applicationId: string; approved: boolean; note: string | null;
+    /** Thu hồi tư cách Đối tác đã duyệt; [refunded] là xu hoàn từ poster chưa chạy */
+    revoked?: boolean; refunded?: number;
+  };
   /** Tin mới khớp các thông báo "Báo khi có hàng" và đang hiển thị (3.1); mỗi người nhận một dòng (điểm cao nhất) */
   'wantedAlert.matched': ListingRef & { matches: { userId: string; alertId: string; keywords: string }[] };
   /** Tin nhắn chat mới (3.2): chỉ push, không ghi trang Thông báo */
   'chat.messageSent': { conversationId: string; messageId: string; senderId: string; text: string };
-  /** Có người theo dõi tôi / shop của tôi (3.4) */
+  /** Có người theo dõi tôi (3.4) */
   'user.followed': { followerId: string; followingId: string };
   /** Có người lưu tin (3.5) */
   'listing.favorited': { userId: string; listingId: string };

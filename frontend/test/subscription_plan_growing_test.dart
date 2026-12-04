@@ -4,22 +4,22 @@ import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations_vi.dart';
 import 'package:restore/modules/listings/data/mock_posting_quota_store.dart';
 import 'package:restore/modules/listings/models/draft_quota.dart';
-import 'package:restore/modules/my_shop/utils/shop_session.dart';
+import 'package:restore/modules/partners/utils/seller_session.dart';
 import 'package:restore/modules/plans/models/plan_package.dart';
 import 'package:restore/modules/plans/utils/plan_session.dart';
 
 void main() {
   late SubscriptionPlan previousPlan;
-  late bool previousShop;
+  late bool previousPartner;
   late Map<String, int> previousUsage;
   setUp(() {
     previousPlan = DevPlanOverride.plan.value;
-    previousShop = ShopSession.hasShop.value;
+    previousPartner = SellerSession.isPartner.value;
     previousUsage = {...MockPostingQuotaStore.used};
   });
   tearDown(() {
     DevPlanOverride.plan.value = previousPlan;
-    ShopSession.hasShop.value = previousShop;
+    SellerSession.isPartner.value = previousPartner;
     MockPostingQuotaStore.used
       ..clear()
       ..addAll(previousUsage);
@@ -70,7 +70,7 @@ void main() {
       priceCredits: 99,
       priorityLevel: 2,
     );
-    ShopSession.hasShop.value = false;
+    SellerSession.isPartner.value = false;
     PlanSession.apply(
       CurrentPlan(
         package: package,
@@ -78,9 +78,9 @@ void main() {
       ),
     );
     expect(DevPlanOverride.plan.value, SubscriptionPlan.growing);
-    expect(ShopSession.hasShop.value, isFalse);
+    expect(SellerSession.isPartner.value, isFalse);
 
-    ShopSession.hasShop.value = true;
+    SellerSession.isPartner.value = true;
     PlanSession.apply(
       CurrentPlan(
         package: package,
@@ -88,6 +88,6 @@ void main() {
       ),
     );
     expect(DevPlanOverride.plan.value, SubscriptionPlan.personal);
-    expect(ShopSession.hasShop.value, isTrue);
+    expect(SellerSession.isPartner.value, isTrue);
   });
 }

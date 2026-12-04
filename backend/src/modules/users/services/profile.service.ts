@@ -6,13 +6,15 @@ import { USERNAME_CHANGE_COOLDOWN_DAYS } from '../../auth/auth.type.js';
 import { publish } from '../../chat/services/chat.events.js';
 import { heartbeat as chatHeartbeat } from '../../chat/services/chat.service.js';
 import { isMediaUrl } from '../../media/services/media.service.js';
+import { assertProfessional } from '../../commerce/index.js';
+import { prisma } from '../../../lib/prisma.js';
 import { FirebaseTokenError, verifyFirebaseIdToken, type FirebaseTokenClaims } from '../../../services/firebase-token.service.js';
 
 import { profileSelect } from '../repositories/profile.repository.js';
 import { emit } from '../../../common/events/domain-events.js';
 const onlineThresholdMs = 2 * 60 * 1000;
 type ProfileRow = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
-const formatProfile = (user: ProfileRow, followingShopCount: number) => ({
+const formatProfile = (user: ProfileRow, followingPartnerCount: number) => ({
   id: user.id,
   fullName: user.fullName,
   username: user.username,
@@ -23,8 +25,8 @@ const formatProfile = (user: ProfileRow, followingShopCount: number) => ({
   createdAt: user.createdAt,
   followerCount: user._count.followers,
   followingCount: user._count.following,
-  /** Số shop uy tín đang theo dõi (tab Shop của trang Đang theo dõi), đã nằm trong followingCount */
-  followingShopCount,
+  /** Số Đối tác đang theo dõi (tab Đối tác của trang Đang theo dõi), đã nằm trong followingCount */
+  followingPartnerCount,
   presence: {
     isOnline: !!user.lastActiveAt && Date.now() - new Date(user.lastActiveAt).getTime() < onlineThresholdMs,
     lastActiveAt: user.lastActiveAt,
@@ -57,10 +59,10 @@ export const getProfile = async (id: string, viewerId?: string) => {
   if (!user || user.status !== 'ACTIVE') {
     throw new AppError(404, 'USER_NOT_FOUND', 'Không tìm thấy người dùng.');
   }
-  const followingShopCount = await repository.countFollowedShops(id);
-  if (!viewerId || viewerId === id) return formatProfile(user, followingShopCount);
+  const followingPartnerCount = await repository.countFollowedPartners(id);
+  if (!viewerId || viewerId === id) return formatProfile(user, followingPartnerCount);
   const follow = await repository.findFollow(id, viewerId);
-  return { ...formatProfile(user, followingShopCount), isFollowing: !!follow };
+  return { ...formatProfile(user, followingPartnerCount), isFollowing: !!follow };
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,8 +85,8 @@ export async function getPublicProfile(idOrHandle: string, viewerId: string) {
   const id = await resolveUserId(idOrHandle);
   const result = await repository.findStorefront(id, viewerId);
   if (!result) throw new AppError(404, 'USER_NOT_FOUND', 'Không tìm thấy người dùng.');
-  const followingShopCount = await repository.countFollowedShops(id);
-  return { ...formatProfile(result.user, followingShopCount), isFollowing: result.user.followers.length > 0, storefront: result.storefront };
+  const followingPartnerCount = await repository.countFollowedPartners(id);
+  return { ...formatProfile(result.user, followingPartnerCount), isFollowing: result.user.followers.length > 0, storefront: result.storefront };
 }
 
 const followPageSize = 20;
@@ -147,7 +149,7 @@ export const updateProfile = async (id: string, body: unknown) => {
     throw new AppError(422, 'INVALID_PROFILE', 'Thông tin hồ sơ không hợp lệ.');
   }
   const input = body as Record<string, unknown>;
-  const allowed = ['fullName', 'username', 'bio', 'avatarUrl', 'phone'];
+  const allowed = ['fullName', 'username', 'bio', 'avatarUrl', 'coverUrl', 'phone'];
   if (!Object.keys(input).length || Object.keys(input).some((key) => !allowed.includes(key))) {
     throw new AppError(422, 'INVALID_PROFILE_FIELDS', 'Hồ sơ chứa trường không hợp lệ.');
   }
@@ -168,6 +170,16 @@ export const updateProfile = async (id: string, body: unknown) => {
     }
     data.avatarUrl = input.avatarUrl as string | null;
   }
+  // Ảnh bìa trang cá nhân: chỉ người bán Professional còn hạn, ảnh tải qua /media/images?purpose=cover của chính mình
+  if ('coverUrl' in input) {
+    if (input.coverUrl !== null) {
+      await assertProfessional(prisma, id, new Date(), 'Ảnh bìa');
+      if (!isMediaUrl(input.coverUrl, 'cover') || !(input.coverUrl as string).includes(`/covers/${id}_`)) {
+        throw new AppError(422, 'INVALID_COVER_URL', 'Ảnh bìa không hợp lệ.', 'coverUrl');
+      }
+    }
+    data.coverUrl = input.coverUrl as string | null;
+  }
   // Số điện thoại sửa thẳng được (null / chuỗi rỗng để xoá); đổi sang số khác thì mất trạng thái đã xác minh
   if ('phone' in input) {
     const phone = parsePhone(input.phone);
@@ -179,7 +191,7 @@ export const updateProfile = async (id: string, body: unknown) => {
   try {
     const user = await repository.updateProfile(id, data);
     // Trả kèm email / số điện thoại (chỉ người dùng tự xem) để app cập nhật ngay
-    return { ...formatProfile(user, await repository.countFollowedShops(id)), email: user.email, phone: user.phone };
+    return { ...formatProfile(user, await repository.countFollowedPartners(id)), email: user.email, phone: user.phone };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new AppError(409, 'USERNAME_TAKEN', 'Tên người dùng đã được sử dụng.', 'username');

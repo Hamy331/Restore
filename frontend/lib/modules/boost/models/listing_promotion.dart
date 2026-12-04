@@ -67,6 +67,7 @@ class ListingPromotion extends Equatable {
     this.boostOptions = const [],
     this.featureProfessional = false,
     this.featureDiscountPercent = 0,
+    this.placement,
   });
 
   final String listingId;
@@ -100,6 +101,9 @@ class ListingPromotion extends Equatable {
   final DateTime? featureRunningUntil;
   final List<FeatureOption> featureOptions;
   final List<PromotionRecord> history;
+
+  /// Tin đang ở trang mấy của danh mục; null khi tin không có trong danh sách
+  final ListingPlacement? placement;
 
   /// Lượt đẩy tiếp theo miễn phí (còn lượt tặng của gói)
   bool get boostFree => boostFreeLeft > 0;
@@ -144,6 +148,11 @@ class ListingPromotion extends Equatable {
           if (item is Map)
             PromotionRecord.fromJson(Map<String, dynamic>.from(item)),
       ],
+      placement: json['placement'] is Map
+          ? ListingPlacement.fromJson(
+              Map<String, dynamic>.from(json['placement'] as Map),
+            )
+          : null,
     );
   }
 
@@ -166,7 +175,37 @@ class ListingPromotion extends Equatable {
     featureRunningUntil,
     featureOptions,
     history,
+    placement,
   ];
+}
+
+/// Vị trí của tin trên trang danh mục (thứ tự mặc định, mỗi trang [pageSize] tin):
+/// đứng thứ [rank] trong [total] tin, tức trang [page] / [pages]
+class ListingPlacement extends Equatable {
+  const ListingPlacement({
+    required this.categoryName,
+    required this.rank,
+    required this.total,
+    required this.page,
+    required this.pages,
+  });
+
+  final String categoryName;
+  final int rank, total, page, pages;
+
+  factory ListingPlacement.fromJson(Map<String, dynamic> json) {
+    int number(String key) => (json[key] as num?)?.toInt() ?? 1;
+    return ListingPlacement(
+      categoryName: '${json['categoryName'] ?? ''}',
+      rank: number('rank'),
+      total: number('total'),
+      page: number('page'),
+      pages: number('pages'),
+    );
+  }
+
+  @override
+  List<Object?> get props => [categoryName, rank, total, page, pages];
 }
 
 DateTime? _date(Object? value) =>

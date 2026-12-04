@@ -20,16 +20,14 @@ import 'package:restore/modules/account/views/account/account_view.dart';
 import 'package:restore/modules/policies/views/policies_view.dart';
 import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
-import 'package:restore/modules/my_shop/views/my_shop/my_shop_view.dart';
-import 'package:restore/modules/my_shop/views/professional/professional_view.dart';
-import 'package:restore/modules/my_shop/views/shop_followers/shop_followers_view.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
+import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
 import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
-import 'package:restore/modules/trusted_shop/views/following_shops/following_shops_view.dart';
+import 'package:restore/modules/partners/views/followed_partners/followed_partners_view.dart';
 import 'package:restore/modules/chat/views/messages/messages_view.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
 import 'package:restore/modules/home/views/home/home_view.dart';
 
-import 'package:restore/modules/feed/views/post_composer/post_composer_view.dart';
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
@@ -45,7 +43,6 @@ import 'package:restore/modules/listings/views/edit_listing/edit_listing_view.da
 import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
-import 'package:restore/modules/location/views/area_search/area_search_view.dart';
 import 'package:restore/modules/category_detail/views/category_detail/category_detail_view.dart';
 import 'package:restore/modules/hot_sale/views/hot_sale/hot_sale_view.dart';
 import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
@@ -53,9 +50,7 @@ import 'package:restore/data/models/category_model.dart';
 import 'package:restore/modules/nearby/views/nearby/nearby_view.dart';
 import 'package:restore/modules/search/views/search/search_view.dart';
 import 'package:restore/modules/search/views/search_results/search_results_view.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
-import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/modules/wanted_alert/models/wanted_alert_item.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alert_create/wanted_alert_create_view.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alert_detail/wanted_alert_detail_view.dart';
@@ -82,8 +77,8 @@ import '../../modules/chat/views/conversation/chat_conversation_view.dart';
 import '../../modules/boost/views/boost_listing/boost_listing_view.dart';
 import '../../modules/boost/views/promotion_hub/promotion_hub_view.dart';
 import '../../modules/insights/views/insights/insights_view.dart';
-import '../../modules/shop_posters/views/poster_editor/poster_editor_view.dart';
-import '../../modules/shop_posters/views/shop_posters/shop_posters_view.dart';
+import '../../modules/partner_posters/views/poster_editor/poster_editor_view.dart';
+import '../../modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import '../../modules/auth/bloc/auth/auth_bloc.dart';
 import '../../modules/auth/bloc/auth/auth_state.dart';
 import '../../modules/auth/utils/auth_route_guard.dart';
@@ -92,7 +87,6 @@ import 'package:restore/core/constants/app_dimesions.dart';
 import '../../modules/auth/views/splash/splash_view.dart';
 import '../../modules/plans/views/plans/plans_view.dart';
 import 'router_refresh_stream.dart';
-import 'package:restore/core/routes/slug.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -100,9 +94,6 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 /// (web desktop có header + cửa sổ chat nổi; điện thoại giữ nguyên).
 final _frameNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Router của app. Chạy lại `redirect` mỗi khi [authBloc] đổi trạng thái,
-/// nên mọi chuyển trang theo đăng nhập / đăng xuất / hết phiên nằm ở
-/// [authRouteRedirect], các trang không tự `go` sau khi đăng nhập.
 /// Repository của luồng đăng tin; app dùng API, test truyền bản mock.
 class CreateListingRepositories {
   const CreateListingRepositories({
@@ -117,6 +108,8 @@ class CreateListingRepositories {
   final LocationRepository? location;
 }
 
+/// Router chạy lại `redirect` mỗi khi trạng thái đăng nhập đổi.
+/// [authRouteRedirect] xác định đích khi đăng nhập, đăng xuất hoặc hết phiên.
 GoRouter createAppRouter(
   AuthBloc authBloc, {
   AiAssistantCubit Function()? assistant,
@@ -340,17 +333,6 @@ GoRouter createAppRouter(
             ),
           ],
         ),
-        // Viết bài lên Bảng tin; panel=photos mở sẵn lưới ảnh
-        GoRoute(
-          path: PostComposerView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<String>(
-            state: state,
-            child: PostComposerView(
-              openPhotos: state.uri.queryParameters['panel'] == 'photos',
-            ),
-          ),
-        ),
         GoRoute(
           path: '/messages/:id',
           parentNavigatorKey: _frameNavigatorKey,
@@ -443,7 +425,7 @@ GoRouter createAppRouter(
             ),
           ),
         ),
-        // Hồ sơ công khai và danh sách theo dõi (?tab=followers|following|shops)
+        // Hồ sơ công khai và danh sách theo dõi (?tab=followers|following|partners)
         GoRoute(
           path: '/users/:id',
           parentNavigatorKey: _frameNavigatorKey,
@@ -484,11 +466,11 @@ GoRouter createAppRouter(
                   initial: state.uri.queryParameters['tab'] == 'following'
                       ? FollowListKind.following
                       : FollowListKind.followers,
-                  // me=1: hồ sơ của mình, có thêm tab Shop (tab=shops mở sẵn)
-                  showShops:
+                  // me=1: hồ sơ của mình, có thêm tab Đối tác (tab=partners mở sẵn)
+                  showPartners:
                       state.uri.queryParameters['me'] == '1' ||
-                      state.uri.queryParameters['tab'] == 'shops',
-                  openShops: state.uri.queryParameters['tab'] == 'shops',
+                      state.uri.queryParameters['tab'] == 'partners',
+                  openPartners: state.uri.queryParameters['tab'] == 'partners',
                 ),
               ),
             ),
@@ -561,17 +543,6 @@ GoRouter createAppRouter(
               filter: state.extra is ListingFilter
                   ? state.extra! as ListingFilter
                   : null,
-            ),
-          ),
-        ),
-        // Chọn khu vực (Gần bạn, thông báo Báo khi có hàng), trả về AreaPickResult
-        GoRoute(
-          path: AreaSearchView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
-            state: state,
-            child: AreaSearchView(
-              allowNationwide: state.uri.queryParameters['nationwide'] == '1',
             ),
           ),
         ),
@@ -694,40 +665,32 @@ GoRouter createAppRouter(
             ),
           ),
         ),
-        // Shop uy tín: shop đã xác minh và sản phẩm của các shop đó
+        // Đối Tác RoundStore: người bán có giấy phép kinh doanh đã duyệt,
+        // poster và sản phẩm của họ
         GoRoute(
-          path: TrustedShopsView.path,
+          path: PartnersDirectoryView.path,
           parentNavigatorKey: _frameNavigatorKey,
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
             state: state,
-            // ?shop=<id>: mở trang rồi vào thẳng shop đó (VD bấm banner trang chủ)
-            child: TrustedShopsView(
-              openShopId: state.uri.queryParameters['shop'],
-            ),
+            child: const PartnersDirectoryView(),
           ),
         ),
-        // Trang của một shop; extra là TrustedShopItem vừa bấm (tuỳ chọn),
-        // đóng trang trả về trạng thái theo dõi mới nếu đã đổi
+        // Hồ sơ Đối tác của mình: gửi giấy phép kinh doanh, sửa chính sách
         GoRoute(
-          path: ShopDetailView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
-            state: state,
-            child: ShopDetailView(
-              shopId: idFromSlug(state.pathParameters['id']!),
-              shop: state.extra is TrustedShopItem
-                  ? state.extra! as TrustedShopItem
-                  : null,
-            ),
-          ),
-        ),
-        // Quản lý poster shop (nút Shop poster ở menu xoè, gói Cửa hàng)
-        GoRoute(
-          path: ShopPostersView.path,
+          path: PartnerProgramView.path,
           parentNavigatorKey: _frameNavigatorKey,
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
             state: state,
-            child: const ShopPostersView(),
+            child: const PartnerProgramView(),
+          ),
+        ),
+        // Poster quảng cáo của Đối tác (trang Đối tác, menu tài khoản)
+        GoRoute(
+          path: PartnerPostersView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
+            state: state,
+            child: const PartnerPostersView(),
           ),
         ),
         // Tạo / sửa poster; thiếu extra (VD mở lại từ link) thì về trang quản lý
@@ -735,28 +698,10 @@ GoRouter createAppRouter(
           path: PosterEditorView.path,
           parentNavigatorKey: _frameNavigatorKey,
           redirect: (_, state) =>
-              state.extra is PosterEditorArgs ? null : ShopPostersView.path,
+              state.extra is PosterEditorArgs ? null : PartnerPostersView.path,
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
             state: state,
             child: PosterEditorView(args: state.extra! as PosterEditorArgs),
-          ),
-        ),
-        // Quản lý shop (nút Quản lý shop ở menu xoè của gói Cửa hàng)
-        GoRoute(
-          path: MyShopView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
-            state: state,
-            child: const MyShopView(),
-          ),
-        ),
-        // Người theo dõi shop của mình (ô Người theo dõi ở Quản lý shop)
-        GoRoute(
-          path: ShopFollowersView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
-            state: state,
-            child: const ShopFollowersView(),
           ),
         ),
         // Trang Đang theo dõi (lối tắt ở trang chủ)
@@ -768,13 +713,13 @@ GoRouter createAppRouter(
             child: const FollowingHubView(),
           ),
         ),
-        // Shop uy tín đang theo dõi và tin mới của họ
+        // Đối tác đang theo dõi và tin mới của họ
         GoRoute(
-          path: FollowingShopsView.path,
+          path: FollowedPartnersView.path,
           parentNavigatorKey: _frameNavigatorKey,
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
             state: state,
-            child: const FollowingShopsView(),
+            child: const FollowedPartnersView(),
           ),
         ),
         // Thống kê của người bán (nút Thống kê ở menu xoè)
@@ -812,11 +757,12 @@ GoRouter createAppRouter(
 
 bool _desktopWidth(BuildContext context) {
   final size = MediaQuery.maybeSizeOf(context);
-  if (size != null) return size.width >= AppDimesions.desktopWidth;
+  if (size != null) return AppDimesions.isDesktopWidth(size.width);
   final view = View.maybeOf(context);
   return view != null &&
-      view.physicalSize.width / view.devicePixelRatio >=
-          AppDimesions.desktopWidth;
+      AppDimesions.isDesktopWidth(
+        view.physicalSize.width / view.devicePixelRatio,
+      );
 }
 
 bool _loginDialogOpen = false;

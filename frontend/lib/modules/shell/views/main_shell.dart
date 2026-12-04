@@ -1,5 +1,5 @@
-import 'package:restore/modules/my_shop/utils/shop_session.dart';
-import 'package:restore/modules/my_shop/views/my_shop/my_shop_view.dart';
+import 'package:restore/modules/partners/utils/seller_session.dart';
+import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +9,7 @@ import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/boost/views/promotion_hub/promotion_hub_view.dart';
 import 'package:restore/modules/insights/views/insights/insights_view.dart';
-import 'package:restore/modules/shop_posters/views/shop_posters/shop_posters_view.dart';
+import 'package:restore/modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
 import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import '../bloc/shell_badges_cubit.dart';
@@ -55,9 +55,9 @@ class MainShell extends StatelessWidget {
     context.read<ShellBadgesCubit>().refresh();
   }
 
-  /// Nút trong menu xoè (gói trả phí / cửa hàng). Đăng tin mở trang đăng, Đẩy tin
-  /// mở trang Boost (danh sách tin để quảng bá), Thống kê mở trang Thống kê,
-  /// Shop poster mở trang quản lý poster, Quản lý shop mở trang sửa shop.
+  /// Nút trong menu xoè (gói trả phí / Professional / Đối tác). Đăng tin mở trang
+  /// đăng, Đẩy tin mở trang Boost (danh sách tin để quảng bá), Thống kê mở trang
+  /// Thống kê, Poster mở trang quản lý poster, Đối tác mở hồ sơ Đối tác.
   void _quickAction(BuildContext context, ShellQuickAction action) {
     if (action == ShellQuickAction.post) {
       _select(context, 2);
@@ -72,11 +72,11 @@ class MainShell extends StatelessWidget {
       return;
     }
     if (action == ShellQuickAction.poster) {
-      context.push(ShopPostersView.path);
+      context.push(PartnerPostersView.path);
       return;
     }
-    if (action == ShellQuickAction.shopManage) {
-      context.push(MyShopView.path);
+    if (action == ShellQuickAction.partner) {
+      context.push(PartnerProgramView.path);
       return;
     }
     TSnackBarHelper.showInfo(
@@ -95,7 +95,7 @@ class MainShell extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     // Web desktop: điều hướng nằm ở header, RoundStore AI ở cửa sổ chat nổi
     // (DesktopFrame) nên không cần thanh bên / bong bóng AI ở đây
-    if (hideNavigation || width >= AppDimesions.desktopWidth) {
+    if (hideNavigation || AppDimesions.isDesktopWidth(width)) {
       return Scaffold(body: navigationShell);
     }
     // Admin tắt trợ lý AI thì không có bong bóng
@@ -119,12 +119,13 @@ class MainShell extends StatelessWidget {
             Positioned.fill(child: aiBubble),
           ],
         ),
-        // Gói (đẩy tin, thống kê) và cửa hàng (poster, quản lý shop) là hai
-        // thứ riêng: lên Cửa hàng không cần gói nào
+        // Gói Business (đẩy tin, thống kê) và nhãn người bán (Professional,
+        // Đối tác) là hai thứ riêng
         bottomNavigationBar: ListenableBuilder(
           listenable: Listenable.merge([
             DevPlanOverride.plan,
-            ShopSession.hasShop,
+            SellerSession.isProfessional,
+            SellerSession.isPartner,
           ]),
           builder: (context, _) => BlocBuilder<ShellBadgesCubit, int>(
             builder: (context, unread) => ShellBottomNav(
@@ -133,7 +134,8 @@ class MainShell extends StatelessWidget {
               unreadMessages: unread,
               quickActions: ShellQuickAction.forAccount(
                 DevPlanOverride.plan.value,
-                hasShop: ShopSession.hasShop.value,
+                isProfessional: SellerSession.isProfessional.value,
+                isPartner: SellerSession.isPartner.value,
               ),
               onQuickAction: (action) => _quickAction(context, action),
             ),

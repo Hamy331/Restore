@@ -36,14 +36,16 @@ export async function seedFixtures() {
   const base = new Date('2026-10-01T00:00:00.000Z');
   const at = (minutes: number) => new Date(base.getTime() + minutes * 60_000);
 
-  for (const [id, role, status] of [
-    ['user-buyer', 'USER', 'ACTIVE'],
-    ['user-seller', 'USER', 'ACTIVE'],
-    ['user-admin', 'ADMIN', 'ACTIVE'],
-    ['user-banned', 'USER', 'BANNED'],
+  // Người mua/bán đã xác minh số điện thoại (bắt buộc để đăng tin, nhắn tin, trả giá)
+  for (const [id, role, status, phoneVerified] of [
+    ['user-buyer', 'USER', 'ACTIVE', true],
+    ['user-seller', 'USER', 'ACTIVE', true],
+    ['user-admin', 'ADMIN', 'ACTIVE', false],
+    ['user-banned', 'USER', 'BANNED', false],
   ] as const) {
     await prisma.user.create({
-      data: { id, email: `${id}@restore.test`, username: id.replace('-', '_'), fullName: id, password, role, status, createdAt: base },
+      data: { id, email: `${id}@restore.test`, username: id.replace('-', '_'), fullName: id, password, role, status, createdAt: base,
+        phoneVerifiedAt: phoneVerified ? base : null },
     });
   }
 
@@ -70,7 +72,7 @@ export async function seedFixtures() {
     });
   }
   await prisma.homeBanner.create({
-    data: { id: 'banner-1', title: 'Banner thử', imageUrl: 'https://cdn.restore.test/b1.jpg', route: '/trusted-shops', sortOrder: 1 },
+    data: { id: 'banner-1', title: 'Banner thử', imageUrl: 'https://cdn.restore.test/b1.jpg', route: '/partners', sortOrder: 1 },
   });
   await prisma.$disconnect();
 }

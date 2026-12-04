@@ -13,15 +13,14 @@ const thumbnailWidths = [240, 480, 960];
 
 /// URL thumbnail WebP của ảnh do server lưu, đủ cho bề ngang giải mã [width]
 /// (pixel thật). Ảnh tin (`/listings/media/`) và ảnh `/media/` (bảng tin,
-/// avatar, shop) mới có thumbnail; ảnh khác, [width] null hoặc lớn hơn cỡ
+/// avatar, ảnh bìa, poster) mới có thumbnail; ảnh khác, [width] null hoặc lớn hơn cỡ
 /// lớn nhất thì giữ URL gốc.
 String thumbnailUrl(String url, int? width, {String? apiBaseUrl}) {
   if (width == null || width <= 0 || width > thumbnailWidths.last) return url;
   final uri = Uri.tryParse(url);
   if (uri == null ||
       uri.hasQuery ||
-      uri.origin !=
-          Uri.parse(apiBaseUrl ?? AppEnvironment.apiBaseUrl).origin ||
+      uri.origin != Uri.parse(apiBaseUrl ?? AppEnvironment.apiBaseUrl).origin ||
       !(uri.path.startsWith('/api/v1/listings/media/') ||
           uri.path.startsWith('/api/v1/media/'))) {
     return url;

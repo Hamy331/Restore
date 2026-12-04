@@ -22,14 +22,14 @@ storeRouter.get('/categories', storeController.listCategories);
 storeRouter.get('/packages', storeController.listPackages);
 
 /**
- * Gói đang dùng, kỳ gói, % giảm Shop Professional, lượt đã dùng và còn lại, đơn đang chờ
+ * Gói đang dùng, kỳ gói, % giảm người bán Professional, lượt đã dùng và còn lại, đơn đang chờ
  *
  * Trả về: { package, endsAt, periodMonths, businessDiscountPercent, pendingOrder, usage, remaining }
  */
 storeRouter.get('/me', purchase, storeController.getMine);
 
 /**
- * Báo giá mua / gia hạn / nâng cấp gói Business, trả bằng xu (1 xu = 1.000 đ). Shop Professional được giảm theo cấu hình.
+ * Báo giá mua / gia hạn / nâng cấp gói Business, trả bằng xu (1 xu = 1.000 đ). Người bán Professional được giảm theo cấu hình.
  *
  * Query:
  *  - packageId: string - gói Basic, Growing hoặc Pro
@@ -65,30 +65,31 @@ storeRouter.post('/subscribe', purchase, validate({ body: subscribeBody }), stor
 storeRouter.post('/orders', purchase, validate({ body: storeOrderBody }), storeController.createOrder);
 
 /**
- * Shop Professional của tôi: status (NONE | TRIAL | PAID | EXPIRED), active, endsAt, trialEndsAt, paidUntil, shopApproved,
- * config { monthlyPrice, minMonths, maxMonths, trialDays, businessDiscountPercent }, quote { months, amount, startsAt, endsAt }, available
+ * Professional của tôi: status (NONE | ACTIVE | EXPIRED), active, endsAt, paidUntil, termsVersion (hợp đồng hiện hành),
+ * config { monthlyPrice, minMonths, maxMonths, businessDiscountPercent }, quote { months, amount, startsAt, endsAt }, available
  */
 storeRouter.get('/professional', purchase, storeController.getProfessional);
 
 /**
- * Báo giá trả trước Shop Professional
+ * Báo giá trả trước Professional
  *
  * Query:
  *  - months: number - tối thiểu ProfessionalConfig.minMonths
  *
- * Trả về: { months, amount (xu), startsAt (nối tiếp hạn dùng thử / hạn đã trả), endsAt, available }
+ * Trả về: { months, amount (xu), startsAt (nối tiếp hạn đã trả), endsAt, available }
  * Lỗi: 400 INVALID_PROFESSIONAL_MONTHS { details: { minMonths, maxMonths } }
  */
 storeRouter.get('/professional/quote', purchase, validate({ query: professionalQuery }), storeController.professionalQuote);
 
 /**
- * Trả trước Shop Professional bằng xu, có hiệu lực ngay. Cần hồ sơ cửa hàng đã duyệt.
+ * Chuyển sang / gia hạn Professional bằng xu, có hiệu lực ngay (không dùng thử, không cần duyệt).
  *
  * Body:
  *  - months: number - tối thiểu ProfessionalConfig.minMonths
+ *  - termsVersion: string - hợp đồng Professional hiện hành (GET /stores/professional trả termsVersion)
  *
  * Trả về: { orderId, months, amount, startsAt, endsAt }
- * Lỗi: 409 SHOP_NOT_APPROVED | NOT_ENOUGH_CREDITS, 400 INVALID_PROFESSIONAL_MONTHS
+ * Lỗi: 409 NOT_ENOUGH_CREDITS, 400 INVALID_PROFESSIONAL_MONTHS | TERMS_NOT_ACCEPTED
  */
 storeRouter.post('/professional/subscribe', purchase, validate({ body: professionalBody }), storeController.subscribeProfessional);
 

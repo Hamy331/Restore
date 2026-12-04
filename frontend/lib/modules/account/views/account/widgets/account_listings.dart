@@ -82,6 +82,7 @@ class _ListingTabs extends StatelessWidget {
                 AccountListingStatus.visible => l.accTabVisible,
                 AccountListingStatus.pending => l.accTabPending,
                 AccountListingStatus.hidden => l.accTabHidden,
+                AccountListingStatus.sold => l.accTabSold,
               }(state.count(status)),
             ),
         ],
@@ -147,6 +148,7 @@ class _EmptyListings extends StatelessWidget {
               AccountListingStatus.visible => l.accEmptyVisible,
               AccountListingStatus.pending => l.accEmptyPending,
               AccountListingStatus.hidden => l.accEmptyHidden,
+              AccountListingStatus.sold => l.accEmptySold,
             },
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -203,6 +205,8 @@ class _ListingRow extends StatelessWidget {
         : null;
     final expiryUrgent = !scheduled && (expired || (daysLeft ?? 99) <= 3);
     final visible = item.status == AccountListingStatus.visible;
+    // Tin đã bán chỉ để xem lại: không sửa, ẩn hay quảng bá
+    final sold = item.status == AccountListingStatus.sold;
     return Column(
       children: [
         const Divider(height: 1, color: AppColors.border),
@@ -284,78 +288,79 @@ class _ListingRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        if (!sold) const SizedBox(height: 10),
         // Hàng nút trải hết chiều ngang để nhãn không bị co chữ
-        Padding(
-          padding: EdgeInsets.zero,
-          child: Row(
-            children: [
-              Expanded(
-                child: _RowAction(
-                  l.accEdit,
-                  icon: AppIcons.edit,
-                  onTap: () => editAccountListing(context, item),
+        if (!sold)
+          Padding(
+            padding: EdgeInsets.zero,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _RowAction(
+                    l.accEdit,
+                    icon: AppIcons.edit,
+                    onTap: () => editAccountListing(context, item),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _RowAction(
-                  isHidden
-                      ? (expired ? l.accReactivate : l.accShow)
-                      : l.accHide,
-                  icon: isHidden
-                      ? (expired ? AppIcons.refresh : AppIcons.visible)
-                      : AppIcons.hidden,
-                  // Tin ẩn: hiện lại / kích hoạt lại là việc chính
-                  filled: isHidden,
-                  onTap: () => isHidden
-                      ? showAccountListing(context, item)
-                      : context.read<AccountListingsCubit>().setStatus(
-                          item.id,
-                          AccountListingStatus.hidden,
-                        ),
-                ),
-              ),
-              if (visible) ...[
                 const SizedBox(width: 6),
                 Expanded(
                   child: _RowAction(
-                    l.accBoost,
-                    icon: AppIcons.boost,
-                    filled: true,
-                    onTap: () => promoteAccountListing(context, item),
+                    isHidden
+                        ? (expired ? l.accReactivate : l.accShow)
+                        : l.accHide,
+                    icon: isHidden
+                        ? (expired ? AppIcons.refresh : AppIcons.visible)
+                        : AppIcons.hidden,
+                    // Tin ẩn: hiện lại / kích hoạt lại là việc chính
+                    filled: isHidden,
+                    onTap: () => isHidden
+                        ? showAccountListing(context, item)
+                        : context.read<AccountListingsCubit>().setStatus(
+                            item.id,
+                            AccountListingStatus.hidden,
+                          ),
                   ),
                 ),
-              ],
-              if (visible || item.editStatus != null) ...[
-                const SizedBox(width: 6),
-                _MoreButton(
-                  tooltip: l.accMoreOptions,
-                  actions: [
-                    if (visible) ...[
-                      (
-                        AppIcons.hot,
-                        l.featureAction,
-                        () => promoteAccountListing(context, item),
-                      ),
-                      (
-                        AppIcons.calendar,
-                        l.accExtend,
-                        () => extendAccountListing(context, item),
-                      ),
+                if (visible) ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _RowAction(
+                      l.productBoost,
+                      icon: AppIcons.boost,
+                      filled: true,
+                      onTap: () => promoteAccountListing(context, item),
+                    ),
+                  ),
+                ],
+                if (visible || item.editStatus != null) ...[
+                  const SizedBox(width: 6),
+                  _MoreButton(
+                    tooltip: l.accMoreOptions,
+                    actions: [
+                      if (visible) ...[
+                        (
+                          AppIcons.hot,
+                          l.featureAction,
+                          () => promoteAccountListing(context, item),
+                        ),
+                        (
+                          AppIcons.calendar,
+                          l.accExtend,
+                          () => extendAccountListing(context, item),
+                        ),
+                      ],
+                      if (item.editStatus != null)
+                        (
+                          AppIcons.close,
+                          l.accDiscardEdit,
+                          () => discardAccountListingEdit(context, item),
+                        ),
                     ],
-                    if (item.editStatus != null)
-                      (
-                        AppIcons.close,
-                        l.accDiscardEdit,
-                        () => discardAccountListingEdit(context, item),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         const SizedBox(height: 12),
       ],
     );

@@ -94,11 +94,7 @@ class _PushNotificationListenerState extends State<PushNotificationListener> {
       primaryColor: color,
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.textPrimary,
-      icon: Icon(
-        NotificationPresenter.icon(item.type),
-        size: 24,
-        color: color,
-      ),
+      icon: Icon(NotificationPresenter.icon(item.type), size: 24, color: color),
       title: Text(
         NotificationPresenter.title(l10n, item),
         maxLines: 1,

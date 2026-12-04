@@ -5,7 +5,7 @@ import { ok } from '../../../common/http/response.js';
 import { AuthRequest, requirePermission, verifyToken } from '../../../middlewares/auth.middleware.js';
 import * as profile from '../services/profile.service.js';
 import * as usersService from '../services/users.service.js';
-import { sellerAccess } from '../../shops/services/my-shop.service.js';
+import { sellerAccess } from '../../partners/index.js';
 import * as savedAddresses from '../services/saved-address.service.js';
 import * as recentAreas from '../services/recent-area.service.js';
 import { emailChange } from '../services/email-change.service.js';
@@ -26,7 +26,8 @@ const handle = (action: (req: AuthRequest) => Promise<unknown>) =>
 /**
  * Hồ sơ người đang đăng nhập: UserProfileDto (trang chủ dùng để chào và hiện
  * avatar) cộng bio, số người theo dõi và trạng thái hoạt động (tab Tài khoản),
- * shopStatus (PENDING | APPROVED | REJECTED | null = chưa lên cửa hàng), isPartner, canPost (được đăng bài lên Bảng tin).
+ * isProfessional, isPartner, partnerState (NONE | PENDING | APPROVED | SUSPENDED | REJECTED | EXPIRED),
+ * professional { status, active, endsAt }, canPost (được đăng bài lên Bảng tin).
  */
 usersRouter.get('/me', requirePermission(PERMISSION.PROFILE_READ), handle(async (req) => ({
   ...await usersService.getMyProfile(req.user!.userId),

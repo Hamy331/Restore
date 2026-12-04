@@ -32,23 +32,13 @@ searchRouter.get('/trending', searchController.trending);
 searchRouter.get('/suggestions', validate({ query: suggestionsQuery }), searchController.suggestions);
 
 /**
- * Tìm shop uy tín theo tên (không phân biệt dấu, chứa đủ mọi từ đã gõ) hoặc trùng username chủ shop.
- * Gõ "@abc" thì chỉ tìm theo username. Xếp: trùng tên → tên bắt đầu bằng từ khoá → nhiều người theo dõi.
- *
- * Query params: q (tối đa 100 ký tự; rỗng → danh sách rỗng), page?, limit? (1-30, mặc định 10)
- *
- * Trả về: Shop[] (như GET /shops/:id, có isFollowing khi đã đăng nhập), pagination, meta { hasMore }
- */
-searchRouter.get('/shops', optionalAuth, validate({ query: accountSearchQuery }), searchController.shops);
-
-/**
  * Tìm người dùng (đang hoạt động) theo tên hiển thị (không phân biệt dấu) hoặc username (chứa từ khoá,
  * bỏ qua ký tự đặc biệt). Gõ "@abc" thì chỉ tìm theo username.
  *
  * Query params: q (tối đa 100 ký tự; rỗng → danh sách rỗng), page?, limit? (1-30, mặc định 10)
  *
  * Trả về: { id, fullName, username, avatarUrl, bio, ratingAverage, ratingCount, followerCount,
- *   listingCount (tin đang bán), isFollowing, shopId (luôn null: người có shop uy tín hiện ở /search/shops) }[], pagination
+ *   listingCount (tin đang bán), isFollowing, isProfessional, isPartner }[], pagination
  */
 searchRouter.get('/users', optionalAuth, validate({ query: accountSearchQuery }), searchController.users);
 

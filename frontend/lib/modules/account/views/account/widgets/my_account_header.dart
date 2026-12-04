@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
+import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 
 import '../../../models/profile_models.dart';
 import '../../../widgets/profile_header.dart';
 
 /// Đầu trang "Tài khoản của tôi": avatar bên trái có nút "Xem trang" mở hồ
-/// sơ công khai, bên phải @username + tên + đánh giá; dưới là số liệu theo
-/// dõi / tin đăng và giới thiệu
+/// sơ công khai, bên phải tên và nhãn người bán, @username, rồi đánh giá; dưới là số liệu theo
+/// dõi và tin đăng.
 class MyAccountHeader extends StatelessWidget {
   const MyAccountHeader({
     super.key,
@@ -16,14 +18,13 @@ class MyAccountHeader extends StatelessWidget {
     required this.extraStat,
     this.onViewProfile,
     this.onRatingTap,
-    this.onBioTap,
     this.onFollowingTap,
     this.onFollowersTap,
   });
 
   final ProfileData? profile;
   final Widget extraStat;
-  final VoidCallback? onViewProfile, onRatingTap, onBioTap;
+  final VoidCallback? onViewProfile, onRatingTap;
   final VoidCallback? onFollowingTap, onFollowersTap;
 
   static const _avatarRadius = 44.0;
@@ -32,8 +33,13 @@ class MyAccountHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final profile = this.profile;
-    final name = profile?.fullName ?? l.accLoading;
-    final bio = profile?.bio?.trim();
+    final fullName = profile?.fullName.trim() ?? '';
+    final name = profile == null
+        ? l.accLoading
+        : fullName.isEmpty
+        ? profile.username
+        : fullName;
+    final desktop = isDesktopLayout(context);
     final rated = (profile?.ratingCount ?? 0) > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,29 +94,44 @@ class MyAccountHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    profile == null ? name : '@${profile.username}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: profileFontFamily,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: desktop ? 18 : 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (profile != null &&
+                          (profile.isProfessional || profile.isPartner))
+                        SellerBadge(
+                          isProfessional: profile.isProfessional,
+                          isPartner: profile.isPartner,
+                        ),
+                    ],
                   ),
                   if (profile != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: profileFontFamily,
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
+                    if (profile.username.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        '@${profile.username}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 6),
                     InkWell(
                       onTap: onRatingTap,
@@ -162,13 +183,14 @@ class MyAccountHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: desktop
+                ? desktopContentRadius
+                : BorderRadius.circular(14),
           ),
           child: Row(
             children: [
               Expanded(
                 child: ProfileStat(
-                  // Theo dõi shop = theo dõi chủ shop, nên shop đã nằm trong số này
                   value: '${profile?.followingCount ?? 0}',
                   label: l.accFollowing,
                   onTap: onFollowingTap,
@@ -183,29 +205,6 @@ class MyAccountHeader extends StatelessWidget {
               ),
               Expanded(child: extraStat),
             ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Material(
-          color: AppColors.fill,
-          borderRadius: BorderRadius.circular(30),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(30),
-            onTap: onBioTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              child: Text(
-                bio == null || bio.isEmpty ? l.accAddBio : bio,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: profileFontFamily,
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
           ),
         ),
       ],

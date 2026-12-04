@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -76,8 +77,12 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final desktop = isDesktopLayout(context);
     return AppGlassContainer(
       padding: const EdgeInsets.all(16),
+      borderRadius: desktop ? desktopContentRadius : null,
+      borderColor: desktop ? AppColors.border : null,
+      showShadow: !desktop,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -92,8 +97,8 @@ class _Summary extends StatelessWidget {
           Text(
             CreditFormat.points(context, total),
             style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

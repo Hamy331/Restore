@@ -70,11 +70,6 @@ class LocationMockData {
     return null;
   }
 
-  /// Tâm tỉnh/thành: tâm phường có mã nhỏ nhất (phường trung tâm, VD Phường
-  /// Ba Đình của Hà Nội), giống backend
-  GeoPoint? provinceCenter(String code) =>
-      wardsByProvince[code]?.firstOrNull?.center;
-
   Iterable<AdministrativeUnitModel> get allWards =>
       wardsByProvince.values.expand((wards) => wards);
 }

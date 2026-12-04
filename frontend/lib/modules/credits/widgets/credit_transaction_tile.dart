@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/shared/widgets/app_image_icon.dart';
 import 'package:restore/data/models/credit_transaction_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -15,13 +13,8 @@ class CreditTransactionTile extends StatelessWidget {
 
   const CreditTransactionTile({super.key, required this.item});
 
-  /// Nạp xu dùng icon ví 3D, các giao dịch khác dùng đồng xu 3D
-  String get _image => item.type == CreditTxnType.topup
-      ? AppImages.uiIcons.wallet
-      : AppImages.uiIcons.coin;
-
   IconData get _icon => switch (item.type) {
-    CreditTxnType.topup => AppIcons.wallet,
+    CreditTxnType.topup => AppIcons.coin,
     CreditTxnType.bonus => AppIcons.sparkle,
     CreditTxnType.spend => AppIcons.listings,
     CreditTxnType.refund => AppIcons.refresh,
@@ -37,7 +30,7 @@ class CreditTransactionTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          AppImageIcon(_image, size: 38, fallback: _icon),
+          Icon(_icon, size: 24, color: AppColors.primaryDark),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

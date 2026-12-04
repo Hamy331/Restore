@@ -12,7 +12,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 
 import '../../../account/models/account_listing.dart';
-import '../../../my_shop/views/professional/professional_view.dart';
+import '../../../professional/views/professional/professional_view.dart';
 import '../../../credits/utils/credit_format.dart';
 import '../../../credits/views/credit_topup/credit_topup_view.dart';
 import '../../../listings/models/create_listing_step.dart';

@@ -26,8 +26,14 @@ export const STORE_PACKAGES: { id: string; tier: StoreTier; name: string; monthl
   { id: 'pro', tier: 'PRO', name: 'Pro', monthlyPrice: 179000, yearlyPrice: 1790000, quotaMultiplierPercent: 300, dailyListingLimit: 30, draftLimit: 30, monthlyPromotionQuota: 0, extraListingDiscountPercent: 8, boostDiscountPercent: 8, spotlightDiscountPercent: 10, priorityLevel: 3, freeDaysPercent: 120, extendDiscountPercent: 8 },
 ];
 
-/** Shop Professional: dùng thử 30 ngày, 99.000đ/tháng, trả trước tối thiểu 3 tháng, giảm 3% khi mua gói Business */
-export const PROFESSIONAL_CONFIG = { id: 'default', monthlyPrice: 99000, minMonths: 3, trialDays: 30, businessDiscountPercent: 3, posterActiveLimit: 2, posterMonthlyLimit: 4 };
+/**
+ * Người bán Professional: 99.000đ/tháng, trả trước tối thiểu 3 tháng, giảm 3% khi mua gói Business.
+ * Poster Đối tác: tối đa 2 poster cùng lúc, 4 lần thuê mỗi tháng, 5 chỗ trang chủ; giá 3 / 7 / 14 ngày = 150 / 315 / 560 xu
+ */
+export const PROFESSIONAL_CONFIG = {
+  id: 'default', monthlyPrice: 99000, minMonths: 3, businessDiscountPercent: 3, posterActiveLimit: 2, posterMonthlyLimit: 4,
+  posterHomeSlots: 5, posterPrice3d: 150, posterPrice7d: 315, posterPrice14d: 560,
+};
 
 /** Nhóm ngành tính giá dịch vụ và chuyên mục thuộc từng nhóm */
 export const PRICING_GROUPS: { id: string; name: string; sortOrder: number; categoryIds: string[] }[] = [

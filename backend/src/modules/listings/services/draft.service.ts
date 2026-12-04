@@ -1,4 +1,5 @@
 import { assertListingVideo } from '../../media/services/listing-video.service.js';
+import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertDraftQuota, draftQuota } from '../../commerce/index.js';
@@ -58,6 +59,7 @@ export async function updateDraft(ownerId: string, id: string, data: DraftInput)
 
 /** Đăng nháp: kiểm tra đủ nội dung như tin mới, cần ít nhất một ảnh, trừ lượt đăng */
 export async function publishDraft(ownerId: string, id: string, payWithCredits = false, allowDuplicate = false, acceptFlags = false) {
+  await assertVerifiedPhone(ownerId);
   const listing = await withListingWriteTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
     if (current.status === ListingStatus.PENDING) return listingRepository.findSelected(tx, id);

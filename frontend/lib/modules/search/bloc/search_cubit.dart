@@ -109,7 +109,6 @@ class SearchCubit extends Cubit<SearchState> {
         state.copyWith(
           suggestions: const [],
           suggestionsQuery: '',
-          shops: const [],
           users: const [],
           accountsQuery: '',
         ),
@@ -145,27 +144,16 @@ class SearchCubit extends Cubit<SearchState> {
     _loadAccounts(query);
   }
 
-  /// Vài cửa hàng và người dùng khớp nội dung đang gõ. Lỗi thì ẩn phần này
+  /// Vài người dùng khớp nội dung đang gõ. Lỗi thì ẩn phần này
   Future<void> _loadAccounts(String query) async {
     const limit = SearchRepository.accountSuggestionLimit;
     try {
-      final (shops, users) = await (
-        _repository.searchShops(query, limit: limit),
-        _repository.searchUsers(query, limit: limit),
-      ).wait;
+      final users = await _repository.searchUsers(query, limit: limit);
       if (query != state.query) return;
-      emit(
-        state.copyWith(
-          shops: shops.items,
-          users: users.items,
-          accountsQuery: query,
-        ),
-      );
+      emit(state.copyWith(users: users.items, accountsQuery: query));
     } catch (_) {
       if (query != state.query) return;
-      emit(
-        state.copyWith(shops: const [], users: const [], accountsQuery: query),
-      );
+      emit(state.copyWith(users: const [], accountsQuery: query));
     }
   }
 

@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/data/models/enums/shop_verification_type.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/account/widgets/profile_header.dart';
 import 'package:restore/modules/account/widgets/profile_plain_cover.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_verification_badge.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 
 const storefrontOrange = Color(0xffcd520d);
 
 String storefrontName(ProfileData p) => [
-  p.storefront.name,
   p.fullName,
   p.username,
 ].whereType<String>().firstWhere((s) => s.trim().isNotEmpty, orElse: () => '—');
@@ -33,16 +30,15 @@ String profileTenure(AppLocalizations l, DateTime joined, [DateTime? now]) {
   return l.profDays(days < 1 ? 1 : days);
 }
 
-/// Đầu trang hồ sơ (điện thoại): bìa tràn ngang, thẻ trắng đè lên bìa (logo
-/// hoặc avatar, tên, nhãn hoặc @username, đánh giá, thời gian ở RoundStore,
-/// Theo dõi + Chia sẻ), dưới thẻ là giới thiệu và dòng chứng nhận (shop đã
-/// xác minh). Chỉ cửa hàng đặt được ảnh bìa; người dùng thường có nền màu
-/// thương hiệu cố định.
+/// Đầu trang hồ sơ (điện thoại): bìa tràn ngang, thẻ trắng đè lên bìa (avatar,
+/// tên, dấu đã xác minh số điện thoại, nhãn Professional / Đối tác, đánh giá,
+/// thời gian ở RoundStore, Theo dõi + Chia sẻ), dưới thẻ là dòng chính sách
+/// bảo hành / đổi trả (Đối tác). Chỉ người bán Professional
+/// đặt được ảnh bìa; còn lại là nền màu thương hiệu cố định.
 class SellerProfileSummary extends StatelessWidget {
   const SellerProfileSummary({
     super.key,
     required this.profile,
-    required this.showShopLogo,
     required this.following,
     required this.onFollow,
     required this.onReviews,
@@ -50,11 +46,10 @@ class SellerProfileSummary extends StatelessWidget {
     this.onBack,
     this.onShare,
     this.onAbout,
-    this.onCertificate,
+    this.onBadges,
     this.onReport,
   });
   final ProfileData profile;
-  final bool showShopLogo;
   final bool following;
   final VoidCallback? onFollow;
 
@@ -64,26 +59,28 @@ class SellerProfileSummary extends StatelessWidget {
 
   /// Nút quay lại nổi trên ảnh bìa (điện thoại, trang không có thanh tiêu đề)
   final VoidCallback? onBack;
-  final VoidCallback? onShare, onAbout, onCertificate;
+  final VoidCallback? onShare, onAbout;
+
+  /// Bấm nhãn hoặc dòng chính sách: mở sheet giải thích các nhãn người bán
+  final VoidCallback? onBadges;
 
   /// Báo cáo người dùng (menu ⋮ trên desktop); null ở trang của chính mình
   final VoidCallback? onReport;
 
   static const coverHeight = 130.0;
-  static const avatarRadius = 44.0;
 
   @override
-  Widget build(BuildContext context) => _ShopSummary(this);
+  Widget build(BuildContext context) => _Summary(this);
 }
 
-class _ShopSummary extends StatelessWidget {
-  const _ShopSummary(this.w);
+class _Summary extends StatelessWidget {
+  const _Summary(this.w);
   final SellerProfileSummary w;
 
   /// Phần thẻ đè lên ảnh bìa
   static const _overlap = 44.0;
 
-  /// Rộng hơn mức này (desktop): bìa cao hơn, thẻ và phần giới thiệu không
+  /// Rộng hơn mức này (desktop): bìa cao hơn, thẻ hồ sơ không
   /// kéo hết chiều ngang
   static const _roomyWidth = 720.0;
 
@@ -92,22 +89,20 @@ class _ShopSummary extends StatelessWidget {
   static const _wideWidth = 1080.0;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => _build(context, box.maxWidth),
-  );
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _build(context, box.maxWidth));
 
   Widget _build(BuildContext context, double width) {
     final roomy = width > _roomyWidth, wide = width >= _wideWidth;
     final p = w.profile, s = p.storefront, l = AppLocalizations.of(context)!;
     final name = storefrontName(p);
-    final logo = s.logo ?? p.avatarUrl;
-    final type = ShopVerificationType.fromApi(s.verificationType);
     final theme = Theme.of(context).textTheme;
     final topInset = w.onBack == null ? 0.0 : MediaQuery.paddingOf(context).top;
     final coverHeight =
-        SellerProfileSummary.coverHeight + topInset + (wide ? 30 : (roomy ? 90 : 0));
-    // Cửa hàng: giới thiệu shop; người dùng thường: tiểu sử
-    final description = (s.isShop ? s.description : p.bio)?.trim();
+        SellerProfileSummary.coverHeight +
+        topInset +
+        (wide ? 30 : (roomy ? 90 : 0));
+    final policy = s.isPartner ? s.partnerPolicy : null;
     Widget limit(double max, Widget child) => roomy
         ? Align(
             alignment: Alignment.topCenter,
@@ -128,14 +123,16 @@ class _ShopSummary extends StatelessWidget {
               children: [
                 SizedBox(
                   height: coverHeight,
-                  // Chỉ cửa hàng mới đặt được ảnh bìa; còn lại là nền màu
-                  // thương hiệu cố định có hoạ tiết
-                  child: s.isShop && s.cover != null
+                  // Chỉ người bán Professional mới có ảnh bìa; còn lại là nền
+                  // màu thương hiệu cố định có hoạ tiết
+                  child: s.isProfessional && s.cover != null
                       ? AppLocalImage(
                           key: const ValueKey('profile-cover-image'),
                           path: s.cover!,
                         )
-                      : const ProfilePlainCover(key: ValueKey('profile-cover-plain')),
+                      : const ProfilePlainCover(
+                          key: ValueKey('profile-cover-plain'),
+                        ),
                 ),
               ],
             ),
@@ -161,53 +158,20 @@ class _ShopSummary extends StatelessWidget {
               // Rộng: thẻ ngang trải hết bề rộng; hẹp hơn: thẻ dọc (căn giữa
               // khi màn rộng vừa)
               child: wide
-                  ? _WideShopCard(
-                      w: w,
-                      name: name,
-                      logo: logo,
-                      type: type,
-                      theme: theme,
-                      l: l,
-                    )
-                  : limit(
-                      520,
-                      _ShopCard(
-                        w: w,
-                        name: name,
-                        logo: logo,
-                        type: type,
-                        theme: theme,
-                        l: l,
-                      ),
-                    ),
+                  ? _WideCard(w: w, name: name, theme: theme, l: l)
+                  : limit(520, _Card(w: w, name: name, theme: theme, l: l)),
             ),
           ],
         ),
-        if (description != null && description.isNotEmpty)
-          Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 32 : 16, 14, wide ? 32 : 16, 0),
-            child: wide
-                ? _ExpandableText(
-                    key: const ValueKey('profile-description'),
-                    text: description,
-                  )
-                : limit(
-                    520,
-                    _ExpandableText(
-                      key: const ValueKey('profile-description'),
-                      text: description,
-                    ),
-                  ),
-          ),
-        if (s.verified)
+        if (policy != null)
           Padding(
             padding: EdgeInsets.fromLTRB(wide ? 24 : 8, 6, wide ? 24 : 8, 0),
             child: limit(
               wide ? 720 : 536,
               InkWell(
-                key: const ValueKey('profile-certificate'),
+                key: const ValueKey('profile-partner-policy'),
                 borderRadius: BorderRadius.circular(8),
-                onTap: w.onCertificate,
+                onTap: w.onBadges,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -215,21 +179,24 @@ class _ShopSummary extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        ShopVerificationStyle.of(type).icon,
+                      const Icon(
+                        AppIcons.shield,
                         size: 20,
-                        color: ShopVerificationStyle.of(type).accent,
+                        color: Color(0xFF2563EB),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          (type ?? ShopVerificationType.officialBrand).label(l),
+                          l.partnerPolicyLine(
+                            policy.warrantyMonths,
+                            policy.returnDays,
+                          ),
                           style: theme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                      if (w.onCertificate != null)
+                      if (w.onBadges != null)
                         const Icon(
                           AppIcons.chevronRight,
                           size: 18,
@@ -247,25 +214,78 @@ class _ShopSummary extends StatelessWidget {
   }
 }
 
-class _ShopCard extends StatelessWidget {
-  const _ShopCard({
+class _ProfileName extends StatelessWidget {
+  const _ProfileName({
+    required this.profile,
+    required this.name,
+    required this.onBadges,
+    required this.style,
+  });
+
+  final ProfileData profile;
+  final String name;
+  final VoidCallback? onBadges;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final seller = profile.storefront;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: name),
+              if (profile.phoneVerified)
+                const WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 6),
+                    child: Icon(
+                      AppIcons.verified,
+                      key: ValueKey('profile-verified'),
+                      size: 20,
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+        if (seller.isProfessional || seller.isPartner)
+          GestureDetector(
+            onTap: onBadges,
+            child: SellerBadge(
+              isProfessional: seller.isProfessional,
+              isPartner: seller.isPartner,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({
     required this.w,
     required this.name,
-    required this.logo,
-    required this.type,
     required this.theme,
     required this.l,
   });
   final SellerProfileSummary w;
   final String name;
-  final String? logo;
-  final ShopVerificationType? type;
   final TextTheme theme;
   final AppLocalizations l;
 
   @override
   Widget build(BuildContext context) {
-    final p = w.profile, s = p.storefront;
+    final p = w.profile;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -288,43 +308,22 @@ class _ShopCard extends StatelessWidget {
               onTap: w.onAbout,
               child: Row(
                 children: [
-                  s.isShop
-                      ? _ShopLogo(url: logo, name: name)
-                      : ProfileAvatar(
-                          radius: 32,
-                          url: p.avatarUrl,
-                          initials: ProfileHeader.initials(name),
-                        ),
+                  ProfileAvatar(
+                    radius: 32,
+                    url: p.avatarUrl,
+                    initials: ProfileHeader.initials(name),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: name),
-                              if (s.verified)
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 6),
-                                    child: Icon(
-                                      AppIcons.verified,
-                                      key: const ValueKey('profile-verified'),
-                                      size: 20,
-                                      color: ShopVerificationStyle.of(
-                                        type,
-                                      ).accent,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        _ProfileName(
+                          profile: p,
+                          name: name,
+                          onBadges: w.onBadges,
                           style: theme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             fontSize: 18,
                           ),
                         ),
@@ -334,13 +333,7 @@ class _ShopCard extends StatelessWidget {
                           runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (s.isShop)
-                              const ListingPartnerBadge(
-                                key: ValueKey('profile-partner'),
-                              ),
-                            if (s.verified && type != null)
-                              ShopVerificationBadge(type: type!),
-                            if (!s.isShop && p.username.isNotEmpty)
+                            if (p.username.isNotEmpty)
                               Text(
                                 '@${p.username}',
                                 style: theme.bodyMedium?.copyWith(
@@ -433,25 +426,21 @@ class _ShopCard extends StatelessWidget {
 /// Thẻ hồ sơ trên desktop (kiểu Carousell): một hàng ngang trải hết bề rộng,
 /// bên trái logo / avatar và tên kèm nhãn, ở giữa đánh giá và thời gian ở
 /// RoundStore, bên phải các nút Theo dõi, Nhắn tin, Gọi, Chia sẻ.
-class _WideShopCard extends StatelessWidget {
-  const _WideShopCard({
+class _WideCard extends StatelessWidget {
+  const _WideCard({
     required this.w,
     required this.name,
-    required this.logo,
-    required this.type,
     required this.theme,
     required this.l,
   });
   final SellerProfileSummary w;
   final String name;
-  final String? logo;
-  final ShopVerificationType? type;
   final TextTheme theme;
   final AppLocalizations l;
 
   @override
   Widget build(BuildContext context) {
-    final p = w.profile, s = p.storefront;
+    final p = w.profile;
     Widget action(Widget child) =>
         Padding(padding: const EdgeInsets.only(left: 10), child: child);
     return DecoratedBox(
@@ -470,51 +459,30 @@ class _WideShopCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Row(
           children: [
-            Flexible(
+            Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: w.onAbout,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    s.isShop
-                        ? _ShopLogo(url: logo, name: name)
-                        : ProfileAvatar(
-                            radius: 36,
-                            url: p.avatarUrl,
-                            initials: ProfileHeader.initials(name),
-                          ),
+                    ProfileAvatar(
+                      radius: 36,
+                      url: p.avatarUrl,
+                      initials: ProfileHeader.initials(name),
+                    ),
                     const SizedBox(width: 16),
                     Flexible(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(text: name),
-                                if (s.verified)
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 6),
-                                      child: Icon(
-                                        AppIcons.verified,
-                                        key: const ValueKey('profile-verified'),
-                                        size: 20,
-                                        color: ShopVerificationStyle.of(
-                                          type,
-                                        ).accent,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                          _ProfileName(
+                            profile: p,
+                            name: name,
+                            onBadges: w.onBadges,
                             style: theme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -523,13 +491,7 @@ class _WideShopCard extends StatelessWidget {
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (s.isShop)
-                                const ListingPartnerBadge(
-                                  key: ValueKey('profile-partner'),
-                                ),
-                              if (s.verified && type != null)
-                                ShopVerificationBadge(type: type!),
-                              if (!s.isShop && p.username.isNotEmpty)
+                              if (p.username.isNotEmpty)
                                 Text(
                                   '@${p.username}',
                                   style: theme.bodyMedium?.copyWith(
@@ -553,7 +515,6 @@ class _WideShopCard extends StatelessWidget {
             ),
             // Tên bên trái; số liệu đi cùng nhóm với các nút bên phải (kiểu
             // Carousell), mỗi ô vừa chữ nên nhãn không bị xuống dòng
-            const Spacer(),
             const SizedBox(width: 24),
             IntrinsicHeight(
               child: Row(
@@ -576,7 +537,10 @@ class _WideShopCard extends StatelessWidget {
             const SizedBox(width: 20),
             if (w.onFollow != null)
               action(
-                SizedBox(width: 150, child: _FollowButton(w: w, l: l)),
+                SizedBox(
+                  width: 150,
+                  child: _FollowButton(w: w, l: l),
+                ),
               ),
             if (w.onChat != null)
               action(
@@ -626,7 +590,7 @@ class _RatingStat extends StatelessWidget {
         children: [
           Text(
             p.ratingCount > 0 ? p.ratingAverage.toStringAsFixed(1) : '—',
-            style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 4),
           const Icon(Icons.star_rounded, color: AppColors.primary, size: 22),
@@ -651,7 +615,7 @@ class _TenureStat extends StatelessWidget {
     onTap: w.onAbout,
     value: Text(
       profileTenure(l, w.profile.joined!),
-      style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
     ),
     label: l.profOnRestore,
   );
@@ -717,38 +681,6 @@ class _ContactButtons extends StatelessWidget {
   }
 }
 
-class _ShopLogo extends StatelessWidget {
-  const _ShopLogo({required this.url, required this.name});
-  final String? url;
-  final String name;
-
-  static const _size = 64.0;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: _size,
-    height: _size,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xffeeeeee)),
-      color: AppColors.fill,
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: url == null || url!.trim().isEmpty
-        ? Center(
-            child: Text(
-              ProfileHeader.initials(name),
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          )
-        : AppLocalImage(key: const ValueKey('profile-shop-logo'), path: url!),
-  );
-}
-
 class _CircleButton extends StatelessWidget {
   const _CircleButton({
     super.key,
@@ -777,64 +709,6 @@ class _CircleButton extends StatelessWidget {
       icon: Icon(icon, size: 20, color: Colors.black87),
     ),
   );
-}
-
-/// Đoạn giới thiệu 3 dòng, bấm "Xem thêm" để mở hết
-class _ExpandableText extends StatefulWidget {
-  const _ExpandableText({super.key, required this.text});
-  final String text;
-
-  @override
-  State<_ExpandableText> createState() => _ExpandableTextState();
-}
-
-class _ExpandableTextState extends State<_ExpandableText> {
-  static const _lines = 3;
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final style = Theme.of(
-      context,
-    ).textTheme.bodyLarge?.copyWith(color: Colors.black87, height: 1.4);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: _lines,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: box.maxWidth);
-        final long = painter.didExceedMaxLines;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.text,
-              style: style,
-              maxLines: _open ? null : _lines,
-              overflow: _open ? null : TextOverflow.ellipsis,
-            ),
-            if (long)
-              GestureDetector(
-                onTap: () => setState(() => _open = !_open),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    _open ? l.productReadLess : l.productReadMore,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
 }
 
 class _HeaderStat extends StatelessWidget {

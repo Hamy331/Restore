@@ -13,14 +13,20 @@ import 'package:restore/l10n/app_localizations.dart';
 /// Mở một bảng lọc nhỏ khi bấm chip "Giá ▾", "Hãng ▾"...:
 /// màn rộng là popover nằm ngay dưới chip [anchor], điện thoại là bottom
 /// sheet. [builder] dựng nội dung (thường là một [FilterPanel]), đóng bằng
-/// `Navigator.pop(context, kếtQuả)`.
+/// `Navigator.pop(context, kếtQuả)`. Nếu dưới [anchor] không đủ chỗ (ví dụ
+/// truyền context của cả trang) thì cũng dùng bottom sheet.
 Future<T?> showFilterPopover<T>(
   BuildContext anchor, {
   required WidgetBuilder builder,
   double width = 360,
 }) {
   final screen = MediaQuery.sizeOf(anchor);
-  if (screen.width < AppDimesions.mobileWidth) {
+  final navigator = Navigator.of(anchor, rootNavigator: true);
+  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  final box = anchor.findRenderObject()! as RenderBox;
+  final rect = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  final roomBelow = overlay.size.height - rect.bottom - 6 - 16;
+  if (screen.width < AppDimesions.mobileWidth || roomBelow < 240) {
     return showModalBottomSheet<T>(
       context: anchor,
       isScrollControlled: true,
@@ -33,10 +39,6 @@ Future<T?> showFilterPopover<T>(
       builder: (context) => SafeArea(top: false, child: builder(context)),
     );
   }
-  final navigator = Navigator.of(anchor, rootNavigator: true);
-  final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
-  final box = anchor.findRenderObject()! as RenderBox;
-  final rect = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
   return showGeneralDialog<T>(
     context: anchor,
     barrierDismissible: true,

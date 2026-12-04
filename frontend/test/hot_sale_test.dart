@@ -11,6 +11,7 @@ import 'package:restore/modules/hot_sale/views/hot_sale/hot_sale_view.dart';
 import 'package:restore/modules/listings/data/listing_mock_data.dart';
 import 'package:restore/shared/widgets/listing/app_hot_sale_section.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
+import 'package:restore/shared/widgets/listing/spotlight_label.dart';
 
 void main() {
   test('category page loads Spotlight listings of its own category', () async {
@@ -63,6 +64,15 @@ void main() {
     await tester.pump();
     expect(find.byType(Image), findsWidgets);
     expect(find.bySemanticsLabel('Spotlight'), findsWidgets);
+    final firstCard = find.byType(AppListingCard).first;
+    final thumbnail = tester.getRect(
+      find.descendant(of: firstCard, matching: find.byType(AspectRatio)).first,
+    );
+    final label = tester.getBottomLeft(
+      find.descendant(of: firstCard, matching: find.byType(SpotlightLabel)),
+    );
+    expect(label.dx, closeTo(thumbnail.left + 2, 1));
+    expect(label.dy, closeTo(thumbnail.bottom - 2, 1));
     await tester.tap(find.text(cubit.state.hotItems.first.listing.title));
     expect(opened, [cubit.state.hotItems.first.listing.id]);
 

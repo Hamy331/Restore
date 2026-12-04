@@ -2,8 +2,6 @@
   "sellerQuickChat": "Chat nhanh",
   "sellerDeal": "Deal giá",
   "sellerPartnerTitle": "Đối tác RoundStore",
-  "sellerPartnerInfo": "Đây là cửa hàng đã được RoundStore duyệt. Bạn có thể hỏi shop về bảo hành và đổi trả cho tin đăng này.",
-  "sellerGotIt": "Đã hiểu",
   "sellerOfferNote": "Để cho mình giá này nhé!",
   "sellerActivity": "Hoạt động",
   "sellerSold": "đã bán",
@@ -15,9 +13,6 @@
   "aiLaptopShortcut": "Laptop",
   "aiCameraShortcut": "Máy ảnh",
   "listingSavedLabel": "Đã lưu",
-  "listingCall": "Gọi",
-  "listingShowPhone": "Hiện số điện thoại",
-  "listingCallUnavailable": "Bạn có thể gọi số",
   "listingAsk": "Cho mình hỏi",
   "listingAskMore": "Hỏi thêm",
   "listingMessageHint": "Nhập tin nhắn…",
@@ -111,7 +106,6 @@
   "settingsLanguageHint": "Chọn ngôn ngữ giao diện. Bài viết người dùng giữ nguyên ngôn ngữ gốc.",
   "settingsLanguageError": "Không lưu được lựa chọn ngôn ngữ.",
   "feedRequired": "Thêm nội dung hoặc ảnh trước khi đăng.",
-  "feedDraftLimit": "Tối đa 2.000 ký tự",
   "feedDelete": "Xóa bài viết",
   "feedDeleteConfirm": "Xóa bài viết này? Không thể hoàn tác.",
   "feedDeleted": "Đã xóa bài viết",
@@ -137,7 +131,6 @@
       }
     }
   },
-  "feedCloseImage": "Đóng ảnh",
   "accEditPage": "Chỉnh sửa trang",
   "accMenu": "Menu và cài đặt",
   "accLoadError": "Không tải được hồ sơ",
@@ -216,7 +209,6 @@
   "accUsername": "Tên người dùng",
   "accBio": "Giới thiệu",
   "accSave": "Lưu",
-  "accChangeAvatar": "Đổi ảnh",
   "accRemoveAvatar": "Xóa ảnh",
   "accNameRequired": "Nhập tên hiển thị.",
   "accUsernameInvalid": "3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất một chữ cái; dấu chấm không đứng đầu, cuối hoặc liền nhau.",
@@ -229,7 +221,6 @@
   "accComingSoon": "Tính năng này đang được phát triển",
   "accActivity": "Hoạt động",
   "accProPlan": "Gói tài khoản",
-  "accCreateStore": "Lên Cửa hàng",
   "accCoins": "Xu RoundStore",
   "accSaved": "Đã lưu",
   "accSavedSearches": "Tìm kiếm đã lưu",
@@ -244,28 +235,19 @@
   "tradeYouSold": "Bạn đã bán",
   "tradeYouBought": "Bạn đã mua",
   "accTransactions": "Lịch sử giao dịch",
-  "accStores": "Cửa hàng / chuyên trang",
   "accHelp": "Trợ giúp",
   "accPolicies": "Chính sách RoundStore",
   "accFeedback": "Đóng góp ý kiến",
   "accEdit": "Chỉnh sửa",
   "accMoreOptions": "Thêm tùy chọn",
-  "appName": "RoundStore",
-  "loginTitle": "Đăng nhập vào tài khoản",
   "email": "Email",
   "password": "Mật khẩu",
   "signIn": "Đăng nhập",
-  "orSignInWith": "Hoặc đăng nhập bằng",
-  "dontHaveAccount": "Bạn chưa có tài khoản?",
-  "signUp": "Đăng ký",
   "successTitle": "Thành công",
   "errorTitle": "Đã xảy ra lỗi",
   "warningTitle": "Cảnh báo",
   "infoTitle": "Thông tin",
   "deviceNotSupported": "Thiết bị không được hỗ trợ",
-  "deviceNotSupportedDesc": "Ứng dụng RoundStore hiện tại chỉ được thiết kế và tối ưu cho trải nghiệm trên màn hình điện thoại di động cầm tay.",
-  "loginSuccessMsg": "Đăng nhập vào hệ thống thành công.",
-  "loginErrorMsg": "Sai tài khoản hoặc mật khẩu.",
   "verifyOtpTitle": "Xác minh OTP",
   "checkYourEmail": "Kiểm tra email của bạn",
   "otpSentToEmail": "Mã OTP đã được gửi đến {email}. Nhập 6 chữ số để tiếp tục.",
@@ -295,80 +277,31 @@
   "emailVerifyInfo": "Bạn có thể tiếp tục xem tin sau khi xác minh email.",
   "invalidOtpError": "Mã OTP không đúng. Kiểm tra và thử lại.",
   "accountTitle": "Tài khoản",
-  "settingsTitle": "Cài đặt",
-  "memberSince": "Thành viên từ {year}",
-  "editProfile": "Chỉnh sửa hồ sơ",
-  "activeListings": "Tin đang đăng",
-  "soldListings": "Tin đã bán",
   "myAccount": "Tài khoản của tôi",
   "savedListings": "Tin đã lưu",
   "reviews": "Đánh giá",
   "notifications": "Thông báo",
-  "addressArea": "Địa chỉ / Khu vực",
   "restoreAi": "RoundStore AI",
   "help": "Trợ giúp",
   "logout": "Đăng xuất",
-  "newCount": "{count} mới",
-  "@newCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editProfileTitle": "Chỉnh sửa hồ sơ",
-  "changeAvatar": "Đổi ảnh đại diện",
   "fullName": "Họ và tên",
   "phoneNumber": "Số điện thoại",
-  "birthday": "Ngày sinh",
   "gender": "Giới tính",
   "male": "Nam",
   "female": "Nữ",
   "other": "Khác",
-  "district1Hcm": "Quận 1, TP. Hồ Chí Minh",
-  "thuDucHcm": "Thủ Đức, TP. Hồ Chí Minh",
-  "district3Hcm": "Quận 3, TP. Hồ Chí Minh",
   "saveChanges": "Lưu thay đổi",
   "options": "Tùy chọn",
-  "receiveNotifications": "Nhận thông báo",
   "privacy": "Quyền riêng tư",
-  "changePassword": "Đổi mật khẩu",
-  "helpSupport": "Trợ giúp / Hỗ trợ",
-  "termsPolicies": "Điều khoản & chính sách",
-  "savedCount": "{count} tin đã lưu",
-  "@savedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tapHeartToRemove": "Chạm ♡ để bỏ lưu",
   "emptySavedTitle": "Chưa có tin đã lưu",
   "emptySavedDescription": "Lưu tin bạn quan tâm để xem lại nhanh hơn.",
   "recentlyViewedEmptyTitle": "Chưa xem tin nào",
   "recentlyViewedEmptyBody": "Các tin bạn mở xem sẽ hiện ở đây để quay lại nhanh.",
-  "exploreProducts": "Khám phá sản phẩm",
   "today": "Hôm nay",
-  "yesterday": "Hôm qua",
   "earlier": "Trước đó",
-  "newMessage": "Tin nhắn mới",
-  "newMessageDescription": "Minh Anh vừa gửi thêm ảnh máy Canon AE-1.",
-  "newOffer": "Đề nghị giá mới",
-  "newOfferDescription": "Có đề nghị 2.200.000 đ cho tin Canon AE-1.",
-  "offerResponse": "Phản hồi đề nghị",
-  "offerResponseDescription": "Minh Anh đề nghị mức giá khác: 2.300.000 đ.",
   "listingApproved": "Tin đăng đã được duyệt",
-  "listingApprovedDescription": "Tin Đèn bàn đồng vintage đang hiển thị.",
-  "listingNeedsEdit": "Tin cần chỉnh sửa",
-  "listingNeedsEditDescription": "Vui lòng bổ sung ảnh cho tin Ghế gỗ sồi.",
-  "listingSavedNotification": "Tin của bạn được lưu",
-  "listingSavedDescription": "3 người đã lưu tin Canon AE-1 của bạn.",
   "sellerTitle": "Người bán",
   "sellerName": "Minh Anh",
-  "sellerArea": "Quận 1, TP. Hồ Chí Minh",
-  "sellerMemberSince": "Thành viên từ 2022",
-  "ratingValue": "★ 4,9",
   "ratingCount": "{count} đánh giá",
   "@ratingCount": {
     "placeholders": {
@@ -379,18 +312,6 @@
   },
   "sellingListings": "Tin đang bán",
   "chat": "Chat",
-  "viewListings": "Xem tin đăng",
-  "listingCountShort": "{count} tin ›",
-  "@listingCountShort": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "reportSeller": "Báo cáo người bán",
-  "sellerRatingsTitle": "Đánh giá người bán",
-  "communityReviews": "Nhận xét từ cộng đồng",
   "reviewCount": "{count} nhận xét",
   "@reviewCount": {
     "placeholders": {
@@ -399,232 +320,55 @@
       }
     }
   },
-  "writeReview": "Viết đánh giá",
-  "leaveReviewTitle": "Viết đánh giá",
-  "sellerRoleArea": "Người bán · Quận 1, TP.HCM",
-  "reviewQuestion": "Bạn đánh giá người bán thế nào?",
-  "starSelection": "{count} sao · {label}",
-  "@starSelection": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "veryGood": "Rất tốt",
   "selected": "Đã chọn",
-  "optionalReview": "Nhận xét (không bắt buộc)",
-  "reviewHint": "Chia sẻ trải nghiệm trao đổi của bạn...",
-  "reviewGuidance": "Đánh giá giúp cộng đồng hiểu về người bán. Hãy chia sẻ trải nghiệm trao đổi của bạn.",
   "submitReview": "Gửi đánh giá",
   "reportListing": "Báo cáo tin đăng",
   "reportUser": "Báo cáo người dùng",
   "report": "Báo cáo",
-  "reportReason": "Lý do báo cáo",
-  "inappropriateContent": "Nội dung không phù hợp",
-  "suspectedFraud": "Có dấu hiệu lừa đảo",
-  "prohibitedProduct": "Sản phẩm bị cấm",
-  "misleadingInformation": "Thông tin sai lệch",
-  "spam": "Spam",
-  "otherReason": "Lý do khác",
-  "optionalDescription": "Mô tả thêm (không bắt buộc)",
-  "reportDescriptionHint": "Thêm thông tin để chúng tôi kiểm tra...",
-  "submitReport": "Gửi báo cáo",
-  "reportSuccessTitle": "Đã gửi báo cáo",
-  "reportSuccessDescription": "Cảm ơn bạn đã giúp RoundStore an toàn hơn. Đội ngũ kiểm duyệt sẽ xem xét nội dung này.",
-  "goBack": "Quay lại",
-  "reportedListingTitle": "Máy ảnh Canon AE-1 + lens 50mm",
-  "reportedListingMeta": "Tin đăng của Minh Anh · Quận 1",
   "aiSampleCameraQuery": "Tìm máy ảnh film dưới 4 triệu",
-  "aiSampleGamingQuery": "Tìm laptop gaming dưới 15 triệu",
   "aiSampleIphoneQuery": "Tìm iPhone cũ dưới 10 triệu",
   "aiSampleStudentLaptopQuery": "Tìm laptop cho sinh viên",
   "aiRecentChats": "Hội thoại gần đây",
   "aiNoRecentChats": "Chưa có hội thoại đã lưu",
   "aiRelatedListings": "Cùng loại, bạn có thể tham khảo",
   "aiStartOver": "Bắt đầu lại",
-  "aiEmptyStateMenu": "Xem empty state",
-  "aiErrorStateMenu": "Xem error state",
-  "aiInputHint": "Hỏi về sản phẩm, giá, khu vực...",
-  "askRestoreAi": "Hỏi RoundStore AI",
-  "aiIntro": "Mô tả món đồ bạn cần. AI sẽ tìm và so sánh các tin đăng phù hợp trên RoundStore.",
-  "quickPrompts": "Thử hỏi nhanh",
-  "sellerOwnsListings": "Tin đăng là của người bán",
-  "sellerOwnsListingsDescription": "Xem chi tiết tin và trao đổi trực tiếp với người bán khi bạn quan tâm.",
-  "continueConversation": "Bạn có thể hỏi tiếp trong cùng hội thoại",
-  "continueConversationTips": "• Giới hạn giá và khu vực\n• Chọn thương hiệu hoặc tình trạng\n• So sánh thông tin giữa các tin đăng",
-  "aiDefaultQuery": "Tìm máy ảnh film dưới 4 triệu ở TP.HCM",
-  "aiResultsMessage": "Mình tìm thấy 2 tin máy ảnh film phù hợp. Bạn có thể mở từng tin để xem thêm.",
-  "aiFilteredMessage": "Mình đã cập nhật kết quả theo yêu cầu mới của bạn.",
-  "matchingListingsDemo": "TIN ĐĂNG PHÙ HỢP · DỮ LIỆU MINH HỌA",
-  "canonListingTitle": "Canon AE-1 + lens 50mm",
-  "canonPrice": "2.450.000 đ",
-  "canonLocationTime": "Quận 1 · 2 giờ trước",
-  "nikonListingTitle": "Máy ảnh Nikon FM2",
-  "nikonPrice": "3.800.000 đ",
-  "nikonLocationTime": "Quận 10 · Hôm qua",
-  "sellerDataCaveat": "Giá và tình trạng theo nội dung người bán cung cấp.",
-  "youCanAskNext": "Bạn có thể hỏi tiếp:",
-  "canonOnly": "Chỉ Canon thôi",
-  "compareTheseTwo": "So sánh 2 máy này",
-  "comparisonMessage": "Mình so sánh theo thông tin có trong hai tin đăng RoundStore.",
-  "canonVsNikon": "Canon AE-1 và Nikon FM2",
   "listing": "Tin đăng",
   "price": "Giá",
   "condition": "Tình trạng",
   "area": "Khu vực",
   "posted": "Đăng tin",
-  "goodCondition": "Còn tốt",
   "notSpecified": "Chưa nêu",
-  "twoHoursAgo": "2 giờ trước",
-  "sellerInfoOnly": "Chỉ dựa trên thông tin người bán đã cung cấp.",
-  "viewCanon": "Xem Canon →",
-  "viewNikon": "Xem Nikon →",
-  "aiEmptyTitle": "Không tìm thấy tin phù hợp",
-  "aiEmptyDescription": "Thử mở rộng khu vực, tăng khoảng giá hoặc mô tả sản phẩm ngắn gọn hơn.",
-  "adjustRequest": "Điều chỉnh yêu cầu",
-  "aiErrorTitle": "Chưa thể trả lời lúc này",
-  "aiErrorDescription": "Nội dung cuộc trò chuyện vẫn được giữ. Bạn có thể thử lại mà không cần nhập lại từ đầu.",
   "retry": "Thử lại",
   "loadErrorTitle": "Chưa tải được dữ liệu",
   "loadErrorBody": "Kiểm tra kết nối mạng rồi thử lại nhé.",
-  "featureApiPending": "{action} sẽ được kết nối ở bước API.",
-  "@featureApiPending": {
-    "placeholders": {
-      "action": {
-        "type": "String"
-      }
-    }
-  },
   "createListing": "Đăng tin",
-  "editListing": "Chỉnh sửa tin",
   "close": "Đóng",
   "back": "Quay lại",
-  "stepCount": "{current}/{total}",
-  "@stepCount": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "productPhotosCount": "Ảnh sản phẩm · {count}/10",
-  "@productPhotosCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "addPhotos": "Thêm ảnh",
-  "firstPhotoHint": "Ảnh đầu là ảnh bìa · Giữ và kéo để đổi thứ tự",
-  "productName": "Tên sản phẩm",
   "category": "Danh mục",
-  "electronicsCamera": "Điện tử › Máy ảnh",
-  "newCondition": "Mới",
-  "usedCondition": "Đã qua sử dụng",
-  "photoTip": "Mẹo: ảnh rõ, nhiều góc chụp giúp tin đăng đáng tin hơn.",
   "negotiable": "Có thể thương lượng",
   "description": "Mô tả",
   "location": "Địa điểm",
-  "contactPreference": "Ưu tiên liên hệ",
   "phone": "Điện thoại",
   "directArrangementNote": "Người mua và người bán tự thỏa thuận giao nhận, thanh toán.",
-  "continueAction": "Tiếp tục",
   "preview": "Xem trước",
   "publishListing": "Đăng tin",
-  "boostListing": "Đẩy tin",
-  "boostVisibilityTitle": "Tăng khả năng hiển thị",
-  "boostVisibilityDescription": "Tin đăng của bạn được ưu tiên hiển thị trong thời gian đã chọn. Không đảm bảo lượt xem hoặc bán được.",
-  "selectBoostDuration": "Chọn thời gian đẩy tin",
   "boost24Hours": "Đẩy tin 24 giờ",
   "boost3Days": "Đẩy tin 3 ngày",
   "boost7Days": "Đẩy tin 7 ngày",
-  "visible24Hours": "Hiển thị nổi bật trong 24 giờ",
-  "visible3Days": "Duy trì hiển thị nổi bật 3 ngày",
-  "visible7Days": "Duy trì hiển thị nổi bật 7 ngày",
-  "boostPrice24": "19.000 đ",
-  "boostPrice3Days": "49.000 đ",
-  "boostPrice7Days": "99.000 đ",
-  "boostDemoPriceNote": "Giá dịch vụ minh họa · bảng giá chính thức sẽ được xác nhận sau.",
-  "confirmPromotionService": "Xác nhận dịch vụ quảng bá",
-  "currentListing": "Tin của bạn",
-  "listingVisibilityStatus": "Đang hiển thị · Tin của bạn",
-  "boostPackage": "Gói đẩy tin",
   "duration": "Thời lượng",
-  "serviceFee": "Phí dịch vụ",
-  "totalServiceFee": "Tổng phí dịch vụ",
-  "threeDays": "3 ngày",
-  "seventyTwoHours": "72 giờ",
-  "restoreServiceFee": "Phí dịch vụ RoundStore",
-  "boostServiceBoundary": "Bạn đang trả phí để quảng bá tin đăng, không thanh toán cho sản phẩm. RoundStore không xử lý thanh toán mua bán.",
-  "continuePayment": "Tiếp tục thanh toán",
-  "servicePayment": "Thanh toán dịch vụ",
   "vnpay": "VNPay",
-  "vnpayDescription": "Thanh toán phí quảng bá tin đăng qua VNPay",
-  "confirmPayment": "Xác nhận thanh toán",
-  "paymentResult": "Kết quả thanh toán",
-  "paymentSuccess": "Thanh toán thành công",
-  "boostActivatedDescription": "Tin của bạn đã được đẩy thành công",
-  "transactionDetails": "Chi tiết giao dịch",
-  "transactionCode": "Mã giao dịch",
-  "transactionCodeValue": "RST-BST-260925-0842",
   "amount": "Số tiền",
-  "boostPeriod": "Thời hạn đẩy tin",
-  "paymentMethod": "Phương thức",
-  "viewListing": "Xem tin",
-  "backToManageListings": "Về trang quản lý tin",
-  "activeBoost": "Đẩy tin đang hoạt động",
-  "activeBoostDescription": "Tin này đang được ưu tiên hiển thị cho đến khi hết thời hạn.",
-  "expiredBoost": "Đẩy tin đã hết hạn",
-  "expiredBoostDescription": "Thời gian quảng bá đã kết thúc. Tin đăng vẫn tiếp tục hiển thị.",
-  "boostUnavailable": "Không thể đẩy tin",
   "boostUnavailableDescription": "Chỉ tin đang hoạt động và đã được duyệt mới có thể đẩy.",
-  "boostAgain": "Đẩy tin lại",
-  "boostPaymentFailed": "Thanh toán không thành công",
-  "boostPaymentCancelled": "Đã hủy thanh toán",
-  "boostPaymentPending": "Đang xác nhận phí dịch vụ",
-  "tryPaymentAgain": "Thử thanh toán lại",
-  "manageListings": "Quản lý tin",
   "feedsTitle": "Bảng tin",
-  "feedsComingSoon": "Bảng tin đang được phát triển",
-  "newListing": "Đăng tin mới",
-  "visibleStatus": "Đang hiển thị",
-  "pendingStatus": "Chờ duyệt",
-  "hiddenStatus": "Đã ẩn",
   "soldStatus": "Đã bán",
-  "listingStatusCount": "{count} {status}",
-  "@listingStatusCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "hideListing": "Ẩn tin",
   "markAsSold": "Đánh dấu đã bán",
-  "deleteListing": "Xóa tin",
-  "showAgain": "Hiện lại",
-  "pendingStatusNote": "Tin đang được kiểm tra trước khi hiển thị.",
-  "hiddenStatusNote": "Tin đang ẩn, người mua không thấy trong kết quả tìm kiếm.",
   "soldStatusNote": "Tin đã bán không còn hiển thị trong kết quả tìm kiếm.",
   "markSoldTitle": "Đánh dấu tin đã bán?",
-  "markSoldDescription": "Tin sẽ không còn khả dụng với người mua.",
-  "platformNoOrderPayment": "Thao tác này không tạo đơn hàng hay giao dịch. RoundStore không xử lý thanh toán.",
   "cancel": "Hủy",
   "homeTitle": "Trang chủ",
   "messagesTitle": "Tin nhắn",
   "messagesPickConversation": "Chọn một cuộc trò chuyện",
-  "listingDetailTitle": "Chi tiết tin đăng",
   "galleryPosition": "{current} / {total}",
   "@galleryPosition": {
     "placeholders": {
@@ -636,36 +380,12 @@
       }
     }
   },
-  "listingLocationMeta": "⌖ Quận 1, TP. Hồ Chí Minh · Đăng 2 giờ trước",
-  "usedGoodCondition": "Đã qua sử dụng · Còn tốt",
   "productDescription": "Mô tả sản phẩm",
-  "canonDescription": "Canon AE-1 hoạt động tốt, đo sáng chuẩn. Kèm lens FD 50mm f/1.8, dây đeo và bao da. Có thể xem máy trực tiếp tại Quận 1.",
-  "sellerRatingMeta": "★ 4,9 · 48 đánh giá · Phản hồi nhanh",
   "similarListings": "Tin tương tự",
   "seeMore": "Xem thêm ›",
   "makeOffer": "Trả giá",
   "chooseCategoryTitle": "Chọn danh mục",
-  "categoryElectronicsTitle": "Đồ điện tử",
-  "categoryElectronicsDesc": "Laptop, Máy ảnh, Tai nghe,...",
-  "categoryVehiclesTitle": "Xe cộ",
-  "categoryVehiclesDesc": "Xe máy, Xe đạp, Ô tô, Phụ tùng,...",
-  "categoryFashionTitle": "Thời trang",
-  "categoryFashionDesc": "Quần áo, Giày dép, Túi xách,...",
-  "categoryHomeTitle": "Gia dụng",
-  "categoryHomeDesc": "Nội thất, Đèn, Đồ bếp, Trang trí,...",
-  "step1Title": "Ảnh & Sản phẩm",
-  "productPhotosInfo": "Ảnh sản phẩm · {count}/10",
-  "@productPhotosInfo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "coverImageHint": "Ảnh đầu là ảnh bìa · Chạm vào ảnh để đặt làm bìa",
-  "productNameLabel": "Tên sản phẩm",
-  "productNameMinLengthError": "Tên sản phẩm tối thiểu 5 ký tự",
-  "categoryLabel": "Danh mục",
   "conditionLabel": "Tình trạng",
   "saveDraft": "Lưu nháp",
   "draftSaved": "Đã lưu nháp",
@@ -700,7 +420,6 @@
     }
   },
   "priceRequiredError": "Vui lòng nhập giá bán",
-  "sellerPersonal": "Cá nhân",
   "detailedInfoTitle": "Thông tin chi tiết",
   "fieldRequiredError": "Vui lòng nhập thông tin này",
   "fieldSelectRequiredError": "Vui lòng chọn một giá trị",
@@ -780,16 +499,11 @@
       }
     }
   },
-  "homeGreeting": "Chào bạn 👋",
-  "homeHeadline": "Hôm nay bạn muốn săn gì?",
   "homeSearchHint": "Tìm đồ cũ, đồ trao đổi...",
   "searchProductsHint": "Tìm sản phẩm...",
   "homeChangeArea": "Đổi khu vực",
   "homeAreaLocating": "Đang định vị...",
-  "homeForYouTitle": "Dành cho bạn",
-  "homeLatestTitle": "Tin đăng mới",
   "homeSeeAll": "Xem tất cả",
-  "homeFeaturedTag": "Hot",
   "homeExchangeOnly": "Chỉ trao đổi",
   "homeSaveListing": "Lưu tin",
   "homeUnsaveListing": "Bỏ lưu tin",
@@ -828,26 +542,15 @@
     }
   },
   "featureComingSoon": "Tính năng này đang được phát triển",
-  "homeGreetingName": "Chào {name} 👋",
-  "@homeGreetingName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "homeLatestEmpty": "Chưa có tin nào ở mục này",
   "homeEndOfList": "Bạn đã xem hết tin rồi",
   "homeQuickNearby": "Gần bạn",
   "homeQuickNearbyDesc": "Quanh đây trong 5 km",
   "homeQuickWanted": "Báo khi có hàng",
   "homeQuickWantedDesc": "Đặt trước món bạn cần",
-  "homeQuickTrustedShops": "Shop uy tín",
-  "homeQuickTrustedShopsDesc": "Đã xác minh, đánh giá tốt",
   "homeQuickFollowing": "Đang theo dõi",
-  "homeQuickFollowingDesc": "Shop và người bạn theo dõi",
+  "homeQuickFollowingDesc": "Đối tác và người bạn theo dõi",
   "homeBannerTooltip": "Banner khuyến mãi",
-  "productDetailTitle": "Chi tiết sản phẩm",
   "productLoadErrorTitle": "Không tải được tin đăng",
   "productLoadErrorBody": "Tin có thể đã bị gỡ hoặc kết nối mạng chưa ổn định. Vui lòng thử lại.",
   "productViewCount": "{count} lượt xem",
@@ -868,8 +571,6 @@
   "listingStatusExpired": "Đã hết hạn",
   "listingStatusRejected": "Bị từ chối",
   "listingStatusHidden": "Đã ẩn",
-  "productSellerTitle": "Người bán",
-  "productSellerVerified": "Đã xác minh",
   "productSellerNoReviews": "Chưa có đánh giá",
   "productSellerJoined": "Tham gia {date}",
   "@productSellerJoined": {
@@ -895,10 +596,8 @@
   "productReport": "Báo cáo tin",
   "productChat": "Nhắn tin",
   "productMakeOffer": "Trả giá",
-  "productBuyNow": "Mua ngay",
-  "productProposeExchange": "Đề nghị đổi",
   "productEditListing": "Sửa tin",
-  "productBoost": "Đẩy tin",
+  "productBoost": "Bán nhanh hơn",
   "productOfferTitle": "Trả giá với người bán",
   "productOfferSubtitle": "Giá đang bán: {price}",
   "@productOfferSubtitle": {
@@ -910,33 +609,7 @@
   },
   "productOfferAmountLabel": "Giá bạn đề nghị",
   "productOfferAmountHint": "Nhập số tiền",
-  "productOfferInvalid": "Nhập số tiền lớn hơn 0",
   "productOfferTooHigh": "Giá đề nghị không được cao hơn giá đang bán",
-  "productOfferSubmit": "Gửi đề nghị",
-  "productOfferSent": "Đã gửi đề nghị, tiếp tục trao đổi với người bán tại đây.",
-  "productOfferBelow": "Thấp hơn giá gốc {percent} (-{difference})",
-  "@productOfferBelow": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "difference": {
-        "type": "String"
-      }
-    }
-  },
-  "productOfferAbove": "Cao hơn giá gốc {percent} (+{difference})",
-  "@productOfferAbove": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "difference": {
-        "type": "String"
-      }
-    }
-  },
-  "productOfferEqual": "Bằng giá gốc",
   "productLiveTitle": "Tin vừa được cập nhật",
   "productLiveUnavailable": "Sản phẩm hiện {status}, bạn không thể đặt mua nữa.",
   "@productLiveUnavailable": {
@@ -960,7 +633,6 @@
   },
   "productLivePriceGeneric": "Người bán vừa cập nhật giá, bạn xem lại trước khi gửi nhé.",
   "productLiveInfo": "Người bán vừa sửa thông tin tin đăng.",
-  "productBuySent": "Đã gửi yêu cầu mua, người bán sẽ phản hồi qua tin nhắn.",
   "productActionFailed": "Gửi chưa được, vui lòng thử lại.",
   "galleryOpenFullscreen": "Xem ảnh toàn màn hình",
   "nearbyTitle": "Gần bạn",
@@ -969,7 +641,6 @@
   "nearbyLocating": "Đang xác định vị trí...",
   "nearbyChangeLocation": "Đổi",
   "nearbyRelocate": "Cập nhật vị trí",
-  "nearbyFilters": "Bộ lọc",
   "nearbyRadiusChip": "Trong {distance}",
   "@nearbyRadiusChip": {
     "placeholders": {
@@ -989,7 +660,6 @@
   },
   "listingDealBuy": "Mua trực tiếp",
   "listingDealExchange": "Trao đổi",
-  "listingSortTitle": "Sắp xếp theo",
   "listingSortNearest": "Gần nhất",
   "listingSortNewest": "Mới nhất",
   "listingSortPriceLow": "Giá thấp đến cao",
@@ -1057,15 +727,6 @@
   "searchTryAnother": "Đổi từ khoá",
   "searchLoadErrorTitle": "Chưa tải được kết quả",
   "searchEndOfList": "Bạn đã xem hết kết quả",
-  "searchShopsSection": "Cửa hàng",
-  "searchUsersSection": "Người dùng",
-  "searchShopSubtitle": "{followers} người theo dõi · {listings} tin đang bán",
-  "@searchShopSubtitle": {
-    "placeholders": {
-      "followers": {"type": "int"},
-      "listings": {"type": "int"}
-    }
-  },
   "searchUserSubtitle": "@{username} · {listings} tin đang bán",
   "@searchUserSubtitle": {
     "placeholders": {
@@ -1073,28 +734,6 @@
       "listings": {"type": "int"}
     }
   },
-  "searchUserHasShop": "Có cửa hàng uy tín",
-  "searchShopStripTitle": "Cửa hàng phù hợp",
-  "searchShopsEmpty": "Không có cửa hàng nào khớp “{query}”",
-  "@searchShopsEmpty": {
-    "placeholders": {
-      "query": {"type": "String"}
-    }
-  },
-  "searchUsersEmpty": "Không có người dùng nào khớp “{query}”",
-  "@searchUsersEmpty": {
-    "placeholders": {
-      "query": {"type": "String"}
-    }
-  },
-  "searchAccountsEmptyBody": "Thử gõ đúng tên, hoặc gõ @ trước username nhé.",
-  "areaSearchHint": "Tìm phường/xã, tỉnh/thành...",
-  "areaMyLocationSubtitle": "Dùng vị trí GPS hiện tại của bạn",
-  "areaRecentTitle": "Khu vực đã chọn gần đây",
-  "areaWholeProvince": "Toàn tỉnh/thành phố",
-  "areaNoResultsTitle": "Không tìm thấy khu vực",
-  "areaNoResultsBody": "Thử gõ tên phường/xã hoặc tỉnh/thành khác nhé.",
-  "areaSearchErrorTitle": "Chưa tìm được khu vực",
   "listingFilterTitle": "Bộ lọc",
   "listingFilterCategory": "Danh mục",
   "listingFilterAllCategories": "Tất cả",
@@ -1163,7 +802,6 @@
       }
     }
   },
-  "categoryDetailSearch": "Tìm kiếm",
   "categoryDetailEmptyTitle": "Danh mục này chưa có tin nào",
   "categoryDetailEmptyBody": "Hãy là người đầu tiên đăng món đồ thuộc danh mục này nhé.",
   "categoryDetailPostListing": "Đăng tin",
@@ -1348,139 +986,6 @@
     }
   },
   "areaNationwide": "Toàn quốc",
-  "areaNationwideSubtitle": "Không giới hạn khu vực, tin ở đâu cũng báo",
-  "trustedShopsTitle": "Shop uy tín",
-  "trustedShopsSubtitle": "Gian hàng chính hãng đã xác minh",
-  "trustedShopsAllCategories": "Tất cả",
-  "trustedShopsOfficialTitle": "Thương hiệu chính hãng",
-  "trustedShopsCertifiedTitle": "Shop được RoundStore chứng nhận",
-  "trustedShopsShowcaseTitle": "Sản phẩm theo nhãn hàng",
-  "trustedShopsShowcaseSubtitle": "Nổi bật từ các shop được theo dõi nhiều nhất",
-  "trustedShopsViewShop": "Xem shop",
-  "trustedShopsAllProductsTitle": "Tất cả sản phẩm",
-  "trustedShopsAllProductsSubtitle": "Từ mọi shop đã xác minh",
-  "trustedShopsEndOfList": "Bạn đã xem hết sản phẩm của shop uy tín",
-  "trustedShopsEmptyTitle": "Chưa có shop uy tín trong mục này",
-  "trustedShopsEmptyBody": "Khi có shop được xác minh bán mặt hàng này, shop sẽ hiện ở đây.",
-  "trustedShopsLoadErrorTitle": "Chưa tải được shop uy tín",
-  "trustedShopsFamousTitle": "Thương hiệu nổi tiếng",
-  "trustedShopsFamousSubtitle": "Gian hàng chính hãng của các thương hiệu lớn",
-  "trustedShopsNewReleasesTitle": "Siêu phẩm mới ra mắt",
-  "trustedShopsNewReleasesSubtitle": "Sản phẩm vừa ra mắt từ các thương hiệu lớn",
-  "trustedShopsNewReleaseTag": "Mới ra mắt",
-  "trustedShopsLaunchedDaysAgo": "{count, plural, =0{Ra mắt hôm nay} other{Ra mắt {count} ngày trước}}",
-  "@trustedShopsLaunchedDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "trustedShopsNewShopsTitle": "Cửa hàng mới",
-  "trustedShopsNewShopsSubtitle": "Shop vừa được RoundStore xác minh",
-  "trustedShopsNavFamous": "Thương hiệu",
-  "trustedShopsNavNewReleases": "Mới ra mắt",
-  "trustedShopsNavNewShops": "Cửa hàng mới",
-  "trustedShopsNavShowcases": "Theo nhãn hàng",
-  "trustedShopsNavAll": "Tất cả sản phẩm",
-  "trustedShopsSeeAll": "Xem tất cả",
-  "shopDetailEventsTitle": "Sự kiện của shop",
-  "shopDetailEventsSubtitle": "Ưu đãi đã được RoundStore duyệt",
-  "shopVerificationOfficial": "Chính hãng",
-  "shopVerificationCertified": "Đã chứng nhận",
-  "shopVerificationOfficialDesc": "Shop gốc của nhãn hàng hoặc nhà phân phối được uỷ quyền, hàng chính hãng có bảo hành.",
-  "shopVerificationCertifiedDesc": "RoundStore đã kiểm tra giấy phép kinh doanh, địa chỉ và lịch sử giao dịch trước khi cấp chứng nhận.",
-  "shopVerificationSheetTitle": "Về shop đã xác minh",
-  "shopVerificationSheetSubtitle": "Chỉ shop đạt một trong hai mức sau mới hiện ở Shop uy tín",
-  "shopVerificationSheetNote": "RoundStore rà soát định kỳ và thu hồi chứng nhận nếu shop vi phạm quy định hoặc bị khiếu nại nhiều lần.",
-  "shopCertificateTitle": "Chứng nhận của shop",
-  "shopCertificateCode": "Mã chứng nhận",
-  "shopVerifiedSince": "Ngày xác minh",
-  "shopVerifiedSinceShort": "Xác minh {date}",
-  "@shopVerifiedSinceShort": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "shopFollow": "Theo dõi",
-  "shopMessage": "Nhắn tin với shop",
-  "shopMessageFailed": "Chưa mở được cuộc trò chuyện, vui lòng thử lại.",
-  "shopFollowing": "Đang theo dõi",
-  "shopFollowerCount": "{count} theo dõi",
-  "@shopFollowerCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "shopListingCount": "{count} sản phẩm",
-  "@shopListingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shopRatingCount": "{count} đánh giá",
-  "@shopRatingCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "shopFollowersLabel": "Người theo dõi",
-  "shopProductsLabel": "Sản phẩm",
-  "shopWeekday": "{day, select, 1{Thứ Hai} 2{Thứ Ba} 3{Thứ Tư} 4{Thứ Năm} 5{Thứ Sáu} 6{Thứ Bảy} other{Chủ nhật}}",
-  "@shopWeekday": {
-    "placeholders": {
-      "day": {"type": "String"}
-    }
-  },
-  "shopOpenNow": "Đang mở cửa · Đóng lúc {time}",
-  "@shopOpenNow": {
-    "placeholders": {
-      "time": {"type": "String"}
-    }
-  },
-  "shopOpensToday": "Đã đóng cửa · Mở lúc {time}",
-  "@shopOpensToday": {
-    "placeholders": {
-      "time": {"type": "String"}
-    }
-  },
-  "shopOpensOn": "Đã đóng cửa · Mở lúc {time} {day}",
-  "@shopOpensOn": {
-    "placeholders": {
-      "time": {"type": "String"},
-      "day": {"type": "String"}
-    }
-  },
-  "shopDescriptionMore": "Xem thêm",
-  "shopDescriptionLess": "Thu gọn",
-  "shopDetailProductsTitle": "Sản phẩm đang bán",
-  "shopDetailEmptyTitle": "Shop chưa có sản phẩm",
-  "shopDetailEmptyBody": "Theo dõi shop để biết ngay khi có sản phẩm mới.",
-  "shopDetailEndOfList": "Bạn đã xem hết sản phẩm của shop",
-  "shopDetailLoadErrorTitle": "Chưa tải được trang shop",
-  "postingQuotaPersonalTitle": "Lượt đăng tin",
-  "postingQuotaBannerMessage": "Mỗi nhóm mặt hàng có {min} đến {max} lượt miễn phí mỗi kỳ. Thời hạn hiển thị cơ bản là {days} ngày, tùy chuyên mục.",
-  "@postingQuotaBannerMessage": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "postingRulesAction": "Xem quy định",
   "postingQuotaUsage": "Đã dùng {used}/{limit} lượt",
   "@postingQuotaUsage": {
@@ -1501,7 +1006,6 @@
       }
     }
   },
-  "postingQuotaLastSlot": "Còn 1 lượt đăng",
   "postingQuotaRemainingInCategory": "Còn {remaining}/{limit} lượt đăng trong nhóm này",
   "@postingQuotaRemainingInCategory": {
     "placeholders": {
@@ -1526,52 +1030,10 @@
     }
   },
   "postingLimitWaysTitle": "Cách có thêm lượt đăng",
-  "postingLimitTipSold": "Đánh dấu đã bán không trả lượt đăng trong kỳ.",
-  "postingLimitTipHide": "Ẩn tin không trả lượt. Hiện lại tin đã ẩn không tốn thêm lượt.",
-  "postingLimitTipExpire": "Tin hết hạn sau {days} ngày tự ẩn; kích hoạt lại tính như đăng mới.",
-  "@postingLimitTipExpire": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "manageMyListings": "Quản lý tin đăng",
   "chooseAnotherCategory": "Chọn mục khác",
   "postingRulesTitle": "Quy định đăng tin",
   "postingRulesSubtitle": "Áp dụng theo nhóm mặt hàng và gói Business",
-  "postingRuleLimit": "Mỗi nhóm mặt hàng có {min} đến {max} lượt miễn phí mỗi kỳ, tùy gói Business. Lượt được cấp mỗi tháng hoặc mỗi quý theo giờ Việt Nam.",
-  "@postingRuleLimit": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "postingRuleCounted": "Mỗi lần gửi đăng trong kỳ tốn 1 lượt. Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.",
-  "postingRuleDuration": "Thời hạn hiển thị cơ bản là {days} ngày, tùy chuyên mục, tính từ khi được duyệt. Tin hẹn lịch tính từ giờ hiển thị hoặc lúc duyệt nếu duyệt muộn hơn.",
-  "@postingRuleDuration": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "postingRuleFree": "Đăng miễn phí trong hạn mức của nhóm; hết lượt có thể đăng thêm bằng xu. Mỗi tin được duyệt trước khi hiển thị.",
-  "postingRulePersonalUse": "Cả tài khoản Personal và Shop Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.",
-  "postingRuleBusiness": "Nâng gói Business để có thêm lượt đăng theo từng nhóm mặt hàng.",
-  "@postingRuleBusiness": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
-  "homeGreetingPro": "Chào người bán {name} 👋",
-  "homeGreetingShop": "Chào chủ shop {name} 👋",
+  "postingRulePersonalUse": "Cả tài khoản Personal và Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.",
   "planPersonal": "Cá nhân",
   "planBasic": "Basic",
   "planShop": "Pro",
@@ -1580,61 +1042,9 @@
   "quickMenuOpen": "Mở menu nhanh",
   "quickMenuClose": "Đóng menu nhanh",
   "quickActionPost": "Đăng tin",
-  "quickActionPoster": "Poster shop",
+  "quickActionPoster": "Poster",
   "quickActionBoost": "Đẩy tin",
   "quickActionStats": "Thống kê",
-  "quickActionShopManage": "Quản lý shop",
-  "trustedShopsFamousEyebrow": "Chính hãng",
-  "trustedShopsNewReleasesEyebrow": "Vừa ra mắt",
-  "trustedShopsNewShopsEyebrow": "Mới xác minh",
-  "trustedShopsShowcaseEyebrow": "Theo nhãn hàng",
-  "trustedShopsAllProductsEyebrow": "Khám phá",
-  "feedsComposePrompt": "Bạn đang nghĩ gì? Khoe món đồ hay hỏi cộng đồng",
-  "postAudienceTitle": "Ai được xem bài này?",
-  "postAudienceEveryone": "Mọi người",
-  "postAudienceEveryoneDesc": "Ai trên RoundStore cũng xem được",
-  "postAudienceFollowers": "Người theo dõi",
-  "postAudienceFollowersDesc": "Chỉ người đang theo dõi bạn",
-  "postAudienceOnlyMe": "Chỉ mình tôi",
-  "postAudienceOnlyMeDesc": "Lưu riêng trên trang của bạn",
-  "postComposerSubmit": "Đăng",
-  "postComposerHint": "Khoe món đồ, chia sẻ kinh nghiệm hay hỏi cộng đồng...",
-  "postComposerRemovePhoto": "Bỏ ảnh",
-  "postComposerCover": "Ảnh bìa",
-  "postComposerListingTag": "Tin đăng của bạn",
-  "postComposerRemoveAttachment": "Bỏ",
-  "postComposerWithOne": "Cùng {name}",
-  "postComposerWithMany": "Cùng {name} và {count} người khác",
-  "postComposerBackground": "Nền màu",
-  "postComposerBackgroundDisabled": "Nền màu chỉ dùng cho bài ngắn, chưa có ảnh",
-  "postComposerNoBackground": "Không dùng nền",
-  "postComposerAttachListing": "Gắn tin đăng",
-  "postComposerAttachListingHint": "Hiện một tin đăng của bạn trong bài viết",
-  "postComposerTopic": "Chủ đề",
-  "postComposerTopicHint": "Giúp đúng người tìm thấy bài của bạn",
-  "postComposerTagFriends": "Gắn thẻ",
-  "postComposerTagFriendsHint": "Những người bạn đang theo dõi",
-  "postComposerTaggedCount": "Đã gắn {count} người",
-  "postComposerEmoji": "Biểu cảm",
-  "postComposerPhoto": "Ảnh",
-  "postComposerVideo": "Video",
-  "postComposerLink": "Liên kết",
-  "postComposerLinkHint": "Dán đường dẫn trang web muốn chia sẻ",
-  "postComposerLinkInvalid": "Liên kết chưa đúng",
-  "postComposerLocation": "Vị trí",
-  "postComposerTakePhoto": "Chụp ảnh",
-  "postComposerOpenGallery": "Thư viện",
-  "postComposerDone": "Xong",
-  "postComposerLoadError": "Chưa tải được tuỳ chọn bài viết, đang thử lại",
-  "postComposerDiscardTitle": "Bỏ bài viết này?",
-  "postComposerDiscardMessage": "Nội dung bạn vừa viết sẽ không được lưu",
-  "postComposerKeepEditing": "Tiếp tục viết",
-  "postComposerDiscard": "Bỏ bài viết",
-  "postComposerPhotoLimit": "Mỗi bài tối đa {count} ảnh",
-  "postComposerPhotoPermission": "RoundStore cần quyền truy cập ảnh. Vui lòng bật trong Cài đặt.",
-  "postComposerNoListings": "Bạn chưa có tin đăng nào đang hiển thị để gắn",
-  "postComposerError": "Chưa đăng được bài, vui lòng thử lại",
-  "postComposerPosted": "Bài viết đã lên Bảng tin",
   "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "authGoogleContinue": "Tiếp tục với Google",
   "authGoogleLoading": "Đang đăng nhập Google…",
@@ -1706,12 +1116,6 @@
   "creditBonusExpiry": "Xu tặng bắt đầu hết hạn ngày {date}.",
   "creditHeldHint": "Xu đang giữ là của tin chờ duyệt, tin bị từ chối thì xu trả lại ví.",
   "creditTopupAction": "Nạp xu",
-  "creditUsesTitle": "Dùng xu để",
-  "creditUsePostMore": "Đăng thêm tin",
-  "creditUseBoost": "Đẩy tin",
-  "creditUseUpgrade": "Nâng gói",
-  "creditRecentTitle": "Giao dịch gần đây",
-  "creditSeeAll": "Xem tất cả",
   "creditEmptyHistory": "Chưa có giao dịch xu nào",
   "creditLoadError": "Không tải được ví xu",
   "creditHistoryTitle": "Lịch sử xu",
@@ -1739,24 +1143,13 @@
   "creditSummaryTotal": "Tổng thanh toán",
   "creditReceiveWithBonus": "{total} xu (gồm {bonus} xu tặng)",
   "creditPayMethodTitle": "Cách thanh toán",
-  "creditMethodZalopay": "ZaloPay",
-  "creditMethodZalopayDesc": "Ví ZaloPay, thẻ ATM nội địa hoặc thẻ quốc tế.",
   "creditMethodVietqr": "Chuyển khoản VietQR",
   "creditMethodVietqrDesc": "Quét mã bằng app ngân hàng, xu vào khi tiền về.",
   "creditSandboxNote": "Chế độ thử (sandbox): không trừ tiền thật.",
   "creditAgree": "Tôi đồng ý: xu không đổi lại thành tiền mặt, trừ khi thanh toán bị lỗi hoặc bị trừ hai lần.",
   "creditPayAction": "Thanh toán {price}",
-  "creditPayZalopayTitle": "Thanh toán ZaloPay",
-  "creditPayBankTitle": "Chuyển khoản",
+  "creditPayBankTitle": "Chuyển khoản VietQR",
   "creditOrderCode": "Mã đơn",
-  "creditGatewayNotConnected": "Đang bỏ qua cổng ZaloPay (chế độ debug hoặc máy chủ chưa có khoá). Dùng các nút bên dưới để giả lập kết quả.",
-  "creditOpenGateway": "Mở trang thanh toán ZaloPay",
-  "creditGatewayOpenFailed": "Không mở được ZaloPay. Hãy cài app ZaloPay hoặc trình duyệt rồi bấm nút để thử lại.",
-  "creditGatewayOpening": "Đang chuyển sang ZaloPay...",
-  "creditZaloPayNotInstalled": "Máy chưa cài app ZaloPay (bản thử: ZaloPay sandbox). Cài app rồi bấm Mở ZaloPay, hoặc trả trên trang web của ZaloPay.",
-  "creditOpenZaloPayApp": "Mở app ZaloPay",
-  "creditOpenGatewayWeb": "Trả trên trang web ZaloPay",
-  "creditWaitingGateway": "Thanh toán xong trên trang ZaloPay rồi quay lại đây, xu sẽ tự cập nhật.",
   "creditSimulateTitle": "Giả lập kết quả thanh toán (chỉ ở chế độ thử)",
   "creditSimulateSuccess": "Đã trả tiền",
   "creditSimulateFail": "Thất bại",
@@ -1784,7 +1177,6 @@
   "creditBackToWallet": "Về ví xu",
   "creditErrorTooManyPending": "Bạn đang có quá nhiều đơn nạp chưa thanh toán. Đợi 15 phút để đơn hết hạn hoặc huỷ bớt.",
   "creditErrorGeneric": "Không thực hiện được, vui lòng thử lại.",
-  "creditErrorCancelUnconfirmed": "Chưa huỷ được vì ZaloPay chưa xác nhận đơn này đã trả hay chưa. Thử lại sau ít phút. Nếu bạn đã trả, xu sẽ được cộng.",
   "creditPackagesError": "Không tải được gói nạp",
   "postingLimitTotalTitle": "Đã hết lượt miễn phí",
   "postingLimitTotalMessage": "Bạn đã dùng hết {limit} lượt miễn phí trong kỳ. Xem nhóm mặt hàng để biết ngày cấp lượt tiếp theo.",
@@ -1849,17 +1241,6 @@
   },
   "postingTopUp": "Nạp xu",
   "postingFreeWaysTitle": "Hoặc chờ thêm lượt miễn phí",
-  "postingQuotaTotalUsage": "Đã dùng {used}/{limit} lượt miễn phí trong kỳ",
-  "@postingQuotaTotalUsage": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "postingQuotaPaidHint": "Hết lượt? Đăng thêm bằng xu, từ {credits} xu một tin.",
   "@postingQuotaPaidHint": {
     "placeholders": {
@@ -1868,29 +1249,9 @@
       }
     }
   },
-  "accExpiresIn": "Còn {days} ngày",
-  "@accExpiresIn": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "accExpired": "Hết hạn",
   "accReactivate": "Kích hoạt lại",
   "accReactivated": "Đã kích hoạt lại tin",
   "accExtend": "Gia hạn tin",
-  "accExtendMessage": "Tin hiển thị thêm {days} ngày với {credits} xu. Xu bị trừ ngay, không cần duyệt lại.",
-  "@accExtendMessage": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
   "accExtendPay": "Gia hạn · {credits} xu",
   "@accExtendPay": {
     "placeholders": {
@@ -1899,15 +1260,6 @@
       }
     }
   },
-  "accExtendTooEarly": "Gia hạn được khi tin còn tối đa {days} ngày.",
-  "@accExtendTooEarly": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "accExtended": "Đã gia hạn tin",
   "postingPayReactivate": "Kích hoạt · {credits} xu",
   "@postingPayReactivate": {
     "placeholders": {
@@ -1996,63 +1348,6 @@
       }
     }
   },
-  "plansFree": "Miễn phí",
-  "plansPersonalBenefitFree": "Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý",
-  "plansPersonalBenefitPay": "Hết lượt thì đăng thêm bằng xu",
-  "plansPrice": "{price} xu / tháng",
-  "@plansPrice": {
-    "placeholders": {
-      "price": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitActive": "Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý",
-  "@plansBenefitActive": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitDaily": "Tối đa {count} tin gửi đăng mỗi ngày",
-  "@plansBenefitDaily": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitDrafts": "Giữ {count} tin nháp",
-  "@plansBenefitDrafts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitBoosts": "Giá Bump theo nhóm ngành và ưu đãi gói Business",
-  "@plansBenefitBoosts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitBoostDiscount": "Giảm {percent}% giá Bump",
-  "@plansBenefitBoostDiscount": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitPriority": "Ưu đãi dịch vụ theo gói Business",
-  "plansTaglinePersonal": "Lượt đăng miễn phí theo nhóm mặt hàng",
-  "plansTaglineBasic": "Cho người bán thường xuyên",
-  "plansTaglineShop": "Hạn mức và ưu đãi cao nhất trong gói Business",
-  "plansPriceUnit": "xu / tháng",
-  "plansFreeForever": "Miễn phí mãi mãi",
   "plansBuy": "Mua gói",
   "plansRenew": "Gia hạn",
   "plansUpgrade": "Nâng cấp",
@@ -2064,8 +1359,6 @@
   "plansCheckoutCredit": "Trừ phần còn lại của gói cũ",
   "plansCheckoutTotal": "Cần trả",
   "plansCheckoutUntil": "Dùng đến",
-  "plansCheckoutCategory": "Phạm vi áp dụng",
-  "plansCheckoutCategoryHint": "Mọi ngành và nhóm mặt hàng.",
   "plansCredits": "{count} xu",
   "@plansCredits": {
     "placeholders": {
@@ -2097,7 +1390,6 @@
   "hotSaleTitle": "Spotlight",
   "homeLikesTitle": "Yêu thích",
   "featureAction": "Lên Spotlight",
-  "featureSheetMessage": "Tin hiện ở mục Spotlight trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.",
   "featureDays": "{days} ngày",
   "@featureDays": {
     "placeholders": {
@@ -2123,7 +1415,6 @@
       }
     }
   },
-  "featureUnavailable": "Chỉ tin đang hiển thị mới lên được Spotlight.",
   "featureNoOptions": "Hiện chưa có gói Spotlight nào đang bán.",
   "accExpiresOn": "Hết hạn {date} · còn {days} ngày",
   "@accExpiresOn": {
@@ -2336,7 +1627,6 @@
   },
   "promoRunning": "Đang chạy",
   "promoHistoryTitle": "Lượt quảng bá gần đây",
-  "promoHistoryEmpty": "Tin này chưa được quảng bá lần nào.",
   "promoHistoryFeature": "Spotlight {days} ngày",
   "@promoHistoryFeature": {
     "placeholders": {
@@ -2356,8 +1646,6 @@
       }
     }
   },
-  "promoPickTitle": "Chọn tin để quảng bá",
-  "promoPickSubtitle": "Chỉ tin đang hiển thị mới đẩy hoặc lên Spotlight được",
   "promoPickEmpty": "Bạn chưa có tin nào đang hiển thị.",
   "hubTitle": "Quảng bá",
   "hubFreeBoosts": "Đẩy miễn phí còn {left}/{perMonth} lượt",
@@ -2440,17 +1728,7 @@
     }
   },
   "insTitle": "Thống kê",
-  "insRangeDays": "{days} ngày",
-  "@insRangeDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "insViews": "Lượt xem",
-  "insSaves": "Lượt lưu tin",
-  "insChats": "Người nhắn tin",
   "insUp": "Tăng {percent}% so với kỳ trước",
   "@insUp": {
     "placeholders": {
@@ -2468,110 +1746,24 @@
     }
   },
   "insSame": "Bằng kỳ trước",
-  "insNew": "Kỳ trước chưa có",
   "insChartTitle": "Lượt xem theo ngày",
-  "insChartEmpty": "Chưa có lượt xem nào trong khoảng này.",
-  "insChartDay": "{date}: {views} lượt xem · {saves} lượt lưu",
-  "@insChartDay": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "views": {
-        "type": "int"
-      },
-      "saves": {
-        "type": "int"
-      }
-    }
-  },
   "insChartHint": "Chạm vào cột để xem từng ngày",
-  "insListingsTitle": "Tin đăng",
-  "insActive": "Đang bán",
-  "insPending": "Chờ duyệt",
-  "insHidden": "Đã ẩn",
-  "insSold": "Đã bán",
   "insTopTitle": "Tin được xem nhiều",
-  "insTopStats": "{views} lượt xem · {saves} lượt lưu",
-  "@insTopStats": {
-    "placeholders": {
-      "views": {
-        "type": "int"
-      },
-      "saves": {
-        "type": "int"
-      }
-    }
-  },
   "insTopEmpty": "Chưa có tin nào đang hiển thị.",
-  "insTipsTitle": "Gợi ý",
-  "insTipBoost": "\"{title}\" đang được xem nhiều nhất. Đẩy tin để giữ ở đầu danh sách.",
-  "@insTipBoost": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "insTipExpiring": "{count} tin sắp hết hạn trong 7 ngày. Gia hạn để tin không bị ẩn.",
-  "@insTipExpiring": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "insTipNoViews": "Tin chưa có lượt xem: thêm ảnh rõ, tiêu đề cụ thể và giá hợp lý để dễ được chú ý hơn.",
-  "insPromotions": "Trong kỳ: {boosts} lượt đẩy · {features} lượt Spotlight",
-  "@insPromotions": {
-    "placeholders": {
-      "boosts": {
-        "type": "int"
-      },
-      "features": {
-        "type": "int"
-      }
-    }
-  },
   "insLoadError": "Không tải được thống kê",
-  "insViewsNote": "Lượt xem theo ngày được ghi từ 11/11/2026.",
-  "spTitle": "Poster shop",
-  "spCreate": "Tạo poster",
+  "spTitle": "Poster Đối tác",
+  "spCreate": "Thuê poster",
   "spLoadError": "Không tải được poster",
-  "spNoShopTitle": "Bạn chưa có trang shop",
-  "spNoShopBody": "Poster hiện ở trang shop và trang Shop uy tín, nên cần có trang shop trước.",
-  "spPartnerTitle": "Poster dành cho Shop Professional",
-  "spPartnerBody": "Kích hoạt hoặc gia hạn Shop Professional để gửi poster. Poster đã duyệt vẫn chạy đến hết lịch.",
+  "spPartnerTitle": "Poster dành cho Đối tác RoundStore",
+  "spPartnerBody": "Đăng ký Đối tác RoundStore để thuê poster trên banner trang chủ. Poster đã duyệt vẫn chạy hết lịch.",
   "spSlots": "Poster cùng lúc",
-  "spMonthly": "Đã gửi tháng này",
-  "spUnverified": "Shop chưa được xác minh nên poster đã duyệt chỉ hiện ở trang shop, chưa lên trang Shop uy tín.",
-  "spCooldown": "Bạn bị tạm khóa gửi poster đến {date} vì poster bị từ chối nhiều lần.",
-  "@spCooldown": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "spRules": "Ảnh 1200×600 (tỉ lệ 2:1), chạy {min} đến {max} ngày. Admin duyệt trong khoảng 24 giờ.",
-  "@spRules": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "spMonthlyFull": "Bạn đã gửi đủ {limit} poster của tháng này.",
-  "@spMonthlyFull": {
-    "placeholders": {
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
+  "spMonthly": "Đã thuê tháng này",
+  "spCooldown": "Bạn bị tạm khóa thuê poster đến {date} vì poster bị từ chối nhiều lần.",
+  "@spCooldown": {"placeholders": {"date": {"type": "String"}}},
+  "spRules": "Ảnh 1200×600 (tỉ lệ 2:1). Trang chủ có {slots} chỗ poster, ai đặt trước giữ chỗ trước. Xu được giữ khi gửi và chỉ tính khi admin duyệt; bị từ chối hoặc hủy trước ngày chạy thì hoàn đủ.",
+  "@spRules": {"placeholders": {"slots": {"type": "int"}}},
+  "spMonthlyFull": "Bạn đã thuê đủ {limit} poster của tháng này.",
+  "@spMonthlyFull": {"placeholders": {"limit": {"type": "int"}}},
   "spFilterAll": "Tất cả",
   "spFilterRunning": "Đang chạy",
   "spFilterPending": "Chờ duyệt",
@@ -2580,23 +1772,10 @@
   "spFilterEnded": "Đã kết thúc",
   "spStateStopped": "Đã dừng",
   "spEmpty": "Chưa có poster nào",
-  "spEmptyBody": "Tạo poster đầu tiên để quảng bá chương trình của shop.",
+  "spEmptyBody": "Thuê poster đầu tiên để quảng bá chương trình của bạn trên trang chủ.",
   "spEmptyFilter": "Không có poster nào ở mục này.",
-  "spDates": "{start} – {end} · {days} ngày",
-  "@spDates": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "spOpensShop": "Bấm vào mở trang shop",
+  "spDates": "{start} – {end} · {days} ngày · {price} xu",
+  "@spDates": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}, "price": {"type": "int"}}},
   "spOpensListing": "Bấm vào mở tin: {title}",
   "@spOpensListing": {
     "placeholders": {
@@ -2615,24 +1794,24 @@
   },
   "spReasonWrongSize": "Sai kích thước ảnh",
   "spReasonMisleadingPrice": "Giá hoặc ưu đãi gây hiểu lầm",
-  "spReasonBrandMisuse": "Dùng logo, thương hiệu không thuộc shop",
+  "spReasonBrandMisuse": "Dùng logo, thương hiệu không thuộc Đối tác",
   "spReasonProhibited": "Nội dung bị cấm",
   "spReasonTooMuchText": "Quá nhiều chữ trên ảnh",
   "spReasonOther": "Lý do khác",
   "spEdit": "Sửa",
-  "spResubmit": "Sửa và gửi lại",
   "spStop": "Dừng",
-  "spCancel": "Hủy gửi",
+  "spCancel": "Hủy và hoàn xu",
   "spStopTitle": "Dừng poster này?",
-  "spStopBody": "Poster ngừng hiện ngay và không chạy lại được.",
-  "spCancelTitle": "Hủy poster đang chờ duyệt?",
-  "spCancelBody": "Lượt gửi trong tháng không được hoàn lại.",
+  "spStopBody": "Poster ngừng hiện ngay, không chạy lại được và không hoàn xu.",
+  "spCancelTitle": "Hủy poster chưa chạy?",
+  "spCancelBody": "Poster chưa chạy nên bạn được hoàn đủ {price} xu và nhả chỗ trang chủ.",
+  "@spCancelBody": {"placeholders": {"price": {"type": "int"}}},
   "spConfirmStop": "Dừng poster",
   "spConfirmCancel": "Hủy poster",
   "spKeep": "Giữ lại",
   "spStopped": "Đã dừng poster",
-  "spNewTitle": "Tạo poster",
-  "spEditTitle": "Sửa poster",
+  "spNewTitle": "Thuê poster",
+  "spEditTitle": "Sửa poster chờ duyệt",
   "spImage": "Ảnh poster",
   "spPickImage": "Chọn ảnh 1200×600",
   "spChangeImage": "Đổi ảnh",
@@ -2643,23 +1822,13 @@
   "spNameHelper": "Không hiện trên ảnh, dùng cho trình đọc màn hình và để bạn dễ quản lý.",
   "spNameRequired": "Hãy nhập tên chương trình.",
   "spOpens": "Khi bấm vào poster",
-  "spOpenShop": "Mở trang shop",
   "spOpenListing": "Mở một tin",
   "spChooseListing": "Chọn tin",
-  "spNoListings": "Shop chưa có tin nào đang bán.",
+  "spNoListings": "Bạn chưa có tin nào đang bán.",
   "spListingRequired": "Hãy chọn tin.",
   "spStart": "Ngày bắt đầu",
   "spStartNow": "Ngay khi được duyệt",
   "spStartOn": "Chọn ngày",
-  "spDuration": "Thời gian chạy",
-  "spDays": "{days} ngày",
-  "@spDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "spEndsOn": "Kết thúc khoảng {date}",
   "@spEndsOn": {
     "placeholders": {
@@ -2668,20 +1837,17 @@
       }
     }
   },
-  "spEditRunningNote": "Poster đang chạy sẽ tạm ẩn cho tới khi admin duyệt lại.",
-  "spSubmit": "Gửi duyệt",
-  "spSubmitted": "Đã gửi poster, admin sẽ duyệt trong khoảng 24 giờ.",
-  "spErrSlotFull": "Khung giờ này đã đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc dừng một poster.",
-  "spErrMonthly": "Bạn đã gửi đủ số poster của tháng này.",
-  "spErrCooldown": "Bạn đang bị tạm khóa gửi poster.",
-  "spErrPartner": "Bạn cần Shop Professional đang dùng thử hoặc còn hạn để gửi poster.",
-  "spErrShop": "Bạn cần có trang shop để đăng poster.",
+  "spSubmitted": "Đã gửi poster và giữ xu, admin sẽ duyệt trong khoảng 24 giờ.",
+  "spErrSlotFull": "Banner trang chủ đã kín chỗ trong khung này. Hãy chọn ngày khác.",
+  "spErrMonthly": "Bạn đã thuê đủ số poster của tháng này.",
+  "spErrCooldown": "Bạn đang bị tạm khóa thuê poster.",
+  "spErrPartner": "Chỉ Đối tác RoundStore còn hiệu lực mới thuê được poster.",
   "spErrListing": "Tin này không còn bán, hãy chọn tin khác.",
   "spErrStartLate": "Chỉ hẹn ngày bắt đầu trước tối đa 14 ngày.",
   "spErrImage": "Tải ảnh thất bại, hãy thử ảnh khác.",
-  "spErrNotEditable": "Poster đã kết thúc, hãy tạo poster mới.",
+  "spErrNotEditable": "Poster không còn sửa / hủy được.",
   "spErrGeneric": "Không gửi được, vui lòng thử lại.",
-  "spSchedule": "Lịch chạy",
+  "spSchedule": "Gói và lịch chạy",
   "spCropTitle": "Căn chỉnh poster",
   "spAdjust": "Căn chỉnh lại",
   "cropDone": "Dùng ảnh này",
@@ -2691,19 +1857,11 @@
   "cropHint": "Kéo để di chuyển, chụm hai ngón hoặc kéo thanh trượt để phóng to, thu nhỏ. Phần trống được tô bằng nền bạn chọn.",
   "cropLowRes": "Ảnh gốc khá nhỏ so với khung, ảnh có thể bị mờ. Thử thu nhỏ hoặc chọn ảnh lớn hơn.",
   "cropLoadError": "Không mở được ảnh này, hãy thử ảnh khác.",
-  "accAvatarSection": "Ảnh đại diện",
-  "accAvatarHint": "Ảnh hiển thị trong khung tròn ở hồ sơ, tin đăng và tin nhắn. Bấm Căn chỉnh để chọn phần ảnh muốn hiện.",
-  "accAdjustAvatar": "Căn chỉnh",
   "accAvatarCropTitle": "Căn chỉnh ảnh đại diện",
-  "accInfoSection": "Thông tin hồ sơ",
-  "accApplyField": "Áp dụng",
   "accNotProvided": "Chưa cung cấp",
-  "accRegisteredEmailHint": "Email đăng ký · chỉ xem",
-  "accContactReadOnly": "Thông tin liên hệ tài khoản · chỉ xem",
-  "accShopDetailsHint": "Hồ sơ cửa hàng và trạng thái Shop Professional",
-  "accDisplayNameHint": "VD: Nguyễn Văn A hoặc tên cửa hàng",
+  "accDisplayNameHint": "Ví dụ: Nguyễn Minh Anh",
   "accUsernameHelper": "3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới. Đổi tối đa 14 ngày một lần.",
-  "accBioHint": "Vài dòng giới thiệu về bạn hoặc cửa hàng",
+  "accBioHint": "Giới thiệu ngắn về bạn",
   "profileSaved": "Đã lưu hồ sơ",
   "cropBackground": "Nền",
   "cropBgBlur": "Mờ",
@@ -2712,183 +1870,34 @@
   "cropBgBlack": "Đen",
   "cropTrim": "Bỏ viền thừa",
   "cropTrimOn": "Đã bỏ viền thừa",
-  "msTitle": "Quản lý shop",
-  "msLoadError": "Chưa tải được thông tin shop",
-  "msCreateTitle": "Mở trang shop của bạn",
-  "msCreateBody": "Đặt tên shop trước, sau đó bạn thêm logo, ảnh bìa và giới thiệu.",
-  "msCreateAction": "Mở shop",
-  "msCreated": "Đã mở trang shop",
-  "msName": "Tên shop",
-  "msNameHint": "VD: Góc Nhà Decor",
-  "msNameRequired": "Nếu đặt tên, dùng từ 2 đến 60 ký tự.",
-  "msNameLocked": "Shop đã được duyệt nên không tự đổi tên được. Liên hệ RoundStore nếu cần đổi.",
-  "msTagline": "Câu giới thiệu ngắn",
-  "msTaglineHint": "VD: Đồ decor handmade, giao nhanh nội thành",
-  "msDescription": "Giới thiệu shop",
-  "msDescriptionHint": "Shop bán gì, cam kết chất lượng, chính sách đổi trả...",
-  "msAddress": "Địa chỉ hiển thị",
-  "msAddressHint": "VD: Quận 1, TP. Hồ Chí Minh",
-  "msInfoSection": "Thông tin shop",
-  "msColorSection": "Màu nhận diện",
-  "msColorHint": "Dùng cho logo chữ, ảnh bìa mặc định và điểm nhấn trên trang shop.",
-  "msColorAuto": "Mặc định",
   "msChangeCover": "Đổi ảnh bìa",
-  "msChangeLogo": "Đổi logo",
-  "msImageNew": "Chọn ảnh mới",
-  "msImageAdjust": "Căn chỉnh lại",
-  "msImageRemove": "Xóa ảnh",
   "msCoverCropTitle": "Căn chỉnh ảnh bìa",
-  "msLogoCropTitle": "Căn chỉnh logo",
-  "msStatFollowers": "Người theo dõi",
-  "msStatListings": "Tin đang bán",
-  "msStatPostersRunning": "Poster đang chạy",
-  "msStatPostersPending": "Poster chờ duyệt",
-  "msVerifiedTitle": "Shop đã xác minh",
-  "msVerifiedBody": "Shop đang hiện ở mục Shop uy tín.",
-  "msCertificate": "Mã chứng nhận: {code}.",
-  "@msCertificate": {
-    "placeholders": {
-      "code": {"type": "String"}
-    }
-  },
-  "msUnverifiedTitle": "Shop chưa xác minh",
-  "msUnverifiedBody": "Shop chưa hiện ở mục Shop uy tín. Gửi giấy phép kinh doanh bên dưới để được xác minh và có dấu tick.",
-  "msPendingTitle": "Shop đang chờ duyệt",
-  "msPendingBody": "RoundStore đang xem tên, ảnh và mô tả của shop. Người mua sẽ xem được trang shop sau khi được duyệt.",
-  "msRejectedTitle": "Shop chưa được duyệt",
-  "msRejectedBody": "Lý do: {reason}. Sửa thông tin rồi bấm Lưu thay đổi để gửi duyệt lại.",
-  "@msRejectedBody": {
-    "placeholders": {
-      "reason": {"type": "String"}
-    }
-  },
-  "msHoursSection": "Giờ mở cửa",
-  "msHoursHint": "Chọn ngày mở cửa và khung giờ, người mua thấy shop đang mở hay đã đóng. Bỏ chọn hết là ẩn giờ mở cửa.",
-  "msWeekdayShort": "{day, select, 1{T2} 2{T3} 3{T4} 4{T5} 5{T6} 6{T7} other{CN}}",
-  "@msWeekdayShort": {
-    "placeholders": {
-      "day": {"type": "String"}
-    }
-  },
-  "msHoursOpen": "Mở cửa",
-  "msHoursClose": "Đóng cửa",
-  "msHoursInvalid": "Giờ mở cửa phải trước giờ đóng cửa.",
-  "msVerifySection": "Xác minh cửa hàng",
-  "msVerifyBody": "Gửi giấy phép kinh doanh để nhận nhãn Shop uy tín và mã chứng nhận, shop sẽ hiện ở mục Shop uy tín.",
-  "msVerifyBusinessName": "Tên doanh nghiệp / hộ kinh doanh",
-  "msVerifyBusinessNameHint": "Đúng như trên giấy phép",
-  "msVerifyBusinessNameInvalid": "Nhập tên từ 2 đến 120 ký tự.",
-  "msVerifyTaxCode": "Mã số thuế",
-  "msVerifyTaxCodeHint": "10 số, chi nhánh thêm -001",
-  "msVerifyTaxCodeInvalid": "Mã số thuế gồm 10 số, chi nhánh thêm -001.",
-  "msVerifyDocs": "Ảnh giấy phép kinh doanh",
-  "msVerifyDocsHint": "1-3 ảnh rõ nét, đủ 4 góc. Chỉ RoundStore xem được.",
-  "msVerifyDocsRequired": "Thêm ít nhất 1 ảnh giấy phép.",
-  "msVerifyAddDoc": "Thêm ảnh",
-  "msVerifySubmit": "Gửi xác minh",
-  "msVerifySent": "Đã gửi hồ sơ xác minh.",
-  "msVerifyPendingTitle": "Đang xét hồ sơ xác minh",
-  "msVerifyPendingBody": "RoundStore đang đối chiếu giấy phép kinh doanh của shop, thường trong 1-2 ngày làm việc.",
-  "msVerifyRejectedTitle": "Hồ sơ xác minh chưa được duyệt",
-  "msVerifyRejectedBody": "Lý do: {reason}. Bổ sung giấy tờ rồi gửi lại bên dưới.",
-  "@msVerifyRejectedBody": {
-    "placeholders": {
-      "reason": {"type": "String"}
-    }
-  },
-  "msViewPublic": "Xem trang shop",
-  "msPosters": "Poster shop",
-  "msPostersBody": "Quảng bá shop bằng poster trên trang shop. Shop đã xác minh còn hiện ở Shop uy tín.",
-  "msSave": "Lưu thay đổi",
-  "msSaved": "Đã lưu thông tin shop",
-  "msErrExists": "Bạn đã có trang shop.",
-  "msErrImage": "Ảnh tải lên không hợp lệ, hãy thử ảnh khác.",
-  "msErrNameNotAllowed": "Tên shop không được có số điện thoại, đường dẫn web hoặc từ như \"số 1\", \"tốt nhất\", \"chính hãng\".",
-  "msErrGeneric": "Không lưu được, vui lòng thử lại.",
-  "followShopsTab": "Shop",
-  "followShopsEmpty": "Bạn chưa theo dõi shop nào",
-  "followShopsEmptyHint": "Theo dõi shop uy tín để xem tin mới của họ ở cùng một chỗ.",
-  "followShopsBrowse": "Khám phá Shop uy tín",
-  "followShopsNewCount": "{count} tin mới",
-  "@followShopsNewCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "followShopsFollowerCount": "{count} người theo dõi",
-  "@followShopsFollowerCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "followShopsFeedTitle": "Shop bạn theo dõi",
-  "followShopsFeedCta": "Xem tin mới",
-  "followShopsFeedNew": "{count} tin mới trong 7 ngày qua",
-  "@followShopsFeedNew": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "followShopsCount": "Đang theo dõi {count} shop",
-  "@followShopsCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "followShopsStripHint": "Bấm vào shop để mở trang của shop",
-  "followShopsLatest": "Tin mới nhất",
-  "followShopsLatestHint": "Tin vừa đăng của các shop bạn theo dõi",
-  "followShopsListingsEmpty": "Chưa có tin nào",
-  "followShopsListingsEmptyHint": "Các shop bạn theo dõi chưa có tin đang bán.",
-  "followShopsEnd": "Bạn đã xem hết tin mới",
-  "followShopsLoadError": "Chưa tải được shop bạn theo dõi",
-  "msFollowersTitle": "Người theo dõi shop",
-  "msFollowersTitleCount": "Người theo dõi ({count})",
-  "@msFollowersTitleCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "msFollowersEmpty": "Chưa có ai theo dõi shop",
-  "msFollowersEmptyHint": "Người mua theo dõi shop của bạn sẽ hiện ở đây.",
-  "msFollowedSince": "Từ {date}",
-  "@msFollowedSince": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
   "followingHubTitle": "Đang theo dõi",
-  "followingHubSubtitle": "Tin mới từ shop và người bạn theo dõi",
-  "followingHubOnboardSubtitle": "Chọn vài shop để bắt đầu",
+  "followingHubSubtitle": "Tin mới từ đối tác và người bạn theo dõi",
+  "followingHubOnboardSubtitle": "Chọn vài đối tác để bắt đầu",
   "followingHubManage": "Quản lý danh sách theo dõi",
   "followingHubPeopleTitle": "Người bạn theo dõi",
   "followingHubSeeAll": "Xem tất cả",
-  "followingHubFeedTitle": "Mới từ shop bạn theo dõi",
-  "followingHubFeedHint": "Chọn một shop để xem riêng tin của shop đó",
+  "followingHubFeedTitle": "Mới từ đối tác bạn theo dõi",
+  "followingHubFeedHint": "Chọn một đối tác để xem riêng tin của đối tác đó",
   "followingHubAll": "Tất cả",
-  "followingHubOpenShop": "Xem shop",
-  "followingHubSuggestHint": "Ưu tiên shop hợp danh mục bạn hay xem, lưu và đối tác của RoundStore",
-  "followingHubOnboardTitle": "Theo dõi shop để không bỏ lỡ tin mới",
-  "followingHubOnboardBody": "Bấm Theo dõi ở các shop bên dưới, tin mới của họ sẽ gom về trang này.",
-  "followingHubBenefitFeed": "Tin mới của mọi shop gom về một chỗ",
-  "followingHubBenefitFilter": "Lọc nhanh theo từng shop",
-  "followingHubBenefitVerified": "Chỉ shop đã được RoundStore xác minh",
-  "followingHubNoSuggestions": "Chưa có shop nào để gợi ý",
-  "followingHubSeeFeed": "Xem tin mới từ {count} shop",
+  "followingHubOpenProfile": "Xem trang",
+  "followingHubSuggestHint": "Gợi ý theo danh mục bạn hay xem và lưu",
+  "followingHubOnboardTitle": "Theo dõi đối tác để không bỏ lỡ tin mới",
+  "followingHubOnboardBody": "Bấm Theo dõi ở các đối tác bên dưới, tin mới của họ sẽ gom về trang này.",
+  "followingHubBenefitFeed": "Tin mới của mọi đối tác gom về một chỗ",
+  "followingHubBenefitFilter": "Lọc nhanh theo từng đối tác",
+  "followingHubBenefitVerified": "Chỉ đối tác đã được RoundStore xác minh",
+  "followingHubNoSuggestions": "Chưa có đối tác nào để gợi ý",
+  "followingHubSeeFeed": "Xem tin mới từ {count} đối tác",
   "@followingHubSeeFeed": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "followShopsFollowerCountText": "{count} người theo dõi",
-  "@followShopsFollowerCountText": {
-    "placeholders": {
-      "count": {"type": "String"}
-    }
-  },
   "followingHubPostsTitle": "Bạn bè vừa đăng",
   "followingHubPostsHint": "Bài mới trên Bảng tin của người bạn theo dõi",
-  "followingHubForYouTitle": "Shop dành cho bạn",
+  "followingHubForYouTitle": "Đối tác dành cho bạn",
   "followingHubPartner": "Đối tác",
   "editListingTitle": "Sửa tin đăng",
   "editSubmit": "Gửi duyệt lại",
@@ -2933,12 +1942,6 @@
   "notificationsDelete": "Xoá",
   "notificationsDeleted": "Đã xoá thông báo",
   "notificationsDeleteFailed": "Chưa xoá được thông báo. Vui lòng thử lại.",
-  "notificationsUnreadCount": "{count} chưa đọc",
-  "@notificationsUnreadCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "notifReason": "Lý do: {reason}",
   "@notifReason": {
     "placeholders": {
@@ -3177,34 +2180,10 @@
       "title": {"type": "String"}
     }
   },
-  "notifShopApprovedTitle": "Cửa hàng đã được duyệt",
-  "notifShopApprovedBody": "Cửa hàng \"{name}\" đã được duyệt, người mua đã xem được trang shop.",
-  "@notifShopApprovedBody": {
-    "placeholders": {
-      "name": {"type": "String"}
-    }
-  },
-  "notifShopRejectedTitle": "Cửa hàng chưa được duyệt",
-  "notifShopRejectedBody": "Cửa hàng \"{name}\" chưa được duyệt. Sửa thông tin rồi lưu để gửi duyệt lại.",
-  "@notifShopRejectedBody": {
-    "placeholders": {
-      "name": {"type": "String"}
-    }
-  },
-  "notifShopVerifiedTitle": "Shop đã được xác minh",
-  "notifShopVerifiedBody": "Shop \"{name}\" đã được xác minh và hiện ở mục Shop uy tín.",
-  "@notifShopVerifiedBody": {
-    "placeholders": {
-      "name": {"type": "String"}
-    }
-  },
-  "notifShopVerificationRejectedTitle": "Hồ sơ xác minh chưa được duyệt",
-  "notifShopVerificationRejectedBody": "Hồ sơ xác minh của shop \"{name}\" chưa được duyệt. Bổ sung giấy tờ rồi gửi lại.",
-  "@notifShopVerificationRejectedBody": {
-    "placeholders": {
-      "name": {"type": "String"}
-    }
-  },
+  "notifPartnerApprovedTitle": "Bạn đã là Đối tác RoundStore",
+  "notifPartnerApprovedBody": "Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả. Bạn có thể đặt poster quảng cáo.",
+  "notifPartnerRejectedTitle": "Hồ sơ Đối tác chưa được duyệt",
+  "notifPartnerRejectedBody": "Bổ sung giấy tờ rồi gửi lại hồ sơ Đối tác.",
   "creditBonusSheetTitle": "Xu tặng và hạn dùng",
   "creditBonusSheetHint": "Xu tặng được dùng trước xu nạp, phần hết hạn sớm nhất dùng trước. Xu tặng chưa dùng sẽ bị trừ khi hết hạn.",
   "creditBonusFromTopup": "Tặng kèm khi nạp",
@@ -3231,14 +2210,6 @@
   "creditBonusEmpty": "Bạn chưa có xu tặng nào.",
   "creditBonusLoadError": "Chưa tải được xu tặng. Vui lòng thử lại.",
   "creditBonusTapHint": "Bấm để xem hạn dùng",
-  "notifShopFollowerTitle": "Có người theo dõi shop",
-  "notifShopFollowerBody": "{name} vừa theo dõi shop {shop}.",
-  "@notifShopFollowerBody": {
-    "placeholders": {
-      "name": {"type": "String"},
-      "shop": {"type": "String"}
-    }
-  },
   "notifFavoritedManyBody": "{name} và {others} người khác đã lưu tin \"{title}\".",
   "@notifFavoritedManyBody": {
     "placeholders": {
@@ -3250,13 +2221,6 @@
   "notifFollowedListingTitle": "Có tin mới từ người bạn theo dõi",
   "notifFollowedListingBody": "{name} vừa đăng \"{title}\".",
   "@notifFollowedListingBody": {
-    "placeholders": {
-      "name": {"type": "String"},
-      "title": {"type": "String"}
-    }
-  },
-  "notifFollowedShopListingBody": "Shop {name} vừa đăng \"{title}\".",
-  "@notifFollowedShopListingBody": {
     "placeholders": {
       "name": {"type": "String"},
       "title": {"type": "String"}
@@ -3343,9 +2307,6 @@
   "aiAnswering": "Đang trả lời…",
   "reportTitle": "Báo cáo vi phạm",
   "reportQuestion": "Tin rao này có vấn đề gì",
-  "reportDescription": "Mô tả bổ sung",
-  "reportDetailsHint": "Chia sẻ điều bạn gặp phải để RoundStore kiểm tra (không bắt buộc).",
-  "reportDescriptionRequired": "Vui lòng mô tả thêm, ít nhất 5 ký tự.",
   "reportContactHeading": "Thông tin để RoundStore liên hệ với bạn khi cần thiết",
   "reportPhoneHint": "Điện thoại của bạn *",
   "reportEmailHint": "Email của bạn *",
@@ -3360,22 +2321,12 @@
   "reportSendFailed": "Chưa xác nhận được kết quả gửi. Nội dung vẫn được giữ lại; hãy kiểm tra kết nối và thử lại.",
   "reportLoginRequired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại trước khi gửi.",
   "reportServiceUnavailable": "Tính năng báo cáo đang được cập nhật. Vui lòng thử lại sau.",
-  "reportPrivacy": "Thông tin liên hệ chỉ dùng để hỗ trợ xử lý báo cáo, không hiển thị cho người bán và không cập nhật hồ sơ của bạn.",
   "reportClose": "Đóng báo cáo",
-  "reportDiscardTitle": "Bỏ nội dung báo cáo?",
-  "reportDiscardBody": "Nội dung chưa gửi sẽ không được lưu khi đóng.",
-  "reportContinue": "Tiếp tục viết",
-  "reportDiscard": "Bỏ nội dung",
   "reportReasonsLoadFailed": "Không tải được lý do báo cáo. Vui lòng thử lại.",
   "reportReasonsEmpty": "Hiện chưa có lý do báo cáo được bật. Vui lòng thử lại sau.",
   "reportRetry": "Thử lại",
-  "tradeSellToBuyer": "Đã bán cho người này",
-  "tradeReceive": "Đã nhận hàng",
-  "tradeWait": "Chờ người mua xác nhận đã nhận hàng",
-  "tradeCancel": "Hủy yêu cầu",
   "tradeBuyerReview": "Đánh giá người mua",
   "tradeSellerReview": "Đánh giá người bán",
-  "tradeReviewed": "Đã gửi đánh giá",
   "tradeNote": "Nhận xét (không bắt buộc)",
   "tradeSubmit": "Gửi đánh giá",
   "tradeAll": "Tất cả",
@@ -3389,7 +2340,6 @@
   "tradeQuality": "Chất lượng tốt",
   "tradeFairPrice": "Trả giá hợp lý",
   "tradeError": "Chưa thực hiện được. Vui lòng kiểm tra giao dịch và thử lại.",
-  "tradeConfirm": "Xác nhận",
   "offerPendingBuyer": "Đề nghị của bạn: {price} · chờ người bán phản hồi",
   "offerPendingSeller": "{name} đề nghị {price}",
   "offerExpiresAt": "Hết hiệu lực lúc {time}",
@@ -3403,7 +2353,6 @@
   "offerStatusRejected": "Người bán đã từ chối {price}. Bạn có thể gửi giá khác.",
   "offerStatusCancelled": "Đã thu hồi đề nghị {price}.",
   "offerStatusExpired": "Đề nghị {price} đã hết hiệu lực.",
-  "offerAgreed": "Đã thống nhất {price}",
   "offerAcceptedStatus": "Đã thống nhất giá",
   "reviewAfterDealHint": "Hãy đánh giá sau khi giao dịch.",
   "chatMessageSending": "Đang gửi",
@@ -3476,13 +2425,12 @@
   "reportReasonsChanged": "Danh sách lý do đã thay đổi. Vui lòng kiểm tra và chọn lại.",
   "homeLoadErrorBody": "Kiểm tra kết nối mạng rồi thử lại nhé.",
   "categoryDetailLoadErrorBody": "Kiểm tra kết nối mạng rồi thử lại nhé.",
-  "chooseSubcategory": "Chọn danh mục con",
   "listingFilterSubcategory": "Loại {category}",
   "listingFilterAllSubcategories": "Tất cả",
   "listingFilterButton": "Lọc",
   "listingFilterSeller": "Đăng bởi",
   "listingSellerPersonal": "Cá nhân",
-  "listingSellerPro": "Basic",
+  "listingSellerPro": "Professional",
   "listingSellerPartner": "Đối tác",
   "listingConditionWarranty": "Còn bảo hành",
   "listingConditionNew": "Mới",
@@ -3490,7 +2438,6 @@
   "listingFilterAllOf": "Tất cả {category}",
   "listingFilterAny": "Tất cả",
   "categoryPickerTitle": "Tất cả danh mục",
-  "categoryPickerSeeAll": "Xem tất cả danh mục",
   "filterClear": "Xoá lọc",
   "filterSearchHint": "Nhập tìm {label}",
   "filterPlusMax": "{value}+",
@@ -3503,68 +2450,6 @@
   "chatNegotiating": "Đang thương lượng",
   "searchCategorySuggestion": "Danh mục",
   "searchSubcategorySuggestion": "Trong {parent}",
-  "bsIntroTitle": "Đăng ký Shop Professional",
-  "bsIntroLead": "Phù hợp nếu bạn muốn có trang cửa hàng và các tính năng dành cho Shop Professional:",
-  "bsIntroResell": "Bạn mua hàng về để bán lại, nhằm có thu nhập hoặc lợi nhuận đều đặn",
-  "bsIntroNew": "Bạn nhận đặt trước, chủ yếu bán hàng mới hoặc nhiều món giống nhau",
-  "bsIntroVolume": "Bạn thường xuyên đăng bán số lượng lớn",
-  "bsIntroService": "Bạn cung cấp dịch vụ",
-  "bsIntroBusiness": "Bạn có hộ kinh doanh hoặc doanh nghiệp đã đăng ký",
-  "bsIntroStore": "Bạn bán trên nhiều nền tảng hoặc có cửa hàng thật",
-  "bsIntroAction": "Tìm hiểu cách hoạt động",
-  "bsBenefitsTitle": "Quyền lợi Shop Professional",
-  "bsBenefitPageTitle": "Trang cửa hàng riêng",
-  "bsBenefitPageBody": "Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu. Tên cửa hàng không bắt buộc.",
-  "bsBenefitBadgeTitle": "Nhãn Đối tác",
-  "bsBenefitBadgeBody": "Nhãn Đối tác hiện trên hồ sơ và tin đăng khi Shop Professional có hiệu lực. Có thể gửi giấy phép kinh doanh để xác minh.",
-  "bsBenefitFeedTitle": "Đăng bài lên Feeds",
-  "bsBenefitFeedBody": "Đăng bài dưới tên Shop khi Professional có hiệu lực. Bài Feeds không trừ lượt đăng tin; tài khoản Personal vẫn xem, thích và bình luận.",
-  "bsBenefitPosterTitle": "Spotlight và thống kê",
-  "bsBenefitPosterBody": "Dùng Spotlight và thống kê theo kỳ khi Shop Professional có hiệu lực. Dịch vụ quảng bá thanh toán riêng.",
-  "bsAgreeLead": "Khi tiếp tục, bạn đồng ý với ",
-  "bsTermsLink": "Hợp đồng Shop Professional",
-  "bsAgreeTail": " của RoundStore.",
-  "bsSwitchAction": "Gửi hồ sơ Shop Professional",
-  "bsRegisterTitle": "Hồ sơ Shop Professional",
-  "bsRegisterBody": "Tên cửa hàng có thể để trống. RoundStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.",
-  "bsFeeTitle": "Gửi hồ sơ miễn phí",
-  "bsFeeBody": "Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt",
-  "@bsFeeBody": {
-    "placeholders": {
-      "fee": {"type": "int"}
-    }
-  },
-  "bsAgree": "Tôi đã đọc và đồng ý Hợp đồng Shop Professional RoundStore",
-  "bsAgreeRequired": "Bạn cần đồng ý hợp đồng để đăng ký.",
-  "bsPayAction": "Gửi hồ sơ miễn phí",
-  "@bsPayAction": {
-    "placeholders": {
-      "fee": {"type": "int"}
-    }
-  },
-  "bsNotEnoughCredits": "Chưa gửi được hồ sơ. Gửi hồ sơ miễn phí, vui lòng thử lại.",
-  "@bsNotEnoughCredits": {
-    "placeholders": {
-      "fee": {"type": "int"}
-    }
-  },
-  "bsTopUp": "Nạp xu",
-  "bsDoneTitle": "Đã gửi hồ sơ cửa hàng!",
-  "bsDoneBadge": "Đang chờ duyệt",
-  "bsDoneFeatures": "Trong lúc chờ duyệt",
-  "bsDoneReview": "RoundStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.",
-  "bsDonePage": "Thêm ảnh bìa, logo, địa chỉ và giờ mở cửa cho trang cửa hàng",
-  "bsDoneSuccess": "Đã gửi hồ sơ miễn phí",
-  "bsVerifyAction": "Xác minh giấy phép để nhận dấu tick",
-  "bsLater": "Để sau",
-  "bsTermsTitle": "Hợp đồng Shop Professional",
-  "bsTermsVersion": "Phiên bản {version}",
-  "@bsTermsVersion": {
-    "placeholders": {
-      "version": {"type": "String"}
-    }
-  },
-  "accSwitchToShop": "Shop Professional",
   "profAbout": "Giới thiệu",
   "profOnRestore": "trên RoundStore",
   "profYears": "{count} năm",
@@ -3585,11 +2470,6 @@
       "count": {"type": "int"}
     }
   },
-  "profPartnerTitle": "Đối tác RoundStore",
-  "profPartnerBody": "Cửa hàng đã đăng ký và được RoundStore duyệt",
-  "profVerifiedTitle": "Cửa hàng đã xác minh",
-  "profOfficialTitle": "Thương hiệu chính hãng",
-  "profVerifiedBody": "RoundStore đã đối chiếu giấy phép kinh doanh",
   "profAccountDetails": "Thông tin tài khoản",
   "profFollowers": "{count} người theo dõi",
   "@profFollowers": {
@@ -3610,9 +2490,6 @@
       "sold": {"type": "int"}
     }
   },
-  "profMore": "Xem thêm",
-  "profLess": "Thu gọn",
-  "profNoAbout": "Chưa có lời giới thiệu.",
   "itemDetailsTitle": "Thông tin sản phẩm",
   "previewPublishTitle": "Xem trước & đăng tin",
   "createListingNext": "Tiếp",
@@ -3639,7 +2516,7 @@
   "meetUpEdit": "Sửa",
   "priceFree": "Miễn phí",
   "multipleUnitsTag": "Còn nhiều món",
-  "homeTabCertified": "Đã xác minh",
+  "homeTabPartner": "Đối tác",
   "homeTabNearMe": "Gần tôi",
   "homeTabFreeItems": "Đồ miễn phí",
   "homeTabFollowing": "Đang theo dõi",
@@ -3654,41 +2531,16 @@
   "vehicleConditionUsedFairDesc": "Vẫn chạy được, có trầy xước hoặc vài chi tiết cần bảo dưỡng.",
   "vehicleConditionForParts": "Hỏng / bán xác",
   "vehicleConditionForPartsDesc": "Không vận hành được, phù hợp sửa lại hoặc lấy phụ tùng.",
-  "bsCategory": "Danh mục cửa hàng",
-  "bsCategoryHint": "Mặt hàng chính của cửa hàng. Bạn vẫn đăng tin được ở mọi danh mục.",
-  "bsCategoryRequired": "Chọn một danh mục cho cửa hàng",
-  "feedShopTag": "Shop · {name}",
-  "@feedShopTag": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "feedAdminTag": "Admin RoundStore",
   "profSearchListings": "Tìm trong tin của người bán",
   "profListingsSearchEmpty": "Không có tin nào khớp từ khoá",
-  "profLinkCopied": "Đã sao chép liên kết shop",
-  "revViewContact": "Xem thông tin liên hệ",
-  "revBackToProfile": "Quay lại thông tin hồ sơ",
-  "revVerifiedBusiness": "Doanh nghiệp đã xác minh",
   "revOrders": "Đơn đã bán",
-  "revTabContact": "Liên hệ",
   "revSortNewest": "Mới nhất",
   "revSortOldest": "Cũ nhất",
   "revSortHighest": "Điểm cao nhất",
   "revSortLowest": "Điểm thấp nhất",
   "revFromBuyer": "Đánh giá từ người mua",
   "revFromSeller": "Đánh giá từ người bán",
-  "revShowNumber": "Hiện số",
-  "revCopy": "Sao chép",
-  "revCopied": "Đã sao chép",
-  "revZalo": "Nhắn Zalo",
-  "revOpenMap": "Mở bản đồ",
-  "revOpenWebsite": "Mở website",
-  "revOpenDaily": "Mở cửa tất cả các ngày",
-  "revClosedOn": "Nghỉ: {days}",
-  "revNoContact": "Người bán chưa thêm thông tin liên hệ",
   "profAllListings": "Tất cả tin đăng ({count})",
   "profActiveListings": "Tin đang hoạt động ({count})",
   "profSoldListings": "Đã bán ({count})",
@@ -3742,49 +2594,7 @@
   "plansYearPriceUnit": "xu / năm",
   "plansMonthPriceUnit": "xu / tháng",
   "plansAllCategories": "Gói áp dụng cho mọi ngành",
-  "plansBenefitQuota": "Lượt đăng ×{multiplier} theo nhóm mặt hàng",
-  "@plansBenefitQuota": {
-    "placeholders": {
-      "multiplier": {
-        "type": "String"
-      }
-    }
-  },
-  "plansBenefitExtraListingDiscount": "Giảm {percent}% giá đăng thêm tin",
-  "@plansBenefitExtraListingDiscount": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitSpotlightDiscount": "Giảm {percent}% Spotlight · cần Shop Professional đang có hiệu lực",
-  "@plansBenefitSpotlightDiscount": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitDisplayDays": "Thêm {percent}% ngày hiển thị",
-  "@plansBenefitDisplayDays": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitExtendDiscount": "Giảm {percent}% giá gia hạn hiển thị",
-  "@plansBenefitExtendDiscount": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "plansBenefitNoDiscount": "Giá tiêu chuẩn",
-  "plansBenefitNoExtraDays": "Số ngày hiển thị tiêu chuẩn",
-  "plansProfessionalDiscount": "Giảm {percent}% Shop Professional",
+  "plansProfessionalDiscount": "Giảm {percent}% Professional",
   "@plansProfessionalDiscount": {
     "placeholders": {
       "percent": {
@@ -3792,7 +2602,6 @@
       }
     }
   },
-  "plansTaglineGrowing": "Cho người bán đang phát triển",
   "plansFreeBusiness": "Miễn phí",
   "plansDowngradeError": "Chưa thể hạ gói khi gói cao hơn còn hạn. Bạn có thể chọn gói thấp hơn sau ngày hết hạn.",
   "plansCheckoutPeriod": "Kỳ thanh toán",
@@ -3800,34 +2609,15 @@
   "plansCheckoutYearly": "12 tháng · bằng giá 10 tháng",
   "plansDiscountApplied": "Đã áp dụng",
   "plansPeriodUnavailable": "Gói này chưa bán theo kỳ đã chọn",
-  "professionalTitle": "Shop Professional",
-  "professionalTrialRemaining": "Đang dùng thử · còn {days} ngày",
-  "@professionalTrialRemaining": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "professionalPaidUntil": "Đã trả phí đến {date}",
-  "@professionalPaidUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "professionalExpiredPersonal": "Shop Professional đã hết hạn · Tài khoản trở về Personal",
-  "professionalActivate": "Trả trước",
-  "professionalRenew": "Gia hạn",
-  "professionalManage": "Quản lý Shop Professional",
-  "professionalNameOptional": "Tên cửa hàng (không bắt buộc)",
-  "professionalNameFallbackHint": "Bỏ trống để dùng tên hiển thị của bạn.",
-  "professionalFreeRegistration": "Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt",
-  "professionalSubmitRegistration": "Gửi hồ sơ miễn phí",
-  "professionalRegistrationError": "Chưa gửi được hồ sơ. Vui lòng thử lại.",
-  "professionalPersonalAccount": "Tài khoản Personal",
-  "professionalPrepayTitle": "Trả trước Shop Professional",
+  "professionalTitle": "Người bán Professional",
+  "professionalPaidUntil": "Professional còn hạn đến {date}",
+  "@professionalPaidUntil": {"placeholders": {"date": {"type": "String"}}},
+  "professionalExpiredPersonal": "Professional đã hết hạn · Nhãn và quyền lợi đang tạm ẩn",
+  "professionalActivate": "Chuyển sang Professional",
+  "professionalRenew": "Gia hạn Professional",
+  "professionalManage": "Quản lý Professional",
+  "professionalPersonalAccount": "Bạn đang bán với tư cách Cá nhân",
+  "professionalPrepayTitle": "Chuyển sang Professional",
   "professionalMonthlyPrice": "{price}/tháng",
   "@professionalMonthlyPrice": {
     "placeholders": {
@@ -3848,29 +2638,18 @@
       }
     }
   },
-  "professionalStartsAt": "Bắt đầu kỳ trả phí",
-  "professionalEndsAt": "Hết hạn kỳ trả phí",
-  "professionalTrialPrepayHint": "Kỳ trả phí bắt đầu sau thời gian dùng thử hoặc kỳ đã trả, theo báo giá bên dưới.",
-  "professionalApprovalRequired": "Hồ sơ cửa hàng cần được duyệt trước khi trả phí Shop Professional.",
-  "professionalOpenShop": "Hồ sơ cửa hàng",
-  "professionalLoadError": "Không tải được Shop Professional.",
+  "professionalStartsAt": "Bắt đầu",
+  "professionalEndsAt": "Hết hạn",
+  "professionalLoadError": "Không tải được thông tin Professional.",
   "professionalQuoteError": "Không tải được báo giá. Vui lòng thử lại.",
   "professionalPaymentError": "Chưa thanh toán được. Vui lòng thử lại.",
   "professionalInvalidMonths": "Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.",
-  "professionalPaymentDone": "Đã trả trước Shop Professional.",
-  "professionalTrialPolicy": "Mỗi tài khoản được dùng thử {days} ngày một lần khi hồ sơ được duyệt.",
-  "@professionalTrialPolicy": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "professionalBusinessSeparate": "Gói Business có thời hạn riêng với Shop Professional.",
+  "professionalPaymentDone": "Bạn đã là người bán Professional.",
+  "professionalBusinessSeparate": "Gói Business có thời hạn riêng với Professional.",
   "professionalQuoteRetry": "Tải lại báo giá",
   "bumpDuration": "Bump {hours} giờ",
   "spotlightExtendDays": "Gia hạn thêm {days} ngày",
-  "spotlightProfessionalRequired": "Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.",
+  "spotlightProfessionalRequired": "Spotlight dành cho người bán Professional còn hạn.",
   "@bumpDuration": {
     "placeholders": {
       "hours": {
@@ -3887,7 +2666,7 @@
   },
   "bumpSevenDays": "Bump 7 ngày",
   "spotlightStartDuration": "24 giờ",
-  "feedProfessionalRequired": "Bạn vẫn có thể xem, thích và bình luận. Đăng bài dưới tên Shop cần Shop Professional đang có hiệu lực.",
+  "feedProfessionalRequired": "Bạn có thể xem, thích và bình luận. Cần Professional còn hiệu lực để đăng bài.",
   "insPeriod": "Kỳ: {start} – {end} (giờ Việt Nam)",
   "@insPeriod": {
     "placeholders": {
@@ -3910,7 +2689,7 @@
       }
     }
   },
-  "insProfessionalRequired": "Shop Professional có thống kê theo kỳ, xu hướng tìm kiếm, hiệu quả Feeds và trợ lý về Shop.",
+  "insProfessionalRequired": "Professional có thống kê theo kỳ, xu hướng tìm kiếm và hiệu quả bài Feeds.",
   "insLifetimeViews": "Tổng lượt mở từng tin",
   "insOpenCount": "{count} lượt mở",
   "@insOpenCount": {
@@ -3957,7 +2736,7 @@
   "insFeedMeasureNote": "Tiếp cận: tài khoản đăng nhập khác nhau trong kỳ. Thích và bình luận: tổng hiện có.",
   "insPartialPeriod": "Chưa đo đủ kỳ này; số liệu chỉ tính từ khi bắt đầu thu thập.",
   "insNoData": "Chưa có số liệu trong kỳ.",
-  "insAskShop": "Hỏi về Shop của tôi",
+  "insAskShop": "Hỏi về hoạt động bán hàng",
   "insOpenDay": "{date}: {views} lượt mở",
   "@insOpenDay": {
     "placeholders": {
@@ -3973,7 +2752,7 @@
   "listingVideoLimits": "1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM",
   "listingVideoCancel": "Huỷ",
   "listingVideoRetry": "Thử lại",
-  "listingVideoProfessional": "Video chỉ dành cho tài khoản Shop Professional đã được duyệt cửa hàng. Nâng cấp để thêm video.",
+  "listingVideoProfessional": "Kích hoạt Professional để thêm video vào tin đăng.",
   "listingVideoUpgrade": "Nâng cấp",
   "listingVideoNetworkError": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
   "listingVideoAdd": "Thêm video",
@@ -3984,7 +2763,7 @@
   "listingVideoTooLarge": "Video tối đa 100 MB.",
   "listingVideoTooLong": "Video phải có thời lượng tối đa 60 giây.",
   "listingVideoUploadError": "Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.",
-  "spDisabled": "Tính năng gửi poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.",
+  "spDisabled": "Tính năng thuê poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.",
   "aiComposeButton": "Soạn bằng AI",
   "aiComposeLoading": "AI đang xem ảnh…",
   "aiComposeHint": "3 ảnh đầu và lời kể của bạn được gửi cho dịch vụ AI (Google Gemini) để gợi ý nội dung tin.",
@@ -4019,5 +2798,226 @@
   "offerResultRejected": "Đã từ chối đề nghị",
   "offerResultCancelled": "Đã thu hồi đề nghị",
   "offerResultReviewUntil": "Hai bên có thể đánh giá nhau đến {date}",
-  "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}}
+  "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}},
+  "phoneRequiredTitle": "Xác minh số điện thoại",
+  "phoneRequiredBody": "Bạn cần xác minh số điện thoại trước khi đăng tin, nhắn tin hoặc trả giá. Việc này giúp người mua và người bán tin tưởng nhau hơn.",
+  "phoneRequiredLater": "Để sau",
+  "phoneRequiredVerify": "Xác minh ngay",
+  "phoneRequiredUnsupported": "Hãy xác minh số điện thoại trên ứng dụng Android hoặc trang web.",
+  "phoneRequiredDone": "Đã xác minh số {phone}",
+  "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
+  "professionalInvite": "Chuyển sang Professional để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.",
+  "professionalPrepayHint": "Có hiệu lực ngay sau khi thanh toán, không cần chờ duyệt. Gia hạn khi còn hạn thì kỳ mới nối tiếp kỳ cũ.",
+  "professionalBenefitBadge": "Nhãn \"Người bán chuyên nghiệp\" trên tin và trang cá nhân",
+  "professionalBenefitCover": "Ảnh bìa trên trang cá nhân",
+  "professionalBenefitFeeds": "Đăng bài lên Bảng tin",
+  "professionalBenefitInsights": "Xem Thống kê bán hàng",
+  "professionalBenefitPartner": "Được đăng ký Đối tác RoundStore",
+  "professionalContractTitle": "Hợp đồng người bán Professional",
+  "professionalContractTerms": "• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi Professional nếu vi phạm.",
+  "professionalAgree": "Tôi đã đọc và đồng ý hợp đồng người bán Professional",
+  "professionalTermsRequired": "Hãy đồng ý hợp đồng trước khi thanh toán.",
+  "sellerProfessionalBadge": "Người bán chuyên nghiệp",
+  "sellerPartnerBadge": "Đối tác",
+  "spProfessionalUntil": "Poster phải kết thúc trước khi Professional hết hạn ({date}).",
+  "@spProfessionalUntil": {"placeholders": {"date": {"type": "String"}}},
+  "spOpensProfile": "Bấm vào mở trang cá nhân của bạn",
+  "spRefunded": "Đã hủy poster và hoàn {price} xu",
+  "@spRefunded": {"placeholders": {"price": {"type": "int"}}},
+  "spOpenProfile": "Mở trang cá nhân",
+  "spPackage": "Gói thuê",
+  "spPackagePrice": "{days} ngày · {price} xu",
+  "@spPackagePrice": {"placeholders": {"days": {"type": "int"}, "price": {"type": "int"}}},
+  "spScheduleLocked": "{start} – {end} · {days} ngày. Lịch và gói đã giữ chỗ nên không đổi được; muốn đổi, hãy hủy (hoàn xu) rồi thuê lại.",
+  "@spScheduleLocked": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}}},
+  "spSlotFree": "Còn chỗ trên banner trang chủ cho lịch này.",
+  "spSlotFullNext": "Banner trang chủ đã kín chỗ trong khung này. Ngày sớm nhất còn chỗ: {date}.",
+  "@spSlotFullNext": {"placeholders": {"date": {"type": "String"}}},
+  "spPickNext": "Chọn ngày này",
+  "spEditPendingNote": "Poster đang chờ duyệt: bạn sửa được ảnh, tên và nơi mở. Lịch chạy và gói giữ nguyên.",
+  "spSave": "Lưu thay đổi",
+  "spSubmitPaid": "Gửi duyệt · {price} xu",
+  "@spSubmitPaid": {"placeholders": {"price": {"type": "int"}}},
+  "spErrActive": "Bạn đã có đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc hủy một poster.",
+  "spErrAfterProfessional": "Poster phải kết thúc trước khi Professional hết hạn ({date}). Hãy gia hạn Professional hoặc chọn gói ngắn hơn.",
+  "@spErrAfterProfessional": {"placeholders": {"date": {"type": "String"}}},
+  "spErrAfterProfessionalShort": "Poster phải kết thúc trước khi Professional hết hạn.",
+  "spErrCredits": "Không đủ xu để thuê poster này. Hãy nạp thêm xu.",
+  "sponsoredLabel": "Tài trợ",
+  "partnerProgramTitle": "Đối tác RoundStore",
+  "partnerIntro": "Đối tác là người bán Professional đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.",
+  "partnerBenefitBadge": "Nhãn \"Đối tác\" trên tin và trang cá nhân",
+  "partnerBenefitPolicy": "Chính sách bảo hành, đổi trả hiện trên mọi tin",
+  "partnerBenefitDirectory": "Có mặt trong mục Đối Tác RoundStore",
+  "partnerBenefitPosters": "Thuê poster quảng cáo trên banner trang chủ",
+  "partnerLoadError": "Không tải được thông tin Đối tác.",
+  "partnerStateApproved": "Bạn là Đối tác RoundStore",
+  "partnerStatePending": "Hồ sơ đang chờ duyệt",
+  "partnerStateSuspended": "Nhãn Đối tác đang tạm ẩn",
+  "partnerStateRejected": "Hồ sơ chưa được duyệt",
+  "partnerStateExpired": "Tư cách Đối tác đã hết hạn",
+  "partnerApprovedBody": "Được duyệt ngày {date}. Giữ đúng cam kết bảo hành, đổi trả để không bị thu hồi.",
+  "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
+  "partnerPendingBody": "Đã gửi ngày {date}. Bạn vẫn sửa được chính sách trong lúc chờ.",
+  "@partnerPendingBody": {"placeholders": {"date": {"type": "String"}}},
+  "partnerSuspendedBody": "Professional đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn Professional trước {date} để hiện lại, quá hạn phải gửi lại hồ sơ.",
+  "@partnerSuspendedBody": {"placeholders": {"date": {"type": "String"}}},
+  "partnerRejectedBody": "Lý do: {note}\nHãy sửa lại thông tin rồi gửi lại hồ sơ.",
+  "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
+  "partnerResubmitHint": "Hãy sửa lại thông tin rồi gửi lại hồ sơ.",
+  "partnerExpiredBody": "Professional hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.",
+  "partnerNeedsProfessionalTitle": "Cần là người bán Professional",
+  "partnerNeedsProfessionalBody": "Chỉ người bán Professional còn hạn mới đăng ký được Đối tác RoundStore.",
+  "partnerApplicationTitle": "Hồ sơ Đối tác",
+  "partnerBusinessName": "Tên doanh nghiệp / hộ kinh doanh",
+  "partnerBusinessNameHint": "Đúng như trên giấy phép kinh doanh",
+  "partnerBusinessNameRequired": "Hãy nhập tên doanh nghiệp.",
+  "partnerTaxCode": "Mã số thuế",
+  "partnerTaxCodeHelper": "10 số, chi nhánh thêm -001",
+  "partnerTaxCodeInvalid": "Mã số thuế gồm 10 số, chi nhánh thêm \"-001\".",
+  "partnerDocuments": "Ảnh giấy phép kinh doanh",
+  "partnerDocumentsHint": "1-3 ảnh rõ nét, đủ 4 góc. Chỉ admin xem được.",
+  "partnerDocumentsRequired": "Hãy thêm ít nhất 1 ảnh giấy phép.",
+  "partnerDocumentN": "Ảnh {index}",
+  "@partnerDocumentN": {"placeholders": {"index": {"type": "int"}}},
+  "partnerAddDocument": "Thêm ảnh",
+  "partnerPolicyTitle": "Chính sách bảo hành, đổi trả",
+  "partnerPolicyHint": "Hiện trên mọi tin của bạn. Áp dụng cho hàng lỗi hoặc không đúng mô tả.",
+  "partnerWarrantyLabel": "Bảo hành (tối thiểu 3 tháng)",
+  "partnerReturnLabel": "Đổi trả",
+  "partnerReturnDays": "{days} ngày",
+  "@partnerReturnDays": {"placeholders": {"days": {"type": "int"}}},
+  "partnerPolicySave": "Lưu chính sách",
+  "partnerPolicySaved": "Đã lưu chính sách, áp dụng ngay cho mọi tin.",
+  "partnerTermsTitle": "Cam kết Đối tác RoundStore",
+  "partnerTerms": "• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành và đổi trả đúng chính sách đã chọn khi hàng lỗi hoặc sai mô tả.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ Professional còn hạn; hết hạn quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.",
+  "partnerAgree": "Tôi đồng ý các cam kết Đối tác RoundStore",
+  "partnerTermsRequired": "Hãy đồng ý cam kết trước khi gửi.",
+  "partnerSubmit": "Gửi hồ sơ",
+  "partnerSubmitted": "Đã gửi hồ sơ, RoundStore sẽ duyệt trong 1-2 ngày làm việc.",
+  "partnerErrProfessional": "Bạn cần là người bán Professional còn hạn.",
+  "partnerErrPending": "Hồ sơ của bạn đang chờ duyệt.",
+  "partnerErrAlready": "Bạn đã là Đối tác RoundStore.",
+  "partnerErrRequired": "Chỉ Đối tác mới đặt được chính sách.",
+  "partnerErrDocuments": "Tải ảnh giấy tờ thất bại, hãy thử ảnh khác.",
+  "partnerErrInvalid": "Thông tin chưa hợp lệ, hãy kiểm tra lại.",
+  "partnerErrGeneric": "Không gửi được, vui lòng thử lại.",
+  "sellerBadgesTitle": "Nhãn người bán",
+  "sellerBadgesSubtitle": "Ý nghĩa các nhãn trên tin và trang cá nhân",
+  "sellerBadgeVerifiedTitle": "Đã xác minh",
+  "sellerBadgeVerifiedBody": "Người bán đã xác minh số điện thoại bằng mã OTP.",
+  "sellerBadgeProfessionalBody": "Người bán đồng ý hợp đồng Professional và trả phí hằng tháng: có ảnh bìa, đăng Feeds và xem số liệu tin đăng.",
+  "sellerBadgePartnerBody": "Người bán Professional đã gửi giấy phép kinh doanh, mã số thuế và được RoundStore duyệt. Cam kết bảo hành, đổi trả hiện trên mọi tin.",
+  "sellerBadgesNote": "Khi Professional hết hạn, nhãn tạm ẩn cho tới khi người bán gia hạn. RoundStore thu hồi nhãn Đối tác nếu người bán không giữ cam kết.",
+  "partnerPolicyLine": "Bảo hành {months} tháng · Đổi trả {days} ngày",
+  "@partnerPolicyLine": {"placeholders": {"months": {"type": "int"}, "days": {"type": "int"}}},
+  "partnerSinceLabel": "Đối tác từ {date}",
+  "@partnerSinceLabel": {"placeholders": {"date": {"type": "String"}}},
+  "partnersTitle": "Đối Tác RoundStore",
+  "partnersSubtitle": "Người bán có giấy phép kinh doanh, cam kết bảo hành và đổi trả",
+  "partnersAllCategories": "Tất cả",
+  "partnersShowcaseTitle": "Sản phẩm theo Đối tác",
+  "partnersShowcaseSubtitle": "Nổi bật từ các Đối tác được theo dõi nhiều nhất",
+  "partnersAllProductsTitle": "Tất cả sản phẩm",
+  "partnersAllProductsSubtitle": "Từ mọi Đối tác RoundStore",
+  "partnersEndOfList": "Bạn đã xem hết sản phẩm của Đối tác",
+  "partnersEmptyTitle": "Chưa có Đối tác nào",
+  "partnersEmptyBody": "Khi người bán Professional được duyệt Đối tác, họ sẽ hiện ở đây.",
+  "partnersLoadErrorTitle": "Chưa tải được Đối Tác RoundStore",
+  "partnersFamousTitle": "Đối tác nổi bật",
+  "partnersFamousSubtitle": "Được theo dõi và đánh giá cao nhất",
+  "partnersNewReleasesTitle": "Tin mới từ Đối tác",
+  "partnersNewReleasesSubtitle": "Sản phẩm Đối tác vừa đăng bán",
+  "partnersNewReleaseTag": "Mới đăng",
+  "partnersListedDaysAgo": "{count, plural, =0{Đăng hôm nay} other{Đăng {count} ngày trước}}",
+  "@partnersListedDaysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "partnersNewTitle": "Đối tác mới",
+  "partnersNewSubtitle": "Vừa được RoundStore duyệt",
+  "partnersNavFamous": "Nổi bật",
+  "partnersNavNewReleases": "Tin mới",
+  "partnersNavNew": "Đối tác mới",
+  "partnersNavShowcases": "Theo Đối tác",
+  "partnersNavAll": "Tất cả sản phẩm",
+  "partnersFamousEyebrow": "Nổi bật",
+  "partnersNewReleasesEyebrow": "Vừa đăng",
+  "partnersNewEyebrow": "Mới duyệt",
+  "partnersShowcaseEyebrow": "Theo Đối tác",
+  "partnersAllProductsEyebrow": "Khám phá",
+  "partnerFollow": "Theo dõi",
+  "partnerFollowing": "Đang theo dõi",
+  "partnerFollowerCount": "{count} theo dõi",
+  "@partnerFollowerCount": {"placeholders": {"count": {"type": "String"}}},
+  "partnerListingCount": "{count} sản phẩm",
+  "@partnerListingCount": {"placeholders": {"count": {"type": "int"}}},
+  "followPartnersTab": "Đối tác",
+  "followPartnersEmpty": "Bạn chưa theo dõi Đối tác nào",
+  "followPartnersEmptyHint": "Theo dõi Đối tác RoundStore để xem tin mới của họ ở cùng một chỗ.",
+  "followPartnersBrowse": "Khám phá Đối Tác RoundStore",
+  "followPartnersNewCount": "{count} tin mới",
+  "@followPartnersNewCount": {"placeholders": {"count": {"type": "int"}}},
+  "followPartnersFollowerCount": "{count} người theo dõi",
+  "@followPartnersFollowerCount": {"placeholders": {"count": {"type": "int"}}},
+  "followPartnersFeedTitle": "Đối tác bạn theo dõi",
+  "followPartnersFeedCta": "Xem tin mới",
+  "followPartnersFeedNew": "{count} tin mới trong 7 ngày qua",
+  "@followPartnersFeedNew": {"placeholders": {"count": {"type": "int"}}},
+  "followPartnersCount": "Đang theo dõi {count} Đối tác",
+  "@followPartnersCount": {"placeholders": {"count": {"type": "int"}}},
+  "followPartnersStripHint": "Bấm vào Đối tác để mở trang cá nhân",
+  "followPartnersLatest": "Tin mới nhất",
+  "followPartnersLatestHint": "Tin vừa đăng của các Đối tác bạn theo dõi",
+  "followPartnersListingsEmpty": "Chưa có tin nào",
+  "followPartnersListingsEmptyHint": "Các Đối tác bạn theo dõi chưa có tin đang bán.",
+  "followPartnersEnd": "Bạn đã xem hết tin mới",
+  "followPartnersLoadError": "Chưa tải được Đối tác bạn theo dõi",
+  "followPartnersFollowerCountText": "{count} người theo dõi",
+  "@followPartnersFollowerCountText": {"placeholders": {"count": {"type": "String"}}},
+  "partnersViewProfile": "Xem trang",
+  "accBecomePartner": "Trở thành Đối tác",
+  "quickActionPartner": "Đối tác",
+  "homeQuickPartners": "Đối Tác RoundStore",
+  "homeQuickPartnersDesc": "Bảo hành, đổi trả rõ ràng",
+  "myReviewsWritten": "Tôi đã viết",
+  "myReviewsReceived": "Tôi nhận được",
+  "notifPartnerRevokedTitle": "Tư cách Đối tác đã bị thu hồi",
+  "notifPartnerRevokedBody": "Nhãn Đối tác đã gỡ và poster đã dừng; poster chưa chạy được hoàn xu. Bạn có thể gửi lại hồ sơ.",
+  "cropHintSimple": "Kéo để di chuyển, chụm hai ngón hoặc kéo thanh trượt để phóng to.",
+  "accChangeProfilePhoto": "Đổi ảnh đại diện",
+  "accAvatarUpdated": "Đã cập nhật ảnh đại diện",
+  "accCoverUpdated": "Đã cập nhật ảnh bìa",
+  "accPhotoRemoved": "Đã xóa ảnh",
+  "plansCompareTitle": "Chi tiết gói",
+  "plansCompareSubtitle": "So sánh quyền lợi giữa các gói",
+  "plansRowQuota": "Lượt đăng theo nhóm mặt hàng",
+  "plansRowDrafts": "Số tin nháp",
+  "plansRowExtraListing": "Giảm giá đăng thêm tin",
+  "plansRowBump": "Giảm giá Bump",
+  "plansRowSpotlight": "Giảm giá Spotlight",
+  "plansRowSpotlightNote": "Cần Professional còn hạn",
+  "plansRowDisplayDays": "Số ngày hiển thị tin",
+  "plansDisplayStandard": "Tiêu chuẩn",
+  "plansRowExtend": "Giảm giá gia hạn hiển thị",
+  "plansRowPriceMonth": "Giá theo tháng",
+  "plansRowPriceYear": "Giá theo năm",
+  "promoPlaceHint": "Đẩy tin để lên trang đầu và bán nhanh hơn",
+  "promoHours": "{hours} giờ",
+  "@promoHours": {"placeholders": {"hours": {"type": "int"}}},
+  "promoExtendShort": "+{days} ngày",
+  "@promoExtendShort": {"placeholders": {"days": {"type": "int"}}},
+  "promoFreeLeft": "Còn {left} lượt miễn phí",
+  "@promoFreeLeft": {"placeholders": {"left": {"type": "int"}}},
+  "promoFreePrice": "Miễn phí",
+  "promoDiscount": "-{percent}%",
+  "@promoDiscount": {"placeholders": {"percent": {"type": "int"}}},
+  "spotlightShort": "Nằm đầu trang chủ và đầu danh mục",
+  "promoPlaceTitle": "Vị trí tin đăng",
+  "promoPlaceBubble": "Trang {page}",
+  "@promoPlaceBubble": {"placeholders": {"page": {"type": "int"}}},
+  "promoPlaceFirst": "Trang đầu",
+  "promoPlaceLast": "Trang cuối",
+  "promoPlaceSentence": "Tin đang ở trang {page}/{pages} trong mục {category}.",
+  "@promoPlaceSentence": {"placeholders": {"page": {"type": "int"}, "pages": {"type": "int"}, "category": {"type": "String"}}},
+  "accTabSold": "ĐÃ BÁN ({count})",
+  "@accTabSold": {"placeholders": {"count": {"type": "int"}}},
+  "accEmptySold": "Chưa có tin đã bán"
 }

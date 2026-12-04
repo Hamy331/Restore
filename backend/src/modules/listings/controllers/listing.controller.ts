@@ -75,6 +75,11 @@ export async function promotion(req: AuthRequest, res: Response) {
   ok(res, await listingPromotionService.getPromotionOverview(req.user!.userId, params.id));
 }
 
+export async function placement(req: AuthRequest, res: Response) {
+  const { params } = getInput<ValidatedInput<undefined, ListingIdParams, undefined>>(res);
+  ok(res, await listingPromotionService.getListingPlacement(req.user!.userId, params.id));
+}
+
 export async function featureQuote(req: AuthRequest, res: Response) {
   const { params } = getInput<ValidatedInput<undefined, ListingIdParams, undefined>>(res);
   ok(res, await listingPromotionService.getFeatureQuote(req.user!.userId, params.id));

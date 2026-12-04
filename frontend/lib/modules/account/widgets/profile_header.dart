@@ -100,7 +100,7 @@ class ProfileHeader extends StatelessWidget {
                     style: const TextStyle(
                       fontFamily: profileFontFamily,
                       fontSize: 29,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                       height: 1.05,
                     ),
@@ -143,7 +143,6 @@ class ProfileHeader extends StatelessWidget {
           children: [
             Expanded(
               child: ProfileStat(
-                // Theo dõi shop = theo dõi chủ shop, nên shop đã nằm trong số này
                 value: '${profile?.followingCount ?? 0}',
                 label: l.accFollowing,
                 onTap: onFollowingTap,

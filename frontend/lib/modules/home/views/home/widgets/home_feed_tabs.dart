@@ -26,7 +26,7 @@ class HomeFeedTabs extends StatefulWidget {
       switch (filter) {
         HomeListingFilter.newest => l10n.listingSortNewest,
         HomeListingFilter.forYou => l10n.feedForYou,
-        HomeListingFilter.certified => l10n.homeTabCertified,
+        HomeListingFilter.partner => l10n.homeTabPartner,
         HomeListingFilter.nearby => l10n.homeTabNearMe,
         HomeListingFilter.free => l10n.homeTabFreeItems,
         HomeListingFilter.following => l10n.homeTabFollowing,
@@ -91,7 +91,9 @@ class _HomeFeedTabsState extends State<HomeFeedTabs> {
           // tab dàn đều hết bề ngang thay vì dồn sát trái
           : LayoutBuilder(
               builder: (context, box) {
-                final inset = widget.padding.resolve(Directionality.of(context));
+                final inset = widget.padding.resolve(
+                  Directionality.of(context),
+                );
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: widget.padding,
@@ -150,7 +152,7 @@ class _Tab extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: fontSize,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected
                   ? AppColors.actionPrimary
                   : AppColors.textSecondary,

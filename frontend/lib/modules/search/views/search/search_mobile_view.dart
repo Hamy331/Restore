@@ -7,8 +7,6 @@ import 'package:restore/data/models/category_model.dart';
 import 'package:restore/shared/utils/filter_categories.dart';
 import 'package:restore/modules/category_detail/views/category_detail/category_detail_view.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
 import 'package:restore/shared/widgets/search/app_listing_search_bar.dart';
 
 import '../../bloc/search_cubit.dart';
@@ -86,12 +84,6 @@ class _SearchMobileViewState extends State<SearchMobileView> {
     cubit.loadHistory();
   }
 
-  /// Mở trang shop từ gợi ý khi đang gõ
-  void _openShop(TrustedShopItem item) {
-    _focusNode.unfocus();
-    context.push(ShopDetailView.location(item.shop.id, name: item.shop.name), extra: item);
-  }
-
   /// Mở trang cá nhân từ gợi ý khi đang gõ
   void _openUser(SearchUserItem user) {
     _focusNode.unfocus();
@@ -148,7 +140,6 @@ class _SearchMobileViewState extends State<SearchMobileView> {
                           onSubmit: _submit,
                           onFill: _fill,
                           onRemoveHistory: cubit.removeHistory,
-                          onOpenShop: _openShop,
                           onOpenUser: _openUser,
                           categories: matchCategories(
                             _categories,

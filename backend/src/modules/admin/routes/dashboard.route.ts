@@ -9,7 +9,7 @@ const dashboardRouter = Router();
 /**
  * Tổng quan
  *
- * Trả về: { pendingListings, pendingEdits (bản sửa tin chờ duyệt), openReports, activeUsers, activeListings, pendingStores, pendingShops,
+ * Trả về: { pendingListings, pendingEdits (bản sửa tin chờ duyệt), openReports, activeUsers, activeListings, pendingStores, pendingPartners (hồ sơ Đối tác chờ duyệt), pendingPosters (poster Đối tác chờ duyệt),
  *           logs: AdminAudit[10] }
  */
 dashboardRouter.get('/dashboard', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.getOverview);

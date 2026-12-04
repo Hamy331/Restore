@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { connectedUserIds, isOnline, publish } from './chat.events.js';
 import * as repository from '../repositories/chat.repository.js';
 import { AppError } from '../../../common/errors/app-error.js';
+import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 
 import { prisma } from '../../../lib/prisma.js';
 import { parseId } from '../chat.validator.js';
@@ -27,6 +28,7 @@ export const startConversation = async (selfId: string, body: unknown) => {
   if (!recipient || recipient.status !== 'ACTIVE') {
     throw new AppError(404, 'USER_NOT_FOUND', 'Không tìm thấy người nhận.');
   }
+  await assertVerifiedPhone(selfId, { peerIds: [recipientId] });
   const listingId = input.listingId === undefined ? undefined : parseId(input.listingId, 'listingId');
   if (listingId) {
     const listing = await prisma.listing.findFirst({
@@ -161,6 +163,8 @@ export const listMessages = async (selfId: string, id: string, query: Record<str
 
 export async function sendMessage(selfId: string, id: string, body: unknown) {
   const root = await repository.threadFor(id, selfId);
+  const members = await repository.findMembers(root);
+  await assertVerifiedPhone(selfId, { peerIds: members.map((member) => member.userId) });
   const input = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   const clientId = parseId(input.clientId, 'clientId');
   const text = typeof input.text === 'string' ? input.text.trim() : '';

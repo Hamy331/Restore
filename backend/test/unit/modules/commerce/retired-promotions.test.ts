@@ -36,13 +36,17 @@ test('legacy promotion purchases, approvals and order history return 404', async
   }
 });
 
-test('Professional poster limits accept zero, validate integers and preserve omitted settings for older admin clients', () => {
-  const base = { monthlyPrice: '99000', minMonths: 3, trialDays: 30, businessDiscountPercent: 3 };
+test('Professional poster settings accept zero, validate integers and preserve omitted settings', () => {
+  const base = { monthlyPrice: '99000', minMonths: 3, businessDiscountPercent: 3 };
   assert.deepEqual(professionalConfigBody.parse(base), base);
-  assert.deepEqual(professionalConfigBody.parse({ ...base, posterActiveLimit: 0, posterMonthlyLimit: 8 }),
-    { ...base, posterActiveLimit: 0, posterMonthlyLimit: 8 });
-  for (const value of [-1, 1.5, '2', null, 10001]) {
-    assert.throws(() => professionalConfigBody.parse({ ...base, posterActiveLimit: value }));
-    assert.throws(() => professionalConfigBody.parse({ ...base, posterMonthlyLimit: value }));
+  const poster = { posterActiveLimit: 0, posterMonthlyLimit: 4, posterHomeSlots: 5, posterPrice3d: 150, posterPrice7d: 315, posterPrice14d: 560 };
+  assert.deepEqual(professionalConfigBody.parse({ ...base, ...poster }), { ...base, ...poster });
+  for (const key of Object.keys(poster)) {
+    for (const value of [-1, 1.5, '2', null, 100001]) {
+      assert.throws(() => professionalConfigBody.parse({ ...base, [key]: value }), Error, `${key}=${value}`);
+    }
   }
+  assert.throws(() => professionalConfigBody.parse({ ...base, posterHomeSlots: 51 }));
+  // Bỏ dùng thử: trường cũ trialDays bị từ chối
+  assert.throws(() => professionalConfigBody.parse({ ...base, trialDays: 30 }));
 });

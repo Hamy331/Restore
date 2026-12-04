@@ -68,7 +68,7 @@ export const validateEnvironment = () => {
 };
 
 /** Tên người gửi khi EMAIL_FROM chỉ ghi địa chỉ */
-export const DEFAULT_EMAIL_SENDER_NAME = 'ReStore';
+export const DEFAULT_EMAIL_SENDER_NAME = 'RoundStore';
 
 /**
  * Đọc EMAIL_FROM, nhận cả `no-reply@domain` lẫn `Tên <no-reply@domain>`.

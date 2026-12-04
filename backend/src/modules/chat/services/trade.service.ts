@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../common/errors/app-error.js';
+import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 // Không đi qua notifications/index.js: index đăng ký hook của module listings khi nạp (vòng import)
 import { notify, type NotificationInput } from '../../notifications/services/notification.service.js';
 import { writableThread, touchThread, listingPreview } from '../repositories/chat.repository.js';
@@ -61,6 +62,8 @@ export async function respondOffer(userId: string, offerId: string, action: unkn
   if (!found || ![found.buyerId, found.sellerId].includes(userId)) {
     throw new AppError(404, 'OFFER_NOT_FOUND', 'Không tìm thấy đề nghị.');
   }
+  // Chốt giao dịch cần số điện thoại đã xác minh; từ chối / thu hồi thì không
+  if (action === 'accept') await assertVerifiedPhone(userId);
   const result = await prisma.$transaction(async (tx) => {
     // Tuần tự hoá mọi quyết định trên cùng một tin
     await tx.$queryRaw`SELECT id FROM "Listing" WHERE id = ${found.listingId} FOR UPDATE`;

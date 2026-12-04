@@ -882,8 +882,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
@@ -963,8 +964,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
@@ -1078,8 +1080,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
@@ -1173,8 +1176,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
@@ -1269,8 +1273,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
         "autoExtend": false,
@@ -1373,8 +1378,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
@@ -1456,8 +1462,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
@@ -1569,8 +1576,9 @@
           "ratingCount": 0,
           "soldCount": 0
         },
+        "isProfessional": false,
         "isPartner": false,
-        "shopSummary": null,
+        "partnerPolicy": null,
         "paidCredits": 9,
         "paidDays": 0,
         "autoExtend": false,
@@ -1638,7 +1646,7 @@
     "status": 403,
     "body": {
       "success": false,
-      "error": "Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.",
+      "error": "Spotlight chỉ dành cho người bán Professional còn hạn.",
       "code": "PROFESSIONAL_REQUIRED"
     }
   },
@@ -1701,7 +1709,7 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 15 xu để đăng tin này, ví của bạn còn 4 xu.",
+      "error": "Cần 15 xu để gia hạn Spotlight 1 ngày, ví của bạn còn 4 xu.",
       "code": "NOT_ENOUGH_CREDITS",
       "details": {
         "required": 15,

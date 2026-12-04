@@ -83,15 +83,8 @@ export function vietQrImageUrl(account: VietQrAccount, amountVnd: number, conten
 }
 
 /**
- * Cổng thử (giả lập kết quả trả tiền) chỉ bật khi PAYMENT_MODE="sandbox" được đặt rõ và không phải production.
+ * Giả lập kết quả trả tiền chỉ bật khi PAYMENT_MODE="sandbox" được đặt rõ và không phải production.
  * Thiếu PAYMENT_MODE thì tắt (an toàn khi deploy quên biến). Không bao giờ có tiền thật đi qua đây.
  */
 export const sandboxEnabled = (env: NodeJS.ProcessEnv = process.env) =>
   env.NODE_ENV !== 'production' && env.PAYMENT_MODE?.trim() === 'sandbox';
-
-/**
- * Chế độ debug: bỏ qua cổng thật (ZaloPay), đơn tạo xong chỉ trả bằng nút giả lập.
- * Chỉ có tác dụng khi sandbox đang bật, production luôn đi qua cổng.
- */
-export const gatewaySkipped = (env: NodeJS.ProcessEnv = process.env) =>
-  sandboxEnabled(env) && env.PAYMENT_SKIP_GATEWAY?.trim().toLowerCase() === 'true';

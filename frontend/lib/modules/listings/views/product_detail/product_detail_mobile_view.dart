@@ -30,6 +30,7 @@ import 'widgets/product_detail_seller_card.dart';
 import 'widgets/product_similar_listings.dart';
 import 'widgets/product_detail_skeleton.dart';
 import 'widgets/product_detail_summary.dart';
+import 'widgets/product_detail_placement.dart';
 
 /// Trang chi tiết sản phẩm cho người mua: ảnh vuốt / phóng to, thông tin,
 /// người bán và thanh hành động cố định (nhắn tin, trả giá, mua ngay).
@@ -52,6 +53,9 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
 
   /// Đã cuộn qua ảnh để hiện tiêu đề trên thanh trên cùng
   final _collapsed = ValueNotifier(false);
+
+  /// Tăng sau mỗi lần quay về từ trang quảng bá để tải lại vị trí tin
+  var _placementVersion = 0;
 
   late final AppLifecycleListener _lifecycle;
 
@@ -101,6 +105,8 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
       return;
     }
     await context.push<bool>(BoostListingView.location(detail.listing.id));
+    // Quay lại sau khi đẩy tin: tải lại vị trí trong danh mục
+    if (mounted) setState(() => _placementVersion++);
   }
 
   /// Sửa tin của mình; quay lại thì tải lại (tin đã duyệt vẫn hiện bản cũ
@@ -261,6 +267,12 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
     final categoryId = detail.listing.categoryId ?? category?.id;
     final sections = <Widget>[
       ProductDetailSummary(detail: detail, previousPrice: previousPrice),
+      if (detail.isOwner && detail.isAvailable)
+        ProductDetailPlacement(
+          key: ValueKey('placement-${detail.listing.id}-$_placementVersion'),
+          listingId: detail.listing.id,
+          onBoost: () => _onPromote(detail),
+        ),
       if (!detail.isOwner && detail.isAvailable && detail.canMakeOffer)
         ProductDealSection(
           key: ValueKey(detail.listing.id),

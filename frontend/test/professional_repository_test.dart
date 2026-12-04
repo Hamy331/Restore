@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/my_shop/models/professional_subscription.dart';
-import 'package:restore/modules/my_shop/repositories/professional_repository.dart';
+import 'package:restore/modules/professional/models/professional.dart';
+import 'package:restore/modules/professional/repositories/professional_repository.dart';
 
 final _now = DateTime.utc(2026, 11, 29, 7);
 const _config = ProfessionalConfig(
   monthlyPrice: 12345,
   minMonths: 2,
   maxMonths: 8,
-  trialDays: 21,
+
   businessDiscountPercent: 4,
 );
 
@@ -21,11 +21,9 @@ Map<String, dynamic> _quoteJson(int months) => {
 };
 
 Map<String, dynamic> _subscriptionJson() => {
-  'status': 'TRIAL',
+  'status': 'ACTIVE',
   'active': true,
-  'shopApproved': true,
-  'trialUsed': true,
-  'trialEndsAt': '2026-12-10T07:00:00Z',
+
   'paidUntil': '2027-02-08T07:00:00Z',
   'endsAt': '2027-02-08T07:00:00Z',
   'available': 91,
@@ -33,7 +31,7 @@ Map<String, dynamic> _subscriptionJson() => {
     'monthlyPrice': 12345,
     'minMonths': 2,
     'maxMonths': 8,
-    'trialDays': 21,
+
     'businessDiscountPercent': 4,
   },
   'quote': _quoteJson(2),
@@ -50,44 +48,10 @@ ApiProfessionalRepository _api(
 }
 
 void main() {
-  test(
-    'nhãn chuyển sang trả phí tại hạn thử và hết hạn đúng mốc, không tự cấp quyền',
-    () {
-      final trialEnd = _now.add(const Duration(days: 1));
-      final paidEnd = trialEnd.add(const Duration(days: 60));
-      final access = ProfessionalAccess(
-        status: ProfessionalStatus.trial,
-        active: true,
-        trialEndsAt: trialEnd,
-        paidUntil: paidEnd,
-        endsAt: paidEnd,
-      );
-      expect(
-        access.statusAt(trialEnd.subtract(const Duration(milliseconds: 1))),
-        ProfessionalStatus.trial,
-      );
-      expect(access.statusAt(trialEnd), ProfessionalStatus.paid);
-      expect(access.statusAt(paidEnd), ProfessionalStatus.expired);
-      final revoked = ProfessionalAccess(
-        status: ProfessionalStatus.trial,
-        trialEndsAt: trialEnd,
-        paidUntil: paidEnd,
-        endsAt: paidEnd,
-      );
-      expect(revoked.activeAt(_now), isFalse);
-      expect(revoked.statusAt(_now), ProfessionalStatus.expired);
-    },
-  );
-
-  test('trạng thái thử vẫn dùng hạn thử khi đã trả trước tới ngày xa hơn', () {
+  test('paid access expires at its end time', () {
     final data = ProfessionalSubscription.fromJson(_subscriptionJson());
-    expect(data.status, ProfessionalStatus.trial);
     expect(data.activeAt(_now), isTrue);
-    expect(data.trialDaysLeftAt(_now), 11);
-    expect(data.activeAt(DateTime.utc(2027, 3)), isFalse);
-    final summary = ProfessionalAccess.fromJson(_subscriptionJson());
-    expect(summary.trialDaysLeftAt(_now), 11);
-    expect(summary.paidUntil, DateTime.utc(2027, 2, 8, 7));
+    expect(data.statusAt(data.endsAt!), ProfessionalStatus.expired);
   });
 
   test('load đọc cấu hình và giữ báo giá, số dư server trả', () async {
@@ -128,12 +92,15 @@ void main() {
         );
       });
       final quote = await repository.quote(5);
-      final receipt = await repository.subscribe(5);
+      final receipt = await repository.subscribe(5, professionalTermsVersion);
       expect(requests.first.path, '/stores/professional/quote');
       expect(requests.first.queryParameters, {'months': 5});
       expect(requests.last.path, '/stores/professional/subscribe');
       expect(requests.last.method, 'POST');
-      expect(requests.last.data, {'months': 5});
+      expect(requests.last.data, {
+        'months': 5,
+        'termsVersion': professionalTermsVersion,
+      });
       expect(quote.amount, 77);
       expect(quote.missing, 56);
       expect(receipt.months, 5);
@@ -143,7 +110,7 @@ void main() {
 
   for (final entry in {
     ProfessionalActionException.notEnoughCredits: 409,
-    ProfessionalActionException.shopNotApproved: 409,
+    ProfessionalActionException.termsNotAccepted: 409,
     ProfessionalActionException.invalidMonths: 400,
   }.entries) {
     test('giữ mã và chi tiết lỗi ${entry.key}', () async {
@@ -165,7 +132,7 @@ void main() {
         );
       });
       await expectLater(
-        repository.subscribe(2),
+        repository.subscribe(2, professionalTermsVersion),
         throwsA(
           isA<ProfessionalActionException>()
               .having((error) => error.code, 'code', entry.key)
@@ -194,70 +161,23 @@ void main() {
     await expectLater(repository.load(), throwsFormatException);
   });
 
-  test(
-    'mock nối kỳ sau dùng thử và hạn trả phí, làm tròn tổng giá đồng',
-    () async {
-      final trialEnd = _now.add(const Duration(days: 11));
-      final repository = MockProfessionalRepository(
-        initial: ProfessionalSubscription(
-          status: ProfessionalStatus.trial,
-          active: true,
-          endsAt: trialEnd,
-          trialEndsAt: trialEnd,
-          trialUsed: true,
-          shopApproved: true,
-          config: _config,
-          available: 100,
-        ),
-        now: () => _now,
-      );
-      final quote = await repository.quote(2);
-      expect(quote.amount, 25);
-      expect(quote.startsAt, trialEnd);
-      final first = await repository.subscribe(2);
-      final status = await repository.load();
-      expect(status.status, ProfessionalStatus.trial);
-      expect(status.trialEndsAt, trialEnd);
-      expect(status.paidUntil, first.endsAt);
-      expect(status.available, 75);
-      expect((await repository.quote(3)).startsAt, first.endsAt);
-      await expectLater(
-        repository.quote(1),
-        throwsA(isA<ProfessionalActionException>()),
-      );
-    },
-  );
-
-  test('mock chặn shop chưa duyệt và báo đúng xu thiếu', () async {
-    final unapproved = MockProfessionalRepository(
+  test('purchase starts immediately and renewal extends paid access', () async {
+    final repo = MockProfessionalRepository(
       config: _config,
-      shopApproved: false,
+      available: 100,
       now: () => _now,
     );
     await expectLater(
-      unapproved.subscribe(2),
-      throwsA(
-        isA<ProfessionalActionException>().having(
-          (error) => error.code,
-          'code',
-          ProfessionalActionException.shopNotApproved,
-        ),
-      ),
+      repo.subscribe(2, ''),
+      throwsA(isA<ProfessionalActionException>()),
     );
-    final insufficient = MockProfessionalRepository(
-      config: _config,
-      available: 7,
-      now: () => _now,
-    );
-    await expectLater(
-      insufficient.subscribe(2),
-      throwsA(
-        isA<ProfessionalActionException>().having(
-          (error) => error.details['missing'],
-          'missing',
-          18,
-        ),
-      ),
-    );
+    final first = await repo.subscribe(2, professionalTermsVersion);
+    expect(first.startsAt, _now);
+    expect(first.amount, 25);
+    final next = await repo.subscribe(2, professionalTermsVersion);
+    expect(next.startsAt, first.endsAt);
+    final current = await repo.load();
+    expect(current.status, ProfessionalStatus.active);
+    expect(current.available, 50);
   });
 }

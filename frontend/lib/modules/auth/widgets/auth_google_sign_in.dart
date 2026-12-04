@@ -61,8 +61,6 @@ class _GoogleSignInBody extends StatelessWidget {
           const AuthDivider(),
           SizedBox(height: spacing),
           AuthGoogleButton(
-            borderRadius: 28,
-            height: 52,
             label: state.isLoading
                 ? l10n.authGoogleLoading
                 : l10n.authGoogleContinue,

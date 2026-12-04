@@ -53,15 +53,8 @@ export const findOrder = (tx: Db, id: string) => tx.creditTopupOrder.findUnique(
 
 export const findOrderByCode = (tx: Db, code: string) => tx.creditTopupOrder.findUnique({ where: { code } });
 
-export const findOrderByProviderRef = (tx: Db, providerRef: string) => tx.creditTopupOrder.findUnique({ where: { providerRef } });
-
-/** Gắn mã đơn và trang thanh toán của cổng vào đơn vừa tạo */
-export const attachGateway = (tx: Db, id: string, data: { providerRef: string; payUrl: string }) =>
-  tx.creditTopupOrder.update({ where: { id }, data });
-
 /**
- * Cổng đã nhận tiền: đổi sang PAID nếu đơn chưa PAID/REFUNDED. Đơn đã hết hạn hoặc bị huỷ
- * trên app mà khách vẫn trả xong trên cổng thì vẫn ghi nhận, vì tiền đã bị trừ.
+ * Đổi sang PAID khi đã nhận tiền, kể cả khi đơn đã hết hạn hoặc bị huỷ trước đó.
  */
 export const markOrderPaid = async (tx: Db, id: string, data: { providerTxnId: string; paidAt: Date }) =>
   (await tx.creditTopupOrder.updateMany({

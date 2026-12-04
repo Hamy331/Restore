@@ -18,8 +18,6 @@ class CreditException implements Exception {
 
   const CreditException([this.code]);
 
-  bool get isTooManyPending => code == 'TOPUP_TOO_MANY_PENDING';
-
   @override
   String toString() => 'CreditException($code)';
 }
@@ -52,7 +50,7 @@ abstract class CreditRepository {
 
   Future<void> cancelTopup(String id);
 
-  /// Cổng thử: giả lập cổng trả về [success]. Chỉ có ở chế độ sandbox.
+  /// Giả lập kết quả thanh toán [success] trong sandbox.
   Future<CreditTopupModel> simulate(String id, {required bool success});
 }
 
@@ -208,7 +206,6 @@ class MockCreditRepository implements CreditRepository {
           .toIso8601String(),
       'payment': {
         'sandbox': true,
-        'payUrl': null,
         'vietQr': method == CreditPayMethod.vietQr
             ? {
                 'accountNo': '0000000000',

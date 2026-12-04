@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { vietnamDay } from '../../listings/insight-period.js';
+import { sellerBadgeSelect } from '../../partners/seller-badges.js';
 
 /** Ghi nhận theo tài khoản và ngày; gửi lặp không tăng số tiếp cận. */
 export const recordReach = (postId: string, userId: string, now = new Date()) =>
@@ -15,9 +16,9 @@ export const postInclude = (userId: string) => ({
   author: {
     select: {
       ...author,
-      // nhãn tác giả: cửa hàng Đối tác hoặc admin ReStore
+      // nhãn tác giả: Professional / Đối tác hoặc admin RoundStore
       role: true,
-      shop: { select: { id: true, name: true, status: true, verificationType: true } },
+      ...sellerBadgeSelect,
       followers: { where: { followerId: userId }, select: { followerId: true } },
     },
   },

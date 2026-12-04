@@ -19,7 +19,7 @@ test('editing an approved listing keeps the public video and stores its replacem
     listingRevision: { upsert: async ({ create }: any) => { revision = { ...create, price: new Prisma.Decimal(create.price), updatedAt: new Date() }; } },
     category: { findFirst: async () => ({ id: 'other', metadata: {} }) },
     conditionPolicy: { findUnique: async () => ({ active: true }) },
-    professionalSubscription: { findUnique: async () => ({ paidUntil: new Date('2099-01-01'), trialStartsAt: null, trialEndsAt: null }) },
+    professionalSubscription: { findUnique: async () => ({ paidUntil: new Date('2099-01-01') }) },
     shop: { findUnique: async () => ({ status: 'APPROVED', verificationType: null }) },
     listingVideoUpload: { findUnique: async () => ({ ownerId: 'seller', bytes: 100, durationSeconds: 10 }) },
   };

@@ -8,8 +8,8 @@ import '../../../../../shared/widgets/loading/app_loading_indicator.dart';
 import '../../../widgets/profile_plain_cover.dart';
 
 /// Ảnh bìa hồ sơ ở đầu trang sửa hồ sơ, ảnh đại diện [avatar] đè lên mép dưới.
-/// Cửa hàng ([editable]) bấm vào để đổi bìa; người dùng thường chỉ thấy bìa
-/// mặc định có khoá, bấm vào sẽ được nhắc lên Cửa hàng.
+/// Người bán Professional ([editable]) bấm vào để đổi bìa; người dùng thường chỉ
+/// thấy bìa mặc định có khoá, bấm vào sẽ được mời chuyển sang Professional.
 class EditProfileBanner extends StatelessWidget {
   const EditProfileBanner({
     super.key,

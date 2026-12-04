@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../core/constants/app_colors.dart';
 
+const authActionButtonHeight = 52.0;
+const authActionButtonRadius = 28.0;
+
 class AuthContextIcon extends StatelessWidget {
   const AuthContextIcon(this.icon, {super.key});
   final IconData icon;
@@ -84,10 +87,8 @@ class AuthSwitchPrompt extends StatelessWidget {
 class AuthGoogleButton extends StatelessWidget {
   const AuthGoogleButton({
     required this.onPressed,
-    this.label = 'Tiếp tục với Google',
+    required this.label,
     this.isLoading = false,
-    this.borderRadius = 8,
-    this.height = 48,
     super.key,
   });
 
@@ -95,50 +96,45 @@ class AuthGoogleButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;
   final bool isLoading;
-  final double borderRadius;
-  final double height;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: height,
+    height: authActionButtonHeight,
     child: OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        side: BorderSide(
-          color: borderRadius > 8 ? AppColors.primary : AppColors.border,
+        backgroundColor: Colors.white,
+        disabledBackgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF1F1F1F),
+        disabledForegroundColor: const Color(0xFF5F6368),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        side: const BorderSide(color: Color(0xFF747775)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(authActionButtonRadius),
+          ),
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (isLoading)
             const SizedBox.square(
-              dimension: 18,
+              dimension: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           else
-            const Text(
-              'G',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF4285F4),
-              ),
+            Image.asset(
+              'assets/images/auth/google-g.png',
+              width: 20,
+              height: 20,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
             ),
-          const SizedBox(width: 9),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-          ),
+          const SizedBox(width: 10),
+          Flexible(child: Text(label)),
         ],
       ),
     ),

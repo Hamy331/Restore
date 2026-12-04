@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/shared/widgets/app_image_icon.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/credits/widgets/credit_balance_row.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
 import '../../../models/promotion_hub.dart';
@@ -18,39 +18,24 @@ class HubSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final desktop = isDesktopLayout(context);
     return AppGlassContainer(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: desktop ? desktopContentRadius : BorderRadius.circular(20),
+      borderColor: desktop ? AppColors.border : null,
+      showShadow: !desktop,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              AppImageIcon(
-                AppImages.uiIcons.wallet,
-                size: 24,
-                fallback: AppIcons.wallet,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l.postingPayBalance(hub.available),
-                  key: const ValueKey('hub-balance'),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              TextButton(onPressed: onTopUp, child: Text(l.postingTopUp)),
-            ],
+          CreditBalanceRow(
+            available: hub.available,
+            balanceKey: const ValueKey('hub-balance'),
+            onTopUp: onTopUp,
           ),
           const SizedBox(height: 4),
           if (hub.freePerMonth > 0)
             _Line(
               icon: AppIcons.boost,
-              image: AppImages.uiIcons.boost,
               text: l.hubFreeBoosts(hub.freeLeft, hub.freePerMonth),
             ),
           _Line(
@@ -69,11 +54,9 @@ class HubSummary extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text, this.image});
+  const _Line({required this.icon, required this.text});
   final IconData icon;
 
-  /// Icon 3D thay cho [icon] khi có
-  final String? image;
   final String text;
 
   @override
@@ -81,10 +64,7 @@ class _Line extends StatelessWidget {
     padding: const EdgeInsets.only(top: 4, right: 8),
     child: Row(
       children: [
-        if (image case final image?)
-          AppImageIcon(image, size: 18, fallback: icon)
-        else
-          Icon(icon, size: 16, color: AppColors.textSecondary),
+        Icon(icon, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

@@ -67,6 +67,31 @@ void main() {
     );
   });
 
+  test('revoked partner status reads differently from a declined application', () {
+    NotificationModel partner({required bool revoked}) =>
+        NotificationModel.fromJson({
+          'id': revoked ? 'n-revoke' : 'n-reject',
+          'type': 'PARTNER_REJECTED',
+          'title': 'server',
+          'body': 'server',
+          'data': {'reason': 'Vi phạm cam kết', 'revoked': revoked},
+          'createdAt': '2026-12-04T10:00:00.000Z',
+        });
+    final l = AppLocalizationsEn();
+    expect(
+      NotificationPresenter.title(l, partner(revoked: true)),
+      'Partner status revoked',
+    );
+    expect(
+      NotificationPresenter.title(l, partner(revoked: false)),
+      'Partner application declined',
+    );
+    expect(
+      NotificationPresenter.body(l, partner(revoked: true)),
+      contains('Vi phạm cam kết'),
+    );
+  });
+
   test('1.7 scheduled listing published is localized', () {
     final item = NotificationModel.fromJson({
       'id': 'n3',
@@ -206,6 +231,8 @@ void main() {
       'Đơn Spotlight 3 ngày cho tin "Tủ sách" không được xác nhận. '
       'Lý do: Chưa nhận được thanh toán',
     );
+    expect(NotificationPresenter.title(en, item('PARTNER_APPROVED', {})), en.notifPartnerApprovedTitle);
+    expect(NotificationPresenter.body(vi, item('PARTNER_REJECTED', {'reason': 'Thiếu giấy tờ'})), contains('Thiếu giấy tờ'));
     final endsAt = DateTime(2026, 12, 18, 12).toUtc().toIso8601String();
     expect(
       NotificationPresenter.body(
@@ -221,7 +248,7 @@ void main() {
     expect(
       NotificationPresenter.body(
         en,
-        item('SHOP_POSTER_REJECTED', {
+        item('POSTER_REJECTED', {
           'posterTitle': 'Xả kho',
           'reasonCode': 'TOO_MUCH_TEXT',
           'note': 'Bớt chữ',
@@ -258,11 +285,11 @@ void main() {
     );
     expect(
       title(en, 'NEW_FOLLOWER', {'userName': 'Lan', 'shopName': 'Nhà Gỗ'}),
-      'New shop follower',
+      en.notifNewFollowerTitle,
     );
     expect(
       body(vi, 'NEW_FOLLOWER', {'userName': 'Lan', 'shopName': 'Nhà Gỗ'}),
-      'Lan vừa theo dõi shop Nhà Gỗ.',
+      'Lan vừa theo dõi bạn.',
     );
     // Lưu tin gộp: 1 người / nhiều người
     final saved = {'userName': 'Lan', 'listingTitle': 'Đèn bàn'};
@@ -284,7 +311,7 @@ void main() {
         'listingTitle': 'Kệ sách',
         'shop': true,
       }),
-      'Shop Nhà Gỗ vừa đăng "Kệ sách".',
+      'Nhà Gỗ vừa đăng "Kệ sách".',
     );
     expect(
       body(vi, 'SAVED_LISTING_PRICE_DROP', {

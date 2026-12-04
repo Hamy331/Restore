@@ -22,10 +22,11 @@ const listing = {
   aiAssisted: true,
   priceWarning: { reason: 'BELOW_TYPICAL', typical: '5000000' },
   owner: {
-    fullName: 'Chủ Shop',
+    fullName: 'Người Bán',
     email: 'chu@example.com',
     planTier: 'PRO',
-    shop: { name: 'Nội Thất', status: 'APPROVED', verified: true },
+    isProfessional: true,
+    isPartner: true,
     history: { rejected: 2, changesRequested: 0, removed: 1, recentStrikes: 3 },
   },
 };
@@ -48,16 +49,16 @@ function open() {
   return call;
 }
 
-it('hiện gói và shop của người đăng', async () => {
+it('hiện gói Business và nhãn Đối tác của người đăng', async () => {
   open();
-  expect(await screen.findByText('Cửa hàng Pro')).toBeTruthy();
-  expect(screen.getByText('Shop uy tín')).toBeTruthy();
+  expect(await screen.findByText('Business Pro')).toBeTruthy();
+  expect(screen.getByText('Đối tác')).toBeTruthy();
   // Người bán đã dùng gợi ý của AI soạn tin
   expect(screen.getByText('Có dùng AI soạn')).toBeTruthy();
 });
 
 it.each([
-  ['GROWING', 'Growing'],
+  ['GROWING', 'Business Growing'],
   ['GOI_MOI', 'GOI_MOI'],
 ])('người đăng gói %s không làm trang lỗi', (planTier, label) => {
   render(<SellerTags owner={{ fullName: 'Người bán', planTier: planTier as PlanTier }} />);
@@ -68,7 +69,7 @@ it('lọc theo gói và tìm theo người đăng gửi đúng tham số', async
   const call = open();
   await waitFor(() => expect(call).toHaveBeenCalledWith('/admin/listings?page=1&q=&status=PENDING'));
   fireEvent.mouseDown(screen.getByLabelText('Gói của người đăng'));
-  fireEvent.click(await screen.findByTitle('Bán chuyên'));
+  fireEvent.click(await screen.findByTitle('Business Basic'));
   await waitFor(() => expect(call).toHaveBeenLastCalledWith('/admin/listings?page=1&q=&tier=BASIC&status=PENDING'));
   const search = screen.getByLabelText('Tìm tin hoặc người đăng');
   fireEvent.change(search, { target: { value: 'chu@example.com' } });

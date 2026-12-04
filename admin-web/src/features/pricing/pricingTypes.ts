@@ -21,10 +21,15 @@ export type BusinessPlan = {
 export type ProfessionalConfig = {
   monthlyPrice: string;
   minMonths: number;
-  trialDays: number;
   businessDiscountPercent: number;
   posterActiveLimit: number;
   posterMonthlyLimit: number;
+  /** Số chỗ poster Đối tác trên banner trang chủ */
+  posterHomeSlots: number;
+  /** Giá xu gói poster 3 / 7 / 14 ngày */
+  posterPrice3d: number;
+  posterPrice7d: number;
+  posterPrice14d: number;
   updatedAt: string;
 };
 
@@ -76,7 +81,7 @@ export const SERVICE_SECTIONS: { title: string; services: { code: ServiceCode; l
     ],
   },
   {
-    title: 'Spotlight (chỉ Shop Professional)',
+    title: 'Spotlight (chỉ người bán Professional)',
     services: [
       { code: 'SPOTLIGHT_1D', label: 'Đăng vào Spotlight 24 giờ' },
       { code: 'SPOTLIGHT_EXTEND_1D', label: 'Gia hạn thêm 24 giờ' },

@@ -9,12 +9,6 @@ import 'package:restore/shared/utils/filter_categories.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
-import 'package:restore/modules/auth/utils/auth_route_guard.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_follow_button.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_logo.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alert_create/wanted_alert_create_view.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
@@ -30,14 +24,10 @@ import 'package:restore/shared/widgets/listing/app_listing_sliver_grid.dart';
 import 'package:restore/shared/widgets/loading/app_load_more.dart';
 import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
 
-import '../../bloc/search_accounts_cubit.dart';
-import '../../bloc/search_accounts_state.dart';
 import '../../bloc/search_results_cubit.dart';
 import '../../bloc/search_results_state.dart';
-import '../../widgets/search_shop_tile.dart';
 import 'widgets/search_results_alert_prompt.dart';
 import 'widgets/search_results_category_row.dart';
-import 'widgets/search_results_shop_strip.dart';
 import 'package:restore/shared/widgets/search/app_listing_search_bar.dart';
 
 class SearchResultsMobileView extends StatefulWidget {
@@ -136,84 +126,12 @@ class _SearchResultsMobileViewState extends State<SearchResultsMobileView> {
     context.read<SearchResultsCubit>().syncFavorite(id, favorite);
   }
 
-  /// Mở trang shop; quay lại mà trạng thái theo dõi đã đổi thì cập nhật
-  Future<void> _openShop(TrustedShopItem item) async {
-    final following = await context.push<bool>(
-      ShopDetailView.location(item.shop.id, name: item.shop.name),
-      extra: item,
-    );
-    if (following == null || !mounted) return;
-    context.read<SearchAccountsCubit>().syncShopFollowing(
-      item.shop.id,
-      following,
-    );
-  }
-
-  /// Khách bấm Theo dõi thì mời đăng nhập, xong quay lại trang này
-  bool _ensureSignedIn() {
-    if (context.isSignedIn) return true;
-    context.push(loginPath(from: GoRouterState.of(context).uri.toString()));
-    return false;
-  }
-
-  /// Nút Theo dõi trên dòng shop; ẩn với shop của chính mình
-  Widget? _shopFollowButton(TrustedShopItem item) {
-    if (item.shop.ownerId == context.currentUser?.id) return null;
-    return ShopFollowButton(
-      following: item.isFollowing,
-      accent: ShopLogo.accentOf(item.shop),
-      onTap: () {
-        if (_ensureSignedIn()) {
-          context.read<SearchAccountsCubit>().toggleShopFollowing(item);
-        }
-      },
-    );
-  }
-
-  Future<void> _showAllShops() async {
-    final accounts = context.read<SearchAccountsCubit>();
-    final selected = await showModalBottomSheet<TrustedShopItem>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (sheetContext) => FractionallySizedBox(
-        heightFactor: 0.8,
-        child: BlocBuilder<SearchAccountsCubit, SearchAccountsState>(
-          bloc: accounts,
-          builder: (_, state) => AppLoadMoreListener(
-            onLoadMore: accounts.loadMoreShops,
-            child: ListView.builder(
-              itemCount: state.shops.items.length + 1,
-              itemBuilder: (_, index) {
-                if (index == state.shops.items.length) {
-                  return AppLoadMoreFooter(
-                    isLoading: state.shops.isLoadingMore,
-                    hasMore: state.shops.hasMore,
-                    endText: AppLocalizations.of(sheetContext)!.searchEndOfList,
-                  );
-                }
-                final item = state.shops.items[index];
-                return SearchShopTile(
-                  item: item,
-                  highlight: state.query,
-                  trailing: _shopFollowButton(item),
-                  onTap: () => Navigator.pop(sheetContext, item),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-    if (selected != null && mounted) await _openShop(selected);
-  }
-
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    final isDesktop =
-        MediaQuery.sizeOf(context).width >= AppDimesions.desktopWidth;
+    final isDesktop = AppDimesions.isDesktopWidth(
+      MediaQuery.sizeOf(context).width,
+    );
     const headerColor = AppColors.surface;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -240,65 +158,50 @@ class _SearchResultsMobileViewState extends State<SearchResultsMobileView> {
                 context: context,
                 removeTop: true,
                 child: BlocBuilder<SearchResultsCubit, SearchResultsState>(
-                  builder: (context, state) =>
-                      BlocBuilder<SearchAccountsCubit, SearchAccountsState>(
-                        builder: (context, accounts) => AppPullToRefresh.inline(
-                          onRefresh: () => Future.wait([
-                            context.read<SearchResultsCubit>().refresh(),
-                            context.read<SearchAccountsCubit>().reloadShops(
-                              showLoading: false,
+                  builder: (context, state) => AppPullToRefresh.inline(
+                    onRefresh: context.read<SearchResultsCubit>().refresh,
+                    builder: (context, refreshIndicator) => AppLoadMoreListener(
+                      onLoadMore: context.read<SearchResultsCubit>().loadMore,
+                      child: CustomScrollView(
+                        // Dựng sẵn và tải ảnh trước khoảng 1,5 màn hình phía dưới
+                        scrollCacheExtent: AppScroll.prefetchCacheExtent,
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          if (!isDesktop)
+                            SliverPersistentHeader(
+                              pinned: true,
+                              delegate: AppPinnedHeaderDelegate(
+                                height: AppListingSearchBar.rowHeight + 12,
+                                color: headerColor,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                  ),
+                                  child: AppListingSearchBar(
+                                    text: state.query,
+                                    onBack: _back,
+                                    onEdit: _editQuery,
+                                    onSave: _createAlert,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ]),
-                          builder: (context, refreshIndicator) => AppLoadMoreListener(
-                            onLoadMore: context
-                                .read<SearchResultsCubit>()
-                                .loadMore,
-                            child: CustomScrollView(
-                              // Dựng sẵn và tải ảnh trước khoảng 1,5 màn hình phía dưới
-                              scrollCacheExtent: AppScroll.prefetchCacheExtent,
-                              controller: _scrollController,
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              slivers: [
-                                if (!isDesktop)
-                                  SliverPersistentHeader(
-                                    pinned: true,
-                                    delegate: AppPinnedHeaderDelegate(
-                                      height:
-                                          AppListingSearchBar.rowHeight + 12,
-                                      color: headerColor,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                        ),
-                                        child: AppListingSearchBar(
-                                          text: state.query,
-                                          onBack: _back,
-                                          onEdit: _editQuery,
-                                          onSave: _createAlert,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                // Viên loading kéo để làm mới mở ra ngay dưới phần ghim
-                                SliverToBoxAdapter(
-                                  child: ColoredBox(
-                                    color: headerColor,
-                                    child: refreshIndicator,
-                                  ),
-                                ),
-                                ..._content(
-                                  state,
-                                  accounts.shops,
-                                  isDesktop: isDesktop,
-                                ),
-                                SliverToBoxAdapter(
-                                  child: SizedBox(height: padding.bottom + 16),
-                                ),
-                              ],
+                          // Viên loading kéo để làm mới mở ra ngay dưới phần ghim
+                          SliverToBoxAdapter(
+                            child: ColoredBox(
+                              color: headerColor,
+                              child: refreshIndicator,
                             ),
                           ),
-                        ),
+                          ..._content(state, isDesktop: isDesktop),
+                          SliverToBoxAdapter(
+                            child: SizedBox(height: padding.bottom + 16),
+                          ),
+                        ],
                       ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -351,11 +254,7 @@ class _SearchResultsMobileViewState extends State<SearchResultsMobileView> {
     );
   }
 
-  List<Widget> _content(
-    SearchResultsState state,
-    SearchAccountList<TrustedShopItem> shops, {
-    required bool isDesktop,
-  }) {
+  List<Widget> _content(SearchResultsState state, {required bool isDesktop}) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<SearchResultsCubit>();
     final filters = _filters(state, isDesktop: isDesktop);
@@ -381,20 +280,9 @@ class _SearchResultsMobileViewState extends State<SearchResultsMobileView> {
         break;
     }
 
-    final strip = shops.items.isEmpty
-        ? null
-        : SliverToBoxAdapter(
-            child: SearchResultsShopStrip(
-              shops: shops.items.take(10).toList(),
-              onOpen: _openShop,
-              onSeeAll: _showAllShops,
-            ),
-          );
-
     if (state.items.isEmpty) {
       return [
         filters,
-        ?strip,
         SliverFillRemaining(
           hasScrollBody: false,
           child: FeedbackView(
@@ -425,7 +313,6 @@ class _SearchResultsMobileViewState extends State<SearchResultsMobileView> {
     final items = state.items;
     return [
       filters,
-      ?strip,
       if (_grid)
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(_sidePadding, 12, _sidePadding, 0),

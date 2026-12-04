@@ -16,16 +16,26 @@ const slug = (value: unknown, name: string) => {
   return id;
 };
 
-/** Body PUT /admin/professional-config: { monthlyPrice, minMonths, trialDays, businessDiscountPercent, posterActiveLimit?, posterMonthlyLimit? } */
+/**
+ * Body PUT /admin/professional-config: { monthlyPrice, minMonths, businessDiscountPercent, posterActiveLimit?, posterMonthlyLimit?,
+ *   posterHomeSlots?, posterPrice3d?, posterPrice7d?, posterPrice14d? (xu) }; trường tuỳ chọn không gửi thì giữ nguyên
+ */
 export const professionalConfigBody = z.unknown().transform((value) => {
-  const body = object(value, ['monthlyPrice', 'minMonths', 'trialDays', 'businessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit']);
+  const body = object(value, ['monthlyPrice', 'minMonths', 'businessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit',
+    'posterHomeSlots', 'posterPrice3d', 'posterPrice7d', 'posterPrice14d']);
+  // Trường không gửi thì không có trong kết quả (giữ nguyên giá trị đang lưu)
+  const optional = <K extends string>(key: K, min: number, max: number) =>
+    (body[key] === undefined ? {} : { [key]: integer(body[key], min, max) }) as Partial<Record<K, number>>;
   return {
     monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
     minMonths: integer(body.minMonths, 1, 36),
-    trialDays: integer(body.trialDays, 0, 365),
     businessDiscountPercent: discount(body.businessDiscountPercent),
-    ...(body.posterActiveLimit === undefined ? {} : { posterActiveLimit: integer(body.posterActiveLimit, 0, 1000) }),
-    ...(body.posterMonthlyLimit === undefined ? {} : { posterMonthlyLimit: integer(body.posterMonthlyLimit, 0, 10000) }),
+    ...optional('posterActiveLimit', 0, 2),
+    ...optional('posterMonthlyLimit', 0, 4),
+    ...optional('posterHomeSlots', 0, 5),
+    ...optional('posterPrice3d', 0, 100000),
+    ...optional('posterPrice7d', 0, 100000),
+    ...optional('posterPrice14d', 0, 100000),
   };
 });
 

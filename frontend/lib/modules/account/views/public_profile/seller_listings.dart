@@ -186,7 +186,7 @@ class _SellerListingsState extends State<SellerListings>
             l.profAllListings(widget.activeCount + widget.soldCount),
             key: const ValueKey('profile-listing-total'),
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
@@ -440,7 +440,7 @@ class _SellerListingsState extends State<SellerListings>
                       : _items.isEmpty
                       ? Text(
                           _query.isEmpty
-                              ? l.followShopsListingsEmpty
+                              ? l.followPartnersListingsEmpty
                               : l.profListingsSearchEmpty,
                         )
                       : _more

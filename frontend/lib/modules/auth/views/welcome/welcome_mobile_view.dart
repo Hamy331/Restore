@@ -94,7 +94,7 @@ class WelcomeMobileView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: compact ? 30 : 36,
                           height: 1.08,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
                       ),

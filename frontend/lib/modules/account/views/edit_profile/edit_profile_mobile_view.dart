@@ -2,11 +2,7 @@ import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/ui/responsive/responsive_content.dart';
-import 'package:restore/data/models/shop_opening_hours.dart';
-import 'package:restore/modules/my_shop/models/my_shop_overview.dart';
-import 'package:restore/modules/my_shop/repositories/my_shop_repository.dart';
-import 'package:restore/modules/my_shop/views/my_shop/my_shop_view.dart';
-import 'package:restore/modules/my_shop/views/my_shop/widgets/my_shop_hours_field.dart';
+import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
 import 'package:restore/modules/auth/utils/auth_validators.dart';
@@ -27,29 +23,22 @@ import '../../../../shared/widgets/image_crop/image_crop_view.dart';
 import '../../bloc/user_profile/user_profile_cubit.dart';
 import '../../bloc/user_profile/user_profile_state.dart';
 import '../../models/profile_models.dart';
-import '../../widgets/profile_header.dart';
-import 'edit_profile_view.dart';
 import 'widgets/edit_profile_avatar.dart';
+import 'widgets/profile_photo_sheet.dart';
 import 'widgets/edit_profile_banner.dart';
 import 'widgets/email_change_flow.dart';
 import 'widgets/phone_verify_flow.dart';
 import 'package:restore/core/routes/profile_path.dart';
-import 'package:restore/core/utils/helpers/phone_number.dart';
 import 'package:restore/services/phone_otp_service.dart';
 
 export 'package:restore/core/utils/helpers/phone_number.dart'
     show normalizePhone;
 
-enum _CoverAction { pick, adjust, remove }
+enum _PhotoKind { avatar, cover }
 
 class EditProfileMobileView extends StatefulWidget {
-  const EditProfileMobileView({
-    super.key,
-    required this.avatarLoader,
-    this.picker,
-  });
+  const EditProfileMobileView({super.key, this.picker});
 
-  final AvatarLoader avatarLoader;
   final MediaPickerService? picker;
 
   @override
@@ -65,252 +54,141 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
   late final _username = TextEditingController(text: _profile?.username);
   late final _bio = TextEditingController(text: _profile?.bio ?? '');
 
-  /// URL ảnh đang có trên server; `null` khi chưa có hoặc người dùng xoá.
+  /// Ảnh đại diện / ảnh bìa đang dùng. Đổi ảnh thì tải lên và lưu ngay (như
+  /// các ứng dụng khác), không chờ bấm Lưu thay đổi.
   late String? _avatarUrl = _profile?.avatarUrl;
+  late String? _coverUrl = _profile?.coverUrl;
 
-  /// Ảnh mới đã cắt (chưa lưu) và ảnh gốc của nó để căn chỉnh lại không bị
-  /// mất phần đã cắt.
-  Uint8List? _avatarBytes, _sourceBytes;
-  String? _uploadedAvatar;
-  bool _saving = false, _loadingAvatar = false, _showErrors = false;
+  /// Ảnh vừa cắt đang tải lên: hiện ngay thay cho ảnh cũ
+  Uint8List? _avatarPreview, _coverPreview;
+  bool _loadingAvatar = false, _loadingCover = false;
+  bool _saving = false, _showErrors = false;
   String? _usernameError;
 
-  // Thông tin doanh nghiệp: chỉ khi đã lên Cửa hàng, tải shop của mình riêng
-  late final bool _isShop = _profile?.shopStatus != null;
-  MyShopOverview? _shop;
-  bool _shopFailed = false;
-  final _contactPhone = TextEditingController(),
-      _businessEmail = TextEditingController(),
-      _website = TextEditingController(),
-      _address = TextEditingController();
-  // Ảnh bìa: chỉ Cửa hàng đổi được (lưu cùng shop qua PATCH /shops/me)
-  String? _coverUrl, _uploadedCover;
-  Uint8List? _coverBytes, _coverSource;
-  bool _loadingCover = false;
-  Set<int> _days = {};
-  TimeOfDay _open = const TimeOfDay(hour: 8, minute: 0),
-      _close = const TimeOfDay(hour: 21, minute: 0);
-  bool _hoursTouched = false, _businessOpen = true;
-  String? _contactPhoneError, _businessEmailError, _websiteError;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_isShop) _loadShop();
-  }
-
-  Future<void> _loadShop() async {
-    setState(() => _shopFailed = false);
-    try {
-      final overview = await MyShopRepository().load();
-      if (!mounted) return;
-      final shop = overview.shop;
-      setState(() {
-        _shop = overview;
-        if (shop == null) return;
-        _coverUrl = shop.coverUrl;
-        _contactPhone.text = shop.contactPhone ?? '';
-        _businessEmail.text = shop.businessEmail ?? '';
-        _website.text = shop.website ?? '';
-        _address.text = shop.address ?? '';
-        _days = {for (final item in shop.openingHours) item.day};
-        _open = _time(shop.openingHours.firstOrNull?.open, 8);
-        _close = _time(shop.openingHours.firstOrNull?.close, 21);
-      });
-    } catch (_) {
-      if (mounted) setState(() => _shopFailed = true);
-    }
-  }
-
-  static TimeOfDay _time(String? value, int fallbackHour) {
-    final parts = value?.split(':');
-    if (parts == null || parts.length != 2) {
-      return TimeOfDay(hour: fallbackHour, minute: 0);
-    }
-    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
-  }
-
-  List<ShopOpeningDay> get _hours => [
-    for (final day in _days.toList()..sort())
-      ShopOpeningDay(
-        day: day,
-        open: MyShopHoursField.format(_open),
-        close: MyShopHoursField.format(_close),
-      ),
-  ];
-
-  static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-
-  /// Website lưu kèm https:// nếu người dùng gõ thiếu
-  static String _withScheme(String text) {
-    final value = text.trim();
-    if (value.isEmpty ||
-        RegExp(r'^https?://', caseSensitive: false).hasMatch(value)) {
-      return value;
-    }
-    return 'https://$value';
-  }
-
-  bool get _contactPhoneValid => normalizePhone(_contactPhone.text) != null;
-  bool get _businessEmailValid =>
-      _businessEmail.text.trim().isEmpty ||
-      _emailPattern.hasMatch(_businessEmail.text.trim());
-  bool get _websiteValid =>
-      _website.text.trim().isEmpty ||
-      RegExp(
-        r'^https?://[^\s.]+\.\S+$',
-        caseSensitive: false,
-      ).hasMatch(_withScheme(_website.text));
-  bool get _hoursValid =>
-      _days.isEmpty || MyShopHoursField.valid(_open, _close);
-  bool get _businessValid =>
-      _contactPhoneValid && _businessEmailValid && _websiteValid && _hoursValid;
-
-  /// Trường doanh nghiệp đã đổi so với shop đang lưu (PATCH /shops/me)
-  Map<String, dynamic> get _shopChanges {
-    final shop = _shop?.shop;
-    if (shop == null) return const {};
-    String? orNull(String text) => text.trim().isEmpty ? null : text.trim();
-    final phone = normalizePhone(_contactPhone.text);
-    final website = orNull(_withScheme(_website.text));
-    return {
-      if (phone != null && (phone.isEmpty ? null : phone) != shop.contactPhone)
-        'contactPhone': phone.isEmpty ? null : phone,
-      if (orNull(_businessEmail.text) != shop.businessEmail)
-        'businessEmail': orNull(_businessEmail.text),
-      if (website != shop.website) 'website': website,
-      if (orNull(_address.text) != shop.address)
-        'address': orNull(_address.text),
-      if (_hoursTouched && !listEquals(_hours, shop.openingHours))
-        'openingHours': _days.isEmpty
-            ? null
-            : [for (final item in _hours) item.toJson()],
-    };
-  }
-
-  /// Kiểm tra mục doanh nghiệp trước khi lưu; sai thì mở mục ra để thấy lỗi
-  bool _checkBusiness() {
-    if (_shop?.shop == null) return true;
-    final vi = _vi;
-    setState(() {
-      _contactPhoneError = _contactPhoneValid ? null : _phoneInvalidText;
-      _businessEmailError = _businessEmailValid
-          ? null
-          : (vi ? 'Email không hợp lệ.' : 'Invalid email.');
-      _websiteError = _websiteValid
-          ? null
-          : (vi
-                ? 'Website không hợp lệ (VD https://shop.vn).'
-                : 'Invalid website (e.g. https://shop.com).');
-      if (!_businessValid) _businessOpen = true;
-    });
-    return _businessValid;
-  }
-
-  /// Lưu mục doanh nghiệp; false nếu lỗi (đã báo)
-  Future<bool> _saveShop(Map<String, dynamic> changes) async {
-    try {
-      final repository = MyShopRepository();
-      final body = {...changes};
-      final cover = _coverBytes;
-      if (cover != null) {
-        _uploadedCover ??= await repository.uploadImage(cover);
-        body['coverUrl'] = _uploadedCover;
-      } else if (_coverUrl == null && _shop?.shop?.coverUrl != null) {
-        body['coverUrl'] = null;
-      }
-      if (body.isEmpty) return true;
-      final overview = await repository.update(body);
-      if (mounted) {
-        setState(() {
-          _shop = overview;
-          _coverUrl = overview.shop?.coverUrl;
-          _coverBytes = _coverSource = _uploadedCover = null;
-        });
-      }
-      return true;
-    } catch (_) {
-      if (mounted) {
-        _error(
-          _vi
-              ? 'Không lưu được thông tin doanh nghiệp, thử lại sau.'
-              : 'Could not save business details, try again.',
-        );
-      }
-      return false;
-    }
-  }
+  // Ảnh bìa: chỉ người bán Professional đổi được
+  late final bool _isProfessional = _profile?.isProfessional ?? false;
 
   @override
   void dispose() {
     _name.dispose();
     _username.dispose();
     _bio.dispose();
-    _contactPhone.dispose();
-    _businessEmail.dispose();
-    _website.dispose();
-    _address.dispose();
     super.dispose();
   }
 
-  Future<void> _pick() async {
-    if (_loadingAvatar || _saving) return;
-    setState(() => _loadingAvatar = true);
+  bool get _photoBusy => _loadingAvatar || _loadingCover;
+
+  /// Bấm ảnh đại diện / ảnh bìa: chụp ảnh, chọn từ thư viện hoặc xoá ảnh
+  Future<void> _changePhoto(_PhotoKind kind) async {
+    if (_saving || _photoBusy) return;
+    final l = AppLocalizations.of(context)!;
+    final avatar = kind == _PhotoKind.avatar;
+    final action = await showProfilePhotoSheet(
+      context,
+      title: avatar ? l.accChangeProfilePhoto : l.msChangeCover,
+      canRemove: avatar ? _avatarUrl != null : _coverUrl != null,
+    );
+    if (action == null || !mounted) return;
+    if (action == ProfilePhotoAction.remove) return _savePhoto(kind, null);
+    final Uint8List source;
     try {
       final paths = await (widget.picker ?? MediaPickerService()).pickImages(
-        source: MediaSource.gallery,
+        source: action == ProfilePhotoAction.camera
+            ? MediaSource.camera
+            : MediaSource.gallery,
         limit: 1,
       );
       if (paths.isEmpty || !mounted) return;
-      final source = await XFile(paths.first).readAsBytes();
-      if (mounted) await _crop(source);
+      source = await XFile(paths.first).readAsBytes();
     } on PlatformException {
-      // người dùng từ chối quyền truy cập ảnh: giữ nguyên
+      return; // người dùng từ chối quyền truy cập ảnh / camera: giữ nguyên
     } catch (_) {
-      if (mounted) _error(AppLocalizations.of(context)!.feedPhotoError);
-    } finally {
-      if (mounted) setState(() => _loadingAvatar = false);
+      if (mounted) _error(l.feedPhotoError);
+      return;
     }
-  }
-
-  /// Căn chỉnh lại: dùng ảnh gốc vừa chọn, hoặc tải ảnh đang dùng về.
-  Future<void> _adjust() async {
-    var source = _sourceBytes;
-    final url = _avatarUrl;
-    if (source == null && url != null) {
-      setState(() => _loadingAvatar = true);
-      try {
-        source = await widget.avatarLoader(url);
-      } catch (_) {
-        if (mounted) _error(AppLocalizations.of(context)!.cropLoadError);
-      }
-      if (!mounted) return;
-      setState(() => _loadingAvatar = false);
-    }
-    if (source != null) await _crop(source);
-  }
-
-  Future<void> _crop(Uint8List source) async {
+    if (!mounted) return;
     final cropped = await ImageCropView.open(
       context,
       source,
-      frame: CropFrame.avatar,
-      title: AppLocalizations.of(context)!.accAvatarCropTitle,
+      frame: avatar ? CropFrame.avatar : CropFrame.profileCover,
+      title: avatar ? l.accAvatarCropTitle : l.msCoverCropTitle,
+      simple: true,
     );
-    if (cropped == null || !mounted) return;
-    setState(() {
-      _avatarBytes = cropped;
-      _sourceBytes = source;
-      _uploadedAvatar = null;
-    });
+    if (cropped != null && mounted) await _savePhoto(kind, cropped);
   }
 
-  void _remove() => setState(() {
-    _avatarUrl = null;
-    _avatarBytes = null;
-    _sourceBytes = null;
-    _uploadedAvatar = null;
-  });
+  /// Tải ảnh [bytes] lên rồi lưu vào hồ sơ ngay; [bytes] null là xoá ảnh
+  Future<void> _savePhoto(_PhotoKind kind, Uint8List? bytes) async {
+    final l = AppLocalizations.of(context)!;
+    final cubit = context.read<UserProfileCubit>();
+    final avatar = kind == _PhotoKind.avatar;
+    setState(() {
+      if (avatar) {
+        _loadingAvatar = true;
+        _avatarPreview = bytes;
+      } else {
+        _loadingCover = true;
+        _coverPreview = bytes;
+      }
+    });
+    var saved = false;
+    try {
+      final url = bytes == null
+          ? null
+          : avatar
+          ? await cubit.uploadAvatar(bytes)
+          : await cubit.uploadCover(bytes);
+      if (!mounted || cubit.isClosed) return;
+      saved =
+          await cubit.update({avatar ? 'avatarUrl' : 'coverUrl': url}) ==
+          ProfileSaveResult.saved;
+    } catch (_) {
+      saved = false;
+    }
+    if (!mounted) return;
+    final profile = cubit.state.profile;
+    setState(() {
+      _loadingAvatar = _loadingCover = false;
+      _avatarPreview = _coverPreview = null;
+      if (saved) {
+        _avatarUrl = profile?.avatarUrl;
+        _coverUrl = profile?.coverUrl;
+      }
+    });
+    if (!saved) {
+      _error(bytes == null ? l.accSaveError : l.accAvatarUploadError);
+      return;
+    }
+    if (avatar) _syncIdentity();
+    TSnackBarHelper.showSuccess(
+      context,
+      message: bytes == null
+          ? l.accPhotoRemoved
+          : avatar
+          ? l.accAvatarUpdated
+          : l.accCoverUpdated,
+    );
+  }
+
+  /// Báo phần đăng nhập (ảnh / tên trên thanh đầu trang) hồ sơ vừa đổi
+  void _syncIdentity({String? email}) {
+    final profile = context.read<UserProfileCubit>().state.profile;
+    if (profile == null) return;
+    try {
+      context.read<AuthBloc>().add(
+        ProfileIdentityUpdated(
+          id: profile.id,
+          fullName: profile.fullName,
+          username: profile.username,
+          avatarUrl: profile.avatarUrl,
+          email: email ?? profile.email,
+          phone: profile.phone,
+        ),
+      );
+    } catch (_) {
+      // Trang mở riêng (test) không có AuthBloc
+    }
+  }
 
   void _error(String message) =>
       TSnackBarHelper.showError(context, message: message);
@@ -322,26 +200,17 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
       AuthValidators.usernamePattern.hasMatch(_username.text.trim());
 
   Future<void> _save() async {
-    if (_saving || _loadingAvatar) return;
+    if (_saving || _photoBusy) return;
     final l = AppLocalizations.of(context)!;
     final cubit = context.read<UserProfileCubit>();
     setState(() {
       _showErrors = true;
       _usernameError = null;
     });
-    final businessOk = _checkBusiness();
-    if (!_nameValid || !_usernameValid || !businessOk) return;
+    if (!_nameValid || !_usernameValid) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _saving = true);
-    final shopChanges = _shopChanges, coverChanged = _coverDirty;
-    if ((shopChanges.isNotEmpty || coverChanged) &&
-        !await _saveShop(shopChanges)) {
-      if (mounted) setState(() => _saving = false);
-      return;
-    }
-    if (!mounted) return;
-    // Chỉ gửi avatarUrl khi đổi hoặc xoá ảnh: URL đang hiển thị đã được ghép
-    // origin nên không gửi ngược lại server.
+    // Ảnh đại diện / ảnh bìa đã lưu ngay lúc đổi, ở đây chỉ gửi phần chữ
     final changes = <String, dynamic>{
       if (_name.text.trim() != _profile?.fullName)
         'fullName': _name.text.trim(),
@@ -349,24 +218,8 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
         'username': _username.text.trim(),
       if (_bio.text.trim() != (_profile?.bio ?? '')) 'bio': _bio.text.trim(),
     };
-    final bytes = _avatarBytes;
-    if (bytes != null) {
-      try {
-        _uploadedAvatar ??= await cubit.uploadAvatar(bytes);
-        if (!mounted || cubit.isClosed) return;
-        changes['avatarUrl'] = _uploadedAvatar;
-      } catch (_) {
-        if (!mounted) return;
-        setState(() => _saving = false);
-        _error(l.accAvatarUploadError);
-        return;
-      }
-    } else if (_avatarUrl == null && _profile?.avatarUrl != null) {
-      changes['avatarUrl'] = null;
-    }
     if (changes.isEmpty) {
-      // Chỉ đổi thông tin doanh nghiệp: vẫn báo đã lưu
-      context.pop(shopChanges.isNotEmpty || coverChanged ? true : null);
+      context.pop();
       return;
     }
     final result = await cubit.update(changes);
@@ -398,152 +251,44 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
   bool get _hasChanges =>
       _name.text.trim() != (_profile?.fullName ?? '') ||
       _username.text.trim() != (_profile?.username ?? '') ||
-      _bio.text.trim() != (_profile?.bio ?? '') ||
-      _avatarBytes != null ||
-      _avatarUrl != _profile?.avatarUrl ||
-      _shopDirty;
-
-  /// Ảnh bìa shop vừa chọn mới hoặc vừa xoá (chưa lưu)
-  bool get _coverDirty =>
-      _coverBytes != null ||
-      (_coverUrl == null && _shop?.shop?.coverUrl != null);
+      _bio.text.trim() != (_profile?.bio ?? '');
 
   String _t(String vn, String en) => _vi ? vn : en;
 
-  /// Bấm ảnh bìa: Cửa hàng đổi / căn chỉnh / xoá; người dùng thường được nhắc
-  /// rằng ảnh bìa chỉ dành cho Cửa hàng
+  /// Bấm ảnh bìa: người bán Professional đổi / xoá; người dùng khác được
+  /// nhắc rằng ảnh bìa dành cho người bán Professional
   Future<void> _onBannerTap() async {
-    if (_saving) return;
-    if (!_isShop) {
-      final goShop = await showAppOptionSheet<bool>(
+    if (_saving || _photoBusy) return;
+    if (!_isProfessional) {
+      final goPro = await showAppOptionSheet<bool>(
         context,
-        title: _t('Ảnh bìa dành cho Cửa hàng', 'Cover photo is for Shops'),
-        subtitle: _t(
-          'Tài khoản thường dùng bìa mặc định. Lên Cửa hàng để đặt ảnh bìa riêng.',
-          'Regular accounts use the default cover. Become a Shop to set your own.',
+        title: _t(
+          'Ảnh bìa dành cho người bán Professional',
+          'Cover photos are for Professional sellers',
         ),
-        icon: Icons.storefront_outlined,
+        subtitle: _t(
+          'Tài khoản thường dùng bìa mặc định. Chuyển sang Professional để đặt ảnh bìa riêng.',
+          'Regular accounts use the default cover. Go Professional to set your own.',
+        ),
+        icon: AppIcons.verified,
         options: [
           AppSheetOption(
             true,
-            AppLocalizations.of(context)!.accCreateStore,
-            icon: Icons.storefront_outlined,
+            AppLocalizations.of(context)!.professionalActivate,
+            icon: AppIcons.verified,
           ),
         ],
       );
-      if (goShop == true && mounted) context.push(MyShopView.path);
+      if (goPro == true && mounted) context.push(ProfessionalView.path);
       return;
     }
-    if (_shop?.shop == null) {
-      if (_shopFailed) await _loadShop();
-      return;
-    }
-    final l = AppLocalizations.of(context)!;
-    final hasCover = _coverBytes != null || _coverUrl != null;
-    final action = hasCover
-        ? await showAppOptionSheet<_CoverAction>(
-            context,
-            title: l.msChangeCover,
-            options: [
-              AppSheetOption(
-                _CoverAction.pick,
-                l.msImageNew,
-                icon: AppIcons.addPhoto,
-              ),
-              AppSheetOption(
-                _CoverAction.adjust,
-                l.msImageAdjust,
-                icon: AppIcons.zoomIn,
-              ),
-              AppSheetOption(
-                _CoverAction.remove,
-                l.msImageRemove,
-                icon: AppIcons.delete,
-              ),
-            ],
-          )
-        : _CoverAction.pick;
-    if (!mounted || action == null) return;
-    switch (action) {
-      case _CoverAction.pick:
-        await _pickCover();
-      case _CoverAction.adjust:
-        await _adjustCover();
-      case _CoverAction.remove:
-        setState(() => _coverUrl = _coverBytes = _coverSource = null);
-    }
-  }
-
-  Future<void> _pickCover() async {
-    setState(() => _loadingCover = true);
-    try {
-      final paths = await (widget.picker ?? MediaPickerService()).pickImages(
-        source: MediaSource.gallery,
-        limit: 1,
-      );
-      if (paths.isEmpty || !mounted) return;
-      final source = await XFile(paths.first).readAsBytes();
-      if (mounted) await _cropCover(source);
-    } on PlatformException {
-      // người dùng từ chối quyền truy cập ảnh: giữ nguyên
-    } catch (_) {
-      if (mounted) _error(AppLocalizations.of(context)!.feedPhotoError);
-    } finally {
-      if (mounted) setState(() => _loadingCover = false);
-    }
-  }
-
-  Future<void> _adjustCover() async {
-    var source = _coverSource;
-    final url = _coverUrl;
-    if (source == null && url != null) {
-      setState(() => _loadingCover = true);
-      try {
-        source = await widget.avatarLoader(url);
-      } catch (_) {
-        if (mounted) _error(AppLocalizations.of(context)!.cropLoadError);
-      }
-      if (!mounted) return;
-      setState(() => _loadingCover = false);
-    }
-    if (source != null) await _cropCover(source);
-  }
-
-  Future<void> _cropCover(Uint8List source) async {
-    final cropped = await ImageCropView.open(
-      context,
-      source,
-      frame: CropFrame.shopCover,
-      title: AppLocalizations.of(context)!.msCoverCropTitle,
-    );
-    if (cropped == null || !mounted) return;
-    setState(() {
-      _coverBytes = cropped;
-      _coverSource = source;
-      _uploadedCover = null;
-    });
-  }
-
-  /// Có đổi ở mục doanh nghiệp (kể cả đang gõ dở / sai định dạng)
-  bool get _shopDirty {
-    final shop = _shop?.shop;
-    if (shop == null) return false;
-    return _coverDirty ||
-        _contactPhone.text.trim() != (shop.contactPhone ?? '') ||
-        _businessEmail.text.trim() != (shop.businessEmail ?? '') ||
-        _website.text.trim() != (shop.website ?? '') ||
-        _address.text.trim() != (shop.address ?? '') ||
-        (_hoursTouched && !listEquals(_hours, shop.openingHours));
+    await _changePhoto(_PhotoKind.cover);
   }
 
   /// Thông tin tài khoản mở sẵn; thông tin riêng tư thu gọn
   bool _accountOpen = true, _privateOpen = false;
 
   bool get _vi => Localizations.localeOf(context).languageCode == 'vi';
-
-  String get _phoneInvalidText => _vi
-      ? 'Số điện thoại không hợp lệ (VD 0901234567).'
-      : 'Invalid phone number (e.g. 0901234567).';
 
   /// Thêm, đổi hoặc xác minh số điện thoại: chỉ lưu số đã xác minh bằng OTP
   /// (lưu ngay, không cần bấm Lưu thay đổi). [phone] là số điền sẵn.
@@ -633,217 +378,11 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     final cubit = context.read<UserProfileCubit>();
     final email = await showEmailChangeFlow(context, cubit);
     if (email == null || !mounted) return;
-    final profile = cubit.state.profile;
-    if (profile != null) {
-      try {
-        context.read<AuthBloc>().add(
-          ProfileIdentityUpdated(
-            id: profile.id,
-            fullName: profile.fullName,
-            username: profile.username,
-            avatarUrl: profile.avatarUrl,
-            email: email,
-            phone: profile.phone,
-          ),
-        );
-      } catch (_) {
-        // Trang mở riêng (test) không có AuthBloc
-      }
-    }
+    _syncIdentity(email: email);
     setState(() {});
     TSnackBarHelper.showSuccess(
       context,
       message: _vi ? 'Đã đổi email thành $email' : 'Email changed to $email',
-    );
-  }
-
-  /// Mục "Thông tin doanh nghiệp" luôn hiện. Chưa lên Cửa hàng: chỉ có lời
-  /// giới thiệu và nút Lên Cửa hàng. Shop: tên + mã số thuế lấy từ hồ sơ xác
-  /// minh (chỉ xem), còn lại là liên hệ công khai sửa được
-  Widget _businessSection(String Function(String, String) t) {
-    final overview = _shop, shop = overview?.shop;
-    final verified = shop?.isVerified ?? false;
-    // Chưa lên Cửa hàng: vẫn hiện đủ các trường nhưng khoá lại
-    final locked = !_isShop;
-    final notProvided = t('Chưa có', 'Not provided');
-    void clear(VoidCallback reset) => setState(reset);
-    return _Section(
-      key: const ValueKey('edit-profile-business'),
-      title: t('Thông tin doanh nghiệp', 'Business details'),
-      icon: verified
-          ? Icons.visibility_outlined
-          : Icons.visibility_off_outlined,
-      caption: locked
-          ? t(
-              'Lên Cửa hàng để điền và hiện thông tin này cho người mua',
-              'Become a Shop to fill in and show these details to buyers',
-            )
-          : verified
-          ? t(
-              'Hiện ở mục Liên hệ trên trang shop của bạn',
-              'Shown under Contact details on your shop page',
-            )
-          : t(
-              'Người mua chưa thấy thông tin này cho tới khi shop được xác minh',
-              "Buyers can't see these details until your shop is verified",
-            ),
-      open: _businessOpen,
-      onToggle: () => setState(() => _businessOpen = !_businessOpen),
-      children: [
-        if (!locked && overview == null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Center(
-              child: _shopFailed
-                  ? AppLinkButton(
-                      icon: Icons.refresh,
-                      label: t(
-                        'Không tải được thông tin shop. Thử lại',
-                        "Couldn't load your shop. Retry",
-                      ),
-                      onPressed: _loadShop,
-                    )
-                  : const CircularProgressIndicator(),
-            ),
-          )
-        else if (locked || shop != null) ...[
-          if (locked)
-            _Notice(
-              icon: Icons.storefront_outlined,
-              text: t(
-                'Bạn chưa có Cửa hàng. Lên Cửa hàng để điền các thông tin này.',
-                "You don't have a shop yet. Become a Shop to fill these in.",
-              ),
-              action: AppLinkButton(
-                key: const ValueKey('edit-profile-become-shop'),
-                label: AppLocalizations.of(context)!.accCreateStore,
-                onPressed: () => context.push(MyShopView.path),
-              ),
-            )
-          else if (!verified)
-            _Notice(
-              icon: Icons.verified_outlined,
-              text: t(
-                'Xác minh shop để người mua thấy các thông tin này.',
-                'Verify your shop so buyers can see these details.',
-              ),
-              action: AppLinkButton(
-                key: const ValueKey('edit-profile-verify-shop'),
-                label: t('Xác minh shop', 'Verify your shop'),
-                onPressed: () => context.push(MyShopView.path),
-              ),
-            ),
-          _ReadOnlyRow(
-            fieldKey: 'edit-profile-business-name',
-            label: t('Tên doanh nghiệp', 'Company name'),
-            value: overview?.businessName ?? notProvided,
-            verified: verified && overview?.businessName != null,
-          ),
-          _ReadOnlyRow(
-            fieldKey: 'edit-profile-tax-code',
-            label: t(
-              'Mã số doanh nghiệp / mã số thuế',
-              'Business registration number',
-            ),
-            value: overview?.taxCode ?? notProvided,
-            verified: verified && overview?.taxCode != null,
-            caption: locked
-                ? null
-                : t(
-                    'Lấy từ hồ sơ xác minh shop. Muốn đổi, gửi lại hồ sơ xác minh.',
-                    'From your shop verification. Resubmit verification to change it.',
-                  ),
-          ),
-          _Field(
-            fieldKey: 'edit-profile-contact-phone',
-            enabled: !locked,
-            controller: _contactPhone,
-            label: t('Số điện thoại liên hệ', 'Contact number'),
-            hint: t('VD 0901234567', 'e.g. 0901234567'),
-            maxLength: 16,
-            keyboardType: TextInputType.phone,
-            helper: t(
-              'Trống thì dùng số điện thoại tài khoản.',
-              'Leave empty to use your account phone number.',
-            ),
-            error: _contactPhoneError,
-            onChanged: (_) => clear(() => _contactPhoneError = null),
-          ),
-          _Field(
-            fieldKey: 'edit-profile-business-email',
-            enabled: !locked,
-            controller: _businessEmail,
-            label: t('Email doanh nghiệp', 'Business email'),
-            hint: 'shop@example.com',
-            maxLength: 120,
-            keyboardType: TextInputType.emailAddress,
-            error: _businessEmailError,
-            onChanged: (_) => clear(() => _businessEmailError = null),
-          ),
-          _Field(
-            fieldKey: 'edit-profile-website',
-            enabled: !locked,
-            controller: _website,
-            label: t('Website', 'Your website'),
-            hint: 'https://',
-            maxLength: 300,
-            keyboardType: TextInputType.url,
-            error: _websiteError,
-            onChanged: (_) => clear(() => _websiteError = null),
-          ),
-          _Field(
-            fieldKey: 'edit-profile-business-address',
-            enabled: !locked,
-            controller: _address,
-            label: t('Địa chỉ doanh nghiệp', 'Business address'),
-            hint: t(
-              'VD 12 Lê Lợi, Phường Hải Châu, Đà Nẵng',
-              'e.g. 12 Le Loi, Hai Chau, Da Nang',
-            ),
-            maxLength: 120,
-            onChanged: (_) => setState(() {}),
-          ),
-          Text(
-            t('Giờ mở cửa', 'Operating hours'),
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (locked)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                notProvided,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            )
-          else
-            MyShopHoursField(
-              key: const ValueKey('edit-profile-hours'),
-              days: _days,
-              open: _open,
-              close: _close,
-              onDaysChanged: (days) => setState(() {
-                _days = days;
-                _hoursTouched = true;
-              }),
-              onOpenChanged: (time) => setState(() {
-                _open = time;
-                _hoursTouched = true;
-              }),
-              onCloseChanged: (time) => setState(() {
-                _close = time;
-                _hoursTouched = true;
-              }),
-            ),
-          const SizedBox(height: 8),
-        ],
-      ],
     );
   }
 
@@ -852,7 +391,6 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     final l = AppLocalizations.of(context)!;
     final vi = Localizations.localeOf(context).languageCode == 'vi';
     String t(String vn, String en) => vi ? vn : en;
-    final hasAvatar = _avatarBytes != null || _avatarUrl != null;
     final usernameError =
         _usernameError ??
         (_showErrors && !_usernameValid ? l.accUsernameInvalid : null);
@@ -894,7 +432,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                     key: const ValueKey('edit-profile-save'),
                     label: l.saveChanges,
                     isLoading: _saving,
-                    onPressed: _saving || _loadingAvatar || !_hasChanges
+                    onPressed: _saving || _photoBusy || !_hasChanges
                         ? null
                         : _save,
                   ),
@@ -912,25 +450,23 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
               key: const ValueKey('edit-profile-list'),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
-                // Ảnh bìa (chỉ Cửa hàng đổi được); ảnh đại diện đè lên mép dưới
+                // Ảnh bìa (chỉ người bán Professional đổi được); ảnh đại diện đè lên mép dưới
                 EditProfileBanner(
-                  editable: _isShop,
+                  editable: _isProfessional,
                   url: _coverUrl,
-                  bytes: _coverBytes,
-                  busy:
-                      _loadingCover ||
-                      (_isShop && _shop == null && !_shopFailed),
+                  bytes: _coverPreview,
+                  busy: _loadingCover,
                   onTap: _onBannerTap,
                   changeLabel: l.msChangeCover,
-                  lockedLabel: t('Chỉ dành cho Cửa hàng', 'Shops only'),
+                  lockedLabel: t(
+                    'Chỉ dành cho người bán Professional',
+                    'Professional sellers only',
+                  ),
                   avatar: EditProfileAvatar(
-                    initials: ProfileHeader.initials(_name.text),
-                    bytes: _avatarBytes,
+                    bytes: _avatarPreview,
                     url: _avatarUrl,
                     busy: _loadingAvatar,
-                    onPick: _pick,
-                    onAdjust: hasAvatar ? _adjust : null,
-                    onRemove: hasAvatar ? _remove : null,
+                    onTap: () => _changePhoto(_PhotoKind.avatar),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -1013,8 +549,6 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                     _phoneRow(liveProfile, l, t),
                   ],
                 ),
-                const SizedBox(height: 8),
-                _businessSection(t),
               ],
             ),
           ),
@@ -1032,42 +566,6 @@ String maskEmail(String email) {
   final name = email.substring(0, at), domain = email.substring(at);
   if (name.length <= 4) return '${name[0]}***$domain';
   return '${name.substring(0, 2)}****${name.substring(name.length - 2)}$domain';
-}
-
-/// Ô nhắc nền xanh nhạt đầu mục: icon, lời nhắc và nút link
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text, required this.action});
-  final IconData icon;
-  final String text;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 16),
-    padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-    decoration: BoxDecoration(
-      color: AppColors.actionSoft,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      children: [
-        Icon(icon, size: 22, color: AppColors.actionPrimaryDark),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.4,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        action,
-      ],
-    ),
-  );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -1165,14 +663,10 @@ class _Field extends StatelessWidget {
     this.error,
     this.showCounter = false,
     this.multiline = false,
-    this.keyboardType,
     this.onChanged,
-    this.enabled = true,
   });
 
   final String fieldKey, label;
-  final bool enabled;
-  final TextInputType? keyboardType;
   final TextEditingController controller;
   final int maxLength;
   final String? hint, prefix, helper, error;
@@ -1190,12 +684,10 @@ class _Field extends StatelessWidget {
       child: TextField(
         key: ValueKey(fieldKey),
         controller: controller,
-        enabled: enabled,
         onChanged: onChanged,
         maxLength: maxLength,
         minLines: multiline ? 3 : 1,
         maxLines: multiline ? 6 : 1,
-        keyboardType: keyboardType,
         textInputAction: multiline
             ? TextInputAction.newline
             : TextInputAction.next,

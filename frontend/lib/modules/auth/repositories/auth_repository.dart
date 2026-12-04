@@ -166,7 +166,10 @@ class ApiAuthRepository implements AuthRepository {
     final refresh = await _tokens.readRefreshToken();
     if (_isEmpty(access) && _isEmpty(refresh)) return null;
     // Chỉ còn refresh token (VD access token bị xóa): làm mới trước khi gọi /auth/me
-    if (_isEmpty(access) && !await _apiClient.refreshSession()) return null;
+    if (_isEmpty(access) && !await _apiClient.refreshSession()) {
+      // Mất mạng thì phiên vẫn còn (bị từ chối thì token đã bị xóa)
+      return _isEmpty(await _tokens.readRefreshToken()) ? null : cachedUser();
+    }
     try {
       // 401 vì access token hết hạn: interceptor tự refresh rồi gọi lại
       final response = await _apiClient.dio.get<Map<String, dynamic>>(
@@ -177,6 +180,11 @@ class ApiAuthRepository implements AuthRepository {
       return user;
     } on DioException catch (error) {
       final status = error.response?.statusCode;
+      // 401 mà refresh token vẫn còn: lượt làm mới bị lỗi mạng / gọi quá
+      // nhiều, chưa phải phiên hết hạn (bị từ chối thì token đã bị xóa)
+      if (status == 401 && !_isEmpty(await _tokens.readRefreshToken())) {
+        return cachedUser();
+      }
       if (status == 401 || status == 403) {
         await _tokens.clear();
         return null;

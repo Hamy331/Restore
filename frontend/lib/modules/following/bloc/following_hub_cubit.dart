@@ -3,19 +3,19 @@ import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/account/repositories/profile_repository.dart';
 import 'package:restore/modules/feeds/models/feed_models.dart';
 import 'package:restore/modules/feeds/repositories/feeds_repository.dart';
-import 'package:restore/modules/trusted_shop/models/followed_shop.dart';
-import 'package:restore/modules/trusted_shop/repositories/shop_following_repository.dart';
+import 'package:restore/modules/partners/models/followed_partner.dart';
+import 'package:restore/modules/partners/repositories/partner_following_repository.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 import 'following_hub_state.dart';
 
-/// Trang "Đang theo dõi" (lối tắt ở trang chủ): tin mới của shop đang theo
-/// dõi, lọc theo từng shop, người đang theo dõi và gợi ý shop. Chưa theo
-/// dõi shop nào thì là màn gợi ý.
+/// Trang "Đang theo dõi" (lối tắt ở trang chủ): tin mới của Đối tác đang theo
+/// dõi, lọc theo từng Đối tác, người đang theo dõi và gợi ý Đối tác. Chưa theo
+/// dõi Đối tác nào thì là màn gợi ý.
 class FollowingHubCubit extends Cubit<FollowingHubState> {
   FollowingHubCubit(
-    this._shops, {
+    this._partners, {
     ProfileRepository? profiles,
     FeedsRepository? feeds,
   }) : _profiles = profiles,
@@ -25,7 +25,7 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
   /// Số bài đăng của người mình theo dõi hiện trên trang
   static const int postCount = 6;
 
-  final ShopFollowingRepository _shops;
+  final PartnerFollowingRepository _partners;
 
   /// Null thì bỏ qua khu "Người bạn theo dõi"
   final ProfileRepository? _profiles;
@@ -42,36 +42,37 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     if (!isClosed) super.emit(state);
   }
 
-  /// [showLoading] false khi kéo để làm mới. Giữ shop đang lọc nếu vẫn còn
+  /// [showLoading] false khi kéo để làm mới. Giữ Đối tác đang lọc nếu vẫn còn
   /// theo dõi.
   Future<void> load({bool showLoading = true}) async {
     if (showLoading) emit(state.copyWith(status: FollowingHubStatus.loading));
     final requestId = ++_requestId;
     try {
-      final (shops, suggestions, people, posts) = await (
-        _shops.followedShops(),
-        _shops.suggestions().catchError((_) => const <ShopSuggestion>[]),
+      final (partners, suggestions, people, posts) = await (
+        _partners.followedPartners(),
+        _partners.suggestions().catchError((_) => const <PartnerSuggestion>[]),
         _loadPeople(),
         _loadPosts(),
       ).wait;
-      final selected = shops.items.any((s) => s.id == state.selectedShopId)
-          ? state.selectedShopId
+      final selected =
+          partners.items.any((s) => s.id == state.selectedPartnerId)
+          ? state.selectedPartnerId
           : null;
-      final listings = shops.items.isEmpty
+      final listings = partners.items.isEmpty
           ? const PagedResult<ListingCardItem>.empty()
           : await _listings(selected, 1);
       if (requestId != _requestId) return;
       emit(
         FollowingHubState(
           status: FollowingHubStatus.ready,
-          shops: shops.items,
-          shopTotal: shops.totalItems ?? shops.items.length,
+          partners: partners.items,
+          partnerTotal: partners.totalItems ?? partners.items.length,
           people: people?.items ?? const [],
           peopleTotal: people?.total ?? 0,
           myId: people?.myId,
           suggestions: suggestions,
           posts: posts,
-          selectedShopId: selected,
+          selectedPartnerId: selected,
           listings: listings.items,
           page: listings.page,
           hasMore: listings.hasMore,
@@ -110,24 +111,24 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     }
   }
 
-  Future<PagedResult<ListingCardItem>> _listings(String? shopId, int page) =>
-      shopId == null
-      ? _shops.followedListings(page: page)
-      : _shops.shopListings(shopId, page: page);
+  Future<PagedResult<ListingCardItem>> _listings(String? partnerId, int page) =>
+      partnerId == null
+      ? _partners.followedListings(page: page)
+      : _partners.partnerListings(partnerId, page: page);
 
-  /// Lọc lưới tin theo shop [shopId], null là mọi shop
-  Future<void> selectShop(String? shopId) async {
-    if (shopId == state.selectedShopId) return;
+  /// Lọc lưới tin theo Đối tác [partnerId], null là mọi Đối tác
+  Future<void> selectPartner(String? partnerId) async {
+    if (partnerId == state.selectedPartnerId) return;
     final requestId = ++_requestId;
     emit(
       state.copyWith(
-        selectedShopId: () => shopId,
+        selectedPartnerId: () => partnerId,
         isLoadingListings: true,
         isLoadingMore: false,
       ),
     );
     try {
-      final result = await _listings(shopId, 1);
+      final result = await _listings(partnerId, 1);
       if (requestId != _requestId) return;
       emit(
         state.copyWith(
@@ -154,7 +155,7 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     final requestId = _requestId;
     emit(state.copyWith(isLoadingMore: true));
     try {
-      final result = await _listings(state.selectedShopId, state.page + 1);
+      final result = await _listings(state.selectedPartnerId, state.page + 1);
       if (requestId != _requestId) return;
       emit(
         state.copyWith(
@@ -169,13 +170,13 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     }
   }
 
-  /// Theo dõi / bỏ theo dõi một shop gợi ý ngay trên thẻ
-  Future<void> toggleSuggestion(ShopSuggestion suggestion) async {
+  /// Theo dõi / bỏ theo dõi một Đối tác gợi ý ngay trên thẻ
+  Future<void> toggleSuggestion(PartnerSuggestion suggestion) async {
     if (!_pending.add(suggestion.id)) return;
-    final following = !suggestion.item.isFollowing;
+    final following = !suggestion.partner.isFollowing;
     syncSuggestion(suggestion.id, following);
     try {
-      await _shops.setFollowing(suggestion.id, following);
+      await _partners.setFollowing(suggestion.id, following);
     } catch (_) {
       syncSuggestion(suggestion.id, !following);
     } finally {
@@ -183,12 +184,12 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     }
   }
 
-  /// Cập nhật thẻ gợi ý khi đổi theo dõi ở nơi khác (VD trang của shop)
-  void syncSuggestion(String shopId, bool following) => emit(
+  /// Cập nhật thẻ gợi ý khi đổi theo dõi ở nơi khác (VD trang cá nhân)
+  void syncSuggestion(String partnerId, bool following) => emit(
     state.copyWith(
       suggestions: [
         for (final s in state.suggestions)
-          s.id == shopId ? s.withFollowing(following) : s,
+          s.id == partnerId ? s.withFollowing(following) : s,
       ],
     ),
   );
@@ -198,7 +199,7 @@ class FollowingHubCubit extends Cubit<FollowingHubState> {
     final favorite = !item.isFavorite;
     syncFavorite(id, favorite);
     try {
-      await _shops.setFavorite(id, favorite);
+      await _partners.setFavorite(id, favorite);
     } catch (_) {
       syncFavorite(id, !favorite);
     }

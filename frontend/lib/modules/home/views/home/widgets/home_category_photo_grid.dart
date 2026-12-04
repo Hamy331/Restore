@@ -34,7 +34,11 @@ class HomeCategoryPhotoGrid extends StatelessWidget {
         circle: AppCategoryCircle(
           size: 72,
           background: const Color(0xFFFFE9E4),
-          fallback: const Icon(AppIcons.favorite, size: 32, color: AppColors.error),
+          fallback: const Icon(
+            AppIcons.favorite,
+            size: 32,
+            color: AppColors.error,
+          ),
         ),
       ),
       for (final category in categories)

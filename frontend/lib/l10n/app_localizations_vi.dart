@@ -18,13 +18,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sellerPartnerTitle => 'Đối tác RoundStore';
 
   @override
-  String get sellerPartnerInfo =>
-      'Đây là cửa hàng đã được RoundStore duyệt. Bạn có thể hỏi shop về bảo hành và đổi trả cho tin đăng này.';
-
-  @override
-  String get sellerGotIt => 'Đã hiểu';
-
-  @override
   String get sellerOfferNote => 'Để cho mình giá này nhé!';
 
   @override
@@ -58,15 +51,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingSavedLabel => 'Đã lưu';
-
-  @override
-  String get listingCall => 'Gọi';
-
-  @override
-  String get listingShowPhone => 'Hiện số điện thoại';
-
-  @override
-  String get listingCallUnavailable => 'Bạn có thể gọi số';
 
   @override
   String get listingAsk => 'Cho mình hỏi';
@@ -256,9 +240,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedRequired => 'Thêm nội dung hoặc ảnh trước khi đăng.';
 
   @override
-  String get feedDraftLimit => 'Tối đa 2.000 ký tự';
-
-  @override
   String get feedDelete => 'Xóa bài viết';
 
   @override
@@ -313,9 +294,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String feedCharCount(int count) {
     return '$count/2.000';
   }
-
-  @override
-  String get feedCloseImage => 'Đóng ảnh';
 
   @override
   String get accEditPage => 'Chỉnh sửa trang';
@@ -429,9 +407,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accSave => 'Lưu';
 
   @override
-  String get accChangeAvatar => 'Đổi ảnh';
-
-  @override
   String get accRemoveAvatar => 'Xóa ảnh';
 
   @override
@@ -469,9 +444,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accProPlan => 'Gói tài khoản';
-
-  @override
-  String get accCreateStore => 'Lên Cửa hàng';
 
   @override
   String get accCoins => 'Xu RoundStore';
@@ -516,9 +488,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accTransactions => 'Lịch sử giao dịch';
 
   @override
-  String get accStores => 'Cửa hàng / chuyên trang';
-
-  @override
   String get accHelp => 'Trợ giúp';
 
   @override
@@ -534,12 +503,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accMoreOptions => 'Thêm tùy chọn';
 
   @override
-  String get appName => 'RoundStore';
-
-  @override
-  String get loginTitle => 'Đăng nhập vào tài khoản';
-
-  @override
   String get email => 'Email';
 
   @override
@@ -547,15 +510,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get signIn => 'Đăng nhập';
-
-  @override
-  String get orSignInWith => 'Hoặc đăng nhập bằng';
-
-  @override
-  String get dontHaveAccount => 'Bạn chưa có tài khoản?';
-
-  @override
-  String get signUp => 'Đăng ký';
 
   @override
   String get successTitle => 'Thành công';
@@ -571,16 +525,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deviceNotSupported => 'Thiết bị không được hỗ trợ';
-
-  @override
-  String get deviceNotSupportedDesc =>
-      'Ứng dụng RoundStore hiện tại chỉ được thiết kế và tối ưu cho trải nghiệm trên màn hình điện thoại di động cầm tay.';
-
-  @override
-  String get loginSuccessMsg => 'Đăng nhập vào hệ thống thành công.';
-
-  @override
-  String get loginErrorMsg => 'Sai tài khoản hoặc mật khẩu.';
 
   @override
   String get verifyOtpTitle => 'Xác minh OTP';
@@ -627,23 +571,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountTitle => 'Tài khoản';
 
   @override
-  String get settingsTitle => 'Cài đặt';
-
-  @override
-  String memberSince(String year) {
-    return 'Thành viên từ $year';
-  }
-
-  @override
-  String get editProfile => 'Chỉnh sửa hồ sơ';
-
-  @override
-  String get activeListings => 'Tin đang đăng';
-
-  @override
-  String get soldListings => 'Tin đã bán';
-
-  @override
   String get myAccount => 'Tài khoản của tôi';
 
   @override
@@ -656,9 +583,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifications => 'Thông báo';
 
   @override
-  String get addressArea => 'Địa chỉ / Khu vực';
-
-  @override
   String get restoreAi => 'RoundStore AI';
 
   @override
@@ -668,24 +592,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get logout => 'Đăng xuất';
 
   @override
-  String newCount(int count) {
-    return '$count mới';
-  }
-
-  @override
-  String get editProfileTitle => 'Chỉnh sửa hồ sơ';
-
-  @override
-  String get changeAvatar => 'Đổi ảnh đại diện';
-
-  @override
   String get fullName => 'Họ và tên';
 
   @override
   String get phoneNumber => 'Số điện thoại';
-
-  @override
-  String get birthday => 'Ngày sinh';
 
   @override
   String get gender => 'Giới tính';
@@ -700,42 +610,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get other => 'Khác';
 
   @override
-  String get district1Hcm => 'Quận 1, TP. Hồ Chí Minh';
-
-  @override
-  String get thuDucHcm => 'Thủ Đức, TP. Hồ Chí Minh';
-
-  @override
-  String get district3Hcm => 'Quận 3, TP. Hồ Chí Minh';
-
-  @override
   String get saveChanges => 'Lưu thay đổi';
 
   @override
   String get options => 'Tùy chọn';
 
   @override
-  String get receiveNotifications => 'Nhận thông báo';
-
-  @override
   String get privacy => 'Quyền riêng tư';
-
-  @override
-  String get changePassword => 'Đổi mật khẩu';
-
-  @override
-  String get helpSupport => 'Trợ giúp / Hỗ trợ';
-
-  @override
-  String get termsPolicies => 'Điều khoản & chính sách';
-
-  @override
-  String savedCount(int count) {
-    return '$count tin đã lưu';
-  }
-
-  @override
-  String get tapHeartToRemove => 'Chạm ♡ để bỏ lưu';
 
   @override
   String get emptySavedTitle => 'Chưa có tin đã lưu';
@@ -752,73 +633,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các tin bạn mở xem sẽ hiện ở đây để quay lại nhanh.';
 
   @override
-  String get exploreProducts => 'Khám phá sản phẩm';
-
-  @override
   String get today => 'Hôm nay';
-
-  @override
-  String get yesterday => 'Hôm qua';
 
   @override
   String get earlier => 'Trước đó';
 
   @override
-  String get newMessage => 'Tin nhắn mới';
-
-  @override
-  String get newMessageDescription =>
-      'Minh Anh vừa gửi thêm ảnh máy Canon AE-1.';
-
-  @override
-  String get newOffer => 'Đề nghị giá mới';
-
-  @override
-  String get newOfferDescription =>
-      'Có đề nghị 2.200.000 đ cho tin Canon AE-1.';
-
-  @override
-  String get offerResponse => 'Phản hồi đề nghị';
-
-  @override
-  String get offerResponseDescription =>
-      'Minh Anh đề nghị mức giá khác: 2.300.000 đ.';
-
-  @override
   String get listingApproved => 'Tin đăng đã được duyệt';
-
-  @override
-  String get listingApprovedDescription =>
-      'Tin Đèn bàn đồng vintage đang hiển thị.';
-
-  @override
-  String get listingNeedsEdit => 'Tin cần chỉnh sửa';
-
-  @override
-  String get listingNeedsEditDescription =>
-      'Vui lòng bổ sung ảnh cho tin Ghế gỗ sồi.';
-
-  @override
-  String get listingSavedNotification => 'Tin của bạn được lưu';
-
-  @override
-  String get listingSavedDescription =>
-      '3 người đã lưu tin Canon AE-1 của bạn.';
 
   @override
   String get sellerTitle => 'Người bán';
 
   @override
   String get sellerName => 'Minh Anh';
-
-  @override
-  String get sellerArea => 'Quận 1, TP. Hồ Chí Minh';
-
-  @override
-  String get sellerMemberSince => 'Thành viên từ 2022';
-
-  @override
-  String get ratingValue => '★ 4,9';
 
   @override
   String ratingCount(int count) {
@@ -832,59 +659,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chat => 'Chat';
 
   @override
-  String get viewListings => 'Xem tin đăng';
-
-  @override
-  String listingCountShort(int count) {
-    return '$count tin ›';
-  }
-
-  @override
-  String get reportSeller => 'Báo cáo người bán';
-
-  @override
-  String get sellerRatingsTitle => 'Đánh giá người bán';
-
-  @override
-  String get communityReviews => 'Nhận xét từ cộng đồng';
-
-  @override
   String reviewCount(int count) {
     return '$count nhận xét';
   }
 
   @override
-  String get writeReview => 'Viết đánh giá';
-
-  @override
-  String get leaveReviewTitle => 'Viết đánh giá';
-
-  @override
-  String get sellerRoleArea => 'Người bán · Quận 1, TP.HCM';
-
-  @override
-  String get reviewQuestion => 'Bạn đánh giá người bán thế nào?';
-
-  @override
-  String starSelection(int count, String label) {
-    return '$count sao · $label';
-  }
-
-  @override
-  String get veryGood => 'Rất tốt';
-
-  @override
   String get selected => 'Đã chọn';
-
-  @override
-  String get optionalReview => 'Nhận xét (không bắt buộc)';
-
-  @override
-  String get reviewHint => 'Chia sẻ trải nghiệm trao đổi của bạn...';
-
-  @override
-  String get reviewGuidance =>
-      'Đánh giá giúp cộng đồng hiểu về người bán. Hãy chia sẻ trải nghiệm trao đổi của bạn.';
 
   @override
   String get submitReview => 'Gửi đánh giá';
@@ -899,56 +679,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get report => 'Báo cáo';
 
   @override
-  String get reportReason => 'Lý do báo cáo';
-
-  @override
-  String get inappropriateContent => 'Nội dung không phù hợp';
-
-  @override
-  String get suspectedFraud => 'Có dấu hiệu lừa đảo';
-
-  @override
-  String get prohibitedProduct => 'Sản phẩm bị cấm';
-
-  @override
-  String get misleadingInformation => 'Thông tin sai lệch';
-
-  @override
-  String get spam => 'Spam';
-
-  @override
-  String get otherReason => 'Lý do khác';
-
-  @override
-  String get optionalDescription => 'Mô tả thêm (không bắt buộc)';
-
-  @override
-  String get reportDescriptionHint => 'Thêm thông tin để chúng tôi kiểm tra...';
-
-  @override
-  String get submitReport => 'Gửi báo cáo';
-
-  @override
-  String get reportSuccessTitle => 'Đã gửi báo cáo';
-
-  @override
-  String get reportSuccessDescription =>
-      'Cảm ơn bạn đã giúp RoundStore an toàn hơn. Đội ngũ kiểm duyệt sẽ xem xét nội dung này.';
-
-  @override
-  String get goBack => 'Quay lại';
-
-  @override
-  String get reportedListingTitle => 'Máy ảnh Canon AE-1 + lens 50mm';
-
-  @override
-  String get reportedListingMeta => 'Tin đăng của Minh Anh · Quận 1';
-
-  @override
   String get aiSampleCameraQuery => 'Tìm máy ảnh film dưới 4 triệu';
-
-  @override
-  String get aiSampleGamingQuery => 'Tìm laptop gaming dưới 15 triệu';
 
   @override
   String get aiSampleIphoneQuery => 'Tìm iPhone cũ dưới 10 triệu';
@@ -969,91 +700,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiStartOver => 'Bắt đầu lại';
 
   @override
-  String get aiEmptyStateMenu => 'Xem empty state';
-
-  @override
-  String get aiErrorStateMenu => 'Xem error state';
-
-  @override
-  String get aiInputHint => 'Hỏi về sản phẩm, giá, khu vực...';
-
-  @override
-  String get askRestoreAi => 'Hỏi RoundStore AI';
-
-  @override
-  String get aiIntro =>
-      'Mô tả món đồ bạn cần. AI sẽ tìm và so sánh các tin đăng phù hợp trên RoundStore.';
-
-  @override
-  String get quickPrompts => 'Thử hỏi nhanh';
-
-  @override
-  String get sellerOwnsListings => 'Tin đăng là của người bán';
-
-  @override
-  String get sellerOwnsListingsDescription =>
-      'Xem chi tiết tin và trao đổi trực tiếp với người bán khi bạn quan tâm.';
-
-  @override
-  String get continueConversation => 'Bạn có thể hỏi tiếp trong cùng hội thoại';
-
-  @override
-  String get continueConversationTips =>
-      '• Giới hạn giá và khu vực\n• Chọn thương hiệu hoặc tình trạng\n• So sánh thông tin giữa các tin đăng';
-
-  @override
-  String get aiDefaultQuery => 'Tìm máy ảnh film dưới 4 triệu ở TP.HCM';
-
-  @override
-  String get aiResultsMessage =>
-      'Mình tìm thấy 2 tin máy ảnh film phù hợp. Bạn có thể mở từng tin để xem thêm.';
-
-  @override
-  String get aiFilteredMessage =>
-      'Mình đã cập nhật kết quả theo yêu cầu mới của bạn.';
-
-  @override
-  String get matchingListingsDemo => 'TIN ĐĂNG PHÙ HỢP · DỮ LIỆU MINH HỌA';
-
-  @override
-  String get canonListingTitle => 'Canon AE-1 + lens 50mm';
-
-  @override
-  String get canonPrice => '2.450.000 đ';
-
-  @override
-  String get canonLocationTime => 'Quận 1 · 2 giờ trước';
-
-  @override
-  String get nikonListingTitle => 'Máy ảnh Nikon FM2';
-
-  @override
-  String get nikonPrice => '3.800.000 đ';
-
-  @override
-  String get nikonLocationTime => 'Quận 10 · Hôm qua';
-
-  @override
-  String get sellerDataCaveat =>
-      'Giá và tình trạng theo nội dung người bán cung cấp.';
-
-  @override
-  String get youCanAskNext => 'Bạn có thể hỏi tiếp:';
-
-  @override
-  String get canonOnly => 'Chỉ Canon thôi';
-
-  @override
-  String get compareTheseTwo => 'So sánh 2 máy này';
-
-  @override
-  String get comparisonMessage =>
-      'Mình so sánh theo thông tin có trong hai tin đăng RoundStore.';
-
-  @override
-  String get canonVsNikon => 'Canon AE-1 và Nikon FM2';
-
-  @override
   String get listing => 'Tin đăng';
 
   @override
@@ -1069,39 +715,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get posted => 'Đăng tin';
 
   @override
-  String get goodCondition => 'Còn tốt';
-
-  @override
   String get notSpecified => 'Chưa nêu';
-
-  @override
-  String get twoHoursAgo => '2 giờ trước';
-
-  @override
-  String get sellerInfoOnly => 'Chỉ dựa trên thông tin người bán đã cung cấp.';
-
-  @override
-  String get viewCanon => 'Xem Canon →';
-
-  @override
-  String get viewNikon => 'Xem Nikon →';
-
-  @override
-  String get aiEmptyTitle => 'Không tìm thấy tin phù hợp';
-
-  @override
-  String get aiEmptyDescription =>
-      'Thử mở rộng khu vực, tăng khoảng giá hoặc mô tả sản phẩm ngắn gọn hơn.';
-
-  @override
-  String get adjustRequest => 'Điều chỉnh yêu cầu';
-
-  @override
-  String get aiErrorTitle => 'Chưa thể trả lời lúc này';
-
-  @override
-  String get aiErrorDescription =>
-      'Nội dung cuộc trò chuyện vẫn được giữ. Bạn có thể thử lại mà không cần nhập lại từ đầu.';
 
   @override
   String get retry => 'Thử lại';
@@ -1113,15 +727,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loadErrorBody => 'Kiểm tra kết nối mạng rồi thử lại nhé.';
 
   @override
-  String featureApiPending(String action) {
-    return '$action sẽ được kết nối ở bước API.';
-  }
-
-  @override
   String get createListing => 'Đăng tin';
-
-  @override
-  String get editListing => 'Chỉnh sửa tin';
 
   @override
   String get close => 'Đóng';
@@ -1130,39 +736,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get back => 'Quay lại';
 
   @override
-  String stepCount(int current, int total) {
-    return '$current/$total';
-  }
-
-  @override
-  String productPhotosCount(int count) {
-    return 'Ảnh sản phẩm · $count/10';
-  }
-
-  @override
   String get addPhotos => 'Thêm ảnh';
 
   @override
-  String get firstPhotoHint => 'Ảnh đầu là ảnh bìa · Giữ và kéo để đổi thứ tự';
-
-  @override
-  String get productName => 'Tên sản phẩm';
-
-  @override
   String get category => 'Danh mục';
-
-  @override
-  String get electronicsCamera => 'Điện tử › Máy ảnh';
-
-  @override
-  String get newCondition => 'Mới';
-
-  @override
-  String get usedCondition => 'Đã qua sử dụng';
-
-  @override
-  String get photoTip =>
-      'Mẹo: ảnh rõ, nhiều góc chụp giúp tin đăng đáng tin hơn.';
 
   @override
   String get negotiable => 'Có thể thương lượng';
@@ -1174,9 +751,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get location => 'Địa điểm';
 
   @override
-  String get contactPreference => 'Ưu tiên liên hệ';
-
-  @override
   String get phone => 'Điện thoại';
 
   @override
@@ -1184,26 +758,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Người mua và người bán tự thỏa thuận giao nhận, thanh toán.';
 
   @override
-  String get continueAction => 'Tiếp tục';
-
-  @override
   String get preview => 'Xem trước';
 
   @override
   String get publishListing => 'Đăng tin';
-
-  @override
-  String get boostListing => 'Đẩy tin';
-
-  @override
-  String get boostVisibilityTitle => 'Tăng khả năng hiển thị';
-
-  @override
-  String get boostVisibilityDescription =>
-      'Tin đăng của bạn được ưu tiên hiển thị trong thời gian đã chọn. Không đảm bảo lượt xem hoặc bán được.';
-
-  @override
-  String get selectBoostDuration => 'Chọn thời gian đẩy tin';
 
   @override
   String get boost24Hours => 'Đẩy tin 24 giờ';
@@ -1215,192 +773,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get boost7Days => 'Đẩy tin 7 ngày';
 
   @override
-  String get visible24Hours => 'Hiển thị nổi bật trong 24 giờ';
-
-  @override
-  String get visible3Days => 'Duy trì hiển thị nổi bật 3 ngày';
-
-  @override
-  String get visible7Days => 'Duy trì hiển thị nổi bật 7 ngày';
-
-  @override
-  String get boostPrice24 => '19.000 đ';
-
-  @override
-  String get boostPrice3Days => '49.000 đ';
-
-  @override
-  String get boostPrice7Days => '99.000 đ';
-
-  @override
-  String get boostDemoPriceNote =>
-      'Giá dịch vụ minh họa · bảng giá chính thức sẽ được xác nhận sau.';
-
-  @override
-  String get confirmPromotionService => 'Xác nhận dịch vụ quảng bá';
-
-  @override
-  String get currentListing => 'Tin của bạn';
-
-  @override
-  String get listingVisibilityStatus => 'Đang hiển thị · Tin của bạn';
-
-  @override
-  String get boostPackage => 'Gói đẩy tin';
-
-  @override
   String get duration => 'Thời lượng';
-
-  @override
-  String get serviceFee => 'Phí dịch vụ';
-
-  @override
-  String get totalServiceFee => 'Tổng phí dịch vụ';
-
-  @override
-  String get threeDays => '3 ngày';
-
-  @override
-  String get seventyTwoHours => '72 giờ';
-
-  @override
-  String get restoreServiceFee => 'Phí dịch vụ RoundStore';
-
-  @override
-  String get boostServiceBoundary =>
-      'Bạn đang trả phí để quảng bá tin đăng, không thanh toán cho sản phẩm. RoundStore không xử lý thanh toán mua bán.';
-
-  @override
-  String get continuePayment => 'Tiếp tục thanh toán';
-
-  @override
-  String get servicePayment => 'Thanh toán dịch vụ';
 
   @override
   String get vnpay => 'VNPay';
 
   @override
-  String get vnpayDescription => 'Thanh toán phí quảng bá tin đăng qua VNPay';
-
-  @override
-  String get confirmPayment => 'Xác nhận thanh toán';
-
-  @override
-  String get paymentResult => 'Kết quả thanh toán';
-
-  @override
-  String get paymentSuccess => 'Thanh toán thành công';
-
-  @override
-  String get boostActivatedDescription => 'Tin của bạn đã được đẩy thành công';
-
-  @override
-  String get transactionDetails => 'Chi tiết giao dịch';
-
-  @override
-  String get transactionCode => 'Mã giao dịch';
-
-  @override
-  String get transactionCodeValue => 'RST-BST-260925-0842';
-
-  @override
   String get amount => 'Số tiền';
-
-  @override
-  String get boostPeriod => 'Thời hạn đẩy tin';
-
-  @override
-  String get paymentMethod => 'Phương thức';
-
-  @override
-  String get viewListing => 'Xem tin';
-
-  @override
-  String get backToManageListings => 'Về trang quản lý tin';
-
-  @override
-  String get activeBoost => 'Đẩy tin đang hoạt động';
-
-  @override
-  String get activeBoostDescription =>
-      'Tin này đang được ưu tiên hiển thị cho đến khi hết thời hạn.';
-
-  @override
-  String get expiredBoost => 'Đẩy tin đã hết hạn';
-
-  @override
-  String get expiredBoostDescription =>
-      'Thời gian quảng bá đã kết thúc. Tin đăng vẫn tiếp tục hiển thị.';
-
-  @override
-  String get boostUnavailable => 'Không thể đẩy tin';
 
   @override
   String get boostUnavailableDescription =>
       'Chỉ tin đang hoạt động và đã được duyệt mới có thể đẩy.';
 
   @override
-  String get boostAgain => 'Đẩy tin lại';
-
-  @override
-  String get boostPaymentFailed => 'Thanh toán không thành công';
-
-  @override
-  String get boostPaymentCancelled => 'Đã hủy thanh toán';
-
-  @override
-  String get boostPaymentPending => 'Đang xác nhận phí dịch vụ';
-
-  @override
-  String get tryPaymentAgain => 'Thử thanh toán lại';
-
-  @override
-  String get manageListings => 'Quản lý tin';
-
-  @override
   String get feedsTitle => 'Bảng tin';
-
-  @override
-  String get feedsComingSoon => 'Bảng tin đang được phát triển';
-
-  @override
-  String get newListing => 'Đăng tin mới';
-
-  @override
-  String get visibleStatus => 'Đang hiển thị';
-
-  @override
-  String get pendingStatus => 'Chờ duyệt';
-
-  @override
-  String get hiddenStatus => 'Đã ẩn';
 
   @override
   String get soldStatus => 'Đã bán';
 
   @override
-  String listingStatusCount(int count, String status) {
-    return '$count $status';
-  }
-
-  @override
-  String get hideListing => 'Ẩn tin';
-
-  @override
   String get markAsSold => 'Đánh dấu đã bán';
-
-  @override
-  String get deleteListing => 'Xóa tin';
-
-  @override
-  String get showAgain => 'Hiện lại';
-
-  @override
-  String get pendingStatusNote => 'Tin đang được kiểm tra trước khi hiển thị.';
-
-  @override
-  String get hiddenStatusNote =>
-      'Tin đang ẩn, người mua không thấy trong kết quả tìm kiếm.';
 
   @override
   String get soldStatusNote =>
@@ -1408,13 +800,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get markSoldTitle => 'Đánh dấu tin đã bán?';
-
-  @override
-  String get markSoldDescription => 'Tin sẽ không còn khả dụng với người mua.';
-
-  @override
-  String get platformNoOrderPayment =>
-      'Thao tác này không tạo đơn hàng hay giao dịch. RoundStore không xử lý thanh toán.';
 
   @override
   String get cancel => 'Hủy';
@@ -1429,29 +814,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get messagesPickConversation => 'Chọn một cuộc trò chuyện';
 
   @override
-  String get listingDetailTitle => 'Chi tiết tin đăng';
-
-  @override
   String galleryPosition(int current, int total) {
     return '$current / $total';
   }
 
   @override
-  String get listingLocationMeta =>
-      '⌖ Quận 1, TP. Hồ Chí Minh · Đăng 2 giờ trước';
-
-  @override
-  String get usedGoodCondition => 'Đã qua sử dụng · Còn tốt';
-
-  @override
   String get productDescription => 'Mô tả sản phẩm';
-
-  @override
-  String get canonDescription =>
-      'Canon AE-1 hoạt động tốt, đo sáng chuẩn. Kèm lens FD 50mm f/1.8, dây đeo và bao da. Có thể xem máy trực tiếp tại Quận 1.';
-
-  @override
-  String get sellerRatingMeta => '★ 4,9 · 48 đánh giá · Phản hồi nhanh';
 
   @override
   String get similarListings => 'Tin tương tự';
@@ -1466,49 +834,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseCategoryTitle => 'Chọn danh mục';
 
   @override
-  String get categoryElectronicsTitle => 'Đồ điện tử';
-
-  @override
-  String get categoryElectronicsDesc => 'Laptop, Máy ảnh, Tai nghe,...';
-
-  @override
-  String get categoryVehiclesTitle => 'Xe cộ';
-
-  @override
-  String get categoryVehiclesDesc => 'Xe máy, Xe đạp, Ô tô, Phụ tùng,...';
-
-  @override
-  String get categoryFashionTitle => 'Thời trang';
-
-  @override
-  String get categoryFashionDesc => 'Quần áo, Giày dép, Túi xách,...';
-
-  @override
-  String get categoryHomeTitle => 'Gia dụng';
-
-  @override
-  String get categoryHomeDesc => 'Nội thất, Đèn, Đồ bếp, Trang trí,...';
-
-  @override
-  String get step1Title => 'Ảnh & Sản phẩm';
-
-  @override
-  String productPhotosInfo(int count) {
-    return 'Ảnh sản phẩm · $count/10';
-  }
-
-  @override
   String get coverImageHint =>
       'Ảnh đầu là ảnh bìa · Chạm vào ảnh để đặt làm bìa';
-
-  @override
-  String get productNameLabel => 'Tên sản phẩm';
-
-  @override
-  String get productNameMinLengthError => 'Tên sản phẩm tối thiểu 5 ký tự';
-
-  @override
-  String get categoryLabel => 'Danh mục';
 
   @override
   String get conditionLabel => 'Tình trạng';
@@ -1545,9 +872,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get priceRequiredError => 'Vui lòng nhập giá bán';
-
-  @override
-  String get sellerPersonal => 'Cá nhân';
 
   @override
   String get detailedInfoTitle => 'Thông tin chi tiết';
@@ -1764,12 +1088,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get homeGreeting => 'Chào bạn 👋';
-
-  @override
-  String get homeHeadline => 'Hôm nay bạn muốn săn gì?';
-
-  @override
   String get homeSearchHint => 'Tìm đồ cũ, đồ trao đổi...';
 
   @override
@@ -1782,16 +1100,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeAreaLocating => 'Đang định vị...';
 
   @override
-  String get homeForYouTitle => 'Dành cho bạn';
-
-  @override
-  String get homeLatestTitle => 'Tin đăng mới';
-
-  @override
   String get homeSeeAll => 'Xem tất cả';
-
-  @override
-  String get homeFeaturedTag => 'Hot';
 
   @override
   String get homeExchangeOnly => 'Chỉ trao đổi';
@@ -1841,11 +1150,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureComingSoon => 'Tính năng này đang được phát triển';
 
   @override
-  String homeGreetingName(String name) {
-    return 'Chào $name 👋';
-  }
-
-  @override
   String get homeLatestEmpty => 'Chưa có tin nào ở mục này';
 
   @override
@@ -1864,22 +1168,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeQuickWantedDesc => 'Đặt trước món bạn cần';
 
   @override
-  String get homeQuickTrustedShops => 'Shop uy tín';
-
-  @override
-  String get homeQuickTrustedShopsDesc => 'Đã xác minh, đánh giá tốt';
-
-  @override
   String get homeQuickFollowing => 'Đang theo dõi';
 
   @override
-  String get homeQuickFollowingDesc => 'Shop và người bạn theo dõi';
+  String get homeQuickFollowingDesc => 'Đối tác và người bạn theo dõi';
 
   @override
   String get homeBannerTooltip => 'Banner khuyến mãi';
-
-  @override
-  String get productDetailTitle => 'Chi tiết sản phẩm';
 
   @override
   String get productLoadErrorTitle => 'Không tải được tin đăng';
@@ -1924,12 +1219,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingStatusHidden => 'Đã ẩn';
 
   @override
-  String get productSellerTitle => 'Người bán';
-
-  @override
-  String get productSellerVerified => 'Đã xác minh';
-
-  @override
   String get productSellerNoReviews => 'Chưa có đánh giá';
 
   @override
@@ -1968,16 +1257,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productMakeOffer => 'Trả giá';
 
   @override
-  String get productBuyNow => 'Mua ngay';
-
-  @override
-  String get productProposeExchange => 'Đề nghị đổi';
-
-  @override
   String get productEditListing => 'Sửa tin';
 
   @override
-  String get productBoost => 'Đẩy tin';
+  String get productBoost => 'Bán nhanh hơn';
 
   @override
   String get productOfferTitle => 'Trả giá với người bán';
@@ -1994,31 +1277,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productOfferAmountHint => 'Nhập số tiền';
 
   @override
-  String get productOfferInvalid => 'Nhập số tiền lớn hơn 0';
-
-  @override
   String get productOfferTooHigh =>
       'Giá đề nghị không được cao hơn giá đang bán';
-
-  @override
-  String get productOfferSubmit => 'Gửi đề nghị';
-
-  @override
-  String get productOfferSent =>
-      'Đã gửi đề nghị, tiếp tục trao đổi với người bán tại đây.';
-
-  @override
-  String productOfferBelow(String percent, String difference) {
-    return 'Thấp hơn giá gốc $percent (-$difference)';
-  }
-
-  @override
-  String productOfferAbove(String percent, String difference) {
-    return 'Cao hơn giá gốc $percent (+$difference)';
-  }
-
-  @override
-  String get productOfferEqual => 'Bằng giá gốc';
 
   @override
   String get productLiveTitle => 'Tin vừa được cập nhật';
@@ -2042,10 +1302,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productLiveInfo => 'Người bán vừa sửa thông tin tin đăng.';
-
-  @override
-  String get productBuySent =>
-      'Đã gửi yêu cầu mua, người bán sẽ phản hồi qua tin nhắn.';
 
   @override
   String get productActionFailed => 'Gửi chưa được, vui lòng thử lại.';
@@ -2072,9 +1328,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nearbyRelocate => 'Cập nhật vị trí';
 
   @override
-  String get nearbyFilters => 'Bộ lọc';
-
-  @override
   String nearbyRadiusChip(String distance) {
     return 'Trong $distance';
   }
@@ -2092,9 +1345,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingDealExchange => 'Trao đổi';
-
-  @override
-  String get listingSortTitle => 'Sắp xếp theo';
 
   @override
   String get listingSortNearest => 'Gần nhất';
@@ -2205,62 +1455,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchEndOfList => 'Bạn đã xem hết kết quả';
 
   @override
-  String get searchShopsSection => 'Cửa hàng';
-
-  @override
-  String get searchUsersSection => 'Người dùng';
-
-  @override
-  String searchShopSubtitle(int followers, int listings) {
-    return '$followers người theo dõi · $listings tin đang bán';
-  }
-
-  @override
   String searchUserSubtitle(String username, int listings) {
     return '@$username · $listings tin đang bán';
   }
-
-  @override
-  String get searchUserHasShop => 'Có cửa hàng uy tín';
-
-  @override
-  String get searchShopStripTitle => 'Cửa hàng phù hợp';
-
-  @override
-  String searchShopsEmpty(String query) {
-    return 'Không có cửa hàng nào khớp “$query”';
-  }
-
-  @override
-  String searchUsersEmpty(String query) {
-    return 'Không có người dùng nào khớp “$query”';
-  }
-
-  @override
-  String get searchAccountsEmptyBody =>
-      'Thử gõ đúng tên, hoặc gõ @ trước username nhé.';
-
-  @override
-  String get areaSearchHint => 'Tìm phường/xã, tỉnh/thành...';
-
-  @override
-  String get areaMyLocationSubtitle => 'Dùng vị trí GPS hiện tại của bạn';
-
-  @override
-  String get areaRecentTitle => 'Khu vực đã chọn gần đây';
-
-  @override
-  String get areaWholeProvince => 'Toàn tỉnh/thành phố';
-
-  @override
-  String get areaNoResultsTitle => 'Không tìm thấy khu vực';
-
-  @override
-  String get areaNoResultsBody =>
-      'Thử gõ tên phường/xã hoặc tỉnh/thành khác nhé.';
-
-  @override
-  String get areaSearchErrorTitle => 'Chưa tìm được khu vực';
 
   @override
   String get listingFilterTitle => 'Bộ lọc';
@@ -2345,9 +1542,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String priceMillions(String value) {
     return '$value triệu';
   }
-
-  @override
-  String get categoryDetailSearch => 'Tìm kiếm';
 
   @override
   String get categoryDetailEmptyTitle => 'Danh mục này chưa có tin nào';
@@ -2646,245 +1840,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get areaNationwide => 'Toàn quốc';
 
   @override
-  String get areaNationwideSubtitle =>
-      'Không giới hạn khu vực, tin ở đâu cũng báo';
-
-  @override
-  String get trustedShopsTitle => 'Shop uy tín';
-
-  @override
-  String get trustedShopsSubtitle => 'Gian hàng chính hãng đã xác minh';
-
-  @override
-  String get trustedShopsAllCategories => 'Tất cả';
-
-  @override
-  String get trustedShopsOfficialTitle => 'Thương hiệu chính hãng';
-
-  @override
-  String get trustedShopsCertifiedTitle => 'Shop được RoundStore chứng nhận';
-
-  @override
-  String get trustedShopsShowcaseTitle => 'Sản phẩm theo nhãn hàng';
-
-  @override
-  String get trustedShopsShowcaseSubtitle =>
-      'Nổi bật từ các shop được theo dõi nhiều nhất';
-
-  @override
-  String get trustedShopsViewShop => 'Xem shop';
-
-  @override
-  String get trustedShopsAllProductsTitle => 'Tất cả sản phẩm';
-
-  @override
-  String get trustedShopsAllProductsSubtitle => 'Từ mọi shop đã xác minh';
-
-  @override
-  String get trustedShopsEndOfList => 'Bạn đã xem hết sản phẩm của shop uy tín';
-
-  @override
-  String get trustedShopsEmptyTitle => 'Chưa có shop uy tín trong mục này';
-
-  @override
-  String get trustedShopsEmptyBody =>
-      'Khi có shop được xác minh bán mặt hàng này, shop sẽ hiện ở đây.';
-
-  @override
-  String get trustedShopsLoadErrorTitle => 'Chưa tải được shop uy tín';
-
-  @override
-  String get trustedShopsFamousTitle => 'Thương hiệu nổi tiếng';
-
-  @override
-  String get trustedShopsFamousSubtitle =>
-      'Gian hàng chính hãng của các thương hiệu lớn';
-
-  @override
-  String get trustedShopsNewReleasesTitle => 'Siêu phẩm mới ra mắt';
-
-  @override
-  String get trustedShopsNewReleasesSubtitle =>
-      'Sản phẩm vừa ra mắt từ các thương hiệu lớn';
-
-  @override
-  String get trustedShopsNewReleaseTag => 'Mới ra mắt';
-
-  @override
-  String trustedShopsLaunchedDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ra mắt $count ngày trước',
-      zero: 'Ra mắt hôm nay',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trustedShopsNewShopsTitle => 'Cửa hàng mới';
-
-  @override
-  String get trustedShopsNewShopsSubtitle =>
-      'Shop vừa được RoundStore xác minh';
-
-  @override
-  String get trustedShopsNavFamous => 'Thương hiệu';
-
-  @override
-  String get trustedShopsNavNewReleases => 'Mới ra mắt';
-
-  @override
-  String get trustedShopsNavNewShops => 'Cửa hàng mới';
-
-  @override
-  String get trustedShopsNavShowcases => 'Theo nhãn hàng';
-
-  @override
-  String get trustedShopsNavAll => 'Tất cả sản phẩm';
-
-  @override
-  String get trustedShopsSeeAll => 'Xem tất cả';
-
-  @override
-  String get shopDetailEventsTitle => 'Sự kiện của shop';
-
-  @override
-  String get shopDetailEventsSubtitle => 'Ưu đãi đã được RoundStore duyệt';
-
-  @override
-  String get shopVerificationOfficial => 'Chính hãng';
-
-  @override
-  String get shopVerificationCertified => 'Đã chứng nhận';
-
-  @override
-  String get shopVerificationOfficialDesc =>
-      'Shop gốc của nhãn hàng hoặc nhà phân phối được uỷ quyền, hàng chính hãng có bảo hành.';
-
-  @override
-  String get shopVerificationCertifiedDesc =>
-      'RoundStore đã kiểm tra giấy phép kinh doanh, địa chỉ và lịch sử giao dịch trước khi cấp chứng nhận.';
-
-  @override
-  String get shopVerificationSheetTitle => 'Về shop đã xác minh';
-
-  @override
-  String get shopVerificationSheetSubtitle =>
-      'Chỉ shop đạt một trong hai mức sau mới hiện ở Shop uy tín';
-
-  @override
-  String get shopVerificationSheetNote =>
-      'RoundStore rà soát định kỳ và thu hồi chứng nhận nếu shop vi phạm quy định hoặc bị khiếu nại nhiều lần.';
-
-  @override
-  String get shopCertificateTitle => 'Chứng nhận của shop';
-
-  @override
-  String get shopCertificateCode => 'Mã chứng nhận';
-
-  @override
-  String get shopVerifiedSince => 'Ngày xác minh';
-
-  @override
-  String shopVerifiedSinceShort(String date) {
-    return 'Xác minh $date';
-  }
-
-  @override
-  String get shopFollow => 'Theo dõi';
-
-  @override
-  String get shopMessage => 'Nhắn tin với shop';
-
-  @override
-  String get shopMessageFailed =>
-      'Chưa mở được cuộc trò chuyện, vui lòng thử lại.';
-
-  @override
-  String get shopFollowing => 'Đang theo dõi';
-
-  @override
-  String shopFollowerCount(String count) {
-    return '$count theo dõi';
-  }
-
-  @override
-  String shopListingCount(int count) {
-    return '$count sản phẩm';
-  }
-
-  @override
-  String shopRatingCount(String count) {
-    return '$count đánh giá';
-  }
-
-  @override
-  String get shopFollowersLabel => 'Người theo dõi';
-
-  @override
-  String get shopProductsLabel => 'Sản phẩm';
-
-  @override
-  String shopWeekday(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      '1': 'Thứ Hai',
-      '2': 'Thứ Ba',
-      '3': 'Thứ Tư',
-      '4': 'Thứ Năm',
-      '5': 'Thứ Sáu',
-      '6': 'Thứ Bảy',
-      'other': 'Chủ nhật',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String shopOpenNow(String time) {
-    return 'Đang mở cửa · Đóng lúc $time';
-  }
-
-  @override
-  String shopOpensToday(String time) {
-    return 'Đã đóng cửa · Mở lúc $time';
-  }
-
-  @override
-  String shopOpensOn(String time, String day) {
-    return 'Đã đóng cửa · Mở lúc $time $day';
-  }
-
-  @override
-  String get shopDescriptionMore => 'Xem thêm';
-
-  @override
-  String get shopDescriptionLess => 'Thu gọn';
-
-  @override
-  String get shopDetailProductsTitle => 'Sản phẩm đang bán';
-
-  @override
-  String get shopDetailEmptyTitle => 'Shop chưa có sản phẩm';
-
-  @override
-  String get shopDetailEmptyBody =>
-      'Theo dõi shop để biết ngay khi có sản phẩm mới.';
-
-  @override
-  String get shopDetailEndOfList => 'Bạn đã xem hết sản phẩm của shop';
-
-  @override
-  String get shopDetailLoadErrorTitle => 'Chưa tải được trang shop';
-
-  @override
-  String get postingQuotaPersonalTitle => 'Lượt đăng tin';
-
-  @override
-  String postingQuotaBannerMessage(int min, int max, int days) {
-    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ. Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục.';
-  }
-
-  @override
   String get postingRulesAction => 'Xem quy định';
 
   @override
@@ -2896,9 +1851,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String postingQuotaFull(int limit) {
     return 'Đã dùng hết $limit lượt';
   }
-
-  @override
-  String get postingQuotaLastSlot => 'Còn 1 lượt đăng';
 
   @override
   String postingQuotaRemainingInCategory(int remaining, int limit) {
@@ -2917,22 +1869,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingLimitWaysTitle => 'Cách có thêm lượt đăng';
 
   @override
-  String get postingLimitTipSold =>
-      'Đánh dấu đã bán không trả lượt đăng trong kỳ.';
-
-  @override
-  String get postingLimitTipHide =>
-      'Ẩn tin không trả lượt. Hiện lại tin đã ẩn không tốn thêm lượt.';
-
-  @override
-  String postingLimitTipExpire(int days) {
-    return 'Tin hết hạn sau $days ngày tự ẩn; kích hoạt lại tính như đăng mới.';
-  }
-
-  @override
-  String get manageMyListings => 'Quản lý tin đăng';
-
-  @override
   String get chooseAnotherCategory => 'Chọn mục khác';
 
   @override
@@ -2943,41 +1879,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Áp dụng theo nhóm mặt hàng và gói Business';
 
   @override
-  String postingRuleLimit(int min, int max) {
-    return 'Mỗi nhóm mặt hàng có $min đến $max lượt miễn phí mỗi kỳ, tùy gói Business. Lượt được cấp mỗi tháng hoặc mỗi quý theo giờ Việt Nam.';
-  }
-
-  @override
-  String get postingRuleCounted =>
-      'Mỗi lần gửi đăng trong kỳ tốn 1 lượt. Tin bị từ chối được trả lượt; tin trả xu không chiếm lượt.';
-
-  @override
-  String postingRuleDuration(int days) {
-    return 'Thời hạn hiển thị cơ bản là $days ngày, tùy chuyên mục, tính từ khi được duyệt. Tin hẹn lịch tính từ giờ hiển thị hoặc lúc duyệt nếu duyệt muộn hơn.';
-  }
-
-  @override
-  String get postingRuleFree =>
-      'Đăng miễn phí trong hạn mức của nhóm; hết lượt có thể đăng thêm bằng xu. Mỗi tin được duyệt trước khi hiển thị.';
-
-  @override
   String get postingRulePersonalUse =>
-      'Cả tài khoản Personal và Shop Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
-
-  @override
-  String postingRuleBusiness(int limit) {
-    return 'Nâng gói Business để có thêm lượt đăng theo từng nhóm mặt hàng.';
-  }
-
-  @override
-  String homeGreetingPro(String name) {
-    return 'Chào người bán $name 👋';
-  }
-
-  @override
-  String homeGreetingShop(String name) {
-    return 'Chào chủ shop $name 👋';
-  }
+      'Cả tài khoản Personal và Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
 
   @override
   String get planPersonal => 'Cá nhân';
@@ -3005,185 +1908,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickActionPost => 'Đăng tin';
 
   @override
-  String get quickActionPoster => 'Poster shop';
+  String get quickActionPoster => 'Poster';
 
   @override
   String get quickActionBoost => 'Đẩy tin';
 
   @override
   String get quickActionStats => 'Thống kê';
-
-  @override
-  String get quickActionShopManage => 'Quản lý shop';
-
-  @override
-  String get trustedShopsFamousEyebrow => 'Chính hãng';
-
-  @override
-  String get trustedShopsNewReleasesEyebrow => 'Vừa ra mắt';
-
-  @override
-  String get trustedShopsNewShopsEyebrow => 'Mới xác minh';
-
-  @override
-  String get trustedShopsShowcaseEyebrow => 'Theo nhãn hàng';
-
-  @override
-  String get trustedShopsAllProductsEyebrow => 'Khám phá';
-
-  @override
-  String get feedsComposePrompt =>
-      'Bạn đang nghĩ gì? Khoe món đồ hay hỏi cộng đồng';
-
-  @override
-  String get postAudienceTitle => 'Ai được xem bài này?';
-
-  @override
-  String get postAudienceEveryone => 'Mọi người';
-
-  @override
-  String get postAudienceEveryoneDesc => 'Ai trên RoundStore cũng xem được';
-
-  @override
-  String get postAudienceFollowers => 'Người theo dõi';
-
-  @override
-  String get postAudienceFollowersDesc => 'Chỉ người đang theo dõi bạn';
-
-  @override
-  String get postAudienceOnlyMe => 'Chỉ mình tôi';
-
-  @override
-  String get postAudienceOnlyMeDesc => 'Lưu riêng trên trang của bạn';
-
-  @override
-  String get postComposerSubmit => 'Đăng';
-
-  @override
-  String get postComposerHint =>
-      'Khoe món đồ, chia sẻ kinh nghiệm hay hỏi cộng đồng...';
-
-  @override
-  String get postComposerRemovePhoto => 'Bỏ ảnh';
-
-  @override
-  String get postComposerCover => 'Ảnh bìa';
-
-  @override
-  String get postComposerListingTag => 'Tin đăng của bạn';
-
-  @override
-  String get postComposerRemoveAttachment => 'Bỏ';
-
-  @override
-  String postComposerWithOne(String name) {
-    return 'Cùng $name';
-  }
-
-  @override
-  String postComposerWithMany(String name, int count) {
-    return 'Cùng $name và $count người khác';
-  }
-
-  @override
-  String get postComposerBackground => 'Nền màu';
-
-  @override
-  String get postComposerBackgroundDisabled =>
-      'Nền màu chỉ dùng cho bài ngắn, chưa có ảnh';
-
-  @override
-  String get postComposerNoBackground => 'Không dùng nền';
-
-  @override
-  String get postComposerAttachListing => 'Gắn tin đăng';
-
-  @override
-  String get postComposerAttachListingHint =>
-      'Hiện một tin đăng của bạn trong bài viết';
-
-  @override
-  String get postComposerTopic => 'Chủ đề';
-
-  @override
-  String get postComposerTopicHint => 'Giúp đúng người tìm thấy bài của bạn';
-
-  @override
-  String get postComposerTagFriends => 'Gắn thẻ';
-
-  @override
-  String get postComposerTagFriendsHint => 'Những người bạn đang theo dõi';
-
-  @override
-  String postComposerTaggedCount(int count) {
-    return 'Đã gắn $count người';
-  }
-
-  @override
-  String get postComposerEmoji => 'Biểu cảm';
-
-  @override
-  String get postComposerPhoto => 'Ảnh';
-
-  @override
-  String get postComposerVideo => 'Video';
-
-  @override
-  String get postComposerLink => 'Liên kết';
-
-  @override
-  String get postComposerLinkHint => 'Dán đường dẫn trang web muốn chia sẻ';
-
-  @override
-  String get postComposerLinkInvalid => 'Liên kết chưa đúng';
-
-  @override
-  String get postComposerLocation => 'Vị trí';
-
-  @override
-  String get postComposerTakePhoto => 'Chụp ảnh';
-
-  @override
-  String get postComposerOpenGallery => 'Thư viện';
-
-  @override
-  String get postComposerDone => 'Xong';
-
-  @override
-  String get postComposerLoadError =>
-      'Chưa tải được tuỳ chọn bài viết, đang thử lại';
-
-  @override
-  String get postComposerDiscardTitle => 'Bỏ bài viết này?';
-
-  @override
-  String get postComposerDiscardMessage =>
-      'Nội dung bạn vừa viết sẽ không được lưu';
-
-  @override
-  String get postComposerKeepEditing => 'Tiếp tục viết';
-
-  @override
-  String get postComposerDiscard => 'Bỏ bài viết';
-
-  @override
-  String postComposerPhotoLimit(int count) {
-    return 'Mỗi bài tối đa $count ảnh';
-  }
-
-  @override
-  String get postComposerPhotoPermission =>
-      'RoundStore cần quyền truy cập ảnh. Vui lòng bật trong Cài đặt.';
-
-  @override
-  String get postComposerNoListings =>
-      'Bạn chưa có tin đăng nào đang hiển thị để gắn';
-
-  @override
-  String get postComposerError => 'Chưa đăng được bài, vui lòng thử lại';
-
-  @override
-  String get postComposerPosted => 'Bài viết đã lên Bảng tin';
 
   @override
   String get authSessionExpired =>
@@ -3402,24 +2133,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditTopupAction => 'Nạp xu';
 
   @override
-  String get creditUsesTitle => 'Dùng xu để';
-
-  @override
-  String get creditUsePostMore => 'Đăng thêm tin';
-
-  @override
-  String get creditUseBoost => 'Đẩy tin';
-
-  @override
-  String get creditUseUpgrade => 'Nâng gói';
-
-  @override
-  String get creditRecentTitle => 'Giao dịch gần đây';
-
-  @override
-  String get creditSeeAll => 'Xem tất cả';
-
-  @override
   String get creditEmptyHistory => 'Chưa có giao dịch xu nào';
 
   @override
@@ -3510,13 +2223,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditPayMethodTitle => 'Cách thanh toán';
 
   @override
-  String get creditMethodZalopay => 'ZaloPay';
-
-  @override
-  String get creditMethodZalopayDesc =>
-      'Ví ZaloPay, thẻ ATM nội địa hoặc thẻ quốc tế.';
-
-  @override
   String get creditMethodVietqr => 'Chuyển khoản VietQR';
 
   @override
@@ -3536,41 +2242,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get creditPayZalopayTitle => 'Thanh toán ZaloPay';
-
-  @override
-  String get creditPayBankTitle => 'Chuyển khoản';
+  String get creditPayBankTitle => 'Chuyển khoản VietQR';
 
   @override
   String get creditOrderCode => 'Mã đơn';
-
-  @override
-  String get creditGatewayNotConnected =>
-      'Đang bỏ qua cổng ZaloPay (chế độ debug hoặc máy chủ chưa có khoá). Dùng các nút bên dưới để giả lập kết quả.';
-
-  @override
-  String get creditOpenGateway => 'Mở trang thanh toán ZaloPay';
-
-  @override
-  String get creditGatewayOpenFailed =>
-      'Không mở được ZaloPay. Hãy cài app ZaloPay hoặc trình duyệt rồi bấm nút để thử lại.';
-
-  @override
-  String get creditGatewayOpening => 'Đang chuyển sang ZaloPay...';
-
-  @override
-  String get creditZaloPayNotInstalled =>
-      'Máy chưa cài app ZaloPay (bản thử: ZaloPay sandbox). Cài app rồi bấm Mở ZaloPay, hoặc trả trên trang web của ZaloPay.';
-
-  @override
-  String get creditOpenZaloPayApp => 'Mở app ZaloPay';
-
-  @override
-  String get creditOpenGatewayWeb => 'Trả trên trang web ZaloPay';
-
-  @override
-  String get creditWaitingGateway =>
-      'Thanh toán xong trên trang ZaloPay rồi quay lại đây, xu sẽ tự cập nhật.';
 
   @override
   String get creditSimulateTitle =>
@@ -3664,10 +2339,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditErrorGeneric => 'Không thực hiện được, vui lòng thử lại.';
 
   @override
-  String get creditErrorCancelUnconfirmed =>
-      'Chưa huỷ được vì ZaloPay chưa xác nhận đơn này đã trả hay chưa. Thử lại sau ít phút. Nếu bạn đã trả, xu sẽ được cộng.';
-
-  @override
   String get creditPackagesError => 'Không tải được gói nạp';
 
   @override
@@ -3719,22 +2390,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postingFreeWaysTitle => 'Hoặc chờ thêm lượt miễn phí';
 
   @override
-  String postingQuotaTotalUsage(int used, int limit) {
-    return 'Đã dùng $used/$limit lượt miễn phí trong kỳ';
-  }
-
-  @override
   String postingQuotaPaidHint(int credits) {
     return 'Hết lượt? Đăng thêm bằng xu, từ $credits xu một tin.';
   }
-
-  @override
-  String accExpiresIn(int days) {
-    return 'Còn $days ngày';
-  }
-
-  @override
-  String get accExpired => 'Hết hạn';
 
   @override
   String get accReactivate => 'Kích hoạt lại';
@@ -3746,22 +2404,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accExtend => 'Gia hạn tin';
 
   @override
-  String accExtendMessage(int days, int credits) {
-    return 'Tin hiển thị thêm $days ngày với $credits xu. Xu bị trừ ngay, không cần duyệt lại.';
-  }
-
-  @override
   String accExtendPay(int credits) {
     return 'Gia hạn · $credits xu';
   }
-
-  @override
-  String accExtendTooEarly(int days) {
-    return 'Gia hạn được khi tin còn tối đa $days ngày.';
-  }
-
-  @override
-  String get accExtended => 'Đã gia hạn tin';
 
   @override
   String postingPayReactivate(int credits) {
@@ -3872,65 +2517,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get plansFree => 'Miễn phí';
-
-  @override
-  String get plansPersonalBenefitFree =>
-      'Lượt đăng miễn phí theo nhóm mặt hàng, cấp mỗi tháng hoặc quý';
-
-  @override
-  String get plansPersonalBenefitPay => 'Hết lượt thì đăng thêm bằng xu';
-
-  @override
-  String plansPrice(int price) {
-    return '$price xu / tháng';
-  }
-
-  @override
-  String plansBenefitActive(int count) {
-    return 'Lượt đăng được cấp theo nhóm mặt hàng mỗi tháng hoặc mỗi quý';
-  }
-
-  @override
-  String plansBenefitDaily(int count) {
-    return 'Tối đa $count tin gửi đăng mỗi ngày';
-  }
-
-  @override
-  String plansBenefitDrafts(int count) {
-    return 'Giữ $count tin nháp';
-  }
-
-  @override
-  String plansBenefitBoosts(int count) {
-    return 'Giá Bump theo nhóm ngành và ưu đãi gói Business';
-  }
-
-  @override
-  String plansBenefitBoostDiscount(int percent) {
-    return 'Giảm $percent% giá Bump';
-  }
-
-  @override
-  String get plansBenefitPriority => 'Ưu đãi dịch vụ theo gói Business';
-
-  @override
-  String get plansTaglinePersonal => 'Lượt đăng miễn phí theo nhóm mặt hàng';
-
-  @override
-  String get plansTaglineBasic => 'Cho người bán thường xuyên';
-
-  @override
-  String get plansTaglineShop =>
-      'Hạn mức và ưu đãi cao nhất trong gói Business';
-
-  @override
-  String get plansPriceUnit => 'xu / tháng';
-
-  @override
-  String get plansFreeForever => 'Miễn phí mãi mãi';
-
-  @override
   String get plansBuy => 'Mua gói';
 
   @override
@@ -3963,12 +2549,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get plansCheckoutUntil => 'Dùng đến';
-
-  @override
-  String get plansCheckoutCategory => 'Phạm vi áp dụng';
-
-  @override
-  String get plansCheckoutCategoryHint => 'Mọi ngành và nhóm mặt hàng.';
 
   @override
   String plansCredits(int count) {
@@ -4007,10 +2587,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureAction => 'Lên Spotlight';
 
   @override
-  String get featureSheetMessage =>
-      'Tin hiện ở mục Spotlight trên trang chủ và đầu trang chuyên mục, xếp trên các tin khác trong suốt thời gian đã chọn.';
-
-  @override
   String featureDays(int days) {
     return '$days ngày';
   }
@@ -4027,10 +2603,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String featureRunning(String date) {
     return 'Tin đang ở Spotlight đến $date.';
   }
-
-  @override
-  String get featureUnavailable =>
-      'Chỉ tin đang hiển thị mới lên được Spotlight.';
 
   @override
   String get featureNoOptions => 'Hiện chưa có gói Spotlight nào đang bán.';
@@ -4220,9 +2792,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get promoHistoryTitle => 'Lượt quảng bá gần đây';
 
   @override
-  String get promoHistoryEmpty => 'Tin này chưa được quảng bá lần nào.';
-
-  @override
   String promoHistoryFeature(int days) {
     return 'Spotlight $days ngày';
   }
@@ -4240,13 +2809,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String promoBalanceAfter(int left) {
     return 'Ví còn $left xu sau khi trả.';
   }
-
-  @override
-  String get promoPickTitle => 'Chọn tin để quảng bá';
-
-  @override
-  String get promoPickSubtitle =>
-      'Chỉ tin đang hiển thị mới đẩy hoặc lên Spotlight được';
 
   @override
   String get promoPickEmpty => 'Bạn chưa có tin nào đang hiển thị.';
@@ -4326,18 +2888,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insTitle => 'Thống kê';
 
   @override
-  String insRangeDays(int days) {
-    return '$days ngày';
-  }
-
-  @override
   String get insViews => 'Lượt xem';
-
-  @override
-  String get insSaves => 'Lượt lưu tin';
-
-  @override
-  String get insChats => 'Người nhắn tin';
 
   @override
   String insUp(int percent) {
@@ -4353,122 +2904,55 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insSame => 'Bằng kỳ trước';
 
   @override
-  String get insNew => 'Kỳ trước chưa có';
-
-  @override
   String get insChartTitle => 'Lượt xem theo ngày';
-
-  @override
-  String get insChartEmpty => 'Chưa có lượt xem nào trong khoảng này.';
-
-  @override
-  String insChartDay(String date, int views, int saves) {
-    return '$date: $views lượt xem · $saves lượt lưu';
-  }
 
   @override
   String get insChartHint => 'Chạm vào cột để xem từng ngày';
 
   @override
-  String get insListingsTitle => 'Tin đăng';
-
-  @override
-  String get insActive => 'Đang bán';
-
-  @override
-  String get insPending => 'Chờ duyệt';
-
-  @override
-  String get insHidden => 'Đã ẩn';
-
-  @override
-  String get insSold => 'Đã bán';
-
-  @override
   String get insTopTitle => 'Tin được xem nhiều';
-
-  @override
-  String insTopStats(int views, int saves) {
-    return '$views lượt xem · $saves lượt lưu';
-  }
 
   @override
   String get insTopEmpty => 'Chưa có tin nào đang hiển thị.';
 
   @override
-  String get insTipsTitle => 'Gợi ý';
-
-  @override
-  String insTipBoost(String title) {
-    return '\"$title\" đang được xem nhiều nhất. Đẩy tin để giữ ở đầu danh sách.';
-  }
-
-  @override
-  String insTipExpiring(int count) {
-    return '$count tin sắp hết hạn trong 7 ngày. Gia hạn để tin không bị ẩn.';
-  }
-
-  @override
-  String get insTipNoViews =>
-      'Tin chưa có lượt xem: thêm ảnh rõ, tiêu đề cụ thể và giá hợp lý để dễ được chú ý hơn.';
-
-  @override
-  String insPromotions(int boosts, int features) {
-    return 'Trong kỳ: $boosts lượt đẩy · $features lượt Spotlight';
-  }
-
-  @override
   String get insLoadError => 'Không tải được thống kê';
 
   @override
-  String get insViewsNote => 'Lượt xem theo ngày được ghi từ 11/11/2026.';
+  String get spTitle => 'Poster Đối tác';
 
   @override
-  String get spTitle => 'Poster shop';
-
-  @override
-  String get spCreate => 'Tạo poster';
+  String get spCreate => 'Thuê poster';
 
   @override
   String get spLoadError => 'Không tải được poster';
 
   @override
-  String get spNoShopTitle => 'Bạn chưa có trang shop';
-
-  @override
-  String get spNoShopBody =>
-      'Poster hiện ở trang shop và trang Shop uy tín, nên cần có trang shop trước.';
-
-  @override
-  String get spPartnerTitle => 'Poster dành cho Shop Professional';
+  String get spPartnerTitle => 'Poster dành cho Đối tác RoundStore';
 
   @override
   String get spPartnerBody =>
-      'Kích hoạt hoặc gia hạn Shop Professional để gửi poster. Poster đã duyệt vẫn chạy đến hết lịch.';
+      'Đăng ký Đối tác RoundStore để thuê poster trên banner trang chủ. Poster đã duyệt vẫn chạy hết lịch.';
 
   @override
   String get spSlots => 'Poster cùng lúc';
 
   @override
-  String get spMonthly => 'Đã gửi tháng này';
-
-  @override
-  String get spUnverified =>
-      'Shop chưa được xác minh nên poster đã duyệt chỉ hiện ở trang shop, chưa lên trang Shop uy tín.';
+  String get spMonthly => 'Đã thuê tháng này';
 
   @override
   String spCooldown(String date) {
-    return 'Bạn bị tạm khóa gửi poster đến $date vì poster bị từ chối nhiều lần.';
+    return 'Bạn bị tạm khóa thuê poster đến $date vì poster bị từ chối nhiều lần.';
   }
 
   @override
-  String spRules(int min, int max) {
-    return 'Ảnh 1200×600 (tỉ lệ 2:1), chạy $min đến $max ngày. Admin duyệt trong khoảng 24 giờ.';
+  String spRules(int slots) {
+    return 'Ảnh 1200×600 (tỉ lệ 2:1). Trang chủ có $slots chỗ poster, ai đặt trước giữ chỗ trước. Xu được giữ khi gửi và chỉ tính khi admin duyệt; bị từ chối hoặc hủy trước ngày chạy thì hoàn đủ.';
   }
 
   @override
   String spMonthlyFull(int limit) {
-    return 'Bạn đã gửi đủ $limit poster của tháng này.';
+    return 'Bạn đã thuê đủ $limit poster của tháng này.';
   }
 
   @override
@@ -4497,18 +2981,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spEmptyBody =>
-      'Tạo poster đầu tiên để quảng bá chương trình của shop.';
+      'Thuê poster đầu tiên để quảng bá chương trình của bạn trên trang chủ.';
 
   @override
   String get spEmptyFilter => 'Không có poster nào ở mục này.';
 
   @override
-  String spDates(String start, String end, int days) {
-    return '$start – $end · $days ngày';
+  String spDates(String start, String end, int days, int price) {
+    return '$start – $end · $days ngày · $price xu';
   }
-
-  @override
-  String get spOpensShop => 'Bấm vào mở trang shop';
 
   @override
   String spOpensListing(String title) {
@@ -4527,7 +3008,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spReasonMisleadingPrice => 'Giá hoặc ưu đãi gây hiểu lầm';
 
   @override
-  String get spReasonBrandMisuse => 'Dùng logo, thương hiệu không thuộc shop';
+  String get spReasonBrandMisuse =>
+      'Dùng logo, thương hiệu không thuộc Đối tác';
 
   @override
   String get spReasonProhibited => 'Nội dung bị cấm';
@@ -4542,25 +3024,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spEdit => 'Sửa';
 
   @override
-  String get spResubmit => 'Sửa và gửi lại';
-
-  @override
   String get spStop => 'Dừng';
 
   @override
-  String get spCancel => 'Hủy gửi';
+  String get spCancel => 'Hủy và hoàn xu';
 
   @override
   String get spStopTitle => 'Dừng poster này?';
 
   @override
-  String get spStopBody => 'Poster ngừng hiện ngay và không chạy lại được.';
+  String get spStopBody =>
+      'Poster ngừng hiện ngay, không chạy lại được và không hoàn xu.';
 
   @override
-  String get spCancelTitle => 'Hủy poster đang chờ duyệt?';
+  String get spCancelTitle => 'Hủy poster chưa chạy?';
 
   @override
-  String get spCancelBody => 'Lượt gửi trong tháng không được hoàn lại.';
+  String spCancelBody(int price) {
+    return 'Poster chưa chạy nên bạn được hoàn đủ $price xu và nhả chỗ trang chủ.';
+  }
 
   @override
   String get spConfirmStop => 'Dừng poster';
@@ -4575,10 +3057,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spStopped => 'Đã dừng poster';
 
   @override
-  String get spNewTitle => 'Tạo poster';
+  String get spNewTitle => 'Thuê poster';
 
   @override
-  String get spEditTitle => 'Sửa poster';
+  String get spEditTitle => 'Sửa poster chờ duyệt';
 
   @override
   String get spImage => 'Ảnh poster';
@@ -4613,16 +3095,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spOpens => 'Khi bấm vào poster';
 
   @override
-  String get spOpenShop => 'Mở trang shop';
-
-  @override
   String get spOpenListing => 'Mở một tin';
 
   @override
   String get spChooseListing => 'Chọn tin';
 
   @override
-  String get spNoListings => 'Shop chưa có tin nào đang bán.';
+  String get spNoListings => 'Bạn chưa có tin nào đang bán.';
 
   @override
   String get spListingRequired => 'Hãy chọn tin.';
@@ -4637,45 +3116,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spStartOn => 'Chọn ngày';
 
   @override
-  String get spDuration => 'Thời gian chạy';
-
-  @override
-  String spDays(int days) {
-    return '$days ngày';
-  }
-
-  @override
   String spEndsOn(String date) {
     return 'Kết thúc khoảng $date';
   }
 
   @override
-  String get spEditRunningNote =>
-      'Poster đang chạy sẽ tạm ẩn cho tới khi admin duyệt lại.';
-
-  @override
-  String get spSubmit => 'Gửi duyệt';
-
-  @override
   String get spSubmitted =>
-      'Đã gửi poster, admin sẽ duyệt trong khoảng 24 giờ.';
+      'Đã gửi poster và giữ xu, admin sẽ duyệt trong khoảng 24 giờ.';
 
   @override
   String get spErrSlotFull =>
-      'Khung giờ này đã đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc dừng một poster.';
+      'Banner trang chủ đã kín chỗ trong khung này. Hãy chọn ngày khác.';
 
   @override
-  String get spErrMonthly => 'Bạn đã gửi đủ số poster của tháng này.';
+  String get spErrMonthly => 'Bạn đã thuê đủ số poster của tháng này.';
 
   @override
-  String get spErrCooldown => 'Bạn đang bị tạm khóa gửi poster.';
+  String get spErrCooldown => 'Bạn đang bị tạm khóa thuê poster.';
 
   @override
   String get spErrPartner =>
-      'Bạn cần Shop Professional đang dùng thử hoặc còn hạn để gửi poster.';
-
-  @override
-  String get spErrShop => 'Bạn cần có trang shop để đăng poster.';
+      'Chỉ Đối tác RoundStore còn hiệu lực mới thuê được poster.';
 
   @override
   String get spErrListing => 'Tin này không còn bán, hãy chọn tin khác.';
@@ -4687,13 +3148,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spErrImage => 'Tải ảnh thất bại, hãy thử ảnh khác.';
 
   @override
-  String get spErrNotEditable => 'Poster đã kết thúc, hãy tạo poster mới.';
+  String get spErrNotEditable => 'Poster không còn sửa / hủy được.';
 
   @override
   String get spErrGeneric => 'Không gửi được, vui lòng thử lại.';
 
   @override
-  String get spSchedule => 'Lịch chạy';
+  String get spSchedule => 'Gói và lịch chạy';
 
   @override
   String get spCropTitle => 'Căn chỉnh poster';
@@ -4725,46 +3186,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cropLoadError => 'Không mở được ảnh này, hãy thử ảnh khác.';
 
   @override
-  String get accAvatarSection => 'Ảnh đại diện';
-
-  @override
-  String get accAvatarHint =>
-      'Ảnh hiển thị trong khung tròn ở hồ sơ, tin đăng và tin nhắn. Bấm Căn chỉnh để chọn phần ảnh muốn hiện.';
-
-  @override
-  String get accAdjustAvatar => 'Căn chỉnh';
-
-  @override
   String get accAvatarCropTitle => 'Căn chỉnh ảnh đại diện';
-
-  @override
-  String get accInfoSection => 'Thông tin hồ sơ';
-
-  @override
-  String get accApplyField => 'Áp dụng';
 
   @override
   String get accNotProvided => 'Chưa cung cấp';
 
   @override
-  String get accRegisteredEmailHint => 'Email đăng ký · chỉ xem';
-
-  @override
-  String get accContactReadOnly => 'Thông tin liên hệ tài khoản · chỉ xem';
-
-  @override
-  String get accShopDetailsHint =>
-      'Hồ sơ cửa hàng và trạng thái Shop Professional';
-
-  @override
-  String get accDisplayNameHint => 'VD: Nguyễn Văn A hoặc tên cửa hàng';
+  String get accDisplayNameHint => 'Ví dụ: Nguyễn Minh Anh';
 
   @override
   String get accUsernameHelper =>
       '3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới. Đổi tối đa 14 ngày một lần.';
 
   @override
-  String get accBioHint => 'Vài dòng giới thiệu về bạn hoặc cửa hàng';
+  String get accBioHint => 'Giới thiệu ngắn về bạn';
 
   @override
   String get profileSaved => 'Đã lưu hồ sơ';
@@ -4791,343 +3226,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cropTrimOn => 'Đã bỏ viền thừa';
 
   @override
-  String get msTitle => 'Quản lý shop';
-
-  @override
-  String get msLoadError => 'Chưa tải được thông tin shop';
-
-  @override
-  String get msCreateTitle => 'Mở trang shop của bạn';
-
-  @override
-  String get msCreateBody =>
-      'Đặt tên shop trước, sau đó bạn thêm logo, ảnh bìa và giới thiệu.';
-
-  @override
-  String get msCreateAction => 'Mở shop';
-
-  @override
-  String get msCreated => 'Đã mở trang shop';
-
-  @override
-  String get msName => 'Tên shop';
-
-  @override
-  String get msNameHint => 'VD: Góc Nhà Decor';
-
-  @override
-  String get msNameRequired => 'Nếu đặt tên, dùng từ 2 đến 60 ký tự.';
-
-  @override
-  String get msNameLocked =>
-      'Shop đã được duyệt nên không tự đổi tên được. Liên hệ RoundStore nếu cần đổi.';
-
-  @override
-  String get msTagline => 'Câu giới thiệu ngắn';
-
-  @override
-  String get msTaglineHint => 'VD: Đồ decor handmade, giao nhanh nội thành';
-
-  @override
-  String get msDescription => 'Giới thiệu shop';
-
-  @override
-  String get msDescriptionHint =>
-      'Shop bán gì, cam kết chất lượng, chính sách đổi trả...';
-
-  @override
-  String get msAddress => 'Địa chỉ hiển thị';
-
-  @override
-  String get msAddressHint => 'VD: Quận 1, TP. Hồ Chí Minh';
-
-  @override
-  String get msInfoSection => 'Thông tin shop';
-
-  @override
-  String get msColorSection => 'Màu nhận diện';
-
-  @override
-  String get msColorHint =>
-      'Dùng cho logo chữ, ảnh bìa mặc định và điểm nhấn trên trang shop.';
-
-  @override
-  String get msColorAuto => 'Mặc định';
-
-  @override
   String get msChangeCover => 'Đổi ảnh bìa';
-
-  @override
-  String get msChangeLogo => 'Đổi logo';
-
-  @override
-  String get msImageNew => 'Chọn ảnh mới';
-
-  @override
-  String get msImageAdjust => 'Căn chỉnh lại';
-
-  @override
-  String get msImageRemove => 'Xóa ảnh';
 
   @override
   String get msCoverCropTitle => 'Căn chỉnh ảnh bìa';
 
   @override
-  String get msLogoCropTitle => 'Căn chỉnh logo';
-
-  @override
-  String get msStatFollowers => 'Người theo dõi';
-
-  @override
-  String get msStatListings => 'Tin đang bán';
-
-  @override
-  String get msStatPostersRunning => 'Poster đang chạy';
-
-  @override
-  String get msStatPostersPending => 'Poster chờ duyệt';
-
-  @override
-  String get msVerifiedTitle => 'Shop đã xác minh';
-
-  @override
-  String get msVerifiedBody => 'Shop đang hiện ở mục Shop uy tín.';
-
-  @override
-  String msCertificate(String code) {
-    return 'Mã chứng nhận: $code.';
-  }
-
-  @override
-  String get msUnverifiedTitle => 'Shop chưa xác minh';
-
-  @override
-  String get msUnverifiedBody =>
-      'Shop chưa hiện ở mục Shop uy tín. Gửi giấy phép kinh doanh bên dưới để được xác minh và có dấu tick.';
-
-  @override
-  String get msPendingTitle => 'Shop đang chờ duyệt';
-
-  @override
-  String get msPendingBody =>
-      'RoundStore đang xem tên, ảnh và mô tả của shop. Người mua sẽ xem được trang shop sau khi được duyệt.';
-
-  @override
-  String get msRejectedTitle => 'Shop chưa được duyệt';
-
-  @override
-  String msRejectedBody(String reason) {
-    return 'Lý do: $reason. Sửa thông tin rồi bấm Lưu thay đổi để gửi duyệt lại.';
-  }
-
-  @override
-  String get msHoursSection => 'Giờ mở cửa';
-
-  @override
-  String get msHoursHint =>
-      'Chọn ngày mở cửa và khung giờ, người mua thấy shop đang mở hay đã đóng. Bỏ chọn hết là ẩn giờ mở cửa.';
-
-  @override
-  String msWeekdayShort(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      '1': 'T2',
-      '2': 'T3',
-      '3': 'T4',
-      '4': 'T5',
-      '5': 'T6',
-      '6': 'T7',
-      'other': 'CN',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get msHoursOpen => 'Mở cửa';
-
-  @override
-  String get msHoursClose => 'Đóng cửa';
-
-  @override
-  String get msHoursInvalid => 'Giờ mở cửa phải trước giờ đóng cửa.';
-
-  @override
-  String get msVerifySection => 'Xác minh cửa hàng';
-
-  @override
-  String get msVerifyBody =>
-      'Gửi giấy phép kinh doanh để nhận nhãn Shop uy tín và mã chứng nhận, shop sẽ hiện ở mục Shop uy tín.';
-
-  @override
-  String get msVerifyBusinessName => 'Tên doanh nghiệp / hộ kinh doanh';
-
-  @override
-  String get msVerifyBusinessNameHint => 'Đúng như trên giấy phép';
-
-  @override
-  String get msVerifyBusinessNameInvalid => 'Nhập tên từ 2 đến 120 ký tự.';
-
-  @override
-  String get msVerifyTaxCode => 'Mã số thuế';
-
-  @override
-  String get msVerifyTaxCodeHint => '10 số, chi nhánh thêm -001';
-
-  @override
-  String get msVerifyTaxCodeInvalid =>
-      'Mã số thuế gồm 10 số, chi nhánh thêm -001.';
-
-  @override
-  String get msVerifyDocs => 'Ảnh giấy phép kinh doanh';
-
-  @override
-  String get msVerifyDocsHint =>
-      '1-3 ảnh rõ nét, đủ 4 góc. Chỉ RoundStore xem được.';
-
-  @override
-  String get msVerifyDocsRequired => 'Thêm ít nhất 1 ảnh giấy phép.';
-
-  @override
-  String get msVerifyAddDoc => 'Thêm ảnh';
-
-  @override
-  String get msVerifySubmit => 'Gửi xác minh';
-
-  @override
-  String get msVerifySent => 'Đã gửi hồ sơ xác minh.';
-
-  @override
-  String get msVerifyPendingTitle => 'Đang xét hồ sơ xác minh';
-
-  @override
-  String get msVerifyPendingBody =>
-      'RoundStore đang đối chiếu giấy phép kinh doanh của shop, thường trong 1-2 ngày làm việc.';
-
-  @override
-  String get msVerifyRejectedTitle => 'Hồ sơ xác minh chưa được duyệt';
-
-  @override
-  String msVerifyRejectedBody(String reason) {
-    return 'Lý do: $reason. Bổ sung giấy tờ rồi gửi lại bên dưới.';
-  }
-
-  @override
-  String get msViewPublic => 'Xem trang shop';
-
-  @override
-  String get msPosters => 'Poster shop';
-
-  @override
-  String get msPostersBody =>
-      'Quảng bá shop bằng poster trên trang shop. Shop đã xác minh còn hiện ở Shop uy tín.';
-
-  @override
-  String get msSave => 'Lưu thay đổi';
-
-  @override
-  String get msSaved => 'Đã lưu thông tin shop';
-
-  @override
-  String get msErrExists => 'Bạn đã có trang shop.';
-
-  @override
-  String get msErrImage => 'Ảnh tải lên không hợp lệ, hãy thử ảnh khác.';
-
-  @override
-  String get msErrNameNotAllowed =>
-      'Tên shop không được có số điện thoại, đường dẫn web hoặc từ như \"số 1\", \"tốt nhất\", \"chính hãng\".';
-
-  @override
-  String get msErrGeneric => 'Không lưu được, vui lòng thử lại.';
-
-  @override
-  String get followShopsTab => 'Shop';
-
-  @override
-  String get followShopsEmpty => 'Bạn chưa theo dõi shop nào';
-
-  @override
-  String get followShopsEmptyHint =>
-      'Theo dõi shop uy tín để xem tin mới của họ ở cùng một chỗ.';
-
-  @override
-  String get followShopsBrowse => 'Khám phá Shop uy tín';
-
-  @override
-  String followShopsNewCount(int count) {
-    return '$count tin mới';
-  }
-
-  @override
-  String followShopsFollowerCount(int count) {
-    return '$count người theo dõi';
-  }
-
-  @override
-  String get followShopsFeedTitle => 'Shop bạn theo dõi';
-
-  @override
-  String get followShopsFeedCta => 'Xem tin mới';
-
-  @override
-  String followShopsFeedNew(int count) {
-    return '$count tin mới trong 7 ngày qua';
-  }
-
-  @override
-  String followShopsCount(int count) {
-    return 'Đang theo dõi $count shop';
-  }
-
-  @override
-  String get followShopsStripHint => 'Bấm vào shop để mở trang của shop';
-
-  @override
-  String get followShopsLatest => 'Tin mới nhất';
-
-  @override
-  String get followShopsLatestHint => 'Tin vừa đăng của các shop bạn theo dõi';
-
-  @override
-  String get followShopsListingsEmpty => 'Chưa có tin nào';
-
-  @override
-  String get followShopsListingsEmptyHint =>
-      'Các shop bạn theo dõi chưa có tin đang bán.';
-
-  @override
-  String get followShopsEnd => 'Bạn đã xem hết tin mới';
-
-  @override
-  String get followShopsLoadError => 'Chưa tải được shop bạn theo dõi';
-
-  @override
-  String get msFollowersTitle => 'Người theo dõi shop';
-
-  @override
-  String msFollowersTitleCount(int count) {
-    return 'Người theo dõi ($count)';
-  }
-
-  @override
-  String get msFollowersEmpty => 'Chưa có ai theo dõi shop';
-
-  @override
-  String get msFollowersEmptyHint =>
-      'Người mua theo dõi shop của bạn sẽ hiện ở đây.';
-
-  @override
-  String msFollowedSince(String date) {
-    return 'Từ $date';
-  }
-
-  @override
   String get followingHubTitle => 'Đang theo dõi';
 
   @override
-  String get followingHubSubtitle => 'Tin mới từ shop và người bạn theo dõi';
+  String get followingHubSubtitle => 'Tin mới từ đối tác và người bạn theo dõi';
 
   @override
-  String get followingHubOnboardSubtitle => 'Chọn vài shop để bắt đầu';
+  String get followingHubOnboardSubtitle => 'Chọn vài đối tác để bắt đầu';
 
   @override
   String get followingHubManage => 'Quản lý danh sách theo dõi';
@@ -5139,50 +3250,47 @@ class AppLocalizationsVi extends AppLocalizations {
   String get followingHubSeeAll => 'Xem tất cả';
 
   @override
-  String get followingHubFeedTitle => 'Mới từ shop bạn theo dõi';
+  String get followingHubFeedTitle => 'Mới từ đối tác bạn theo dõi';
 
   @override
   String get followingHubFeedHint =>
-      'Chọn một shop để xem riêng tin của shop đó';
+      'Chọn một đối tác để xem riêng tin của đối tác đó';
 
   @override
   String get followingHubAll => 'Tất cả';
 
   @override
-  String get followingHubOpenShop => 'Xem shop';
+  String get followingHubOpenProfile => 'Xem trang';
 
   @override
   String get followingHubSuggestHint =>
-      'Ưu tiên shop hợp danh mục bạn hay xem, lưu và đối tác của RoundStore';
+      'Gợi ý theo danh mục bạn hay xem và lưu';
 
   @override
-  String get followingHubOnboardTitle => 'Theo dõi shop để không bỏ lỡ tin mới';
+  String get followingHubOnboardTitle =>
+      'Theo dõi đối tác để không bỏ lỡ tin mới';
 
   @override
   String get followingHubOnboardBody =>
-      'Bấm Theo dõi ở các shop bên dưới, tin mới của họ sẽ gom về trang này.';
+      'Bấm Theo dõi ở các đối tác bên dưới, tin mới của họ sẽ gom về trang này.';
 
   @override
-  String get followingHubBenefitFeed => 'Tin mới của mọi shop gom về một chỗ';
+  String get followingHubBenefitFeed =>
+      'Tin mới của mọi đối tác gom về một chỗ';
 
   @override
-  String get followingHubBenefitFilter => 'Lọc nhanh theo từng shop';
+  String get followingHubBenefitFilter => 'Lọc nhanh theo từng đối tác';
 
   @override
   String get followingHubBenefitVerified =>
-      'Chỉ shop đã được RoundStore xác minh';
+      'Chỉ đối tác đã được RoundStore xác minh';
 
   @override
-  String get followingHubNoSuggestions => 'Chưa có shop nào để gợi ý';
+  String get followingHubNoSuggestions => 'Chưa có đối tác nào để gợi ý';
 
   @override
   String followingHubSeeFeed(int count) {
-    return 'Xem tin mới từ $count shop';
-  }
-
-  @override
-  String followShopsFollowerCountText(String count) {
-    return '$count người theo dõi';
+    return 'Xem tin mới từ $count đối tác';
   }
 
   @override
@@ -5193,7 +3301,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bài mới trên Bảng tin của người bạn theo dõi';
 
   @override
-  String get followingHubForYouTitle => 'Shop dành cho bạn';
+  String get followingHubForYouTitle => 'Đối tác dành cho bạn';
 
   @override
   String get followingHubPartner => 'Đối tác';
@@ -5309,11 +3417,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get notificationsDeleteFailed =>
       'Chưa xoá được thông báo. Vui lòng thử lại.';
-
-  @override
-  String notificationsUnreadCount(int count) {
-    return '$count chưa đọc';
-  }
 
   @override
   String notifReason(String reason) {
@@ -5565,37 +3668,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifShopApprovedTitle => 'Cửa hàng đã được duyệt';
+  String get notifPartnerApprovedTitle => 'Bạn đã là Đối tác RoundStore';
 
   @override
-  String notifShopApprovedBody(String name) {
-    return 'Cửa hàng \"$name\" đã được duyệt, người mua đã xem được trang shop.';
-  }
+  String get notifPartnerApprovedBody =>
+      'Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả. Bạn có thể đặt poster quảng cáo.';
 
   @override
-  String get notifShopRejectedTitle => 'Cửa hàng chưa được duyệt';
+  String get notifPartnerRejectedTitle => 'Hồ sơ Đối tác chưa được duyệt';
 
   @override
-  String notifShopRejectedBody(String name) {
-    return 'Cửa hàng \"$name\" chưa được duyệt. Sửa thông tin rồi lưu để gửi duyệt lại.';
-  }
-
-  @override
-  String get notifShopVerifiedTitle => 'Shop đã được xác minh';
-
-  @override
-  String notifShopVerifiedBody(String name) {
-    return 'Shop \"$name\" đã được xác minh và hiện ở mục Shop uy tín.';
-  }
-
-  @override
-  String get notifShopVerificationRejectedTitle =>
-      'Hồ sơ xác minh chưa được duyệt';
-
-  @override
-  String notifShopVerificationRejectedBody(String name) {
-    return 'Hồ sơ xác minh của shop \"$name\" chưa được duyệt. Bổ sung giấy tờ rồi gửi lại.';
-  }
+  String get notifPartnerRejectedBody =>
+      'Bổ sung giấy tờ rồi gửi lại hồ sơ Đối tác.';
 
   @override
   String get creditBonusSheetTitle => 'Xu tặng và hạn dùng';
@@ -5644,14 +3728,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditBonusTapHint => 'Bấm để xem hạn dùng';
 
   @override
-  String get notifShopFollowerTitle => 'Có người theo dõi shop';
-
-  @override
-  String notifShopFollowerBody(String name, String shop) {
-    return '$name vừa theo dõi shop $shop.';
-  }
-
-  @override
   String notifFavoritedManyBody(String name, int others, String title) {
     return '$name và $others người khác đã lưu tin \"$title\".';
   }
@@ -5662,11 +3738,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String notifFollowedListingBody(String name, String title) {
     return '$name vừa đăng \"$title\".';
-  }
-
-  @override
-  String notifFollowedShopListingBody(String name, String title) {
-    return 'Shop $name vừa đăng \"$title\".';
   }
 
   @override
@@ -5802,17 +3873,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reportQuestion => 'Tin rao này có vấn đề gì';
 
   @override
-  String get reportDescription => 'Mô tả bổ sung';
-
-  @override
-  String get reportDetailsHint =>
-      'Chia sẻ điều bạn gặp phải để RoundStore kiểm tra (không bắt buộc).';
-
-  @override
-  String get reportDescriptionRequired =>
-      'Vui lòng mô tả thêm, ít nhất 5 ký tự.';
-
-  @override
   String get reportContactHeading =>
       'Thông tin để RoundStore liên hệ với bạn khi cần thiết';
 
@@ -5862,24 +3922,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tính năng báo cáo đang được cập nhật. Vui lòng thử lại sau.';
 
   @override
-  String get reportPrivacy =>
-      'Thông tin liên hệ chỉ dùng để hỗ trợ xử lý báo cáo, không hiển thị cho người bán và không cập nhật hồ sơ của bạn.';
-
-  @override
   String get reportClose => 'Đóng báo cáo';
-
-  @override
-  String get reportDiscardTitle => 'Bỏ nội dung báo cáo?';
-
-  @override
-  String get reportDiscardBody =>
-      'Nội dung chưa gửi sẽ không được lưu khi đóng.';
-
-  @override
-  String get reportContinue => 'Tiếp tục viết';
-
-  @override
-  String get reportDiscard => 'Bỏ nội dung';
 
   @override
   String get reportReasonsLoadFailed =>
@@ -5893,25 +3936,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reportRetry => 'Thử lại';
 
   @override
-  String get tradeSellToBuyer => 'Đã bán cho người này';
-
-  @override
-  String get tradeReceive => 'Đã nhận hàng';
-
-  @override
-  String get tradeWait => 'Chờ người mua xác nhận đã nhận hàng';
-
-  @override
-  String get tradeCancel => 'Hủy yêu cầu';
-
-  @override
   String get tradeBuyerReview => 'Đánh giá người mua';
 
   @override
   String get tradeSellerReview => 'Đánh giá người bán';
-
-  @override
-  String get tradeReviewed => 'Đã gửi đánh giá';
 
   @override
   String get tradeNote => 'Nhận xét (không bắt buộc)';
@@ -5952,9 +3980,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get tradeError =>
       'Chưa thực hiện được. Vui lòng kiểm tra giao dịch và thử lại.';
-
-  @override
-  String get tradeConfirm => 'Xác nhận';
 
   @override
   String offerPendingBuyer(String price) {
@@ -6012,11 +4037,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String offerStatusExpired(String price) {
     return 'Đề nghị $price đã hết hiệu lực.';
-  }
-
-  @override
-  String offerAgreed(String price) {
-    return 'Đã thống nhất $price';
   }
 
   @override
@@ -6258,9 +4278,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kiểm tra kết nối mạng rồi thử lại nhé.';
 
   @override
-  String get chooseSubcategory => 'Chọn danh mục con';
-
-  @override
   String listingFilterSubcategory(String category) {
     return 'Loại $category';
   }
@@ -6278,7 +4295,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingSellerPersonal => 'Cá nhân';
 
   @override
-  String get listingSellerPro => 'Basic';
+  String get listingSellerPro => 'Professional';
 
   @override
   String get listingSellerPartner => 'Đối tác';
@@ -6302,9 +4319,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get categoryPickerTitle => 'Tất cả danh mục';
-
-  @override
-  String get categoryPickerSeeAll => 'Xem tất cả danh mục';
 
   @override
   String get filterClear => 'Xoá lọc';
@@ -6349,153 +4363,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bsIntroTitle => 'Đăng ký Shop Professional';
-
-  @override
-  String get bsIntroLead =>
-      'Phù hợp nếu bạn muốn có trang cửa hàng và các tính năng dành cho Shop Professional:';
-
-  @override
-  String get bsIntroResell =>
-      'Bạn mua hàng về để bán lại, nhằm có thu nhập hoặc lợi nhuận đều đặn';
-
-  @override
-  String get bsIntroNew =>
-      'Bạn nhận đặt trước, chủ yếu bán hàng mới hoặc nhiều món giống nhau';
-
-  @override
-  String get bsIntroVolume => 'Bạn thường xuyên đăng bán số lượng lớn';
-
-  @override
-  String get bsIntroService => 'Bạn cung cấp dịch vụ';
-
-  @override
-  String get bsIntroBusiness =>
-      'Bạn có hộ kinh doanh hoặc doanh nghiệp đã đăng ký';
-
-  @override
-  String get bsIntroStore =>
-      'Bạn bán trên nhiều nền tảng hoặc có cửa hàng thật';
-
-  @override
-  String get bsIntroAction => 'Tìm hiểu cách hoạt động';
-
-  @override
-  String get bsBenefitsTitle => 'Quyền lợi Shop Professional';
-
-  @override
-  String get bsBenefitPageTitle => 'Trang cửa hàng riêng';
-
-  @override
-  String get bsBenefitPageBody =>
-      'Ảnh bìa, logo, địa chỉ, giờ mở cửa và lời giới thiệu. Tên cửa hàng không bắt buộc.';
-
-  @override
-  String get bsBenefitBadgeTitle => 'Nhãn Đối tác';
-
-  @override
-  String get bsBenefitBadgeBody =>
-      'Nhãn Đối tác hiện trên hồ sơ và tin đăng khi Shop Professional có hiệu lực. Có thể gửi giấy phép kinh doanh để xác minh.';
-
-  @override
-  String get bsBenefitFeedTitle => 'Đăng bài lên Feeds';
-
-  @override
-  String get bsBenefitFeedBody =>
-      'Đăng bài dưới tên Shop khi Professional có hiệu lực. Bài Feeds không trừ lượt đăng tin; tài khoản Personal vẫn xem, thích và bình luận.';
-
-  @override
-  String get bsBenefitPosterTitle => 'Spotlight và thống kê';
-
-  @override
-  String get bsBenefitPosterBody =>
-      'Dùng Spotlight và thống kê theo kỳ khi Shop Professional có hiệu lực. Dịch vụ quảng bá thanh toán riêng.';
-
-  @override
-  String get bsAgreeLead => 'Khi tiếp tục, bạn đồng ý với ';
-
-  @override
-  String get bsTermsLink => 'Hợp đồng Shop Professional';
-
-  @override
-  String get bsAgreeTail => ' của RoundStore.';
-
-  @override
-  String get bsSwitchAction => 'Gửi hồ sơ Shop Professional';
-
-  @override
-  String get bsRegisterTitle => 'Hồ sơ Shop Professional';
-
-  @override
-  String get bsRegisterBody =>
-      'Tên cửa hàng có thể để trống. RoundStore xét duyệt hồ sơ trước khi trang cửa hàng được hiển thị công khai.';
-
-  @override
-  String get bsFeeTitle => 'Gửi hồ sơ miễn phí';
-
-  @override
-  String bsFeeBody(int fee) {
-    return 'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
-  }
-
-  @override
-  String get bsAgree =>
-      'Tôi đã đọc và đồng ý Hợp đồng Shop Professional RoundStore';
-
-  @override
-  String get bsAgreeRequired => 'Bạn cần đồng ý hợp đồng để đăng ký.';
-
-  @override
-  String bsPayAction(int fee) {
-    return 'Gửi hồ sơ miễn phí';
-  }
-
-  @override
-  String bsNotEnoughCredits(int fee) {
-    return 'Chưa gửi được hồ sơ. Gửi hồ sơ miễn phí, vui lòng thử lại.';
-  }
-
-  @override
-  String get bsTopUp => 'Nạp xu';
-
-  @override
-  String get bsDoneTitle => 'Đã gửi hồ sơ cửa hàng!';
-
-  @override
-  String get bsDoneBadge => 'Đang chờ duyệt';
-
-  @override
-  String get bsDoneFeatures => 'Trong lúc chờ duyệt';
-
-  @override
-  String get bsDoneReview =>
-      'RoundStore đang xét duyệt hồ sơ. Khi được duyệt, bạn được dùng thử Shop Professional 30 ngày nếu chưa dùng thử trước đó.';
-
-  @override
-  String get bsDonePage =>
-      'Thêm ảnh bìa, logo, địa chỉ và giờ mở cửa cho trang cửa hàng';
-
-  @override
-  String get bsDoneSuccess => 'Đã gửi hồ sơ miễn phí';
-
-  @override
-  String get bsVerifyAction => 'Xác minh giấy phép để nhận dấu tick';
-
-  @override
-  String get bsLater => 'Để sau';
-
-  @override
-  String get bsTermsTitle => 'Hợp đồng Shop Professional';
-
-  @override
-  String bsTermsVersion(String version) {
-    return 'Phiên bản $version';
-  }
-
-  @override
-  String get accSwitchToShop => 'Shop Professional';
-
-  @override
   String get profAbout => 'Giới thiệu';
 
   @override
@@ -6517,21 +4384,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profPartnerTitle => 'Đối tác RoundStore';
-
-  @override
-  String get profPartnerBody => 'Cửa hàng đã đăng ký và được RoundStore duyệt';
-
-  @override
-  String get profVerifiedTitle => 'Cửa hàng đã xác minh';
-
-  @override
-  String get profOfficialTitle => 'Thương hiệu chính hãng';
-
-  @override
-  String get profVerifiedBody => 'RoundStore đã đối chiếu giấy phép kinh doanh';
-
-  @override
   String get profAccountDetails => 'Thông tin tài khoản';
 
   @override
@@ -6548,15 +4400,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String profSelling(int listings, int sold) {
     return 'Đang bán $listings · Đã bán $sold';
   }
-
-  @override
-  String get profMore => 'Xem thêm';
-
-  @override
-  String get profLess => 'Thu gọn';
-
-  @override
-  String get profNoAbout => 'Chưa có lời giới thiệu.';
 
   @override
   String get itemDetailsTitle => 'Thông tin sản phẩm';
@@ -6641,7 +4484,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get multipleUnitsTag => 'Còn nhiều món';
 
   @override
-  String get homeTabCertified => 'Đã xác minh';
+  String get homeTabPartner => 'Đối tác';
 
   @override
   String get homeTabNearMe => 'Gần tôi';
@@ -6692,21 +4535,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không vận hành được, phù hợp sửa lại hoặc lấy phụ tùng.';
 
   @override
-  String get bsCategory => 'Danh mục cửa hàng';
-
-  @override
-  String get bsCategoryHint =>
-      'Mặt hàng chính của cửa hàng. Bạn vẫn đăng tin được ở mọi danh mục.';
-
-  @override
-  String get bsCategoryRequired => 'Chọn một danh mục cho cửa hàng';
-
-  @override
-  String feedShopTag(String name) {
-    return 'Shop · $name';
-  }
-
-  @override
   String get feedAdminTag => 'Admin RoundStore';
 
   @override
@@ -6716,22 +4544,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profListingsSearchEmpty => 'Không có tin nào khớp từ khoá';
 
   @override
-  String get profLinkCopied => 'Đã sao chép liên kết shop';
-
-  @override
-  String get revViewContact => 'Xem thông tin liên hệ';
-
-  @override
-  String get revBackToProfile => 'Quay lại thông tin hồ sơ';
-
-  @override
-  String get revVerifiedBusiness => 'Doanh nghiệp đã xác minh';
-
-  @override
   String get revOrders => 'Đơn đã bán';
-
-  @override
-  String get revTabContact => 'Liên hệ';
 
   @override
   String get revSortNewest => 'Mới nhất';
@@ -6750,35 +4563,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get revFromSeller => 'Đánh giá từ người bán';
-
-  @override
-  String get revShowNumber => 'Hiện số';
-
-  @override
-  String get revCopy => 'Sao chép';
-
-  @override
-  String get revCopied => 'Đã sao chép';
-
-  @override
-  String get revZalo => 'Nhắn Zalo';
-
-  @override
-  String get revOpenMap => 'Mở bản đồ';
-
-  @override
-  String get revOpenWebsite => 'Mở website';
-
-  @override
-  String get revOpenDaily => 'Mở cửa tất cả các ngày';
-
-  @override
-  String revClosedOn(String days) {
-    return 'Nghỉ: $days';
-  }
-
-  @override
-  String get revNoContact => 'Người bán chưa thêm thông tin liên hệ';
 
   @override
   String profAllListings(int count) {
@@ -6863,43 +4647,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansAllCategories => 'Gói áp dụng cho mọi ngành';
 
   @override
-  String plansBenefitQuota(String multiplier) {
-    return 'Lượt đăng ×$multiplier theo nhóm mặt hàng';
-  }
-
-  @override
-  String plansBenefitExtraListingDiscount(int percent) {
-    return 'Giảm $percent% giá đăng thêm tin';
-  }
-
-  @override
-  String plansBenefitSpotlightDiscount(int percent) {
-    return 'Giảm $percent% Spotlight · cần Shop Professional đang có hiệu lực';
-  }
-
-  @override
-  String plansBenefitDisplayDays(int percent) {
-    return 'Thêm $percent% ngày hiển thị';
-  }
-
-  @override
-  String plansBenefitExtendDiscount(int percent) {
-    return 'Giảm $percent% giá gia hạn hiển thị';
-  }
-
-  @override
-  String get plansBenefitNoDiscount => 'Giá tiêu chuẩn';
-
-  @override
-  String get plansBenefitNoExtraDays => 'Số ngày hiển thị tiêu chuẩn';
-
-  @override
   String plansProfessionalDiscount(int percent) {
-    return 'Giảm $percent% Shop Professional';
+    return 'Giảm $percent% Professional';
   }
-
-  @override
-  String get plansTaglineGrowing => 'Cho người bán đang phát triển';
 
   @override
   String get plansFreeBusiness => 'Miễn phí';
@@ -6924,54 +4674,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansPeriodUnavailable => 'Gói này chưa bán theo kỳ đã chọn';
 
   @override
-  String get professionalTitle => 'Shop Professional';
-
-  @override
-  String professionalTrialRemaining(int days) {
-    return 'Đang dùng thử · còn $days ngày';
-  }
+  String get professionalTitle => 'Người bán Professional';
 
   @override
   String professionalPaidUntil(String date) {
-    return 'Đã trả phí đến $date';
+    return 'Professional còn hạn đến $date';
   }
 
   @override
   String get professionalExpiredPersonal =>
-      'Shop Professional đã hết hạn · Tài khoản trở về Personal';
+      'Professional đã hết hạn · Nhãn và quyền lợi đang tạm ẩn';
 
   @override
-  String get professionalActivate => 'Trả trước';
+  String get professionalActivate => 'Chuyển sang Professional';
 
   @override
-  String get professionalRenew => 'Gia hạn';
+  String get professionalRenew => 'Gia hạn Professional';
 
   @override
-  String get professionalManage => 'Quản lý Shop Professional';
+  String get professionalManage => 'Quản lý Professional';
 
   @override
-  String get professionalNameOptional => 'Tên cửa hàng (không bắt buộc)';
+  String get professionalPersonalAccount => 'Bạn đang bán với tư cách Cá nhân';
 
   @override
-  String get professionalNameFallbackHint =>
-      'Bỏ trống để dùng tên hiển thị của bạn.';
-
-  @override
-  String get professionalFreeRegistration =>
-      'Gửi hồ sơ miễn phí · Dùng thử Shop Professional 1 tháng khi được duyệt';
-
-  @override
-  String get professionalSubmitRegistration => 'Gửi hồ sơ miễn phí';
-
-  @override
-  String get professionalRegistrationError =>
-      'Chưa gửi được hồ sơ. Vui lòng thử lại.';
-
-  @override
-  String get professionalPersonalAccount => 'Tài khoản Personal';
-
-  @override
-  String get professionalPrepayTitle => 'Trả trước Shop Professional';
+  String get professionalPrepayTitle => 'Chuyển sang Professional';
 
   @override
   String professionalMonthlyPrice(String price) {
@@ -6987,24 +4714,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get professionalStartsAt => 'Bắt đầu kỳ trả phí';
+  String get professionalStartsAt => 'Bắt đầu';
 
   @override
-  String get professionalEndsAt => 'Hết hạn kỳ trả phí';
+  String get professionalEndsAt => 'Hết hạn';
 
   @override
-  String get professionalTrialPrepayHint =>
-      'Kỳ trả phí bắt đầu sau thời gian dùng thử hoặc kỳ đã trả, theo báo giá bên dưới.';
-
-  @override
-  String get professionalApprovalRequired =>
-      'Hồ sơ cửa hàng cần được duyệt trước khi trả phí Shop Professional.';
-
-  @override
-  String get professionalOpenShop => 'Hồ sơ cửa hàng';
-
-  @override
-  String get professionalLoadError => 'Không tải được Shop Professional.';
+  String get professionalLoadError => 'Không tải được thông tin Professional.';
 
   @override
   String get professionalQuoteError =>
@@ -7019,16 +4735,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.';
 
   @override
-  String get professionalPaymentDone => 'Đã trả trước Shop Professional.';
-
-  @override
-  String professionalTrialPolicy(int days) {
-    return 'Mỗi tài khoản được dùng thử $days ngày một lần khi hồ sơ được duyệt.';
-  }
+  String get professionalPaymentDone => 'Bạn đã là người bán Professional.';
 
   @override
   String get professionalBusinessSeparate =>
-      'Gói Business có thời hạn riêng với Shop Professional.';
+      'Gói Business có thời hạn riêng với Professional.';
 
   @override
   String get professionalQuoteRetry => 'Tải lại báo giá';
@@ -7045,7 +4756,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spotlightProfessionalRequired =>
-      'Spotlight chỉ dành cho Shop Professional đang dùng thử hoặc còn hạn.';
+      'Spotlight dành cho người bán Professional còn hạn.';
 
   @override
   String get bumpSevenDays => 'Bump 7 ngày';
@@ -7055,7 +4766,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedProfessionalRequired =>
-      'Bạn vẫn có thể xem, thích và bình luận. Đăng bài dưới tên Shop cần Shop Professional đang có hiệu lực.';
+      'Bạn có thể xem, thích và bình luận. Cần Professional còn hiệu lực để đăng bài.';
 
   @override
   String insPeriod(String start, String end) {
@@ -7069,7 +4780,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get insProfessionalRequired =>
-      'Shop Professional có thống kê theo kỳ, xu hướng tìm kiếm, hiệu quả Feeds và trợ lý về Shop.';
+      'Professional có thống kê theo kỳ, xu hướng tìm kiếm và hiệu quả bài Feeds.';
 
   @override
   String get insLifetimeViews => 'Tổng lượt mở từng tin';
@@ -7118,7 +4829,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insNoData => 'Chưa có số liệu trong kỳ.';
 
   @override
-  String get insAskShop => 'Hỏi về Shop của tôi';
+  String get insAskShop => 'Hỏi về hoạt động bán hàng';
 
   @override
   String insOpenDay(String date, int views) {
@@ -7140,7 +4851,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingVideoProfessional =>
-      'Video chỉ dành cho tài khoản Shop Professional đã được duyệt cửa hàng. Nâng cấp để thêm video.';
+      'Kích hoạt Professional để thêm video vào tin đăng.';
 
   @override
   String get listingVideoUpgrade => 'Nâng cấp';
@@ -7176,7 +4887,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spDisabled =>
-      'Tính năng gửi poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.';
+      'Tính năng thuê poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.';
 
   @override
   String get aiComposeButton => 'Soạn bằng AI';
@@ -7303,4 +5014,680 @@ class AppLocalizationsVi extends AppLocalizations {
   String offerResultReviewUntil(String date) {
     return 'Hai bên có thể đánh giá nhau đến $date';
   }
+
+  @override
+  String get phoneRequiredTitle => 'Xác minh số điện thoại';
+
+  @override
+  String get phoneRequiredBody =>
+      'Bạn cần xác minh số điện thoại trước khi đăng tin, nhắn tin hoặc trả giá. Việc này giúp người mua và người bán tin tưởng nhau hơn.';
+
+  @override
+  String get phoneRequiredLater => 'Để sau';
+
+  @override
+  String get phoneRequiredVerify => 'Xác minh ngay';
+
+  @override
+  String get phoneRequiredUnsupported =>
+      'Hãy xác minh số điện thoại trên ứng dụng Android hoặc trang web.';
+
+  @override
+  String phoneRequiredDone(String phone) {
+    return 'Đã xác minh số $phone';
+  }
+
+  @override
+  String get professionalInvite =>
+      'Chuyển sang Professional để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.';
+
+  @override
+  String get professionalPrepayHint =>
+      'Có hiệu lực ngay sau khi thanh toán, không cần chờ duyệt. Gia hạn khi còn hạn thì kỳ mới nối tiếp kỳ cũ.';
+
+  @override
+  String get professionalBenefitBadge =>
+      'Nhãn \"Người bán chuyên nghiệp\" trên tin và trang cá nhân';
+
+  @override
+  String get professionalBenefitCover => 'Ảnh bìa trên trang cá nhân';
+
+  @override
+  String get professionalBenefitFeeds => 'Đăng bài lên Bảng tin';
+
+  @override
+  String get professionalBenefitInsights => 'Xem Thống kê bán hàng';
+
+  @override
+  String get professionalBenefitPartner => 'Được đăng ký Đối tác RoundStore';
+
+  @override
+  String get professionalContractTitle => 'Hợp đồng người bán Professional';
+
+  @override
+  String get professionalContractTerms =>
+      '• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi Professional nếu vi phạm.';
+
+  @override
+  String get professionalAgree =>
+      'Tôi đã đọc và đồng ý hợp đồng người bán Professional';
+
+  @override
+  String get professionalTermsRequired =>
+      'Hãy đồng ý hợp đồng trước khi thanh toán.';
+
+  @override
+  String get sellerProfessionalBadge => 'Người bán chuyên nghiệp';
+
+  @override
+  String get sellerPartnerBadge => 'Đối tác';
+
+  @override
+  String spProfessionalUntil(String date) {
+    return 'Poster phải kết thúc trước khi Professional hết hạn ($date).';
+  }
+
+  @override
+  String get spOpensProfile => 'Bấm vào mở trang cá nhân của bạn';
+
+  @override
+  String spRefunded(int price) {
+    return 'Đã hủy poster và hoàn $price xu';
+  }
+
+  @override
+  String get spOpenProfile => 'Mở trang cá nhân';
+
+  @override
+  String get spPackage => 'Gói thuê';
+
+  @override
+  String spPackagePrice(int days, int price) {
+    return '$days ngày · $price xu';
+  }
+
+  @override
+  String spScheduleLocked(String start, String end, int days) {
+    return '$start – $end · $days ngày. Lịch và gói đã giữ chỗ nên không đổi được; muốn đổi, hãy hủy (hoàn xu) rồi thuê lại.';
+  }
+
+  @override
+  String get spSlotFree => 'Còn chỗ trên banner trang chủ cho lịch này.';
+
+  @override
+  String spSlotFullNext(String date) {
+    return 'Banner trang chủ đã kín chỗ trong khung này. Ngày sớm nhất còn chỗ: $date.';
+  }
+
+  @override
+  String get spPickNext => 'Chọn ngày này';
+
+  @override
+  String get spEditPendingNote =>
+      'Poster đang chờ duyệt: bạn sửa được ảnh, tên và nơi mở. Lịch chạy và gói giữ nguyên.';
+
+  @override
+  String get spSave => 'Lưu thay đổi';
+
+  @override
+  String spSubmitPaid(int price) {
+    return 'Gửi duyệt · $price xu';
+  }
+
+  @override
+  String get spErrActive =>
+      'Bạn đã có đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc hủy một poster.';
+
+  @override
+  String spErrAfterProfessional(String date) {
+    return 'Poster phải kết thúc trước khi Professional hết hạn ($date). Hãy gia hạn Professional hoặc chọn gói ngắn hơn.';
+  }
+
+  @override
+  String get spErrAfterProfessionalShort =>
+      'Poster phải kết thúc trước khi Professional hết hạn.';
+
+  @override
+  String get spErrCredits => 'Không đủ xu để thuê poster này. Hãy nạp thêm xu.';
+
+  @override
+  String get sponsoredLabel => 'Tài trợ';
+
+  @override
+  String get partnerProgramTitle => 'Đối tác RoundStore';
+
+  @override
+  String get partnerIntro =>
+      'Đối tác là người bán Professional đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
+
+  @override
+  String get partnerBenefitBadge =>
+      'Nhãn \"Đối tác\" trên tin và trang cá nhân';
+
+  @override
+  String get partnerBenefitPolicy =>
+      'Chính sách bảo hành, đổi trả hiện trên mọi tin';
+
+  @override
+  String get partnerBenefitDirectory => 'Có mặt trong mục Đối Tác RoundStore';
+
+  @override
+  String get partnerBenefitPosters =>
+      'Thuê poster quảng cáo trên banner trang chủ';
+
+  @override
+  String get partnerLoadError => 'Không tải được thông tin Đối tác.';
+
+  @override
+  String get partnerStateApproved => 'Bạn là Đối tác RoundStore';
+
+  @override
+  String get partnerStatePending => 'Hồ sơ đang chờ duyệt';
+
+  @override
+  String get partnerStateSuspended => 'Nhãn Đối tác đang tạm ẩn';
+
+  @override
+  String get partnerStateRejected => 'Hồ sơ chưa được duyệt';
+
+  @override
+  String get partnerStateExpired => 'Tư cách Đối tác đã hết hạn';
+
+  @override
+  String partnerApprovedBody(String date) {
+    return 'Được duyệt ngày $date. Giữ đúng cam kết bảo hành, đổi trả để không bị thu hồi.';
+  }
+
+  @override
+  String partnerPendingBody(String date) {
+    return 'Đã gửi ngày $date. Bạn vẫn sửa được chính sách trong lúc chờ.';
+  }
+
+  @override
+  String partnerSuspendedBody(String date) {
+    return 'Professional đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn Professional trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
+  }
+
+  @override
+  String partnerRejectedBody(String note) {
+    return 'Lý do: $note\nHãy sửa lại thông tin rồi gửi lại hồ sơ.';
+  }
+
+  @override
+  String get partnerResubmitHint => 'Hãy sửa lại thông tin rồi gửi lại hồ sơ.';
+
+  @override
+  String get partnerExpiredBody =>
+      'Professional hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
+
+  @override
+  String get partnerNeedsProfessionalTitle => 'Cần là người bán Professional';
+
+  @override
+  String get partnerNeedsProfessionalBody =>
+      'Chỉ người bán Professional còn hạn mới đăng ký được Đối tác RoundStore.';
+
+  @override
+  String get partnerApplicationTitle => 'Hồ sơ Đối tác';
+
+  @override
+  String get partnerBusinessName => 'Tên doanh nghiệp / hộ kinh doanh';
+
+  @override
+  String get partnerBusinessNameHint => 'Đúng như trên giấy phép kinh doanh';
+
+  @override
+  String get partnerBusinessNameRequired => 'Hãy nhập tên doanh nghiệp.';
+
+  @override
+  String get partnerTaxCode => 'Mã số thuế';
+
+  @override
+  String get partnerTaxCodeHelper => '10 số, chi nhánh thêm -001';
+
+  @override
+  String get partnerTaxCodeInvalid =>
+      'Mã số thuế gồm 10 số, chi nhánh thêm \"-001\".';
+
+  @override
+  String get partnerDocuments => 'Ảnh giấy phép kinh doanh';
+
+  @override
+  String get partnerDocumentsHint =>
+      '1-3 ảnh rõ nét, đủ 4 góc. Chỉ admin xem được.';
+
+  @override
+  String get partnerDocumentsRequired => 'Hãy thêm ít nhất 1 ảnh giấy phép.';
+
+  @override
+  String partnerDocumentN(int index) {
+    return 'Ảnh $index';
+  }
+
+  @override
+  String get partnerAddDocument => 'Thêm ảnh';
+
+  @override
+  String get partnerPolicyTitle => 'Chính sách bảo hành, đổi trả';
+
+  @override
+  String get partnerPolicyHint =>
+      'Hiện trên mọi tin của bạn. Áp dụng cho hàng lỗi hoặc không đúng mô tả.';
+
+  @override
+  String get partnerWarrantyLabel => 'Bảo hành (tối thiểu 3 tháng)';
+
+  @override
+  String get partnerReturnLabel => 'Đổi trả';
+
+  @override
+  String partnerReturnDays(int days) {
+    return '$days ngày';
+  }
+
+  @override
+  String get partnerPolicySave => 'Lưu chính sách';
+
+  @override
+  String get partnerPolicySaved =>
+      'Đã lưu chính sách, áp dụng ngay cho mọi tin.';
+
+  @override
+  String get partnerTermsTitle => 'Cam kết Đối tác RoundStore';
+
+  @override
+  String get partnerTerms =>
+      '• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành và đổi trả đúng chính sách đã chọn khi hàng lỗi hoặc sai mô tả.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ Professional còn hạn; hết hạn quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.';
+
+  @override
+  String get partnerAgree => 'Tôi đồng ý các cam kết Đối tác RoundStore';
+
+  @override
+  String get partnerTermsRequired => 'Hãy đồng ý cam kết trước khi gửi.';
+
+  @override
+  String get partnerSubmit => 'Gửi hồ sơ';
+
+  @override
+  String get partnerSubmitted =>
+      'Đã gửi hồ sơ, RoundStore sẽ duyệt trong 1-2 ngày làm việc.';
+
+  @override
+  String get partnerErrProfessional =>
+      'Bạn cần là người bán Professional còn hạn.';
+
+  @override
+  String get partnerErrPending => 'Hồ sơ của bạn đang chờ duyệt.';
+
+  @override
+  String get partnerErrAlready => 'Bạn đã là Đối tác RoundStore.';
+
+  @override
+  String get partnerErrRequired => 'Chỉ Đối tác mới đặt được chính sách.';
+
+  @override
+  String get partnerErrDocuments =>
+      'Tải ảnh giấy tờ thất bại, hãy thử ảnh khác.';
+
+  @override
+  String get partnerErrInvalid => 'Thông tin chưa hợp lệ, hãy kiểm tra lại.';
+
+  @override
+  String get partnerErrGeneric => 'Không gửi được, vui lòng thử lại.';
+
+  @override
+  String get sellerBadgesTitle => 'Nhãn người bán';
+
+  @override
+  String get sellerBadgesSubtitle =>
+      'Ý nghĩa các nhãn trên tin và trang cá nhân';
+
+  @override
+  String get sellerBadgeVerifiedTitle => 'Đã xác minh';
+
+  @override
+  String get sellerBadgeVerifiedBody =>
+      'Người bán đã xác minh số điện thoại bằng mã OTP.';
+
+  @override
+  String get sellerBadgeProfessionalBody =>
+      'Người bán đồng ý hợp đồng Professional và trả phí hằng tháng: có ảnh bìa, đăng Feeds và xem số liệu tin đăng.';
+
+  @override
+  String get sellerBadgePartnerBody =>
+      'Người bán Professional đã gửi giấy phép kinh doanh, mã số thuế và được RoundStore duyệt. Cam kết bảo hành, đổi trả hiện trên mọi tin.';
+
+  @override
+  String get sellerBadgesNote =>
+      'Khi Professional hết hạn, nhãn tạm ẩn cho tới khi người bán gia hạn. RoundStore thu hồi nhãn Đối tác nếu người bán không giữ cam kết.';
+
+  @override
+  String partnerPolicyLine(int months, int days) {
+    return 'Bảo hành $months tháng · Đổi trả $days ngày';
+  }
+
+  @override
+  String partnerSinceLabel(String date) {
+    return 'Đối tác từ $date';
+  }
+
+  @override
+  String get partnersTitle => 'Đối Tác RoundStore';
+
+  @override
+  String get partnersSubtitle =>
+      'Người bán có giấy phép kinh doanh, cam kết bảo hành và đổi trả';
+
+  @override
+  String get partnersAllCategories => 'Tất cả';
+
+  @override
+  String get partnersShowcaseTitle => 'Sản phẩm theo Đối tác';
+
+  @override
+  String get partnersShowcaseSubtitle =>
+      'Nổi bật từ các Đối tác được theo dõi nhiều nhất';
+
+  @override
+  String get partnersAllProductsTitle => 'Tất cả sản phẩm';
+
+  @override
+  String get partnersAllProductsSubtitle => 'Từ mọi Đối tác RoundStore';
+
+  @override
+  String get partnersEndOfList => 'Bạn đã xem hết sản phẩm của Đối tác';
+
+  @override
+  String get partnersEmptyTitle => 'Chưa có Đối tác nào';
+
+  @override
+  String get partnersEmptyBody =>
+      'Khi người bán Professional được duyệt Đối tác, họ sẽ hiện ở đây.';
+
+  @override
+  String get partnersLoadErrorTitle => 'Chưa tải được Đối Tác RoundStore';
+
+  @override
+  String get partnersFamousTitle => 'Đối tác nổi bật';
+
+  @override
+  String get partnersFamousSubtitle => 'Được theo dõi và đánh giá cao nhất';
+
+  @override
+  String get partnersNewReleasesTitle => 'Tin mới từ Đối tác';
+
+  @override
+  String get partnersNewReleasesSubtitle => 'Sản phẩm Đối tác vừa đăng bán';
+
+  @override
+  String get partnersNewReleaseTag => 'Mới đăng';
+
+  @override
+  String partnersListedDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đăng $count ngày trước',
+      zero: 'Đăng hôm nay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnersNewTitle => 'Đối tác mới';
+
+  @override
+  String get partnersNewSubtitle => 'Vừa được RoundStore duyệt';
+
+  @override
+  String get partnersNavFamous => 'Nổi bật';
+
+  @override
+  String get partnersNavNewReleases => 'Tin mới';
+
+  @override
+  String get partnersNavNew => 'Đối tác mới';
+
+  @override
+  String get partnersNavShowcases => 'Theo Đối tác';
+
+  @override
+  String get partnersNavAll => 'Tất cả sản phẩm';
+
+  @override
+  String get partnersFamousEyebrow => 'Nổi bật';
+
+  @override
+  String get partnersNewReleasesEyebrow => 'Vừa đăng';
+
+  @override
+  String get partnersNewEyebrow => 'Mới duyệt';
+
+  @override
+  String get partnersShowcaseEyebrow => 'Theo Đối tác';
+
+  @override
+  String get partnersAllProductsEyebrow => 'Khám phá';
+
+  @override
+  String get partnerFollow => 'Theo dõi';
+
+  @override
+  String get partnerFollowing => 'Đang theo dõi';
+
+  @override
+  String partnerFollowerCount(String count) {
+    return '$count theo dõi';
+  }
+
+  @override
+  String partnerListingCount(int count) {
+    return '$count sản phẩm';
+  }
+
+  @override
+  String get followPartnersTab => 'Đối tác';
+
+  @override
+  String get followPartnersEmpty => 'Bạn chưa theo dõi Đối tác nào';
+
+  @override
+  String get followPartnersEmptyHint =>
+      'Theo dõi Đối tác RoundStore để xem tin mới của họ ở cùng một chỗ.';
+
+  @override
+  String get followPartnersBrowse => 'Khám phá Đối Tác RoundStore';
+
+  @override
+  String followPartnersNewCount(int count) {
+    return '$count tin mới';
+  }
+
+  @override
+  String followPartnersFollowerCount(int count) {
+    return '$count người theo dõi';
+  }
+
+  @override
+  String get followPartnersFeedTitle => 'Đối tác bạn theo dõi';
+
+  @override
+  String get followPartnersFeedCta => 'Xem tin mới';
+
+  @override
+  String followPartnersFeedNew(int count) {
+    return '$count tin mới trong 7 ngày qua';
+  }
+
+  @override
+  String followPartnersCount(int count) {
+    return 'Đang theo dõi $count Đối tác';
+  }
+
+  @override
+  String get followPartnersStripHint => 'Bấm vào Đối tác để mở trang cá nhân';
+
+  @override
+  String get followPartnersLatest => 'Tin mới nhất';
+
+  @override
+  String get followPartnersLatestHint =>
+      'Tin vừa đăng của các Đối tác bạn theo dõi';
+
+  @override
+  String get followPartnersListingsEmpty => 'Chưa có tin nào';
+
+  @override
+  String get followPartnersListingsEmptyHint =>
+      'Các Đối tác bạn theo dõi chưa có tin đang bán.';
+
+  @override
+  String get followPartnersEnd => 'Bạn đã xem hết tin mới';
+
+  @override
+  String get followPartnersLoadError => 'Chưa tải được Đối tác bạn theo dõi';
+
+  @override
+  String followPartnersFollowerCountText(String count) {
+    return '$count người theo dõi';
+  }
+
+  @override
+  String get partnersViewProfile => 'Xem trang';
+
+  @override
+  String get accBecomePartner => 'Trở thành Đối tác';
+
+  @override
+  String get quickActionPartner => 'Đối tác';
+
+  @override
+  String get homeQuickPartners => 'Đối Tác RoundStore';
+
+  @override
+  String get homeQuickPartnersDesc => 'Bảo hành, đổi trả rõ ràng';
+
+  @override
+  String get myReviewsWritten => 'Tôi đã viết';
+
+  @override
+  String get myReviewsReceived => 'Tôi nhận được';
+
+  @override
+  String get notifPartnerRevokedTitle => 'Tư cách Đối tác đã bị thu hồi';
+
+  @override
+  String get notifPartnerRevokedBody =>
+      'Nhãn Đối tác đã gỡ và poster đã dừng; poster chưa chạy được hoàn xu. Bạn có thể gửi lại hồ sơ.';
+
+  @override
+  String get cropHintSimple =>
+      'Kéo để di chuyển, chụm hai ngón hoặc kéo thanh trượt để phóng to.';
+
+  @override
+  String get accChangeProfilePhoto => 'Đổi ảnh đại diện';
+
+  @override
+  String get accAvatarUpdated => 'Đã cập nhật ảnh đại diện';
+
+  @override
+  String get accCoverUpdated => 'Đã cập nhật ảnh bìa';
+
+  @override
+  String get accPhotoRemoved => 'Đã xóa ảnh';
+
+  @override
+  String get plansCompareTitle => 'Chi tiết gói';
+
+  @override
+  String get plansCompareSubtitle => 'So sánh quyền lợi giữa các gói';
+
+  @override
+  String get plansRowQuota => 'Lượt đăng theo nhóm mặt hàng';
+
+  @override
+  String get plansRowDrafts => 'Số tin nháp';
+
+  @override
+  String get plansRowExtraListing => 'Giảm giá đăng thêm tin';
+
+  @override
+  String get plansRowBump => 'Giảm giá Bump';
+
+  @override
+  String get plansRowSpotlight => 'Giảm giá Spotlight';
+
+  @override
+  String get plansRowSpotlightNote => 'Cần Professional còn hạn';
+
+  @override
+  String get plansRowDisplayDays => 'Số ngày hiển thị tin';
+
+  @override
+  String get plansDisplayStandard => 'Tiêu chuẩn';
+
+  @override
+  String get plansRowExtend => 'Giảm giá gia hạn hiển thị';
+
+  @override
+  String get plansRowPriceMonth => 'Giá theo tháng';
+
+  @override
+  String get plansRowPriceYear => 'Giá theo năm';
+
+  @override
+  String get promoPlaceHint => 'Đẩy tin để lên trang đầu và bán nhanh hơn';
+
+  @override
+  String promoHours(int hours) {
+    return '$hours giờ';
+  }
+
+  @override
+  String promoExtendShort(int days) {
+    return '+$days ngày';
+  }
+
+  @override
+  String promoFreeLeft(int left) {
+    return 'Còn $left lượt miễn phí';
+  }
+
+  @override
+  String get promoFreePrice => 'Miễn phí';
+
+  @override
+  String promoDiscount(int percent) {
+    return '-$percent%';
+  }
+
+  @override
+  String get spotlightShort => 'Nằm đầu trang chủ và đầu danh mục';
+
+  @override
+  String get promoPlaceTitle => 'Vị trí tin đăng';
+
+  @override
+  String promoPlaceBubble(int page) {
+    return 'Trang $page';
+  }
+
+  @override
+  String get promoPlaceFirst => 'Trang đầu';
+
+  @override
+  String get promoPlaceLast => 'Trang cuối';
+
+  @override
+  String promoPlaceSentence(int page, int pages, String category) {
+    return 'Tin đang ở trang $page/$pages trong mục $category.';
+  }
+
+  @override
+  String accTabSold(int count) {
+    return 'ĐÃ BÁN ($count)';
+  }
+
+  @override
+  String get accEmptySold => 'Chưa có tin đã bán';
 }

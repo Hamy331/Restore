@@ -4,8 +4,8 @@ enum HomeListingFilter {
   newest('recent'),
   forYou('forYou'),
 
-  /// Tin của shop đã xác minh
-  certified('certified'),
+  /// Tin của Đối tác đang hoạt động
+  partner('partner'),
   nearby('nearby'),
 
   /// Đồ cho tặng miễn phí

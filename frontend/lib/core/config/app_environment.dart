@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Đây là nơi DUY NHẤT trong app đọc `String/bool.fromEnvironment`. Thêm khoá
 /// mới thì khai báo ở đây, thêm vào `env/env.example.json` và các file env.
-/// Không để khoá bí mật (VD khoá ZaloPay) ở đây: mọi thứ build vào app đều
+/// Không để khoá bí mật (VD khoá ký webhook) ở đây: mọi thứ build vào app đều
 /// đọc ngược ra được, khoá chỉ nằm ở backend.
 class AppEnvironment {
   AppEnvironment._();
@@ -26,15 +26,6 @@ class AppEnvironment {
     'USE_MOCK_DATA',
     defaultValue: false,
   );
-
-  /// Mở trang `/admin-preview` (giao diện admin dữ liệu mẫu) ở bản release.
-  /// Bản debug luôn mở.
-  static const bool _adminPreviewDefine = bool.fromEnvironment(
-    'ENABLE_ADMIN_PREVIEW',
-    defaultValue: false,
-  );
-
-  static bool get enableAdminPreview => kDebugMode || _adminPreviewDefine;
 
   /// Hiện nút TEST đổi gói ở trang chủ (xem DevPlanOverride)
   static const bool devPlanSwitch = bool.fromEnvironment(

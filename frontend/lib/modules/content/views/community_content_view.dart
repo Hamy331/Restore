@@ -149,9 +149,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Hỗ trợ & câu hỏi thường gặp'),
-    ),
+    appBar: AppBar(title: const Text('Hỗ trợ & câu hỏi thường gặp')),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -207,9 +205,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                   Card(
                     child: ListTile(
                       title: Text(row['subject']),
-                      subtitle: Text(
-                        row['status'],
-                      ),
+                      subtitle: Text(row['status']),
                       onTap: () => _ticket(row as Map),
                     ),
                   ),

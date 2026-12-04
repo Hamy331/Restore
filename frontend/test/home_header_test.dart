@@ -41,7 +41,7 @@ void main() {
                     onTap: () => searchTaps++,
                     areaName: 'Nationwide',
                     areaTooltip: 'Change area',
-                    onAreaTap: () => areaTaps++,
+                    onAreaTap: (_) => areaTaps++,
                   ),
                 ),
                 const SliverToBoxAdapter(child: SizedBox(height: 1800)),
@@ -68,9 +68,9 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
       await tester.pumpAndSettle();
       expect(
-        tester.widget<AppPinnedHeaderSurface>(
-          find.byType(AppPinnedHeaderSurface),
-        ).pinned,
+        tester
+            .widget<AppPinnedHeaderSurface>(find.byType(AppPinnedHeaderSurface))
+            .pinned,
         isTrue,
       );
       await tester.tap(find.text('Search pre-loved items'));

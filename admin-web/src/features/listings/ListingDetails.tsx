@@ -20,7 +20,9 @@ export type Listing = {
     email?: string;
     /** Gói đang dùng của người đăng (hết hạn tính là PERSONAL) */
     planTier?: PlanTier;
-    shop?: { name: string; status: string; verified: boolean } | null;
+    /** Người bán Professional còn hạn / Đối tác RoundStore */
+    isProfessional?: boolean;
+    isPartner?: boolean;
     /** Số lần tin của người đăng bị từ chối / yêu cầu sửa / gỡ (gồm cả bản sửa) */
     history?: SellerHistory;
   };
@@ -45,20 +47,20 @@ export type Listing = {
 export type SellerHistory = { rejected: number; changesRequested: number; removed: number; recentStrikes?: number };
 export const REPEAT_STRIKES = 3;
 
-/** Gói của người đăng và shop (nếu có): shop uy tín, shop đã duyệt, hoặc shop chưa duyệt */
+/** Gói Business của người đăng và nhãn người bán: Đối tác (đã duyệt giấy phép) hoặc Professional */
 export function SellerTags({ owner }: { owner: Listing['owner'] }) {
   if (!owner?.planTier) return null;
-  const { shop, history } = owner;
+  const { history } = owner;
   const strikes = history
     ? [history.rejected && `bị từ chối ${history.rejected}`, history.removed && `bị gỡ ${history.removed}`].filter(Boolean)
     : [];
   return (
     <Space size={4} wrap>
       <Tag color={planTier(owner.planTier).color}>{planTier(owner.planTier).label}</Tag>
-      {shop && (
-        <Tag color={shop.verified ? 'green' : shop.status === 'APPROVED' ? 'cyan' : 'default'} title={shop.name}>
-          {shop.verified ? 'Shop uy tín' : shop.status === 'APPROVED' ? 'Có shop' : 'Shop chưa duyệt'}
-        </Tag>
+      {owner.isPartner ? (
+        <Tag color="green">Đối tác</Tag>
+      ) : (
+        owner.isProfessional && <Tag color="cyan">Professional</Tag>
       )}
       {(history?.recentStrikes ?? 0) >= REPEAT_STRIKES && (
         <Tag color="magenta" title={`${history?.recentStrikes} lần bị từ chối / gỡ trong 30 ngày`}>

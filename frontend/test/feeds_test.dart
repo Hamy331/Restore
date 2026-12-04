@@ -83,7 +83,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('only partner shops and admins see the composer', (tester) async {
+  testWidgets('only Professional sellers and admins see the composer', (
+    tester,
+  ) async {
     final repository = FakeFeedsRepository()..canPost = false;
     await tester.pumpWidget(
       host(const Locale('vi'), FeedsView(repository: repository)),
@@ -93,6 +95,11 @@ void main() {
     expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text(l.feedCompose), findsNothing);
     expect(find.text(l.feedAddPhoto), findsNothing);
+    // Thay ô viết bài bằng lời mời chuyển sang Professional
+    expect(
+      find.textContaining('Bạn có thể xem, thích và bình luận.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -461,6 +468,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text('Hoàng Huy'), findsNothing);
+  });
+
+  testWidgets('seller badges sit beside author names in the feed', (
+    tester,
+  ) async {
+    final cubit = FeedsCubit(repository: FakeFeedsRepository());
+    addTearDown(cubit.close);
+    FeedPost sellerPost(String name, {required bool partner}) =>
+        FeedPost.fromJson({
+          ...fakePost(name),
+          'author': {
+            'id': name,
+            'fullName': name,
+            'isProfessional': true,
+            'isPartner': partner,
+          },
+        });
+
+    await tester.pumpWidget(
+      host(
+        const Locale('vi'),
+        SizedBox(
+          width: 440,
+          child: Column(
+            children: [
+              FeedPostCard(
+                cubit: cubit,
+                post: sellerPost('Minh Anh', partner: false),
+              ),
+              FeedPostCard(
+                cubit: cubit,
+                post: sellerPost('Hoàng Huy', partner: true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final (name, badgeKey) in [
+      ('Minh Anh', 'professional-badge'),
+      ('Hoàng Huy', 'partner-badge'),
+    ]) {
+      final nameCenter = tester.getCenter(find.text(name));
+      final badgeCenter = tester.getCenter(find.byKey(ValueKey(badgeKey)));
+      expect(badgeCenter.dx, greaterThan(nameCenter.dx));
+      expect(badgeCenter.dy, closeTo(nameCenter.dy, 1));
+    }
   });
 
   testWidgets('own post menu deletes after confirmation', (tester) async {

@@ -268,7 +268,7 @@ class _SheetHeader extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                     color: AppColors.textPrimary,
                   ),

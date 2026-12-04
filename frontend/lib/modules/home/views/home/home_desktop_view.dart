@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:restore/modules/partners/widgets/partner_poster_carousel.dart'
+    show SponsoredTag;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
@@ -16,12 +17,13 @@ import 'package:restore/modules/hot_sale/views/hot_sale/hot_sale_view.dart';
 import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
 import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
-import 'package:restore/modules/trusted_shop/views/trusted_shops/trusted_shops_view.dart';
+import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/modules/wanted_alert/views/wanted_alerts/wanted_alerts_view.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
+import 'package:restore/shared/widgets/listing/app_hot_sale_section.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 import 'package:restore/shared/widgets/listing/app_listing_sliver_grid.dart';
 import 'package:restore/shared/widgets/loading/app_load_more.dart';
@@ -83,7 +85,7 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
   void _onQuickAction(HomeQuickAction action) => context.push(switch (action) {
     HomeQuickAction.nearby => '/nearby',
     HomeQuickAction.wantedAlert => WantedAlertsView.path,
-    HomeQuickAction.trustedShops => TrustedShopsView.path,
+    HomeQuickAction.partners => PartnersDirectoryView.path,
     HomeQuickAction.following => FollowingHubView.path,
   });
 
@@ -195,38 +197,11 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: _gap),
-            child: DesktopBox(
-              title: l10n.hotSaleTitle.toUpperCase(),
-              titleIcon: Image.asset(
-                AppImages.coreImages.hotFlame,
-                width: 24,
-                height: 24,
-              ),
-              trailing: DesktopSeeAll(
-                label: l10n.homeSeeAll,
-                onTap: () => context.push(HotSaleView.path),
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  const columns = 6;
-                  const spacing = 12.0;
-                  final width =
-                      (constraints.maxWidth - spacing * (columns - 1)) /
-                      columns;
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final item in state.recommended.take(columns))
-                        SizedBox(
-                          width: width,
-                          height: AppListingCard.heightFor(width),
-                          child: _card(item),
-                        ),
-                    ],
-                  );
-                },
-              ),
+            child: AppHotSaleSection(
+              items: state.recommended,
+              onTap: _openDetail,
+              onFavoriteTap: _toggleFavorite,
+              onSeeAll: () => context.push(HotSaleView.path),
             ),
           ),
         ),
@@ -372,13 +347,15 @@ class _HeroState extends State<_Hero> {
   int _page = 0;
 
   /// Banner phụ bên phải lấy từ cuối danh sách khi có từ 3 banner
-  List<HomeBanner> get _side => widget.banners.length >= 3
-      ? widget.banners.sublist(widget.banners.length - 2)
-      : const [];
+  List<HomeBanner> get _side {
+    final admin = widget.banners.where((banner) => !banner.sponsored).toList();
+    return admin.length >= 3 ? admin.sublist(admin.length - 2) : const [];
+  }
 
-  List<HomeBanner> get _main => widget.banners.length >= 3
-      ? widget.banners.sublist(0, widget.banners.length - 2)
-      : widget.banners;
+  List<HomeBanner> get _main {
+    final side = _side;
+    return widget.banners.where((banner) => !side.contains(banner)).toList();
+  }
 
   @override
   void initState() {
@@ -415,7 +392,14 @@ class _HeroState extends State<_Hero> {
             ? const Center(
                 child: Icon(AppIcons.image, color: AppColors.textSecondary),
               )
-            : AppLocalImage(path: url),
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppLocalImage(path: url),
+                  if (banner.sponsored)
+                    const Positioned(top: 8, right: 8, child: SponsoredTag()),
+                ],
+              ),
       ),
     );
   }

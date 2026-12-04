@@ -24,9 +24,9 @@ import '../my_reviews/my_reviews_view.dart';
 import '../../widgets/profile_header.dart';
 import '../../widgets/profile_posts.dart';
 import '../../../plans/views/plans/plans_view.dart';
-import '../../../my_shop/views/my_shop/my_shop_view.dart';
-import '../../../my_shop/views/my_shop/widgets/professional_status_card.dart';
-import '../../../my_shop/views/professional/professional_view.dart';
+import '../../../partners/views/partner_program/partner_program_view.dart';
+import '../../../professional/widgets/professional_status_card.dart';
+import '../../../professional/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import '../../../auth/bloc/auth/auth_bloc.dart';
 import '../../../auth/bloc/auth/auth_event.dart';
@@ -77,9 +77,9 @@ class _AccountMobileViewState extends State<AccountMobileView> {
     if (mounted) context.read<UserProfileCubit>().load();
   }
 
-  /// Vừa đăng ký lên Cửa hàng thì nút đổi thành Quản lý shop
-  Future<void> openMyShop() async {
-    await context.push(MyShopView.path);
+  /// Hồ sơ Đối tác: quay lại thì tải lại hồ sơ để cập nhật nhãn
+  Future<void> openPartner() async {
+    await context.push(PartnerProgramView.path);
     if (mounted) context.read<UserProfileCubit>().load();
   }
 
@@ -180,7 +180,6 @@ class _AccountMobileViewState extends State<AccountMobileView> {
                                           ),
                                     onRatingTap: () =>
                                         context.push(MyReviewsView.ratingsPath),
-                                    onBioTap: openEditProfile,
                                     onFollowingTap: profile == null
                                         ? null
                                         : () => openFollows(
@@ -221,13 +220,13 @@ class _AccountMobileViewState extends State<AccountMobileView> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: _TopAction(
-                                        key: const ValueKey('account-shop'),
-                                        icon: AppIcons.store,
-                                        // Chưa lên Cửa hàng: luồng đăng ký; đã có: Quản lý shop
-                                        label: profile?.shopStatus == null
-                                            ? l.accSwitchToShop
-                                            : l.msTitle,
-                                        onTap: openMyShop,
+                                        key: const ValueKey('account-partner'),
+                                        icon: AppIcons.shield,
+                                        // Chưa là Đối tác: lời mời; đã là Đối tác: hồ sơ Đối tác
+                                        label: profile?.isPartner == true
+                                            ? l.partnerProgramTitle
+                                            : l.accBecomePartner,
+                                        onTap: openPartner,
                                       ),
                                     ),
                                   ],
@@ -237,7 +236,6 @@ class _AccountMobileViewState extends State<AccountMobileView> {
                                   ProfessionalStatusCard(
                                     key: const ValueKey('account-professional'),
                                     access: profile.professional,
-                                    hasShop: profile.shopStatus != null,
                                     onOpen: () async {
                                       await context.push(ProfessionalView.path);
                                       if (context.mounted) {
@@ -317,7 +315,7 @@ class _TopBar extends StatelessWidget {
             style: const TextStyle(
               fontFamily: profileFontFamily,
               fontSize: 24,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

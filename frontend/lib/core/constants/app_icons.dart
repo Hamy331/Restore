@@ -19,7 +19,6 @@ class AppIcons {
   static const IconData closeStrong = LucideIcons.x500;
   static const IconData chevronRight = LucideIcons.chevronRight300;
   static const IconData chevronDown = LucideIcons.chevronDown300;
-  static const IconData arrowUp = LucideIcons.arrowUp400;
   static const IconData more = LucideIcons.ellipsisVertical300;
   static const IconData moreHorizontal = LucideIcons.ellipsis300;
   static const IconData menu = LucideIcons.menu300;
@@ -33,11 +32,9 @@ class AppIcons {
   static const IconData chat = LucideIcons.messageCircleMore300;
   static const IconData chatActive = LucideIcons.messageCircleMore500;
   static const IconData listings = LucideIcons.package300;
-  static const IconData listingsActive = LucideIcons.package500;
   static const IconData feeds = LucideIcons.newspaper300;
   static const IconData feedsActive = LucideIcons.newspaper500;
   static const IconData post = LucideIcons.squarePlus300;
-  static const IconData postActive = LucideIcons.squarePlus500;
   static const IconData user = LucideIcons.userRound300;
   static const IconData userActive = LucideIcons.userRound500;
 
@@ -82,14 +79,12 @@ class AppIcons {
   static const IconData offer = LucideIcons.handCoins300;
   static const IconData shop = LucideIcons.store300;
   static const IconData calendar = LucideIcons.calendar300;
-  static const IconData priceUp = LucideIcons.trendingUp300;
   static const IconData priceDown = LucideIcons.trendingDown300;
-  static const IconData priceEqual = LucideIcons.equal300;
   static const IconData live = LucideIcons.radio300;
   static const IconData gift = LucideIcons.gift300;
   static const IconData sale = LucideIcons.badgePercent300;
 
-  // Shop uy tín
+  // Đối tác
   static const IconData brand = LucideIcons.crown300;
   static const IconData hot = LucideIcons.flame300;
   static const IconData event = LucideIcons.megaphone300;
@@ -99,6 +94,7 @@ class AppIcons {
   static const IconData sparkleActive = LucideIcons.sparkles500;
   static const IconData trendUp = LucideIcons.trendingUp300;
   static const IconData wallet = LucideIcons.wallet300;
+  static const IconData coin = LucideIcons.coins300;
   static const IconData pro = LucideIcons.crown300;
   static const IconData store = LucideIcons.store300;
 
@@ -113,13 +109,9 @@ class AppIcons {
   static const IconData expand = LucideIcons.maximize300;
 
   // Viết bài (Bảng tin)
-  static const IconData emoji = LucideIcons.smile300;
   static const IconData video = LucideIcons.squarePlay300;
   static const IconData link = LucideIcons.link300;
-  static const IconData topic = LucideIcons.hash300;
-  static const IconData tagFriend = LucideIcons.userRoundPlus300;
   static const IconData textStyle = LucideIcons.caseSensitive300;
-  static const IconData audienceFollowers = LucideIcons.usersRound300;
   static const IconData remove = LucideIcons.circleX300;
 
   // Vị trí
@@ -189,13 +181,4 @@ class AppIcons {
   /// Icon theo khoá `icon` của danh mục từ API (VD "phone"); khoá lạ dùng
   /// icon chung. Backend thêm danh mục mới chỉ cần dùng một khoá có ở đây.
   static IconData forCategory(String? key) => _categoryIcons[key] ?? category;
-
-  static const Map<String, IconData> _bannerIcons = {
-    'post': post,
-    'swap': swap,
-    'ai': sparkle,
-  };
-
-  /// Icon minh hoạ banner trang chủ theo khoá `icon` từ API
-  static IconData forBanner(String? key) => _bannerIcons[key] ?? sparkle;
 }

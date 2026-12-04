@@ -2,8 +2,6 @@ import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/utils/helpers/vietnamese_text.dart';
 import 'package:restore/modules/home/data/home_mock_data.dart';
 import 'package:restore/modules/listings/data/mock_favorite_store.dart';
-import 'package:restore/modules/trusted_shop/data/trusted_shop_mock_data.dart';
-import 'package:restore/modules/trusted_shop/models/trusted_shop_item.dart';
 import 'package:restore/shared/data/listing_filter_mock_data.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
@@ -42,19 +40,11 @@ abstract class SearchRepository {
 
   Future<void> setFavorite(String listingId, bool favorite);
 
-  /// Số cửa hàng / người dùng mỗi lượt tải ở trang kết quả
+  /// Số người dùng mỗi lượt tải ở trang kết quả
   static const int accountPageSize = 20;
 
-  /// Số cửa hàng, số người dùng gợi ý khi đang gõ
+  /// Số người dùng gợi ý khi đang gõ
   static const int accountSuggestionLimit = 2;
-
-  /// Shop uy tín có tên khớp [query] (không phân biệt dấu) hoặc trùng
-  /// username chủ shop. Gõ "@abc" thì chỉ tìm theo username.
-  Future<PagedResult<TrustedShopItem>> searchShops(
-    String query, {
-    int page = 1,
-    int limit = accountPageSize,
-  });
 
   /// Người dùng có tên hiển thị hoặc username khớp [query]
   Future<PagedResult<SearchUserItem>> searchUsers(
@@ -64,7 +54,6 @@ abstract class SearchRepository {
   });
 
   /// Theo dõi / bỏ theo dõi ngay trên dòng kết quả
-  Future<void> setShopFollowing(String shopId, bool following);
   Future<void> setUserFollowing(String userId, bool following);
 }
 
@@ -221,51 +210,6 @@ class MockSearchRepository implements SearchRepository {
   }
 
   @override
-  Future<PagedResult<TrustedShopItem>> searchShops(
-    String query, {
-    int page = 1,
-    int limit = SearchRepository.accountPageSize,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    final q = _AccountQuery(query);
-    if (q.isEmpty) return q.page(const [], page, limit);
-    final owners = {for (final user in SearchMockData.users) user['id']: user};
-    final matches = [
-      for (final shop in TrustedShopMockData.shops)
-        if (_shopMatches(q, shop, owners[shop['ownerId']]))
-          TrustedShopItem.fromJson({
-            ...TrustedShopMockData.shopJson(shop),
-            'ownerUsername': owners[shop['ownerId']]?['username'],
-          }),
-    ];
-    int rank(TrustedShopItem item) => q.nameStarts(item.shop.name) ? 0 : 1;
-    matches.sort((a, b) {
-      final diff = rank(a) - rank(b);
-      if (diff != 0) return diff;
-      final followers = b.shop.followerCount - a.shop.followerCount;
-      return followers != 0 ? followers : a.shop.name.compareTo(b.shop.name);
-    });
-    return q.page(matches, page, limit);
-  }
-
-  /// Như API: tên shop, tên chủ shop hoặc username chủ shop; gõ "@" thì chỉ
-  /// xét username
-  static bool _shopMatches(
-    _AccountQuery q,
-    Map<String, dynamic> shop,
-    Map<String, dynamic>? owner,
-  ) {
-    final username = owner?['username'] as String?;
-    final byUsername =
-        username != null &&
-        _AccountQuery.usernameKey(username).contains(q.handle);
-    if (q.usernameOnly) return byUsername;
-    return byUsername ||
-        q.nameMatches(shop['name'] as String) ||
-        (owner != null && q.nameMatches(owner['fullName'] as String));
-  }
-
-  @override
   Future<PagedResult<SearchUserItem>> searchUsers(
     String query, {
     int page = 1,
@@ -285,12 +229,10 @@ class MockSearchRepository implements SearchRepository {
                     'isFollowing': following,
                 }),
             ]
-            // Người có shop hiện một lần ở kết quả shop (như API)
             .where(
               (user) =>
-                  !user.hasShop &&
-                  (byUsername(user) ||
-                      (!q.usernameOnly && q.nameMatches(user.fullName))),
+                  byUsername(user) ||
+                  (!q.usernameOnly && q.nameMatches(user.fullName)),
             )
             .toList();
     int rank(SearchUserItem user) {
@@ -311,13 +253,6 @@ class MockSearchRepository implements SearchRepository {
 
   /// Người dùng mẫu đang được theo dõi (ghi đè `isFollowing` trong mock data)
   static final Map<String, bool> _userFollowing = {};
-
-  @override
-  Future<void> setShopFollowing(String shopId, bool following) async {
-    following
-        ? TrustedShopMockData.followingShopIds.add(shopId)
-        : TrustedShopMockData.followingShopIds.remove(shopId);
-  }
 
   @override
   Future<void> setUserFollowing(String userId, bool following) async =>
@@ -350,9 +285,8 @@ class MockSearchRepository implements SearchRepository {
 /// - `GET /listings/search?q=&deal=&sort=&categoryId=&minPrice=&maxPrice=
 ///   &condition=&page=&limit=`
 ///   → `{ data: [Listing + areaLabel, distanceKm, isFavorite], meta: { hasMore } }`
-/// - `GET /search/shops?q=&page=&limit=` → `{ data: [Shop + isFollowing], meta }`
 /// - `GET /search/users?q=&page=&limit=` → `{ data: [SearchUserItem], meta }`
-/// - `POST|DELETE /shops/:id/follow`, `POST|DELETE /users/:id/follow`
+/// - `POST|DELETE /users/:id/follow`
 class ApiSearchRepository implements SearchRepository {
   ApiSearchRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();
@@ -420,21 +354,6 @@ class ApiSearchRepository implements SearchRepository {
   }
 
   @override
-  Future<PagedResult<TrustedShopItem>> searchShops(
-    String query, {
-    int page = 1,
-    int limit = SearchRepository.accountPageSize,
-  }) async => PagedResult.fromJson(
-    await _get(
-      '/search/shops',
-      query: {'q': query, 'page': page, 'limit': limit},
-    ),
-    TrustedShopItem.fromJson,
-    page: page,
-    pageSize: limit,
-  );
-
-  @override
   Future<PagedResult<SearchUserItem>> searchUsers(
     String query, {
     int page = 1,
@@ -448,10 +367,6 @@ class ApiSearchRepository implements SearchRepository {
     page: page,
     pageSize: limit,
   );
-
-  @override
-  Future<void> setShopFollowing(String shopId, bool following) =>
-      _setFollowing('/shops/$shopId/follow', following);
 
   @override
   Future<void> setUserFollowing(String userId, bool following) =>

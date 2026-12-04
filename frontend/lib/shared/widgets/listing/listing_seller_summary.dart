@@ -4,12 +4,10 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/modules/account/widgets/profile_header.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/trusted_shop/views/shop_detail/shop_detail_view.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_logo.dart';
-import 'package:restore/modules/trusted_shop/widgets/shop_verification_badge.dart';
 import 'listing_partner_badge.dart';
 
-/// Thông tin người bán trên thẻ dạng danh sách.
+/// Thông tin người bán trên thẻ dạng danh sách: avatar, tên, nhãn
+/// Professional / Đối tác, điểm đánh giá và số đơn đã bán.
 class ListingSellerSummary extends StatelessWidget {
   const ListingSellerSummary({super.key, required this.listing});
   final ListingModel listing;
@@ -17,31 +15,21 @@ class ListingSellerSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final shop = listing.shopSummary;
-    final name = shop?.name ?? listing.sellerName.trim();
-    final rating = shop == null
-        ? listing.sellerRating
-        : (shop.ratingCount > 0 ? shop.ratingAverage : null);
-    final sold = shop?.soldCount ?? listing.sellerSoldCount;
+    final name = listing.sellerName.trim();
+    final rating = listing.sellerRating;
+    final sold = listing.sellerSoldCount;
     return InkWell(
-      onTap: () => context.push(
-        shop == null
-            ? '/users/${listing.ownerId}'
-            : ShopDetailView.location(shop.id),
-      ),
+      onTap: () => context.push('/users/${listing.ownerId}'),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final identity = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (shop != null)
-                ShopLogo(shop: shop, size: 22)
-              else
-                ProfileAvatar(
-                  radius: 11,
-                  url: listing.sellerAvatarUrl,
-                  initials: name.characters.take(1).toString().toUpperCase(),
-                ),
+              ProfileAvatar(
+                radius: 11,
+                url: listing.sellerAvatarUrl,
+                initials: name.characters.take(1).toString().toUpperCase(),
+              ),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -54,12 +42,11 @@ class ListingSellerSummary extends StatelessWidget {
                   ),
                 ),
               ),
-              if (shop != null) ...[
+              if (listing.isPartner || listing.isProfessional) ...[
                 const SizedBox(width: 4),
-                if (shop.verificationType case final type?)
-                  ShopVerificationBadge(type: type, iconOnly: true)
-                else
-                  const ListingPartnerBadge(),
+                listing.isPartner
+                    ? const ListingPartnerBadge()
+                    : const ProfessionalBadge(compact: true),
               ],
             ],
           );

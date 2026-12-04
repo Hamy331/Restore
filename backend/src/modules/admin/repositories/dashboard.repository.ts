@@ -3,7 +3,7 @@ import { LOG_WITH_ACTOR, type LogWithActor } from './audit.repository.js';
 
 type Overview = {
   pendingListings: number; pendingEdits: number; openReports: number; activeUsers: number; activeListings: number;
-  pendingStores: number; pendingShops: number;
+  pendingStores: number; pendingPartners: number; pendingPosters: number;
 };
 
 /**
@@ -20,7 +20,8 @@ export async function countOverview(logCount: number) {
         (SELECT count(*) FROM "User" WHERE role = 'USER' AND status = 'ACTIVE')::int AS "activeUsers",
         (SELECT count(*) FROM "Listing" WHERE status = 'AVAILABLE')::int AS "activeListings",
         (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "pendingStores",
-        (SELECT count(*) FROM "Shop" WHERE status = 'PENDING')::int AS "pendingShops"`,
+        (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "pendingPartners",
+        (SELECT count(*) FROM "PartnerPoster" WHERE status = 'PENDING')::int AS "pendingPosters"`,
     prisma.$queryRaw<LogWithActor[]>`
       SELECT ${LOG_WITH_ACTOR}
       FROM "AdminAudit" a LEFT JOIN "User" u ON u.id = a."actorId"

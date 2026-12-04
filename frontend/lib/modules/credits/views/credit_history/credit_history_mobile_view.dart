@@ -7,6 +7,7 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/feedback_view.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
@@ -68,7 +69,9 @@ class CreditHistoryMobileView extends StatelessWidget {
                       children: [
                         AppGlassContainer(
                           showShadow: false,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: isDesktopLayout(context)
+                              ? desktopContentRadius
+                              : BorderRadius.circular(20),
                           child: Column(
                             children: [
                               for (var i = 0; i < state.items.length; i++) ...[

@@ -290,7 +290,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                               'Update mobile number',
                             ),
                       style: theme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -443,17 +443,17 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                     const SizedBox(height: 12),
                     Text(
                       _t(
-                        'Khi bấm "Nhận mã xác minh", bạn đồng ý để RoundStore gửi tin nhắn SMS chứa mã xác minh tới số này.',
-                        'By tapping "Get verification code", you allow RoundStore to send you an SMS message for verification.',
-                      ) +
-                      // Web ẩn badge reCAPTCHA (để không che nút, xem
-                      // web/index.html) nên phải ghi rõ ở đây
-                      (kIsWeb
-                          ? _t(
-                              ' Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.',
-                              ' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.',
-                            )
-                          : ''),
+                            'Khi bấm "Nhận mã xác minh", bạn đồng ý để RoundStore gửi tin nhắn SMS chứa mã xác minh tới số này.',
+                            'By tapping "Get verification code", you allow RoundStore to send you an SMS message for verification.',
+                          ) +
+                          // Web ẩn badge reCAPTCHA (để không che nút, xem
+                          // web/index.html) nên phải ghi rõ ở đây
+                          (kIsWeb
+                              ? _t(
+                                  ' Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.',
+                                  ' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.',
+                                )
+                              : ''),
                       style: theme.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),

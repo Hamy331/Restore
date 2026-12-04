@@ -38,7 +38,7 @@ export function localDecision(previous: ConversationState, message: string): Dec
     return { state: { ...previous, intent: 'shopping', unclearCount: 0, pending: null }, cheaper: previous.selected[0] };
   }
   const relevant = requiredTools(message, []);
-  if (relevant.includes('my_shop_insights') || (previous.intent === 'insights' && !relevant.length && /ky (?:truoc|nay)|tu khoa|luot|tang|giam|nhieu nhat/.test(q))) {
+  if (relevant.includes('my_seller_insights') || (previous.intent === 'insights' && !relevant.length && /ky (?:truoc|nay)|tu khoa|luot|tang|giam|nhieu nhat/.test(q))) {
     return { state: { ...previous, intent: 'insights', pending: null, unclearCount: 0 } };
   }
   if (relevant.includes('my_quota') || relevant.includes('search_knowledge')) return { state: { ...previous, intent: relevant.includes('my_quota') ? 'quota' : 'knowledge', pending: null, unclearCount: 0 } };

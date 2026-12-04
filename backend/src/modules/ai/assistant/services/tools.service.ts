@@ -21,7 +21,7 @@ const definitions = [
   { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId and VND price filters, including constraints from prior turns.', schema: searchArgs },
   { name: 'listing_details', description: 'Read up to three public listings by IDs returned by search, to compare current details.', schema: detailsArgs },
   { name: 'my_quota', description: 'Read the signed-in user current plan, usage and remaining listing/draft quotas.', schema: noArgs },
-  { name: 'my_shop_insights', description: 'Read the signed-in Shop Professional analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },
+  { name: 'my_seller_insights', description: 'Read the signed-in Professional seller analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },
   { name: 'search_knowledge', description: 'Retrieve approved RoundStore documentation. Empty sources means insufficient evidence; do not invent policy.', schema: knowledgeArgs },
 ] as const;
 
@@ -75,13 +75,12 @@ export class ToolSession {
           usage: { drafts: usage.drafts, today: usage.today, promotionsThisMonth: usage.promotionsThisMonth },
           remaining: { drafts: remaining.drafts, listingsToday: remaining.listingsToday, promotionsThisMonth: remaining.promotionsThisMonth }, endsAt: endsAt?.toISOString() ?? null,
           groups: quota.groups.map(group => ({ ...group, cycleStartsAt: group.cycleStartsAt.toISOString(), cycleEndsAt: group.cycleEndsAt.toISOString() })),
-          professional: { ...professional, endsAt: professional.endsAt?.toISOString() ?? null,
-            trialEndsAt: professional.trialEndsAt?.toISOString() ?? null, paidUntil: professional.paidUntil?.toISOString() ?? null }, creditsSupported: false };
+          professional: { ...professional, endsAt: professional.endsAt?.toISOString() ?? null, paidUntil: professional.paidUntil?.toISOString() ?? null }, creditsSupported: false };
       }
-      case 'my_shop_insights': {
+      case 'my_seller_insights': {
         await assertProfessional(prisma, this.userId, new Date(), 'Trợ lý thống kê');
         const data = await getInsights(this.userId);
-        if (!data.professional) throw new AppError(403, 'PROFESSIONAL_REQUIRED', 'Shop Professional đã hết hạn.');
+        if (!data.professional) throw new AppError(403, 'PROFESSIONAL_REQUIRED', 'Gói người bán Professional đã hết hạn.');
         const top = data.top.filter(item => !containsInstruction(item.title));
         this.reply.listings = top.map(item => ({ id: item.id, title: item.title, price: item.price, areaLabel: '' }));
         return redactValue({ ...data, top, listingViews: undefined,

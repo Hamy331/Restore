@@ -31,6 +31,8 @@ Object.assign(process.env, {
   PAYMENT_MODE: 'sandbox',
   // Prisma tự nạp backend/.env (có thể là STORAGE_DRIVER=cloudinary); test lưu ảnh ra thư mục tạm,
   // không tải lên kho thật
+  FIREBASE_SERVICE_ACCOUNT_JSON: '',
+  FIREBASE_SERVICE_ACCOUNT_PATH: '',
   STORAGE_DRIVER: 'disk',
   STORAGE_DISK_ROOT: mkdtempSync(path.join(tmpdir(), 'restore-api-test-')),
 });

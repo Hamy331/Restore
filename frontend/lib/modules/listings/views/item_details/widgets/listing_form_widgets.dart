@@ -16,7 +16,7 @@ class ListingFormStyle {
 
   static const TextStyle sectionTitle = TextStyle(
     fontSize: 22,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w600,
     letterSpacing: -0.3,
     color: AppColors.textPrimary,
   );

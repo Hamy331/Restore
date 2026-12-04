@@ -9,16 +9,16 @@ import type {
 import { withQuotaTransaction } from './quota.service.js';
 
 /*
- * Quản trị giá bán theo chính sách người bán: cấu hình Shop Professional, giá dịch vụ theo nhóm ngành,
+ * Quản trị giá bán theo chính sách người bán: cấu hình người bán Professional, giá dịch vụ theo nhóm ngành,
  * nhóm ngành + thời hạn hiển thị của chuyên mục, nhóm hạn mức đăng tin. Mọi thay đổi ghi AdminAudit
  * và chỉ áp dụng cho giao dịch mới (đơn đã mua giữ giá lúc mua).
  */
 
-/* ---------- Shop Professional ---------- */
+/* ---------- người bán Professional ---------- */
 
 export async function getProfessionalConfig() {
   const config = await prisma.professionalConfig.findUnique({ where: { id: 'default' } });
-  if (!config) throw new AppError(404, 'PROFESSIONAL_CONFIG_NOT_FOUND', 'Chưa có cấu hình Shop Professional.');
+  if (!config) throw new AppError(404, 'PROFESSIONAL_CONFIG_NOT_FOUND', 'Chưa có cấu hình người bán Professional.');
   return config;
 }
 
@@ -26,7 +26,7 @@ export function updateProfessionalConfig(actorId: string, data: ProfessionalConf
   return withQuotaTransaction(async (tx) => {
     const old = await tx.professionalConfig.findUnique({ where: { id: 'default' } });
     const item = await tx.professionalConfig.upsert({ where: { id: 'default' }, create: { id: 'default', ...data }, update: data });
-    await audit(tx, actorId, 'UPDATE', 'PROFESSIONAL_CONFIG', 'default', 'Shop Professional', old, item);
+    await audit(tx, actorId, 'UPDATE', 'PROFESSIONAL_CONFIG', 'default', 'Người bán Professional', old, item);
     return item;
   });
 }
