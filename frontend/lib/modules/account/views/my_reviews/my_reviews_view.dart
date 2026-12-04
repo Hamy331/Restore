@@ -11,8 +11,11 @@ import 'package:restore/modules/chat/models/chat_models.dart' show ReviewDraft;
 import 'package:restore/modules/chat/widgets/trade_panel.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/app_page_header.dart';
+import 'package:restore/shared/widgets/app_sliding_segmented_control.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
+import '../../models/profile_models.dart';
+import '../public_profile/profile_reviews.dart';
 import '../reviews/seller_reviews_view.dart';
 
 class MyReviewsView extends StatelessWidget {
@@ -36,23 +39,22 @@ class MyReviewsView extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final user = context.watchUser();
     if (user == null) return const SizedBox.shrink();
-    // Đánh giá nhận được: cùng trang đánh giá (thẻ xoay + tab) như người khác
-    // xem hồ sơ của mình
-    if (received) return SellerReviewsView(userId: user.id);
+    final desktop = isDesktopLayout(context);
+    if (received && !desktop) return SellerReviewsView(userId: user.id);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: isDesktopLayout(context)
+              padding: desktop
                   ? EdgeInsets.zero
                   : const EdgeInsets.symmetric(vertical: 8),
               child: AppPageTitleRow(
-                title: received
-                    ? l.accReceivedRatings
-                    : transactions
+                title: transactions
                     ? l.accTransactions
+                    : desktop
+                    ? l.reviews
                     : l.accMyReviews,
                 onBack: () {
                   if (context.canPop()) {
@@ -64,12 +66,42 @@ class MyReviewsView extends StatelessWidget {
               ),
             ),
             // Desktop: tiêu đề đã có đường kẻ riêng
-            if (!isDesktopLayout(context)) const Divider(height: 1),
-            Expanded(
-              child: _OutgoingReviews(
-                key: ValueKey(user.id),
-                history: transactions,
+            if (!desktop) const Divider(height: 1),
+            if (desktop && !transactions)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Center(
+                  child: SizedBox(
+                    width: 280,
+                    child: AppSlidingSegmentedControl<bool>(
+                      first: (false, l.myReviewsWritten),
+                      second: (true, l.myReviewsReceived),
+                      value: received,
+                      onChanged: (received) =>
+                          context.go(received ? ratingsPath : path),
+                    ),
+                  ),
+                ),
               ),
+            Expanded(
+              child: received
+                  ? ProfileReviews(
+                      key: ValueKey(user.id),
+                      profile: ProfileData(
+                        id: user.id,
+                        fullName: user.fullName,
+                        username: user.username,
+                        followerCount: 0,
+                        followingCount: 0,
+                        ratingAverage: user.ratingAverage,
+                        ratingCount: user.ratingCount,
+                      ),
+                    )
+                  : _OutgoingReviews(
+                      key: ValueKey(user.id),
+                      history: transactions,
+                      showSubmittedFirst: desktop,
+                    ),
             ),
           ],
         ),
@@ -81,10 +113,15 @@ class MyReviewsView extends StatelessWidget {
 enum _ReviewStatus { pending, submitted, all }
 
 class _OutgoingReviews extends StatefulWidget {
-  const _OutgoingReviews({super.key, this.history = false});
+  const _OutgoingReviews({
+    super.key,
+    this.history = false,
+    this.showSubmittedFirst = false,
+  });
 
   /// Lịch sử giao dịch: không có bộ lọc, hiện vai trò mua / bán
   final bool history;
+  final bool showSubmittedFirst;
 
   @override
   State<_OutgoingReviews> createState() => _OutgoingReviewsState();
@@ -94,6 +131,8 @@ class _OutgoingReviewsState extends State<_OutgoingReviews> {
   final _items = <_ReviewItem>[];
   late _ReviewStatus _status = widget.history
       ? _ReviewStatus.all
+      : widget.showSubmittedFirst
+      ? _ReviewStatus.submitted
       : _ReviewStatus.pending;
   int _page = 0;
   int _request = 0;
@@ -170,24 +209,19 @@ class _OutgoingReviewsState extends State<_OutgoingReviews> {
         if (!widget.history)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: SegmentedButton<_ReviewStatus>(
-              segments: [
-                ButtonSegment(
-                  value: _ReviewStatus.pending,
-                  label: Text(l.accPendingReviews),
+            child: Center(
+              child: SizedBox(
+                width: 280,
+                child: AppSlidingSegmentedControl<_ReviewStatus>(
+                  first: (_ReviewStatus.pending, l.accPendingReviews),
+                  second: (_ReviewStatus.submitted, l.accSubmittedReviews),
+                  value: _status,
+                  onChanged: (status) {
+                    _status = status;
+                    _load(reset: true);
+                  },
                 ),
-                ButtonSegment(
-                  value: _ReviewStatus.submitted,
-                  label: Text(l.accSubmittedReviews),
-                ),
-              ],
-              selected: {_status},
-              showSelectedIcon: false,
-              onSelectionChanged: (selected) {
-                if (selected.single == _status) return;
-                _status = selected.single;
-                _load(reset: true);
-              },
+              ),
             ),
           ),
         Expanded(
@@ -345,7 +379,9 @@ class _ReviewCard extends StatelessWidget {
       color: AppColors.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: isDesktopLayout(context)
+            ? desktopContentRadius
+            : BorderRadius.circular(14),
         side: const BorderSide(color: AppColors.border),
       ),
       child: Padding(

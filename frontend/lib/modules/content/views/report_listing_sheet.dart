@@ -17,7 +17,7 @@ Future<void> reportListing(BuildContext context, String listingId) async {
     return;
   }
   final screen = MediaQuery.sizeOf(context);
-  final sent = screen.width >= AppDimesions.desktopWidth
+  final sent = AppDimesions.isDesktopWidth(screen.width)
       // Desktop: hộp thoại nhỏ giữa màn hình, không phải tờ cao gần hết màn
       ? await showDialog<bool>(
           context: context,

@@ -15,11 +15,13 @@ import '../../../credits/utils/credit_format.dart';
 import '../../../credits/views/credit_topup/credit_topup_view.dart';
 import '../../bloc/boost_listing_cubit.dart';
 import '../../models/listing_promotion.dart';
+import '../../widgets/listing_placement_view.dart';
 import 'widgets/boost_card.dart';
 import 'widgets/feature_card.dart';
 import 'widgets/promotion_confirm_sheet.dart';
 import 'widgets/promotion_header.dart';
 import 'widgets/promotion_history.dart';
+import 'widgets/promotion_section.dart';
 
 class BoostListingMobileView extends StatelessWidget {
   const BoostListingMobileView({super.key});
@@ -116,6 +118,12 @@ class BoostListingMobileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final wallet = BlocSelector<BoostListingCubit, BoostListingState, int?>(
+      selector: (state) => state.promotion?.available,
+      builder: (context, available) => available == null
+          ? const SizedBox.shrink()
+          : _WalletPill(available: available, onTap: () => _topUp(context)),
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -127,6 +135,7 @@ class BoostListingMobileView extends StatelessWidget {
             ? DesktopSectionBar(
                 title: l.promoTitle,
                 onBack: () => _close(context),
+                trailing: wallet,
               )
             : AppBar(
                 backgroundColor: AppColors.background,
@@ -138,6 +147,7 @@ class BoostListingMobileView extends StatelessWidget {
                 ),
                 centerTitle: true,
                 title: Text(l.promoTitle),
+                actions: [wallet, const SizedBox(width: 12)],
               ),
         body: BlocBuilder<BoostListingCubit, BoostListingState>(
           builder: (context, state) {
@@ -160,11 +170,15 @@ class BoostListingMobileView extends StatelessWidget {
                 key: const ValueKey('boost-listing-page'),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
-                  PromotionHeader(
-                    promotion: promotion,
-                    now: now,
-                    onTopUp: () => _topUp(context),
-                  ),
+                  PromotionHeader(promotion: promotion, now: now),
+                  if (promotion.placement case final placement?) ...[
+                    const SizedBox(height: 14),
+                    PromotionSection(
+                      icon: AppIcons.stats,
+                      title: l.promoPlaceTitle,
+                      child: ListingPlacementView(placement: placement),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   if (!promotion.promotable)
                     _Notice(text: l.promoNotPromotable)
@@ -173,6 +187,7 @@ class BoostListingMobileView extends StatelessWidget {
                       promotion: promotion,
                       now: now,
                       busy: state.busy,
+                      loading: state.busyKind == PromotionKind.bump,
                       onBoost: () => _boost(context, promotion),
                       selectedDays: state.selectedBoostDays,
                       onSelect: cubit.selectBoost,
@@ -182,14 +197,17 @@ class BoostListingMobileView extends StatelessWidget {
                       promotion: promotion,
                       now: now,
                       busy: state.busy,
+                      loading: state.busyKind == PromotionKind.featured,
                       selectedPackageId: state.selectedPackageId,
                       onSelect: cubit.selectPackage,
                       onProfessionalReturn: cubit.refresh,
                       onBuy: () => _feature(context, promotion),
                     ),
                   ],
-                  const SizedBox(height: 20),
-                  PromotionHistory(history: promotion.history, now: now),
+                  if (promotion.history.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    PromotionHistory(history: promotion.history, now: now),
+                  ],
                 ],
               ),
             );
@@ -198,6 +216,53 @@ class BoostListingMobileView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Số xu trong ví ở góc thanh tiêu đề, bấm để nạp xu
+class _WalletPill extends StatelessWidget {
+  const _WalletPill({required this.available, required this.onTap});
+
+  final int available;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: AppLocalizations.of(context)!.postingTopUp,
+    child: Material(
+      color: AppColors.fill,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: const ValueKey('promo-wallet'),
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(AppIcons.coin, size: 16, color: AppColors.primaryDark),
+              const SizedBox(width: 5),
+              Text(
+                CreditFormat.points(context, available),
+                key: const ValueKey('promo-balance'),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                AppIcons.add,
+                size: 16,
+                color: AppColors.actionPrimary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Notice extends StatelessWidget {

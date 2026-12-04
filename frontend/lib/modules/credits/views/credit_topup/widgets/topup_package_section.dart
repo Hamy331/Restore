@@ -88,7 +88,7 @@ class _PackageCard extends StatelessWidget {
                         CreditFormat.number(context, pack.totalCredits),
                         style: const TextStyle(
                           fontSize: 26,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
                       ),

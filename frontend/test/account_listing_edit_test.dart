@@ -151,7 +151,7 @@ _pumpEdited(WidgetTester tester) async {
     (element) => find
         .descendant(
           of: find.byElementPredicate((e) => e == element),
-          matching: find.text('Đẩy tin'),
+          matching: find.text('Bán nhanh hơn'),
         )
         .evaluate()
         .isNotEmpty,

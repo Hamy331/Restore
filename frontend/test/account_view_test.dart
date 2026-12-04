@@ -18,6 +18,7 @@ import 'package:restore/modules/account/models/profile_models.dart';
 import 'support/fake_account_listings_repository.dart';
 import 'support/fake_profile_repository.dart';
 import 'package:restore/modules/account/views/account/account_view.dart';
+import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
 
 Widget host(Widget child) {
   final router = GoRouter(
@@ -55,6 +56,87 @@ Widget host(Widget child) {
 Finder field(String key) => find.byKey(ValueKey(key));
 
 void main() {
+  testWidgets('desktop account menus start open and collapse independently', (
+    tester,
+  ) async {
+    final sidebarGroups = ValueNotifier<Map<int, bool>>(const {});
+    final dropdownGroups = ValueNotifier<Map<int, bool>>(const {});
+    addTearDown(sidebarGroups.dispose);
+    addTearDown(dropdownGroups.dispose);
+    const sidebar = ValueKey('sidebar');
+    const dropdown = ValueKey('dropdown');
+    Finder menuText(Key menu, String text) =>
+        find.descendant(of: find.byKey(menu), matching: find.text(text));
+
+    await tester.pumpWidget(
+      host(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 240,
+              child: SingleChildScrollView(
+                child: DesktopAccountNavigation(
+                  key: sidebar,
+                  location: '/account',
+                  expandedGroups: sidebarGroups,
+                ),
+              ),
+            ),
+            MenuAnchor(
+              menuChildren: [
+                SizedBox(
+                  width: 240,
+                  child: DesktopAccountNavigation(
+                    key: dropdown,
+                    location: '/account',
+                    expandedGroups: dropdownGroups,
+                  ),
+                ),
+              ],
+              builder: (context, controller, _) => TextButton(
+                onPressed: controller.open,
+                child: const Text('Mở menu'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final label in [
+      'Tin nháp',
+      'Quảng bá tin',
+      'Xu RoundStore',
+      'Tin đã lưu',
+    ]) {
+      expect(menuText(sidebar, label), findsOneWidget);
+    }
+    final nextGroup = menuText(sidebar, 'Theo dõi & tin đã lưu');
+    final before = tester.getTopLeft(nextGroup).dy;
+    await tester.tap(menuText(sidebar, 'Ví & gói'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    final during = tester.getTopLeft(nextGroup).dy;
+    await tester.pumpAndSettle();
+    final after = tester.getTopLeft(nextGroup).dy;
+    expect(during, lessThan(before));
+    expect(during, greaterThan(after));
+    expect(menuText(sidebar, 'Xu RoundStore'), findsNothing);
+    expect(menuText(sidebar, 'Tin nháp'), findsOneWidget);
+
+    await tester.tap(find.text('Mở menu'));
+    await tester.pumpAndSettle();
+    expect(menuText(dropdown, 'Tin nháp'), findsOneWidget);
+    expect(menuText(dropdown, 'Xu RoundStore'), findsOneWidget);
+
+    await tester.tap(menuText(dropdown, 'Bán hàng'));
+    await tester.pumpAndSettle();
+    expect(menuText(sidebar, 'Tin nháp'), findsOneWidget);
+    expect(menuText(dropdown, 'Tin nháp'), findsNothing);
+    expect(menuText(dropdown, 'Xu RoundStore'), findsOneWidget);
+  });
+
   testWidgets('account profile opens menu and moves a listing to hidden', (
     tester,
   ) async {
@@ -69,6 +151,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nguyễn Hoàng Huy'), findsOneWidget);
+    final nameTop = tester.getTopLeft(find.text('Nguyễn Hoàng Huy')).dy;
+    final handleTop = tester.getTopLeft(find.text('@hoanghuy')).dy;
+    final ratingTop = tester.getTopLeft(find.text('4.9 (12 đánh giá)')).dy;
+    expect(nameTop, lessThan(handleTop));
+    expect(handleTop, lessThan(ratingTop));
     expect(find.text('Người theo dõi'), findsOneWidget);
     expect(find.text('4.9 (12 đánh giá)'), findsOneWidget);
     expect(find.text('ĐANG HIỂN THỊ (3)'), findsOneWidget);
@@ -96,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Xu RoundStore'), findsOneWidget);
     expect(find.text('Đánh giá của tôi'), findsOneWidget);
-    expect(find.text('Cửa hàng / chuyên trang'), findsOneWidget);
+    expect(find.text('Đối Tác RoundStore'), findsOneWidget);
     // Menu dài hơn màn hình test, cuộn tới nút Đăng xuất trước khi bấm
     await tester.ensureVisible(find.text('Đăng xuất'));
     await tester.pumpAndSettle();

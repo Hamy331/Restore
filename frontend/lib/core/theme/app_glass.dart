@@ -45,11 +45,4 @@ class AppGlass {
       Colors.white.withValues(alpha: 0.35 * opacity),
     ],
   );
-
-  /// Nền trang kính: trắng (không còn gradient kem)
-  static const List<Color> backgroundGradient = [
-    Color(0xFFFFFFFF),
-    Color(0xFFFFFFFF),
-    Color(0xFFFFFFFF),
-  ];
 }

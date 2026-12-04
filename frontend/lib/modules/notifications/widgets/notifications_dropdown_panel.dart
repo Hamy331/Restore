@@ -83,7 +83,7 @@ class _Panel extends StatelessWidget {
                       l10n.notifications,
                       style: const TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -200,7 +200,8 @@ class _Panel extends StatelessWidget {
         );
         return NotificationListener<ScrollNotification>(
           onNotification: (n) {
-            if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 200) {
+            if (n.metrics.axis == Axis.vertical &&
+                n.metrics.extentAfter < 200) {
               cubit.loadMore();
             }
             return false;

@@ -14,11 +14,11 @@ import 'support/fake_account_listings_repository.dart';
 import 'support/fake_profile_repository.dart';
 
 void main() {
-  testWidgets('Đẩy tin in Manage listings opens the promote page', (
+  testWidgets('Bán nhanh hơn in Manage listings opens the promote page', (
     tester,
   ) async {
     final (_, rowAction, opened) = await _pumpAccount(tester);
-    final boost = rowAction('Đẩy tin');
+    final boost = rowAction('Bán nhanh hơn');
     await tester.ensureVisible(boost);
     await tester.pumpAndSettle();
     await tester.tap(boost);
@@ -135,7 +135,7 @@ _pumpAccount(WidgetTester tester) async {
     (element) => find
         .descendant(
           of: find.byElementPredicate((e) => e == element),
-          matching: find.text('Đẩy tin'),
+          matching: find.text('Bán nhanh hơn'),
         )
         .evaluate()
         .isNotEmpty,

@@ -327,7 +327,7 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
           label: _posting
               ? l.displayDaysDone
               : (missing > 0 ? l.postingTopUp : l.accExtendPay(credits)),
-          icon: _posting ? AppIcons.check : AppIcons.wallet,
+          icon: _posting ? AppIcons.check : AppIcons.coin,
           onPressed: () => Navigator.of(
             context,
           ).pop(DisplayDaysChoice(days: _days, startsAt: _start)),

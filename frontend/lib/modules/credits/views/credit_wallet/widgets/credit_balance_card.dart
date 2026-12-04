@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/shared/widgets/app_image_icon.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/shared/widgets/app_action_buttons.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
 import '../../../models/credit_wallet.dart';
@@ -29,54 +27,71 @@ class CreditBalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final expiry = wallet.nextBonusExpiry;
+    final desktop = isDesktopLayout(context);
     return AppGlassContainer(
       padding: const EdgeInsets.all(20),
+      color: desktop ? AppColors.surface : null,
+      borderColor: desktop ? AppColors.border : null,
+      borderRadius: desktop ? desktopContentRadius : null,
+      showShadow: !desktop,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Text(
+            l10n.creditAvailable,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              AppImageIcon(
-                AppImages.uiIcons.wallet,
-                size: 40,
-                fallback: AppIcons.wallet,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    AppIcons.coin,
+                    size: 23,
+                    color: AppColors.primaryDark,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        text: CreditFormat.number(context, wallet.available),
+                        children: [
+                          TextSpan(
+                            text: ' ${l10n.creditUnit}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.creditAvailable,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
+              OutlinedButton(
+                onPressed: onTopup,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                CreditFormat.number(context, wallet.available),
-                style: const TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l10n.creditUnit,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
+                child: Text(l10n.creditTopupAction),
               ),
             ],
           ),
@@ -115,12 +130,6 @@ class CreditBalanceCard extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 16),
-          AppPrimaryActionButton(
-            label: l10n.creditTopupAction,
-            icon: AppIcons.add,
-            onPressed: onTopup,
-          ),
         ],
       ),
     );
@@ -145,13 +154,17 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = warning ? AppColors.warning : AppColors.textPrimary;
+    final desktop = isDesktopLayout(context);
+    final radius = desktop ? desktopContentRadius : BorderRadius.circular(14);
     final box = Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: warning
             ? AppColors.warningBg
+            : desktop
+            ? AppColors.fill
             : Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: radius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,8 +196,8 @@ class _Part extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
               color: color,
             ),
           ),
@@ -199,11 +212,7 @@ class _Part extends StatelessWidget {
               message: tooltip ?? label,
               child: Material(
                 color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: tap,
-                  child: box,
-                ),
+                child: InkWell(borderRadius: radius, onTap: tap, child: box),
               ),
             ),
     );

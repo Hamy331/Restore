@@ -15,18 +15,23 @@ import 'image_crop_area.dart';
 /// [frame], kéo để di chuyển, chụm hai ngón / cuộn chuột / thanh trượt để thu
 /// phóng, hai nút căn tự động (lấp đầy khung hoặc vừa toàn ảnh với nền mờ).
 /// Trả về ảnh PNG cỡ [CropFrame.output].
+///
+/// [simple]: chỉ kéo và thu phóng, ảnh luôn phủ kín khung (ảnh đại diện,
+/// ảnh bìa); không có nút căn, chọn nền hay bỏ viền.
 class ImageCropView extends StatefulWidget {
   const ImageCropView({
     super.key,
     required this.bytes,
     required this.frame,
     required this.title,
+    this.simple = false,
   });
 
   /// Ảnh gốc người dùng chọn
   final Uint8List bytes;
   final CropFrame frame;
   final String title;
+  final bool simple;
 
   /// Mở màn cắt, trả về ảnh đã cắt (null nếu đóng)
   static Future<Uint8List?> open(
@@ -34,10 +39,16 @@ class ImageCropView extends StatefulWidget {
     Uint8List bytes, {
     required CropFrame frame,
     required String title,
+    bool simple = false,
   }) => Navigator.of(context).push<Uint8List>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => ImageCropView(bytes: bytes, frame: frame, title: title),
+      builder: (_) => ImageCropView(
+        bytes: bytes,
+        frame: frame,
+        title: title,
+        simple: simple,
+      ),
     ),
   );
 
@@ -83,6 +94,7 @@ class _ImageCropViewState extends State<ImageCropView> {
         // tự căn: phủ kín khung, lấy phần giữa ảnh
         _transform = ImageCropTransform.cover(_size(image), widget.frame);
       });
+      if (widget.simple) return;
       final edge = await sampleEdgeColor(image);
       final trim = await detectUniformBorders(image);
       if (mounted) {
@@ -144,7 +156,15 @@ class _ImageCropViewState extends State<ImageCropView> {
   void _update(ImageCropTransform transform) {
     final image = _image;
     if (image == null) return;
-    setState(() => _transform = transform.clamped(_size(image), widget.frame));
+    var next = transform.clamped(_size(image), widget.frame);
+    // Chế độ đơn giản: không thu nhỏ hơn mức phủ kín khung (không để hở nền)
+    final cover = ImageCropTransform.cover(_size(image), widget.frame);
+    if (widget.simple && next.scale < cover.scale) {
+      next = next
+          .copyWith(scale: cover.scale)
+          .clamped(_size(image), widget.frame);
+    }
+    setState(() => _transform = next);
   }
 
   Future<void> _done() async {
@@ -235,7 +255,9 @@ class _ImageCropViewState extends State<ImageCropView> {
                             child: Slider(
                               key: const ValueKey('image-crop-zoom'),
                               value: transform.scale,
-                              min: ImageCropTransform.minScale(size, frame),
+                              min: widget.simple
+                                  ? ImageCropTransform.cover(size, frame).scale
+                                  : ImageCropTransform.minScale(size, frame),
                               max: ImageCropTransform.maxScale(size, frame),
                               activeColor: AppColors.primary,
                               inactiveColor: Colors.white24,
@@ -251,39 +273,41 @@ class _ImageCropViewState extends State<ImageCropView> {
                           ),
                         ],
                       ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _AutoButton(
-                              key: const ValueKey('image-crop-fill'),
-                              icon: AppIcons.expand,
-                              label: l.cropFill,
-                              onTap: () => _update(
-                                ImageCropTransform.cover(size, frame),
+                      if (!widget.simple)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _AutoButton(
+                                key: const ValueKey('image-crop-fill'),
+                                icon: AppIcons.expand,
+                                label: l.cropFill,
+                                onTap: () => _update(
+                                  ImageCropTransform.cover(size, frame),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _AutoButton(
-                              key: const ValueKey('image-crop-fit'),
-                              icon: AppIcons.image,
-                              label: l.cropFit,
-                              onTap: () => _update(
-                                ImageCropTransform.contain(size, frame),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _AutoButton(
+                                key: const ValueKey('image-crop-fit'),
+                                icon: AppIcons.image,
+                                label: l.cropFit,
+                                onTap: () => _update(
+                                  ImageCropTransform.contain(size, frame),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      if (_trimRect != null) ...[
+                          ],
+                        ),
+                      if (!widget.simple && _trimRect != null) ...[
                         const SizedBox(height: 10),
                         _TrimToggle(
                           on: _original != null,
                           onTap: _busy ? null : _toggleTrim,
                         ),
                       ],
-                      if (transform.leavesGap(size, frame)) ...[
+                      if (!widget.simple &&
+                          transform.leavesGap(size, frame)) ...[
                         const SizedBox(height: 12),
                         _BackgroundPicker(
                           value: _background,
@@ -294,7 +318,11 @@ class _ImageCropViewState extends State<ImageCropView> {
                       ],
                       const SizedBox(height: 12),
                       Text(
-                        lowRes ? l.cropLowRes : l.cropHint,
+                        lowRes
+                            ? l.cropLowRes
+                            : widget.simple
+                            ? l.cropHintSimple
+                            : l.cropHint,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12.5,

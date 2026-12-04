@@ -19,7 +19,7 @@ class TResponsiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
 
-    if (width >= AppDimesions.desktopWidth) {
+    if (AppDimesions.isDesktopWidth(width)) {
       return desktop ?? tablet ?? mobile;
     }
     if (width >= AppDimesions.mobileWidth) {

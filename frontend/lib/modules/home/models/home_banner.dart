@@ -13,14 +13,22 @@ class HomeBanner extends Equatable {
   /// Đường dẫn trong app khi bấm (VD "/create-listing/category"), có thể null
   final String? route;
 
-  const HomeBanner({required this.id, this.imageUrl, this.route});
+  final bool sponsored;
+
+  const HomeBanner({
+    required this.id,
+    this.imageUrl,
+    this.route,
+    this.sponsored = false,
+  });
 
   factory HomeBanner.fromJson(Map<String, dynamic> json) => HomeBanner(
     id: '${json['id']}',
     imageUrl: json['imageUrl'] as String?,
+    sponsored: json['sponsored'] == true,
     route: json['route'] as String?,
   );
 
   @override
-  List<Object?> get props => [id, imageUrl, route];
+  List<Object?> get props => [id, imageUrl, route, sponsored];
 }

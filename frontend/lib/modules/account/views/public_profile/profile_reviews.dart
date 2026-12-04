@@ -241,7 +241,7 @@ class _ProfileReviewsState extends State<ProfileReviews>
                   Text(
                     count > 0 ? average.toStringAsFixed(1) : '—',
                     style: theme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   ReviewStars(average, size: 17),
@@ -280,7 +280,7 @@ class _ProfileReviewsState extends State<ProfileReviews>
             Expanded(
               child: Text(
                 l.reviews,
-                style: theme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             Builder(

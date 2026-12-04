@@ -103,20 +103,20 @@ class _ListingPriceSectionState extends State<ListingPriceSection> {
               inputFormatters: [?_formatter],
               style: const TextStyle(
                 fontSize: 30,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
               decoration: InputDecoration(
                 hintText: '0',
                 hintStyle: const TextStyle(
                   fontSize: 30,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: Color(0xFFC9C5BE),
                 ),
                 suffixText: CurrencyFormatter.vndSymbol,
                 suffixStyle: const TextStyle(
                   fontSize: 30,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
                 isDense: true,

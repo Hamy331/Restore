@@ -150,7 +150,7 @@ class _DevPlanChip extends StatelessWidget {
                     tag,
                     style: const TextStyle(
                       fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.6,
                       color: Colors.white,
                     ),

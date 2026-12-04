@@ -58,7 +58,9 @@ class _PoliciesViewState extends State<PoliciesView> {
     final title = vi ? 'Chính sách RoundStore' : 'RoundStore policies';
 
     return Scaffold(
-      backgroundColor: AppColors.fill,
+      backgroundColor: isDesktopLayout(context)
+          ? AppColors.background
+          : AppColors.fill,
       appBar: AppBar(
         title: Text(title),
         automaticallyImplyLeading: needsBackButton(context),

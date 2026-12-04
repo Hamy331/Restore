@@ -131,13 +131,13 @@ Future<PostingLimitAction?> showPostingLimitSheet(
                                 : atPublish
                                 ? l10n.postingPayPublish(price)
                                 : l10n.postingPayContinue(price),
-                            icon: AppIcons.wallet,
+                            icon: AppIcons.coin,
                             onPressed: () =>
                                 pop(PostingLimitAction.payWithCredits),
                           )
                         : AppPrimaryActionButton(
                             label: l10n.postingTopUp,
-                            icon: AppIcons.wallet,
+                            icon: AppIcons.coin,
                             onPressed: () => pop(PostingLimitAction.topUp),
                           ),
                   ),
@@ -250,11 +250,7 @@ class _PayCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                AppIcons.wallet,
-                size: 18,
-                color: AppColors.primaryDark,
-              ),
+              const Icon(AppIcons.coin, size: 18, color: AppColors.primaryDark),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

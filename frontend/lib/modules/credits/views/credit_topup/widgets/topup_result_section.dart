@@ -65,7 +65,7 @@ class TopupResultSection extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
         ),
@@ -78,7 +78,7 @@ class TopupResultSection extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 30,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: AppColors.success,
             ),
           ),

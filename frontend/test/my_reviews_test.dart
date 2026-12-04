@@ -148,7 +148,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Camera as described'), findsOneWidget);
 
-      await tester.tap(find.text('Ratings'));
+      await tester.tap(find.text('Received'));
       await tester.pumpAndSettle();
       expect(
         router.routeInformationProvider.value.uri.path,

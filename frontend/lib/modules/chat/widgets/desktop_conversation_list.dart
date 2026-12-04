@@ -253,7 +253,7 @@ class _AssistantTile extends StatelessWidget {
                               'AI',
                               style: TextStyle(
                                 fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                             ),
@@ -386,8 +386,8 @@ class _ConversationTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: compact ? 13 : 14,
                         fontWeight: unread > 0
-                            ? FontWeight.w800
-                            : FontWeight.w600,
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 2),

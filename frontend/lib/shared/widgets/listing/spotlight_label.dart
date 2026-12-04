@@ -10,19 +10,40 @@ class SpotlightLabel extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(AppIcons.hot, size: compact ? 16 : 24, color: AppColors.error),
-      const SizedBox(width: 4),
-      Text(
-        AppLocalizations.of(context)!.hotSaleTitle,
-        style: TextStyle(
-          color: AppColors.error,
-          fontSize: compact ? 11 : 18,
-          fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final title = AppLocalizations.of(context)!.hotSaleTitle;
+    final label = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(AppIcons.hot, size: compact ? 9 : 24, color: AppColors.error),
+        SizedBox(width: compact ? 2 : 4),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.error,
+              fontSize: compact ? 9 : 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
+      ],
+    );
+    if (!compact) return label;
+    return Semantics(
+      label: title,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.error.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: label,
       ),
-    ],
-  );
+    );
+  }
 }

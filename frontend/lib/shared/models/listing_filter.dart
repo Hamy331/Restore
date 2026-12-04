@@ -59,8 +59,7 @@ enum ListingConditionGroup {
   };
 }
 
-/// "Đăng bởi": Cá nhân (không gói), Bán chuyên (gói Bán chuyên),
-/// Đối tác (gói Cửa hàng Pro)
+/// Lọc theo nhãn người bán đang có hiệu lực.
 enum ListingSellerKind {
   personal('personal'),
   pro('pro'),

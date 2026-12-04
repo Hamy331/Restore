@@ -88,26 +88,38 @@ class AppListingCard extends StatelessWidget {
                             cacheWidth: 480,
                           ),
                   ),
-                  Positioned(
-                    left: 8,
-                    top: 8,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        if (createdAt != null)
-                          _Tag(label: TimeAgoFormatter.format(createdAt, l10n)),
-                        if (item.isFeatured)
-                          _HotBadge(label: l10n.hotSaleTitle),
-                      ],
+                  if (createdAt != null)
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: _Tag(
+                        label: TimeAgoFormatter.format(createdAt, l10n),
+                      ),
                     ),
-                  ),
                   Positioned(
+                    left: 2,
                     right: 8,
-                    bottom: 8,
-                    child: _Tag(
-                      label: '${listing.images.length}',
-                      icon: AppIcons.image,
+                    bottom: item.isFeatured ? 2 : 5,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: item.isFeatured
+                          ? MainAxisAlignment.spaceBetween
+                          : MainAxisAlignment.end,
+                      children: [
+                        if (item.isFeatured) ...[
+                          const Flexible(child: SpotlightLabel(compact: true)),
+                          const SizedBox(width: 4),
+                        ],
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: item.isFeatured ? 3 : 0,
+                          ),
+                          child: _Tag(
+                            label: '${listing.images.length}',
+                            icon: AppIcons.image,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Positioned(
@@ -165,7 +177,7 @@ class AppListingCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.2,
                                 color: AppColors.primaryDark,
                               ),
@@ -248,19 +260,6 @@ class _Tag extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Nhãn Spotlight trên thẻ tin bán.
-class _HotBadge extends StatelessWidget {
-  const _HotBadge({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    excludeSemantics: true,
-    child: const SpotlightLabel(compact: true),
-  );
 }
 
 class _FavoriteButton extends StatelessWidget {

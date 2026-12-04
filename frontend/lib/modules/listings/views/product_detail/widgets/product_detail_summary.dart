@@ -85,7 +85,7 @@ class ProductDetailSummary extends StatelessWidget {
                     : CurrencyFormatter.formatVnd(price, locale: locale),
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.4,
                   color: AppColors.primaryDark,
                 ),

@@ -10,7 +10,7 @@ class BoostListingState extends Equatable {
     this.promotion,
     this.selectedPackageId,
     this.selectedBoostDays = 1,
-    this.busy = false,
+    this.busyKind,
     this.changed = false,
   });
 
@@ -21,8 +21,12 @@ class BoostListingState extends Equatable {
   final String? selectedPackageId;
   final int selectedBoostDays;
 
-  /// Đang gửi yêu cầu đẩy tin / mua Spotlight: khoá nút, chặn bấm liên tục
-  final bool busy;
+  /// Loại quảng bá đang gửi yêu cầu (đẩy tin hoặc Spotlight): chỉ nút đó hiện
+  /// đang tải, null khi rảnh
+  final PromotionKind? busyKind;
+
+  /// Đang gửi yêu cầu: khoá mọi nút, chặn bấm liên tục
+  bool get busy => busyKind != null;
 
   /// Đã đẩy hoặc mua Spotlight trong lần mở trang này: trang trước cần tải lại
   final bool changed;
@@ -32,14 +36,14 @@ class BoostListingState extends Equatable {
     ListingPromotion? promotion,
     String? selectedPackageId,
     int? selectedBoostDays,
-    bool? busy,
+    PromotionKind? Function()? busyKind,
     bool? changed,
   }) => BoostListingState(
     status: status ?? this.status,
     promotion: promotion ?? this.promotion,
     selectedPackageId: selectedPackageId ?? this.selectedPackageId,
     selectedBoostDays: selectedBoostDays ?? this.selectedBoostDays,
-    busy: busy ?? this.busy,
+    busyKind: busyKind == null ? this.busyKind : busyKind(),
     changed: changed ?? this.changed,
   );
 
@@ -49,7 +53,7 @@ class BoostListingState extends Equatable {
     promotion,
     selectedPackageId,
     selectedBoostDays,
-    busy,
+    busyKind,
     changed,
   ];
 }

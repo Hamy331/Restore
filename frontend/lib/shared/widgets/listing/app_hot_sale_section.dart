@@ -7,8 +7,9 @@ import 'package:restore/shared/models/listing_card_item.dart';
 
 import 'app_listing_card.dart';
 
-/// Mục Spotlight: nhãn Spotlight và dải Spotlight (FEATURED) cuộn ngang.
-/// Dùng ở trang chủ và đầu trang chuyên mục. Không có tin thì ẩn hẳn.
+/// Mục Spotlight: nhãn Spotlight và dải Spotlight (FEATURED) cuộn ngang, đặt
+/// trong khung bo góc nền đỏ nhạt cho nổi bật. Dùng ở trang chủ và đầu trang
+/// chuyên mục. Không có tin thì ẩn hẳn.
 class AppHotSaleSection extends StatelessWidget {
   const AppHotSaleSection({
     super.key,
@@ -33,70 +34,87 @@ class AppHotSaleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(sidePadding, 0, 8, 0),
-          child: SizedBox(
-            height: 44,
-            child: Row(
-              children: [
-                Semantics(
-                  label: l10n.hotSaleTitle,
-                  excludeSemantics: true,
-                  child: const SpotlightLabel(),
-                ),
-                const Spacer(),
-                if (onSeeAll != null)
-                  TextButton(
-                    onPressed: onSeeAll,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primaryDark,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.homeSeeAll,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const Icon(AppIcons.chevronRight, size: 16),
-                      ],
-                    ),
+    // Khung lùi vào nửa lề màn hình; nội dung trong khung lùi thêm nửa còn lại
+    final inset = sidePadding / 2;
+    return Container(
+      key: const ValueKey('spotlight-frame'),
+      margin: EdgeInsets.symmetric(horizontal: inset),
+      padding: const EdgeInsets.only(top: 4, bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.16)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.error.withValues(alpha: 0.06), AppColors.surface],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(inset, 0, 4, 0),
+            child: SizedBox(
+              height: 44,
+              child: Row(
+                children: [
+                  Semantics(
+                    label: l10n.hotSaleTitle,
+                    excludeSemantics: true,
+                    child: const SpotlightLabel(),
                   ),
-              ],
+                  const Spacer(),
+                  if (onSeeAll != null)
+                    TextButton(
+                      onPressed: onSeeAll,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.homeSeeAll,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Icon(AppIcons.chevronRight, size: 16),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: AppListingCard.heightFor(cardWidth),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: sidePadding),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => SizedBox(width: spacing),
-            itemBuilder: (_, index) {
-              final item = items[index];
-              return SizedBox(
-                width: cardWidth,
-                child: AppListingCard(
-                  item: item,
-                  onTap: () => onTap(item),
-                  onFavoriteTap: () => onFavoriteTap(item),
-                ),
-              );
-            },
+          const SizedBox(height: 8),
+          SizedBox(
+            height: AppListingCard.heightFor(cardWidth),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => SizedBox(width: spacing),
+              itemBuilder: (_, index) {
+                final item = items[index];
+                return SizedBox(
+                  width: cardWidth,
+                  child: AppListingCard(
+                    item: item,
+                    onTap: () => onTap(item),
+                    onFavoriteTap: () => onFavoriteTap(item),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

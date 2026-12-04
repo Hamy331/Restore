@@ -125,14 +125,14 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
                 child: quote.enough
                     ? AppPrimaryActionButton(
                         label: l10n.plansPay(quote.amount),
-                        icon: AppIcons.wallet,
+                        icon: AppIcons.coin,
                         onPressed: () => _finish(
                           PlanCheckoutPay(periodMonths: quote.periodMonths),
                         ),
                       )
                     : AppPrimaryActionButton(
                         label: l10n.postingTopUp,
-                        icon: AppIcons.wallet,
+                        icon: AppIcons.coin,
                         onPressed: () => _finish(const PlanCheckoutTopUp()),
                       ),
               ),
@@ -171,7 +171,7 @@ class _Line extends StatelessWidget {
             textAlign: TextAlign.end,
             style: TextStyle(
               fontSize: strong ? 16 : 14,
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: strong ? FontWeight.w600 : FontWeight.w500,
               color: strong ? AppColors.primaryDark : AppColors.textPrimary,
             ),
           ),

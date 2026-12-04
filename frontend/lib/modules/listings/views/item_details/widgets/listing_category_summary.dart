@@ -71,7 +71,7 @@ class ListingCategorySummary extends StatelessWidget {
               ),
               child: Text(
                 l10n.categoryChange,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
         ],

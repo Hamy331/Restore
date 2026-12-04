@@ -11,15 +11,17 @@ class CreditHistoryCubit extends Cubit<CreditHistoryState> {
       super(const CreditHistoryState());
 
   final CreditRepository _repository;
+  int _revision = 0;
 
   Future<void> load([CreditHistoryFilter? filter]) async {
+    final revision = ++_revision;
     final target = filter ?? state.filter;
     emit(
       CreditHistoryState(filter: target, status: CreditHistoryStatus.loading),
     );
     try {
       final page = await _repository.getTransactions(filter: target);
-      if (isClosed || state.filter != target) return;
+      if (isClosed || revision != _revision) return;
       emit(
         state.copyWith(
           status: CreditHistoryStatus.ready,
@@ -29,7 +31,7 @@ class CreditHistoryCubit extends Cubit<CreditHistoryState> {
         ),
       );
     } catch (_) {
-      if (isClosed || state.filter != target) return;
+      if (isClosed || revision != _revision) return;
       emit(state.copyWith(status: CreditHistoryStatus.failure));
     }
   }
@@ -45,13 +47,14 @@ class CreditHistoryCubit extends Cubit<CreditHistoryState> {
       return;
     }
     final filter = state.filter;
+    final revision = _revision;
     emit(state.copyWith(loadingMore: true));
     try {
       final page = await _repository.getTransactions(
         page: state.page + 1,
         filter: filter,
       );
-      if (isClosed || state.filter != filter) return;
+      if (isClosed || revision != _revision) return;
       emit(
         state.copyWith(
           items: [...state.items, ...page.items],
@@ -61,7 +64,7 @@ class CreditHistoryCubit extends Cubit<CreditHistoryState> {
         ),
       );
     } catch (_) {
-      if (isClosed || state.filter != filter) return;
+      if (isClosed || revision != _revision) return;
       emit(state.copyWith(loadingMore: false));
     }
   }

@@ -32,6 +32,7 @@ import 'widgets/product_detail_safety_tips.dart';
 import 'widgets/product_detail_seller_card.dart';
 import 'widgets/product_detail_skeleton.dart';
 import 'widgets/product_detail_summary.dart';
+import 'widgets/product_detail_placement.dart';
 import 'widgets/product_similar_listings.dart';
 
 /// Chi tiết sản phẩm trên web desktop: ảnh + thumbnail bên trái, giá và
@@ -48,6 +49,9 @@ class ProductDetailDesktopView extends StatefulWidget {
 class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
   final _scrollController = ScrollController();
   late final AppLifecycleListener _lifecycle;
+
+  /// Tăng sau mỗi lần quay về từ trang quảng bá để tải lại vị trí tin
+  var _placementVersion = 0;
 
   ProductDetailCubit get _cubit => context.read<ProductDetailCubit>();
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
@@ -102,6 +106,8 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
       return;
     }
     await context.push<bool>(BoostListingView.location(detail.listing.id));
+    // Quay lại sau khi đẩy tin: tải lại vị trí trong danh mục
+    if (mounted) setState(() => _placementVersion++);
   }
 
   Future<void> _onEdit(ProductDetail detail) async {
@@ -296,6 +302,16 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
                         ),
                       ),
                     ),
+                    if (detail.isOwner && detail.isAvailable) ...[
+                      const SizedBox(height: 16),
+                      ProductDetailPlacement(
+                        key: ValueKey(
+                          'placement-${detail.listing.id}-$_placementVersion',
+                        ),
+                        listingId: detail.listing.id,
+                        onBoost: () => _onPromote(detail),
+                      ),
+                    ],
                     if (!detail.isOwner &&
                         detail.isAvailable &&
                         detail.canMakeOffer) ...[

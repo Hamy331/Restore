@@ -18,9 +18,6 @@ class AppHeaderPalette {
   /// Web desktop: thanh chính (logo, tìm kiếm, tài khoản)
   static const Color desktopBar = top;
 
-  /// Web desktop: thanh liên kết nhanh (xanh logo sáng hơn một chút)
-  static const Color desktopNav = Color(0xFF2A48AF);
-
   /// Giữ tên cũ cho các nơi đang dùng; hai đầu cùng màu nên là màu trơn
   static const LinearGradient gradient = LinearGradient(
     begin: Alignment.topCenter,

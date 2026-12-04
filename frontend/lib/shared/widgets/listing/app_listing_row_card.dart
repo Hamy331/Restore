@@ -9,6 +9,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
+import 'spotlight_label.dart';
 
 /// Thẻ tin dạng hàng ngang (trang danh mục, kết quả tìm kiếm): ảnh vuông bên
 /// trái kèm nhãn "Spotlight" và số ảnh; bên phải là tên, tình trạng, giá
@@ -89,42 +90,48 @@ class AppListingRowCard extends StatelessWidget {
                         ),
                       ),
                     Positioned(
+                      left: 2,
                       right: 6,
-                      bottom: 6,
-                      child: ListingImageOverlay(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(AppIcons.image, size: 12),
-                              const SizedBox(width: 3),
-                              Text(
-                                '${listing.images.length}',
-                                style: const TextStyle(fontSize: 11),
+                      bottom: item.isFeatured ? 2 : 5,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: item.isFeatured
+                            ? MainAxisAlignment.spaceBetween
+                            : MainAxisAlignment.end,
+                        children: [
+                          if (item.isFeatured) ...[
+                            const Flexible(
+                              child: SpotlightLabel(compact: true),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: item.isFeatured ? 3 : 0,
+                            ),
+                            child: ListingImageOverlay(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 3,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(AppIcons.image, size: 12),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${listing.images.length}',
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (item.isFeatured)
-                      Positioned(
-                        left: 6,
-                        bottom: 6,
-                        child: ListingImageOverlay(
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Text(
-                              'Spotlight',
-                              style: const TextStyle(fontSize: 9),
                             ),
                           ),
-                        ),
+                        ],
                       ),
+                    ),
                     Positioned(
                       right: 6,
                       top: 6,
@@ -185,7 +192,7 @@ class AppListingRowCard extends StatelessWidget {
                                 ),
                           style: TextStyle(
                             fontSize: big ? 18 : 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.error,
                           ),
                         ),

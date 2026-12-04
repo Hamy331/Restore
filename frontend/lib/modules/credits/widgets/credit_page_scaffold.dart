@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/app_page_header.dart';
+import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/glass/app_glass_background.dart';
 
 /// Khung chung các trang ví xu: nền kính, hàng tiêu đề có nút quay lại,
@@ -33,7 +34,9 @@ class CreditPageScaffold extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 8),
+                padding: isDesktopLayout(context)
+                    ? EdgeInsets.zero
+                    : const EdgeInsets.only(top: 6, bottom: 8),
                 child: AppPageTitleRow(
                   title: title,
                   subtitle: subtitle,
