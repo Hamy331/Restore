@@ -49,6 +49,7 @@ enum NotificationType {
   posterRejected('POSTER_REJECTED', NotificationGroup.wallet),
   partnerApproved('PARTNER_APPROVED', NotificationGroup.wallet),
   partnerRejected('PARTNER_REJECTED', NotificationGroup.wallet),
+  supportReplied('SUPPORT_REPLIED', NotificationGroup.system),
   wantedAlertMatch('WANTED_ALERT_MATCH', NotificationGroup.activity),
   newFollower('NEW_FOLLOWER', NotificationGroup.activity),
   listingFavorited('LISTING_FAVORITED', NotificationGroup.activity),
