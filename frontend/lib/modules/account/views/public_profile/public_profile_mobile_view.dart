@@ -1,26 +1,30 @@
-import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
-import 'package:restore/modules/content/views/report_user_sheet.dart';
-import 'package:restore/core/routes/profile_path.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/modules/partners/widgets/partner_info_sheet.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restore/core/routes/profile_path.dart';
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
+import 'package:restore/modules/content/views/report_user_sheet.dart';
 import 'package:restore/modules/feeds/bloc/feeds/feeds_cubit.dart';
 import 'package:restore/modules/feeds/widgets/feed_post_list.dart';
+import 'package:restore/modules/partners/widgets/partner_info_sheet.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
+
 import '../../bloc/public_profile/public_profile_cubit.dart';
 import '../../bloc/public_profile/public_profile_state.dart';
 import '../../models/profile_models.dart';
 import '../../widgets/profile_posts.dart';
 import '../reviews/seller_reviews_view.dart';
+import 'partner_poster_strip.dart';
 import 'seller_listings.dart';
 import 'seller_profile_summary.dart';
-import 'partner_poster_strip.dart';
 
+/// Trang hồ sơ của người khác: đầu trang (bìa + thẻ hồ sơ), poster của Đối
+/// tác rồi hai tab Tin đăng / Bài viết ghim khi cuộn. Đánh giá, giới thiệu,
+/// liên hệ nằm ở trang riêng ([SellerReviewsView]).
 class PublicProfileMobileView extends StatefulWidget {
   const PublicProfileMobileView({super.key});
   @override
@@ -30,9 +34,9 @@ class PublicProfileMobileView extends StatefulWidget {
 
 class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     with SingleTickerProviderStateMixin {
-  // Chỉ Tin đăng và Bài viết; đánh giá, giới thiệu, liên hệ ở trang riêng
   late final TabController _tabs = TabController(length: 2, vsync: this);
   bool _chatBusy = false;
+
   @override
   void dispose() {
     _tabs.dispose();
@@ -85,205 +89,213 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final cubit = context.read<PublicProfileCubit>(),
-        posts = context.read<FeedsCubit>();
     return BlocConsumer<PublicProfileCubit, PublicProfileState>(
       listenWhen: (_, s) => s.actionFailed,
       listener: (_, _) => _notice(l.feedActionError),
       builder: (context, state) {
         final p = state.profile;
-        final s = p?.storefront;
-        final own = p != null && context.currentUser?.id == p.id;
-        final contact = p != null && !own;
-        // Desktop: cùng bố cục với điện thoại (bìa + thẻ + tab), rộng hơn; Nhắn
-        // tin + Gọi nằm trong thẻ, không có thanh nút dưới đáy
+        // Desktop: cùng bố cục với điện thoại nhưng rộng hơn; Nhắn tin nằm
+        // trong thẻ hồ sơ thay cho thanh nút dưới đáy
         final wide = isDesktopLayout(context);
-        // Điện thoại: ảnh bìa (hoặc nền màu cố định) lên tận mép trên, nút
-        // quay lại nổi trên bìa thay cho thanh tiêu đề
+        // Điện thoại: ảnh bìa lên tận mép trên, nút quay lại nổi trên bìa thay
+        // cho thanh tiêu đề
         final coverHeader = p != null && !wide;
-        Widget summary() => SellerProfileSummary(
-          profile: p!,
-          following: p.followsSeller,
-          onFollow: own ? null : cubit.toggleFollow,
-          onChat: wide && contact && !_chatBusy ? () => _chat(p) : null,
-          // Trang đánh giá riêng (thẻ xoay, lời khen, liên hệ): bấm số sao
-          // mở tab Đánh giá, bấm khung hồ sơ hoặc "trên RoundStore" mở Giới thiệu
-          onReviews: () => context.push(SellerReviewsView.location(p.id)),
-          onBack: coverHeader ? _close : null,
-          onShare: () => _share(p),
-          onAbout: () => context.push(
-            SellerReviewsView.location(p.id, tab: SellerReviewsTab.about),
-          ),
-          onBadges: s!.isProfessional || s.isPartner ? () => _badges(p) : null,
-          onReport: own
+        final contact = p != null && context.currentUser?.id != p.id;
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: coverHeader
               ? null
-              : () => reportUser(context, userId: p.id, username: p.username),
-        );
-        // Poster đang chạy của Đối tác, dưới phần đầu trang
-        // Desktop: poster rộng tối đa 560px để không chiếm cả màn hình
-        Widget posters() => s!.posters.isNotEmpty
-            ? Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: wide ? 560 : double.infinity,
+              : AppBar(
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  centerTitle: true,
+                  leading: BackButton(onPressed: _close),
+                  title: Text(
+                    p == null ? '' : storefrontName(p),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  child: PartnerPosterStrip(posters: s.posters),
                 ),
-              )
-            : const SizedBox.shrink();
-        TabBar tabBar() => TabBar(
-          controller: _tabs,
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicatorColor: storefrontOrange,
-          labelColor: storefrontOrange,
-          unselectedLabelColor: Colors.black87,
-          tabs: [
-            Tab(text: l.accListings),
-            Tab(
-              text: (s?.isProfessional ?? false) ? l.feedsTitle : l.accActivity,
-            ),
-          ],
-        );
-        Widget tabs() => TabBarView(
-          controller: _tabs,
-          children: [
-            SellerListings(
-              userId: p!.id,
-              // Lưới thẻ + tổng số tin + ô tìm + sắp xếp cho mọi người bán
-              grid: true,
-              searchable: true,
-              activeCount: s!.listings,
-              soldCount: s.sold,
-              refresh: () async {
-                await Future.wait([cubit.load(), posts.load()]);
-              },
-              summary: const SizedBox.shrink(),
-            ),
-            RefreshIndicator(
-              onRefresh: posts.load,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (n) => feedScrollListener(posts, n),
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [ProfilePostsSliver(cubit: posts)],
-                ),
-              ),
-            ),
-          ],
-        );
-        return PopScope(
-          canPop: true,
-          child: Scaffold(
-            backgroundColor: Colors.white,
-            appBar: coverHeader
-                ? null
-                : AppBar(
-                    backgroundColor: Colors.white,
-                    surfaceTintColor: Colors.transparent,
-                    centerTitle: true,
-                    leading: BackButton(onPressed: _close),
-                    title: Text(
-                      p == null ? '' : storefrontName(p),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    // Desktop: tab nằm trên cột phải; điện thoại: tab ghim dưới đầu trang
-                    // Điện thoại: tab ghim dưới đầu trang; desktop không có tab
-                    bottom: null,
-                  ),
-            body: p == null
-                ? Center(
-                    child: state.failed
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(l.accUserNotFound),
-                              TextButton(
-                                onPressed: cubit.load,
-                                child: Text(l.retry),
-                              ),
-                            ],
-                          )
-                        : const CircularProgressIndicator(),
-                  )
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
-                      // Ảnh bìa, thẻ hồ sơ nổi, poster, rồi tab
-                      // ghim khi cuộn
-                      child: NestedScrollView(
-                        headerSliverBuilder: (_, _) => [
-                          SliverToBoxAdapter(
-                            child: Column(children: [summary(), posters()]),
-                          ),
-                          SliverPersistentHeader(
-                            pinned: true,
-                            delegate: _TabsHeader(
-                              tabBar(),
-                              // Không có thanh tiêu đề: tab ghim chừa chỗ
-                              // cho thanh trạng thái
-                              top: coverHeader
-                                  ? MediaQuery.paddingOf(context).top
-                                  : 0,
-                            ),
-                          ),
-                        ],
-                        body: tabs(),
-                      ),
-                    ),
-                  ),
-            bottomNavigationBar: !contact || wide
-                ? null
-                : SafeArea(
-                    top: false,
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          top: BorderSide(color: Color(0xffeeeeee)),
-                        ),
-                      ),
-                      child: Center(
-                        heightFactor: 1,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.black87,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                    ),
-                                    onPressed: _chatBusy
-                                        ? null
-                                        : () => _chat(p),
-                                    icon: const Icon(
-                                      Icons.chat_bubble_outline,
-                                      size: 18,
-                                    ),
-                                    label: Text(l.productChat),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-          ),
+          body: p == null
+              ? _LoadState(
+                  failed: state.failed,
+                  onRetry: context.read<PublicProfileCubit>().load,
+                )
+              : _body(p, wide: wide, coverHeader: coverHeader),
+          bottomNavigationBar: contact && !wide
+              ? _ChatBar(onChat: _chatBusy ? null : () => _chat(p))
+              : null,
         );
       },
     );
   }
+
+  Widget _body(ProfileData p, {required bool wide, required bool coverHeader}) {
+    final own = context.currentUser?.id == p.id;
+    final s = p.storefront;
+    final summary = SellerProfileSummary(
+      profile: p,
+      following: p.followsSeller,
+      onFollow: own ? null : context.read<PublicProfileCubit>().toggleFollow,
+      onChat: wide && !own && !_chatBusy ? () => _chat(p) : null,
+      // Bấm số sao mở tab Đánh giá; bấm khung hồ sơ hoặc "trên RoundStore"
+      // mở Giới thiệu
+      onReviews: () => context.push(SellerReviewsView.location(p.id)),
+      onBack: coverHeader ? _close : null,
+      onShare: () => _share(p),
+      onAbout: () => context.push(
+        SellerReviewsView.location(p.id, tab: SellerReviewsTab.about),
+      ),
+      onBadges: s.isProfessional || s.isPartner ? () => _badges(p) : null,
+      onReport: own
+          ? null
+          : () => reportUser(context, userId: p.id, username: p.username),
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
+        child: NestedScrollView(
+          headerSliverBuilder: (_, _) => [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  summary,
+                  if (s.posters.isNotEmpty)
+                    // Desktop: poster rộng tối đa 560px để không chiếm cả màn
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: wide ? 560 : double.infinity,
+                        ),
+                        child: PartnerPosterStrip(posters: s.posters),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _TabsHeader(
+                _tabBar(s),
+                // Không có thanh tiêu đề: tab ghim chừa chỗ cho thanh trạng thái
+                top: coverHeader ? MediaQuery.paddingOf(context).top : 0,
+              ),
+            ),
+          ],
+          body: _tabViews(p),
+        ),
+      ),
+    );
+  }
+
+  TabBar _tabBar(SellerStorefront s) {
+    final l = AppLocalizations.of(context)!;
+    return TabBar(
+      controller: _tabs,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorColor: storefrontOrange,
+      labelColor: storefrontOrange,
+      unselectedLabelColor: Colors.black87,
+      tabs: [
+        Tab(text: l.accListings),
+        Tab(text: s.isProfessional ? l.feedsTitle : l.accActivity),
+      ],
+    );
+  }
+
+  Widget _tabViews(ProfileData p) {
+    final cubit = context.read<PublicProfileCubit>();
+    final posts = context.read<FeedsCubit>();
+    return TabBarView(
+      controller: _tabs,
+      children: [
+        SellerListings(
+          userId: p.id,
+          grid: true,
+          searchable: true,
+          activeCount: p.storefront.listings,
+          soldCount: p.storefront.sold,
+          refresh: () async {
+            await Future.wait([cubit.load(), posts.load()]);
+          },
+          summary: const SizedBox.shrink(),
+        ),
+        RefreshIndicator(
+          onRefresh: posts.load,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) => feedScrollListener(posts, n),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [ProfilePostsSliver(cubit: posts)],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Đang tải hồ sơ, hoặc không tìm thấy người dùng kèm nút Thử lại
+class _LoadState extends StatelessWidget {
+  const _LoadState({required this.failed, required this.onRetry});
+  final bool failed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Center(
+      child: failed
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l.accUserNotFound),
+                TextButton(onPressed: onRetry, child: Text(l.retry)),
+              ],
+            )
+          : const CircularProgressIndicator(),
+    );
+  }
+}
+
+/// Thanh Nhắn tin dưới đáy (điện thoại, hồ sơ của người khác)
+class _ChatBar extends StatelessWidget {
+  const _ChatBar({required this.onChat});
+  final VoidCallback? onChat;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xffeeeeee))),
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.black87,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                onPressed: onChat,
+                icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                label: Text(AppLocalizations.of(context)!.productChat),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Thanh tab ghim dưới đầu trang hồ sơ khi cuộn
