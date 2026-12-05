@@ -93,8 +93,11 @@ export const DEMO_LISTINGS: DemoListing[] = [
 
 /** Banner trang chủ (ảnh trong assets của app) */
 export const DEMO_BANNERS = [
-  { id: 'demo-banner-1', title: 'Tuần lễ đồ cũ', imageUrl: 'assets/images/banners/banner-kodo-week.jpg', route: '/nearby', sortOrder: 0 },
-  { id: 'demo-banner-2', title: 'Siêu sale', imageUrl: 'assets/images/banners/banner-super-sale.jpg', route: '/search', sortOrder: 1 },
-  { id: 'demo-banner-3', title: 'Black Friday', imageUrl: 'assets/images/banners/banner-black-friday.jpg', route: '/create-listing/category', sortOrder: 2 },
+  // Desktop: 3 banner đầu chạy ở khung lớn, 2 banner cuối nằm cột phải
+  { id: 'demo-banner-1', title: 'Thanh toán đảm bảo', imageUrl: 'assets/images/banners/banner-escrow.jpg', route: '/search', sortOrder: 0 },
+  { id: 'demo-banner-2', title: 'Đăng tin miễn phí', imageUrl: 'assets/images/banners/banner-sell-free.jpg', route: '/create-listing/category', sortOrder: 1 },
+  { id: 'demo-banner-3', title: 'Đồ cũ gần bạn', imageUrl: 'assets/images/banners/banner-nearby.jpg', route: '/nearby', sortOrder: 2 },
+  { id: 'demo-banner-4', title: 'Đối tác RoundStore', imageUrl: 'assets/images/banners/banner-partners.jpg', route: '/partners', sortOrder: 3 },
+  { id: 'demo-banner-5', title: 'Báo tin cần mua', imageUrl: 'assets/images/banners/banner-wanted.jpg', route: '/wanted-alerts/new', sortOrder: 4 },
 ];
 

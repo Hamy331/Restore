@@ -10,7 +10,7 @@ import { seedUuid } from './seed/seed-id.js';
 import { LEGACY_PARENT, mapLegacyListing } from './seed/legacy-categories.js';
 
 /**
- * Dữ liệu demo: 4 người bán, 30 tin đang bán (6 tin ưu tiên), 3 banner trang chủ,
+ * Dữ liệu demo: 4 người bán, 30 tin đang bán (6 tin ưu tiên), 5 banner trang chủ,
  * 5 thông báo "Báo khi có hàng" và 7 tin chờ duyệt để thử chấm điểm khớp.
  *
  *   npm run db:seed:demo                                  # thêm / cập nhật dữ liệu demo

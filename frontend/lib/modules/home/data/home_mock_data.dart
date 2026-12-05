@@ -12,23 +12,30 @@ class HomeMockData {
   /// hiện khung trống.
   static final List<Map<String, dynamic>> banners = [
     {
-      'id': 'banner-partners-week',
-      'imageUrl': 'assets/images/banners/banner-kodo-week.jpg',
+      'id': 'banner-escrow',
+      'imageUrl': 'assets/images/banners/banner-escrow.jpg',
+      'route': '/search',
+    },
+    {
+      'id': 'banner-sell-free',
+      'imageUrl': 'assets/images/banners/banner-sell-free.jpg',
+      'route': '/create-listing/category',
+    },
+    {
+      'id': 'banner-nearby',
+      'imageUrl': 'assets/images/banners/banner-nearby.jpg',
+      'route': '/nearby',
+    },
+    {
+      'id': 'banner-partners',
+      'imageUrl': 'assets/images/banners/banner-partners.jpg',
       'route': '/partners',
     },
     {
-      'id': 'banner-super-sale',
-      'imageUrl': 'assets/images/banners/banner-super-sale.jpg',
-      'route': '/partners',
+      'id': 'banner-wanted',
+      'imageUrl': 'assets/images/banners/banner-wanted.jpg',
+      'route': '/wanted-alerts/new',
     },
-    {
-      'id': 'banner-black-friday',
-      'imageUrl': 'assets/images/banners/banner-black-friday.jpg',
-      'route': '/partners',
-    },
-    {'id': 'banner-1', 'imageUrl': null, 'route': '/create-listing/category'},
-    {'id': 'banner-2', 'imageUrl': null, 'route': null},
-    {'id': 'banner-3', 'imageUrl': null, 'route': '/ai-assistant'},
   ];
 
   /// Tạo danh sách tin với thời gian đăng tính từ [now]
