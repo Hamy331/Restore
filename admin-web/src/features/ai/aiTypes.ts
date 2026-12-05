@@ -1,3 +1,6 @@
+/** Quyền của từng phần trong trang AI: có một trong hai là thấy mục trên menu */
+export const aiPermissions = { usage: 'ai:manage', knowledge: 'content:manage' } as const;
+
 /** Khoảng thời gian trên trang AI */
 export type AiRange = '1d' | '7d' | '30d';
 export const ranges: { value: AiRange; label: string }[] = [

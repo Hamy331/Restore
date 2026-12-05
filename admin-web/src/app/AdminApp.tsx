@@ -5,8 +5,13 @@ import { Session, errorText } from '../shared/api/session';
 import { CalendarOutlined, LogoutOutlined } from '@ant-design/icons';
 import { MarketplaceLink } from './MarketplaceLink';
 import { WorkspaceContext } from './workspace';
-import { sections } from './navigation';
+import { allowed, movedSections, sections } from './navigation';
 import { readRoute, routeHash } from './route';
+
+/** Mục đã gộp vào mục khác: link cũ vẫn mở đúng chỗ */
+function followMoved(route: { key: string; filter: string }) {
+  return movedSections[route.key] ?? route;
+}
 
 type NavigationProps = {
   items: MenuProps['items'];
@@ -69,10 +74,10 @@ function MobileNavigation(props: NavigationProps) {
 export function AdminApp() {
   const { lg: desktop } = Grid.useBreakpoint();
   const [auth, setAuth] = useState<Awaited<ReturnType<typeof Session.login>>>();
-  const [{ key, filter }, setRoute] = useState(() => readRoute());
+  const [{ key, filter }, setRoute] = useState(() => followMoved(readRoute()));
   useEffect(() => {
     const follow = () => {
-      setRoute(readRoute());
+      setRoute(followMoved(readRoute()));
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', follow);
@@ -152,7 +157,8 @@ export function AdminApp() {
         </Card>
       </main>
     );
-  const visible = sections.filter((item) => auth.admin.permissions.includes(item.permission));
+  const permissions = auth.admin.permissions;
+  const visible = sections.filter((item) => allowed(item.permission, permissions));
   const active = visible.find((item) => item.key === key) ?? visible[0];
   const View = active.View;
   function openSection(next: string, nextFilter = '') {
@@ -176,7 +182,12 @@ export function AdminApp() {
   const name = auth.admin.fullName;
   return (
     <WorkspaceContext.Provider
-      value={{ openSection, canOpen: (id) => visible.some((s) => s.key === id), filter }}
+      value={{
+        openSection,
+        canOpen: (id) => visible.some((s) => s.key === id),
+        can: (permission) => permissions.includes(permission),
+        filter,
+      }}
     >
       <div className="workspace">
         {desktop && (

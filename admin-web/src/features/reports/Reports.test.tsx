@@ -24,7 +24,7 @@ const report = (targetType: Report['targetType']): Report => ({
 function open(targetType: Report['targetType'], target: unknown) {
   const call = vi.fn().mockResolvedValue(target);
   render(
-    <WorkspaceContext.Provider value={{ canOpen: () => true, openSection: () => {}, filter: '' }}>
+    <WorkspaceContext.Provider value={{ canOpen: () => true, can: () => true, openSection: () => {}, filter: '' }}>
       <Review report={report(targetType)} session={{ call } as unknown as Session} close={() => {}} reload={() => {}} />
     </WorkspaceContext.Provider>,
   );

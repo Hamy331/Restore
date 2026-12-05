@@ -21,7 +21,7 @@ const ticket = {
 function open(filter = '') {
   const call = vi.fn().mockResolvedValue({ items: [ticket], total: 1, page: 1 });
   render(
-    <WorkspaceContext.Provider value={{ canOpen: () => true, openSection: () => {}, filter }}>
+    <WorkspaceContext.Provider value={{ canOpen: () => true, can: () => true, openSection: () => {}, filter }}>
       <Tickets session={{ call } as unknown as Session} />
     </WorkspaceContext.Provider>,
   );
