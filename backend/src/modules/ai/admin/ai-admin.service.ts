@@ -96,7 +96,7 @@ export async function getSummary(range: AiRange, now = new Date()) {
         WHERE "aiReview" IS NOT NULL AND ("aiReview"->>'checkedAt')::timestamptz >= ${since}
       ) r GROUP BY verdict`,
     prisma.$queryRaw<[DecisionRow]>`
-      SELECT (count(*) FILTER (WHERE a."actorId" = ${AUTO_APPROVER} AND a.action = 'APPROVE'))::int AS "autoApproved",
+      SELECT (count(*) FILTER (WHERE a."actorId" = ${AUTO_APPROVER} AND a.action IN ('APPROVE', 'APPROVE_EDIT')))::int AS "autoApproved",
         (count(*) FILTER (WHERE a."actorId" <> ${AUTO_APPROVER} AND a.action IN (${Prisma.join(CHECKED_ACTIONS)})
           AND a.before->>'aiVerdict' IN ('OK', 'SUSPECT')))::int AS checked,
         (count(*) FILTER (WHERE ${overrideSql()}))::int AS overrides
