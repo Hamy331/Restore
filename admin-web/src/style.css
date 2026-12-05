@@ -1007,3 +1007,170 @@ h1 {
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* Hỗ trợ dạng hộp thư: danh sách bên trái, hội thoại bên phải */
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  min-height: 560px;
+}
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.inbox-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  overflow: auto;
+  max-height: 640px;
+}
+.inbox-item {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-item:hover {
+  background: var(--accent-hover);
+}
+.inbox-item.active {
+  background: var(--accent-soft);
+  border-color: #c9dcff;
+}
+.inbox-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inbox-item-top b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-item-top .ant-tag {
+  margin: 0;
+  flex-shrink: 0;
+}
+.inbox-item small {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ticket-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.ticket-thread.empty {
+  justify-content: center;
+}
+.ticket-thread-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  border-radius: 12px 12px 0 0;
+}
+.ticket-thread-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.ticket-messages {
+  list-style: none;
+  margin: 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow: auto;
+  max-height: 460px;
+}
+.ticket-messages li {
+  display: flex;
+  flex-direction: column;
+  max-width: 78%;
+  gap: 3px;
+}
+.ticket-messages li.from-user {
+  align-self: flex-start;
+}
+.ticket-messages li.from-admin {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.ticket-messages small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ticket-messages .bubble {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ticket-messages .from-admin .bubble {
+  background: var(--accent-soft);
+  border-color: #c9dcff;
+}
+.ticket-thread > .notice {
+  margin: 0 18px 12px;
+}
+.ticket-reply {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  background: white;
+  border-radius: 0 0 12px 12px;
+}
+.ticket-reply.closed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ticket-actions {
+  width: 100%;
+}
+.ticket-actions .spacer {
+  flex: 1;
+}
+/* Số việc đang chờ cạnh mục menu */
+.menu-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .inbox {
+    grid-template-columns: 1fr;
+  }
+  .inbox-list ul {
+    max-height: 280px;
+  }
+  .ticket-messages li {
+    max-width: 92%;
+  }
+}

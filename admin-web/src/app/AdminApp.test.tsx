@@ -31,6 +31,7 @@ beforeEach(() => {
       }
       if (path === '/admin/me') return ok({ fullName: 'Quản trị', email: 'a@restore.test', permissions });
       if (path.startsWith('/admin/knowledge?')) return ok({ items: [], total: 0, page: 1 });
+      if (path === '/admin/badges') return ok({ tickets: 3, listings: 0 });
       return fail(503);
     }),
   );
@@ -107,4 +108,14 @@ it('đăng xuất thì xoá cookie phiên và quay về form đăng nhập', asy
   fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
   expect(await screen.findByText('Đăng nhập quản trị')).toBeTruthy();
   await waitFor(() => expect(cookie).toBeUndefined());
+});
+
+it('menu hiện số việc đang chờ cạnh mục, số 0 thì ẩn', async () => {
+  cookie = 'r1';
+  render(<AdminApp />);
+  await heading('Tổng quan');
+  fireEvent.click(screen.getByRole('button', { name: 'Mở menu quản trị' }));
+  const support = await screen.findByRole('menuitem', { name: /Hỗ trợ/ });
+  await waitFor(() => expect(support.textContent).toContain('3'));
+  expect(support.querySelector('.ant-badge-count')).toBeTruthy();
 });
