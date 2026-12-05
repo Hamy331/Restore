@@ -140,6 +140,10 @@ test('partner tiers: Professional contract, partner application, badges, directo
   // Quá 7 ngày: hồ sơ hết hạn, phải gửi lại giấy phép
   await prisma.professionalSubscription.update({ where: { userId: 'user-seller' }, data: { paidUntil: new Date(Date.now() - 8 * DAY) } });
   assert.equal((await me()).state, 'EXPIRED');
+  const tab = async (status: string) => (await api.get('/admin/partner-applications?status=' + status, { token: tokens.admin }))
+    .body.data.items.map((item: { id: string }) => item.id);
+  assert.deepEqual([(await tab('EXPIRED')).includes(id), (await tab('APPROVED')).includes(id)], [true, false],
+    'admin lọc theo trạng thái thực tế dù hồ sơ vẫn lưu APPROVED');
   assert.equal((await subscribe(info.body.data.termsVersion)).status, 200);
   const lapsed = await me();
   assert.deepEqual([lapsed.state, lapsed.application.status, lapsed.canApply], ['EXPIRED', 'EXPIRED', true]);

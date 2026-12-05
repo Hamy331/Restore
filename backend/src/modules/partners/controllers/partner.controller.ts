@@ -7,7 +7,7 @@ import type {
   AdminApplicationQuery, ApplicationRejectBody, PartnerApplicationBody, PartnerIdParams, PartnerPolicyBody,
 } from '../partner.validator.js';
 import type {
-  AdminPosterQuery, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
+  AdminPosterQuery, PosterApproveBody, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
 } from '../poster.validator.js';
 import * as directoryService from '../services/directory.service.js';
 import * as partnerService from '../services/partner.service.js';
@@ -109,7 +109,8 @@ export async function adminPosters(_req: AuthRequest, res: Response) {
 }
 
 export async function approvePoster(req: AuthRequest, res: Response) {
-  ok(res, await posterService.approvePoster(req.user!.userId, idOf(res)));
+  const { params, body } = getInput<ValidatedInput<undefined, PartnerIdParams, PosterApproveBody>>(res);
+  ok(res, await posterService.approvePoster(req.user!.userId, params.id, body));
 }
 
 export async function rejectPoster(req: AuthRequest, res: Response) {

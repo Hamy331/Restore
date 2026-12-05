@@ -7,7 +7,7 @@ import * as controller from '../controllers/partner.controller.js';
 import {
   adminApplicationQuery, applicationRejectBody, partnerApplicationBody, partnerIdParams, partnerPolicyBody,
 } from '../partner.validator.js';
-import { adminPosterQuery, posterAvailabilityQuery, posterCreateBody, posterRejectBody, posterUpdateBody } from '../poster.validator.js';
+import { adminPosterQuery, posterApproveBody, posterAvailabilityQuery, posterCreateBody, posterRejectBody, posterUpdateBody } from '../poster.validator.js';
 
 /**
  * /api/v1/partners: Đối Tác RoundStore. Không có trang shop riêng: Đối tác là người bán Professional có hồ sơ giấy phép
@@ -119,11 +119,12 @@ partnerAdminRouter.post('/partner-applications/:id/revoke', moderate, requireJso
  *  Trả về: { pendingCount, items: [Poster + reviewedById + partner { id, email, fullName, avatarUrl, businessName, applicationStatus }] } */
 partnerAdminRouter.get('/partner-posters', manageBanners, validate({ query: adminPosterQuery }), controller.adminPosters);
 
-/** Duyệt poster (xu đã giữ tiêu hẳn); ghi AdminAudit. Lỗi 409 POSTER_NOT_PENDING | POSTER_EXPIRED */
-partnerAdminRouter.post('/partner-posters/:id/approve', manageBanners, validate({ params: partnerIdParams }), controller.approvePoster);
+/** Duyệt poster (xu đã giữ tiêu hẳn); ghi AdminAudit. Body: updatedAt. Lỗi 409 POSTER_NOT_PENDING | ADMIN_STALE | POSTER_EXPIRED */
+partnerAdminRouter.post('/partner-posters/:id/approve', manageBanners, requireJson,
+  validate({ params: partnerIdParams, body: posterApproveBody }), controller.approvePoster);
 
 /** Từ chối poster, hoàn xu. Body: reason (WRONG_SIZE | MISLEADING_PRICE | BRAND_MISUSE | PROHIBITED | TOO_MUCH_TEXT | OTHER),
- *  note? (bắt buộc khi OTHER) */
+ *  note? (bắt buộc khi OTHER), updatedAt. Lỗi 409 POSTER_NOT_PENDING | ADMIN_STALE */
 partnerAdminRouter.post('/partner-posters/:id/reject', manageBanners, requireJson,
   validate({ params: partnerIdParams, body: posterRejectBody }), controller.rejectPoster);
 
