@@ -28,12 +28,25 @@ export const createUserMessage = (tx: Db, ticketId: string, authorId: string, co
 
 /* ---------- Quản trị ---------- */
 
-/** Yêu cầu hỗ trợ kèm tin nhắn, cập nhật gần nhất trước; lọc theo trạng thái nếu có */
-export const findPage = (skip: number, take: number, status?: SupportTicketStatus) =>
-  Promise.all([
-    prisma.supportTicket.findMany({ where: { status }, skip, take, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], include: { messages: { orderBy: { createdAt: 'asc' } } } }),
-    prisma.supportTicket.count({ where: { status } }),
+/** Điều kiện lọc danh sách admin: trạng thái, và từ khoá khớp tiêu đề, tên hoặc email người gửi (không phân biệt hoa thường) */
+export function adminWhere(status?: SupportTicketStatus, q?: string): Prisma.SupportTicketWhereInput {
+  const contains = (value: string) => ({ contains: value, mode: 'insensitive' as const });
+  return {
+    status,
+    ...(q && {
+      OR: [{ subject: contains(q) }, { user: { fullName: contains(q) } }, { user: { email: contains(q) } }],
+    }),
+  };
+}
+
+/** Yêu cầu hỗ trợ kèm tin nhắn, cập nhật gần nhất trước; lọc theo trạng thái và từ khoá nếu có */
+export function findPage(skip: number, take: number, status?: SupportTicketStatus, q?: string) {
+  const where = adminWhere(status, q);
+  return Promise.all([
+    prisma.supportTicket.findMany({ where, skip, take, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], include: { messages: { orderBy: { createdAt: 'asc' } } } }),
+    prisma.supportTicket.count({ where }),
   ]);
+}
 
 /** Tên và email người gửi theo userId của các ticket */
 export const findSenders = (ids: string[]) =>
@@ -46,6 +59,14 @@ export async function touchOpenWhereVersion(tx: Db, id: string, updatedAt: Date)
 
 export const createAdminMessage = (tx: Db, ticketId: string, authorId: string, content: string) =>
   tx.supportMessage.create({ data: { ticketId, authorId, isAdmin: true, content } });
+
+/** Chủ yêu cầu và tiêu đề, để báo cho người gửi khi admin trả lời */
+export const findOwner = (tx: Db, id: string) =>
+  tx.supportTicket.findUnique({ where: { id }, select: { userId: true, subject: true } });
+
+/** Đóng yêu cầu ngay sau khi trả lời trong cùng transaction (không cần so updatedAt lần nữa) */
+export const resolve = (tx: Db, id: string) =>
+  tx.supportTicket.update({ where: { id }, data: { status: 'RESOLVED' } });
 
 export async function setStatusWhereVersion(tx: Db, id: string, updatedAt: Date, status: SupportTicketStatus) {
   return (await tx.supportTicket.updateMany({ where: { id, updatedAt }, data: { status } })).count;

@@ -30,6 +30,27 @@ export async function countOverview(logCount: number) {
   return { ...counts, logs };
 }
 
+/**
+ * Số việc đang chờ cho menu quản trị, một câu SQL. Khoá trùng key mục menu bên admin-web.
+ * tickets: yêu cầu còn mở mà tin nhắn cuối là của người dùng (chờ admin trả lời).
+ */
+export async function countBadges() {
+  const [counts] = await prisma.$queryRaw<[{
+    listings: number; reports: number; tickets: number; partnerApplications: number; partnerPosters: number; stores: number;
+  }]>`
+    SELECT
+      ((SELECT count(*) FROM "Listing" WHERE status = 'PENDING')
+        + (SELECT count(*) FROM "ListingRevision" WHERE status = 'PENDING'))::int AS "listings",
+      (SELECT count(*) FROM "ViolationReport" WHERE status = 'OPEN')::int AS "reports",
+      (SELECT count(*) FROM "SupportTicket" t WHERE t.status = 'OPEN' AND NOT COALESCE(
+        (SELECT m."isAdmin" FROM "SupportMessage" m WHERE m."ticketId" = t.id ORDER BY m."createdAt" DESC, m.id DESC LIMIT 1),
+        true))::int AS "tickets",
+      (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "partnerApplications",
+      (SELECT count(*) FROM "PartnerPoster" WHERE status = 'PENDING')::int AS "partnerPosters",
+      (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "stores"`;
+  return counts;
+}
+
 /** Doanh thu đẩy tin: một dòng cho mỗi ngày mua và mỗi gói, theo lịch Việt Nam; xu quy ra VND (1 xu = 1.000 đ). */
 export async function getInsights() {
   const [daily, packages, categories, openTickets] = await Promise.all([

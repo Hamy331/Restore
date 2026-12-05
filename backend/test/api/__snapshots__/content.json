@@ -433,6 +433,7 @@
                 "createdAt": "<date>"
               }
             ],
+            "awaitingAdmin": true,
             "sender": {
               "id": "user-buyer",
               "fullName": "user-buyer",

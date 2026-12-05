@@ -81,10 +81,14 @@ export const idParams = z.object({ id: z.string() });
 export const mediaParams = z.object({ filename: z.string() });
 
 /* ---------- Quản trị nội dung (tickets, knowledge, reports) ---------- */
-/** Body POST /admin/tickets/:id/reply */
+/** Body POST /admin/tickets/:id/reply; resolve: true thì đóng yêu cầu luôn sau khi trả lời */
 export const adminTicketReplyBody = z.unknown().transform((value) => {
-  const body = object(value, ['content', 'updatedAt']);
-  return { content: text(body.content, 'content', 1, 4000), expected: version(body.updatedAt) };
+  const body = object(value, ['content', 'updatedAt', 'resolve']);
+  return {
+    content: text(body.content, 'content', 1, 4000),
+    expected: version(body.updatedAt),
+    resolve: body.resolve === undefined ? false : boolean(body.resolve),
+  };
 });
 
 /** Body POST /admin/tickets/:id/status */
@@ -164,8 +168,12 @@ export const resolveReportBody = z.unknown().transform((value) => {
   };
 });
 
-/** Query GET /admin/tickets: page, status? (OPEN | RESOLVED; giá trị khác coi như tất cả) */
+/**
+ * Query GET /admin/tickets: page, status? (OPEN | RESOLVED; giá trị khác coi như tất cả),
+ * q? (tìm theo tiêu đề, tên hoặc email người gửi; 1-100 ký tự, rỗng coi như không tìm)
+ */
 export const adminTicketListQuery = z.record(z.string(), z.unknown()).transform((query) => ({
   page: page(query.page),
   status: TICKET_STATUSES.find((status) => status === query.status),
+  q: query.q === undefined || (typeof query.q === 'string' && !query.q.trim()) ? undefined : text(query.q, 'q', 1, 100),
 }));
