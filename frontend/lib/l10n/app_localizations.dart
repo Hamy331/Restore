@@ -9202,7 +9202,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerTerms.
   ///
   /// In en, this message translates to:
-  /// **'• Your details and business licence are genuine and valid.\n• Honour the chosen warranty and returns for faulty or not-as-described items.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.'**
+  /// **'• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.'**
   String get partnerTerms;
 
   /// No description provided for @partnerAgree.
@@ -10482,6 +10482,876 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grid view'**
   String get chipFilterGridView;
+
+  /// No description provided for @professionalBenefitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional account benefits'**
+  String get professionalBenefitsTitle;
+
+  /// No description provided for @professionalFitHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'A Professional account suits you if:'**
+  String get professionalFitHeading;
+
+  /// No description provided for @professionalFitResell.
+  ///
+  /// In en, this message translates to:
+  /// **'You buy items to resell and want a steady income'**
+  String get professionalFitResell;
+
+  /// No description provided for @professionalFitNewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'You mostly sell new items, take pre-orders or sell many of the same item'**
+  String get professionalFitNewItems;
+
+  /// No description provided for @professionalFitVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'You regularly list items in large numbers'**
+  String get professionalFitVolume;
+
+  /// No description provided for @professionalFitRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a registered household business or company'**
+  String get professionalFitRegistered;
+
+  /// No description provided for @professionalFitElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You also sell elsewhere, online or in your own shop'**
+  String get professionalFitElsewhere;
+
+  /// No description provided for @professionalSeeBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'See Professional benefits'**
+  String get professionalSeeBenefits;
+
+  /// No description provided for @professionalPerkBadgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional seller badge'**
+  String get professionalPerkBadgeTitle;
+
+  /// No description provided for @professionalPerkBadgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The badge shows on your listings and profile, with your own cover photo so buyers recognise you.'**
+  String get professionalPerkBadgeBody;
+
+  /// No description provided for @professionalPerkInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand your buyers'**
+  String get professionalPerkInsightsTitle;
+
+  /// No description provided for @professionalPerkInsightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights shows daily views, your most-viewed listings and what buyers search for on RoundStore.'**
+  String get professionalPerkInsightsBody;
+
+  /// No description provided for @professionalPerkReachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to reach buyers'**
+  String get professionalPerkReachTitle;
+
+  /// No description provided for @professionalPerkReachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to Feeds, add videos to your listings and run Spotlight on featured listings.'**
+  String get professionalPerkReachBody;
+
+  /// No description provided for @professionalPerkPartnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A path to RoundStore Partner'**
+  String get professionalPerkPartnerTitle;
+
+  /// No description provided for @professionalPerkPartnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your business licence and tax code to apply as a Partner.'**
+  String get professionalPerkPartnerBody;
+
+  /// No description provided for @professionalPriceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month · prepay from {min} months'**
+  String professionalPriceLine(String price, int min);
+
+  /// No description provided for @professionalPriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with credits. Active right away, no review needed.'**
+  String get professionalPriceNote;
+
+  /// No description provided for @professionalAgreeOnContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to the {contract}.'**
+  String professionalAgreeOnContinue(String contract);
+
+  /// No description provided for @professionalAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'You have agreed to the {contract}'**
+  String professionalAgreed(String contract);
+
+  /// No description provided for @professionalAgreeOnPay.
+  ///
+  /// In en, this message translates to:
+  /// **'By paying, you agree to the {contract}.'**
+  String professionalAgreeOnPay(String contract);
+
+  /// No description provided for @professionalAgreeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get professionalAgreeAction;
+
+  /// No description provided for @professionalReviewContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and accept the agreement'**
+  String get professionalReviewContract;
+
+  /// No description provided for @professionalMonthsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month · choose {min} to {max} months'**
+  String professionalMonthsHint(String price, int min, int max);
+
+  /// No description provided for @professionalTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up {count} credits'**
+  String professionalTopUp(int count);
+
+  /// No description provided for @professionalWalletEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet: {available} credits · {left} left after paying'**
+  String professionalWalletEnough(int available, int left);
+
+  /// No description provided for @professionalWalletShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet: {available} credits · top up {missing} more'**
+  String professionalWalletShort(int available, int missing);
+
+  /// No description provided for @professionalSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}. Your badge now shows on your profile and listings.'**
+  String professionalSuccessBody(String date);
+
+  /// No description provided for @professionalStartWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get professionalStartWith;
+
+  /// No description provided for @professionalStartCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover photo to your profile'**
+  String get professionalStartCover;
+
+  /// No description provided for @professionalStartInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'View your sales insights'**
+  String get professionalStartInsights;
+
+  /// No description provided for @professionalStartFeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first Feeds post'**
+  String get professionalStartFeeds;
+
+  /// No description provided for @professionalDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get professionalDone;
+
+  /// No description provided for @helpCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help centre'**
+  String get helpCenterTitle;
+
+  /// No description provided for @helpBreadcrumbHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get helpBreadcrumbHome;
+
+  /// No description provided for @helpGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi there, how can RoundStore help?'**
+  String get helpGreeting;
+
+  /// No description provided for @helpMobileGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'How can RoundStore help?'**
+  String get helpMobileGreeting;
+
+  /// No description provided for @helpHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the guides, or send a request to our support team.'**
+  String get helpHeroSubtitle;
+
+  /// No description provided for @helpSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: top up credits, boost a listing, report a seller'**
+  String get helpSearchHint;
+
+  /// No description provided for @helpSearchHintShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: top up, boost…'**
+  String get helpSearchHintShort;
+
+  /// No description provided for @helpSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get helpSearchAction;
+
+  /// No description provided for @helpPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular:'**
+  String get helpPopular;
+
+  /// No description provided for @helpPopularTopup.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up credits'**
+  String get helpPopularTopup;
+
+  /// No description provided for @helpPopularBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost a listing'**
+  String get helpPopularBoost;
+
+  /// No description provided for @helpPopularReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a violation'**
+  String get helpPopularReport;
+
+  /// No description provided for @helpTopicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide topics'**
+  String get helpTopicsTitle;
+
+  /// No description provided for @helpTopicsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get helpTopicsShort;
+
+  /// No description provided for @helpAllTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'See all topics'**
+  String get helpAllTopics;
+
+  /// No description provided for @helpTopicSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading safely'**
+  String get helpTopicSafety;
+
+  /// No description provided for @helpTopicSafetyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet-ups, delivery and scam signs to avoid.'**
+  String get helpTopicSafetyBody;
+
+  /// No description provided for @helpTopicListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing and managing items'**
+  String get helpTopicListings;
+
+  /// No description provided for @helpTopicListingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Post, edit and hide listings, and how long they show.'**
+  String get helpTopicListingsBody;
+
+  /// No description provided for @helpTopicOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get helpTopicOffers;
+
+  /// No description provided for @helpTopicOffersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send, receive and accept price offers.'**
+  String get helpTopicOffersBody;
+
+  /// No description provided for @helpTopicReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-way reviews'**
+  String get helpTopicReviews;
+
+  /// No description provided for @helpTopicReviewsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you can review and when reviews appear.'**
+  String get helpTopicReviewsBody;
+
+  /// No description provided for @helpTopicServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits and paid services'**
+  String get helpTopicServices;
+
+  /// No description provided for @helpTopicServicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-ups, boosts, Professional accounts and membership plans.'**
+  String get helpTopicServicesBody;
+
+  /// No description provided for @helpTopicReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports and moderation'**
+  String get helpTopicReports;
+
+  /// No description provided for @helpTopicReportsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting listings and users, and how RoundStore handles it.'**
+  String get helpTopicReportsBody;
+
+  /// No description provided for @helpTopicConduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Content rules'**
+  String get helpTopicConduct;
+
+  /// No description provided for @helpTopicConductBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can and cannot post.'**
+  String get helpTopicConductBody;
+
+  /// No description provided for @helpTopicPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get helpTopicPrivacy;
+
+  /// No description provided for @helpTopicPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees your profile, chats and details.'**
+  String get helpTopicPrivacyBody;
+
+  /// No description provided for @helpTopicTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and data'**
+  String get helpTopicTerms;
+
+  /// No description provided for @helpTopicTermsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use and the personal data policy.'**
+  String get helpTopicTermsBody;
+
+  /// No description provided for @helpNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find an answer?'**
+  String get helpNotFoundTitle;
+
+  /// No description provided for @helpNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a request to our support team. Replies appear below and in your notifications.'**
+  String get helpNotFoundBody;
+
+  /// No description provided for @helpSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a support request'**
+  String get helpSendRequest;
+
+  /// No description provided for @helpYourRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get helpYourRequests;
+
+  /// No description provided for @helpRequestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request} other{{count} requests}}'**
+  String helpRequestCount(int count);
+
+  /// No description provided for @helpNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t sent any requests yet.'**
+  String get helpNoRequests;
+
+  /// No description provided for @helpTicketsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your support requests.'**
+  String get helpTicketsError;
+
+  /// No description provided for @helpStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get helpStatusOpen;
+
+  /// No description provided for @helpStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get helpStatusResolved;
+
+  /// No description provided for @helpTicketReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore replied · {date}'**
+  String helpTicketReplied(String date);
+
+  /// No description provided for @helpTicketSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent · {date}'**
+  String helpTicketSent(String date);
+
+  /// No description provided for @helpResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Results for \"{query}\"'**
+  String helpResultsTitle(String query);
+
+  /// No description provided for @helpNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching guides. Try other words or send a support request.'**
+  String get helpNoResults;
+
+  /// No description provided for @helpSearchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Search isn\'t available right now. Please try again.'**
+  String get helpSearchError;
+
+  /// No description provided for @helpSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. RoundStore will reply under Your requests.'**
+  String get helpSent;
+
+  /// No description provided for @helpSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Please try again.'**
+  String get helpSendError;
+
+  /// No description provided for @helpSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get helpSubjectLabel;
+
+  /// No description provided for @helpSubjectRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} characters'**
+  String helpSubjectRange(int min, int max);
+
+  /// No description provided for @helpContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get helpContentLabel;
+
+  /// No description provided for @helpNoPasswordWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore will never ask for your password or OTP. Don\'t send them here.'**
+  String get helpNoPasswordWarning;
+
+  /// No description provided for @helpSendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get helpSendAction;
+
+  /// No description provided for @helpTicketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request'**
+  String get helpTicketTitle;
+
+  /// No description provided for @helpTicketSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {time}'**
+  String helpTicketSentAt(String time);
+
+  /// No description provided for @helpTicketMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This request couldn\'t be found.'**
+  String get helpTicketMissing;
+
+  /// No description provided for @helpTicketResolvedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is resolved. Need more help? Send a new request.'**
+  String get helpTicketResolvedNote;
+
+  /// No description provided for @helpNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new request'**
+  String get helpNewRequest;
+
+  /// No description provided for @helpReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to RoundStore…'**
+  String get helpReplyHint;
+
+  /// No description provided for @helpYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get helpYou;
+
+  /// No description provided for @notifSupportRepliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore replied to your support request'**
+  String get notifSupportRepliedTitle;
+
+  /// No description provided for @notifSupportRepliedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request \"{subject}\" has a reply. Tap to view.'**
+  String notifSupportRepliedBody(String subject);
+
+  /// No description provided for @notifSupportResolvedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request \"{subject}\" has a reply and is marked resolved.'**
+  String notifSupportResolvedBody(String subject);
+
+  /// No description provided for @legalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and data'**
+  String get legalTitle;
+
+  /// No description provided for @legalTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get legalTermsTitle;
+
+  /// No description provided for @legalPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data policy'**
+  String get legalPrivacyTitle;
+
+  /// No description provided for @legalTermsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get legalTermsTab;
+
+  /// No description provided for @legalPrivacyTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get legalPrivacyTab;
+
+  /// No description provided for @legalOnThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'ON THIS PAGE'**
+  String get legalOnThisPage;
+
+  /// No description provided for @legalDataRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a data request'**
+  String get legalDataRequest;
+
+  /// No description provided for @footerTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy, sell and swap pre-loved items with people near you.'**
+  String get footerTagline;
+
+  /// No description provided for @footerSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a support request'**
+  String get footerSendRequest;
+
+  /// No description provided for @footerPaymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up credits via VietQR to use RoundStore services.'**
+  String get footerPaymentNote;
+
+  /// No description provided for @partnerStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step}/{total}'**
+  String partnerStepOf(int step, int total);
+
+  /// No description provided for @partnerBecomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a RoundStore Partner'**
+  String get partnerBecomeTitle;
+
+  /// No description provided for @partnerYouNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'You need:'**
+  String get partnerYouNeed;
+
+  /// No description provided for @partnerNeedProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'An active Professional account'**
+  String get partnerNeedProfessional;
+
+  /// No description provided for @partnerProfessionalUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String partnerProfessionalUntil(String date);
+
+  /// No description provided for @partnerNeedProfessionalMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have an active Professional account yet'**
+  String get partnerNeedProfessionalMissing;
+
+  /// No description provided for @partnerNeedLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'A valid business licence (household business or company)'**
+  String get partnerNeedLicense;
+
+  /// No description provided for @partnerNeedTaxCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business tax code'**
+  String get partnerNeedTaxCode;
+
+  /// No description provided for @partnerNeedPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'A warranty and returns commitment under RoundStore policy'**
+  String get partnerNeedPolicy;
+
+  /// No description provided for @partnerSeeBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'See Partner benefits'**
+  String get partnerSeeBenefits;
+
+  /// No description provided for @partnerBenefitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner benefits'**
+  String get partnerBenefitsTitle;
+
+  /// No description provided for @partnerPerkBadgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner badge'**
+  String get partnerPerkBadgeTitle;
+
+  /// No description provided for @partnerPerkBadgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An orange badge on all your listings and your profile, in place of the Professional seller badge.'**
+  String get partnerPerkBadgeBody;
+
+  /// No description provided for @partnerPerkPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty and returns on every listing'**
+  String get partnerPerkPolicyTitle;
+
+  /// No description provided for @partnerPerkPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers see your policy straight away and feel safer. RoundStore helps when there\'s a complaint.'**
+  String get partnerPerkPolicyBody;
+
+  /// No description provided for @partnerPerkDirectoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed in RoundStore Partners'**
+  String get partnerPerkDirectoryTitle;
+
+  /// No description provided for @partnerPerkDirectoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers can find and follow you in the Partner directory.'**
+  String get partnerPerkDirectoryBody;
+
+  /// No description provided for @partnerPerkPosterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home page posters'**
+  String get partnerPerkPosterTitle;
+
+  /// No description provided for @partnerPerkPosterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent a home page banner poster for 3, 7 or 14 days, paid with credits.'**
+  String get partnerPerkPosterBody;
+
+  /// No description provided for @partnerFreeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to apply · reviewed within 1–2 working days'**
+  String get partnerFreeReview;
+
+  /// No description provided for @partnerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your application'**
+  String get partnerStart;
+
+  /// No description provided for @partnerDocumentsStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business documents'**
+  String get partnerDocumentsStepTitle;
+
+  /// No description provided for @partnerContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get partnerContinue;
+
+  /// No description provided for @partnerPolicyStepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to faulty or not-as-described items, not when the buyer changes their mind.'**
+  String get partnerPolicyStepHint;
+
+  /// No description provided for @partnerPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers will see this on every listing'**
+  String get partnerPreviewLabel;
+
+  /// No description provided for @partnerPreviewSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore helps resolve complaints'**
+  String get partnerPreviewSupport;
+
+  /// No description provided for @partnerSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner application sent'**
+  String get partnerSentTitle;
+
+  /// No description provided for @partnerSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore will review it within 1–2 working days and let you know in your notifications.'**
+  String get partnerSentBody;
+
+  /// No description provided for @partnerTimelineSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Application sent'**
+  String get partnerTimelineSent;
+
+  /// No description provided for @partnerTimelineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore is reviewing'**
+  String get partnerTimelineReview;
+
+  /// No description provided for @partnerTimelineReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your licence and tax code'**
+  String get partnerTimelineReviewBody;
+
+  /// No description provided for @partnerTimelineResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get partnerTimelineResult;
+
+  /// No description provided for @partnerTimelineExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected before {date}'**
+  String partnerTimelineExpected(String date);
+
+  /// No description provided for @partnerViewApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'View your application'**
+  String get partnerViewApplication;
+
+  /// No description provided for @partnerResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit and resubmit'**
+  String get partnerResubmit;
+
+  /// No description provided for @partnerStartPoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent a home page poster'**
+  String get partnerStartPoster;
+
+  /// No description provided for @partnerStartDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'View RoundStore Partners'**
+  String get partnerStartDirectory;
+
+  /// No description provided for @partnerStartPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your warranty and returns policy'**
+  String get partnerStartPolicy;
 }
 
 class _AppLocalizationsDelegate

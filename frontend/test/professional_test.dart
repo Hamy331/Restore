@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/professional/bloc/professional_cubit.dart';
 import 'package:restore/modules/professional/models/professional.dart';
@@ -254,57 +255,100 @@ void main() {
     expect(repository.purchases, isEmpty);
   });
 
-  testWidgets('mua số tháng do API cấu hình và hiện kỳ trả phí ngay', (
+  /// Người chưa từng có tài khoản chuyên nghiệp: màn 1 → màn 2 → thanh toán
+  Future<void> toCheckout(WidgetTester tester) async {
+    expect(find.byKey(const ValueKey('professional-step-fit')), findsOneWidget);
+    final benefits = find.byKey(const ValueKey('professional-see-benefits'));
+    await tester.ensureVisible(benefits);
+    await tester.tap(benefits);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Khi tiếp tục, bạn đồng ý với Hợp đồng tài khoản chuyên nghiệp.',
+      ),
+      findsOneWidget,
+    );
+    final start = find.byKey(const ValueKey('professional-start'));
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('professional-step-checkout')),
+      findsOneWidget,
+    );
+  }
+
+  Future<void> pay(WidgetTester tester) async {
+    final action = find.byKey(const ValueKey('professional-pay'));
+    await tester.ensureVisible(action);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('màn 2 có giá theo cấu hình, quay lại thì về màn 1', (
+    tester,
+  ) async {
+    await _pump(tester, _Repository());
+    await tester.tap(find.byKey(const ValueKey('professional-see-benefits')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('trả trước từ 2 tháng'), findsOneWidget);
+    expect(find.textContaining('12.345'), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.back).first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('professional-step-fit')), findsOneWidget);
+  });
+
+  testWidgets('mua số tháng do API cấu hình rồi hiện màn thành công', (
     tester,
   ) async {
     final repository = _Repository();
     await _pump(tester, repository);
-    expect(find.text('Chọn từ 2 đến 8 tháng'), findsOneWidget);
-    expect(find.textContaining('12.345'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('professional-months')));
+    await toCheckout(tester);
+    // Không còn ô tick hợp đồng: đồng ý ở màn 2 là đủ
+    expect(
+      find.byKey(const ValueKey('professional-accept-terms')),
+      findsNothing,
+    );
+    expect(
+      find.text('Bạn đã đồng ý Hợp đồng tài khoản chuyên nghiệp'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('chọn từ 2 đến 8 tháng'), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('professional-months')),
+    );
     await tester.tap(find.byKey(const ValueKey('professional-months')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('3 tháng').last);
     await tester.pumpAndSettle();
     expect(repository.requested, contains(3));
     expect(find.text('38 xu'), findsOneWidget);
-    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
-    await tester.dragUntilVisible(
-      checkbox.hitTestable(),
-      find.byKey(const ValueKey('professional-page-list')),
-      const Offset(0, -240),
+    expect(
+      find.text('Ví của bạn: 100 xu · còn 62 xu sau khi trả'),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    await tester.tap(checkbox);
-    await tester.pumpAndSettle();
-    final action = find.byKey(const ValueKey('professional-pay'));
-    await tester.ensureVisible(action);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
+    await pay(tester);
     expect(repository.purchases, [3]);
     expect((await repository.load()).status, ProfessionalStatus.active);
+    expect(
+      find.byKey(const ValueKey('professional-step-success')),
+      findsOneWidget,
+    );
+    expect(find.text('Bạn đã có tài khoản chuyên nghiệp'), findsOneWidget);
+    expect(find.byKey(const ValueKey('professional-done')), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('thiếu xu đi nạp đúng phần thiếu và tải lại khi quay về', (
+  testWidgets('thiếu xu thì nút là Nạp N xu, đi nạp đúng phần thiếu', (
     tester,
   ) async {
     final repository = _Repository(available: 3);
     final router = await _pump(tester, repository);
-    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
-    await tester.dragUntilVisible(
-      checkbox.hitTestable(),
-      find.byKey(const ValueKey('professional-page-list')),
-      const Offset(0, -240),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(checkbox);
-    await tester.pumpAndSettle();
-    final action = find.byKey(const ValueKey('professional-pay'));
-    await tester.ensureVisible(action);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
+    await toCheckout(tester);
+    expect(find.text('Ví của bạn: 3 xu · cần nạp thêm 22 xu'), findsOneWidget);
+    expect(find.text('Nạp 22 xu'), findsOneWidget);
+    await pay(tester);
     expect(find.text('topup=22'), findsOneWidget);
     expect(repository.purchases, isEmpty);
     router.pop();
@@ -322,27 +366,37 @@ void main() {
         details: {'missing': 7},
       );
     await _pump(tester, repository);
-    final checkbox = find.byKey(const ValueKey('professional-accept-terms'));
-    await tester.dragUntilVisible(
-      checkbox.hitTestable(),
-      find.byKey(const ValueKey('professional-page-list')),
-      const Offset(0, -240),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(checkbox);
-    await tester.pumpAndSettle();
-    final action = find.byKey(const ValueKey('professional-pay'));
-    await tester.ensureVisible(action);
-    await tester.tap(action);
-    await tester.pumpAndSettle();
+    await toCheckout(tester);
+    await pay(tester);
     expect(find.text('topup=7'), findsOneWidget);
     expect(repository.purchases, [2]);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hết hạn hiện Personal và lời mời gia hạn trên màn hẹp', (
+  testWidgets('hợp đồng đổi phiên bản thì phải đồng ý lại mới trả được', (
     tester,
   ) async {
+    final repository = _Repository()
+      ..paymentError = const ProfessionalActionException(
+        ProfessionalActionException.termsNotAccepted,
+      );
+    await _pump(tester, repository);
+    await toCheckout(tester);
+    await pay(tester);
+    final action = find.byKey(const ValueKey('professional-pay'));
+    expect(tester.widget<AppPrimaryActionButton>(action).onPressed, isNull);
+    final review = find.text('Xem và đồng ý hợp đồng');
+    await tester.ensureVisible(review);
+    await tester.tap(review);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('professional-accept-terms')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AppPrimaryActionButton>(action).onPressed, isNotNull);
+    await tester.pump(const Duration(seconds: 5));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hết hạn vào thẳng trang gia hạn trên màn hẹp', (tester) async {
     await _pump(
       tester,
       _Repository(
@@ -356,19 +410,29 @@ void main() {
       size: const Size(320, 568),
     );
     expect(
-      find.text('Professional đã hết hạn · Nhãn và quyền lợi đang tạm ẩn'),
+      find.text(
+        'Tài khoản chuyên nghiệp đã hết hạn · Nhãn và quyền lợi đang tạm ẩn',
+      ),
       findsOneWidget,
     );
-    expect(find.text('Gia hạn Professional'), findsOneWidget);
+    expect(find.text('Gia hạn tài khoản chuyên nghiệp'), findsOneWidget);
+    expect(find.byKey(const ValueKey('professional-step-fit')), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('professional-pay')));
+    expect(
+      find.text(
+        'Khi thanh toán, bạn đồng ý với Hợp đồng tài khoản chuyên nghiệp.',
+      ),
+      findsOneWidget,
+    );
     expect(
       tester
           .widget<AppPrimaryActionButton>(
             find.byKey(const ValueKey('professional-pay')),
           )
           .onPressed,
-      isNull,
+      isNotNull,
     );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('lỗi tải trang có thể thử lại mà không bịa giá cấu hình', (
@@ -376,12 +440,15 @@ void main() {
   ) async {
     final repository = _Repository()..failLoads = true;
     await _pump(tester, repository);
-    expect(find.text('Không tải được thông tin Professional.'), findsOneWidget);
+    expect(
+      find.text('Không tải được thông tin tài khoản chuyên nghiệp.'),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('professional-months')), findsNothing);
     repository.failLoads = false;
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
-    expect(find.text('Chọn từ 2 đến 8 tháng'), findsOneWidget);
+    expect(find.byKey(const ValueKey('professional-step-fit')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

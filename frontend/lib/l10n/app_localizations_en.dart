@@ -5489,7 +5489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerTerms =>
-      '• Your details and business licence are genuine and valid.\n• Honour the chosen warranty and returns for faulty or not-as-described items.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.';
+      '• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.';
 
   @override
   String get partnerAgree => 'I agree to the RoundStore Partner commitments';
@@ -6226,4 +6226,522 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chipFilterGridView => 'Grid view';
+
+  @override
+  String get professionalBenefitsTitle => 'Professional account benefits';
+
+  @override
+  String get professionalFitHeading => 'A Professional account suits you if:';
+
+  @override
+  String get professionalFitResell =>
+      'You buy items to resell and want a steady income';
+
+  @override
+  String get professionalFitNewItems =>
+      'You mostly sell new items, take pre-orders or sell many of the same item';
+
+  @override
+  String get professionalFitVolume =>
+      'You regularly list items in large numbers';
+
+  @override
+  String get professionalFitRegistered =>
+      'You are a registered household business or company';
+
+  @override
+  String get professionalFitElsewhere =>
+      'You also sell elsewhere, online or in your own shop';
+
+  @override
+  String get professionalSeeBenefits => 'See Professional benefits';
+
+  @override
+  String get professionalPerkBadgeTitle => 'Professional seller badge';
+
+  @override
+  String get professionalPerkBadgeBody =>
+      'The badge shows on your listings and profile, with your own cover photo so buyers recognise you.';
+
+  @override
+  String get professionalPerkInsightsTitle => 'Understand your buyers';
+
+  @override
+  String get professionalPerkInsightsBody =>
+      'Insights shows daily views, your most-viewed listings and what buyers search for on RoundStore.';
+
+  @override
+  String get professionalPerkReachTitle => 'More ways to reach buyers';
+
+  @override
+  String get professionalPerkReachBody =>
+      'Post to Feeds, add videos to your listings and run Spotlight on featured listings.';
+
+  @override
+  String get professionalPerkPartnerTitle => 'A path to RoundStore Partner';
+
+  @override
+  String get professionalPerkPartnerBody =>
+      'Send your business licence and tax code to apply as a Partner.';
+
+  @override
+  String professionalPriceLine(String price, int min) {
+    return '$price/month · prepay from $min months';
+  }
+
+  @override
+  String get professionalPriceNote =>
+      'Pay with credits. Active right away, no review needed.';
+
+  @override
+  String professionalAgreeOnContinue(String contract) {
+    return 'By continuing, you agree to the $contract.';
+  }
+
+  @override
+  String professionalAgreed(String contract) {
+    return 'You have agreed to the $contract';
+  }
+
+  @override
+  String professionalAgreeOnPay(String contract) {
+    return 'By paying, you agree to the $contract.';
+  }
+
+  @override
+  String get professionalAgreeAction => 'Agree';
+
+  @override
+  String get professionalReviewContract => 'Review and accept the agreement';
+
+  @override
+  String professionalMonthsHint(String price, int min, int max) {
+    return '$price/month · choose $min to $max months';
+  }
+
+  @override
+  String professionalTopUp(int count) {
+    return 'Top up $count credits';
+  }
+
+  @override
+  String professionalWalletEnough(int available, int left) {
+    return 'Your wallet: $available credits · $left left after paying';
+  }
+
+  @override
+  String professionalWalletShort(int available, int missing) {
+    return 'Your wallet: $available credits · top up $missing more';
+  }
+
+  @override
+  String professionalSuccessBody(String date) {
+    return 'Active until $date. Your badge now shows on your profile and listings.';
+  }
+
+  @override
+  String get professionalStartWith => 'Get started';
+
+  @override
+  String get professionalStartCover => 'Add a cover photo to your profile';
+
+  @override
+  String get professionalStartInsights => 'View your sales insights';
+
+  @override
+  String get professionalStartFeeds => 'Write your first Feeds post';
+
+  @override
+  String get professionalDone => 'Done';
+
+  @override
+  String get helpCenterTitle => 'Help centre';
+
+  @override
+  String get helpBreadcrumbHome => 'Home';
+
+  @override
+  String get helpGreeting => 'Hi there, how can RoundStore help?';
+
+  @override
+  String get helpMobileGreeting => 'How can RoundStore help?';
+
+  @override
+  String get helpHeroSubtitle =>
+      'Search the guides, or send a request to our support team.';
+
+  @override
+  String get helpSearchHint =>
+      'For example: top up credits, boost a listing, report a seller';
+
+  @override
+  String get helpSearchHintShort => 'Search: top up, boost…';
+
+  @override
+  String get helpSearchAction => 'Search';
+
+  @override
+  String get helpPopular => 'Popular:';
+
+  @override
+  String get helpPopularTopup => 'Top up credits';
+
+  @override
+  String get helpPopularBoost => 'Boost a listing';
+
+  @override
+  String get helpPopularReport => 'Report a violation';
+
+  @override
+  String get helpTopicsTitle => 'Guide topics';
+
+  @override
+  String get helpTopicsShort => 'Topics';
+
+  @override
+  String get helpAllTopics => 'See all topics';
+
+  @override
+  String get helpTopicSafety => 'Trading safely';
+
+  @override
+  String get helpTopicSafetyBody =>
+      'Meet-ups, delivery and scam signs to avoid.';
+
+  @override
+  String get helpTopicListings => 'Listing and managing items';
+
+  @override
+  String get helpTopicListingsBody =>
+      'Post, edit and hide listings, and how long they show.';
+
+  @override
+  String get helpTopicOffers => 'Offers';
+
+  @override
+  String get helpTopicOffersBody => 'Send, receive and accept price offers.';
+
+  @override
+  String get helpTopicReviews => 'Two-way reviews';
+
+  @override
+  String get helpTopicReviewsBody =>
+      'When you can review and when reviews appear.';
+
+  @override
+  String get helpTopicServices => 'Credits and paid services';
+
+  @override
+  String get helpTopicServicesBody =>
+      'Top-ups, boosts, Professional accounts and membership plans.';
+
+  @override
+  String get helpTopicReports => 'Reports and moderation';
+
+  @override
+  String get helpTopicReportsBody =>
+      'Reporting listings and users, and how RoundStore handles it.';
+
+  @override
+  String get helpTopicConduct => 'Content rules';
+
+  @override
+  String get helpTopicConductBody => 'What you can and cannot post.';
+
+  @override
+  String get helpTopicPrivacy => 'Privacy';
+
+  @override
+  String get helpTopicPrivacyBody =>
+      'Who sees your profile, chats and details.';
+
+  @override
+  String get helpTopicTerms => 'Terms and data';
+
+  @override
+  String get helpTopicTermsBody => 'Terms of use and the personal data policy.';
+
+  @override
+  String get helpNotFoundTitle => 'Can\'t find an answer?';
+
+  @override
+  String get helpNotFoundBody =>
+      'Send a request to our support team. Replies appear below and in your notifications.';
+
+  @override
+  String get helpSendRequest => 'Send a support request';
+
+  @override
+  String get helpYourRequests => 'Your requests';
+
+  @override
+  String helpRequestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpNoRequests => 'You haven\'t sent any requests yet.';
+
+  @override
+  String get helpTicketsError => 'Couldn\'t load your support requests.';
+
+  @override
+  String get helpStatusOpen => 'In progress';
+
+  @override
+  String get helpStatusResolved => 'Resolved';
+
+  @override
+  String helpTicketReplied(String date) {
+    return 'RoundStore replied · $date';
+  }
+
+  @override
+  String helpTicketSent(String date) {
+    return 'Sent · $date';
+  }
+
+  @override
+  String helpResultsTitle(String query) {
+    return 'Results for \"$query\"';
+  }
+
+  @override
+  String get helpNoResults =>
+      'No matching guides. Try other words or send a support request.';
+
+  @override
+  String get helpSearchError =>
+      'Search isn\'t available right now. Please try again.';
+
+  @override
+  String get helpSent =>
+      'Request sent. RoundStore will reply under Your requests.';
+
+  @override
+  String get helpSendError => 'Couldn\'t send. Please try again.';
+
+  @override
+  String get helpSubjectLabel => 'Subject';
+
+  @override
+  String helpSubjectRange(int min, int max) {
+    return '$min–$max characters';
+  }
+
+  @override
+  String get helpContentLabel => 'Message';
+
+  @override
+  String get helpNoPasswordWarning =>
+      'RoundStore will never ask for your password or OTP. Don\'t send them here.';
+
+  @override
+  String get helpSendAction => 'Send request';
+
+  @override
+  String get helpTicketTitle => 'Support request';
+
+  @override
+  String helpTicketSentAt(String time) {
+    return 'Sent $time';
+  }
+
+  @override
+  String get helpTicketMissing => 'This request couldn\'t be found.';
+
+  @override
+  String get helpTicketResolvedNote =>
+      'This request is resolved. Need more help? Send a new request.';
+
+  @override
+  String get helpNewRequest => 'Send a new request';
+
+  @override
+  String get helpReplyHint => 'Reply to RoundStore…';
+
+  @override
+  String get helpYou => 'You';
+
+  @override
+  String get notifSupportRepliedTitle =>
+      'RoundStore replied to your support request';
+
+  @override
+  String notifSupportRepliedBody(String subject) {
+    return 'Your request \"$subject\" has a reply. Tap to view.';
+  }
+
+  @override
+  String notifSupportResolvedBody(String subject) {
+    return 'Your request \"$subject\" has a reply and is marked resolved.';
+  }
+
+  @override
+  String get legalTitle => 'Terms and data';
+
+  @override
+  String get legalTermsTitle => 'Terms of use';
+
+  @override
+  String get legalPrivacyTitle => 'Personal data policy';
+
+  @override
+  String get legalTermsTab => 'Terms';
+
+  @override
+  String get legalPrivacyTab => 'Personal data';
+
+  @override
+  String get legalOnThisPage => 'ON THIS PAGE';
+
+  @override
+  String get legalDataRequest => 'Send a data request';
+
+  @override
+  String get footerTagline =>
+      'Buy, sell and swap pre-loved items with people near you.';
+
+  @override
+  String get footerSendRequest => 'Send a support request';
+
+  @override
+  String get footerPaymentNote =>
+      'Top up credits via VietQR to use RoundStore services.';
+
+  @override
+  String partnerStepOf(int step, int total) {
+    return 'Step $step/$total';
+  }
+
+  @override
+  String get partnerBecomeTitle => 'Become a RoundStore Partner';
+
+  @override
+  String get partnerYouNeed => 'You need:';
+
+  @override
+  String get partnerNeedProfessional => 'An active Professional account';
+
+  @override
+  String partnerProfessionalUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get partnerNeedProfessionalMissing =>
+      'You don\'t have an active Professional account yet';
+
+  @override
+  String get partnerNeedLicense =>
+      'A valid business licence (household business or company)';
+
+  @override
+  String get partnerNeedTaxCode => 'Your business tax code';
+
+  @override
+  String get partnerNeedPolicy =>
+      'A warranty and returns commitment under RoundStore policy';
+
+  @override
+  String get partnerSeeBenefits => 'See Partner benefits';
+
+  @override
+  String get partnerBenefitsTitle => 'Partner benefits';
+
+  @override
+  String get partnerPerkBadgeTitle => 'Partner badge';
+
+  @override
+  String get partnerPerkBadgeBody =>
+      'An orange badge on all your listings and your profile, in place of the Professional seller badge.';
+
+  @override
+  String get partnerPerkPolicyTitle => 'Warranty and returns on every listing';
+
+  @override
+  String get partnerPerkPolicyBody =>
+      'Buyers see your policy straight away and feel safer. RoundStore helps when there\'s a complaint.';
+
+  @override
+  String get partnerPerkDirectoryTitle => 'Listed in RoundStore Partners';
+
+  @override
+  String get partnerPerkDirectoryBody =>
+      'Buyers can find and follow you in the Partner directory.';
+
+  @override
+  String get partnerPerkPosterTitle => 'Home page posters';
+
+  @override
+  String get partnerPerkPosterBody =>
+      'Rent a home page banner poster for 3, 7 or 14 days, paid with credits.';
+
+  @override
+  String get partnerFreeReview =>
+      'Free to apply · reviewed within 1–2 working days';
+
+  @override
+  String get partnerStart => 'Start your application';
+
+  @override
+  String get partnerDocumentsStepTitle => 'Business documents';
+
+  @override
+  String get partnerContinue => 'Continue';
+
+  @override
+  String get partnerPolicyStepHint =>
+      'Applies to faulty or not-as-described items, not when the buyer changes their mind.';
+
+  @override
+  String get partnerPreviewLabel => 'Buyers will see this on every listing';
+
+  @override
+  String get partnerPreviewSupport => 'RoundStore helps resolve complaints';
+
+  @override
+  String get partnerSentTitle => 'Partner application sent';
+
+  @override
+  String get partnerSentBody =>
+      'RoundStore will review it within 1–2 working days and let you know in your notifications.';
+
+  @override
+  String get partnerTimelineSent => 'Application sent';
+
+  @override
+  String get partnerTimelineReview => 'RoundStore is reviewing';
+
+  @override
+  String get partnerTimelineReviewBody => 'Checking your licence and tax code';
+
+  @override
+  String get partnerTimelineResult => 'Result';
+
+  @override
+  String partnerTimelineExpected(String date) {
+    return 'Expected before $date';
+  }
+
+  @override
+  String get partnerViewApplication => 'View your application';
+
+  @override
+  String get partnerResubmit => 'Edit and resubmit';
+
+  @override
+  String get partnerStartPoster => 'Rent a home page poster';
+
+  @override
+  String get partnerStartDirectory => 'View RoundStore Partners';
+
+  @override
+  String get partnerStartPolicy => 'Edit your warranty and returns policy';
 }
