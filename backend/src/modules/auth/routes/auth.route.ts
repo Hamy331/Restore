@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { PERMISSION } from '../../../common/auth/permissions.js';
-import { requirePermission } from '../../../middlewares/auth.middleware.js';
+import { requirePermission, verifyToken } from '../../../middlewares/auth.middleware.js';
 import { authRateLimits as limit } from '../../../middlewares/rate-limit.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as authController from '../controllers/auth.controller.js';
-import { emailBody, googleBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../auth.validator.js';
+import { changePasswordBody, emailBody, googleBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../auth.validator.js';
 
 /**
  * /api/v1/auth. Lỗi đầu vào trả 422 kèm mã theo trường:
@@ -101,6 +101,20 @@ authRouter.post('/verify-otp', validate({ body: otpBody }), limit.verifyOtp, aut
  *  - newPassword: string (8-72, có chữ hoa, chữ thường, chữ số)
  */
 authRouter.post('/reset-password', validate({ body: resetPasswordBody }), limit.verifyOtp, authController.resetPassword);
+
+/**
+ * Đổi mật khẩu khi đang đăng nhập (cần access token)
+ *
+ * Body:
+ *  - currentPassword: string (bỏ trống được nếu tài khoản chỉ đăng nhập Google, chưa có mật khẩu)
+ *  - newPassword: string (8-72, có chữ hoa, chữ thường, chữ số)
+ *
+ * Mọi phiên cũ bị thu hồi (thiết bị khác bị đăng xuất), trả phiên mới cho thiết bị này:
+ * { message, data: { accessToken, refreshToken, expiresIn } }.
+ * Lỗi: 422 PASSWORD_REQUIRED, 400 WRONG_PASSWORD, 422 SAME_PASSWORD
+ */
+authRouter.post('/change-password', verifyToken, validate({ body: changePasswordBody }), limit.changePassword,
+  authController.changePassword);
 
 /**
  * Đổi refresh token lấy cặp token mới (refresh token cũ hết hiệu lực)

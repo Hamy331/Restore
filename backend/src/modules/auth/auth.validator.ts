@@ -99,6 +99,18 @@ export const resetPasswordBody = z.unknown().transform((body) => {
   return { resetToken: token(b.resetToken, 'resetToken'), newPassword: strongPassword(b.newPassword, 'newPassword') };
 });
 
+/**
+ * POST /auth/change-password. currentPassword không trim và được bỏ trống: tài khoản chỉ đăng nhập
+ * Google (chưa có mật khẩu) đặt mật khẩu đầu tiên; tài khoản đã có mật khẩu thì service bắt nhập.
+ */
+export const changePasswordBody = z.unknown().transform((body) => {
+  const b = fieldsOf(body);
+  return {
+    currentPassword: typeof b.currentPassword === 'string' ? b.currentPassword : '',
+    newPassword: strongPassword(b.newPassword, 'newPassword'),
+  };
+});
+
 /** POST /auth/google: ID token Firebase (JWT, thường dưới 2 KB) */
 export const googleBody = z.unknown().transform((body) => {
   const idToken = token(fieldsOf(body).idToken, 'idToken');

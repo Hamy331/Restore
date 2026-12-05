@@ -20,6 +20,8 @@ const publicUserSelect = {
 
 export const findUserByEmail = async (email: string) => { const user=await prisma.user.findUnique({where:{email}}); if(user?.status==='SUSPENDED'){await releaseExpiredSuspensions(user.id);return prisma.user.findUnique({where:{email}});} return user; };
 
+export const findUserById = (id: string) => prisma.user.findUnique({ where: { id } });
+
 export const findPublicUserById = (id: string) =>
   prisma.user.findUnique({ where: { id }, select: publicUserSelect });
 
