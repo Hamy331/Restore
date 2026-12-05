@@ -46,6 +46,10 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   const send = (token: string, extra: Record<string, unknown> = {}) => api.post('/partners/me/posters', {
     token, body: { title: 'Sale cuối tuần', imageUrl: token === partner2 ? partner2Image : sellerImage, days: 7, ...extra },
   });
+  // Admin duyệt / từ chối kèm updatedAt mới nhất của poster
+  const version = async (id: string) =>
+    ({ updatedAt: (await prisma.partnerPoster.findUniqueOrThrow({ where: { id } })).updatedAt.toISOString() });
+  const approve = async (id: string) => api.post(`/admin/partner-posters/${id}/approve`, { token: tokens.admin, body: await version(id) });
 
   // Gói và hạn mức
   const mine = await api.get('/partners/me/posters', { token: tokens.seller });
@@ -99,12 +103,18 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   assert.equal(queue.status, 200, JSON.stringify(queue.body));
   assert.deepEqual(queue.body.data.items.map((item: { id: string }) => item.id), [a.body.data.id, winner.body.data.id]);
   assert.equal(queue.body.data.items[0].partner.businessName, 'Đối tác 1');
-  const approved = await api.post(`/admin/partner-posters/${a.body.data.id}/approve`, { token: tokens.admin });
+  // Đối tác sửa poster sau khi admin tải danh sách: duyệt theo bản cũ thì 409 ADMIN_STALE
+  const seen = { updatedAt: queue.body.data.items[0].updatedAt };
+  const edited = await api.patch(`/partners/me/posters/${a.body.data.id}`, { token: tokens.seller, body: { title: 'Sale cuối tuần mới' } });
+  assert.equal(edited.status, 200, JSON.stringify(edited.body));
+  assert.equal((await api.post(`/admin/partner-posters/${a.body.data.id}/approve`, { token: tokens.admin, body: seen })).body.code, 'ADMIN_STALE');
+  const approved = await approve(a.body.data.id);
   assert.deepEqual([approved.status, approved.body.data.state], [200, 'RUNNING']);
-  assert.equal((await api.post(`/admin/partner-posters/${a.body.data.id}/approve`, { token: tokens.admin })).body.code, 'POSTER_NOT_PENDING');
+  assert.equal((await approve(a.body.data.id)).body.code, 'POSTER_NOT_PENDING');
   const winnerId = winner === first ? 'user-seller' : 'user-partner2';
   const before = await credits(winnerId);
-  const reject = (id: string, body: Record<string, unknown>) => api.post(`/admin/partner-posters/${id}/reject`, { token: tokens.admin, body });
+  const reject = async (id: string, body: Record<string, unknown>) =>
+    api.post(`/admin/partner-posters/${id}/reject`, { token: tokens.admin, body: { ...body, ...await version(id) } });
   assert.equal((await reject(winner.body.data.id, { reason: 'OTHER' })).body.code, 'REJECT_NOTE_REQUIRED');
   assert.equal((await reject(winner.body.data.id, { reason: 'WRONG_SIZE' })).body.data.state, 'REJECTED');
   assert.equal(await credits(winnerId), before + 150, 'từ chối thì hoàn xu');
@@ -124,7 +134,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   // Lên lịch rồi hủy trước ngày chạy: hoàn đủ xu
   const scheduled = await send(tokens.seller, { startsAt: later(8).toISOString(), days: 3 });
   assert.equal(scheduled.status, 201, JSON.stringify(scheduled.body));
-  assert.equal((await api.post(`/admin/partner-posters/${scheduled.body.data.id}/approve`, { token: tokens.admin })).body.data.state, 'SCHEDULED');
+  assert.equal((await approve(scheduled.body.data.id)).body.data.state, 'SCHEDULED');
   const beforeCancel = await credits('user-seller');
   const cancelled = await api.post(`/partners/me/posters/${scheduled.body.data.id}/stop`, { token: tokens.seller });
   assert.deepEqual([cancelled.body.data.poster.state, cancelled.body.data.refunded], ['STOPPED', 150]);
@@ -154,7 +164,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   const removal = await send(partner2, { days: 3, startsAt: later(8).toISOString() });
   assert.equal(removal.status, 201);
   const path = '/admin/partner-posters/' + removal.body.data.id;
-  assert.equal((await api.post(path + '/approve', { token: tokens.admin })).status, 200);
+  assert.equal((await approve(removal.body.data.id)).status, 200);
   const charged = await credits('user-partner2');
   assert.equal((await api.post(path + '/remove', { token: partner2 })).status, 403);
   assert.equal((await api.post(path + '/remove', { token: tokens.admin })).body.data.state, 'STOPPED');
@@ -175,7 +185,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   // Thu hồi Đối tác: poster đã lên lịch dừng và được hoàn xu
   const beforeRevoke = await credits('user-partner2');
   const queued = await send(partner2, { days: 3, startsAt: later(8).toISOString() });
-  assert.equal((await api.post(`/admin/partner-posters/${queued.body.data.id}/approve`, { token: tokens.admin })).status, 200);
+  assert.equal((await approve(queued.body.data.id)).status, 200);
   const application = await prisma.partnerApplication.findUniqueOrThrow({ where: { userId: 'user-partner2' } });
   const revoked = await api.post(`/admin/partner-applications/${application.id}/revoke`, { token: tokens.admin, body: { note: 'Vi phạm cam kết' } });
   assert.equal(revoked.status, 200, JSON.stringify(revoked.body));
