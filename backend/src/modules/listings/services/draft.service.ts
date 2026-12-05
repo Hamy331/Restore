@@ -3,6 +3,7 @@ import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js'
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertDraftQuota, draftQuota } from '../../commerce/index.js';
+import { releaseListingHold } from '../../credits/index.js';
 import { DraftInput, toOwnerListingDto } from '../listing.dto.js';
 import { DRAFT_EDITABLE } from '../listing.type.js';
 import { createInput, validateAttributes } from '../listing.validator.js';
@@ -50,6 +51,10 @@ export async function updateDraft(ownerId: string, id: string, data: DraftInput)
       validateAttributes(data.attributes, metadata, false);
     }
     await updateOwnedListing(tx, id, ownerId, current.status, { ...data, status: ListingStatus.DRAFT, reviewReason: null });
+    // Tin chờ duyệt đưa về nháp: hoàn xu đang giữ (đăng lại thì xét lượt và xu như đăng mới)
+    if (current.status !== ListingStatus.DRAFT) {
+      await releaseListingHold(tx, id, `Hoàn xu · tin chuyển về nháp: ${current.title}`.slice(0, 200));
+    }
     // Tin đã duyệt đưa về nháp: bản sửa chờ duyệt không còn dùng (nháp đã chứa nội dung mới)
     if (current.revision) await listingRepository.deleteRevision(tx, id);
     return listingRepository.findSelected(tx, id);
