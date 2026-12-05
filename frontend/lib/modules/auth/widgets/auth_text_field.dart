@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
@@ -41,6 +42,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,7 +65,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
           validator:
               widget.validator ??
               (value) => value == null || value.trim().isEmpty
-                  ? 'Vui lòng nhập ${widget.label.toLowerCase()}.'
+                  ? l10n.authFieldRequired(widget.label.toLowerCase())
                   : null,
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
@@ -90,7 +92,9 @@ class _AuthTextFieldState extends State<AuthTextField> {
             ),
             suffixIcon: widget.obscureText
                 ? IconButton(
-                    tooltip: _obscured ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                    tooltip: _obscured
+                        ? l10n.authShowPassword
+                        : l10n.authHidePassword,
                     onPressed: () => setState(() => _obscured = !_obscured),
                     icon: Icon(
                       _obscured ? AppIcons.hidden : AppIcons.visible,

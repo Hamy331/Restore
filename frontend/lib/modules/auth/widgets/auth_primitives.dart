@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 const authActionButtonHeight = 52.0;
 const authActionButtonRadius = 28.0;
@@ -25,17 +26,17 @@ class AuthDivider extends StatelessWidget {
   const AuthDivider({super.key});
 
   @override
-  Widget build(BuildContext context) => const Row(
+  Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: Divider()),
+      const Expanded(child: Divider()),
       Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Text(
-          'hoặc',
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          AppLocalizations.of(context)!.authOr,
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ),
-      Expanded(child: Divider()),
+      const Expanded(child: Divider()),
     ],
   );
 }
@@ -188,60 +189,6 @@ class AuthFeedback extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.error,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class ProtectedActionPrompt extends StatelessWidget {
-  const ProtectedActionPrompt({
-    required this.onLogin,
-    required this.onContinueBrowsing,
-    super.key,
-  });
-
-  final VoidCallback onLogin;
-  final VoidCallback onContinueBrowsing;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      border: Border.all(color: AppColors.border),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Đăng nhập để tiếp tục',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Bạn có thể xem và tìm tin không cần tài khoản. Đăng nhập để lưu tin, nhắn người bán, trả giá hoặc đăng tin.',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: ElevatedButton(
-            onPressed: onLogin,
-            child: const Text('Đăng nhập'),
-          ),
-        ),
-        Center(
-          child: TextButton(
-            onPressed: onContinueBrowsing,
-            child: const Text(
-              'Tiếp tục xem tin',
-              style: TextStyle(fontSize: 12),
             ),
           ),
         ),

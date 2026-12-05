@@ -165,7 +165,8 @@ class _ConversationTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              conversation.lastMessage?.text ?? activityLabel(person),
+              conversation.lastMessage?.text ??
+                  activityLabel(person, AppLocalizations.of(context)!),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(

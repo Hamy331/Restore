@@ -371,7 +371,8 @@ class _ConversationTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      conversation.lastMessage?.text ?? activityLabel(person),
+                      conversation.lastMessage?.text ??
+                          activityLabel(person, AppLocalizations.of(context)!),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

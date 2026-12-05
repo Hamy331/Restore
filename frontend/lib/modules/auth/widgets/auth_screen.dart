@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimesions.dart';
+import '../../../l10n/app_localizations.dart';
 import 'auth_desktop_layout.dart';
 
 class AuthScreen extends StatelessWidget {
@@ -42,7 +43,7 @@ class AuthScreen extends StatelessWidget {
                   children: [
                     const SizedBox(width: 8),
                     IconButton(
-                      tooltip: 'Quay lại',
+                      tooltip: AppLocalizations.of(context)!.back,
                       onPressed: onBack ?? () => Navigator.maybePop(context),
                       icon: const Icon(AppIcons.back, size: 23),
                     ),
