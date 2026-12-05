@@ -234,3 +234,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/change-password:
+    post:
+      summary: Change password while signed in
+      description: >
+        Checks the current password, saves the new one and revokes every session, so other devices are
+        signed out. Returns a new session for this device. A Google-only account (no password yet) may
+        leave currentPassword empty to set its first password.
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        200:
+          description: Password changed; new session for this device
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: 'boolean', example: true }
+                  message: { type: 'string', example: 'Đổi mật khẩu thành công.' }
+                  data:
+                    type: object
+                    properties:
+                      accessToken: { type: 'string' }
+                      refreshToken: { type: 'string' }
+                      expiresIn: { type: 'integer', example: 900 }
+        400:
+          description: WRONG_PASSWORD - the current password is wrong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        401:
+          description: Token is missing, invalid or revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        422:
+          description: WEAK_PASSWORD, PASSWORD_REQUIRED (current password missing) or SAME_PASSWORD
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        429:
+          description: RATE_LIMITED - too many wrong passwords
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

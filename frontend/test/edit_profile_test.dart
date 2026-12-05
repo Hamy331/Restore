@@ -21,6 +21,7 @@ import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/account/repositories/profile_repository.dart';
+import 'package:restore/modules/account/views/change_password/change_password_view.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/services/image_upload_service.dart';
 import 'package:restore/services/media_picker_service.dart';
@@ -105,10 +106,17 @@ class _FakePicker extends MediaPickerService {
 
 class _SessionRepository extends Fake implements AuthRepository {
   UserModel? saved;
+  final passwordChanges = <(String?, String)>[];
   @override
   Future<void> cacheProfile(UserModel user) async {
     saved = user;
   }
+
+  @override
+  Future<void> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  }) async => passwordChanges.add((currentPassword, newPassword));
 }
 
 /// Ứng dụng thật cấp AuthBloc trên cả router nên trang sửa hồ sơ cũng đọc được
@@ -116,8 +124,10 @@ Future<AuthBloc> _pumpPage(
   WidgetTester tester,
   UserProfileCubit cubit, {
   MediaPickerService? picker,
+  _SessionRepository? session,
 }) async {
-  final auth = AuthBloc(_SessionRepository())
+  final sessionRepository = session ?? _SessionRepository();
+  final auth = AuthBloc(sessionRepository)
     ..add(
       LoggedIn(
         UserModel(
@@ -154,6 +164,13 @@ Future<AuthBloc> _pumpPage(
       GoRoute(
         path: EditProfileView.path,
         builder: (_, _) => EditProfileView(cubit: cubit, picker: picker),
+      ),
+      GoRoute(
+        path: ChangePasswordView.path,
+        builder: (_, state) => ChangePasswordView(
+          firstPassword: state.uri.queryParameters['first'] == '1',
+          repository: sessionRepository,
+        ),
       ),
     ],
   );
@@ -208,6 +225,59 @@ void main() {
       find.byKey(const ValueKey('edit-profile-become-shop')),
       findsNothing,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a Google-only account sets a password from private details', (
+    tester,
+  ) async {
+    final cubit = UserProfileCubit(
+      _FakeRepository(),
+      initial: _profile.copyWith(hasPassword: false),
+    );
+    addTearDown(cubit.close);
+    final session = _SessionRepository();
+    await _pumpPage(tester, cubit, session: session);
+    await tester.ensureVisible(find.text('Thông tin riêng tư'));
+    await tester.tap(find.text('Thông tin riêng tư'));
+    await _settle(tester);
+    final row = find.byKey(const ValueKey('edit-profile-password-row'));
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    expect(
+      find.descendant(of: row, matching: find.text('Chưa đặt')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('edit-profile-password-change')),
+    );
+    await _settle(tester);
+    // Chưa có mật khẩu: không hỏi mật khẩu hiện tại
+    expect(find.byKey(const ValueKey('change-password-current')), findsNothing);
+    await tester.enterText(
+      find.byKey(const ValueKey('change-password-new')),
+      'FirstPass1',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('change-password-confirm')),
+      'FirstPass1',
+    );
+    await tester.tap(find.byKey(const ValueKey('change-password-submit')));
+    await _settle(tester);
+    expect(session.passwordChanges, [(null, 'FirstPass1')]);
+
+    // Về Sửa hồ sơ, dòng Mật khẩu chuyển sang Đổi
+    expect(cubit.state.profile!.hasPassword, isTrue);
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    expect(
+      find.descendant(of: row, matching: find.text('Đổi')),
+      findsOneWidget,
+    );
+    // Chờ toast báo thành công tự đóng
+    await tester.pump(const Duration(seconds: 5));
+    await _settle(tester);
     expect(tester.takeException(), isNull);
   });
 

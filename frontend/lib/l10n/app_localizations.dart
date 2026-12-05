@@ -11100,6 +11100,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No data yet.'**
   String get supportEmpty;
+
+  /// No description provided for @pwChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get pwChangeTitle;
+
+  /// No description provided for @pwSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get pwSetTitle;
+
+  /// No description provided for @pwChangeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'After you change it, other devices signed in to your account will be signed out.'**
+  String get pwChangeIntro;
+
+  /// No description provided for @pwSetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google. Set a password to also sign in with your email. Other devices will be signed out.'**
+  String get pwSetIntro;
+
+  /// No description provided for @pwCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get pwCurrent;
+
+  /// No description provided for @pwNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get pwNew;
+
+  /// No description provided for @pwConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get pwConfirm;
+
+  /// No description provided for @pwRules.
+  ///
+  /// In en, this message translates to:
+  /// **'8-72 characters with an uppercase letter, a lowercase letter and a number.'**
+  String get pwRules;
+
+  /// No description provided for @pwCurrentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get pwCurrentRequired;
+
+  /// No description provided for @pwWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8-72 characters with an uppercase letter, a lowercase letter and a number.'**
+  String get pwWeak;
+
+  /// No description provided for @pwMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get pwMismatch;
+
+  /// No description provided for @pwSameAsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one.'**
+  String get pwSameAsCurrent;
+
+  /// No description provided for @pwWrongCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is wrong.'**
+  String get pwWrongCurrent;
+
+  /// No description provided for @pwSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get pwSubmit;
+
+  /// No description provided for @pwChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Other devices have been signed out.'**
+  String get pwChanged;
+
+  /// No description provided for @pwSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password set. You can now sign in with your email and password.'**
+  String get pwSetDone;
+
+  /// No description provided for @pwFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change your password. Please try again.'**
+  String get pwFailed;
+
+  /// No description provided for @pwShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get pwShow;
+
+  /// No description provided for @pwHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get pwHide;
+
+  /// No description provided for @pwRowCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing it signs out your other devices.'**
+  String get pwRowCaption;
+
+  /// No description provided for @pwRowCaptionGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google. Set a password to also sign in with your email.'**
+  String get pwRowCaptionGoogle;
+
+  /// No description provided for @pwNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get pwNotSet;
+
+  /// No description provided for @pwRowChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get pwRowChange;
+
+  /// No description provided for @pwRowSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set password'**
+  String get pwRowSet;
 }
 
 class _AppLocalizationsDelegate

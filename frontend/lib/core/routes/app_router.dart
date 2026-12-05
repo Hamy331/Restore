@@ -19,6 +19,7 @@ import 'package:restore/modules/account/views/reviews/seller_reviews_view.dart';
 import 'package:restore/modules/account/views/account/account_view.dart';
 import 'package:restore/modules/policies/views/policies_view.dart';
 import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
+import 'package:restore/modules/account/views/change_password/change_password_view.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
@@ -400,6 +401,19 @@ GoRouter createAppRouter(
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
             state: state,
             child: EditProfileView(cubit: state.extra! as UserProfileCubit),
+          ),
+        ),
+        // Đổi mật khẩu (?first=1: tài khoản Google đặt mật khẩu đầu tiên).
+        // Cần đăng nhập: không nằm trong isPublicRoute nên router chuyển khách
+        // sang /login?from=...
+        GoRoute(
+          path: ChangePasswordView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
+            state: state,
+            child: ChangePasswordView(
+              firstPassword: state.uri.queryParameters['first'] == '1',
+            ),
           ),
         ),
         // Hồ sơ công khai theo tên người dùng: /u/@tên (?tab=reviews mở thẳng

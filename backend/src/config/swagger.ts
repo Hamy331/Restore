@@ -95,6 +95,24 @@ const options: swaggerJsdoc.Options = {
             newPassword: { type: 'string', format: 'password', example: 'newpassword123' },
           },
         },
+        ChangePasswordRequest: {
+          type: 'object',
+          required: ['newPassword'],
+          properties: {
+            currentPassword: {
+              type: 'string',
+              format: 'password',
+              description: 'Bắt buộc với tài khoản đã có mật khẩu; bỏ trống khi tài khoản chỉ đăng nhập Google đặt mật khẩu lần đầu',
+              example: 'OldPassword123',
+            },
+            newPassword: {
+              type: 'string',
+              format: 'password',
+              description: '8-72 ký tự, có chữ hoa, chữ thường và chữ số; khác mật khẩu hiện tại',
+              example: 'NewPassword123',
+            },
+          },
+        },
       },
     },
   },

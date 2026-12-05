@@ -205,6 +205,36 @@ export const resetPassword = async (resetToken: string, newPassword: string) => 
   return { message: 'Đổi mật khẩu thành công.' };
 };
 
+/**
+ * Đổi mật khẩu khi đang đăng nhập. Tài khoản đã có mật khẩu phải nhập đúng mật khẩu hiện tại và
+ * mật khẩu mới phải khác; tài khoản chỉ đăng nhập Google (password null) được đặt mật khẩu đầu tiên
+ * không cần mật khẩu hiện tại. Như đặt lại mật khẩu: tăng authVersion và thu hồi mọi phiên (thiết bị
+ * khác bị đăng xuất), rồi cấp phiên mới cho thiết bị đang đổi để khỏi phải đăng nhập lại.
+ */
+export const changePassword = async (userId: string, currentPassword: string, newPassword: string) => {
+  const user = await repository.findUserById(userId);
+  if (!user || user.status !== 'ACTIVE') {
+    throw new AppError(401, 'ACCOUNT_UNAVAILABLE', 'Tài khoản không còn khả dụng.');
+  }
+  if (user.password) {
+    if (!currentPassword) {
+      throw new AppError(422, 'PASSWORD_REQUIRED', 'Vui lòng nhập mật khẩu hiện tại.', 'currentPassword');
+    }
+    if (!(await bcrypt.compare(currentPassword, user.password))) {
+      throw new AppError(400, 'WRONG_PASSWORD', 'Mật khẩu hiện tại không đúng.', 'currentPassword');
+    }
+    if (newPassword === currentPassword) {
+      throw new AppError(422, 'SAME_PASSWORD', 'Mật khẩu mới phải khác mật khẩu hiện tại.', 'newPassword');
+    }
+  }
+  const [updated] = await repository.updatePasswordAndRevokeSessions(user.id, await bcrypt.hash(newPassword, 12));
+  disconnectUser(user.id);
+  return {
+    message: user.password ? 'Đổi mật khẩu thành công.' : 'Đặt mật khẩu thành công.',
+    session: await tokens.issueAuthTokens(updated),
+  };
+};
+
 /** Token Google phải mới (vừa chọn tài khoản xong), tránh dùng lại token cũ */
 const GOOGLE_TOKEN_MAX_AGE_MS = 10 * 60 * 1000;
 const invalidGoogleToken = () =>

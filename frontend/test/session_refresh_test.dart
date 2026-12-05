@@ -94,6 +94,69 @@ void main() {
     });
   }
 
+  test(
+    'changing the password keeps this device signed in with the new session',
+    () async {
+      final sent = <Object?>[];
+      client.dio.httpClientAdapter = _FakeAdapter((options) {
+        sent.add(options.data);
+        return options.path == '/auth/change-password'
+            ? (
+                200,
+                {
+                  'success': true,
+                  'data': {
+                    'accessToken': 'next-access',
+                    'refreshToken': 'next-refresh',
+                    'expiresIn': 900,
+                  },
+                },
+              )
+            : null;
+      });
+      final repository = ApiAuthRepository(apiClient: client);
+      await repository.changePassword(
+        currentPassword: 'Old12345',
+        newPassword: 'New12345',
+      );
+      expect(stored['access_token'], 'next-access');
+      expect(stored['refresh_token'], 'next-refresh');
+      expect(stored['session_user'], jsonEncode(_user));
+      // Đặt mật khẩu đầu tiên (tài khoản Google): không gửi currentPassword
+      await repository.changePassword(newPassword: 'First1234');
+      expect(sent, [
+        {'currentPassword': 'Old12345', 'newPassword': 'New12345'},
+        {'newPassword': 'First1234'},
+      ]);
+    },
+  );
+
+  test(
+    'a wrong current password keeps the session and reports its code',
+    () async {
+      client.dio.httpClientAdapter = _FakeAdapter(
+        (_) => (
+          400,
+          {
+            'success': false,
+            'error': 'Mật khẩu hiện tại không đúng.',
+            'code': 'WRONG_PASSWORD',
+            'field': 'currentPassword',
+          },
+        ),
+      );
+      await expectLater(
+        ApiAuthRepository(
+          apiClient: client,
+        ).changePassword(currentPassword: 'Wrong123', newPassword: 'New12345'),
+        throwsA(
+          isA<AuthException>().having((e) => e.code, 'code', 'WRONG_PASSWORD'),
+        ),
+      );
+      expect(stored['refresh_token'], 'old-refresh');
+    },
+  );
+
   test('too many refresh calls (429) keep the session', () async {
     refreshReplies(429);
     expect(await client.refreshSession(), isFalse);

@@ -23,6 +23,7 @@ import '../../../../shared/widgets/image_crop/image_crop_view.dart';
 import '../../bloc/user_profile/user_profile_cubit.dart';
 import '../../bloc/user_profile/user_profile_state.dart';
 import '../../models/profile_models.dart';
+import '../change_password/change_password_view.dart';
 import 'widgets/edit_profile_avatar.dart';
 import 'widgets/profile_photo_sheet.dart';
 import 'widgets/edit_profile_banner.dart';
@@ -355,6 +356,32 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     );
   }
 
+  /// Đổi mật khẩu (tài khoản chỉ đăng nhập Google thì đặt mật khẩu đầu tiên)
+  /// ở trang riêng; xong thì trang đó báo, ở đây chỉ cập nhật dòng Mật khẩu
+  Future<void> _changePassword(bool hasPassword) async {
+    final cubit = context.read<UserProfileCubit>();
+    final done = await context.push<bool>(
+      ChangePasswordView.location(hasPassword: hasPassword),
+    );
+    if (done == true && mounted) cubit.markHasPassword();
+  }
+
+  /// Dòng mật khẩu ở Thông tin riêng tư
+  Widget _passwordRow(ProfileData? live) {
+    final hasPassword = live?.hasPassword ?? true;
+    return _ReadOnlyRow(
+      fieldKey: 'edit-profile-password-row',
+      label: _l.password,
+      value: hasPassword ? '••••••••' : _l.pwNotSet,
+      caption: hasPassword ? _l.pwRowCaption : _l.pwRowCaptionGoogle,
+      action: AppLinkButton(
+        key: const ValueKey('edit-profile-password-change'),
+        label: hasPassword ? _l.pwRowChange : _l.pwRowSet,
+        onPressed: _saving ? null : () => _changePassword(hasPassword),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -505,6 +532,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                       ),
                     ),
                     _phoneRow(liveProfile),
+                    _passwordRow(liveProfile),
                   ],
                 ),
               ],

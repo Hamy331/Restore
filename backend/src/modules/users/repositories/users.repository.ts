@@ -19,8 +19,9 @@ export const profileSelect = {
 
 export type UserProfile = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
 
+/** Hồ sơ của chính người dùng; password chỉ để biết đã có mật khẩu chưa, không trả ra ngoài */
 export const findProfileById = (id: string) =>
-  prisma.user.findUnique({ where: { id }, select: profileSelect });
+  prisma.user.findUnique({ where: { id }, select: { ...profileSelect, password: true } });
 
 /* ---------- Quản trị thành viên ---------- */
 

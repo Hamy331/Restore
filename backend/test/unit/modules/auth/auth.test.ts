@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { z } from 'zod';
 import { AppError } from '../../../../src/common/errors/app-error.js';
 import { parse } from '../../../../src/common/validation/schemas.js';
-import { emailBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../../../../src/modules/auth/auth.validator.js';
+import { changePasswordBody, emailBody, loginBody, otpBody, refreshTokenBody, registerBody, resetPasswordBody } from '../../../../src/modules/auth/auth.validator.js';
 
 function outcome(run: () => unknown) {
   try {
@@ -51,6 +51,15 @@ const EXPECTED: Record<string, [unknown, unknown][]> = {
     [{ "resetToken": "t", "newPassword": "weakpass" }, { "error": { "statusCode": 422, "code": "WEAK_PASSWORD", "message": "Mật khẩu phải có 8-72 ký tự, gồm chữ hoa, chữ thường và chữ số.", "field": "newPassword" } }],
     [{ "resetToken": "t", "newPassword": "Strong123" }, { "ok": { "resetToken": "t", "newPassword": "Strong123" } }],
   ],
+  changePassword: [
+    // currentPassword bỏ trống được (tài khoản Google đặt mật khẩu lần đầu), không trim
+    [undefined, { "error": { "statusCode": 422, "code": "WEAK_PASSWORD", "message": "Mật khẩu phải có 8-72 ký tự, gồm chữ hoa, chữ thường và chữ số.", "field": "newPassword" } }],
+    [{ "currentPassword": "Old12345" }, { "error": { "statusCode": 422, "code": "WEAK_PASSWORD", "message": "Mật khẩu phải có 8-72 ký tự, gồm chữ hoa, chữ thường và chữ số.", "field": "newPassword" } }],
+    [{ "currentPassword": "Old12345", "newPassword": "weakpass" }, { "error": { "statusCode": 422, "code": "WEAK_PASSWORD", "message": "Mật khẩu phải có 8-72 ký tự, gồm chữ hoa, chữ thường và chữ số.", "field": "newPassword" } }],
+    [{ "currentPassword": " Old12345 ", "newPassword": "Strong123" }, { "ok": { "currentPassword": " Old12345 ", "newPassword": "Strong123" } }],
+    [{ "newPassword": "Strong123" }, { "ok": { "currentPassword": "", "newPassword": "Strong123" } }],
+    [{ "currentPassword": 5, "newPassword": "Strong123" }, { "ok": { "currentPassword": "", "newPassword": "Strong123" } }],
+  ],
   refresh: [
     // Thiếu token hợp lệ ở body: controller lấy từ cookie (web) hoặc trả 422 như trước (Flutter)
     [undefined, { "ok": { "refreshToken": undefined } }],
@@ -77,5 +86,6 @@ test('login body', () => check(EXPECTED.login, loginBody));
 test('register body checks email, password, username, fullName in order', () => check(EXPECTED.register, registerBody));
 test('otp body', () => check(EXPECTED.otp, otpBody));
 test('reset password body', () => check(EXPECTED.reset, resetPasswordBody));
+test('change password body', () => check(EXPECTED.changePassword, changePasswordBody));
 test('refresh / logout body', () => check(EXPECTED.refresh, refreshTokenBody));
 test('email body', () => check(EXPECTED.email, emailBody));

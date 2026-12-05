@@ -165,6 +165,18 @@ export function createAuthRateLimits(store = new MemoryRateStore()) {
       name: 'verify-ip', limit: 20, windowMs: 15 * MINUTE, onlyFailures: true, key: clientIp,
       message: 'Bạn đã nhập sai mã quá nhiều lần.',
     }], store),
+    /** Dò mật khẩu hiện tại khi đổi mật khẩu: 5 lần sai / 15 phút cho mỗi tài khoản, 20 lần sai / 15 phút cho mỗi IP */
+    changePassword: rateLimit([
+      {
+        name: 'change-password-user', limit: 5, windowMs: 15 * MINUTE, onlyFailures: true,
+        key: (req) => (req as Request & { user?: { userId: string } }).user?.userId,
+        message: 'Bạn đã nhập sai mật khẩu quá nhiều lần.',
+      },
+      {
+        name: 'change-password-ip', limit: 20, windowMs: 15 * MINUTE, onlyFailures: true, key: clientIp,
+        message: 'Thiết bị này đã nhập sai mật khẩu quá nhiều lần.',
+      },
+    ], store),
     /** Làm mới token / đăng xuất: 120 lần / phút cho mỗi IP */
     token: rateLimit([{
       name: 'token-ip', limit: 120, windowMs: MINUTE, key: clientIp,

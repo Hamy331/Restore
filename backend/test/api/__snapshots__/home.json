@@ -33,7 +33,8 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": false
+        "canPost": false,
+        "hasPassword": true
       }
     }
   },
@@ -71,7 +72,8 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": true
+        "canPost": true,
+        "hasPassword": true
       }
     }
   },
