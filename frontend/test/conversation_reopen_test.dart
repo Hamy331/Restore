@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'support/fake_chat_repository.dart';
 import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
 import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 
-class _Repository extends MockChatRepository {
+class _Repository extends FakeChatRepository {
   final afters = <int?>[];
   var rows = [
     for (var i = 1; i <= 3; i++)

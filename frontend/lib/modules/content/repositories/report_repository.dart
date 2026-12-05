@@ -101,4 +101,21 @@ class ReportRepository {
       },
     );
   }
+
+  /// Báo xấu người đang trò chuyện; [details] là mô tả người báo nhập.
+  Future<void> submitChatUser({
+    required String userId,
+    required String conversationId,
+    required String details,
+  }) async {
+    await _dio.post<void>(
+      '/content/reports',
+      data: {
+        'targetType': 'USER',
+        'targetId': userId,
+        'reason': 'Báo xấu trong hội thoại',
+        'evidence': 'Hội thoại $conversationId\n$details',
+      },
+    );
+  }
 }

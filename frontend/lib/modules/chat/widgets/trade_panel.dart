@@ -1,17 +1,15 @@
-import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/data/models/enums/listing_status.dart';
 import 'package:restore/l10n/app_localizations.dart';
+
 import '../models/chat_models.dart';
+import '../repositories/chat_repository.dart';
 import '../utils/chat_error_text.dart';
 import 'review_stars.dart';
-
-// Các màn khác vẫn import tradeErrorText từ đây
-export '../utils/chat_error_text.dart' show tradeErrorText;
 
 /// Trạng thái và thao tác giao dịch, nhúng trong thẻ đề nghị ở dòng chat:
 /// - Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Thu hồi.
@@ -32,6 +30,8 @@ class TradePanel extends StatefulWidget {
   final ChatConversation conversation;
   final Future<void> Function() refresh;
   final bool embedded;
+
+  /// Giá và lời nhắn đã hiện ở bong bóng đề nghị: chỉ vẽ hạn và nút thao tác
   final bool offerContentShown;
   final bool showAgreementSummary;
   @override
@@ -39,265 +39,110 @@ class TradePanel extends StatefulWidget {
 }
 
 class _TradePanelState extends State<TradePanel> {
-  bool busy = false;
+  final _repository = ApiChatRepository();
+  bool _busy = false;
 
-  String get _contextId => widget.trade.contextId ?? widget.conversation.id;
+  ChatTrade get _trade => widget.trade;
+  String get _contextId => _trade.contextId ?? widget.conversation.id;
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
-  String _money(num value) => CurrencyFormatter.formatVnd(
-    value,
-    locale: AppLocalizations.of(context)!.localeName,
-  );
+  String _money(num value) =>
+      CurrencyFormatter.formatVnd(value, locale: _l.localeName);
 
   String _date(DateTime value) {
     final m = MaterialLocalizations.of(context);
     return '${m.formatShortDate(value)} ${m.formatTimeOfDay(TimeOfDay.fromDateTime(value))}';
   }
 
-  Future<void> _respond(ChatOffer offer, String action) async {
-    if (busy) return;
-    final l = AppLocalizations.of(context)!;
-    final price = _money(offer.amount);
+  Future<bool> _confirm({
+    required String title,
+    required String action,
+    String? content,
+  }) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(switch (action) {
-          'accept' => l.offerAcceptTitle(price),
-          'reject' => l.offerRejectTitle(price),
-          _ => l.offerWithdrawTitle(price),
-        }),
+        title: Text(title),
+        content: content == null ? null : Text(content),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.cancel),
+            child: Text(_l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(switch (action) {
-              'accept' => l.offerAccept,
-              'reject' => l.offerReject,
-              _ => l.offerWithdraw,
-            }),
+            child: Text(action),
           ),
         ],
       ),
     );
-    if (!mounted || confirmed != true || busy) return;
-    setState(() => busy = true);
+    return mounted && confirmed == true && !_busy;
+  }
+
+  /// Gọi API khi không bận; lỗi thì báo, xong thì tải lại hội thoại
+  Future<void> _run(Future<void> Function() request) async {
+    setState(() => _busy = true);
     try {
-      await ApiClient().dio.post(
-        '/conversations/${Uri.encodeComponent(_contextId)}/offers/${Uri.encodeComponent(offer.id)}',
-        data: {'action': action},
-      );
+      await request();
     } catch (error) {
       if (mounted) {
-        TSnackBarHelper.showError(context, message: tradeErrorText(error, l));
+        TSnackBarHelper.showError(context, message: tradeErrorText(error, _l));
       }
     } finally {
       if (mounted) await widget.refresh();
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _changeListingStatus(ListingStatus status) async {
-    if (busy) return;
-    final l = AppLocalizations.of(context)!;
-    if (status == ListingStatus.sold) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l.markSoldTitle),
-          content: Text(l.soldStatusNote),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.markAsSold),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || confirmed != true || busy) return;
-    }
-    setState(() => busy = true);
-    try {
-      await ApiClient().dio.post(
-        '/conversations/${Uri.encodeComponent(_contextId)}/listing-status',
-        data: {'status': status.apiValue},
-      );
-    } catch (error) {
-      if (mounted) {
-        TSnackBarHelper.showError(context, message: tradeErrorText(error, l));
-      }
-    } finally {
-      if (mounted) await widget.refresh();
-      if (mounted) setState(() => busy = false);
-    }
+  Future<void> _respond(ChatOffer offer, OfferAction action) async {
+    if (_busy) return;
+    final price = _money(offer.amount);
+    final (title, label) = switch (action) {
+      OfferAction.accept => (_l.offerAcceptTitle(price), _l.offerAccept),
+      OfferAction.reject => (_l.offerRejectTitle(price), _l.offerReject),
+      OfferAction.cancel => (_l.offerWithdrawTitle(price), _l.offerWithdraw),
+    };
+    if (!await _confirm(title: title, action: label)) return;
+    await _run(() => _repository.respondToOffer(_contextId, offer.id, action));
+  }
+
+  Future<void> _markSold() async {
+    if (_busy) return;
+    final confirmed = await _confirm(
+      title: _l.markSoldTitle,
+      content: _l.soldStatusNote,
+      action: _l.markAsSold,
+    );
+    if (!confirmed) return;
+    await _run(
+      () => _repository.setListingStatus(_contextId, ListingStatus.sold),
+    );
   }
 
   Future<void> _review() async {
-    final agreement = widget.trade.agreement;
     final sent = await TradeReviewForm.show(
       context,
       conversationId: _contextId,
-      title: widget.trade.title,
+      title: _trade.title,
       recipientName: widget.conversation.otherUser.fullName,
-      isSeller: widget.trade.seller,
-      initial: agreement?.mine,
+      isSeller: _trade.seller,
+      initial: _trade.agreement?.mine,
     );
     if (sent == true && mounted) await widget.refresh();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!, t = widget.trade;
-    final name = widget.conversation.otherUser.fullName;
-    final agreement = t.agreement, offer = t.offer;
-    final actionLabelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0,
-    );
-    Widget? body;
+    final agreement = _trade.agreement, offer = _trade.offer;
+    final body = agreement != null
+        ? _agreementBody(agreement)
+        : offer == null
+        ? null
+        : offer.pending
+        ? _pendingOfferBody(offer)
+        : _closedOfferBody(offer);
 
-    if (agreement != null) {
-      final reviewed = t.reviewed;
-      final deadline = agreement.deadline;
-      final date = deadline == null ? '' : _date(deadline);
-      final String status;
-      Widget? action;
-      if (agreement.closed) {
-        status = reviewed || agreement.published
-            ? l.reviewPublished
-            : l.reviewClosed;
-      } else if (reviewed) {
-        status = l.reviewWaiting(name, date);
-        action = FilledButton(
-          style: FilledButton.styleFrom(textStyle: actionLabelStyle),
-          onPressed: _review,
-          child: Text(l.reviewEdit),
-        );
-      } else {
-        status = agreement.otherReviewed
-            ? l.reviewOtherDone(name, date)
-            : l.reviewOpenUntil(date);
-        action = FilledButton(
-          style: FilledButton.styleFrom(textStyle: actionLabelStyle),
-          onPressed: _review,
-          child: Text(t.seller ? l.tradeBuyerReview : l.tradeSellerReview),
-        );
-      }
-      final listingStatus = t.listingStatus;
-      final canManage = t.seller && t.product != null;
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.showAgreementSummary)
-            Row(
-              children: [
-                const Icon(
-                  AppIcons.checkCircle,
-                  size: 16,
-                  color: AppColors.success,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    '${l.offerAcceptedStatus} · ${_money(agreement.price)}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.success,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          if (listingStatus == ListingStatus.sold)
-            Text(l.soldStatus, style: Theme.of(context).textTheme.bodySmall),
-          if (reviewed || agreement.closed)
-            Text(status, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              if (action != null) Expanded(child: action),
-              if (canManage && (listingStatus?.isApproved ?? false)) ...[
-                if (action != null) const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      textStyle: actionLabelStyle,
-                    ),
-                    onPressed: busy
-                        ? null
-                        : () => _changeListingStatus(ListingStatus.sold),
-                    child: Text(l.markAsSold),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      );
-    } else if (offer != null && offer.pending) {
-      final price = _money(offer.amount);
-      final expires = offer.expiresAt == null
-          ? null
-          : l.offerExpiresAt(_date(offer.expiresAt!));
-      final actions = t.seller
-          ? [
-              TextButton(
-                onPressed: busy ? null : () => _respond(offer, 'reject'),
-                child: Text(l.offerReject),
-              ),
-              FilledButton(
-                onPressed: busy ? null : () => _respond(offer, 'accept'),
-                child: Text(l.offerAccept),
-              ),
-            ]
-          : [
-              TextButton(
-                onPressed: busy ? null : () => _respond(offer, 'cancel'),
-                child: Text(l.offerWithdraw),
-              ),
-            ];
-      body = widget.offerContentShown
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (expires != null)
-                  Text(expires, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
-                Wrap(spacing: 8, runSpacing: 4, children: actions),
-              ],
-            )
-          : _Row(
-              icon: AppIcons.offer,
-              color: AppColors.actionPrimary,
-              title: t.seller
-                  ? l.offerPendingSeller(name, price)
-                  : l.offerPendingBuyer(price),
-              subtitle: expires,
-              actions: actions,
-            );
-    } else if (offer != null) {
-      final price = _money(offer.amount);
-      final text = switch (offer.status) {
-        'REJECTED' => l.offerStatusRejected(price),
-        'CANCELLED' => l.offerStatusCancelled(price),
-        'EXPIRED' => l.offerStatusExpired(price),
-        _ => null,
-      };
-      if (text != null) {
-        body = _Row(
-          icon: AppIcons.info,
-          color: AppColors.textSecondary,
-          title: text,
-        );
-      }
-    }
-
-    if (body == null && t.product != null) return const SizedBox.shrink();
+    if (body == null && _trade.product != null) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
       color: widget.embedded
@@ -309,9 +154,9 @@ class _TradePanelState extends State<TradePanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (t.product == null)
+          if (_trade.product == null)
             Text(
-              t.title,
+              _trade.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleSmall,
@@ -321,10 +166,158 @@ class _TradePanelState extends State<TradePanel> {
       ),
     );
   }
+
+  /// Đã thống nhất giá: trạng thái đánh giá và nút Đánh giá / Đã bán
+  Widget _agreementBody(ChatAgreement agreement) {
+    final textTheme = Theme.of(context).textTheme;
+    final actionLabelStyle = textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0,
+    );
+    final name = widget.conversation.otherUser.fullName;
+    final reviewed = _trade.reviewed;
+    final date = agreement.deadline == null ? '' : _date(agreement.deadline!);
+    final String status;
+    String? reviewLabel;
+    if (agreement.closed) {
+      status = reviewed || agreement.published
+          ? _l.reviewPublished
+          : _l.reviewClosed;
+    } else if (reviewed) {
+      status = _l.reviewWaiting(name, date);
+      reviewLabel = _l.reviewEdit;
+    } else {
+      status = agreement.otherReviewed
+          ? _l.reviewOtherDone(name, date)
+          : _l.reviewOpenUntil(date);
+      reviewLabel = _trade.seller ? _l.tradeBuyerReview : _l.tradeSellerReview;
+    }
+    final reviewButton = reviewLabel == null
+        ? null
+        : FilledButton(
+            style: FilledButton.styleFrom(textStyle: actionLabelStyle),
+            onPressed: _review,
+            child: Text(reviewLabel),
+          );
+    final listingStatus = _trade.listingStatus;
+    final canMarkSold =
+        _trade.seller &&
+        _trade.product != null &&
+        (listingStatus?.isApproved ?? false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.showAgreementSummary)
+          Row(
+            children: [
+              const Icon(
+                AppIcons.checkCircle,
+                size: 16,
+                color: AppColors.success,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '${_l.offerAcceptedStatus} · ${_money(agreement.price)}',
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        if (listingStatus == ListingStatus.sold)
+          Text(_l.soldStatus, style: textTheme.bodySmall),
+        if (reviewed || agreement.closed)
+          Text(status, style: textTheme.bodySmall),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            if (reviewButton != null) Expanded(child: reviewButton),
+            if (canMarkSold) ...[
+              if (reviewButton != null) const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(textStyle: actionLabelStyle),
+                  onPressed: _busy ? null : _markSold,
+                  child: Text(_l.markAsSold),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Thu hồi
+  Widget _pendingOfferBody(ChatOffer offer) {
+    final expires = offer.expiresAt == null
+        ? null
+        : _l.offerExpiresAt(_date(offer.expiresAt!));
+    VoidCallback? respond(OfferAction action) =>
+        _busy ? null : () => _respond(offer, action);
+    final actions = _trade.seller
+        ? [
+            TextButton(
+              onPressed: respond(OfferAction.reject),
+              child: Text(_l.offerReject),
+            ),
+            FilledButton(
+              onPressed: respond(OfferAction.accept),
+              child: Text(_l.offerAccept),
+            ),
+          ]
+        : [
+            TextButton(
+              onPressed: respond(OfferAction.cancel),
+              child: Text(_l.offerWithdraw),
+            ),
+          ];
+    if (widget.offerContentShown) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (expires != null)
+            Text(expires, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 4, children: actions),
+        ],
+      );
+    }
+    final price = _money(offer.amount);
+    return _StatusRow(
+      icon: AppIcons.offer,
+      color: AppColors.actionPrimary,
+      title: _trade.seller
+          ? _l.offerPendingSeller(widget.conversation.otherUser.fullName, price)
+          : _l.offerPendingBuyer(price),
+      subtitle: expires,
+      actions: actions,
+    );
+  }
+
+  /// Đề nghị đã bị từ chối / thu hồi / hết hạn
+  Widget? _closedOfferBody(ChatOffer offer) {
+    final price = _money(offer.amount);
+    final text = switch (offer.status) {
+      'REJECTED' => _l.offerStatusRejected(price),
+      'CANCELLED' => _l.offerStatusCancelled(price),
+      'EXPIRED' => _l.offerStatusExpired(price),
+      _ => null,
+    };
+    if (text == null) return null;
+    return _StatusRow(
+      icon: AppIcons.info,
+      color: AppColors.textSecondary,
+      title: text,
+    );
+  }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({
     required this.icon,
     required this.color,
     required this.title,
@@ -421,49 +414,54 @@ class TradeReviewForm extends StatefulWidget {
 }
 
 class _TradeReviewFormState extends State<TradeReviewForm> {
-  late int stars = widget.initial?.stars ?? 0;
-  late final tags = <String>{...?widget.initial?.tags};
-  late final note = TextEditingController(text: widget.initial?.comment);
-  bool busy = false;
-  String? error;
+  late int _stars = widget.initial?.stars ?? 0;
+  late final _tags = <String>{...?widget.initial?.tags};
+  late final _note = TextEditingController(text: widget.initial?.comment);
+  bool _busy = false;
+  String? _error;
+
+  /// Người bán đánh giá người mua và ngược lại
+  List<String> get _allowedTags =>
+      widget.isSeller ? buyerReviewTags : sellerReviewTags;
+
   @override
   void dispose() {
-    note.dispose();
+    _note.dispose();
     super.dispose();
   }
 
-  Future<void> submit() async {
-    if (busy || stars == 0) return;
+  Future<void> _submit() async {
+    if (_busy || _stars == 0) return;
     final l = AppLocalizations.of(context)!;
     setState(() {
-      busy = true;
-      error = null;
+      _busy = true;
+      _error = null;
     });
-    final allowed = widget.isSeller ? buyerReviewTags : sellerReviewTags;
     try {
-      await ApiClient().dio.post(
-        '/conversations/${Uri.encodeComponent(widget.conversationId)}/review',
-        data: {
-          'stars': stars,
-          // Bỏ tiêu chí cũ không còn dùng khi sửa đánh giá trước đây
-          'tags': tags.where(allowed.contains).toList(),
-          'comment': note.text.trim(),
-        },
+      await ApiChatRepository().submitReview(
+        widget.conversationId,
+        stars: _stars,
+        // Bỏ tiêu chí cũ không còn dùng khi sửa đánh giá trước đây
+        tags: _tags.where(_allowedTags.contains).toList(),
+        comment: _note.text.trim(),
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
         setState(() {
-          error = tradeErrorText(e, l);
-          busy = false;
+          _error = tradeErrorText(e, l);
+          _busy = false;
         });
       }
     }
   }
 
+  void _toggleTag(String tag, bool selected) =>
+      setState(() => selected ? _tags.add(tag) : _tags.remove(tag));
+
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!, seller = widget.isSeller;
+    final l = AppLocalizations.of(context)!;
     final labels = reviewTags(l);
     return SafeArea(
       child: SingleChildScrollView(
@@ -479,7 +477,7 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
             Text(
               widget.initial != null
                   ? l.reviewEdit
-                  : seller
+                  : widget.isSeller
                   ? l.tradeBuyerReview
                   : l.tradeSellerReview,
               style: Theme.of(context).textTheme.titleLarge,
@@ -493,35 +491,27 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
             ),
             const SizedBox(height: 8),
             ReviewStars(
-              stars.toDouble(),
+              _stars.toDouble(),
               size: 32,
-              onChanged: busy ? null : (v) => setState(() => stars = v),
+              onChanged: _busy ? null : (v) => setState(() => _stars = v),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final k in seller ? buyerReviewTags : sellerReviewTags)
+                for (final tag in _allowedTags)
                   FilterChip(
-                    label: Text(labels[k]!),
-                    selected: tags.contains(k),
-                    onSelected: busy
-                        ? null
-                        : (v) => setState(() {
-                            if (v) {
-                              tags.add(k);
-                            } else {
-                              tags.remove(k);
-                            }
-                          }),
+                    label: Text(labels[tag]!),
+                    selected: _tags.contains(tag),
+                    onSelected: _busy ? null : (v) => _toggleTag(tag, v),
                   ),
               ],
             ),
             const SizedBox(height: 8),
             TextField(
-              controller: note,
-              enabled: !busy,
+              controller: _note,
+              enabled: !_busy,
               maxLength: 500,
               maxLines: 3,
               decoration: InputDecoration(labelText: l.tradeNote),
@@ -546,7 +536,7 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
                 ],
               ),
             ),
-            if (error case final text?)
+            if (_error case final text?)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -556,7 +546,7 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
               ),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: busy || stars == 0 ? null : submit,
+              onPressed: _busy || _stars == 0 ? null : _submit,
               child: Text(
                 widget.initial != null ? l.reviewEdit : l.tradeSubmit,
               ),
