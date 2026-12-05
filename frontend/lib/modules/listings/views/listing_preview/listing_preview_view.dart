@@ -278,8 +278,9 @@ class ListingPreviewView extends StatelessWidget {
               ],
               const SizedBox(height: 24),
               _PreviewDetails(state: state),
-              // Sửa tin không đổi thời gian hiển thị (muốn thêm thì gia hạn)
-              if (!state.isEditing) ...[
+              // Sửa tin không đổi thời gian hiển thị (muốn thêm thì gia hạn),
+              // trừ tin bị từ chối đăng lại (tính như tin mới)
+              if (!state.isEditing || state.resubmitsRejected) ...[
                 const SizedBox(height: 20),
                 const ListingDisplayDaysCard(),
               ],
