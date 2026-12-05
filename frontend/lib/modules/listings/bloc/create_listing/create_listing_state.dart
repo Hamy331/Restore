@@ -132,7 +132,17 @@ class CreateListingState extends Equatable {
   });
 
   /// Đang sửa tin đã đăng: không lưu nháp, không đổi thời gian hiển thị
+  /// (trừ khi [resubmitsRejected])
   bool get isEditing => editingListing != null;
+
+  /// Đăng lại tin bị từ chối chưa hiển thị (hoặc đã hết hạn): xu đã hoàn nên
+  /// backend tính lại lượt đăng và ngày hiển thị như tin mới, chọn lại được
+  bool get resubmitsRejected {
+    final listing = editingListing;
+    if (listing?.status != ListingStatus.rejected) return false;
+    final expiresAt = listing!.expiresAt;
+    return expiresAt == null || !expiresAt.isAfter(DateTime.now());
+  }
 
   /// Đang sửa tin đã duyệt: bản sửa chờ duyệt, tin vẫn hiện bản cũ, không
   /// đổi được chuyên mục; đẩy tin, Hot sale, ưu đãi giữ nguyên

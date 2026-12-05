@@ -89,10 +89,10 @@ export const findMine = (ownerId: string, status: ListingStatus | undefined, ski
 
 /** Đổi danh sách ảnh khi tin chưa bị ai sửa từ lúc đọc; trả về số dòng đổi */
 export async function updateImagesIfUnchanged(id: string, ownerId: string, current: { status: ListingStatus; images: string[] },
-  data: { images: string[]; status: ListingStatus }) {
+  images: string[]) {
   const changed = await prisma.listing.updateMany({
     where: { id, ownerId, status: current.status, images: { equals: current.images } },
-    data,
+    data: { images },
   });
   return changed.count;
 }
@@ -130,6 +130,9 @@ export const findDetailExtras = (ownerId: string, categoryId: string | null, lis
   ]);
 
 export const findVisible = (id: string) => prisma.listing.findFirst({ where: { ...visible, id }, select: listingSelect });
+
+/** Trạng thái tin (null nếu không có), để báo tin đã bán / không còn hiển thị */
+export const findStatus = (id: string) => prisma.listing.findUnique({ where: { id }, select: { status: true } });
 
 /** [userId] đã xem [listingId] trong hôm nay (giờ Việt Nam): xem lại không cộng thêm lượt */
 export const viewedToday = async (userId: string, listingId: string) => {

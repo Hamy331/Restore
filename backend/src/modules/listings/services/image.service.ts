@@ -105,15 +105,15 @@ async function requireImageEditable(ownerId: string, id: string) {
   return { current, images: current.revision.images, revision: true };
 }
 
-/** Sau khi đổi ảnh: nháp vẫn là nháp, tin khác quay lại chờ duyệt */
-const statusAfterImageChange = (status: ListingStatus) => status === ListingStatus.DRAFT ? ListingStatus.DRAFT : ListingStatus.PENDING;
-
-/** Lưu bộ ảnh mới vào tin hoặc bản sửa khi chưa ai đổi từ lúc đọc; 409 LISTING_CHANGED nếu đã đổi */
+/**
+ * Lưu bộ ảnh mới vào tin hoặc bản sửa khi chưa ai đổi từ lúc đọc; 409 LISTING_CHANGED nếu đã đổi.
+ * Trạng thái tin giữ nguyên: tin bị từ chối chỉ quay lại chờ duyệt qua PUT /:id, nơi xét lại lượt đăng và xu.
+ */
 async function saveImages(ownerId: string, id: string, editable: Awaited<ReturnType<typeof requireImageEditable>>, images: string[]) {
   const { current } = editable;
   const changed = editable.revision
     ? await listingRepository.updateRevisionImagesIfUnchanged(id, editable.images, images)
-    : await listingRepository.updateImagesIfUnchanged(id, ownerId, current, { images, status: statusAfterImageChange(current.status) });
+    : await listingRepository.updateImagesIfUnchanged(id, ownerId, current, images);
   if (!changed) throw new AppError(409, 'LISTING_CHANGED', 'Tin đã thay đổi. Vui lòng thử lại.');
 }
 
