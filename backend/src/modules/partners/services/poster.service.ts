@@ -11,7 +11,7 @@ import {
   cooldownUntil, DAY, nextFreeStart, peakOverlap, POSTER_RULES, posterPrice, posterState, type PosterPackageDays,
 } from '../poster.rules.js';
 import type {
-  AdminPosterQuery, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
+  AdminPosterQuery, PosterApproveBody, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
 } from '../poster.validator.js';
 import { sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
 
@@ -309,11 +309,16 @@ export async function removeApprovedPoster(adminId: string, id: string, now = ne
   });
 }
 
-async function decide(adminId: string, id: string, now: Date, decision: { status: 'APPROVED' } | { status: 'REJECTED'; body: PosterRejectBody }) {
+async function decide(
+  adminId: string, id: string, expected: Date, now: Date,
+  decision: { status: 'APPROVED' } | { status: 'REJECTED'; body: PosterRejectBody },
+) {
   const { reviewed, refunded } = await prisma.$transaction(async (tx) => {
     const poster = await lockedAdminPoster(tx, id);
     if (!poster) throw new AppError(404, 'POSTER_NOT_FOUND', 'Không tìm thấy poster.');
     if (poster.status !== 'PENDING') throw new AppError(409, 'POSTER_NOT_PENDING', 'Poster không còn ở trạng thái chờ duyệt.');
+    // Đối tác sửa tiêu đề, ảnh hay tin liên kết sau khi admin tải danh sách: tải lại để duyệt đúng bản đang có
+    if (+poster.updatedAt !== +expected) throw new AppError(409, 'ADMIN_STALE', 'Đối tác vừa sửa poster. Tải lại để xem bản mới.');
     if (decision.status === 'APPROVED' && poster.endsAt <= now) {
       throw new AppError(409, 'POSTER_EXPIRED', 'Poster đã qua ngày kết thúc, không duyệt được nữa.');
     }
@@ -343,12 +348,12 @@ async function decide(adminId: string, id: string, now: Date, decision: { status
   return reviewed;
 }
 
-/** Duyệt poster: xu đang giữ tiêu hẳn. Lỗi 404 POSTER_NOT_FOUND, 409 POSTER_NOT_PENDING, 409 POSTER_EXPIRED */
-export const approvePoster = (adminId: string, id: string, now = new Date()) =>
-  decide(adminId, id, now, { status: 'APPROVED' });
+/** Duyệt poster: xu đang giữ tiêu hẳn. Lỗi 404 POSTER_NOT_FOUND, 409 POSTER_NOT_PENDING | ADMIN_STALE | POSTER_EXPIRED */
+export const approvePoster = (adminId: string, id: string, body: PosterApproveBody, now = new Date()) =>
+  decide(adminId, id, body.updatedAt, now, { status: 'APPROVED' });
 
 /** Từ chối poster kèm lý do, hoàn xu; lý do OTHER cần ghi chú (400 REJECT_NOTE_REQUIRED) */
 export function rejectPoster(adminId: string, id: string, body: PosterRejectBody, now = new Date()) {
   if (body.reason === 'OTHER' && !body.note) throw new AppError(400, 'REJECT_NOTE_REQUIRED', 'Hãy ghi lý do từ chối.', 'note');
-  return decide(adminId, id, now, { status: 'REJECTED', body });
+  return decide(adminId, id, body.updatedAt, now, { status: 'REJECTED', body });
 }
