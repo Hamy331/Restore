@@ -131,6 +131,9 @@ export const findDetailExtras = (ownerId: string, categoryId: string | null, lis
 
 export const findVisible = (id: string) => prisma.listing.findFirst({ where: { ...visible, id }, select: listingSelect });
 
+/** Trạng thái tin (null nếu không có), để báo tin đã bán / không còn hiển thị */
+export const findStatus = (id: string) => prisma.listing.findUnique({ where: { id }, select: { status: true } });
+
 /** [userId] đã xem [listingId] trong hôm nay (giờ Việt Nam): xem lại không cộng thêm lượt */
 export const viewedToday = async (userId: string, listingId: string) => {
   const rows = await prisma.$queryRaw<{ seen: boolean }[]>`SELECT

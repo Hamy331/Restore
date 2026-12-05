@@ -124,7 +124,7 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
         CurrencyFormatter.formatVnd(price, locale: locale);
     final message = switch (change.kind) {
       ProductDetailChangeKind.unavailable => _l10n.productLiveUnavailable(
-        listing.status.label(_l10n).toLowerCase(),
+        state.detail!.status.label(_l10n).toLowerCase(),
       ),
       ProductDetailChangeKind.available => _l10n.productLiveAvailable,
       ProductDetailChangeKind.price

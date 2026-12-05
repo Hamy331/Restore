@@ -343,10 +343,10 @@ export async function viewListing(viewer: Viewer, id: string, { refresh = false 
     listingRepository.findVisible(id),
     userId && !refresh ? listingRepository.viewedToday(userId, id) : refresh,
   ]);
-  if (!listing) throw new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.');
+  if (!listing) throw await listingGone(id);
   const skipCount = refresh || seenToday || hasPermission(viewer?.role, PERMISSION.LISTING_MODERATE);
   const views = await listingRepository.incrementViewCount(id, skipCount, userId ?? '');
-  if (!views.length) throw new AppError(404, 'LISTING_NOT_FOUND', 'Tin không còn hiển thị.');
+  if (!views.length) throw await listingGone(id);
   listing.viewCount = views[0]!.viewCount;
   if (userId && userId !== listing.ownerId && !refresh) void recordRecentView(userId, id);
   const [seller, category, sellerActiveListings, favorite] = await listingRepository.findDetailExtras(
@@ -367,6 +367,18 @@ export async function viewListing(viewer: Viewer, id: string, { refresh = false 
     isOwner: viewer?.userId === listing.ownerId,
   };
 }
+
+/**
+ * 404 của trang chi tiết. Tin còn tồn tại thì kèm details.status (RESERVED / SOLD / EXCHANGED, còn lại HIDDEN)
+ * để trang đang mở báo người mua là tin đã có người giữ, đã bán hoặc không còn hiển thị.
+ */
+async function listingGone(id: string) {
+  const row = await listingRepository.findStatus(id);
+  const status = row && (GONE_SHOWN.includes(row.status) ? row.status : ListingStatus.HIDDEN);
+  return new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.', undefined, status ? { status } : undefined);
+}
+
+const GONE_SHOWN: readonly ListingStatus[] = [ListingStatus.RESERVED, ListingStatus.SOLD, ListingStatus.EXCHANGED];
 
 /** Đổi mã số ngắn trong URL thành mã tin (UUID); tin không tồn tại thì 404 */
 export async function resolveShortId(shortId: number) {

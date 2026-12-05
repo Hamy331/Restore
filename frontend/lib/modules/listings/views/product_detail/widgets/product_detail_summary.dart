@@ -54,7 +54,7 @@ class ProductDetailSummary extends StatelessWidget {
         children: [
           if (!detail.isAvailable) ...[
             _StatusBanner(
-              label: listing.status.label(l10n),
+              label: detail.status.label(l10n),
               hint: l10n.productUnavailableHint,
             ),
             const SizedBox(height: 12),
