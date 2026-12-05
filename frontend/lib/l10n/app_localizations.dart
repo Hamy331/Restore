@@ -10482,6 +10482,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grid view'**
   String get chipFilterGridView;
+
+  /// No description provided for @authSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get authSignUp;
+
+  /// No description provided for @authForgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get authForgotPasswordTitle;
+
+  /// No description provided for @authForgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPasswordLink;
+
+  /// No description provided for @authLoginWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authLoginWelcome;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save listings, chat and sell.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password. Please try again.'**
+  String get authLoginFailed;
+
+  /// No description provided for @authEnterVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter verification code'**
+  String get authEnterVerificationCode;
+
+  /// No description provided for @authProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get authProcessing;
+
+  /// No description provided for @authVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get authVerifying;
+
+  /// No description provided for @authSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get authSending;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccount;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccount;
+
+  /// No description provided for @authRememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered your password?'**
+  String get authRememberPassword;
+
+  /// No description provided for @authBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get authBackToSignIn;
+
+  /// No description provided for @authOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOr;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a RoundStore account'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One account for buying and selling.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get authFullName;
+
+  /// No description provided for @authFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get authFullNameHint;
+
+  /// No description provided for @authUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get authUsername;
+
+  /// No description provided for @authUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. minh_restore'**
+  String get authUsernameHint;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get authPasswordHint;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your password'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authConfirmNewPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your new password'**
+  String get authConfirmNewPasswordHint;
+
+  /// No description provided for @authAgreePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get authAgreePrefix;
+
+  /// No description provided for @authAgreeTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get authAgreeTerms;
+
+  /// No description provided for @authAgreeAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get authAgreeAnd;
+
+  /// No description provided for @authAgreePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authAgreePrivacy;
+
+  /// No description provided for @authAcceptTermsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to accept the terms to continue.'**
+  String get authAcceptTermsRequired;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter {field}.'**
+  String authFieldRequired(String field);
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authFullNameLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name must be 2–80 characters.'**
+  String get authFullNameLength;
+
+  /// No description provided for @authUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–30 characters: lowercase letters, numbers, dots or underscores, with at least one letter; dots can\'t be first, last or next to each other.'**
+  String get authUsernameInvalid;
+
+  /// No description provided for @authPasswordInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be 8–72 characters with uppercase, lowercase and a number.'**
+  String get authPasswordInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match.'**
+  String get authPasswordMismatch;
+
+  /// No description provided for @authWelcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Good stuff'**
+  String get authWelcomeHeadline;
+
+  /// No description provided for @authWelcomeHeadlineAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'finds a new home.'**
+  String get authWelcomeHeadlineAccent;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell pre-loved items near you. Chat and negotiate directly with sellers.'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authWelcomeOneAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'One account to both buy and sell.'**
+  String get authWelcomeOneAccount;
+
+  /// No description provided for @authBrowseWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse listings without an account ›'**
+  String get authBrowseWithoutAccount;
+
+  /// No description provided for @authHeroElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'PHONES & ELECTRONICS'**
+  String get authHeroElectronics;
+
+  /// No description provided for @authHeroFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'FURNITURE'**
+  String get authHeroFurniture;
+
+  /// No description provided for @authHeroChair.
+  ///
+  /// In en, this message translates to:
+  /// **'Wooden chair'**
+  String get authHeroChair;
+
+  /// No description provided for @authHeroNegotiating.
+  ///
+  /// In en, this message translates to:
+  /// **'1.2 km · Negotiating'**
+  String get authHeroNegotiating;
+
+  /// No description provided for @authResetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authResetPasswordTitle;
+
+  /// No description provided for @authForgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered email. RoundStore will send you a verification code to create a new password.'**
+  String get authForgotPasswordSubtitle;
+
+  /// No description provided for @authSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send verification code'**
+  String get authSendCode;
+
+  /// No description provided for @authNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get authNewPassword;
+
+  /// No description provided for @authCreateNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new password'**
+  String get authCreateNewPassword;
+
+  /// No description provided for @authResetPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new, secure password for your RoundStore account.'**
+  String get authResetPasswordSubtitle;
+
+  /// No description provided for @authPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'• 8–72 characters with uppercase, lowercase and a number'**
+  String get authPasswordRule;
+
+  /// No description provided for @authPasswordMatchRule.
+  ///
+  /// In en, this message translates to:
+  /// **'• Both passwords must match'**
+  String get authPasswordMatchRule;
+
+  /// No description provided for @authEmailVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get authEmailVerifiedTitle;
+
+  /// No description provided for @authEmailVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RoundStore account is ready. Find great deals, message sellers or post your own listings.'**
+  String get authEmailVerifiedBody;
+
+  /// No description provided for @authContinueExploring.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue exploring'**
+  String get authContinueExploring;
+
+  /// No description provided for @authEmailVerifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One account for buying and selling'**
+  String get authEmailVerifiedNote;
+
+  /// No description provided for @authPasswordResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset'**
+  String get authPasswordResetTitle;
+
+  /// No description provided for @authPasswordResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now sign in to RoundStore with your new password.'**
+  String get authPasswordResetBody;
+
+  /// No description provided for @chatActiveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Active now'**
+  String get chatActiveNow;
+
+  /// No description provided for @chatNoActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity status yet'**
+  String get chatNoActivity;
+
+  /// No description provided for @chatActiveJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Active just now'**
+  String get chatActiveJustNow;
+
+  /// No description provided for @chatActiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Active 1 minute ago} other{Active {count} minutes ago}}'**
+  String chatActiveMinutes(int count);
+
+  /// No description provided for @chatActiveHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Active 1 hour ago} other{Active {count} hours ago}}'**
+  String chatActiveHours(int count);
+
+  /// No description provided for @chatActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Active 1 day ago} other{Active {count} days ago}}'**
+  String chatActiveDays(int count);
+
+  /// No description provided for @chatHideConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide conversation'**
+  String get chatHideConversation;
+
+  /// No description provided for @chatBlockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get chatBlockUser;
+
+  /// No description provided for @chatUnblockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user'**
+  String get chatUnblockUser;
+
+  /// No description provided for @chatHideConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation will be hidden from your inbox and will come back when a new message arrives.'**
+  String get chatHideConfirm;
+
+  /// No description provided for @chatBlockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither of you will be able to message the other until you unblock.'**
+  String get chatBlockConfirm;
+
+  /// No description provided for @chatUnblockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Let both of you message each other again?'**
+  String get chatUnblockConfirm;
+
+  /// No description provided for @chatSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your changes. Please try again.'**
+  String get chatSaveFailed;
+
+  /// No description provided for @chatReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent to RoundStore.'**
+  String get chatReportSent;
+
+  /// No description provided for @chatReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the report. Check your connection, or you may already have a report pending.'**
+  String get chatReportFailed;
+
+  /// No description provided for @chatReplyAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatReplyAbout;
+
+  /// No description provided for @chatDiscussedListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings discussed'**
+  String get chatDiscussedListings;
+
+  /// No description provided for @chatViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get chatViewProfile;
+
+  /// No description provided for @chatReloadMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload photos and videos'**
+  String get chatReloadMedia;
+
+  /// No description provided for @chatNoMediaInConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos in this conversation yet.'**
+  String get chatNoMediaInConversation;
+
+  /// No description provided for @chatReloadListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload listings'**
+  String get chatReloadListings;
+
+  /// No description provided for @chatNoDiscussedListings.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t discussed any listings yet.'**
+  String get chatNoDiscussedListings;
+
+  /// No description provided for @chatReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get chatReport;
+
+  /// No description provided for @chatReportUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get chatReportUserTitle;
+
+  /// No description provided for @chatReportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened'**
+  String get chatReportDetails;
+
+  /// No description provided for @chatSendReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get chatSendReport;
+
+  /// No description provided for @chatSeeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get chatSeeMore;
+
+  /// No description provided for @chatNoMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos yet.'**
+  String get chatNoMedia;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & FAQ'**
+  String get supportTitle;
+
+  /// No description provided for @supportSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the help docs for an answer'**
+  String get supportSearchLabel;
+
+  /// No description provided for @supportSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a support request'**
+  String get supportSendRequest;
+
+  /// No description provided for @supportNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request'**
+  String get supportNewRequest;
+
+  /// No description provided for @supportAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get supportAdmin;
+
+  /// No description provided for @supportYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get supportYou;
+
+  /// No description provided for @supportSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (5–160 characters)'**
+  String get supportSubjectLabel;
+
+  /// No description provided for @supportContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get supportContentLabel;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get supportSend;
+
+  /// No description provided for @supportServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server.'**
+  String get supportServerUnreachable;
+
+  /// No description provided for @supportLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data. Sign in or try again.'**
+  String get supportLoadFailed;
+
+  /// No description provided for @supportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet.'**
+  String get supportEmpty;
 }
 
 class _AppLocalizationsDelegate
