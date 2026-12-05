@@ -201,7 +201,7 @@ class _SectionCard extends StatelessWidget {
         ),
         for (final block in section.blocks) ...[
           const SizedBox(height: 12),
-          _Block(block: block, vi: vi),
+          PolicyBlockView(block: block, vi: vi),
         ],
       ],
     ),
@@ -214,8 +214,10 @@ const _body = TextStyle(
   color: AppColors.textPrimary,
 );
 
-class _Block extends StatelessWidget {
-  const _Block({required this.block, required this.vi});
+/// Một khối nội dung chính sách (đoạn, gạch đầu dòng, bảng, các bước, ghi chú);
+/// trang Điều khoản dùng lại.
+class PolicyBlockView extends StatelessWidget {
+  const PolicyBlockView({super.key, required this.block, required this.vi});
   final PolicyBlock block;
   final bool vi;
 
