@@ -6,7 +6,7 @@ import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 
-/// Tab Giới thiệu: nhãn (đã xác minh, Professional, Đối tác
+/// Tab Giới thiệu: bio, nhãn (đã xác minh, Professional, Đối tác
 /// kèm chính sách) và thông tin tài khoản (ngày tham gia, người theo dõi, tin đăng)
 class ProfileAbout extends StatefulWidget {
   const ProfileAbout({
@@ -36,11 +36,20 @@ class _ProfileAboutState extends State<ProfileAbout>
     final p = widget.profile, s = p.storefront;
     final l = AppLocalizations.of(context)!;
     final policy = s.isPartner ? s.partnerPolicy : null;
+    final bio = p.bio?.trim() ?? '';
     const heading = TextStyle(fontSize: 17, fontWeight: FontWeight.w600);
     return ListView(
       key: const ValueKey('profile-about'),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
       children: [
+        if (bio.isNotEmpty) ...[
+          Text(
+            bio,
+            key: const ValueKey('about-bio'),
+            style: const TextStyle(fontSize: 15, height: 1.4),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (p.phoneVerified)
           _Row(
             key: const ValueKey('about-verified'),
