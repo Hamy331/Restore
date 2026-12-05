@@ -89,10 +89,10 @@ export const findMine = (ownerId: string, status: ListingStatus | undefined, ski
 
 /** Đổi danh sách ảnh khi tin chưa bị ai sửa từ lúc đọc; trả về số dòng đổi */
 export async function updateImagesIfUnchanged(id: string, ownerId: string, current: { status: ListingStatus; images: string[] },
-  data: { images: string[]; status: ListingStatus }) {
+  images: string[]) {
   const changed = await prisma.listing.updateMany({
     where: { id, ownerId, status: current.status, images: { equals: current.images } },
-    data,
+    data: { images },
   });
   return changed.count;
 }
