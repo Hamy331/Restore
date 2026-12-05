@@ -116,8 +116,11 @@ GoRouter createAppRouter(
   initialLocation: splashPath,
   refreshListenable: RouterRefreshStream(authBloc.stream),
   // Đường dẫn chưa có trang (VD tính năng chưa làm) thì đưa về trang chủ;
-  // bộ chặn đăng nhập sẽ tự chuyển sang /login nếu chưa đăng nhập
-  onException: (_, _, router) => router.go('/home'),
+  // bộ chặn đăng nhập sẽ tự chuyển sang /login nếu chưa đăng nhập.
+  // Đợi lượt đọc đường dẫn hiện tại xong mới chuyển: có onEnter thì lượt đó
+  // chạy bất đồng bộ và trả lại trang cũ (VD /splash khi mở link cũ như
+  // /shops/:id), đè mất lệnh go('/home') gọi ngay trong lúc đang đọc
+  onException: (_, _, router) => Future(() => router.go('/home')),
   // Khách bấm vào chỗ cần tài khoản: desktop mở hộp đăng nhập ngay tại trang
   // đang xem, đăng nhập xong mới mở tiếp trang đó
   onEnter: (context, current, next, router) {
