@@ -1974,7 +1974,7 @@
   "spImageHint": "Pick any image, then drag and zoom it into the 2:1 frame. Put the text in the image itself.",
   "spImageRequired": "Choose a poster image.",
   "spName": "Campaign name",
-  "spNameHint": "e.g. Galaxy Week up to 20% off",
+  "spNameHint": "e.g. Phone week up to 20% off",
   "spNameHelper": "Not drawn on the image; used by screen readers and to keep track.",
   "spNameRequired": "Enter a campaign name.",
   "spOpens": "When people tap the poster",

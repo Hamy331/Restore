@@ -3166,7 +3166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spName => 'Campaign name';
 
   @override
-  String get spNameHint => 'e.g. Galaxy Week up to 20% off';
+  String get spNameHint => 'e.g. Phone week up to 20% off';
 
   @override
   String get spNameHelper =>
