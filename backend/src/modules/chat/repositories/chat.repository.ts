@@ -26,7 +26,7 @@ const messageSelect = {
 const productContext = {
   id: true,
   listing: {
-    select: { ...previewSelect, ownerId: true, status: true },
+    select: { ...previewSelect, ownerId: true, status: true, isNegotiable: true },
   },
   // Đề nghị mới nhất của hội thoại (tin + người mua)
   offers: {
@@ -186,14 +186,18 @@ export async function createMessage(
     if (contextId) {
       const listing = await tx.listing.findFirst({
         where: { conversations: { some: { id: contextId, threadId: root } }, status: 'AVAILABLE' },
-        select: { ...previewSelect, ownerId: true, status: true },
+        select: { ...previewSelect, ownerId: true, status: true, isNegotiable: true },
       });
       if (!listing) throw new AppError(409, 'LISTING_UNAVAILABLE', 'Tin đăng không còn khả dụng.');
-      // Tin trả giá: tạo đề nghị PENDING, thẻ tin nhắn mang offerId để app hiện trạng thái
+      // Tin trả giá: tạo đề nghị PENDING, thẻ tin nhắn mang offerId để app hiện trạng thái.
+      // Tin giá cố định: đề nghị đúng giá đăng là yêu cầu mua (buyRequest), app ghi "Tôi muốn mua"
       const offerId = offerPrice
         ? await openOffer(tx, { contextId, buyerId: senderId, amount: offerPrice, listing })
         : undefined;
-      preview = { ...listingPreview(listing), ...(offerPrice && { offerPrice, offerId }) };
+      preview = {
+        ...listingPreview(listing),
+        ...(offerPrice && { offerPrice, offerId, ...(!listing.isNegotiable && { buyRequest: true }) }),
+      };
     }
     const conversationId = contextId ?? root;
     const message = await tx.message.create({
