@@ -1,36 +1,40 @@
-import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'dart:convert';
-import 'package:restore/core/utils/formatters/currency_formatter.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:restore/core/constants/app_colors.dart';
+import 'package:restore/core/constants/app_icons.dart';
+import 'package:restore/core/utils/formatters/currency_formatter.dart';
+import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
+import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
+import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
+import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
 import 'package:restore/modules/location/models/address_info.dart';
 import 'package:restore/modules/location/repositories/location_repository.dart';
 import 'package:restore/modules/location/widgets/address_picker_sheet.dart';
 import 'package:restore/services/device_location_service.dart';
-import '../../repositories/chat_repository.dart';
-import '../../widgets/chat_attachment.dart';
-import 'chat_info_view.dart';
-import 'package:flutter/material.dart';
-import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:restore/core/constants/app_colors.dart';
-import 'package:restore/core/constants/app_icons.dart';
+import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
+
 import '../../bloc/conversation/conversation_cubit.dart';
 import '../../bloc/conversation/conversation_state.dart';
 import '../../models/chat_models.dart';
-import '../../widgets/trade_panel.dart';
-import '../../utils/chat_error_text.dart';
+import '../../repositories/chat_repository.dart';
+import '../../widgets/chat_composer.dart';
+import '../../widgets/chat_message_bubble.dart';
 import '../../widgets/chat_product_preview.dart';
-import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
-import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
-import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
+import '../../widgets/online_dot.dart';
+import '../../widgets/trade_panel.dart';
+import 'chat_info_view.dart';
 
-/// Chỉ giữ controller của ô soạn tin và danh sách; dữ liệu nằm ở cubit.
+/// Màn một cuộc trò chuyện. Chỉ giữ trạng thái của ô soạn tin và danh sách;
+/// dữ liệu nằm ở [ConversationCubit].
 class LiveChatConversationMobileView extends StatefulWidget {
   const LiveChatConversationMobileView({super.key, this.onBack});
 
@@ -44,26 +48,46 @@ class LiveChatConversationMobileView extends StatefulWidget {
 
 class _LiveChatConversationMobileViewState
     extends State<LiveChatConversationMobileView> {
-  final composer = TextEditingController();
-  final scrollController = ScrollController();
-  bool openingOffer = false;
-  bool uploading = false;
-  XFile? attachment;
-  String? attachmentId;
-  ChatProduct? quoted;
-  final focus = FocusNode();
+  final _composer = TextEditingController();
+  final _scrollController = ScrollController();
+  final _focus = FocusNode();
+  bool _openingOffer = false;
+  bool _uploading = false;
+  XFile? _attachment;
+  String? _attachmentId;
+
+  /// Sản phẩm chọn từ trang Thông tin để gắn vào tin sắp gửi
+  ChatProduct? _quoted;
+
+  ConversationCubit get _cubit => context.read<ConversationCubit>();
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (ModalRoute.isCurrentOf(context) ?? true) {
-      context.read<ConversationCubit>().markVisible();
+    if (ModalRoute.isCurrentOf(context) ?? true) _cubit.markVisible();
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _composer.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _notice(String value) => TSnackBarHelper.showNotice(context, value);
+
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/messages');
     }
   }
 
-  void notice(String value) => TSnackBarHelper.showNotice(context, value);
-
-  Future<void> manage(ChatConversation chat) async {
+  /// Mở trang Thông tin; quay về có thể ẩn hội thoại hoặc chọn sản phẩm để nhắn
+  Future<void> _openInfo(ChatConversation chat) async {
     final result = await Navigator.push<ChatInfoResult>(
       context,
       MaterialPageRoute(builder: (_) => ChatInfoView(chat: chat)),
@@ -73,91 +97,95 @@ class _LiveChatConversationMobileViewState
       context.go('/messages');
       return;
     }
-    final cubit = context.read<ConversationCubit>();
     final selected = result?.selection;
     if (selected == null) {
-      await cubit.load(silent: true);
+      await _cubit.load(silent: true);
       return;
     }
-    await cubit.selectProduct(selected.contextId);
+    await _cubit.selectProduct(selected.contextId);
     if (mounted) {
-      setState(() => quoted = selected.product);
-      focus.requestFocus();
+      setState(() => _quoted = selected.product);
+      _focus.requestFocus();
     }
   }
 
-  Future<void> choose(String action) async {
-    final cubit = context.read<ConversationCubit>();
+  Future<void> _attach(ChatAttachKind kind) async {
     try {
-      if (action == 'address') {
-        const storage = FlutterSecureStorage();
-        final key = 'chat_address_${cubit.state.selfId}';
-        AddressInfo? initial;
-        try {
-          final value = await storage.read(key: key);
-          if (value != null) {
-            initial = AddressInfo.fromJson(
-              jsonDecode(value) as Map<String, dynamic>,
-            );
-          }
-        } catch (_) {
-          /* A saved address is optional. */
-        }
-        if (!mounted) return;
-        final address = await showAddressPickerSheet(
-          context,
-          initial: initial,
-          locationRepository: ApiLocationRepository(),
-          deviceLocationService: DeviceLocationService(),
-        );
-        if (!mounted || address == null) return;
-        composer.value = TextEditingValue(
-          text: [
-            if (composer.text.trim().isNotEmpty) composer.text.trim(),
-            address.fullLabel,
-          ].join('\n'),
-        );
-        focus.requestFocus();
-        try {
-          await storage.write(key: key, value: jsonEncode(address.toJson()));
-        } catch (_) {
-          /* The draft is already available. */
-        }
-        return;
-      }
-      final file = await ImagePicker().pickMedia(
-        maxWidth: 1920,
-        imageQuality: 85,
-        requestFullMetadata: false,
-      );
-      if (file == null || !mounted) return;
-      final video =
-          file.mimeType?.startsWith('video/') == true ||
-          RegExp(
-            r'\.(mp4|mov|webm)$',
-            caseSensitive: false,
-          ).hasMatch(file.name);
-      final limit = video ? 25 : 5;
-      if (await file.length() > limit * 1024 * 1024) {
-        if (mounted) {
-          notice(AppLocalizations.of(context)!.chatFileTooLarge(limit));
-        }
-        return;
-      }
-      if (mounted) {
-        setState(() {
-          attachment = file;
-          attachmentId = newChatClientId();
-        });
+      switch (kind) {
+        case ChatAttachKind.address:
+          await _pickAddress();
+        case ChatAttachKind.media:
+          await _pickMedia();
       }
     } catch (_) {
-      if (mounted) notice(AppLocalizations.of(context)!.chatPickFailed);
+      if (mounted) _notice(_l.chatPickFailed);
     }
   }
 
-  Future<void> offer(ChatProduct product) async {
-    if (openingOffer) return;
-    setState(() => openingOffer = true);
+  /// Chọn địa chỉ (gợi ý lại địa chỉ gửi lần trước) rồi chèn vào ô soạn tin
+  Future<void> _pickAddress() async {
+    const storage = FlutterSecureStorage();
+    final key = 'chat_address_${_cubit.state.selfId}';
+    AddressInfo? initial;
+    try {
+      final value = await storage.read(key: key);
+      if (value != null) {
+        initial = AddressInfo.fromJson(
+          jsonDecode(value) as Map<String, dynamic>,
+        );
+      }
+    } catch (_) {
+      /* A saved address is optional. */
+    }
+    if (!mounted) return;
+    final address = await showAddressPickerSheet(
+      context,
+      initial: initial,
+      locationRepository: ApiLocationRepository(),
+      deviceLocationService: DeviceLocationService(),
+    );
+    if (!mounted || address == null) return;
+    _composer.value = TextEditingValue(
+      text: [
+        if (_composer.text.trim().isNotEmpty) _composer.text.trim(),
+        address.fullLabel,
+      ].join('\n'),
+    );
+    _focus.requestFocus();
+    try {
+      await storage.write(key: key, value: jsonEncode(address.toJson()));
+    } catch (_) {
+      /* The draft is already available. */
+    }
+  }
+
+  /// Chọn ảnh (tối đa 5 MB) hoặc video (tối đa 25 MB) để gửi kèm
+  Future<void> _pickMedia() async {
+    final file = await ImagePicker().pickMedia(
+      maxWidth: 1920,
+      imageQuality: 85,
+      requestFullMetadata: false,
+    );
+    if (file == null || !mounted) return;
+    final video =
+        file.mimeType?.startsWith('video/') == true ||
+        RegExp(r'\.(mp4|mov|webm)$', caseSensitive: false).hasMatch(file.name);
+    final limitMb = video ? 25 : 5;
+    if (await file.length() > limitMb * 1024 * 1024) {
+      if (mounted) _notice(_l.chatFileTooLarge(limitMb));
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _attachment = file;
+        _attachmentId = newChatClientId();
+      });
+    }
+  }
+
+  Future<void> _makeOffer(ChatProduct product) async {
+    if (_openingOffer) return;
+    setState(() => _openingOffer = true);
     try {
       final detail = await ApiProductDetailRepository().getDetail(product.id);
       if (!mounted) return;
@@ -165,76 +193,64 @@ class _LiveChatConversationMobileViewState
         throw StateError('Offer unavailable');
       }
       final id = await showProductOfferSheet(context, detail);
-      if (mounted && id != null) {
-        await context.read<ConversationCubit>().load(silent: true);
-      }
+      if (mounted && id != null) await _cubit.load(silent: true);
     } catch (_) {
       if (mounted) {
-        TSnackBarHelper.showError(
-          context,
-          message: AppLocalizations.of(context)!.productActionFailed,
-        );
+        TSnackBarHelper.showError(context, message: _l.productActionFailed);
       }
     } finally {
-      if (mounted) setState(() => openingOffer = false);
+      if (mounted) setState(() => _openingOffer = false);
     }
   }
 
-  @override
-  void dispose() {
-    focus.dispose();
-    composer.dispose();
-    scrollController.dispose();
-    super.dispose();
-  }
-
-  Future<void> send() async {
-    final cubit = context.read<ConversationCubit>();
-    if (uploading || cubit.state.conversation?.blocked == true) {
-      return;
-    }
-    final file = attachment;
-    if (file != null) {
-      setState(() => uploading = true);
-      try {
-        final message = await ApiChatRepository().upload(
-          cubit.conversationId,
-          attachmentId!,
-          await file.readAsBytes(),
-        );
-        if (!mounted) return;
-        setState(() => attachment = null);
-        cubit.acceptMessage(message);
-        scrollToLatest();
-      } catch (error) {
-        if (mounted) {
-          notice(
-            error is DioException && error.response?.statusCode == 415
-                ? AppLocalizations.of(context)!.chatUnsupportedFile
-                : AppLocalizations.of(context)!.chatUploadFailed,
-          );
-        }
-        return;
-      } finally {
-        if (mounted) setState(() => uploading = false);
-      }
-    }
+  /// Gửi tệp đính kèm (nếu có) rồi tới chữ trong ô soạn tin
+  Future<void> _send() async {
+    final cubit = _cubit;
+    if (_uploading || cubit.state.conversation?.blocked == true) return;
+    if (_attachment != null && !await _uploadAttachment(cubit)) return;
     if (!mounted) return;
-    final text = composer.text;
-    if (text.trim().isNotEmpty) {
-      final listingId = quoted?.id;
-      composer.clear();
-      setState(() => quoted = null);
-      final delivery = cubit.send(text, listingId: listingId);
-      scrollToLatest();
-      await delivery;
+    final text = _composer.text;
+    if (text.trim().isEmpty) return;
+    final listingId = _quoted?.id;
+    _composer.clear();
+    setState(() => _quoted = null);
+    final delivery = cubit.send(text, listingId: listingId);
+    _scrollToLatest();
+    await delivery;
+  }
+
+  /// false khi tải tệp lỗi: giữ nguyên chữ để người dùng gửi lại
+  Future<bool> _uploadAttachment(ConversationCubit cubit) async {
+    setState(() => _uploading = true);
+    try {
+      final message = await ApiChatRepository().upload(
+        cubit.conversationId,
+        _attachmentId!,
+        await _attachment!.readAsBytes(),
+      );
+      if (!mounted) return false;
+      setState(() => _attachment = null);
+      cubit.acceptMessage(message);
+      _scrollToLatest();
+      return true;
+    } catch (error) {
+      if (mounted) {
+        _notice(
+          error is DioException && error.response?.statusCode == 415
+              ? _l.chatUnsupportedFile
+              : _l.chatUploadFailed,
+        );
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _uploading = false);
     }
   }
 
-  void scrollToLatest() {
+  void _scrollToLatest() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !scrollController.hasClients) return;
-      scrollController.animateTo(
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
         0,
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
@@ -242,429 +258,88 @@ class _LiveChatConversationMobileViewState
     });
   }
 
+  Future<void> _loadOlder() async {
+    try {
+      await _cubit.older();
+    } catch (_) {
+      if (mounted) _notice(_l.chatOlderFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<ConversationCubit>();
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: BlocConsumer<ConversationCubit, ConversationState>(
           listenWhen: (previous, current) => current.sendFailed,
-          listener: (context, state) {
-            if (state.sendFailed) {
-              TSnackBarHelper.showError(
-                context,
-                message: AppLocalizations.of(context)!.chatSendFailed,
-              );
-            }
-          },
+          listener: (context, state) => TSnackBarHelper.showError(
+            context,
+            message: AppLocalizations.of(context)!.chatSendFailed,
+          ),
           builder: (context, state) {
-            final person = state.conversation?.otherUser;
-            final trade = state.conversation?.trade;
-            final messages = state.messages;
-            final canTrade =
-                state.conversation?.blocked == false && trade != null;
-            final hasOfferRow =
-                trade?.offer != null &&
-                messages.any((m) => m.offerId == trade!.offer!.id);
-            final showTradeRow =
-                canTrade &&
-                trade.agreement == null &&
-                ((!hasOfferRow &&
-                        (trade.offer != null || trade.agreement != null)) ||
-                    trade.canOffer);
-            final extraRows = showTradeRow ? 1 : 0;
-            Widget tradePanel({bool offerContentShown = false}) => TradePanel(
-              key: ValueKey('trade-${trade!.contextId}-${trade.offer?.id}'),
+            final chat = state.conversation;
+            final person = chat?.otherUser;
+            final trade = chat?.trade;
+            final canTrade = chat?.blocked == false && trade != null;
+            final agreed = canTrade && trade.agreement != null;
+            Widget agreedPanel({bool embedded = false}) => TradePanel(
+              key: ValueKey('agreed-header-${trade!.contextId}'),
               trade: trade,
-              conversation: state.conversation!,
-              refresh: () => cubit.load(silent: true),
-              embedded: true,
-              offerContentShown: offerContentShown,
+              conversation: chat!,
+              refresh: () => _cubit.load(silent: true),
+              embedded: embedded,
+              showAgreementSummary: !embedded,
             );
-            // Tin cuối mình gửi: hiện trạng thái Đã gửi / Đã xem
-            final lastMine = messages.where(state.isMine).lastOrNull;
-            final messageIndices = {
-              for (var i = 0; i < messages.length; i++)
-                messages[i].rowKey: messages.length - 1 - i + extraRows,
-              if (showTradeRow) 'inline-trade': 0,
-            };
             return Column(
               children: [
-                Material(
-                  color: AppColors.surface,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kToolbarHeight,
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: AppLocalizations.of(context)!.back,
-                          onPressed:
-                              widget.onBack ??
-                              () {
-                                if (context.canPop()) {
-                                  context.pop();
-                                } else {
-                                  context.go('/messages');
-                                }
-                              },
-                          icon: const Icon(AppIcons.back),
-                        ),
-                        if (person != null) _Header(person: person),
-                        if (state.conversation case final chat?)
-                          IconButton(
-                            tooltip: AppLocalizations.of(context)!.chatInfo,
-                            icon: const Icon(Icons.format_list_bulleted),
-                            onPressed: () => manage(chat),
-                          ),
-                      ],
-                    ),
-                  ),
+                _TopBar(
+                  person: person,
+                  onBack: widget.onBack ?? _back,
+                  onInfo: chat == null ? null : () => _openInfo(chat),
                 ),
                 const Divider(height: 1, color: Color(0xFFF0F2F5)),
                 if (trade?.product case final product?)
-                  Container(
-                    key: const ValueKey('chat-product-header'),
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x0A000000),
-                          blurRadius: 10,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ChatProductPreview(
-                          product: product,
-                          priceLabel: trade!.agreement == null
-                              ? null
-                              : '${AppLocalizations.of(context)!.offerAcceptedStatus} · ${CurrencyFormatter.formatVnd(trade.agreement!.price, locale: Localizations.localeOf(context).toLanguageTag())}',
-                          priceColor: trade.agreement == null
-                              ? null
-                              : AppColors.success,
-                          onTap: () => context.push(
-                            ProductDetailView.location(product.id),
-                          ),
-                        ),
-                        if (canTrade && trade.agreement != null) ...[
-                          const SizedBox(height: 8),
-                          TradePanel(
-                            key: ValueKey('agreed-header-${trade.contextId}'),
-                            trade: trade,
-                            conversation: state.conversation!,
-                            refresh: () => cubit.load(silent: true),
-                            embedded: true,
-                            showAgreementSummary: false,
-                          ),
-                        ],
-                      ],
-                    ),
+                  _ProductCard(
+                    product: product,
+                    agreedPrice: trade!.agreement?.price,
+                    agreedPanel: agreed ? agreedPanel(embedded: true) : null,
                   ),
-                if (canTrade &&
-                    trade.agreement != null &&
-                    trade.product == null)
-                  TradePanel(
-                    key: ValueKey('agreed-header-${trade.contextId}'),
-                    trade: trade,
-                    conversation: state.conversation!,
-                    refresh: () => cubit.load(silent: true),
-                  ),
+                if (agreed && trade.product == null) agreedPanel(),
                 if (state.loading)
                   const Expanded(child: Center(child: AppLoadingIndicator()))
                 else if (state.failed)
                   Expanded(
                     child: Center(
                       child: TextButton(
-                        onPressed: cubit.load,
-                        child: Text(
-                          AppLocalizations.of(context)!.chatLoadFailed,
-                        ),
+                        onPressed: _cubit.load,
+                        child: Text(_l.chatLoadFailed),
                       ),
                     ),
                   )
                 else
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        controller: scrollController,
-                        padding: const EdgeInsets.all(14),
-                        reverse: true,
-                        findChildIndexCallback: (key) => key is ValueKey<String>
-                            ? messageIndices[key.value]
-                            : null,
-                        itemCount:
-                            messages.length +
-                            extraRows +
-                            (state.hasOlder ? 1 : 0),
-                        itemBuilder: (_, offset) {
-                          if (showTradeRow && offset == 0) {
-                            return Align(
-                              key: const ValueKey('inline-trade'),
-                              alignment: Alignment.centerRight,
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 320,
-                                ),
-                                margin: const EdgeInsets.only(bottom: 10),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: AppColors.actionSoft,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (!hasOfferRow) tradePanel(),
-                                    if (trade.canOffer &&
-                                        trade.product != null) ...[
-                                      FilledButton(
-                                        onPressed: openingOffer
-                                            ? null
-                                            : () => offer(trade.product!),
-                                        child: Text(
-                                          trade.fixedPrice
-                                              ? AppLocalizations.of(
-                                                  context,
-                                                )!.productBuy
-                                              : AppLocalizations.of(
-                                                  context,
-                                                )!.productOfferTitle,
-                                        ),
-                                      ),
-                                      // Đánh giá chỉ mở sau khi người bán
-                                      // chấp nhận đề nghị
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.reviewNeedsDealHint,
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.bodySmall,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                          final messageOffset = offset - extraRows;
-                          if (messageOffset == messages.length) {
-                            return TextButton(
-                              onPressed: () async {
-                                try {
-                                  await cubit.older();
-                                } catch (_) {
-                                  if (mounted) {
-                                    notice(
-                                      // context của State (đã kiểm mounted),
-                                      // không phải context của builder
-                                      AppLocalizations.of(
-                                        this.context,
-                                      )!.chatOlderFailed,
-                                    );
-                                  }
-                                }
-                              },
-                              child: Text(
-                                AppLocalizations.of(context)!.chatShowOlder,
-                              ),
-                            );
-                          }
-                          final index = messages.length - 1 - messageOffset;
-                          final message = messages[index];
-                          final first =
-                              index == 0 ||
-                              !DateUtils.isSameDay(
-                                message.createdAt,
-                                messages[index - 1].createdAt,
-                              );
-                          return Column(
-                            key: ValueKey(message.rowKey),
-                            children: [
-                              if (first)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                  child: Text(
-                                    DateFormat(
-                                      'EEEE, dd/MM/yyyy',
-                                      Localizations.localeOf(
-                                        context,
-                                      ).languageCode,
-                                    ).format(message.createdAt),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                ),
-                              _MessageBubble(
-                                key: const ValueKey('message-bubble'),
-                                message: message,
-                                thread: cubit.conversationId,
-                                mine: state.isMine(message),
-                                offerAccepted:
-                                    canTrade &&
-                                    trade.agreement != null &&
-                                    trade.offer != null &&
-                                    message.offerId == trade.offer!.id,
-                                tradePanel:
-                                    canTrade &&
-                                        trade.agreement == null &&
-                                        trade.offer != null &&
-                                        message.offerId == trade.offer!.id
-                                    ? tradePanel(offerContentShown: true)
-                                    : null,
-                                // Tin cuối mình gửi: Đã gửi / Đã xem
-                                seen:
-                                    message.delivery == null &&
-                                        message.id == lastMine?.id
-                                    ? (message.sequence ?? 0) <=
-                                          (state
-                                                  .conversation
-                                                  ?.otherReadSequence ??
-                                              0)
-                                    : null,
-                                onOpenProduct: message.product == null
-                                    ? null
-                                    : () => context.push(
-                                        ProductDetailView.location(
-                                          message.product!.id,
-                                        ),
-                                      ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                if (state.conversation?.blocked == true)
+                  Expanded(child: _messageList(state)),
+                if (chat?.blocked == true)
                   SafeArea(
                     top: false,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
-                      child: Text(
-                        AppLocalizations.of(context)!.chatBlockedNotice,
-                      ),
+                      child: Text(_l.chatBlockedNotice),
                     ),
                   )
-                else ...[
-                  if (quoted case final product?)
-                    ListTile(
-                      title: ChatProductPreview(
-                        product: product,
-                        compact: true,
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => quoted = null),
-                      ),
-                    ),
-                  if (attachment case final file?)
-                    ListTile(
-                      leading: const Icon(Icons.attachment),
-                      title: Text(
-                        file.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: uploading
-                            ? null
-                            : () => setState(() => attachment = null),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-                    child: Row(
-                      children: [
-                        PopupMenuButton<String>(
-                          icon: const Icon(Icons.add_circle_outline),
-                          tooltip: AppLocalizations.of(context)!.chatAttach,
-                          enabled: !uploading && person != null,
-                          onSelected: choose,
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'media',
-                              child: Text(
-                                AppLocalizations.of(context)!.chatAttachMedia,
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: 'address',
-                              child: Text(
-                                AppLocalizations.of(context)!.chatSendAddress,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Expanded(
-                          child: TextField(
-                            focusNode: focus,
-                            controller: composer,
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => send(),
-                            decoration: InputDecoration(
-                              hintText: AppLocalizations.of(
-                                context,
-                              )!.chatInputHint,
-                              fillColor: AppColors.surface,
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(8),
-                                ),
-                                borderSide: BorderSide(
-                                  color: Color(0xFFE5E7EB),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(8),
-                                ),
-                                borderSide: BorderSide(
-                                  color: AppColors.actionPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: AppLocalizations.of(
-                            context,
-                          )!.chatSendMessage,
-                          onPressed: uploading || person == null ? null : send,
-                          icon: uploading
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(AppIcons.send),
-                        ),
-                      ],
-                    ),
+                else
+                  ChatComposer(
+                    controller: _composer,
+                    focusNode: _focus,
+                    enabled: person != null,
+                    uploading: _uploading,
+                    quoted: _quoted,
+                    attachment: _attachment,
+                    onAttach: _attach,
+                    onSend: _send,
+                    onClearQuote: () => setState(() => _quoted = null),
+                    onClearAttachment: () => setState(() => _attachment = null),
                   ),
-                ],
               ],
             );
           },
@@ -672,10 +347,147 @@ class _LiveChatConversationMobileViewState
       ),
     );
   }
+
+  /// Danh sách tin, mới nhất ở dưới cùng (ListView đảo ngược). Hàng đầu tiên
+  /// có thể là thẻ trả giá; hàng cuối là nút Xem tin cũ hơn.
+  Widget _messageList(ConversationState state) {
+    final chat = state.conversation;
+    final trade = chat?.trade;
+    final messages = state.messages;
+    final canTrade = chat?.blocked == false && trade != null;
+    final pendingOffer = canTrade && trade.agreement == null
+        ? trade.offer
+        : null;
+    final hasOfferRow =
+        trade?.offer != null &&
+        messages.any((m) => m.offerId == trade!.offer!.id);
+    final showTradeRow =
+        canTrade &&
+        trade.agreement == null &&
+        ((!hasOfferRow && trade.offer != null) || trade.canOffer);
+    final extraRows = showTradeRow ? 1 : 0;
+    Widget tradePanel({bool offerContentShown = false}) => TradePanel(
+      key: ValueKey('trade-${trade!.contextId}-${trade.offer?.id}'),
+      trade: trade,
+      conversation: chat!,
+      refresh: () => _cubit.load(silent: true),
+      embedded: true,
+      offerContentShown: offerContentShown,
+    );
+    final lastMine = messages.where(state.isMine).lastOrNull;
+    final rowIndices = {
+      for (var i = 0; i < messages.length; i++)
+        messages[i].rowKey: messages.length - 1 - i + extraRows,
+      if (showTradeRow) 'inline-trade': 0,
+    };
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView.builder(
+        shrinkWrap: true,
+        controller: _scrollController,
+        padding: const EdgeInsets.all(14),
+        reverse: true,
+        findChildIndexCallback: (key) =>
+            key is ValueKey<String> ? rowIndices[key.value] : null,
+        itemCount: messages.length + extraRows + (state.hasOlder ? 1 : 0),
+        itemBuilder: (context, offset) {
+          if (showTradeRow && offset == 0) {
+            return _InlineTradeRow(
+              key: const ValueKey('inline-trade'),
+              panel: hasOfferRow ? null : tradePanel(),
+              showOfferButton: trade.canOffer && trade.product != null,
+              fixedPrice: trade.fixedPrice,
+              onMakeOffer: _openingOffer
+                  ? null
+                  : () => _makeOffer(trade.product!),
+            );
+          }
+          final messageOffset = offset - extraRows;
+          if (messageOffset == messages.length) {
+            return TextButton(
+              onPressed: _loadOlder,
+              child: Text(_l.chatShowOlder),
+            );
+          }
+          final index = messages.length - 1 - messageOffset;
+          final message = messages[index];
+          final firstOfDay =
+              index == 0 ||
+              !DateUtils.isSameDay(
+                message.createdAt,
+                messages[index - 1].createdAt,
+              );
+          final isTradeOffer =
+              trade?.offer != null && message.offerId == trade!.offer!.id;
+          return Column(
+            key: ValueKey(message.rowKey),
+            children: [
+              if (firstOfDay) _DayDivider(message.createdAt),
+              ChatMessageBubble(
+                key: const ValueKey('message-bubble'),
+                message: message,
+                thread: _cubit.conversationId,
+                mine: state.isMine(message),
+                offerAccepted:
+                    canTrade && trade.agreement != null && isTradeOffer,
+                tradePanel: pendingOffer != null && isTradeOffer
+                    ? tradePanel(offerContentShown: true)
+                    : null,
+                // Tin cuối mình gửi: Đã gửi / Đã xem
+                seen: message.delivery == null && message.id == lastMine?.id
+                    ? (message.sequence ?? 0) <= (chat?.otherReadSequence ?? 0)
+                    : null,
+                onOpenProduct: message.product == null
+                    ? null
+                    : () => context.push(
+                        ProductDetailView.location(message.product!.id),
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.person});
+/// Thanh trên cùng: quay lại, người đang trò chuyện, nút Thông tin
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.person, required this.onBack, this.onInfo});
+  final ChatPerson? person;
+  final VoidCallback onBack;
+  final VoidCallback? onInfo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Material(
+      color: AppColors.surface,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kToolbarHeight),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: l.back,
+              onPressed: onBack,
+              icon: const Icon(AppIcons.back),
+            ),
+            if (person case final person?) _PersonHeader(person: person),
+            if (onInfo != null)
+              IconButton(
+                tooltip: l.chatInfo,
+                icon: const Icon(Icons.format_list_bulleted),
+                onPressed: onInfo,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonHeader extends StatelessWidget {
+  const _PersonHeader({required this.person});
   final ChatPerson person;
 
   @override
@@ -708,7 +520,7 @@ class _Header extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   color: person.isOnline
-                      ? const Color(0xFF22A06B)
+                      ? chatOnlineColor
                       : AppColors.textSecondary,
                 ),
               ),
@@ -720,267 +532,125 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// Dòng đầu `<nhãn giá>: <giá>` do form trả giá ghép vào tin, theo ngôn ngữ
-/// của người gửi: lấy nhãn từ mọi ngôn ngữ app hỗ trợ thay vì viết cứng.
-final RegExp _offerPriceLine = RegExp(
-  '^(?:${AppLocalizations.supportedLocales.map((locale) => RegExp.escape(lookupAppLocalizations(locale).productOfferAmountLabel)).join('|')}):[^\\r\\n]*(?:\\r?\\n|\$)',
-);
-
-/// Lời nhắn của tin trả giá, đã bỏ dòng giá (giá hiện riêng từ offerPrice)
-@visibleForTesting
-String offerNote(String text) => text.replaceFirst(_offerPriceLine, '').trim();
-
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
-    super.key,
-    required this.message,
-    required this.mine,
-    required this.thread,
-    this.onOpenProduct,
-    this.seen,
-    this.tradePanel,
-    this.offerAccepted = false,
+/// Thẻ sản phẩm đang trao đổi ở đầu hội thoại; đã chốt giá thì kèm giá chốt
+/// và thao tác đánh giá
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
+    this.agreedPrice,
+    this.agreedPanel,
   });
-  final ChatMessage message;
-  final bool mine;
-  final String thread;
-  final VoidCallback? onOpenProduct;
-
-  /// Chỉ có ở tin cuối mình gửi: true "Đã xem", false "Đã gửi"
-  final bool? seen;
-  final Widget? tradePanel;
-  final bool offerAccepted;
+  final ChatProduct product;
+  final num? agreedPrice;
+  final Widget? agreedPanel;
 
   @override
   Widget build(BuildContext context) {
-    final time = message.createdAt;
-    final result = message.offerResult;
-    final plainText =
-        result == null &&
-        message.offerAmount == null &&
-        message.mediaName == null &&
-        message.product == null;
-    final isOffer = message.offerAmount != null;
-    final note = offerNote(message.text);
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: isOffer ? 320 : 285),
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          color: mine ? AppColors.actionSoft : const Color(0xFFF3F4F6),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: _fitPlainText(
-          plainText,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if ((result, message.product) case (null, final product?)) ...[
-                ChatProductPreview(
-                  product: product,
-                  compact: true,
-                  priceColor: isOffer ? AppColors.textSecondary : null,
-                  priceStrikethrough: offerAccepted,
-                  onTap: onOpenProduct,
-                ),
-                SizedBox(height: isOffer ? 16 : 8),
-              ],
-              if (result != null)
-                _OfferResultBody(result)
-              else if (offerAccepted) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    AppLocalizations.of(context)!.offerAcceptedStatus,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: AppColors.success),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    CurrencyFormatter.formatVnd(
-                      message.offerAmount!,
-                      locale: Localizations.localeOf(context).toLanguageTag(),
-                    ),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.success,
-                    ),
-                  ),
-                ),
-              ] else if (isOffer) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    // Tin giá cố định: thẻ "Tôi muốn mua", giá hiện bên dưới
-                    message.buyRequest
-                        ? AppLocalizations.of(context)!.buyRequestCard
-                        : note.isEmpty
-                        ? AppLocalizations.of(context)!.sellerOfferNote
-                        : note,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    CurrencyFormatter.formatVnd(
-                      message.offerAmount!,
-                      locale: Localizations.localeOf(context).toLanguageTag(),
-                    ),
-                    key: ValueKey('offer-price-${message.id}'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.success,
-                    ),
-                  ),
-                ),
-                if (tradePanel != null) ...[
-                  const SizedBox(height: 12),
-                  tradePanel!,
-                ],
-              ] else if (message.mediaName != null)
-                ChatAttachment(thread: thread, message: message)
-              else
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(message.text),
-                ),
-              const SizedBox(height: 3),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    [
-                      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                      if ((seen, AppLocalizations.of(context)) case (
-                        final seen?,
-                        final l?,
-                      ))
-                        seen ? l.chatSeen : l.chatSent,
-                    ].join(' | '),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  if (mine && message.isSending) ...[
-                    const SizedBox(width: 4),
-                    Tooltip(
-                      message: AppLocalizations.of(context)!.chatMessageSending,
-                      child: const Icon(
-                        Icons.schedule,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                  if (seen == true) ...[
-                    const SizedBox(width: 3),
-                    const Icon(
-                      Icons.check_circle,
-                      size: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
-                ],
-              ),
-              if (message.isFailed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: InkWell(
-                    onTap: message.retryable
-                        ? () => context.read<ConversationCubit>().retry(
-                            message.id,
-                          )
-                        : null,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Text(
-                        AppLocalizations.of(context)!.chatSendError(
-                          chatApiErrorMessage(
-                                message.failureCode,
-                                message.failureMessage,
-                                AppLocalizations.of(context)!,
-                              ) ??
-                              AppLocalizations.of(context)!.chatTapToRetry,
-                        ),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.error,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+    final l = AppLocalizations.of(context)!;
+    final price = agreedPrice;
+    return Container(
+      key: const ValueKey('chat-product-header'),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
           ),
-        ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChatProductPreview(
+            product: product,
+            priceLabel: price == null
+                ? null
+                : '${l.offerAcceptedStatus} · ${CurrencyFormatter.formatVnd(price, locale: Localizations.localeOf(context).toLanguageTag())}',
+            priceColor: price == null ? null : AppColors.success,
+            onTap: () => context.push(ProductDetailView.location(product.id)),
+          ),
+          if (agreedPanel case final panel?) ...[
+            const SizedBox(height: 8),
+            panel,
+          ],
+        ],
       ),
     );
   }
 }
 
-/// Nội dung bong bóng kết quả đề nghị: giá đã nằm ở bong bóng đề nghị phía trên
-/// nên chỉ ghi kết quả, kèm hạn đánh giá khi chấp nhận
-class _OfferResultBody extends StatelessWidget {
-  const _OfferResultBody(this.result);
-  final ChatOfferResult result;
+/// Thẻ trả giá ở cuối hội thoại: trạng thái đề nghị chưa có tin riêng và nút
+/// Trả giá
+class _InlineTradeRow extends StatelessWidget {
+  const _InlineTradeRow({
+    super.key,
+    required this.panel,
+    required this.showOfferButton,
+    required this.fixedPrice,
+    required this.onMakeOffer,
+  });
+  final Widget? panel;
+  final bool showOfferButton;
+  final bool fixedPrice;
+  final VoidCallback? onMakeOffer;
 
   @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final (icon, color, title) = result.accepted
-        ? (AppIcons.checkCircleActive, AppColors.success, l.offerResultAccepted)
-        : result.rejected
-        ? (AppIcons.remove, AppColors.error, l.offerResultRejected)
-        : (Icons.undo_rounded, AppColors.textSecondary, l.offerResultCancelled);
-    final deadline = result.accepted ? result.reviewDeadline : null;
-    return Column(
-      key: ValueKey('offer-result-${result.status}'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(width: 6),
-            Flexible(
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: Container(
+      constraints: const BoxConstraints(maxWidth: 320),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.actionSoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?panel,
+          if (showOfferButton) ...[
+            FilledButton(
+              onPressed: onMakeOffer,
               child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+                fixedPrice
+                    ? AppLocalizations.of(context)!.productBuy
+                    : AppLocalizations.of(context)!.productOfferTitle,
               ),
             ),
-          ],
-        ),
-        if (deadline != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            l.offerResultReviewUntil(DateFormat('dd/MM/yyyy').format(deadline)),
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSecondary,
+            // Đánh giá chỉ mở sau khi người bán chấp nhận đề nghị
+            const SizedBox(height: 6),
+            Text(
+              AppLocalizations.of(context)!.reviewNeedsDealHint,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          ),
+          ],
         ],
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
 
-/// Bong bóng chữ thường co theo nội dung, chữ canh trái còn giờ gửi canh phải
-Widget _fitPlainText(bool plain, Widget child) =>
-    plain ? IntrinsicWidth(child: child) : child;
+/// Ngày, hiện trước tin đầu tiên của mỗi ngày
+class _DayDivider extends StatelessWidget {
+  const _DayDivider(this.date);
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Text(
+      DateFormat(
+        'EEEE, dd/MM/yyyy',
+        Localizations.localeOf(context).languageCode,
+      ).format(date),
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+  );
+}

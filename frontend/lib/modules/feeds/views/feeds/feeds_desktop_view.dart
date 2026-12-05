@@ -326,19 +326,15 @@ class _RightPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
 
     return DesktopBox(
-      title: t('Chia sẻ với cộng đồng', 'Share with the community'),
+      title: l.feedsDesktopShareWithCommunity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            t(
-              'Khoe món đồ mới mua, hỏi kinh nghiệm hoặc rao nhanh món muốn bán.',
-              'Show off a find, ask for tips or tease something for sale.',
-            ),
+            l.feedsDesktopShareHint,
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -349,7 +345,7 @@ class _RightPanel extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => showFeedComposer(context, cubit),
               icon: const Icon(AppIcons.post, size: 18),
-              label: Text(t('Viết bài', 'Write a post')),
+              label: Text(l.feedsDesktopWritePost),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.actionPrimary,
                 minimumSize: const Size(0, 42),
@@ -360,7 +356,7 @@ class _RightPanel extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => context.push(CreateListingStep.category.path),
             icon: const Icon(AppIcons.add, size: 18),
-            label: Text(t('Đăng tin bán', 'Post a listing')),
+            label: Text(l.feedsDesktopPostListing),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               side: const BorderSide(color: AppColors.border),

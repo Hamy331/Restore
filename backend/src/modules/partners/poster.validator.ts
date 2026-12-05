@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { version } from '../../common/validation/admin-input.js';
 import { oneOf, optionalIsoDate, optionalStr, str, strictBody } from '../../common/validation/schemas.js';
 import { POSTER_RULES, REJECT_REASONS, type PosterPackageDays } from './poster.rules.js';
 
@@ -45,14 +46,22 @@ export const adminPosterQuery = z.object({
   status: oneOf('status', ['PENDING', 'APPROVED', 'REJECTED', 'STOPPED', 'ALL'] as const, 'PENDING'),
 });
 
-/** Admin từ chối: reason (bắt buộc), note (bắt buộc khi reason = OTHER) */
+/** updatedAt lúc admin đọc poster: Đối tác sửa poster sau đó thì 409 ADMIN_STALE, không duyệt nhầm bản admin chưa xem */
+const posterVersion = z.unknown().transform((value) => version(value));
+
+/** Admin duyệt: updatedAt */
+export const posterApproveBody = strictBody({ updatedAt: posterVersion });
+
+/** Admin từ chối: reason (bắt buộc), note (bắt buộc khi reason = OTHER), updatedAt */
 export const posterRejectBody = strictBody({
   reason: oneOf('reason', REJECT_REASONS),
   note: optionalStr('note', { max: 300 }),
+  updatedAt: posterVersion,
 });
 
 export type PosterCreateBody = z.infer<typeof posterCreateBody>;
 export type PosterUpdateBody = z.infer<typeof posterUpdateBody>;
 export type PosterAvailabilityQuery = z.infer<typeof posterAvailabilityQuery>;
 export type AdminPosterQuery = z.infer<typeof adminPosterQuery>;
+export type PosterApproveBody = z.infer<typeof posterApproveBody>;
 export type PosterRejectBody = z.infer<typeof posterRejectBody>;

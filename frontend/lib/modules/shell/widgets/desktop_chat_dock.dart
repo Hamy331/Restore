@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
@@ -12,7 +11,6 @@ import 'package:restore/modules/ai/services/ai_features.dart';
 import 'package:restore/modules/ai/views/ai_assistant_view.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/auth/utils/auth_route_guard.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/conversation/live_chat_conversation_view.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
 import 'package:restore/modules/chat/widgets/desktop_conversation_list.dart';
@@ -141,7 +139,6 @@ class DesktopChatDock extends StatelessWidget {
     DesktopChatPane.conversation => LiveChatConversationView(
       key: ValueKey(_chat.conversationId),
       conversationId: _chat.conversationId!,
-      repository: AppEnvironment.useMockData ? MockChatRepository() : null,
       onBack: _chat.clearSelection,
     ),
     DesktopChatPane.assistant => BlocProvider.value(
@@ -168,7 +165,6 @@ class _WindowHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
     return SizedBox(
       height: 48,
       child: Row(
@@ -185,7 +181,7 @@ class _WindowHeader extends StatelessWidget {
           if (unread > 0) ...[
             const SizedBox(width: 8),
             Text(
-              vi ? '($unread chưa đọc)' : '($unread unread)',
+              l10n.chatDockUnread(unread),
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -194,12 +190,12 @@ class _WindowHeader extends StatelessWidget {
           ],
           const Spacer(),
           IconButton(
-            tooltip: vi ? 'Mở trang Tin nhắn' : 'Open messages page',
+            tooltip: l10n.chatDockOpenMessagesPage,
             onPressed: onExpand,
             icon: const Icon(AppIcons.expand, size: 18),
           ),
           IconButton(
-            tooltip: vi ? 'Thu nhỏ' : 'Minimize',
+            tooltip: l10n.chatDockMinimize,
             onPressed: onClose,
             icon: const Icon(AppIcons.chevronDown, size: 20),
           ),
@@ -241,9 +237,7 @@ class _Welcome extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                vi
-                    ? 'Chào mừng đến Tin nhắn RoundStore'
-                    : 'Welcome to RoundStore chat',
+                l10n.chatDockWelcome,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,

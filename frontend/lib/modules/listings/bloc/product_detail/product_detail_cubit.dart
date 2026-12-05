@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/data/models/enums/listing_status.dart';
 import 'package:restore/data/models/listing_model.dart';
 
 import '../../models/product_detail.dart';
@@ -69,8 +70,9 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     _refreshing = true;
     try {
       _apply(await _repository.getDetail(listingId, refresh: true));
-    } catch (_) {
-      // Lần làm mới sau sẽ thử lại
+    } catch (error) {
+      // Tin vừa bị bán / ẩn thì báo người mua; lỗi khác thì lần làm mới sau thử lại
+      _markGone(error);
     } finally {
       _refreshing = false;
     }
@@ -160,11 +162,32 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
         return const ProductActionOutdated();
       }
       return ProductActionSent(await action());
-    } catch (_) {
-      return const ProductActionFailed();
+    } catch (error) {
+      return _markGone(error)
+          ? const ProductActionOutdated()
+          : const ProductActionFailed();
     } finally {
       if (!isClosed) emit(state.copyWith(isSubmitting: false));
     }
+  }
+
+  /// Backend trả 404 khi tin không còn hiển thị (đã bán, bị ẩn, bị gỡ), kèm
+  /// details.status nếu tin còn tồn tại. Khi đó đánh dấu tin không còn mua
+  /// được để trang báo người mua; trả về false với lỗi khác.
+  bool _markGone(Object error) {
+    final current = state.detail;
+    if (current == null ||
+        error is! DioException ||
+        error.response?.statusCode != 404) {
+      return false;
+    }
+    final body = error.response?.data;
+    final details = body is Map ? body['details'] : null;
+    final status = ListingStatus.fromApi(
+      details is Map ? details['status'] as String? : null,
+    );
+    _apply(current.copyWith(goneStatus: status ?? ListingStatus.hidden));
+    return true;
   }
 
   @override

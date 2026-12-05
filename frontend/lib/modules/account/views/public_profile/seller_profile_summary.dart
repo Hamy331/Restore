@@ -69,14 +69,6 @@ class SellerProfileSummary extends StatelessWidget {
 
   static const coverHeight = 130.0;
 
-  @override
-  Widget build(BuildContext context) => _Summary(this);
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary(this.w);
-  final SellerProfileSummary w;
-
   /// Phần thẻ đè lên ảnh bìa
   static const _overlap = 44.0;
 
@@ -94,10 +86,9 @@ class _Summary extends StatelessWidget {
 
   Widget _build(BuildContext context, double width) {
     final roomy = width > _roomyWidth, wide = width >= _wideWidth;
-    final p = w.profile, s = p.storefront, l = AppLocalizations.of(context)!;
-    final name = storefrontName(p);
+    final s = profile.storefront, l = AppLocalizations.of(context)!;
     final theme = Theme.of(context).textTheme;
-    final topInset = w.onBack == null ? 0.0 : MediaQuery.paddingOf(context).top;
+    final topInset = onBack == null ? 0.0 : MediaQuery.paddingOf(context).top;
     final coverHeight =
         SellerProfileSummary.coverHeight +
         topInset +
@@ -118,25 +109,21 @@ class _Summary extends StatelessWidget {
       children: [
         Stack(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: coverHeight,
-                  // Chỉ người bán Professional mới có ảnh bìa; còn lại là nền
-                  // màu thương hiệu cố định có hoạ tiết
-                  child: s.isProfessional && s.cover != null
-                      ? AppLocalImage(
-                          key: const ValueKey('profile-cover-image'),
-                          path: s.cover!,
-                        )
-                      : const ProfilePlainCover(
-                          key: ValueKey('profile-cover-plain'),
-                        ),
-                ),
-              ],
+            SizedBox(
+              height: coverHeight,
+              width: double.infinity,
+              // Chỉ người bán Professional mới có ảnh bìa; còn lại là nền
+              // màu thương hiệu cố định có hoạ tiết
+              child: s.isProfessional && s.cover != null
+                  ? AppLocalImage(
+                      key: const ValueKey('profile-cover-image'),
+                      path: s.cover!,
+                    )
+                  : const ProfilePlainCover(
+                      key: ValueKey('profile-cover-plain'),
+                    ),
             ),
-            if (w.onBack != null)
+            if (onBack != null)
               Positioned(
                 top: topInset + 8,
                 left: 12,
@@ -144,7 +131,7 @@ class _Summary extends StatelessWidget {
                   key: const ValueKey('profile-back'),
                   icon: AppIcons.back,
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: w.onBack!,
+                  onPressed: onBack!,
                   elevated: true,
                 ),
               ),
@@ -157,9 +144,7 @@ class _Summary extends StatelessWidget {
               ),
               // Rộng: thẻ ngang trải hết bề rộng; hẹp hơn: thẻ dọc (căn giữa
               // khi màn rộng vừa)
-              child: wide
-                  ? _WideCard(w: w, name: name, theme: theme, l: l)
-                  : limit(520, _Card(w: w, name: name, theme: theme, l: l)),
+              child: wide ? _WideCard(this) : limit(520, _Card(this)),
             ),
           ],
         ),
@@ -171,7 +156,7 @@ class _Summary extends StatelessWidget {
               InkWell(
                 key: const ValueKey('profile-partner-policy'),
                 borderRadius: BorderRadius.circular(8),
-                onTap: w.onBadges,
+                onTap: onBadges,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -196,7 +181,7 @@ class _Summary extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (w.onBadges != null)
+                      if (onBadges != null)
                         const Icon(
                           AppIcons.chevronRight,
                           size: 18,
@@ -213,6 +198,15 @@ class _Summary extends StatelessWidget {
     );
   }
 }
+
+/// Nền trắng bo góc có bóng của thẻ hồ sơ (dọc và ngang)
+const _cardDecoration = BoxDecoration(
+  color: Colors.white,
+  borderRadius: BorderRadius.all(Radius.circular(16)),
+  boxShadow: [
+    BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6)),
+  ],
+);
 
 class _ProfileName extends StatelessWidget {
   const _ProfileName({
@@ -271,33 +265,42 @@ class _ProfileName extends StatelessWidget {
   }
 }
 
+/// `@tên người dùng` dưới tên hiển thị; [trailing] nằm cùng hàng
+class _Username extends StatelessWidget {
+  const _Username(this.profile, {this.trailing});
+  final ProfileData profile;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 6,
+    runSpacing: 4,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      if (profile.username.isNotEmpty)
+        Text(
+          '@${profile.username}',
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
+      ?trailing,
+    ],
+  );
+}
+
+/// Thẻ hồ sơ dọc (điện thoại và màn hẹp)
 class _Card extends StatelessWidget {
-  const _Card({
-    required this.w,
-    required this.name,
-    required this.theme,
-    required this.l,
-  });
-  final SellerProfileSummary w;
-  final String name;
-  final TextTheme theme;
-  final AppLocalizations l;
+  const _Card(this.summary);
+  final SellerProfileSummary summary;
 
   @override
   Widget build(BuildContext context) {
-    final p = w.profile;
+    final p = summary.profile, l = AppLocalizations.of(context)!;
+    final name = storefrontName(p);
+    final onFollow = summary.onFollow, onShare = summary.onShare;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: _cardDecoration,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
         child: Column(
@@ -305,7 +308,7 @@ class _Card extends StatelessWidget {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: w.onAbout,
+              onTap: summary.onAbout,
               child: Row(
                 children: [
                   ProfileAvatar(
@@ -321,31 +324,19 @@ class _Card extends StatelessWidget {
                         _ProfileName(
                           profile: p,
                           name: name,
-                          onBadges: w.onBadges,
-                          style: theme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 18,
-                          ),
+                          onBadges: summary.onBadges,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18,
+                              ),
                         ),
                         const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (p.username.isNotEmpty)
-                              Text(
-                                '@${p.username}',
-                                style: theme.bodyMedium?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                          ],
-                        ),
+                        _Username(p),
                       ],
                     ),
                   ),
-                  if (w.onAbout != null)
+                  if (summary.onAbout != null)
                     const Padding(
                       padding: EdgeInsets.only(left: 4),
                       child: Icon(
@@ -362,42 +353,36 @@ class _Card extends StatelessWidget {
               child: IntrinsicHeight(
                 child: Row(
                   children: [
-                    Expanded(
-                      child: _RatingStat(w: w, theme: theme, l: l),
-                    ),
+                    Expanded(child: _RatingStat(summary)),
                     if (p.joined != null) ...[
                       const VerticalDivider(width: 1, color: Color(0xffe6e6e6)),
-                      Expanded(
-                        child: _TenureStat(w: w, theme: theme, l: l),
-                      ),
+                      Expanded(child: _TenureStat(summary)),
                     ],
                   ],
                 ),
               ),
             ),
-            if (w.onFollow != null || w.onShare != null) ...[
+            if (onFollow != null || onShare != null) ...[
               const SizedBox(height: 14),
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: Row(
                   children: [
-                    if (w.onFollow != null)
-                      Expanded(
-                        child: _FollowButton(w: w, l: l),
-                      ),
-                    if (w.onShare != null && w.onFollow != null) ...[
+                    if (onFollow != null)
+                      Expanded(child: _FollowButton(summary)),
+                    if (onShare != null && onFollow != null) ...[
                       const SizedBox(width: 10),
                       _CircleButton(
                         key: const ValueKey('profile-share'),
                         icon: Icons.ios_share,
                         tooltip: l.profShare,
-                        onPressed: w.onShare!,
+                        onPressed: onShare,
                       ),
-                      if (w.onReport != null) _MoreMenu(w: w, l: l),
+                      if (summary.onReport != null) _MoreMenu(summary),
                     ]
                     // Trang của mình (không có Theo dõi): nút Chia sẻ trải
                     // hết hàng thay cho nút tròn đứng lẻ
-                    else if (w.onShare != null)
+                    else if (onShare != null)
                       Expanded(
                         child: OutlinedButton.icon(
                           key: const ValueKey('profile-share'),
@@ -406,7 +391,7 @@ class _Card extends StatelessWidget {
                             foregroundColor: Colors.black87,
                             shape: const StadiumBorder(),
                           ),
-                          onPressed: w.onShare,
+                          onPressed: onShare,
                           icon: const Icon(Icons.ios_share, size: 20),
                           label: Text(l.profShare),
                         ),
@@ -415,7 +400,21 @@ class _Card extends StatelessWidget {
                 ),
               ),
             ],
-            _ContactButtons(w: w, l: l, rightPadding: 8),
+            if (summary.onChat case final onChat?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 8, 8, 0),
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.black87,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  onPressed: onChat,
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: Text(l.productChat),
+                ),
+              ),
           ],
         ),
       ),
@@ -427,34 +426,17 @@ class _Card extends StatelessWidget {
 /// bên trái logo / avatar và tên kèm nhãn, ở giữa đánh giá và thời gian ở
 /// RoundStore, bên phải các nút Theo dõi, Nhắn tin, Gọi, Chia sẻ.
 class _WideCard extends StatelessWidget {
-  const _WideCard({
-    required this.w,
-    required this.name,
-    required this.theme,
-    required this.l,
-  });
-  final SellerProfileSummary w;
-  final String name;
-  final TextTheme theme;
-  final AppLocalizations l;
+  const _WideCard(this.summary);
+  final SellerProfileSummary summary;
 
   @override
   Widget build(BuildContext context) {
-    final p = w.profile;
+    final p = summary.profile, l = AppLocalizations.of(context)!;
+    final name = storefrontName(p);
     Widget action(Widget child) =>
         Padding(padding: const EdgeInsets.only(left: 10), child: child);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: _cardDecoration,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(
@@ -462,7 +444,7 @@ class _WideCard extends StatelessWidget {
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
-                onTap: w.onAbout,
+                onTap: summary.onAbout,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -480,31 +462,20 @@ class _WideCard extends StatelessWidget {
                           _ProfileName(
                             profile: p,
                             name: name,
-                            onBadges: w.onBadges,
-                            style: theme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            onBadges: summary.onBadges,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (p.username.isNotEmpty)
-                                Text(
-                                  '@${p.username}',
-                                  style: theme.bodyMedium?.copyWith(
+                          _Username(
+                            p,
+                            trailing: summary.onAbout == null
+                                ? null
+                                : const Icon(
+                                    AppIcons.chevronRight,
+                                    size: 18,
                                     color: AppColors.textSecondary,
                                   ),
-                                ),
-                              if (w.onAbout != null)
-                                const Icon(
-                                  AppIcons.chevronRight,
-                                  size: 18,
-                                  color: AppColors.textSecondary,
-                                ),
-                            ],
                           ),
                         ],
                       ),
@@ -522,27 +493,22 @@ class _WideCard extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 20),
-                    child: _RatingStat(w: w, theme: theme, l: l),
+                    child: _RatingStat(summary),
                   ),
                   if (p.joined != null) ...[
                     const VerticalDivider(width: 1, color: Color(0xffe6e6e6)),
                     Padding(
                       padding: const EdgeInsets.only(left: 20),
-                      child: _TenureStat(w: w, theme: theme, l: l),
+                      child: _TenureStat(summary),
                     ),
                   ],
                 ],
               ),
             ),
             const SizedBox(width: 20),
-            if (w.onFollow != null)
-              action(
-                SizedBox(
-                  width: 150,
-                  child: _FollowButton(w: w, l: l),
-                ),
-              ),
-            if (w.onChat != null)
+            if (summary.onFollow != null)
+              action(SizedBox(width: 150, child: _FollowButton(summary))),
+            if (summary.onChat != null)
               action(
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
@@ -550,22 +516,22 @@ class _WideCard extends StatelessWidget {
                     foregroundColor: Colors.black87,
                     shape: const StadiumBorder(),
                   ),
-                  onPressed: w.onChat,
+                  onPressed: summary.onChat,
                   icon: const Icon(Icons.chat_bubble_outline, size: 18),
                   label: Text(l.productChat),
                 ),
               ),
-            if (w.onShare != null)
+            if (summary.onShare case final onShare?)
               action(
                 _CircleButton(
                   key: const ValueKey('profile-share'),
                   icon: Icons.ios_share,
                   tooltip: l.profShare,
-                  onPressed: w.onShare!,
+                  onPressed: onShare,
                 ),
               ),
             // Menu ⋮: báo cáo người dùng (không có ở trang của mình)
-            if (w.onReport != null) _MoreMenu(w: w, l: l),
+            if (summary.onReport != null) _MoreMenu(summary),
           ],
         ),
       ),
@@ -574,23 +540,23 @@ class _WideCard extends StatelessWidget {
 }
 
 class _RatingStat extends StatelessWidget {
-  const _RatingStat({required this.w, required this.theme, required this.l});
-  final SellerProfileSummary w;
-  final TextTheme theme;
-  final AppLocalizations l;
+  const _RatingStat(this.summary);
+  final SellerProfileSummary summary;
 
   @override
   Widget build(BuildContext context) {
-    final p = w.profile;
+    final p = summary.profile, l = AppLocalizations.of(context)!;
     return _HeaderStat(
       key: const ValueKey('profile-rating'),
-      onTap: w.onReviews,
+      onTap: summary.onReviews,
       value: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             p.ratingCount > 0 ? p.ratingAverage.toStringAsFixed(1) : '—',
-            style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 4),
           const Icon(Icons.star_rounded, color: AppColors.primary, size: 22),
@@ -604,78 +570,45 @@ class _RatingStat extends StatelessWidget {
 }
 
 class _TenureStat extends StatelessWidget {
-  const _TenureStat({required this.w, required this.theme, required this.l});
-  final SellerProfileSummary w;
-  final TextTheme theme;
-  final AppLocalizations l;
-
-  @override
-  Widget build(BuildContext context) => _HeaderStat(
-    key: const ValueKey('profile-tenure'),
-    onTap: w.onAbout,
-    value: Text(
-      profileTenure(l, w.profile.joined!),
-      style: theme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-    ),
-    label: l.profOnRestore,
-  );
-}
-
-class _FollowButton extends StatelessWidget {
-  const _FollowButton({required this.w, required this.l});
-  final SellerProfileSummary w;
-  final AppLocalizations l;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(44),
-      foregroundColor: Colors.black87,
-      shape: const StadiumBorder(),
-    ),
-    onPressed: w.onFollow,
-    icon: Icon(w.following ? Icons.check : Icons.add, size: 20),
-    label: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(w.following ? l.feedUnfollow : l.feedFollow, maxLines: 1),
-    ),
-  );
-}
-
-/// Nút Nhắn tin / Gọi trong thẻ (desktop có cả hai; điện thoại dùng thanh
-/// dưới đáy nên không truyền)
-class _ContactButtons extends StatelessWidget {
-  const _ContactButtons({
-    required this.w,
-    required this.l,
-    this.rightPadding = 0,
-  });
-  final SellerProfileSummary w;
-  final AppLocalizations l;
-  final double rightPadding;
+  const _TenureStat(this.summary);
+  final SellerProfileSummary summary;
 
   @override
   Widget build(BuildContext context) {
-    if (w.onChat == null) return const SizedBox.shrink();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(0, 8, rightPadding, 0),
-      child: Row(
-        children: [
-          if (w.onChat != null)
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.black87,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-                onPressed: w.onChat,
-                icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                label: Text(l.productChat),
-              ),
-            ),
-        ],
+    final l = AppLocalizations.of(context)!;
+    return _HeaderStat(
+      key: const ValueKey('profile-tenure'),
+      onTap: summary.onAbout,
+      value: Text(
+        profileTenure(l, summary.profile.joined!),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      label: l.profOnRestore,
+    );
+  }
+}
+
+class _FollowButton extends StatelessWidget {
+  const _FollowButton(this.summary);
+  final SellerProfileSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final following = summary.following;
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(44),
+        foregroundColor: Colors.black87,
+        shape: const StadiumBorder(),
+      ),
+      onPressed: summary.onFollow,
+      icon: Icon(following ? Icons.check : Icons.add, size: 20),
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(following ? l.feedUnfollow : l.feedFollow, maxLines: 1),
       ),
     );
   }
@@ -750,9 +683,8 @@ class _HeaderStat extends StatelessWidget {
 /// Nút ⋮ ở thẻ hồ sơ: báo cáo người dùng (không có ở trang của mình).
 /// Dùng chung cho thẻ ngang (desktop) và thẻ dọc (điện thoại).
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({required this.w, required this.l});
-  final SellerProfileSummary w;
-  final AppLocalizations l;
+  const _MoreMenu(this.summary);
+  final SellerProfileSummary summary;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -768,12 +700,12 @@ class _MoreMenu extends StatelessWidget {
       itemBuilder: (_) => [
         PopupMenuItem<void>(
           key: const ValueKey('profile-report'),
-          onTap: w.onReport,
+          onTap: summary.onReport,
           child: Row(
             children: [
               const Icon(AppIcons.report, size: 18, color: Colors.black87),
               const SizedBox(width: 10),
-              Text(l.reportUser),
+              Text(AppLocalizations.of(context)!.reportUser),
             ],
           ),
         ),

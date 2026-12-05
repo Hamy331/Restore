@@ -3,8 +3,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/core/utils/formatters/thousands_separator_input_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/widgets/trade_panel.dart'
-    show tradeErrorText;
+import 'package:restore/modules/chat/utils/chat_error_text.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import '../../../models/product_detail.dart';
 import 'product_chat_sheet.dart';

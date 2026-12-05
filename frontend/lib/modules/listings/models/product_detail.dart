@@ -30,6 +30,10 @@ class ProductDetail extends Equatable {
   /// Người xem chính là người đăng tin
   final bool isOwner;
 
+  /// Tin đã bán / không còn hiển thị trong lúc đang xem (tải lại bị 404),
+  /// null khi tin vẫn hiển thị
+  final ListingStatus? goneStatus;
+
   const ProductDetail({
     required this.listing,
     required this.seller,
@@ -42,10 +46,15 @@ class ProductDetail extends Equatable {
     this.sellerPlanTier,
     this.isFavorite = false,
     this.isOwner = false,
+    this.goneStatus,
   });
 
   /// Còn mua / trả giá / đổi được không
-  bool get isAvailable => listing.status == ListingStatus.available;
+  bool get isAvailable =>
+      goneStatus == null && listing.status == ListingStatus.available;
+
+  /// Trạng thái hiện tại của tin, kể cả khi tin vừa bị bán / ẩn lúc đang xem
+  ListingStatus get status => goneStatus ?? listing.status;
 
   /// Gửi được đề nghị: mọi tin có bán và có giá (tin chỉ trao đổi, đồ cho
   /// tặng thì không). Giá cố định: đề nghị là yêu cầu mua đúng giá đăng.
@@ -77,7 +86,8 @@ class ProductDetail extends Equatable {
     );
   }
 
-  ProductDetail copyWith({bool? isFavorite}) => ProductDetail(
+  ProductDetail copyWith({bool? isFavorite, ListingStatus? goneStatus}) =>
+      ProductDetail(
     listing: listing,
     seller: seller,
     category: category,
@@ -89,6 +99,7 @@ class ProductDetail extends Equatable {
     sellerPlanTier: sellerPlanTier,
     isFavorite: isFavorite ?? this.isFavorite,
     isOwner: isOwner,
+    goneStatus: goneStatus ?? this.goneStatus,
   );
 
   @override
@@ -104,5 +115,6 @@ class ProductDetail extends Equatable {
     sellerPlanTier,
     isFavorite,
     isOwner,
+    goneStatus,
   ];
 }

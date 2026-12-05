@@ -260,8 +260,7 @@ class ListingChipFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
     final active = filter.activeCount(defaults);
     final merged = _merged;
     final filterAttributes = attributes
@@ -300,7 +299,7 @@ class ListingChipFilterBar extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  t('Khu vực: ', 'Area: '),
+                  l.chipFilterAreaPrefix,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -386,7 +385,7 @@ class ListingChipFilterBar extends StatelessWidget {
               ),
             ),
           ListingBarChip(
-            label: t('Giá', 'Price'),
+            label: l.price,
             dropdown: true,
             selected: filter.hasPriceRange,
             onTap: _pickPrice,
@@ -433,7 +432,7 @@ class ListingChipFilterBar extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(right: 10),
                 child: Text(
-                  t('Khu vực:', 'Area:'),
+                  l.chipFilterAreaLabel,
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -454,11 +453,7 @@ class ListingChipFilterBar extends StatelessWidget {
                 selected: filter.provinceCode == code,
                 onPressed: (_) => _toggleProvince(name),
               ),
-            _AreaChip(
-              t('Xem thêm', 'More'),
-              selected: false,
-              onPressed: _pickArea,
-            ),
+            _AreaChip(l.chipFilterMore, selected: false, onPressed: _pickArea),
           ]),
         ],
       ],
@@ -600,8 +595,7 @@ class ListingSortRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Row(
@@ -625,9 +619,7 @@ class ListingSortRow extends StatelessWidget {
           ),
           const Spacer(),
           IconButton.outlined(
-            tooltip: grid
-                ? t('Xem dạng danh sách', 'List view')
-                : t('Xem dạng lưới', 'Grid view'),
+            tooltip: grid ? l.chipFilterListView : l.chipFilterGridView,
             onPressed: onGridToggle,
             style: IconButton.styleFrom(
               side: const BorderSide(color: AppColors.border),

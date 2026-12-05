@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/fake_chat_repository.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
 import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/conversation/live_chat_conversation_mobile_view.dart';
 
 const _listing = {
@@ -23,7 +23,7 @@ Map<String, dynamic> _message(String id, String text, [Map? result]) => {
   'listingPreview': {..._listing, 'offerResult': ?result},
 };
 
-class _ResultRepository extends MockChatRepository {
+class _ResultRepository extends FakeChatRepository {
   _ResultRepository(this.messages);
   final List<ChatMessage> messages;
 

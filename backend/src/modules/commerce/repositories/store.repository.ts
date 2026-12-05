@@ -42,8 +42,6 @@ export async function decidePendingOrder(tx: Db, id: string, status: 'CONFIRMED'
   return (await tx.storeOrder.updateMany({ where: { id, status: 'PENDING' }, data: { status, decidedAt } })).count;
 }
 
-export const findSubscription = (tx: Db, userId: string) => tx.storeSubscription.findUnique({ where: { userId } });
-
 export const upsertSubscription = (tx: Db, userId: string, data: { packageId: string; periodMonths: number; startsAt: Date; endsAt: Date }) =>
   tx.storeSubscription.upsert({
     where: { userId },

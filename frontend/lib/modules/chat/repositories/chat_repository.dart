@@ -1,17 +1,29 @@
 import 'dart:async';
-import 'chat_realtime.dart';
-export 'chat_realtime.dart' show ChatEvent;
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:restore/core/network/media_url.dart';
+
 import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
-import '../models/chat_models.dart';
+import 'package:restore/core/network/media_url.dart';
+import 'package:restore/data/models/enums/listing_status.dart';
 
-/// Nguồn dữ liệu tin nhắn
+import '../models/chat_models.dart';
+import 'chat_realtime.dart';
+
+export 'chat_realtime.dart' show ChatEvent;
+
+/// Số tin mỗi trang server trả về: trang đủ [chatPageSize] tin nghĩa là còn
+/// tin cũ hơn.
+const chatPageSize = 30;
+
+/// Id tạm của tin đang gửi, để ghép với tin server trả về
 String newChatClientId() =>
     '${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 30)}';
 
+/// Thao tác của một bên với đề nghị giá đang chờ
+enum OfferAction { accept, reject, cancel }
+
+/// Nguồn dữ liệu tin nhắn
 abstract class ChatRepository {
   /// Tổng số tin nhắn chưa đọc của người dùng, hiện trên thanh điều hướng
   Future<int> getUnreadCount();
@@ -34,79 +46,6 @@ abstract class ChatRepository {
   /// Tên sự kiện realtime (`message`, `presence`…); huỷ lắng nghe sẽ đóng
   /// kết nối.
   Stream<ChatEvent> events();
-}
-
-/// Dữ liệu mẫu, khớp với danh sách cuộc trò chuyện mẫu ở MessagesView
-class MockChatRepository implements ChatRepository {
-  MockChatRepository({this.latency = const Duration(milliseconds: 300)});
-
-  final Duration latency;
-  static const _selfId = 'mock-user';
-  final _other = const ChatPerson(id: 'u1', fullName: 'Minh Anh');
-  late final List<ChatMessage> _messages = [
-    ChatMessage(
-      id: 'm1',
-      senderId: 'u1',
-      text: 'Máy còn bảo hành không bạn?',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 5)),
-    ),
-  ];
-
-  ChatConversation get _conversation => ChatConversation(
-    id: 'c1',
-    otherUser: _other,
-    unreadCount: 0,
-    lastMessage: _messages.last,
-  );
-
-  @override
-  Future<int> getUnreadCount() async {
-    await Future<void>.delayed(latency);
-    return 3;
-  }
-
-  @override
-  Future<String> currentUserId() async => _selfId;
-
-  @override
-  Future<String> startConversation(String recipientId) async => 'c1';
-
-  @override
-  Future<List<ChatConversation>> listConversations() async => [_conversation];
-
-  @override
-  Future<ChatConversation> getConversation(String id) async => _conversation;
-
-  @override
-  Future<List<ChatMessage>> getMessages(
-    String id, {
-    int? before,
-    int? after,
-  }) async => before == null && after == null ? List.of(_messages) : [];
-
-  @override
-  Future<ChatMessage> sendMessage(
-    String id,
-    String clientId,
-    String text, {
-    String? listingId,
-    int? offerPrice,
-  }) async {
-    final message = ChatMessage(
-      id: clientId,
-      senderId: _selfId,
-      text: text,
-      createdAt: DateTime.now(),
-    );
-    _messages.add(message);
-    return message;
-  }
-
-  @override
-  Future<void> markRead(String id, {int? through}) async {}
-
-  @override
-  Stream<ChatEvent> events() => const Stream.empty();
 }
 
 class ApiChatRepository implements ChatRepository {
@@ -276,6 +215,39 @@ class ApiChatRepository implements ChatRepository {
         if (hidden != null) 'hidden': hidden,
         if (blocked != null) 'blocked': blocked,
       },
+    );
+  }
+
+  /// [contextId]: hội thoại về tin đang thương lượng
+  Future<void> respondToOffer(
+    String contextId,
+    String offerId,
+    OfferAction action,
+  ) async {
+    await _apiClient.dio.post(
+      '/conversations/${Uri.encodeComponent(contextId)}/offers/${Uri.encodeComponent(offerId)}',
+      data: {'action': action.name},
+    );
+  }
+
+  /// Người bán đổi trạng thái tin ngay trong hội thoại (VD: đánh dấu đã bán)
+  Future<void> setListingStatus(String contextId, ListingStatus status) async {
+    await _apiClient.dio.post(
+      '/conversations/${Uri.encodeComponent(contextId)}/listing-status',
+      data: {'status': status.apiValue},
+    );
+  }
+
+  /// Gửi hoặc sửa đánh giá sau khi hai bên đã thống nhất giá
+  Future<void> submitReview(
+    String contextId, {
+    required int stars,
+    required List<String> tags,
+    required String comment,
+  }) async {
+    await _apiClient.dio.post(
+      '/conversations/${Uri.encodeComponent(contextId)}/review',
+      data: {'stars': stars, 'tags': tags, 'comment': comment},
     );
   }
 }

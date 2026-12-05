@@ -22,6 +22,8 @@ type Poster = {
   rejectNote: string | null;
   reviewedAt: string | null;
   createdAt: string;
+  /** Gửi kèm khi duyệt / từ chối: Đối tác sửa poster sau khi tải thì backend trả 409 ADMIN_STALE */
+  updatedAt: string;
   listing: { id: string; title: string; image: string | null; available: boolean } | null;
   partner: {
     id: string;
@@ -77,7 +79,10 @@ export function PartnerPosters({ session }: { session: Session }) {
     if (busy) return;
     setBusy(poster.id);
     try {
-      await session.call(`/admin/partner-posters/${encodeURIComponent(poster.id)}/${action}`, {});
+      await session.call(
+        `/admin/partner-posters/${encodeURIComponent(poster.id)}/${action}`,
+        action === 'approve' ? { updatedAt: poster.updatedAt } : {},
+      );
       message.success(action === 'approve' ? 'Đã duyệt poster, Đối tác sẽ nhận được thông báo.' : 'Đã gỡ poster.');
     } catch (err) {
       message.error(errorText(err));
@@ -96,6 +101,7 @@ export function PartnerPosters({ session }: { session: Session }) {
       await session.call(`/admin/partner-posters/${encodeURIComponent(rejecting.id)}/reject`, {
         reason: values.reason,
         ...(note ? { note } : {}),
+        updatedAt: rejecting.updatedAt,
       });
       message.success('Đã từ chối poster và hoàn xu, Đối tác sẽ nhận được lý do.');
       setRejecting(undefined);

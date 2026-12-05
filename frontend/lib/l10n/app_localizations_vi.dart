@@ -119,6 +119,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get messagesSearchHint => 'Tìm kiếm cuộc trò chuyện…';
 
   @override
+  String get messagesSearchByName => 'Tìm theo tên';
+
+  @override
   String get messagesSearchEmpty => 'Không tìm thấy cuộc trò chuyện phù hợp.';
 
   @override
@@ -5732,4 +5735,340 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accEmptySold => 'Chưa có tin đã bán';
+
+  @override
+  String get accDesktopSelling => 'Bán hàng';
+
+  @override
+  String get accDesktopPromotionsPartners => 'Quảng bá & Đối tác';
+
+  @override
+  String get accDesktopPromotions => 'Quảng bá tin';
+
+  @override
+  String get accDesktopWalletPlan => 'Ví & gói';
+
+  @override
+  String get accDesktopFollowingSaved => 'Theo dõi & tin đã lưu';
+
+  @override
+  String get accDesktopSubtitle =>
+      'Quản lý hồ sơ, tin đăng và bài viết của bạn';
+
+  @override
+  String get editProfileCoverProOnlyTitle =>
+      'Ảnh bìa dành cho người bán Professional';
+
+  @override
+  String get editProfileCoverProOnlyBody =>
+      'Tài khoản thường dùng bìa mặc định. Chuyển sang Professional để đặt ảnh bìa riêng.';
+
+  @override
+  String get editProfileAddPhone => 'Thêm số điện thoại';
+
+  @override
+  String get editProfilePhoneVerifiedCaption =>
+      'Người mua gọi cho bạn qua số này khi bạn có tin đang bán.';
+
+  @override
+  String get editProfilePhoneUnverifiedCaption =>
+      'Chưa xác minh. Xác minh để nhận huy hiệu đã xác minh.';
+
+  @override
+  String get editProfileUpdate => 'Cập nhật';
+
+  @override
+  String get editProfileVerify => 'Xác minh';
+
+  @override
+  String editProfileEmailChanged(String email) {
+    return 'Đã đổi email thành $email';
+  }
+
+  @override
+  String get editProfileProfessionalSellersOnly =>
+      'Chỉ dành cho người bán Professional';
+
+  @override
+  String get editProfileAccountCaption => 'Hiện trên hồ sơ công khai của bạn';
+
+  @override
+  String get editProfilePublicProfile => 'Hồ sơ công khai';
+
+  @override
+  String get editProfilePrivateDetails => 'Thông tin riêng tư';
+
+  @override
+  String get editProfilePrivateCaption => 'Chỉ mình bạn thấy';
+
+  @override
+  String get editProfileEmailCaption =>
+      'Dùng để đăng nhập. Đổi email cần mã xác nhận gửi tới email mới.';
+
+  @override
+  String get commonActionFailed =>
+      'Không thực hiện được lúc này. Vui lòng thử lại.';
+
+  @override
+  String get emailChangeEnterValidEmail => 'Email chưa đúng định dạng.';
+
+  @override
+  String get emailChangeCodeLength => 'Mã OTP phải gồm đúng 6 chữ số.';
+
+  @override
+  String get emailChangeTitle => 'Đổi email';
+
+  @override
+  String emailChangeCodeSent(String email) {
+    return 'Nhập mã 6 số vừa gửi tới $email. Mã hết hạn sau 5 phút.';
+  }
+
+  @override
+  String get emailChangeIntro =>
+      'Mã xác nhận sẽ được gửi tới email mới. Email chỉ đổi khi bạn nhập đúng mã.';
+
+  @override
+  String get emailChangeNewEmail => 'Email mới';
+
+  @override
+  String get emailChangeCurrentPassword => 'Mật khẩu hiện tại';
+
+  @override
+  String get commonConfirm => 'Xác nhận';
+
+  @override
+  String get emailChangeSendCode => 'Gửi mã';
+
+  @override
+  String get emailChangeUseAnotherEmail => 'Đổi email khác';
+
+  @override
+  String commonResendIn(int seconds) {
+    return 'Gửi lại mã sau ${seconds}s';
+  }
+
+  @override
+  String get commonResendCode => 'Gửi lại mã';
+
+  @override
+  String get phoneVerifyErrInvalidPhone =>
+      'Số điện thoại không nhận được mã. Kiểm tra lại số.';
+
+  @override
+  String get phoneVerifyErrTooMany =>
+      'Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau.';
+
+  @override
+  String get phoneVerifyErrWrongCode => 'Mã không đúng. Kiểm tra lại tin nhắn.';
+
+  @override
+  String get phoneVerifyErrExpired => 'Mã đã hết hạn. Bấm Gửi lại mã.';
+
+  @override
+  String get phoneVerifyErrUnavailable =>
+      'Thiết bị này chưa hỗ trợ xác minh. Hãy xác minh trên điện thoại Android hoặc trang web.';
+
+  @override
+  String get phoneVerifyErrTimeout =>
+      'Quá lâu chưa gửi được mã. Vui lòng thử lại.';
+
+  @override
+  String get phoneVerifyErrNotAuthorized =>
+      'Ứng dụng chưa được cấp quyền gửi mã. Vui lòng thử lại sau.';
+
+  @override
+  String get phoneVerifyErrSendFailed =>
+      'Không gửi được mã lúc này. Vui lòng thử lại.';
+
+  @override
+  String get phoneVerifyErrInvalidNumber =>
+      'Số điện thoại không hợp lệ (VD 901 234 567).';
+
+  @override
+  String get phoneVerifyCodeLength => 'Mã gồm đúng 6 chữ số.';
+
+  @override
+  String get phoneVerifyAddMobileNumber => 'Thêm số điện thoại';
+
+  @override
+  String get phoneVerifyUpdateMobileNumber => 'Cập nhật số điện thoại';
+
+  @override
+  String get phoneVerifyMobileNumber => 'Số điện thoại';
+
+  @override
+  String get phoneVerifyReceiveOtpThrough => 'Nhận mã OTP qua';
+
+  @override
+  String phoneVerifyCodeSent(String phone) {
+    return 'Mã 6 số đã gửi tới $phone.';
+  }
+
+  @override
+  String get phoneVerifyUseAnotherNumber => 'Đổi số khác';
+
+  @override
+  String get phoneVerifyGetVerificationCode => 'Nhận mã xác minh';
+
+  @override
+  String get phoneVerifySmsConsent =>
+      'Khi bấm \"Nhận mã xác minh\", bạn đồng ý để RoundStore gửi tin nhắn SMS chứa mã xác minh tới số này.';
+
+  @override
+  String get phoneVerifyRecaptchaNotice =>
+      ' Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.';
+
+  @override
+  String get authDesktopNeedHelp => 'Cần trợ giúp?';
+
+  @override
+  String get authDesktopTagline => 'Đồ cũ còn giá trị, trao tay dễ dàng';
+
+  @override
+  String get authDesktopSubtitle =>
+      'Mua bán, trao đổi đồ đã qua sử dụng quanh bạn';
+
+  @override
+  String get feedsDesktopShareWithCommunity => 'Chia sẻ với cộng đồng';
+
+  @override
+  String get feedsDesktopShareHint =>
+      'Khoe món đồ mới mua, hỏi kinh nghiệm hoặc rao nhanh món muốn bán.';
+
+  @override
+  String get feedsDesktopWritePost => 'Viết bài';
+
+  @override
+  String get feedsDesktopPostListing => 'Đăng tin bán';
+
+  @override
+  String get commonSaved => 'Tin đã lưu';
+
+  @override
+  String get productDetailShare => 'Chia sẻ:';
+
+  @override
+  String get productDetailCopyLink => 'Sao chép liên kết';
+
+  @override
+  String get productDetailShareListing => 'Chia sẻ tin đăng';
+
+  @override
+  String get productDetailListingLinkCopied => 'Đã sao chép liên kết tin đăng';
+
+  @override
+  String get notifPanelViewAll => 'Xem tất cả';
+
+  @override
+  String get policiesSubtitle =>
+      'Quy định trả giá, đánh giá và mua bán an toàn trên RoundStore.';
+
+  @override
+  String get policiesEffective => 'Hiệu lực từ';
+
+  @override
+  String get policiesHelpPrompt =>
+      'Còn thắc mắc hoặc muốn khiếu nại một quyết định kiểm duyệt?';
+
+  @override
+  String get commonHelpCentre => 'Trung tâm trợ giúp';
+
+  @override
+  String chatDockUnread(int count) {
+    return '($count chưa đọc)';
+  }
+
+  @override
+  String get chatDockOpenMessagesPage => 'Mở trang Tin nhắn';
+
+  @override
+  String get chatDockMinimize => 'Thu nhỏ';
+
+  @override
+  String get chatDockWelcome => 'Chào mừng đến Tin nhắn RoundStore';
+
+  @override
+  String get footerCustomerService => 'Chăm sóc khách hàng';
+
+  @override
+  String get footerTradingSafely => 'Mua bán an toàn';
+
+  @override
+  String get footerPolicies => 'Chính sách';
+
+  @override
+  String get footerOfferRules => 'Quy định trả giá';
+
+  @override
+  String get footerReviewPolicy => 'Chính sách đánh giá';
+
+  @override
+  String get footerReporting => 'Báo cáo và kiểm duyệt';
+
+  @override
+  String get footerAboutRoundstore => 'Về RoundStore';
+
+  @override
+  String get footerMembership => 'Gói thành viên';
+
+  @override
+  String get footerPayment => 'Thanh toán';
+
+  @override
+  String get footerCoins => 'Xu';
+
+  @override
+  String get footerFollowUs => 'Theo dõi';
+
+  @override
+  String get footerGetApp => 'Tải ứng dụng RoundStore';
+
+  @override
+  String get footerCopyright => '© 2026 RoundStore. Mua bán, trao đổi đồ cũ.';
+
+  @override
+  String get headerSearch => 'Tìm';
+
+  @override
+  String get areaFilterLoadError =>
+      'Chưa tải được vị trí của khu vực này, thử lại sau.';
+
+  @override
+  String get areaFilterChooseProvince => 'Chọn tỉnh thành';
+
+  @override
+  String get areaFilterProvinceNoun => 'tỉnh thành';
+
+  @override
+  String get areaFilterChooseWard => 'Chọn phường, xã';
+
+  @override
+  String get areaFilterWardNoun => 'phường, xã';
+
+  @override
+  String get areaFilterSearchNear => 'Tìm kiếm quanh bạn';
+
+  @override
+  String get areaFilterUseMyCurrentLocation => 'Dùng vị trí hiện tại của bạn';
+
+  @override
+  String get areaFilterSearchByArea => 'Tìm theo khu vực';
+
+  @override
+  String get areaFilterCouldNotLoad => 'Không tải được danh sách';
+
+  @override
+  String get chipFilterAreaPrefix => 'Khu vực: ';
+
+  @override
+  String get chipFilterAreaLabel => 'Khu vực:';
+
+  @override
+  String get chipFilterMore => 'Xem thêm';
+
+  @override
+  String get chipFilterListView => 'Xem dạng danh sách';
+
+  @override
+  String get chipFilterGridView => 'Xem dạng lưới';
 }

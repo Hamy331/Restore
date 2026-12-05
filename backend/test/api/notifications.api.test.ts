@@ -294,8 +294,10 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   // 2.10 poster Đối tác được duyệt / bị từ chối (từ chối thì báo số xu đã hoàn)
   const poster = (title: string) => prisma.partnerPoster.create({ data: { userId: 'user-buyer', title, imageUrl: '/api/v1/media/posters/p.jpg',
     startsAt: new Date(Date.now() + DAY), endsAt: new Date(Date.now() + 8 * DAY), days: 7, priceCredits: 0 } });
-  await posters.approvePoster('user-admin', (await poster('Sale cuối tuần')).id);
-  await posters.rejectPoster('user-admin', (await poster('Xả kho')).id, { reason: 'TOO_MUCH_TEXT', note: 'Bớt chữ' });
+  const toApprove = await poster('Sale cuối tuần');
+  await posters.approvePoster('user-admin', toApprove.id, { updatedAt: toApprove.updatedAt });
+  const toReject = await poster('Xả kho');
+  await posters.rejectPoster('user-admin', toReject.id, { reason: 'TOO_MUCH_TEXT', note: 'Bớt chữ', updatedAt: toReject.updatedAt });
   const posterApproved = await of('user-buyer', 'POSTER_APPROVED');
   const posterRejected = await of('user-buyer', 'POSTER_REJECTED');
   assert.deepEqual([posterApproved.length, posterApproved[0].link], [1, '/partner-posters']);

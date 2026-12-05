@@ -154,10 +154,27 @@ function toAdminDto({ user, ...application }: AdminApplicationRecord, now: Date)
 }
 
 /** Hồ sơ cho trang admin (100 hồ sơ), chờ duyệt thì gửi lâu nhất trước: { pendingCount, items } */
+/**
+ * Lọc theo trạng thái thực tế như partnerState: hồ sơ APPROVED mà Professional hết hạn quá PARTNER_GRACE_DAYS ngày
+ * (hoặc chưa từng có) nằm ở tab EXPIRED; trong hạn gia hạn (SUSPENDED) vẫn ở tab APPROVED.
+ */
+function adminStatusWhere(status: PartnerStatus | 'ALL', now: Date): Prisma.PartnerApplicationWhereInput {
+  if (status !== 'APPROVED' && status !== 'EXPIRED') return status === 'ALL' ? {} : { status };
+  const cutoff = new Date(now.getTime() - PARTNER_GRACE_DAYS * DAY);
+  if (status === 'APPROVED') return { status, user: { professionalSubscription: { is: { paidUntil: { gte: cutoff } } } } };
+  const lapsed = {
+    OR: [
+      { professionalSubscription: { is: null } },
+      { professionalSubscription: { is: { OR: [{ paidUntil: null }, { paidUntil: { lt: cutoff } }] } } },
+    ],
+  };
+  return { OR: [{ status }, { status: 'APPROVED', user: lapsed }] };
+}
+
 export async function adminListApplications(status: PartnerStatus | 'ALL', now = new Date()) {
   const [items, pendingCount] = await Promise.all([
     prisma.partnerApplication.findMany({
-      where: status === 'ALL' ? {} : { status },
+      where: adminStatusWhere(status, now),
       select: adminSelect,
       orderBy: status === 'PENDING' ? [{ submittedAt: 'asc' }, { id: 'asc' }] : [{ submittedAt: 'desc' }, { id: 'asc' }],
       take: 100,

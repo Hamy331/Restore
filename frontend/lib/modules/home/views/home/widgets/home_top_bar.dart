@@ -32,7 +32,7 @@ class HomeTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     // Nền trắng: icon thanh trạng thái màu tối
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -88,7 +88,7 @@ class HomeTopBar extends StatelessWidget {
               ),
               HomeHeaderIconButton(
                 icon: AppIcons.favorite,
-                tooltip: vi ? 'Tin đã lưu' : 'Saved',
+                tooltip: l.commonSaved,
                 onTap: onSavedTap,
               ),
               HomeNotificationButton(

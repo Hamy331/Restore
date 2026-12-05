@@ -46,7 +46,10 @@ const _disabled = {
 
 void main() {
   setUp(() => AiFeatures.flags.value = const AiFeatureFlags());
-  tearDown(() {
+  tearDown(() async {
+    // markDisabled tải lại công tắc mà không chờ: đợi nó xong để không ghi đè
+    // công tắc của test sau
+    await pumpEventQueue();
     AiFeatures.testDio = null;
     AiFeatures.flags.value = const AiFeatureFlags();
   });

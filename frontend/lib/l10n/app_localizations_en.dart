@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesSearchHint => 'Search conversations…';
 
   @override
+  String get messagesSearchByName => 'Search by name';
+
+  @override
   String get messagesSearchEmpty => 'No matching conversations found.';
 
   @override
@@ -5888,4 +5891,339 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accEmptySold => 'No sold listings';
+
+  @override
+  String get accDesktopSelling => 'Selling';
+
+  @override
+  String get accDesktopPromotionsPartners => 'Promotions & partners';
+
+  @override
+  String get accDesktopPromotions => 'Promotions';
+
+  @override
+  String get accDesktopWalletPlan => 'Wallet & plan';
+
+  @override
+  String get accDesktopFollowingSaved => 'Following & saved listings';
+
+  @override
+  String get accDesktopSubtitle => 'Manage your profile, listings and posts';
+
+  @override
+  String get editProfileCoverProOnlyTitle =>
+      'Cover photos are for Professional sellers';
+
+  @override
+  String get editProfileCoverProOnlyBody =>
+      'Regular accounts use the default cover. Go Professional to set your own.';
+
+  @override
+  String get editProfileAddPhone => 'Add number';
+
+  @override
+  String get editProfilePhoneVerifiedCaption =>
+      'Buyers can call you on this number while you have listings for sale.';
+
+  @override
+  String get editProfilePhoneUnverifiedCaption =>
+      'Not verified. Verify to get the verified badge.';
+
+  @override
+  String get editProfileUpdate => 'Update';
+
+  @override
+  String get editProfileVerify => 'Verify';
+
+  @override
+  String editProfileEmailChanged(String email) {
+    return 'Email changed to $email';
+  }
+
+  @override
+  String get editProfileProfessionalSellersOnly => 'Professional sellers only';
+
+  @override
+  String get editProfileAccountCaption =>
+      'This info appears on your public profile';
+
+  @override
+  String get editProfilePublicProfile => 'Public profile';
+
+  @override
+  String get editProfilePrivateDetails => 'Private details';
+
+  @override
+  String get editProfilePrivateCaption => 'Only you can see this';
+
+  @override
+  String get editProfileEmailCaption =>
+      'Used to sign in. Changing it needs a code sent to the new email.';
+
+  @override
+  String get commonActionFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get emailChangeEnterValidEmail => 'Enter a valid email.';
+
+  @override
+  String get emailChangeCodeLength => 'The code has 6 digits.';
+
+  @override
+  String get emailChangeTitle => 'Change email';
+
+  @override
+  String emailChangeCodeSent(String email) {
+    return 'Enter the 6-digit code sent to $email. It expires in 5 minutes.';
+  }
+
+  @override
+  String get emailChangeIntro =>
+      'We will send a code to the new email. It changes only after you enter the code.';
+
+  @override
+  String get emailChangeNewEmail => 'New email';
+
+  @override
+  String get emailChangeCurrentPassword => 'Current password';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get emailChangeSendCode => 'Send code';
+
+  @override
+  String get emailChangeUseAnotherEmail => 'Use another email';
+
+  @override
+  String commonResendIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get commonResendCode => 'Resend code';
+
+  @override
+  String get phoneVerifyErrInvalidPhone =>
+      'This number cannot receive a code. Check the number.';
+
+  @override
+  String get phoneVerifyErrTooMany =>
+      'Too many attempts. Please try again later.';
+
+  @override
+  String get phoneVerifyErrWrongCode => 'Wrong code. Check the message again.';
+
+  @override
+  String get phoneVerifyErrExpired => 'The code expired. Tap Resend code.';
+
+  @override
+  String get phoneVerifyErrUnavailable =>
+      'Verification is not available here. Use the Android app or the website.';
+
+  @override
+  String get phoneVerifyErrTimeout =>
+      'Sending the code took too long. Please try again.';
+
+  @override
+  String get phoneVerifyErrNotAuthorized =>
+      'The app is not allowed to send codes yet. Please try again later.';
+
+  @override
+  String get phoneVerifyErrSendFailed =>
+      'Could not send the code. Please try again.';
+
+  @override
+  String get phoneVerifyErrInvalidNumber =>
+      'Invalid mobile number (e.g. 901 234 567).';
+
+  @override
+  String get phoneVerifyCodeLength => 'The code has 6 digits.';
+
+  @override
+  String get phoneVerifyAddMobileNumber => 'Add mobile number';
+
+  @override
+  String get phoneVerifyUpdateMobileNumber => 'Update mobile number';
+
+  @override
+  String get phoneVerifyMobileNumber => 'Mobile number';
+
+  @override
+  String get phoneVerifyReceiveOtpThrough => 'Receive OTP through';
+
+  @override
+  String phoneVerifyCodeSent(String phone) {
+    return 'We sent a 6-digit code to $phone.';
+  }
+
+  @override
+  String get phoneVerifyUseAnotherNumber => 'Use another number';
+
+  @override
+  String get phoneVerifyGetVerificationCode => 'Get verification code';
+
+  @override
+  String get phoneVerifySmsConsent =>
+      'By tapping \"Get verification code\", you allow RoundStore to send you an SMS message for verification.';
+
+  @override
+  String get phoneVerifyRecaptchaNotice =>
+      ' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.';
+
+  @override
+  String get authDesktopNeedHelp => 'Need help?';
+
+  @override
+  String get authDesktopTagline => 'Pre-loved items, easily passed on';
+
+  @override
+  String get authDesktopSubtitle =>
+      'Buy, sell and swap second-hand items near you';
+
+  @override
+  String get feedsDesktopShareWithCommunity => 'Share with the community';
+
+  @override
+  String get feedsDesktopShareHint =>
+      'Show off a find, ask for tips or tease something for sale.';
+
+  @override
+  String get feedsDesktopWritePost => 'Write a post';
+
+  @override
+  String get feedsDesktopPostListing => 'Post a listing';
+
+  @override
+  String get commonSaved => 'Saved';
+
+  @override
+  String get productDetailShare => 'Share:';
+
+  @override
+  String get productDetailCopyLink => 'Copy link';
+
+  @override
+  String get productDetailShareListing => 'Share listing';
+
+  @override
+  String get productDetailListingLinkCopied => 'Listing link copied';
+
+  @override
+  String get notifPanelViewAll => 'View all';
+
+  @override
+  String get policiesSubtitle =>
+      'How offers, reviews and safe trading work on RoundStore.';
+
+  @override
+  String get policiesEffective => 'Effective';
+
+  @override
+  String get policiesHelpPrompt =>
+      'Questions, or want to appeal a moderation decision?';
+
+  @override
+  String get commonHelpCentre => 'Help centre';
+
+  @override
+  String chatDockUnread(int count) {
+    return '($count unread)';
+  }
+
+  @override
+  String get chatDockOpenMessagesPage => 'Open messages page';
+
+  @override
+  String get chatDockMinimize => 'Minimize';
+
+  @override
+  String get chatDockWelcome => 'Welcome to RoundStore chat';
+
+  @override
+  String get footerCustomerService => 'Customer service';
+
+  @override
+  String get footerTradingSafely => 'Trading safely';
+
+  @override
+  String get footerPolicies => 'Policies';
+
+  @override
+  String get footerOfferRules => 'Offer rules';
+
+  @override
+  String get footerReviewPolicy => 'Review policy';
+
+  @override
+  String get footerReporting => 'Reporting';
+
+  @override
+  String get footerAboutRoundstore => 'About RoundStore';
+
+  @override
+  String get footerMembership => 'Membership';
+
+  @override
+  String get footerPayment => 'Payment';
+
+  @override
+  String get footerCoins => 'Coins';
+
+  @override
+  String get footerFollowUs => 'Follow us';
+
+  @override
+  String get footerGetApp => 'Get the app';
+
+  @override
+  String get footerCopyright =>
+      '© 2026 RoundStore. Buy, sell and swap pre-loved items.';
+
+  @override
+  String get headerSearch => 'Search';
+
+  @override
+  String get areaFilterLoadError =>
+      'Could not load this area, please try again.';
+
+  @override
+  String get areaFilterChooseProvince => 'Choose a province';
+
+  @override
+  String get areaFilterProvinceNoun => 'province';
+
+  @override
+  String get areaFilterChooseWard => 'Choose a ward';
+
+  @override
+  String get areaFilterWardNoun => 'ward';
+
+  @override
+  String get areaFilterSearchNear => 'Search near you';
+
+  @override
+  String get areaFilterUseMyCurrentLocation => 'Use my current location';
+
+  @override
+  String get areaFilterSearchByArea => 'Search by area';
+
+  @override
+  String get areaFilterCouldNotLoad => 'Could not load';
+
+  @override
+  String get chipFilterAreaPrefix => 'Area: ';
+
+  @override
+  String get chipFilterAreaLabel => 'Area:';
+
+  @override
+  String get chipFilterMore => 'More';
+
+  @override
+  String get chipFilterListView => 'List view';
+
+  @override
+  String get chipFilterGridView => 'Grid view';
 }

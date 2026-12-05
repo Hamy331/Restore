@@ -174,24 +174,30 @@ export async function updateListing(ownerId: string, id: string, data: ListingIn
       });
       return listingRepository.findSelected(tx, id);
     }
-    await assertPublishable(tx, data);
-    // Sửa tin không đổi thời gian hiển thị đã chọn / đã trả; muốn thêm ngày thì gia hạn
-    data.displayDays = current.displayDays;
-    data.startsAt = current.startsAt;
+    const category = await assertPublishable(tx, data);
     if (current.paidCredits > 0 && categoryChanged) {
       throw new AppError(409, 'CATEGORY_LOCKED', 'Tin đã trả xu không đổi được chuyên mục.', 'categoryId');
     }
+    const now = new Date();
+    // Tin bị từ chối đã được hoàn hết xu đang giữ: gửi lại mà bắt đầu kỳ hiển thị mới thì chọn lại thời gian
+    // hiển thị và trả lại ngày mua thêm như đăng mới. Tin chờ duyệt (xu vẫn giữ) và tin bị gỡ còn hạn (duyệt lại
+    // giữ hạn cũ) không đổi thời gian đã chọn; muốn thêm ngày thì gia hạn.
+    const resubmit = current.status === ListingStatus.REJECTED && !(current.expiresAt && !isExpired(current.expiresAt, now));
+    const display = resubmit ? await resolveDisplay(tx, ownerId, now, category, data) : null;
+    data.displayDays = display ? display.displayDays : current.displayDays;
+    data.startsAt = display ? display.startsAt : current.startsAt;
     let price = 0;
     if (current.paidCredits === 0 && (categoryChanged || !COUNTED_STATUSES.includes(current.status))) {
-      price = await assertPostingSlot(tx, ownerId, new Date(), {
+      price = await assertPostingSlot(tx, ownerId, now, {
         categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, daily: false, payWithCredits, excludeId: id,
       });
     }
     await updateOwnedListing(tx, id, ownerId, current.status, {
       ...data, status: ListingStatus.PENDING, reviewReason: null, ...(price > 0 && { paidCredits: price }),
+      ...(display && { paidDays: display.paidDays }),
       flagged: isFlagged(data.title, data.description),
     });
-    await chargeListing(tx, ownerId, id, price, data.title);
+    await chargeListing(tx, ownerId, id, price, data.title, display ?? undefined);
     return listingRepository.findSelected(tx, id);
   });
   return toOwnerListingDto(listing);
@@ -337,10 +343,10 @@ export async function viewListing(viewer: Viewer, id: string, { refresh = false 
     listingRepository.findVisible(id),
     userId && !refresh ? listingRepository.viewedToday(userId, id) : refresh,
   ]);
-  if (!listing) throw new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.');
+  if (!listing) throw await listingGone(id);
   const skipCount = refresh || seenToday || hasPermission(viewer?.role, PERMISSION.LISTING_MODERATE);
   const views = await listingRepository.incrementViewCount(id, skipCount, userId ?? '');
-  if (!views.length) throw new AppError(404, 'LISTING_NOT_FOUND', 'Tin không còn hiển thị.');
+  if (!views.length) throw await listingGone(id);
   listing.viewCount = views[0]!.viewCount;
   if (userId && userId !== listing.ownerId && !refresh) void recordRecentView(userId, id);
   const [seller, category, sellerActiveListings, favorite] = await listingRepository.findDetailExtras(
@@ -361,6 +367,18 @@ export async function viewListing(viewer: Viewer, id: string, { refresh = false 
     isOwner: viewer?.userId === listing.ownerId,
   };
 }
+
+/**
+ * 404 của trang chi tiết. Tin còn tồn tại thì kèm details.status (RESERVED / SOLD / EXCHANGED, còn lại HIDDEN)
+ * để trang đang mở báo người mua là tin đã có người giữ, đã bán hoặc không còn hiển thị.
+ */
+async function listingGone(id: string) {
+  const row = await listingRepository.findStatus(id);
+  const status = row && (GONE_SHOWN.includes(row.status) ? row.status : ListingStatus.HIDDEN);
+  return new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.', undefined, status ? { status } : undefined);
+}
+
+const GONE_SHOWN: readonly ListingStatus[] = [ListingStatus.RESERVED, ListingStatus.SOLD, ListingStatus.EXCHANGED];
 
 /** Đổi mã số ngắn trong URL thành mã tin (UUID); tin không tồn tại thì 404 */
 export async function resolveShortId(shortId: number) {

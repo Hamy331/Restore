@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/fake_chat_repository.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/chat/bloc/conversations/conversations_cubit.dart';
 import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_mobile_view.dart';
 
-class _SearchRepository extends MockChatRepository {
+class _SearchRepository extends FakeChatRepository {
   bool fail = false;
 
   @override
