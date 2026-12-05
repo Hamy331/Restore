@@ -5435,7 +5435,7 @@ abstract class AppLocalizations {
   /// No description provided for @spNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Galaxy Week up to 20% off'**
+  /// **'e.g. Phone week up to 20% off'**
   String get spNameHint;
 
   /// No description provided for @spNameHelper.

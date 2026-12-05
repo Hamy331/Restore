@@ -206,7 +206,7 @@ class MockPartnerPosterRepository implements PartnerPosterRepository {
     return [
       PartnerPoster(
         id: 'poster-running',
-        title: 'Galaxy Week giảm tới 20%',
+        title: 'Tuần lễ điện thoại giảm tới 20%',
         imageUrl: 'assets/images/banners/shop-samsung.jpg',
         state: PartnerPosterState.running,
         startsAt: now.subtract(const Duration(days: 2)),

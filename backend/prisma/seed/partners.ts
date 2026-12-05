@@ -62,11 +62,11 @@ export type SeedProSeller = {
 export const PARTNERS: SeedPartner[] = [
   // Điện thoại, đồ điện tử
   {
-    key: 'samsung', name: 'Samsung Official Store', username: 'samsungstore',
+    key: 'samsung', name: 'Sao Việt Mobile', username: 'saovietmobile',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 320,
-    description: 'Gian hàng chính hãng Samsung trên RoundStore: máy trưng bày, máy đổi trả 30 ngày đã kiểm định, còn bảo hành hãng.',
+    description: 'Cửa hàng điện thoại Android: máy trưng bày, máy khách đổi trả trong 30 ngày đã kiểm định, còn bảo hành hãng.',
     ward: '26743', phone: '0281000001', ratingAverage: 4.9, ratingCount: 412, followers: 9,
-    poster: { title: 'Galaxy Week giảm tới 20%', image: 'assets/images/banners/shop-samsung.jpg' },
+    poster: { title: 'Tuần lễ điện thoại giảm tới 20%', image: 'assets/images/banners/shop-samsung.jpg' },
     listings: [
       { title: 'Samsung Galaxy S24 Ultra 256GB xám titan', description: 'Máy trưng bày, đã kiểm định 30 điểm, bảo hành hãng 12 tháng. Fullbox kèm bút S Pen.', price: 23990000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Samsung', model: 'Galaxy S24 Ultra', storage: '256 GB', color: 'gray', origin: 'vn_a', warranty: 'manufacturer' }, daysAgo: 0 },
       { title: 'Galaxy Z Flip5 256GB tím, đổi trả 30 ngày', description: 'Máy khách đổi trả trong 30 ngày, nếp gấp đẹp, pin 100%. Bảo hành hãng còn 11 tháng.', price: 14490000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Samsung', model: 'Galaxy Z Flip5', storage: '256 GB', color: 'purple', origin: 'vn_a', warranty: 'manufacturer' }, daysAgo: 1 },
@@ -75,9 +75,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'apple', name: 'Apple Authorized Reseller', username: 'applereseller',
+    key: 'apple', name: 'Táo Xanh Mobile', username: 'taoxanhmobile',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 290,
-    description: 'Đại lý uỷ quyền: iPhone, iPad, MacBook chính hãng VN/A, máy cũ được kiểm tra và thay pin chính hãng trước khi bán.',
+    description: 'Chuyên iPhone, iPad, MacBook bản VN/A. Máy cũ được kiểm tra và thay pin trước khi bán, bảo hành 12 tháng tại cửa hàng.',
     ward: '26740', phone: '0281000002', ratingAverage: 4.9, ratingCount: 538, followers: 11,
     poster: { title: 'iPhone đã kiểm định, bảo hành 12 tháng', image: 'assets/images/banners/shop-apple.jpg' },
     listings: [
@@ -88,9 +88,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'xiaomi', name: 'Xiaomi Store Việt Nam', username: 'xiaomistore',
+    key: 'xiaomi', name: 'Nhà Thông Minh 24h', username: 'nhathongminh24h',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 75,
-    description: 'Cửa hàng chính hãng Xiaomi: điện thoại, máy lọc không khí, robot hút bụi. Máy demo được bán lại với giá tốt.',
+    description: 'Đồ công nghệ cho nhà thông minh: điện thoại, máy lọc không khí, robot hút bụi. Máy demo được bán lại với giá tốt.',
     ward: '00166', phone: '0241000003', ratingAverage: 4.7, ratingCount: 205, followers: 6,
     listings: [
       { title: 'Xiaomi 14 12/256GB đen, máy demo', description: 'Máy trưng bày 2 tuần, ngoại hình như mới. Bảo hành hãng 18 tháng.', price: 14990000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Xiaomi', model: 'Xiaomi 14', storage: '256 GB', color: 'black', origin: 'vn_a', warranty: 'manufacturer' }, daysAgo: 1 },
@@ -99,9 +99,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'sony', name: 'Sony Center', username: 'sonycenter',
+    key: 'sony', name: 'Lam Sơn Camera & Audio', username: 'lamsoncamera',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 210,
-    description: 'Sony Center bán lại máy ảnh, tai nghe, máy chơi game đã qua kiểm tra kỹ thuật, có phiếu bảo hành.',
+    description: 'Bán lại máy ảnh, tai nghe, máy chơi game đã qua kiểm tra kỹ thuật, có phiếu bảo hành.',
     ward: '00070', phone: '0241000004', ratingAverage: 4.8, ratingCount: 260, followers: 7,
     listings: [
       { title: 'Máy ảnh Sony A7 IV body, shot 3.000', description: 'Máy trưng bày, cảm biến sạch, bảo hành hãng 12 tháng.', price: 46990000, condition: 'LIKE_NEW', categoryId: 'electronics', attributes: { device_type: 'camera', brand: 'Sony', model: 'A7 IV', warranty: 'manufacturer', has_accessories: true }, daysAgo: 0 },
@@ -112,9 +112,9 @@ export const PARTNERS: SeedPartner[] = [
 
   // Xe cộ
   {
-    key: 'honda', name: 'Honda Head Phát Tiến', username: 'hondaphattien',
+    key: 'honda', name: 'Xe Lướt Phát Tiến', username: 'xeluotphattien',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 400,
-    description: 'Head Honda bán xe lướt thu lại từ khách, bảo dưỡng tại xưởng và sang tên trọn gói.',
+    description: 'Cửa hàng xe máy bán xe lướt thu lại từ khách, bảo dưỡng tại xưởng và sang tên trọn gói.',
     ward: '26884', phone: '0281000005', ratingAverage: 4.7, ratingCount: 188, followers: 5,
     listings: [
       { title: 'Honda SH 160i 2023 ABS đen nhám', description: 'Xe lướt 4.000 km, bảo dưỡng định kỳ tại Head, hỗ trợ sang tên.', price: 96000000, condition: 'LIKE_NEW', categoryId: 'vehicles', attributes: { vehicle_type: 'motorbike', brand: 'Honda', model: 'SH 160i', year: 2023, mileage: 4000, engine_cc: 160, has_papers: true }, daysAgo: 1 },
@@ -123,9 +123,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'vinfast', name: 'VinFast Showroom Đà Nẵng', username: 'vinfastdanang',
+    key: 'vinfast', name: 'Xe Điện Xanh Đà Nẵng', username: 'xedienxanhdanang',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 40,
-    description: 'Showroom VinFast thu cũ đổi mới: xe đã kiểm tra pin và động cơ, có hợp đồng thuê pin hoặc pin mua kèm.',
+    description: 'Cửa hàng xe điện thu cũ đổi mới: xe đã kiểm tra pin và động cơ, có hợp đồng thuê pin hoặc pin mua kèm.',
     ward: '20242', phone: '0236100006', ratingAverage: 4.6, ratingCount: 97, followers: 4,
     poster: { title: 'Thu cũ đổi mới xe điện', image: 'assets/images/banners/shop-vinfast.jpg' },
     listings: [
@@ -137,9 +137,9 @@ export const PARTNERS: SeedPartner[] = [
 
   // Đồ gia dụng
   {
-    key: 'panasonic', name: 'Panasonic Official', username: 'panasonicvn',
+    key: 'panasonic', name: 'Điện Máy Hòa Bình', username: 'dienmayhoabinh',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 260,
-    description: 'Gian hàng Panasonic bán máy trưng bày, máy hộp móp: tủ lạnh, máy giặt, máy lạnh, bảo hành chính hãng.',
+    description: 'Điện máy bán máy trưng bày, máy hộp móp: tủ lạnh, máy giặt, máy lạnh, còn bảo hành hãng.',
     ward: '26737', phone: '0281000007', ratingAverage: 4.8, ratingCount: 174, followers: 6,
     listings: [
       { title: 'Tủ lạnh Panasonic Inverter 366L ngăn đá dưới', description: 'Máy trưng bày, hộp móp, bảo hành 2 năm tại nhà.', price: 11490000, condition: 'LIKE_NEW', categoryId: 'appliances', attributes: { appliance_type: 'fridge', brand: 'Panasonic', capacity: '366L', power: 130, warranty: 'manufacturer' }, daysAgo: 1 },
@@ -148,9 +148,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'philips', name: 'Philips Home Store', username: 'philipshome',
+    key: 'philips', name: 'Nhà Bếp An Gia', username: 'nhabepangia',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 120,
-    description: 'Nồi chiên, máy xay, bàn ủi hơi nước chính hãng Philips. Hàng đổi trả được kiểm tra kỹ trước khi bán.',
+    description: 'Nồi chiên, máy xay, bàn ủi hơi nước chính hãng. Hàng đổi trả được kiểm tra kỹ trước khi bán.',
     ward: '00256', phone: '0241000008', ratingAverage: 4.7, ratingCount: 133, followers: 3,
     listings: [
       { title: 'Nồi chiên không dầu Philips XXL 7.3L', description: 'Hàng đổi trả, lòng nồi mới, bảo hành 24 tháng.', price: 3490000, condition: 'LIKE_NEW', categoryId: 'appliances', attributes: { appliance_type: 'kitchen', brand: 'Philips', capacity: '7.3L', power: 2000, warranty: 'manufacturer' }, daysAgo: 0 },
@@ -173,9 +173,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'royalcanin', name: 'Royal Canin Official', username: 'royalcaninvn',
+    key: 'royalcanin', name: 'Pate Mèo Mập', username: 'patemeomap',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 150,
-    description: 'Nhà phân phối chính thức thức ăn Royal Canin. Hàng còn hạn dài, giao nhanh nội thành.',
+    description: 'Thức ăn và pate cho chó mèo của nhiều hãng. Hàng còn hạn dài, giao nhanh nội thành.',
     ward: '00004', phone: '0241000010', ratingAverage: 4.8, ratingCount: 302, followers: 5,
     listings: [
       { title: 'Hạt Royal Canin Kitten 2kg', description: 'Hạn sử dụng 2027, nguyên bao chưa mở.', price: 520000, condition: null, categoryId: 'pets', attributes: { pet_type: 'accessories' }, daysAgo: 1 },
@@ -186,11 +186,11 @@ export const PARTNERS: SeedPartner[] = [
 
   // Nội thất
   {
-    key: 'ikea', name: 'IKEA Second Life', username: 'ikeasecondlife',
+    key: 'ikea', name: 'Nội Thất Tổ Ấm', username: 'noithattoam',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 100,
-    description: 'Góc Second Life bán lại đồ trưng bày và hàng đổi trả còn tốt, đã lắp thử và kiểm tra từng món.',
+    description: 'Nội thất bán lại đồ trưng bày và hàng đổi trả còn tốt, đã lắp thử và kiểm tra từng món.',
     ward: '27139', phone: '0281000011', ratingAverage: 4.7, ratingCount: 221, followers: 7,
-    poster: { title: 'Second Life: đồ trưng bày giảm tới 40%', image: 'assets/images/banners/shop-ikea.jpg' },
+    poster: { title: 'Đồ trưng bày giảm tới 40%', image: 'assets/images/banners/shop-ikea.jpg' },
     listings: [
       { title: 'Sofa 3 chỗ vải xám, đồ trưng bày', description: 'Đặt ở showroom 3 tháng, bọc tháo giặt được.', price: 7490000, condition: 'LIKE_NEW', categoryId: 'furniture', attributes: { home_type: 'furniture', material: 'Vải, gỗ', dimensions: '228 x 89 x 83 cm' }, daysAgo: 0 },
       { title: 'Bàn làm việc nâng hạ điện 140x70', description: 'Hàng đổi trả, động cơ êm, mặt bàn trắng.', price: 6990000, condition: 'LIKE_NEW', categoryId: 'furniture', attributes: { home_type: 'furniture', material: 'Gỗ ép, thép', dimensions: '140 x 70 cm' }, daysAgo: 2 },
@@ -212,9 +212,9 @@ export const PARTNERS: SeedPartner[] = [
 
   // Thời trang
   {
-    key: 'nike', name: 'Nike Factory Store', username: 'nikefactory',
+    key: 'nike', name: 'Sneaker Tốc Độ', username: 'sneakertocdo',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 230,
-    description: 'Outlet Nike: hàng chính hãng mùa trước, đủ size, đổi size trong 7 ngày.',
+    description: 'Giày chạy bộ, sneaker chính hãng mùa trước, đủ size, đổi size trong 7 ngày.',
     ward: '27154', phone: '0281000013', ratingAverage: 4.8, ratingCount: 345, followers: 8,
     listings: [
       { title: 'Giày Nike Air Max 90 trắng size 42', description: 'Mới 100% fullbox, hàng outlet chính hãng.', price: 2490000, condition: 'NEW', categoryId: 'fashion', attributes: { product_type: 'shoes', gender: 'unisex', size: '42', brand: 'Nike', material: 'Da, lưới' }, daysAgo: 0 },
@@ -223,9 +223,9 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'uniqlo', name: 'Uniqlo Reuse Corner', username: 'uniqloreuse',
+    key: 'uniqlo', name: 'Tủ Đồ Tái Mặc', username: 'tudotaimac',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 60,
-    description: 'Góc hàng đổi trả và mẫu trưng bày của Uniqlo, giặt hấp sạch sẽ trước khi bán.',
+    description: 'Quần áo đổi trả và mẫu trưng bày, giặt hấp sạch sẽ trước khi bán.',
     ward: '00008', phone: '0241000014', ratingAverage: 4.6, ratingCount: 118, followers: 4,
     listings: [
       { title: 'Áo lông vũ siêu nhẹ nữ size M be', description: 'Hàng trưng bày, kèm túi gấp gọn.', price: 690000, condition: 'LIKE_NEW', categoryId: 'fashion', attributes: { product_type: 'clothes', gender: 'women', size: 'M', brand: 'Uniqlo', material: 'Lông vũ' }, daysAgo: 1 },
@@ -236,9 +236,9 @@ export const PARTNERS: SeedPartner[] = [
 
   // Thể thao
   {
-    key: 'yonex', name: 'Yonex Pro Shop', username: 'yonexproshop',
+    key: 'yonex', name: 'Cầu Lông Vũ Pro Shop', username: 'caulongvu',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 180,
-    description: 'Đại lý Yonex: vợt, giày, quả cầu chính hãng có tem chống giả. Căng dây miễn phí.',
+    description: 'Chuyên đồ cầu lông: vợt, giày, quả cầu chính hãng có tem chống giả. Căng dây miễn phí.',
     ward: '00082', phone: '0241000015', ratingAverage: 4.9, ratingCount: 240, followers: 5,
     listings: [
       { title: 'Vợt cầu lông Yonex Astrox 99 Pro', description: 'Mới 100% có tem, căng dây miễn phí 11kg.', price: 3890000, condition: 'NEW', categoryId: 'sports', attributes: { sport_type: 'Cầu lông', brand: 'Yonex', size: '4U' }, daysAgo: 0 },
@@ -247,7 +247,7 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'decathlon', name: 'Decathlon Second Use', username: 'decathlon2nd',
+    key: 'decathlon', name: 'Đường Chạy Sport', username: 'duongchaysport',
     warrantyMonths: 3, returnDays: 7, approvedDaysAgo: 15,
     description: 'Đồ thể thao thu lại từ khách được kiểm tra và phân loại tình trạng rõ ràng.',
     ward: '20263', phone: '0236100016', ratingAverage: 4.6, ratingCount: 72, followers: 3,
@@ -260,7 +260,7 @@ export const PARTNERS: SeedPartner[] = [
 
   // Sách
   {
-    key: 'sachxua', name: 'Sách Xưa Sài Gòn', username: 'sachxuasaigon',
+    key: 'sachxua', name: 'Sách Cũ Hẻm Nhỏ', username: 'sachcuhemnho',
     warrantyMonths: 3, returnDays: 7, approvedDaysAgo: 140,
     description: 'Tiệm sách cũ 15 năm ở Sài Gòn, chuyên sách văn học và bản in hiếm. Sách được vệ sinh, bọc bìa.',
     ward: '26743', phone: '0281000017', ratingAverage: 4.9, ratingCount: 189, followers: 4,
@@ -271,7 +271,7 @@ export const PARTNERS: SeedPartner[] = [
     ],
   },
   {
-    key: 'tiemsachgio', name: 'Tiệm Sách Gió', username: 'tiemsachgio',
+    key: 'tiemsachgio', name: 'Tiệm Sách Mây', username: 'tiemsachmay',
     warrantyMonths: 3, returnDays: 7, approvedDaysAgo: 10,
     description: 'Thu mua và bán lại giáo trình, sách ngoại ngữ. Có văn phòng phẩm mới giá tốt.',
     ward: '00235', phone: '0241000018', ratingAverage: 4.7, ratingCount: 45, followers: 2,
@@ -284,9 +284,9 @@ export const PARTNERS: SeedPartner[] = [
 
   // Khác
   {
-    key: 'canon', name: 'Canon Imaging Store', username: 'canonimaging',
+    key: 'canon', name: 'Studio Ống Kính', username: 'studioongkinh',
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 340,
-    description: 'Cửa hàng Canon bán máy trưng bày và hàng đổi trả, bảo hành chính hãng.',
+    description: 'Máy ảnh, ống kính trưng bày và hàng đổi trả, còn bảo hành hãng.',
     ward: '00166', phone: '0241000019', ratingAverage: 4.8, ratingCount: 199, followers: 5,
     listings: [
       { title: 'Máy ảnh Canon EOS R50 kèm lens 18-45', description: 'Máy trưng bày, shot 1.200, bảo hành hãng.', price: 15990000, condition: 'LIKE_NEW', categoryId: 'electronics', attributes: { device_type: 'camera', brand: 'Canon', model: 'EOS R50', warranty: 'manufacturer', has_accessories: true }, daysAgo: 1 },

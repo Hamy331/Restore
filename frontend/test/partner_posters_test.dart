@@ -54,7 +54,7 @@ void main() {
     );
     expect(find.text('Poster Đối tác'), findsOneWidget);
     expect(find.byKey(const ValueKey('poster-quota-slots')), findsOneWidget);
-    expect(find.text('Galaxy Week giảm tới 20%'), findsOneWidget);
+    expect(find.text('Tuần lễ điện thoại giảm tới 20%'), findsOneWidget);
     expect(find.text('Thu cũ đổi mới'), findsOneWidget);
     expect(find.textContaining('Quá nhiều chữ trên ảnh'), findsOneWidget);
     expect(find.text('Sửa và gửi lại'), findsNothing);
@@ -64,7 +64,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('poster-filter-rejected')));
     await tester.pump();
-    expect(find.text('Galaxy Week giảm tới 20%'), findsNothing);
+    expect(find.text('Tuần lễ điện thoại giảm tới 20%'), findsNothing);
     expect(find.text('Thu cũ đổi mới'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const ValueKey('poster-filter-all')));
@@ -101,7 +101,7 @@ void main() {
       );
       expect(find.text('Poster dành cho Đối tác RoundStore'), findsOneWidget);
       expect(find.text('Đối tác RoundStore'), findsOneWidget);
-      expect(find.text('Galaxy Week giảm tới 20%'), findsOneWidget);
+      expect(find.text('Tuần lễ điện thoại giảm tới 20%'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('poster-stop-poster-running')),
         findsOneWidget,
@@ -131,7 +131,7 @@ void main() {
         find.textContaining('Tính năng thuê poster hiện đang tạm dừng'),
         findsOneWidget,
       );
-      expect(find.text('Galaxy Week giảm tới 20%'), findsOneWidget);
+      expect(find.text('Tuần lễ điện thoại giảm tới 20%'), findsOneWidget);
       expect(find.byKey(const ValueKey('poster-create')), findsNothing);
       expect(
         find.byKey(const ValueKey('poster-edit-poster-running')),

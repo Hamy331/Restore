@@ -3085,7 +3085,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spName => 'Tên chương trình';
 
   @override
-  String get spNameHint => 'VD: Galaxy Week giảm tới 20%';
+  String get spNameHint => 'VD: Tuần lễ điện thoại giảm tới 20%';
 
   @override
   String get spNameHelper =>

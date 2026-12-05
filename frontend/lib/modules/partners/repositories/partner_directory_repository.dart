@@ -137,9 +137,9 @@ class MockPartnerDirectoryRepository implements PartnerDirectoryRepository {
           partnerSince: now.subtract(Duration(days: days)),
         );
     return [
-      partner('samsung', 'Samsung Official Store', 1200, 300),
-      partner('apple', 'Apple Store Việt Nam', 980, 40),
-      partner('xiaomi', 'Xiaomi Store', 640, 20),
+      partner('samsung', 'Sao Việt Mobile', 1200, 300),
+      partner('apple', 'Táo Xanh Mobile', 980, 40),
+      partner('xiaomi', 'Nhà Thông Minh 24h', 640, 20),
     ];
   }
 

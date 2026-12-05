@@ -142,8 +142,8 @@ void main() {
       ),
     );
     expect(find.text('Đối tác'), findsWidgets);
-    expect(find.text('Apple Store Việt Nam'), findsOneWidget);
-    expect(find.text('Samsung Official Store'), findsOneWidget);
+    expect(find.text('Táo Xanh Mobile'), findsOneWidget);
+    expect(find.text('Sao Việt Mobile'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('followed-partners-feed')));
     await _settle(tester);

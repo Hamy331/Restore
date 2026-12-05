@@ -1819,7 +1819,7 @@
   "spImageHint": "Chọn ảnh bất kỳ rồi kéo, thu phóng cho vừa khung 2:1. Chữ nên nằm sẵn trong ảnh.",
   "spImageRequired": "Hãy chọn ảnh poster.",
   "spName": "Tên chương trình",
-  "spNameHint": "VD: Galaxy Week giảm tới 20%",
+  "spNameHint": "VD: Tuần lễ điện thoại giảm tới 20%",
   "spNameHelper": "Không hiện trên ảnh, dùng cho trình đọc màn hình và để bạn dễ quản lý.",
   "spNameRequired": "Hãy nhập tên chương trình.",
   "spOpens": "Khi bấm vào poster",
