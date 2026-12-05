@@ -156,4 +156,62 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     },
   );
+
+  testWidgets(
+    'mở link cũ không còn trang lúc đang khôi phục phiên thì về Home',
+    (tester) async {
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Mở thẳng link /shops/:id cũ (trang shop đã chuyển chỗ)
+      tester.platformDispatcher.defaultRouteNameTestValue = '/shops/abc';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final bloc = AuthBloc(MockAuthRepository(latency: Duration.zero));
+      addTearDown(bloc.close);
+      final router = createAppRouter(bloc);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: bloc),
+            BlocProvider(
+              create: (_) =>
+                  UserAreaCubit(locationRepository: MockLocationRepository())
+                    ..selectNationwide(),
+            ),
+          ],
+          child: ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (_, _) => MaterialApp.router(
+              routerConfig: router,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('vi'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(router.routeInformationProvider.value.uri.path, '/splash');
+
+      bloc.add(
+        const LoggedIn(
+          UserModel(
+            id: 'demo',
+            email: 'demo@example.com',
+            fullName: 'Demo',
+            username: 'demo',
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // Trước đây kẹt ở /splash?from=/shops/abc mãi mãi
+      expect(router.routeInformationProvider.value.uri.path, '/home');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(HomeView), findsOneWidget);
+      // Chờ hiệu ứng hiện dần của Home chạy xong để không còn Timer treo
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
 }
