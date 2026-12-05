@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
+import 'package:restore/l10n/app_localizations.dart';
 
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_state.dart';
@@ -48,10 +49,10 @@ class _LoginDialogState extends State<LoginDialog> {
     navigate(router);
   }
 
-  String get _title => switch (_step) {
-    _Step.login => 'Đăng nhập',
-    _Step.register => 'Đăng ký',
-    _Step.forgotPassword => 'Quên mật khẩu',
+  String _title(AppLocalizations l10n) => switch (_step) {
+    _Step.login => l10n.signIn,
+    _Step.register => l10n.authSignUp,
+    _Step.forgotPassword => l10n.authForgotPasswordTitle,
   };
 
   Widget _form() => switch (_step) {
@@ -85,6 +86,7 @@ class _LoginDialogState extends State<LoginDialog> {
   Widget build(BuildContext context) {
     final maxHeight = MediaQuery.sizeOf(context).height - 48;
     final atLogin = _step == _Step.login;
+    final l10n = AppLocalizations.of(context)!;
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (_, current) => current is AuthAuthenticated,
       listener: (context, _) => Navigator.of(context).pop(),
@@ -110,13 +112,13 @@ class _LoginDialogState extends State<LoginDialog> {
                     children: [
                       if (!atLogin)
                         IconButton(
-                          tooltip: 'Quay lại đăng nhập',
+                          tooltip: l10n.authBackToSignIn,
                           onPressed: () => _go(_Step.login),
                           icon: const Icon(AppIcons.back, size: 22),
                         ),
                       Expanded(
                         child: Text(
-                          _title,
+                          _title(l10n),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,

@@ -77,7 +77,7 @@ class _ForgotPasswordOtpMobileViewState
           ],
           const SizedBox(height: 13),
           AppButton(
-            label: _isLoading ? 'Đang xác thực...' : l10n.verifyOtpButton,
+            label: _isLoading ? l10n.authVerifying : l10n.verifyOtpButton,
             isLoading: _isLoading,
             onPressed: _isLoading ? null : () => _verify(l10n),
           ),

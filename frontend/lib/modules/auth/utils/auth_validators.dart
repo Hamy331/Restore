@@ -1,19 +1,19 @@
+import '../../../l10n/app_localizations.dart';
+
 class AuthValidators {
   AuthValidators._();
 
-  static String? email(String? value) {
+  static String? email(String? value, AppLocalizations l) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Vui lòng nhập email.';
+    if (email.isEmpty) return l.authEmailRequired;
     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
         ? null
-        : 'Email chưa đúng định dạng.';
+        : l.authEmailInvalid;
   }
 
-  static String? fullName(String? value) {
+  static String? fullName(String? value, AppLocalizations l) {
     final name = value?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
-    return name.length >= 2 && name.length <= 80
-        ? null
-        : 'Họ tên phải có từ 2 đến 80 ký tự.';
+    return name.length >= 2 && name.length <= 80 ? null : l.authFullNameLength;
   }
 
   /// Khớp `USERNAME_PATTERN` ở backend (auth.type.ts): 3-30 ký tự a-z, 0-9,
@@ -23,24 +23,24 @@ class AuthValidators {
     r'^(?=.{3,30}$)(?=.*[a-z])(?!\.)(?!.*\.$)(?!.*\.\.)[a-z0-9._]+$',
   );
 
-  static String? username(String? value) {
+  static String? username(String? value, AppLocalizations l) {
     final username = value?.trim().toLowerCase() ?? '';
-    return usernamePattern.hasMatch(username)
-        ? null
-        : 'Dùng 3-30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất '
-              'một chữ cái; dấu chấm không đứng đầu, cuối hoặc liền nhau.';
+    return usernamePattern.hasMatch(username) ? null : l.authUsernameInvalid;
   }
 
-  static String? password(String? value) {
+  static String? password(String? value, AppLocalizations l) {
     final password = value ?? '';
     return RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,72}$').hasMatch(password)
         ? null
-        : 'Mật khẩu cần 8-72 ký tự, có chữ hoa, chữ thường và số.';
+        : l.authPasswordInvalid;
   }
 
-  static String? requiredPassword(String? value) =>
-      (value == null || value.isEmpty) ? 'Vui lòng nhập mật khẩu.' : null;
+  static String? requiredPassword(String? value, AppLocalizations l) =>
+      (value == null || value.isEmpty) ? l.authPasswordRequired : null;
 
-  static String? confirmation(String? value, String password) =>
-      value == password ? null : 'Mật khẩu xác nhận chưa trùng khớp.';
+  static String? confirmation(
+    String? value,
+    String password,
+    AppLocalizations l,
+  ) => value == password ? null : l.authPasswordMismatch;
 }

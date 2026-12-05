@@ -22,7 +22,7 @@ class LoginMobileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AuthScreen(
-    title: 'Đăng nhập',
+    title: AppLocalizations.of(context)!.signIn,
     // Bấm vào tin, chat, trả giá… khi chưa đăng nhập thì quay lại đúng trang đó
     onBack: () => context.canPop()
         ? context.pop()
@@ -77,6 +77,7 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocConsumer<LoginBloc, LoginState>(
       listener: (context, state) {
         if (state is LoginSuccess) {
@@ -89,14 +90,17 @@ class _LoginFormState extends State<LoginForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Chào mừng trở lại',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+            Text(
+              l10n.authLoginWelcome,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Đăng nhập để lưu tin, nhắn tin và đăng bán.',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            Text(
+              l10n.authLoginSubtitle,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             // Bị đăng xuất vì phiên hết hạn (không phải tự đăng xuất)
             if (context.select<AuthBloc, bool>(
@@ -105,9 +109,7 @@ class _LoginFormState extends State<LoginForm> {
                   (bloc.state as AuthUnauthenticated).sessionExpired,
             )) ...[
               const SizedBox(height: 16),
-              AuthFeedback(
-                message: AppLocalizations.of(context)!.authSessionExpired,
-              ),
+              AuthFeedback(message: l10n.authSessionExpired),
             ],
             const SizedBox(height: 27),
             AuthTextField(
@@ -116,18 +118,18 @@ class _LoginFormState extends State<LoginForm> {
               borderRadius: 14,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              validator: AuthValidators.email,
+              validator: (v) => AuthValidators.email(v, l10n),
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 18),
             AuthTextField(
-              label: 'Mật khẩu',
+              label: l10n.password,
               hintText: '••••••••',
               borderRadius: 14,
               controller: _password,
               obscureText: true,
-              validator: AuthValidators.requiredPassword,
+              validator: (v) => AuthValidators.requiredPassword(v, l10n),
               autofillHints: const [AutofillHints.password],
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
@@ -144,9 +146,12 @@ class _LoginFormState extends State<LoginForm> {
                   minimumSize: const Size(0, 14),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
-                  'Quên mật khẩu?',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                child: Text(
+                  l10n.authForgotPasswordLink,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -154,7 +159,7 @@ class _LoginFormState extends State<LoginForm> {
               const SizedBox(height: 13),
               AuthFeedback(
                 message: state.error.isEmpty
-                    ? 'Email hoặc mật khẩu chưa đúng. Vui lòng thử lại.'
+                    ? l10n.authLoginFailed
                     : state.error,
               ),
               if (state.code == 'EMAIL_NOT_VERIFIED')
@@ -167,13 +172,13 @@ class _LoginFormState extends State<LoginForm> {
                         (router) => router.go('/verify-email?email=$email'),
                       );
                     },
-                    child: const Text('Nhập mã xác minh'),
+                    child: Text(l10n.authEnterVerificationCode),
                   ),
                 ),
             ],
             const SizedBox(height: 24),
             AppButton(
-              label: state is LoginLoading ? 'Đang xử lý…' : 'Đăng nhập',
+              label: state is LoginLoading ? l10n.authProcessing : l10n.signIn,
               isLoading: state is LoginLoading,
               height: authActionButtonHeight,
               borderRadius: authActionButtonRadius,
@@ -182,8 +187,8 @@ class _LoginFormState extends State<LoginForm> {
             const AuthGoogleSignIn(),
             const SizedBox(height: 18),
             AuthSwitchPrompt(
-              question: 'Chưa có tài khoản?',
-              action: 'Đăng ký',
+              question: l10n.authNoAccount,
+              action: l10n.authSignUp,
               onPressed:
                   widget.onRegister ??
                   () => _leave((router) => router.go('/register')),

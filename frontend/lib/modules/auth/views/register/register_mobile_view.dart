@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/helpers/t_snackbar_helper.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../utils/auth_validators.dart';
 import '../../bloc/register/register_bloc.dart';
@@ -43,16 +44,16 @@ class RegisterMobileView extends StatelessWidget {
                       child: Row(
                         children: [
                           IconButton(
-                            tooltip: 'Quay lại',
+                            tooltip: AppLocalizations.of(context)!.back,
                             padding: EdgeInsets.zero,
                             alignment: Alignment.centerLeft,
                             onPressed: () => context.go('/welcome'),
                             icon: const Icon(AppIcons.back, size: 23),
                           ),
                           const SizedBox(width: 4),
-                          const Text(
-                            'Đăng ký',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)!.authSignUp,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -111,6 +112,7 @@ class _RegisterFormState extends State<RegisterForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocConsumer<RegisterBloc, RegisterState>(
       listener: (context, state) {
         if (state is! RegisterSuccess) return;
@@ -126,36 +128,39 @@ class _RegisterFormState extends State<RegisterForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Tạo tài khoản RoundStore',
-              style: TextStyle(
+            Text(
+              l10n.authRegisterTitle,
+              style: const TextStyle(
                 fontSize: 27,
                 height: 1.15,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Một tài khoản cho cả mua và bán.',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            Text(
+              l10n.authRegisterSubtitle,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 26),
             AuthTextField(
-              label: 'Họ và tên',
-              hintText: 'Tên của bạn',
+              label: l10n.authFullName,
+              hintText: l10n.authFullNameHint,
               borderRadius: 14,
               controller: _fullName,
-              validator: AuthValidators.fullName,
+              validator: (v) => AuthValidators.fullName(v, l10n),
               autofillHints: const [AutofillHints.name],
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 18),
             AuthTextField(
-              label: 'Tên người dùng',
-              hintText: 'vd: minh_restore',
+              label: l10n.authUsername,
+              hintText: l10n.authUsernameHint,
               borderRadius: 14,
               controller: _username,
-              validator: AuthValidators.username,
+              validator: (v) => AuthValidators.username(v, l10n),
               autofillHints: const [AutofillHints.newUsername],
               textInputAction: TextInputAction.next,
             ),
@@ -166,30 +171,30 @@ class _RegisterFormState extends State<RegisterForm> {
               borderRadius: 14,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              validator: AuthValidators.email,
+              validator: (v) => AuthValidators.email(v, l10n),
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 18),
             AuthTextField(
-              label: 'Mật khẩu',
-              hintText: 'Tối thiểu 8 ký tự',
+              label: l10n.password,
+              hintText: l10n.authPasswordHint,
               borderRadius: 14,
               controller: _password,
               obscureText: true,
-              validator: AuthValidators.password,
+              validator: (v) => AuthValidators.password(v, l10n),
               autofillHints: const [AutofillHints.newPassword],
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 18),
             AuthTextField(
-              label: 'Xác nhận mật khẩu',
-              hintText: 'Nhập lại mật khẩu',
+              label: l10n.authConfirmPassword,
+              hintText: l10n.authConfirmPasswordHint,
               borderRadius: 14,
               controller: _confirmation,
               obscureText: true,
               validator: (value) =>
-                  AuthValidators.confirmation(value, _password.text),
+                  AuthValidators.confirmation(value, _password.text, l10n),
               autofillHints: const [AutofillHints.newPassword],
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
@@ -223,14 +228,14 @@ class _RegisterFormState extends State<RegisterForm> {
                           color: AppColors.textSecondary,
                         ),
                         children: [
-                          const TextSpan(text: 'Tôi đồng ý '),
+                          TextSpan(text: l10n.authAgreePrefix),
                           TextSpan(
-                            text: 'Điều khoản',
+                            text: l10n.authAgreeTerms,
                             style: TextStyle(color: AppColors.primaryDark),
                           ),
-                          const TextSpan(text: ' và '),
+                          TextSpan(text: l10n.authAgreeAnd),
                           TextSpan(
-                            text: 'Chính sách riêng tư',
+                            text: l10n.authAgreePrivacy,
                             style: TextStyle(color: AppColors.primaryDark),
                           ),
                         ],
@@ -246,7 +251,9 @@ class _RegisterFormState extends State<RegisterForm> {
             ],
             const SizedBox(height: 12),
             AppButton(
-              label: state is RegisterLoading ? 'Đang xử lý…' : 'Đăng ký',
+              label: state is RegisterLoading
+                  ? l10n.authProcessing
+                  : l10n.authSignUp,
               isLoading: state is RegisterLoading,
               height: authActionButtonHeight,
               borderRadius: authActionButtonRadius,
@@ -255,8 +262,8 @@ class _RegisterFormState extends State<RegisterForm> {
             const AuthGoogleSignIn(spacing: 15),
             const SizedBox(height: 18),
             AuthSwitchPrompt(
-              question: 'Đã có tài khoản?',
-              action: 'Đăng nhập',
+              question: l10n.authHaveAccount,
+              action: l10n.signIn,
               onPressed: widget.onLogin ?? () => context.go('/login'),
             ),
           ],
@@ -270,7 +277,7 @@ class _RegisterFormState extends State<RegisterForm> {
     if (!_acceptedTerms) {
       TSnackBarHelper.showWarning(
         context,
-        message: 'Bạn cần đồng ý với điều khoản để tiếp tục.',
+        message: AppLocalizations.of(context)!.authAcceptTermsRequired,
       );
       return;
     }

@@ -26,6 +26,7 @@ import 'package:restore/modules/following/views/following_hub/following_hub_view
 import 'package:restore/modules/partners/views/followed_partners/followed_partners_view.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
 import 'package:restore/modules/home/views/home/home_view.dart';
+import 'package:restore/l10n/app_localizations.dart';
 
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
@@ -166,15 +167,17 @@ GoRouter createAppRouter(
     ),
     GoRoute(
       path: '/email-verified',
-      builder: (_, _) => const AuthSuccessView(
-        title: 'Email đã được xác minh',
-        description:
-            'Tài khoản RoundStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
-        actionLabel: 'Tiếp tục khám phá',
-        destination: '/home',
-        note: 'Một tài khoản cho cả mua và bán',
-        authenticateOnContinue: true,
-      ),
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context)!;
+        return AuthSuccessView(
+          title: l10n.authEmailVerifiedTitle,
+          description: l10n.authEmailVerifiedBody,
+          actionLabel: l10n.authContinueExploring,
+          destination: '/home',
+          note: l10n.authEmailVerifiedNote,
+          authenticateOnContinue: true,
+        );
+      },
     ),
     GoRoute(
       path: '/forgot-password',
@@ -194,12 +197,15 @@ GoRouter createAppRouter(
     ),
     GoRoute(
       path: '/password-reset-success',
-      builder: (_, _) => const AuthSuccessView(
-        title: 'Đã đặt lại mật khẩu',
-        description: 'Bạn có thể đăng nhập vào RoundStore bằng mật khẩu mới.',
-        actionLabel: 'Đăng nhập',
-        destination: '/login',
-      ),
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context)!;
+        return AuthSuccessView(
+          title: l10n.authPasswordResetTitle,
+          description: l10n.authPasswordResetBody,
+          actionLabel: l10n.signIn,
+          destination: '/login',
+        );
+      },
     ),
     ShellRoute(
       navigatorKey: _frameNavigatorKey,

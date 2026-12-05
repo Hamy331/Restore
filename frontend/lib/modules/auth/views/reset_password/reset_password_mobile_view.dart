@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/auth_screen.dart';
@@ -37,71 +38,85 @@ class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthScreen(
-    title: 'Mật khẩu mới',
-    onBack: () => context.pop(),
-    child: Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AuthContextIcon(AppIcons.password),
-          const SizedBox(height: 13),
-          const Text(
-            'Tạo mật khẩu mới',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 13),
-          const Text(
-            'Dùng mật khẩu mới, an toàn cho tài khoản RoundStore.',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 13),
-          AuthTextField(
-            label: 'Mật khẩu mới',
-            hintText: 'Tối thiểu 8 ký tự',
-            controller: _password,
-            obscureText: true,
-            validator: AuthValidators.password,
-            autofillHints: const [AutofillHints.newPassword],
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 13),
-          AuthTextField(
-            label: 'Xác nhận mật khẩu',
-            hintText: 'Nhập lại mật khẩu mới',
-            controller: _confirmation,
-            obscureText: true,
-            validator: (value) =>
-                AuthValidators.confirmation(value, _password.text),
-            autofillHints: const [AutofillHints.newPassword],
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(),
-          ),
-          const SizedBox(height: 13),
-          const Text(
-            '• 8-72 ký tự, có chữ hoa, chữ thường và số',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 3),
-          const Text(
-            '• Mật khẩu xác nhận phải trùng khớp',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
-          if (_error != null) ...[
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AuthScreen(
+      title: l10n.authNewPassword,
+      onBack: () => context.pop(),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AuthContextIcon(AppIcons.password),
             const SizedBox(height: 13),
-            AuthFeedback(message: _error!),
+            Text(
+              l10n.authCreateNewPassword,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 13),
+            Text(
+              l10n.authResetPasswordSubtitle,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 13),
+            AuthTextField(
+              label: l10n.authNewPassword,
+              hintText: l10n.authPasswordHint,
+              controller: _password,
+              obscureText: true,
+              validator: (v) => AuthValidators.password(v, l10n),
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 13),
+            AuthTextField(
+              label: l10n.authConfirmPassword,
+              hintText: l10n.authConfirmNewPasswordHint,
+              controller: _confirmation,
+              obscureText: true,
+              validator: (value) =>
+                  AuthValidators.confirmation(value, _password.text, l10n),
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: 13),
+            Text(
+              l10n.authPasswordRule,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              l10n.authPasswordMatchRule,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 13),
+              AuthFeedback(message: _error!),
+            ],
+            const SizedBox(height: 26),
+            AppButton(
+              label: _isLoading
+                  ? l10n.authProcessing
+                  : l10n.authResetPasswordTitle,
+              isLoading: _isLoading,
+              onPressed: _isLoading ? null : _submit,
+            ),
           ],
-          const SizedBox(height: 26),
-          AppButton(
-            label: _isLoading ? 'Đang xử lý...' : 'Đặt lại mật khẩu',
-            isLoading: _isLoading,
-            onPressed: _isLoading ? null : _submit,
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
