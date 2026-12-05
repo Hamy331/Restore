@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6577,4 +6576,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportEmpty => 'No data yet.';
+
+  @override
+  String get pwChangeTitle => 'Change password';
+
+  @override
+  String get pwSetTitle => 'Set a password';
+
+  @override
+  String get pwChangeIntro =>
+      'After you change it, other devices signed in to your account will be signed out.';
+
+  @override
+  String get pwSetIntro =>
+      'You sign in with Google. Set a password to also sign in with your email. Other devices will be signed out.';
+
+  @override
+  String get pwCurrent => 'Current password';
+
+  @override
+  String get pwNew => 'New password';
+
+  @override
+  String get pwConfirm => 'Confirm new password';
+
+  @override
+  String get pwRules =>
+      '8-72 characters with an uppercase letter, a lowercase letter and a number.';
+
+  @override
+  String get pwCurrentRequired => 'Enter your current password.';
+
+  @override
+  String get pwWeak =>
+      'Use 8-72 characters with an uppercase letter, a lowercase letter and a number.';
+
+  @override
+  String get pwMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get pwSameAsCurrent =>
+      'The new password must be different from the current one.';
+
+  @override
+  String get pwWrongCurrent => 'The current password is wrong.';
+
+  @override
+  String get pwSubmit => 'Save password';
+
+  @override
+  String get pwChanged =>
+      'Password changed. Other devices have been signed out.';
+
+  @override
+  String get pwSetDone =>
+      'Password set. You can now sign in with your email and password.';
+
+  @override
+  String get pwFailed => 'Couldn\'t change your password. Please try again.';
+
+  @override
+  String get pwShow => 'Show password';
+
+  @override
+  String get pwHide => 'Hide password';
+
+  @override
+  String get pwRowCaption => 'Changing it signs out your other devices.';
+
+  @override
+  String get pwRowCaptionGoogle =>
+      'You sign in with Google. Set a password to also sign in with your email.';
+
+  @override
+  String get pwNotSet => 'Not set';
+
+  @override
+  String get pwRowChange => 'Change';
+
+  @override
+  String get pwRowSet => 'Set password';
 }

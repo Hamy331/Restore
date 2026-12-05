@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -6404,4 +6403,82 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get supportEmpty => 'Chưa có dữ liệu.';
+
+  @override
+  String get pwChangeTitle => 'Đổi mật khẩu';
+
+  @override
+  String get pwSetTitle => 'Đặt mật khẩu';
+
+  @override
+  String get pwChangeIntro =>
+      'Sau khi đổi, các thiết bị khác đang đăng nhập tài khoản của bạn sẽ bị đăng xuất.';
+
+  @override
+  String get pwSetIntro =>
+      'Bạn đang đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được bằng email. Các thiết bị khác sẽ bị đăng xuất.';
+
+  @override
+  String get pwCurrent => 'Mật khẩu hiện tại';
+
+  @override
+  String get pwNew => 'Mật khẩu mới';
+
+  @override
+  String get pwConfirm => 'Nhập lại mật khẩu mới';
+
+  @override
+  String get pwRules => '8-72 ký tự, có chữ hoa, chữ thường và chữ số.';
+
+  @override
+  String get pwCurrentRequired => 'Vui lòng nhập mật khẩu hiện tại.';
+
+  @override
+  String get pwWeak =>
+      'Mật khẩu cần 8-72 ký tự, có chữ hoa, chữ thường và chữ số.';
+
+  @override
+  String get pwMismatch => 'Mật khẩu nhập lại chưa khớp.';
+
+  @override
+  String get pwSameAsCurrent => 'Mật khẩu mới phải khác mật khẩu hiện tại.';
+
+  @override
+  String get pwWrongCurrent => 'Mật khẩu hiện tại không đúng.';
+
+  @override
+  String get pwSubmit => 'Lưu mật khẩu';
+
+  @override
+  String get pwChanged =>
+      'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.';
+
+  @override
+  String get pwSetDone =>
+      'Đã đặt mật khẩu. Giờ bạn có thể đăng nhập bằng email và mật khẩu.';
+
+  @override
+  String get pwFailed => 'Chưa đổi được mật khẩu. Vui lòng thử lại.';
+
+  @override
+  String get pwShow => 'Hiện mật khẩu';
+
+  @override
+  String get pwHide => 'Ẩn mật khẩu';
+
+  @override
+  String get pwRowCaption => 'Đổi mật khẩu sẽ đăng xuất các thiết bị khác.';
+
+  @override
+  String get pwRowCaptionGoogle =>
+      'Bạn đang đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được bằng email.';
+
+  @override
+  String get pwNotSet => 'Chưa đặt';
+
+  @override
+  String get pwRowChange => 'Đổi';
+
+  @override
+  String get pwRowSet => 'Đặt mật khẩu';
 }

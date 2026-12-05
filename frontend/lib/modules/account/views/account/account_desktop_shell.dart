@@ -248,7 +248,7 @@ class DesktopAccountNavigation extends StatelessWidget {
                   AppIcons.user,
                   l.myAccount,
                   '/account',
-                  match: const ['/profile/edit'],
+                  match: const ['/profile/edit', '/profile/password'],
                 ),
               ),
               tile(

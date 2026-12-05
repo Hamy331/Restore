@@ -86,8 +86,13 @@ class ProfileData extends Equatable {
     this.isPartner = false,
     this.canPost = false,
     this.phoneVerified = false,
+    this.hasPassword = true,
   });
   final SellerStorefront storefront;
+
+  /// Chỉ có ở /users/me: false khi tài khoản chỉ đăng nhập Google, chưa đặt
+  /// mật khẩu (Sửa hồ sơ hiện "Đặt mật khẩu" thay vì "Đổi mật khẩu")
+  final bool hasPassword;
 
   /// Đã xác minh số điện thoại bằng OTP (badge xác minh; hồ sơ công khai chỉ
   /// có cờ này, không có số)
@@ -157,6 +162,7 @@ class ProfileData extends Equatable {
     isPartner: json['isPartner'] == true,
     canPost: json['canPost'] == true,
     phoneVerified: json['phoneVerified'] == true,
+    hasPassword: json['hasPassword'] != false,
   );
 
   ProfileData copyWith({
@@ -174,6 +180,7 @@ class ProfileData extends Equatable {
     int? followerCount,
     bool? isFollowing,
     bool? phoneVerified,
+    bool? hasPassword,
   }) => ProfileData(
     storefront: storefront ?? this.storefront,
     joined: joined,
@@ -199,6 +206,7 @@ class ProfileData extends Equatable {
     isPartner: isPartner,
     canPost: canPost,
     phoneVerified: phoneVerified ?? this.phoneVerified,
+    hasPassword: hasPassword ?? this.hasPassword,
   );
 
   @override
@@ -221,6 +229,7 @@ class ProfileData extends Equatable {
     lastActive,
     online,
     phoneVerified,
+    hasPassword,
     coverUrl,
     partnerState,
     professional,

@@ -51,6 +51,16 @@ abstract class AuthRepository {
   /// Đặt mật khẩu mới; mọi phiên cũ bị thu hồi nên xóa phiên trên máy
   Future<void> resetPassword(String resetToken, String newPassword);
 
+  /// Đổi mật khẩu khi đang đăng nhập. [currentPassword] null khi tài khoản chỉ
+  /// đăng nhập Google đặt mật khẩu đầu tiên. Máy chủ thu hồi mọi phiên (thiết
+  /// bị khác bị đăng xuất) và trả phiên mới cho máy này, được lưu luôn.
+  /// Lỗi: WRONG_PASSWORD, SAME_PASSWORD, PASSWORD_REQUIRED, WEAK_PASSWORD
+  /// ([AuthException.code]).
+  Future<void> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  });
+
   /// Người dùng lưu sẵn trên máy từ lần đăng nhập trước, đọc ngay lúc mở app
   /// (không gọi mạng). `null` nếu chưa đăng nhập.
   Future<UserModel?> cachedUser();
@@ -156,6 +166,21 @@ class ApiAuthRepository implements AuthRepository {
         });
         await _tokens.clear();
       });
+
+  @override
+  Future<void> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  }) => _guard('Không thể đổi mật khẩu.', () async {
+    final data = await _post('/auth/change-password', {
+      'currentPassword': ?currentPassword,
+      'newPassword': newPassword,
+    });
+    final access = data['accessToken'];
+    final refresh = data['refreshToken'];
+    if (access is! String || refresh is! String) throw const FormatException();
+    await _tokens.writeTokens(accessToken: access, refreshToken: refresh);
+  });
 
   @override
   Future<UserModel?> cachedUser() => _readCachedUser(_tokens);
@@ -391,6 +416,31 @@ class MockAuthRepository implements AuthRepository {
   Future<void> resetPassword(String resetToken, String newPassword) async {
     await Future<void>.delayed(latency);
     await _tokens.clear();
+  }
+
+  /// Tài khoản mẫu dùng chung [AuthMockData.password] nên không đổi thật,
+  /// chỉ kiểm tra như máy chủ
+  @override
+  Future<void> changePassword({
+    String? currentPassword,
+    required String newPassword,
+  }) async {
+    await Future<void>.delayed(latency);
+    if (currentPassword == null) return;
+    if (currentPassword != AuthMockData.password) {
+      throw const AuthException(
+        'Mật khẩu hiện tại không đúng.',
+        code: 'WRONG_PASSWORD',
+        field: 'currentPassword',
+      );
+    }
+    if (newPassword == currentPassword) {
+      throw const AuthException(
+        'Mật khẩu mới phải khác mật khẩu hiện tại.',
+        code: 'SAME_PASSWORD',
+        field: 'newPassword',
+      );
+    }
   }
 
   @override
