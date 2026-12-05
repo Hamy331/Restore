@@ -3,7 +3,7 @@ import { AppError } from '../../../common/errors/app-error.js';
 import { audit } from '../../../common/audit/admin-audit.js';
 import { changed, integer, version } from '../../../common/validation/admin-input.js';
 import { withQuotaTransaction } from '../../commerce/index.js';
-import { getAdminListing, moderate } from '../../listings/index.js';
+import { getAdminListing, moderate, removeStoredImages } from '../../listings/index.js';
 import { getAdminUser, sanctionUser } from '../../users/index.js';
 import {
   findReportableFeedPost,
@@ -88,9 +88,10 @@ export function resolve(actorId: string, id: string, { action, reason, expected,
     if (!allowed || !allowed.includes(action)) {
       throw new AppError(400, 'INVALID_DECISION', 'Hành động không phù hợp đối tượng.');
     }
-    if (action === 'REMOVE' && report.targetType === 'LISTING') {
-      await moderate(tx, actorId, report.targetId, 'REMOVE', reason, version(targetUpdatedAt));
-    }
+    // Gỡ tin bỏ luôn bản sửa chờ duyệt: ảnh chỉ bản sửa dùng được xóa file sau khi commit
+    const removedImages = action === 'REMOVE' && report.targetType === 'LISTING'
+      ? await moderate(tx, actorId, report.targetId, 'REMOVE', reason, version(targetUpdatedAt))
+      : [];
     if (action === 'REMOVE' && report.targetType === 'FEED_POST') {
       await removeFeedPostForAdmin(tx, actorId, report.targetId, reason, version(targetUpdatedAt));
     }
@@ -104,8 +105,9 @@ export function resolve(actorId: string, id: string, { action, reason, expected,
     changed(await reportRepository.closeWhereVersion(tx, report.id, expected,
       { status: action === 'DISMISS' ? 'DISMISSED' : 'RESOLVED', decision: action, resolution: reason }));
     await audit(tx, actorId, action, 'REPORT', report.id, reason);
-    return report.targetId;
-  }).then(target => {
+    return { target: report.targetId, removedImages };
+  }).then(async ({ target, removedImages }) => {
+    await removeStoredImages(removedImages);
     if (action === 'SUSPEND' || action === 'BAN') disconnectUser(target);
     return { updated: true };
   });
