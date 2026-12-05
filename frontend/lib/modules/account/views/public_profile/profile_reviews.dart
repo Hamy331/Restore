@@ -2,20 +2,19 @@ import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/network/media_url.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/widgets/review_stars.dart';
-import 'package:restore/modules/chat/widgets/trade_panel.dart'
-    show tradeErrorText;
+import 'package:restore/modules/chat/utils/chat_error_text.dart';
 import 'package:restore/modules/content/repositories/report_repository.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/app_dropdown_menu.dart';
 import 'package:restore/shared/widgets/app_option_sheet.dart';
 import '../../models/profile_models.dart';
+import '../../repositories/profile_repository.dart';
 import '../../widgets/profile_header.dart';
 
 /// Cách sắp xếp đánh giá (tham số `sort` của GET /users/:id/reviews)
@@ -93,11 +92,12 @@ class _ProfileReviewsState extends State<ProfileReviews>
       }
     });
     try {
-      final response = await ApiClient().dio.get(
-        '/users/${widget.profile.id}/reviews',
-        queryParameters: {'page': next, 'role': role, 'sort': sort.name},
+      final data = await ApiProfileRepository().reviews(
+        widget.profile.id,
+        page: next,
+        role: role,
+        sort: sort.name,
       );
-      final data = response.data['data'] as Map;
       if (!mounted || request != generation) return;
       setState(() {
         rows.addAll((data['items'] as List).cast<Map>());
@@ -439,10 +439,7 @@ class ReviewCard extends StatelessWidget {
     if (text == null || text.isEmpty || !context.mounted) return;
     final toast = TSnackBarHelper.capture(context);
     try {
-      await ApiClient().dio.post(
-        '/users/me/reviews/${Uri.encodeComponent('${row['id']}')}/reply',
-        data: {'text': text},
-      );
+      await ApiProfileRepository().replyToReview('${row['id']}', text);
       onChanged?.call();
     } catch (error) {
       toast.error(tradeErrorText(error, l));

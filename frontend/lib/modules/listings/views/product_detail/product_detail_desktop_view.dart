@@ -458,7 +458,7 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final images = widget.images;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     final index = images.isEmpty ? 0 : _index.clamp(0, images.length - 1);
     final end = (_firstThumb + _visibleThumbs).clamp(0, images.length);
 
@@ -581,7 +581,7 @@ class _GalleryState extends State<_Gallery> {
         Row(
           children: [
             Text(
-              vi ? 'Chia sẻ:' : 'Share:',
+              l.productDetailShare,
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -589,7 +589,7 @@ class _GalleryState extends State<_Gallery> {
             ),
             const SizedBox(width: 8),
             IconButton.outlined(
-              tooltip: vi ? 'Sao chép liên kết' : 'Copy link',
+              tooltip: l.productDetailCopyLink,
               onPressed: () => TSnackBarHelper.showInfo(
                 context,
                 message: Uri.base.toString(),

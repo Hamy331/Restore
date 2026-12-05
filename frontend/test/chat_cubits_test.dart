@@ -12,7 +12,7 @@ import 'package:restore/modules/chat/bloc/conversations/conversations_cubit.dart
 import 'package:restore/modules/chat/models/chat_models.dart';
 import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/chat/views/conversation/live_chat_conversation_view.dart';
-import 'package:restore/modules/chat/views/conversation/live_chat_conversation_mobile_view.dart'
+import 'package:restore/modules/chat/widgets/chat_message_bubble.dart'
     show offerNote;
 import 'package:restore/modules/chat/widgets/chat_attachment.dart';
 import 'package:restore/modules/chat/widgets/trade_panel.dart';

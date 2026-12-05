@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:restore/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,8 +59,7 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
   int _wait = 0;
   Timer? _timer;
 
-  bool get _vi => Localizations.localeOf(context).languageCode == 'vi';
-  String _t(String vn, String en) => _vi ? vn : en;
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
   @override
   void dispose() {
@@ -87,18 +87,13 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
     if (error is ProfileUpdateException && error.message != null) {
       return error.message!;
     }
-    return _t(
-      'Không thực hiện được lúc này. Vui lòng thử lại.',
-      'Something went wrong. Please try again.',
-    );
+    return _l.commonActionFailed;
   }
 
   Future<void> _send() async {
     final email = _email.text.trim().toLowerCase();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(
-        () => _error = _t('Email chưa đúng định dạng.', 'Enter a valid email.'),
-      );
+      setState(() => _error = _l.emailChangeEnterValidEmail);
       return;
     }
     setState(() {
@@ -119,12 +114,7 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
 
   Future<void> _verify() async {
     if (_otp.text.length != 6) {
-      setState(
-        () => _error = _t(
-          'Mã OTP phải gồm đúng 6 chữ số.',
-          'The code has 6 digits.',
-        ),
-      );
+      setState(() => _error = _l.emailChangeCodeLength);
       return;
     }
     setState(() {
@@ -154,20 +144,12 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _t('Đổi email', 'Change email'),
+              _l.emailChangeTitle,
               style: theme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
-              _codeSent
-                  ? _t(
-                      'Nhập mã 6 số vừa gửi tới $email. Mã hết hạn sau 5 phút.',
-                      'Enter the 6-digit code sent to $email. It expires in 5 minutes.',
-                    )
-                  : _t(
-                      'Mã xác nhận sẽ được gửi tới email mới. Email chỉ đổi khi bạn nhập đúng mã.',
-                      'We will send a code to the new email. It changes only after you enter the code.',
-                    ),
+              _codeSent ? _l.emailChangeCodeSent(email) : _l.emailChangeIntro,
               style: theme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 18),
@@ -178,7 +160,7 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(
-                  labelText: _t('Email mới', 'New email'),
+                  labelText: _l.emailChangeNewEmail,
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -190,7 +172,7 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
                 autofillHints: const [AutofillHints.password],
                 onSubmitted: (_) => _busy ? null : _send(),
                 decoration: InputDecoration(
-                  labelText: _t('Mật khẩu hiện tại', 'Current password'),
+                  labelText: _l.emailChangeCurrentPassword,
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     onPressed: () =>
@@ -240,11 +222,7 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(
-                      _codeSent
-                          ? _t('Xác nhận', 'Confirm')
-                          : _t('Gửi mã', 'Send code'),
-                    ),
+                  : Text(_codeSent ? _l.commonConfirm : _l.emailChangeSendCode),
             ),
             if (_codeSent) ...[
               const SizedBox(height: 6),
@@ -260,18 +238,15 @@ class _EmailChangeFlowState extends State<EmailChangeFlow> {
                             _otp.clear();
                             _error = null;
                           }),
-                    child: Text(_t('Đổi email khác', 'Use another email')),
+                    child: Text(_l.emailChangeUseAnotherEmail),
                   ),
                   TextButton(
                     key: const ValueKey('email-change-resend'),
                     onPressed: _busy || _wait > 0 ? null : _send,
                     child: Text(
                       _wait > 0
-                          ? _t(
-                              'Gửi lại mã sau ${_wait}s',
-                              'Resend in ${_wait}s',
-                            )
-                          : _t('Gửi lại mã', 'Resend code'),
+                          ? _l.commonResendIn(_wait)
+                          : _l.commonResendCode,
                     ),
                   ),
                 ],

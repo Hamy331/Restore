@@ -126,4 +126,28 @@ class ApiProfileRepository implements ProfileRepository {
       hasMore: data['hasMore'] == true,
     );
   }
+
+  /// Một trang đánh giá người dùng nhận được. [role]: all / seller / buyer;
+  /// [sort]: tên của ReviewSort. Trả về nguyên khối `data` (items, tags,
+  /// count, sellers, average, hasMore).
+  Future<Map<String, dynamic>> reviews(
+    String userId, {
+    required int page,
+    required String role,
+    required String sort,
+  }) async {
+    final response = await _client.dio.get<Map<String, dynamic>>(
+      '/users/$userId/reviews',
+      queryParameters: {'page': page, 'role': role, 'sort': sort},
+    );
+    return Map<String, dynamic>.from(response.data!['data'] as Map);
+  }
+
+  /// Trả lời một đánh giá mình nhận được
+  Future<void> replyToReview(String reviewId, String text) async {
+    await _client.dio.post<void>(
+      '/users/me/reviews/${Uri.encodeComponent(reviewId)}/reply',
+      data: {'text': text},
+    );
+  }
 }

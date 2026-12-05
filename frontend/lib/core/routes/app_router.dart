@@ -24,11 +24,9 @@ import 'package:restore/modules/professional/views/professional/professional_vie
 import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
 import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
 import 'package:restore/modules/partners/views/followed_partners/followed_partners_view.dart';
-import 'package:restore/modules/chat/views/messages/messages_view.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
 import 'package:restore/modules/home/views/home/home_view.dart';
 
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
 import 'package:restore/modules/listings/repositories/category_repository.dart';
@@ -73,7 +71,6 @@ import '../../modules/auth/views/register/register_view.dart';
 import '../../modules/auth/views/auth_success/auth_success_view.dart';
 import '../../modules/auth/views/email_verification/email_verification_view.dart';
 import '../../modules/auth/views/welcome/welcome_view.dart';
-import '../../modules/chat/views/conversation/chat_conversation_view.dart';
 import '../../modules/boost/views/boost_listing/boost_listing_view.dart';
 import '../../modules/boost/views/promotion_hub/promotion_hub_view.dart';
 import '../../modules/insights/views/insights/insights_view.dart';
@@ -313,13 +310,11 @@ GoRouter createAppRouter(
               routes: [
                 GoRoute(
                   path: LiveMessagesView.path,
-                  builder: (_, state) => AppEnvironment.useMockData
-                      ? const MessagesView()
-                      : LiveMessagesView(
-                          conversationId: LiveMessagesView.selectedConversation(
-                            state.uri,
-                          ),
-                        ),
+                  builder: (_, state) => LiveMessagesView(
+                    conversationId: LiveMessagesView.selectedConversation(
+                      state.uri,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -336,23 +331,9 @@ GoRouter createAppRouter(
         GoRoute(
           path: '/messages/:id',
           parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, state) => AppEnvironment.useMockData
-              ? const ChatConversationView()
-              : LiveMessagesView(
-                  key: ValueKey(state.pathParameters['id']),
-                  conversationId: state.pathParameters['id']!,
-                ),
-        ),
-        GoRoute(
-          path: '/messages/:id/offer/:stage',
-          parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, state) => ChatConversationView(
-            stage: switch (state.pathParameters['stage']) {
-              'seller-review' => ChatOfferStage.sellerReview,
-              'buyer-review' => ChatOfferStage.buyerReview,
-              'agreed' => ChatOfferStage.agreed,
-              _ => ChatOfferStage.conversation,
-            },
+          builder: (_, state) => LiveMessagesView(
+            key: ValueKey(state.pathParameters['id']),
+            conversationId: state.pathParameters['id']!,
           ),
         ),
         GoRoute(

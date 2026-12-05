@@ -66,7 +66,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     final cubit = context.read<NotificationsCubit>();
     return SizedBox(
       width: NotificationsDropdownPanel.width,
@@ -121,7 +121,7 @@ class _Panel extends StatelessWidget {
                 shape: const RoundedRectangleBorder(),
               ),
               child: Text(
-                vi ? 'Xem tất cả' : 'View all',
+                l.notifPanelViewAll,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),

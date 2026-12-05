@@ -107,8 +107,6 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
     final userCubit = context.read<UserProfileCubit>();
 
     return Material(
@@ -123,10 +121,7 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
               // còn nút sửa hồ sơ
               child: DesktopPageTitle(
                 title: l.myAccount,
-                subtitle: t(
-                  'Quản lý hồ sơ, tin đăng và bài viết của bạn',
-                  'Manage your profile, listings and posts',
-                ),
+                subtitle: l.accDesktopSubtitle,
                 trailing: FilledButton.icon(
                   onPressed: _openEditProfile,
                   icon: const Icon(AppIcons.edit, size: 17),

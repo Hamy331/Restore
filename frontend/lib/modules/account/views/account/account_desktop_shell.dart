@@ -72,17 +72,11 @@ List<(String, List<_Item>)> _menuGroups(
   required bool includePosters,
 }) {
   final l = AppLocalizations.of(context)!;
-  final vi = Localizations.localeOf(context).languageCode == 'vi';
-  String t(String vn, String en) => vi ? vn : en;
   return [
     (
-      t('Bán hàng', 'Selling'),
+      l.accDesktopSelling,
       [
-        _Item(
-          AppIcons.saveDraft,
-          t('Tin nháp', 'Drafts'),
-          '/create-listing/drafts',
-        ),
+        _Item(AppIcons.saveDraft, l.draftsTitle, '/create-listing/drafts'),
         _Item(
           AppIcons.listings,
           l.accTransactions,
@@ -91,23 +85,23 @@ List<(String, List<_Item>)> _menuGroups(
       ],
     ),
     (
-      t('Quảng bá & Đối tác', 'Promotions & partners'),
+      l.accDesktopPromotionsPartners,
       [
-        _Item(AppIcons.boost, t('Quảng bá tin', 'Promotions'), '/boost'),
-        _Item(AppIcons.stats, t('Thống kê', 'Insights'), '/insights'),
+        _Item(AppIcons.boost, l.accDesktopPromotions, '/boost'),
+        _Item(AppIcons.stats, l.quickActionStats, '/insights'),
         if (includePosters)
           _Item(AppIcons.posterPromo, l.spTitle, PartnerPostersView.path),
       ],
     ),
     (
-      t('Ví & gói', 'Wallet & plan'),
+      l.accDesktopWalletPlan,
       [
         _Item(AppIcons.coin, l.accCoins, '/credits'),
         _Item(AppIcons.pro, l.accProPlan, '/plans'),
       ],
     ),
     (
-      t('Theo dõi & tin đã lưu', 'Following & saved listings'),
+      l.accDesktopFollowingSaved,
       [
         _Item(AppIcons.favorite, l.savedListings, SavedListingsView.path),
         _Item(AppIcons.following, l.homeQuickFollowing, '/following'),

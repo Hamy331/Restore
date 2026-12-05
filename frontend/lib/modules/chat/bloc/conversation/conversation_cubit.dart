@@ -134,7 +134,10 @@ class ConversationCubit extends Cubit<ConversationState> {
       );
       if (!isClosed) {
         emit(
-          state.copyWith(messages: _merge(page), hasOlder: page.length == 30),
+          state.copyWith(
+            messages: _merge(page),
+            hasOlder: page.length == chatPageSize,
+          ),
         );
       }
     } finally {
@@ -160,7 +163,7 @@ class ConversationCubit extends Cubit<ConversationState> {
         );
         if (isClosed || revision != _revision) return;
         received.addAll(page);
-        if (after == null || page.length < 30) break;
+        if (after == null || page.length < chatPageSize) break;
         after = page.last.sequence!;
       } while (true);
       emit(
@@ -170,7 +173,9 @@ class ConversationCubit extends Cubit<ConversationState> {
           messages: _merge(received),
           loading: false,
           failed: false,
-          hasOlder: cursor == null ? received.length == 30 : state.hasOlder,
+          hasOlder: cursor == null
+              ? received.length == chatPageSize
+              : state.hasOlder,
         ),
       );
       _cursor = received.lastOrNull?.sequence ?? cursor ?? 0;

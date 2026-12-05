@@ -1,7 +1,7 @@
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/network/api_client.dart';
+import 'package:restore/modules/content/repositories/report_repository.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
 import '../../models/chat_models.dart';
 import '../../repositories/chat_repository.dart';
@@ -86,14 +86,10 @@ class _ChatInfoViewState extends State<ChatInfoView> {
     if (!mounted || detail == null) return;
     setState(() => busy = true);
     try {
-      await ApiClient().dio.post(
-        '/content/reports',
-        data: {
-          'targetType': 'USER',
-          'targetId': widget.chat.otherUser.id,
-          'reason': 'Báo xấu trong hội thoại',
-          'evidence': 'Hội thoại $id\n$detail',
-        },
+      await ReportRepository().submitChatUser(
+        userId: widget.chat.otherUser.id,
+        conversationId: id,
+        details: detail,
       );
       if (mounted) _notice('Đã gửi báo cáo đến RoundStore.');
     } catch (_) {
@@ -323,7 +319,7 @@ class _GalleryState extends State<_Gallery> {
       if (mounted) {
         setState(() {
           items.addAll(page.reversed);
-          more = page.length == 30;
+          more = page.length == chatPageSize;
         });
       }
     } catch (_) {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
@@ -73,9 +72,7 @@ class DesktopFrame extends StatefulWidget {
 }
 
 class _DesktopFrameState extends State<DesktopFrame> {
-  late final _repository = AppEnvironment.useMockData
-      ? MockChatRepository()
-      : ApiChatRepository();
+  late final _repository = ApiChatRepository();
   late final _chat = DesktopChatController(
     assistantFactory: widget.assistant,
     chatRepository: _repository,

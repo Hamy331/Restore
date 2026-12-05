@@ -12,6 +12,7 @@ import '../../bloc/conversations/conversations_cubit.dart';
 import '../../bloc/conversations/conversations_state.dart';
 import '../../models/chat_models.dart';
 import '../../widgets/conversation_tabs.dart';
+import '../../widgets/online_dot.dart';
 
 class LiveMessagesMobileView extends StatefulWidget {
   const LiveMessagesMobileView({
@@ -146,20 +147,7 @@ class _ConversationTile extends StatelessWidget {
                   : null,
               child: person.avatarUrl == null ? Text(initial) : null,
             ),
-            if (person.isOnline)
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF22A06B),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                ),
-              ),
+            if (person.isOnline) const OnlineDot(),
           ],
         ),
         title: Text(

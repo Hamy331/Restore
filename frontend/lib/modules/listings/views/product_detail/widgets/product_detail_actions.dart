@@ -20,13 +20,13 @@ class ProductDetailActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ProductDetailCircleButton(
           icon: Icons.share_outlined,
-          tooltip: vi ? 'Chia sẻ tin đăng' : 'Share listing',
+          tooltip: l.productDetailShareListing,
           onPressed: () async {
             final url = Uri.base
                 .replace(fragment: '/listings/$listingId')
@@ -35,7 +35,7 @@ class ProductDetailActions extends StatelessWidget {
             if (context.mounted) {
               TSnackBarHelper.showNotice(
                 context,
-                vi ? 'Đã sao chép liên kết tin đăng' : 'Listing link copied',
+                l.productDetailListingLinkCopied,
               );
             }
           },

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/chat_realtime.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
 
@@ -29,9 +28,7 @@ class _ChatConnectionState extends State<ChatConnection>
     _update();
   }
 
-  void _update() => ChatRealtime.instance.session(
-    _active && !AppEnvironment.useMockData ? _user : null,
-  );
+  void _update() => ChatRealtime.instance.session(_active ? _user : null);
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _active = state == AppLifecycleState.resumed;

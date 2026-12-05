@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:restore/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
@@ -22,7 +23,7 @@ class AuthDesktopLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     final title = this.title;
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -92,7 +93,7 @@ class AuthDesktopLayout extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.primaryDark,
                           ),
-                          child: Text(vi ? 'Cần trợ giúp?' : 'Need help?'),
+                          child: Text(l.authDesktopNeedHelp),
                         ),
                       ],
                     ),
@@ -151,9 +152,7 @@ class AuthDesktopLayout extends StatelessWidget {
                               ),
                               const SizedBox(height: 22),
                               Text(
-                                vi
-                                    ? 'Đồ cũ còn giá trị, trao tay dễ dàng'
-                                    : 'Pre-loved items, easily passed on',
+                                l.authDesktopTagline,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 28,
@@ -164,9 +163,7 @@ class AuthDesktopLayout extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                vi
-                                    ? 'Mua bán, trao đổi đồ đã qua sử dụng quanh bạn'
-                                    : 'Buy, sell and swap second-hand items near you',
+                                l.authDesktopSubtitle,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 16,

@@ -13,6 +13,7 @@ import '../bloc/conversations/conversations_cubit.dart';
 import '../bloc/conversations/conversations_state.dart';
 import '../models/chat_models.dart';
 import 'conversation_tabs.dart';
+import 'online_dot.dart';
 
 /// Danh sách hội thoại cho web desktop (cửa sổ chat nổi và trang Tin nhắn):
 /// RoundStore AI ghim ở đầu, sau đó là các cuộc trò chuyện với người bán/mua.
@@ -54,8 +55,7 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
     final compact = widget.compact;
 
     return Column(
@@ -72,7 +72,7 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
                     onChanged: (_) => setState(() {}),
                     style: const TextStyle(fontSize: 13),
                     decoration: InputDecoration(
-                      hintText: t('Tìm theo tên', 'Search by name'),
+                      hintText: l.messagesSearchByName,
                       hintStyle: const TextStyle(fontSize: 13),
                       prefixIcon: const Icon(AppIcons.search, size: 16),
                       prefixIconConstraints: const BoxConstraints(minWidth: 36),
@@ -131,22 +131,14 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
                     Center(
                       child: TextButton(
                         onPressed: context.read<ConversationsCubit>().load,
-                        child: Text(
-                          t(
-                            'Không tải được tin nhắn. Thử lại',
-                            'Could not load messages. Retry',
-                          ),
-                        ),
+                        child: Text(l.messagesLoadError),
                       ),
                     )
                   else if (items.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(28),
                       child: Text(
-                        t(
-                          'Chưa có cuộc trò chuyện nào',
-                          'No conversations yet',
-                        ),
+                        l.messagesEmpty,
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
@@ -358,20 +350,7 @@ class _ConversationTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (person.isOnline)
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: 11,
-                        height: 11,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF22A06B),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                      ),
-                    ),
+                  if (person.isOnline) const OnlineDot(size: 11),
                 ],
               ),
               const SizedBox(width: 10),
