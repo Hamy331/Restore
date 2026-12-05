@@ -6,7 +6,7 @@ import { ADMIN_PAGE_SIZE } from '../../../common/validation/admin-input.js';
 import type { AdminOrderQuery, StoreOrderInput, StorePackageInput } from '../commerce.dto.js';
 import { availableCredits, spendCredits } from '../../credits/credit.hold.js';
 import { DAY_MS, PURCHASABLE_STORE_TIERS } from '../commerce.type.js';
-import { periodMs, planPriceCredits, quotePlan } from '../plan-pricing.js';
+import { planPriceCredits, quotePlan, VND_PER_CREDIT } from '../plan-pricing.js';
 import * as storeRepository from '../repositories/store.repository.js';
 import { transaction, type Db } from '../repositories/quota.repository.js';
 import { assertBuyerActive, assertPending, auditDecision, markConfirmed, rejectOrder } from './order-approval.service.js';
@@ -62,6 +62,15 @@ export async function getMyStore(userId: string) {
 /** Giá VND của gói theo kỳ */
 const periodPrice = (item: PackageRow, periodMonths: number) => (periodMonths === 12 ? item.yearlyPrice : item.monthlyPrice);
 
+/** Gói trả phí đang dùng theo dạng quotePlan cần; gói Miễn phí là null */
+const activePlan = (current: Awaited<ReturnType<typeof storePackageForUser>>) => (current.endsAt && current.package.tier !== StoreTier.PERSONAL
+  ? { packageId: current.package.id, priorityLevel: current.package.priorityLevel, periodMonths: current.periodMonths,
+    priceCredits: planPriceCredits(periodPrice(current.package, current.periodMonths)), endsAt: current.endsAt }
+  : null);
+
+const downgradeError = (endsAt: Date | null) => new AppError(409, 'STORE_DOWNGRADE_NOT_ALLOWED',
+  'Gói hiện tại còn hạn. Bạn chuyển sang gói thấp hơn được khi gói này hết hạn.', undefined, { endsAt: endsAt?.toISOString() });
+
 /** Báo giá mua / gia hạn / nâng cấp sang [packageId] kỳ [periodMonths]; hạ gói lúc gói cao hơn còn hạn thì 409 */
 async function planQuote(tx: Db, userId: string, packageId: string, periodMonths: number, now: Date) {
   const target = await storeRepository.findPackage(tx, packageId);
@@ -73,18 +82,11 @@ async function planQuote(tx: Db, userId: string, packageId: string, periodMonths
     throw new AppError(409, 'PLAN_PERIOD_UNAVAILABLE', 'Gói này chưa bán theo kỳ đã chọn.', 'periodMonths');
   }
   const [current, discountPercent] = await Promise.all([storePackageForUser(tx, userId, now), businessDiscount(tx, userId, now)]);
-  const active = current.endsAt && current.package.tier !== StoreTier.PERSONAL
-    ? { packageId: current.package.id, priorityLevel: current.package.priorityLevel, periodMonths: current.periodMonths,
-      priceCredits: planPriceCredits(periodPrice(current.package, current.periodMonths)), endsAt: current.endsAt }
-    : null;
   const quote = quotePlan({
     packageId: target.id, priorityLevel: target.priorityLevel, periodMonths,
     priceCredits: planPriceCredits(periodPrice(target, periodMonths), discountPercent),
-  }, active, now);
-  if (!quote) {
-    throw new AppError(409, 'STORE_DOWNGRADE_NOT_ALLOWED', 'Gói hiện tại còn hạn. Bạn chuyển sang gói thấp hơn được khi gói này hết hạn.',
-      undefined, { endsAt: current.endsAt?.toISOString() });
-  }
+  }, activePlan(current), now);
+  if (!quote) throw downgradeError(current.endsAt);
   return { target, current, quote: { ...quote, discountPercent } };
 }
 
@@ -120,30 +122,28 @@ export async function subscribeWithCredits(userId: string, { packageId, periodMo
   return result;
 }
 
-/** Đặt mua gói Business (chờ admin đối soát); mỗi người chỉ có một đơn chờ */
+/**
+ * Đặt mua gói Business (chờ admin đối soát); mỗi người chỉ có một đơn chờ.
+ * Cùng luật với mua bằng xu: hạ gói lúc gói cao hơn còn hạn thì 409, nâng gói được trừ phần giá trị còn lại của gói cũ.
+ */
 export async function createOrder(userId: string, { packageId, periodMonths }: StoreOrderInput) {
   return withQuotaTransaction(async (tx) => {
-    const [storePackage, pending] = await Promise.all([
-      storeRepository.findPackage(tx, packageId),
-      storeRepository.findPendingOrder(tx, userId),
-    ]);
-    if (!storePackage || !storePackage.active || storePackage.tier === StoreTier.PERSONAL) {
-      throw new AppError(404, 'STORE_PACKAGE_NOT_FOUND', 'Gói không tồn tại.');
+    const { quote } = await planQuote(tx, userId, packageId, periodMonths, new Date());
+    if (await storeRepository.findPendingOrder(tx, userId)) {
+      throw new AppError(409, 'STORE_ORDER_PENDING', 'Bạn đã có đơn gói đang chờ xác nhận.');
     }
-    if (pending) throw new AppError(409, 'STORE_ORDER_PENDING', 'Bạn đã có đơn gói đang chờ xác nhận.');
-    const price = periodPrice(storePackage, periodMonths);
-    if (Number(price) <= 0) throw new AppError(409, 'PLAN_PERIOD_UNAVAILABLE', 'Gói này chưa bán theo kỳ đã chọn.', 'periodMonths');
-    const discountPercent = await businessDiscount(tx, userId, new Date());
-    const amount = Math.ceil((Number(price) * (100 - discountPercent)) / 100);
-    return storeRepository.createOrder(tx, { userId, packageId, periodMonths, discountPercent, amount });
+    return storeRepository.createOrder(tx, {
+      userId, packageId, periodMonths, discountPercent: quote.discountPercent, amount: quote.amount * VND_PER_CREDIT,
+    });
   });
 }
 
 export const listPendingOrders = () => storeRepository.findPendingOrders();
 
 /**
- * Xác nhận đơn đã thanh toán: kích hoạt gói một kỳ (tháng / năm theo đơn).
- * Mua lại đúng gói đang chạy thì cộng dồn từ ngày hết hạn cũ.
+ * Xác nhận đơn đã thanh toán: kích hoạt gói một kỳ (tháng / năm theo đơn), tính hạn như mua bằng xu (quotePlan):
+ * mua lại đúng gói đang chạy thì cộng dồn từ ngày hết hạn cũ, nâng gói thì kỳ mới tính từ hôm nay.
+ * Người mua đã lên gói cao hơn trong lúc chờ thì 409 STORE_DOWNGRADE_NOT_ALLOWED (admin từ chối đơn).
  */
 export async function confirmOrder(actorId: string, id: string, reason: unknown) {
   const { result, planName, userId } = await withQuotaTransaction(async (tx) => {
@@ -151,16 +151,19 @@ export async function confirmOrder(actorId: string, id: string, reason: unknown)
     const order = await storeRepository.findOrderForApproval(tx, id);
     assertPending('STORE_ORDER', order);
     assertBuyerActive('STORE_ORDER', order.user);
+    const [target, current] = await Promise.all([
+      storeRepository.findPackageOrThrow(tx, order.packageId), storePackageForUser(tx, order.userId, now),
+    ]);
+    // Giá đã chốt lúc đặt đơn, ở đây chỉ cần hạn dùng nên priceCredits không ảnh hưởng
+    const quote = quotePlan({ packageId: target.id, priorityLevel: target.priorityLevel, periodMonths: order.periodMonths, priceCredits: 0 },
+      activePlan(current), now);
+    if (!quote) throw downgradeError(current.endsAt);
     await markConfirmed(tx, 'STORE_ORDER', id, now);
-    const old = await storeRepository.findSubscription(tx, order.userId);
-    const base = old && old.endsAt > now && old.packageId === order.packageId ? old.endsAt : now;
     const subscription = await storeRepository.upsertSubscription(tx, order.userId, {
-      packageId: order.packageId, periodMonths: order.periodMonths, startsAt: now,
-      endsAt: new Date(base.getTime() + periodMs(order.periodMonths)),
+      packageId: order.packageId, periodMonths: order.periodMonths, startsAt: now, endsAt: quote.endsAt,
     });
     await auditDecision(tx, 'STORE_ORDER', actorId, id, 'CONFIRM', reason, { status: 'PENDING' }, { status: 'CONFIRMED', amount: order.amount });
-    const storePackage = await storeRepository.findPackage(tx, order.packageId);
-    return { result: { orderId: id, subscription }, planName: storePackage?.name ?? order.packageId, userId: order.userId };
+    return { result: { orderId: id, subscription }, planName: target.name, userId: order.userId };
   });
   // Sau khi commit: báo người mua gói đã kích hoạt (2.8)
   await emit('plan.activated', { userId, packageId: result.subscription.packageId, planName, endsAt: result.subscription.endsAt, mode: 'ORDER' });
