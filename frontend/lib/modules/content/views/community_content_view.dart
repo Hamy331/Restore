@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
+import '../../../l10n/app_localizations.dart';
 
 export 'report_listing_sheet.dart' show reportListing;
 
-String _apiMessage(Object e) => e is DioException && e.response?.data is Map
+String _apiMessage(Object e, AppLocalizations l) =>
+    e is DioException && e.response?.data is Map
     ? '${e.response!.data['error']}'
-    : 'Không kết nối được máy chủ.';
+    : l.supportServerUnreachable;
 
 class CommunityContentView extends StatefulWidget {
   const CommunityContentView({super.key});
@@ -30,6 +32,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
   }
 
   void _refresh() => setState(() => _items = _load());
+  AppLocalizations get _l => AppLocalizations.of(context)!;
   @override
   void dispose() {
     _question.dispose();
@@ -46,7 +49,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
         barrierDismissible: false,
         builder: (dialog) => StatefulBuilder(
           builder: (context, update) => AlertDialog(
-            title: Text(row == null ? 'Yêu cầu hỗ trợ' : row['subject']),
+            title: Text(row == null ? _l.supportNewRequest : row['subject']),
             content: SizedBox(
               width: 550,
               child: SingleChildScrollView(
@@ -58,8 +61,8 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                         ListTile(
                           title: Text(
                             message['isAdmin'] == true
-                                ? 'Quản trị viên'
-                                : 'Bạn',
+                                ? _l.supportAdmin
+                                : _l.supportYou,
                           ),
                           subtitle: Text(message['content']),
                         ),
@@ -67,8 +70,8 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                       TextField(
                         controller: subject,
                         enabled: !busy,
-                        decoration: const InputDecoration(
-                          labelText: 'Tiêu đề (5–160 ký tự)',
+                        decoration: InputDecoration(
+                          labelText: _l.supportSubjectLabel,
                         ),
                       ),
                     if (row == null || row['status'] == 'OPEN')
@@ -76,8 +79,8 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                         controller: content,
                         enabled: !busy,
                         maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Nội dung',
+                        decoration: InputDecoration(
+                          labelText: _l.supportContentLabel,
                         ),
                       ),
                     if (error.isNotEmpty) Text(error),
@@ -88,7 +91,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
             actions: [
               TextButton(
                 onPressed: busy ? null : () => Navigator.pop(dialog),
-                child: const Text('Đóng'),
+                child: Text(_l.close),
               ),
               if (row == null || row['status'] == 'OPEN')
                 FilledButton(
@@ -110,13 +113,13 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                             if (mounted) _refresh();
                           } catch (e) {
                             if (dialog.mounted) {
-                              update(() => error = _apiMessage(e));
+                              update(() => error = _apiMessage(e, _l));
                             }
                           } finally {
                             if (dialog.mounted) update(() => busy = false);
                           }
                         },
-                  child: const Text('Gửi'),
+                  child: Text(_l.supportSend),
                 ),
             ],
           ),
@@ -141,7 +144,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
       )).data!['data'];
       if (mounted) setState(() => _answers = List.from(data['documents']));
     } catch (e) {
-      if (mounted) setState(() => _error = _apiMessage(e));
+      if (mounted) setState(() => _error = _apiMessage(e, _l));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -149,7 +152,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Hỗ trợ & câu hỏi thường gặp')),
+    appBar: AppBar(title: Text(_l.supportTitle)),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -157,7 +160,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
           TextField(
             controller: _question,
             decoration: InputDecoration(
-              labelText: 'Tìm câu trả lời từ tài liệu hệ thống',
+              labelText: _l.supportSearchLabel,
               suffixIcon: IconButton(
                 onPressed: _searching ? null : _search,
                 icon: const Icon(Icons.search),
@@ -179,7 +182,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
             ),
           FilledButton(
             onPressed: () => _ticket(),
-            child: const Text('Gửi yêu cầu hỗ trợ'),
+            child: Text(_l.supportSendRequest),
           ),
           const Divider(),
         ],
@@ -189,9 +192,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
             if (snapshot.hasError) {
               return TextButton(
                 onPressed: _refresh,
-                child: const Text(
-                  'Không tải được dữ liệu. Đăng nhập hoặc thử lại.',
-                ),
+                child: Text(_l.supportLoadFailed),
               );
             }
             if (!snapshot.hasData) {
@@ -200,7 +201,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
             return Column(
               children: [
                 if (snapshot.data!.isEmpty)
-                  const ListTile(title: Text('Chưa có dữ liệu.')),
+                  ListTile(title: Text(_l.supportEmpty)),
                 for (final row in snapshot.data!)
                   Card(
                     child: ListTile(
