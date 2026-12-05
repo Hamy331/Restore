@@ -4580,7 +4580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixedPriceSubtitle =>
-      'Buyers can only make an offer at your listed price';
+      'Buyers can\'t make offers, they send a buy request at your listed price';
 
   @override
   String get meetUpTitle => 'Meet-up';
@@ -5160,6 +5160,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String offerResultReviewUntil(String date) {
     return 'You can review each other until $date';
   }
+
+  @override
+  String get productBuy => 'Buy';
+
+  @override
+  String get buyRequestTitle => 'Send a buy request?';
+
+  @override
+  String buyRequestBody(String title, String price) {
+    return 'You\'d like to buy \"$title\" for $price. The seller needs to agree before you trade. Once they do, you can review each other.';
+  }
+
+  @override
+  String get buyRequestSend => 'Send request';
+
+  @override
+  String get buyRequestCard => 'I\'d like to buy';
+
+  @override
+  String get buyRequestSentToast => 'Buy request sent';
+
+  @override
+  String buyRequestPendingBuyer(String price) {
+    return 'Buy request: $price · waiting for the seller';
+  }
+
+  @override
+  String buyRequestPendingSeller(String name, String price) {
+    return '$name wants to buy for $price';
+  }
+
+  @override
+  String buyRequestAcceptTitle(String price) {
+    return 'Agree to sell for $price?';
+  }
+
+  @override
+  String get errFixedPrice =>
+      'This listing is fixed price and doesn\'t take offers.';
+
+  @override
+  String get reviewNeedsDealHint =>
+      'You can review each other once the seller agrees.';
 
   @override
   String get phoneRequiredTitle => 'Verify your phone number';

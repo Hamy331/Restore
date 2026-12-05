@@ -90,11 +90,14 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
     openListingConversation(context, id);
   }
 
-  /// Trả giá: mở form đề nghị giá, gửi xong báo bằng toast kèm nút mở cuộc trò chuyện
+  /// Trả giá / Mua (giá cố định): gửi đề nghị, xong báo bằng toast kèm nút mở
+  /// cuộc trò chuyện
   Future<void> _onOffer(ProductDetail detail) async {
     if (!_signedIn()) return;
     final id = await showProductOfferSheet(context, detail);
-    if (mounted && id != null) showOfferSentToast(context, id);
+    if (mounted && id != null) {
+      showOfferSentToast(context, id, buyRequest: !detail.listing.isNegotiable);
+    }
   }
 
   Future<void> _onPromote(ProductDetail detail) async {
@@ -314,7 +317,7 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
                     ],
                     if (!detail.isOwner &&
                         detail.isAvailable &&
-                        detail.canMakeOffer) ...[
+                        detail.canNegotiate) ...[
                       const SizedBox(height: 16),
                       ProductDealSection(
                         key: ValueKey(detail.listing.id),

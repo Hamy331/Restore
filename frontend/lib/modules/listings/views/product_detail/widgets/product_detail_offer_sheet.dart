@@ -10,17 +10,102 @@ import '../../../models/product_detail.dart';
 import 'product_chat_sheet.dart';
 import 'product_detail_section.dart';
 
+/// Gửi đề nghị cho tin. Trả về id hội thoại khi đã gửi.
+/// - Tin cho trả giá: form nhập giá và lời nhắn.
+/// - Tin giá cố định: hộp xác nhận yêu cầu mua đúng giá đăng.
+/// Người bán chấp nhận thì hai bên được đánh giá nhau.
 Future<String?> showProductOfferSheet(
   BuildContext context,
   ProductDetail detail, {
   String initial = '',
-}) => showModalBottomSheet<String>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: Colors.white,
-  builder: (_) => _OfferForm(detail: detail, initial: initial),
-);
+}) => detail.listing.isNegotiable
+    ? showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.white,
+        builder: (_) => _OfferForm(detail: detail, initial: initial),
+      )
+    : showDialog<String>(
+        context: context,
+        builder: (_) => _BuyRequestDialog(detail: detail),
+      );
+
+/// Yêu cầu mua tin giá cố định: một đề nghị đúng giá đăng, thẻ chat ghi
+/// "Tôi muốn mua"
+class _BuyRequestDialog extends StatefulWidget {
+  final ProductDetail detail;
+  const _BuyRequestDialog({required this.detail});
+  @override
+  State<_BuyRequestDialog> createState() => _BuyRequestState();
+}
+
+class _BuyRequestState extends State<_BuyRequestDialog> {
+  final _sender = ListingMessageSender();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _send(String text, int price) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final id = await _sender.send(widget.detail, text, offerPrice: price);
+      if (mounted) Navigator.pop(context, id);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = tradeErrorText(error, AppLocalizations.of(context)!);
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!, listing = widget.detail.listing;
+    final price = listing.price!;
+    final money = CurrencyFormatter.formatVnd(
+      price,
+      locale: Localizations.localeOf(context).toLanguageTag(),
+    );
+    return PopScope(
+      canPop: !_busy,
+      child: AlertDialog(
+        title: Text(l.buyRequestTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.buyRequestBody(listing.title, money)),
+            if (_error case final error?) ...[
+              const SizedBox(height: 8),
+              Text(error, style: const TextStyle(color: AppColors.error)),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.actionPrimary,
+              foregroundColor: AppColors.onAction,
+            ),
+            onPressed: _busy
+                ? null
+                : () => _send('${l.buyRequestCard} · $money', price),
+            child: Text(l.buyRequestSend),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class ProductDealSection extends StatefulWidget {
   final ProductDetail detail;
@@ -117,8 +202,6 @@ class _OfferForm extends StatefulWidget {
 }
 
 class _OfferState extends State<_OfferForm> {
-  /// Giá cố định: người mua chỉ đề nghị đúng giá đăng
-  late final bool _fixed = !widget.detail.listing.isNegotiable;
   late final _amount = TextEditingController(text: widget.initial);
   final _note = TextEditingController();
   final _sender = ListingMessageSender();
@@ -129,12 +212,6 @@ class _OfferState extends State<_OfferForm> {
     super.didChangeDependencies();
     if (!_initialized) {
       _note.text = AppLocalizations.of(context)!.sellerOfferNote;
-      if (_fixed) {
-        _amount.text = CurrencyFormatter.formatNumber(
-          widget.detail.listing.price ?? 0,
-          locale: Localizations.localeOf(context).toLanguageTag(),
-        );
-      }
       _initialized = true;
     }
   }
@@ -233,9 +310,8 @@ class _OfferState extends State<_OfferForm> {
                 ),
                 TextField(
                   controller: _amount,
-                  autofocus: !_fixed,
+                  autofocus: true,
                   enabled: !_busy,
-                  readOnly: _fixed,
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     ThousandsSeparatorInputFormatter(locale: locale),
@@ -243,7 +319,6 @@ class _OfferState extends State<_OfferForm> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l.productOfferAmountLabel,
-                    helperText: _fixed ? l.fixedPriceSubtitle : null,
                     suffixText: 'đ',
                     errorText: amount != null && amount > price
                         ? l.productOfferTooHigh
@@ -252,41 +327,38 @@ class _OfferState extends State<_OfferForm> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                if (!_fixed)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final percent in [5, 10, 15])
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ActionChip(
-                              label: Text(
-                                '${money((price * (100 - percent) / 100).round())} (-$percent%)',
-                              ),
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      final text =
-                                          CurrencyFormatter.formatNumber(
-                                            (price * (100 - percent) / 100)
-                                                .round(),
-                                            locale: locale,
-                                          );
-                                      setState(
-                                        () => _amount.value = TextEditingValue(
-                                          text: text,
-                                          selection: TextSelection.collapsed(
-                                            offset: text.length,
-                                          ),
-                                        ),
-                                      );
-                                    },
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final percent in [5, 10, 15])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: ActionChip(
+                            label: Text(
+                              '${money((price * (100 - percent) / 100).round())} (-$percent%)',
                             ),
+                            onPressed: _busy
+                                ? null
+                                : () {
+                                    final text = CurrencyFormatter.formatNumber(
+                                      (price * (100 - percent) / 100).round(),
+                                      locale: locale,
+                                    );
+                                    setState(
+                                      () => _amount.value = TextEditingValue(
+                                        text: text,
+                                        selection: TextSelection.collapsed(
+                                          offset: text.length,
+                                        ),
+                                      ),
+                                    );
+                                  },
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
+                ),
                 if (_error case final error?)
                   Text(error, style: const TextStyle(color: AppColors.error)),
                 const SizedBox(height: 10),

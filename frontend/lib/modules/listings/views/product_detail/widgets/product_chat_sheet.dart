@@ -19,10 +19,15 @@ void openListingConversation(BuildContext context, String id) {
 /// Sau khi trả giá: toast nổi "Trả giá thành công · Đi tới trò chuyện" thay
 /// vì tự mở cuộc trò chuyện, để người mua xem tiếp tin. 4 giây đủ đọc và bấm
 /// nút mà không che màn hình lâu. Hộp thư được làm mới để số tin cập nhật.
+/// [buyRequest]: tin giá cố định, báo "Đã gửi yêu cầu mua".
 ///
 /// Dùng toastification (overlay của app) vì trang chi tiết tin trên desktop
 /// không nằm trong Scaffold nên SnackBar không hiện được.
-void showOfferSentToast(BuildContext context, String conversationId) {
+void showOfferSentToast(
+  BuildContext context,
+  String conversationId, {
+  bool buyRequest = false,
+}) {
   final l = AppLocalizations.of(context)!;
   DesktopChatScope.maybeOf(context)?.invalidateInbox();
   toastification.showCustom(
@@ -44,7 +49,7 @@ void showOfferSentToast(BuildContext context, String conversationId) {
           children: [
             Flexible(
               child: Text(
-                l.offerSentToast,
+                buyRequest ? l.buyRequestSentToast : l.offerSentToast,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
@@ -98,7 +103,7 @@ List<String> productQuestions(ProductDetail detail, AppLocalizations l) {
       l.listingPetSupplies,
     ],
     if (detail.listing.allowExchange) l.listingExchange,
-    if (detail.canMakeOffer) l.listingNegotiate,
+    if (detail.canNegotiate) l.listingNegotiate,
     l.listingMeet,
     l.listingPhotos,
   ];

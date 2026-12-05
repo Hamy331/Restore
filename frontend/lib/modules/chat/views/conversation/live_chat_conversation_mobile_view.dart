@@ -431,17 +431,34 @@ class _LiveChatConversationMobileViewState
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     if (!hasOfferRow) tradePanel(),
-                                    if (trade.canOffer && trade.product != null)
+                                    if (trade.canOffer &&
+                                        trade.product != null) ...[
                                       FilledButton(
                                         onPressed: openingOffer
                                             ? null
                                             : () => offer(trade.product!),
                                         child: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.productOfferTitle,
+                                          trade.fixedPrice
+                                              ? AppLocalizations.of(
+                                                  context,
+                                                )!.productBuy
+                                              : AppLocalizations.of(
+                                                  context,
+                                                )!.productOfferTitle,
                                         ),
                                       ),
+                                      // Đánh giá chỉ mở sau khi người bán
+                                      // chấp nhận đề nghị
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.reviewNeedsDealHint,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -801,7 +818,10 @@ class _MessageBubble extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    note.isEmpty
+                    // Tin giá cố định: thẻ "Tôi muốn mua", giá hiện bên dưới
+                    message.buyRequest
+                        ? AppLocalizations.of(context)!.buyRequestCard
+                        : note.isEmpty
                         ? AppLocalizations.of(context)!.sellerOfferNote
                         : note,
                     style: Theme.of(context).textTheme.bodyLarge,

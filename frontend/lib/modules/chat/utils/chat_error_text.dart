@@ -27,6 +27,7 @@ String? chatApiErrorMessage(
     'OFFER_PENDING' => l.errOfferPending,
     'OFFER_LIMIT' => l.errOfferLimit,
     'INVALID_OFFER' => l.errInvalidOffer,
+    'FIXED_PRICE' => l.errFixedPrice,
     'OFFER_OWN_LISTING' => l.errOfferOwnListing,
     'LISTING_UNAVAILABLE' || 'LISTING_NOT_FOUND' => l.errListingUnavailable,
     'INVALID_STATUS' || 'INVALID_STATUS_CHANGE' => l.errStatusChange,

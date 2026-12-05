@@ -4456,7 +4456,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fixedPriceSubtitle =>
-      'Người mua chỉ có thể đề nghị đúng giá bạn đăng';
+      'Người mua không trả giá được, chỉ gửi yêu cầu mua đúng giá bạn đăng';
 
   @override
   String get meetUpTitle => 'Gặp mặt trực tiếp';
@@ -5014,6 +5014,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String offerResultReviewUntil(String date) {
     return 'Hai bên có thể đánh giá nhau đến $date';
   }
+
+  @override
+  String get productBuy => 'Mua';
+
+  @override
+  String get buyRequestTitle => 'Gửi yêu cầu mua?';
+
+  @override
+  String buyRequestBody(String title, String price) {
+    return 'Bạn muốn mua \"$title\" với giá $price. Người bán cần đồng ý trước khi hai bên giao dịch. Khi người bán đồng ý, hai bên có thể đánh giá nhau.';
+  }
+
+  @override
+  String get buyRequestSend => 'Gửi yêu cầu';
+
+  @override
+  String get buyRequestCard => 'Tôi muốn mua';
+
+  @override
+  String get buyRequestSentToast => 'Đã gửi yêu cầu mua';
+
+  @override
+  String buyRequestPendingBuyer(String price) {
+    return 'Yêu cầu mua $price · chờ người bán phản hồi';
+  }
+
+  @override
+  String buyRequestPendingSeller(String name, String price) {
+    return '$name muốn mua với giá $price';
+  }
+
+  @override
+  String buyRequestAcceptTitle(String price) {
+    return 'Đồng ý bán với giá $price?';
+  }
+
+  @override
+  String get errFixedPrice => 'Tin này bán đúng giá đăng, không nhận trả giá.';
+
+  @override
+  String get reviewNeedsDealHint =>
+      'Khi người bán đồng ý, hai bên mới đánh giá được nhau.';
 
   @override
   String get phoneRequiredTitle => 'Xác minh số điện thoại';

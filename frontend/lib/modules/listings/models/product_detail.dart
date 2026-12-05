@@ -47,11 +47,13 @@ class ProductDetail extends Equatable {
   /// Còn mua / trả giá / đổi được không
   bool get isAvailable => listing.status == ListingStatus.available;
 
-  /// Có thể trả giá: mọi tin có bán và có giá (tin chỉ trao đổi thì không có
-  /// giá để trả)
-  /// Đồ cho tặng không có giá để trả; giá cố định vẫn đề nghị được (đúng giá)
+  /// Gửi được đề nghị: mọi tin có bán và có giá (tin chỉ trao đổi, đồ cho
+  /// tặng thì không). Giá cố định: đề nghị là yêu cầu mua đúng giá đăng.
   bool get canMakeOffer =>
       listing.allowSale && !listing.isFree && listing.price != null;
+
+  /// Được trả giá (bớt giá): tin có đề nghị và không phải giá cố định
+  bool get canNegotiate => canMakeOffer && listing.isNegotiable;
 
   factory ProductDetail.fromJson(Map<String, dynamic> json) {
     final seller = json['seller'];

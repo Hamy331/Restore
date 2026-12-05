@@ -61,6 +61,9 @@ class _TradePanelState extends State<TradePanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(switch (action) {
+          'accept' when widget.trade.fixedPrice => l.buyRequestAcceptTitle(
+            price,
+          ),
           'accept' => l.offerAcceptTitle(price),
           'reject' => l.offerRejectTitle(price),
           _ => l.offerWithdrawTitle(price),
@@ -274,9 +277,12 @@ class _TradePanelState extends State<TradePanel> {
           : _Row(
               icon: AppIcons.offer,
               color: AppColors.actionPrimary,
-              title: t.seller
-                  ? l.offerPendingSeller(name, price)
-                  : l.offerPendingBuyer(price),
+              title: switch ((t.seller, t.fixedPrice)) {
+                (true, true) => l.buyRequestPendingSeller(name, price),
+                (true, false) => l.offerPendingSeller(name, price),
+                (false, true) => l.buyRequestPendingBuyer(price),
+                (false, false) => l.offerPendingBuyer(price),
+              },
               subtitle: expires,
               actions: actions,
             );
