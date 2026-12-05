@@ -17,7 +17,7 @@ const moderate = authorizePermission(PERMISSION.LISTING_MODERATE);
  *  - status?: ListingStatus
  *  - q?: string (1-100) - tìm trong tiêu đề, không phân biệt hoa thường
  *  - edit?: 'PENDING' - chỉ tin có bản sửa chờ duyệt, gửi sớm trước
- *  - tier?: PERSONAL | BASIC | PRO - gói của người đăng
+ *  - tier?: PERSONAL | BASIC | GROWING | PRO - gói của người đăng
  *  - flagged?: '1' - chỉ tin / bản sửa bị gắn cờ lúc gửi duyệt
  *  - offender?: '1' - chỉ tin của người đăng tái phạm (từ 3 lần bị từ chối / gỡ trong 30 ngày)
  *  - page?: number (mặc định 1)
