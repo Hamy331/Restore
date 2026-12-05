@@ -8,7 +8,7 @@ import 'package:restore/shared/models/listing_card_item.dart';
 import 'app_listing_card.dart';
 
 /// Mục Spotlight: nhãn Spotlight và dải Spotlight (FEATURED) cuộn ngang, đặt
-/// trong khung bo góc nền đỏ nhạt cho nổi bật. Dùng ở trang chủ và đầu trang
+/// trong khung bo góc viền xám như các khung khác. Dùng ở trang chủ và đầu trang
 /// chuyên mục. Không có tin thì ẩn hẳn.
 class AppHotSaleSection extends StatelessWidget {
   const AppHotSaleSection({
@@ -20,7 +20,11 @@ class AppHotSaleSection extends StatelessWidget {
     this.cardWidth = 164,
     this.sidePadding = 16,
     this.spacing = 12,
+    this.margin,
   });
+
+  /// Lề ngoài của khung; bỏ trống thì lùi nửa [sidePadding] (trang mobile)
+  final EdgeInsetsGeometry? margin;
 
   final List<ListingCardItem> items;
   final ValueChanged<ListingCardItem> onTap;
@@ -35,20 +39,17 @@ class AppHotSaleSection extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     // Khung lùi vào nửa lề màn hình; nội dung trong khung lùi thêm nửa còn lại
-    final inset = sidePadding / 2;
+    // (margin truyền vào thì khung đặt theo lề đó, nội dung lùi trọn inset)
+    final inset = margin == null ? sidePadding / 2 : sidePadding;
     return Container(
       key: const ValueKey('spotlight-frame'),
-      margin: EdgeInsets.symmetric(horizontal: inset),
+      margin: margin ?? EdgeInsets.symmetric(horizontal: inset),
       padding: const EdgeInsets.only(top: 4, bottom: 12),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.16)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.error.withValues(alpha: 0.06), AppColors.surface],
-        ),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

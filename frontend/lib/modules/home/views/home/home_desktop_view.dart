@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:restore/modules/partners/widgets/partner_poster_carousel.dart'
@@ -202,6 +203,9 @@ class _HomeDesktopViewState extends State<HomeDesktopView> {
               onTap: _openDetail,
               onFavoriteTap: _toggleFavorite,
               onSeeAll: () => context.push(HotSaleView.path),
+              // Thẳng mép với khung Danh mục, chữ lùi 20 như tiêu đề khung đó
+              margin: EdgeInsets.zero,
+              sidePadding: 20,
             ),
           ),
         ),
@@ -416,59 +420,54 @@ class _HeroState extends State<_Hero> {
           Expanded(
             child: Stack(
               children: [
-                PageView.builder(
-                  controller: _controller,
-                  itemCount: main.length,
-                  onPageChanged: (page) => setState(() => _page = page),
-                  itemBuilder: (_, index) => _banner(main[index]),
+                // Không có nút mũi tên: kéo chuột / vuốt hoặc bấm chấm để chuyển
+                ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    dragDevices: PointerDeviceKind.values.toSet(),
+                  ),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: main.length,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    itemBuilder: (_, index) => _banner(main[index]),
+                  ),
                 ),
-                if (main.length > 1) ...[
-                  Positioned(
-                    left: 14,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: _Arrow(
-                        icon: Icons.chevron_left,
-                        onTap: () => _go(_page - 1 + main.length),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 14,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: _Arrow(
-                        icon: Icons.chevron_right,
-                        onTap: () => _go(_page + 1),
-                      ),
-                    ),
-                  ),
+                if (main.length > 1)
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 14,
+                    bottom: 10,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         for (var i = 0; i < main.length; i++)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: i == _page ? 22 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: i == _page
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: .6),
+                          GestureDetector(
+                            onTap: () => _go(i),
+                            behavior: HitTestBehavior.opaque,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                  vertical: 4,
+                                ),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 260),
+                                  width: i == _page ? 22 : 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(4),
+                                    color: i == _page
+                                        ? Colors.white
+                                        : Colors.white.withValues(alpha: .6),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                       ],
                     ),
                   ),
-                ],
               ],
             ),
           ),
@@ -490,22 +489,4 @@ class _HeroState extends State<_Hero> {
       ),
     );
   }
-}
-
-class _Arrow extends StatelessWidget {
-  const _Arrow({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: .88),
-    shape: const CircleBorder(),
-    elevation: 2,
-    child: InkWell(
-      customBorder: const CircleBorder(),
-      onTap: onTap,
-      child: SizedBox(width: 36, height: 36, child: Icon(icon, size: 22)),
-    ),
-  );
 }
