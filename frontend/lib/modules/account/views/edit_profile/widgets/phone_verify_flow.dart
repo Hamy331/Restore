@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:restore/l10n/app_localizations.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -84,8 +85,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
   int _wait = 0;
   Timer? _timer;
 
-  bool get _vi => Localizations.localeOf(context).languageCode == 'vi';
-  String _t(String vn, String en) => _vi ? vn : en;
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
   @override
   void dispose() {
@@ -112,47 +112,20 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
   String _message(Object error) {
     if (error is PhoneOtpException) {
       return switch (error.code) {
-        'invalid-phone' => _t(
-          'Số điện thoại không nhận được mã. Kiểm tra lại số.',
-          'This number cannot receive a code. Check the number.',
-        ),
-        'too-many-requests' => _t(
-          'Bạn đã yêu cầu quá nhiều lần. Vui lòng thử lại sau.',
-          'Too many attempts. Please try again later.',
-        ),
-        'invalid-code' => _t(
-          'Mã không đúng. Kiểm tra lại tin nhắn.',
-          'Wrong code. Check the message again.',
-        ),
-        'expired' => _t(
-          'Mã đã hết hạn. Bấm Gửi lại mã.',
-          'The code expired. Tap Resend code.',
-        ),
-        'unavailable' => _t(
-          'Thiết bị này chưa hỗ trợ xác minh. Hãy xác minh trên điện thoại Android hoặc trang web.',
-          'Verification is not available here. Use the Android app or the website.',
-        ),
-        'timeout' => _t(
-          'Quá lâu chưa gửi được mã. Vui lòng thử lại.',
-          'Sending the code took too long. Please try again.',
-        ),
-        'app-not-authorized' => _t(
-          'Ứng dụng chưa được cấp quyền gửi mã. Vui lòng thử lại sau.',
-          'The app is not allowed to send codes yet. Please try again later.',
-        ),
-        _ => _t(
-          'Không gửi được mã lúc này. Vui lòng thử lại.',
-          'Could not send the code. Please try again.',
-        ),
+        'invalid-phone' => _l.phoneVerifyErrInvalidPhone,
+        'too-many-requests' => _l.phoneVerifyErrTooMany,
+        'invalid-code' => _l.phoneVerifyErrWrongCode,
+        'expired' => _l.phoneVerifyErrExpired,
+        'unavailable' => _l.phoneVerifyErrUnavailable,
+        'timeout' => _l.phoneVerifyErrTimeout,
+        'app-not-authorized' => _l.phoneVerifyErrNotAuthorized,
+        _ => _l.phoneVerifyErrSendFailed,
       };
     }
     if (error is ProfileUpdateException && error.message != null) {
       return error.message!;
     }
-    return _t(
-      'Không thực hiện được lúc này. Vui lòng thử lại.',
-      'Something went wrong. Please try again.',
-    );
+    return _l.commonActionFailed;
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -195,12 +168,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
   Future<void> _send() {
     final phone = _typedPhone;
     if (phone == null) {
-      setState(
-        () => _error = _t(
-          'Số điện thoại không hợp lệ (VD 901 234 567).',
-          'Invalid mobile number (e.g. 901 234 567).',
-        ),
-      );
+      setState(() => _error = _l.phoneVerifyErrInvalidNumber);
       return Future.value();
     }
     return _run(() async {
@@ -220,9 +188,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
 
   Future<void> _confirm() {
     if (_code.text.length != 6) {
-      setState(
-        () => _error = _t('Mã gồm đúng 6 chữ số.', 'The code has 6 digits.'),
-      );
+      setState(() => _error = _l.phoneVerifyCodeLength);
       return Future.value();
     }
     return _run(() async => _finish(await widget.otp.confirm(_code.text)));
@@ -263,7 +229,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
         automaticallyImplyLeading: false,
         leading: IconButton(
           key: const ValueKey('phone-verify-close'),
-          tooltip: _t('Đóng', 'Close'),
+          tooltip: _l.close,
           icon: const Icon(Icons.close),
           // Luôn đóng được, kể cả khi đang chờ reCAPTCHA / gửi mã
           onPressed: () => Navigator.of(context).pop(),
@@ -282,13 +248,10 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                   children: [
                     Text(
                       _codeSent
-                          ? _t('Nhập mã xác minh', 'Enter verification code')
+                          ? _l.enterVerificationCode
                           : adding
-                          ? _t('Thêm số điện thoại', 'Add mobile number')
-                          : _t(
-                              'Cập nhật số điện thoại',
-                              'Update mobile number',
-                            ),
+                          ? _l.phoneVerifyAddMobileNumber
+                          : _l.phoneVerifyUpdateMobileNumber,
                       style: theme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -309,7 +272,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                         onSubmitted: (_) => canSend ? _send() : null,
                         style: const TextStyle(fontSize: 17),
                         decoration: _boxDecoration(
-                          hint: _t('Số điện thoại', 'Mobile number'),
+                          hint: _l.phoneVerifyMobileNumber,
                           prefix: const Padding(
                             padding: EdgeInsets.only(left: 14, right: 8),
                             child: Text(
@@ -321,7 +284,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                       ),
                       const SizedBox(height: 22),
                       Text(
-                        _t('Nhận mã OTP qua', 'Receive OTP through'),
+                        _l.phoneVerifyReceiveOtpThrough,
                         style: theme.bodyLarge,
                       ),
                       const SizedBox(height: 10),
@@ -337,10 +300,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                       ),
                     ] else ...[
                       Text(
-                        _t(
-                          'Mã 6 số đã gửi tới ${_display(_sentTo)}.',
-                          'We sent a 6-digit code to ${_display(_sentTo)}.',
-                        ),
+                        _l.phoneVerifyCodeSent(_display(_sentTo)),
                         style: theme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -374,20 +334,15 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                                     _code.clear();
                                     _error = null;
                                   }),
-                            child: Text(
-                              _t('Đổi số khác', 'Use another number'),
-                            ),
+                            child: Text(_l.phoneVerifyUseAnotherNumber),
                           ),
                           TextButton(
                             key: const ValueKey('phone-verify-resend'),
                             onPressed: _busy || _wait > 0 ? null : _send,
                             child: Text(
                               _wait > 0
-                                  ? _t(
-                                      'Gửi lại mã sau ${_wait}s',
-                                      'Resend in ${_wait}s',
-                                    )
-                                  : _t('Gửi lại mã', 'Resend code'),
+                                  ? _l.commonResendIn(_wait)
+                                  : _l.commonResendCode,
                             ),
                           ),
                         ],
@@ -432,28 +387,17 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
                           )
                         : Text(
                             _codeSent
-                                ? _t('Xác nhận', 'Confirm')
-                                : _t(
-                                    'Nhận mã xác minh',
-                                    'Get verification code',
-                                  ),
+                                ? _l.commonConfirm
+                                : _l.phoneVerifyGetVerificationCode,
                           ),
                   ),
                   if (!_codeSent) ...[
                     const SizedBox(height: 12),
                     Text(
-                      _t(
-                            'Khi bấm "Nhận mã xác minh", bạn đồng ý để RoundStore gửi tin nhắn SMS chứa mã xác minh tới số này.',
-                            'By tapping "Get verification code", you allow RoundStore to send you an SMS message for verification.',
-                          ) +
+                      _l.phoneVerifySmsConsent +
                           // Web ẩn badge reCAPTCHA (để không che nút, xem
                           // web/index.html) nên phải ghi rõ ở đây
-                          (kIsWeb
-                              ? _t(
-                                  ' Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.',
-                                  ' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.',
-                                )
-                              : ''),
+                          (kIsWeb ? _l.phoneVerifyRecaptchaNotice : ''),
                       style: theme.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
                       ),

@@ -116,8 +116,7 @@ class _AreaPanelState extends State<_AreaPanel> {
   String _query = '';
   bool _locating = false;
 
-  String _t(String vi, String en) =>
-      Localizations.localeOf(context).languageCode == 'vi' ? vi : en;
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
   void _open(_Step step) => setState(() {
     _step = step;
@@ -148,13 +147,7 @@ class _AreaPanelState extends State<_AreaPanel> {
           widget.allowNationwide ? const AreaPickResult.nationwide() : null,
         );
       } else {
-        TSnackBarHelper.showError(
-          context,
-          message: _t(
-            'Chưa tải được vị trí của khu vực này, thử lại sau.',
-            'Could not load this area, please try again.',
-          ),
-        );
+        TSnackBarHelper.showError(context, message: _l.areaFilterLoadError);
       }
       return;
     }
@@ -214,15 +207,15 @@ class _AreaPanelState extends State<_AreaPanel> {
   Widget build(BuildContext context) => switch (_step) {
     _Step.main => _main(),
     _Step.provinces => _list(
-      title: _t('Chọn tỉnh thành', 'Choose a province'),
-      searchLabel: _t('tỉnh thành', 'province'),
+      title: _l.areaFilterChooseProvince,
+      searchLabel: _l.areaFilterProvinceNoun,
       units: _provinces,
       selected: _province?.code,
       onPick: _selectProvince,
     ),
     _Step.wards => _list(
-      title: _t('Chọn phường, xã', 'Choose a ward'),
-      searchLabel: _t('phường, xã', 'ward'),
+      title: _l.areaFilterChooseWard,
+      searchLabel: _l.areaFilterWardNoun,
       units: _wards!,
       selected: _ward?.code,
       onPick: (ward) => setState(() {
@@ -236,7 +229,7 @@ class _AreaPanelState extends State<_AreaPanel> {
     final province = _province;
     final ward = _ward;
     return FilterPanel(
-      title: _t('Khu vực', 'Area'),
+      title: _l.area,
       onClear: !widget.picker
           ? () => Navigator.of(context).pop(widget.filter.withArea(null))
           : widget.allowNationwide
@@ -249,23 +242,20 @@ class _AreaPanelState extends State<_AreaPanel> {
         children: [
           _SectionTitle(
             icon: Icons.my_location,
-            title: _t('Tìm kiếm quanh bạn', 'Search near you'),
+            title: _l.areaFilterSearchNear,
           ),
           _PickRow(
-            label: _t(
-              'Dùng vị trí hiện tại của bạn',
-              'Use my current location',
-            ),
+            label: _l.areaFilterUseMyCurrentLocation,
             loading: _locating,
             onTap: _locating ? null : _useMyLocation,
           ),
           const SizedBox(height: 18),
           _SectionTitle(
             icon: Icons.location_city_outlined,
-            title: _t('Tìm theo khu vực', 'Search by area'),
+            title: _l.areaFilterSearchByArea,
           ),
           _PickRow(
-            label: province?.name ?? _t('Chọn tỉnh thành', 'Choose a province'),
+            label: province?.name ?? _l.areaFilterChooseProvince,
             selected: province != null,
             onTap: () => _open(_Step.provinces),
           ),
@@ -296,7 +286,7 @@ class _AreaPanelState extends State<_AreaPanel> {
           ),
           const SizedBox(height: 10),
           _PickRow(
-            label: ward?.name ?? _t('Chọn phường, xã', 'Choose a ward'),
+            label: ward?.name ?? _l.areaFilterChooseWard,
             selected: ward != null,
             // Phường / xã chọn sau khi đã có tỉnh / thành
             onTap: province == null ? null : () => _open(_Step.wards),
@@ -346,9 +336,7 @@ class _AreaPanelState extends State<_AreaPanel> {
                     padding: const EdgeInsets.all(24),
                     child: Center(
                       child: snapshot.hasError
-                          ? Text(
-                              _t('Không tải được danh sách', 'Could not load'),
-                            )
+                          ? Text(_l.areaFilterCouldNotLoad)
                           : const CircularProgressIndicator(),
                     ),
                   );

@@ -16,8 +16,7 @@ class DesktopFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
 
     Widget column(String title, List<Widget> children) => Expanded(
       child: Column(
@@ -102,57 +101,51 @@ class DesktopFooter extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    column(t('Chăm sóc khách hàng', 'Customer service'), [
+                    column(l.footerCustomerService, [
+                      link(l.commonHelpCentre, path: '/support'),
                       link(
-                        t('Trung tâm trợ giúp', 'Help centre'),
-                        path: '/support',
-                      ),
-                      link(
-                        t('Mua bán an toàn', 'Trading safely'),
+                        l.footerTradingSafely,
                         path: PoliciesView.sectionPath('safety'),
                       ),
                     ]),
-                    column(t('Chính sách', 'Policies'), [
+                    column(l.footerPolicies, [
+                      link(l.accPolicies, path: PoliciesView.path),
                       link(
-                        t('Chính sách RoundStore', 'RoundStore policies'),
-                        path: PoliciesView.path,
-                      ),
-                      link(
-                        t('Quy định trả giá', 'Offer rules'),
+                        l.footerOfferRules,
                         path: PoliciesView.sectionPath('offers'),
                       ),
                       link(
-                        t('Chính sách đánh giá', 'Review policy'),
+                        l.footerReviewPolicy,
                         path: PoliciesView.sectionPath('reviews'),
                       ),
                       link(
-                        t('Báo cáo và kiểm duyệt', 'Reporting'),
+                        l.footerReporting,
                         path: PoliciesView.sectionPath('reports'),
                       ),
                     ]),
-                    column(t('Về RoundStore', 'About RoundStore'), [
-                      link(t('Gói thành viên', 'Membership'), path: '/plans'),
+                    column(l.footerAboutRoundstore, [
+                      link(l.footerMembership, path: '/plans'),
                       link(l10n.homeQuickPartners, path: '/partners'),
                       link(l10n.hotSaleTitle, path: '/hot-sale'),
                       link(l10n.homeQuickWanted, path: '/wanted-alerts'),
                     ]),
-                    column(t('Thanh toán', 'Payment'), [
+                    column(l.footerPayment, [
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           chip(Image.asset(AppImages.appLogos.vietQr)),
                           chip(const Text('COD', style: chipText)),
-                          chip(Text(t('Xu', 'Coins'), style: chipText)),
+                          chip(Text(l.footerCoins, style: chipText)),
                         ],
                       ),
                     ]),
-                    column(t('Theo dõi', 'Follow us'), [
+                    column(l.footerFollowUs, [
                       link('Facebook', icon: AppIcons.globe),
                       link('Instagram', icon: AppIcons.camera),
                       link('Zalo OA', icon: AppIcons.chat),
                     ]),
-                    column(t('Tải ứng dụng RoundStore', 'Get the app'), [
+                    column(l.footerGetApp, [
                       // Wrap: màn hẹp (1024px) thì nút tải xuống dòng
                       Wrap(
                         spacing: 10,
@@ -190,10 +183,7 @@ class DesktopFooter extends StatelessWidget {
                       // Expanded: khung hẹp thì dòng bản quyền xuống dòng thay vì tràn
                       Expanded(
                         child: Text(
-                          t(
-                            '© 2026 RoundStore. Mua bán, trao đổi đồ cũ.',
-                            '© 2026 RoundStore. Buy, sell and swap pre-loved items.',
-                          ),
+                          l.footerCopyright,
                           style: const TextStyle(
                             fontSize: 12.5,
                             color: AppColors.textSecondary,

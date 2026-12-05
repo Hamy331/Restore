@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:restore/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -54,8 +55,9 @@ class _PoliciesViewState extends State<PoliciesView> {
   @override
   Widget build(BuildContext context) {
     final vi = Localizations.localeOf(context).languageCode == 'vi';
+    final l = AppLocalizations.of(context)!;
     String t(PolicyText text) => text.of(vi);
-    final title = vi ? 'Chính sách RoundStore' : 'RoundStore policies';
+    final title = l.accPolicies;
 
     return Scaffold(
       backgroundColor: isDesktopLayout(context)
@@ -75,11 +77,8 @@ class _PoliciesViewState extends State<PoliciesView> {
               children: [
                 _Intro(
                   title: title,
-                  subtitle: vi
-                      ? 'Quy định trả giá, đánh giá và mua bán an toàn trên RoundStore.'
-                      : 'How offers, reviews and safe trading work on RoundStore.',
-                  effective:
-                      '${vi ? 'Hiệu lực từ' : 'Effective'} ${t(policyEffectiveDate)}',
+                  subtitle: l.policiesSubtitle,
+                  effective: '${l.policiesEffective} ${t(policyEffectiveDate)}',
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -101,7 +100,7 @@ class _PoliciesViewState extends State<PoliciesView> {
                   _SectionCard(key: _keys[s.id], section: s, vi: vi),
                   const SizedBox(height: 12),
                 ],
-                _Contact(vi: vi),
+                const _Contact(),
               ],
             ),
           ),
@@ -412,8 +411,7 @@ class _Step extends StatelessWidget {
 }
 
 class _Contact extends StatelessWidget {
-  const _Contact({required this.vi});
-  final bool vi;
+  const _Contact();
 
   @override
   Widget build(BuildContext context) => _Card(
@@ -423,16 +421,14 @@ class _Contact extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            vi
-                ? 'Còn thắc mắc hoặc muốn khiếu nại một quyết định kiểm duyệt?'
-                : 'Questions, or want to appeal a moderation decision?',
+            AppLocalizations.of(context)!.policiesHelpPrompt,
             style: _body,
           ),
         ),
         const SizedBox(width: 12),
         FilledButton(
           onPressed: () => context.push('/support'),
-          child: Text(vi ? 'Trung tâm trợ giúp' : 'Help centre'),
+          child: Text(AppLocalizations.of(context)!.commonHelpCentre),
         ),
       ],
     ),

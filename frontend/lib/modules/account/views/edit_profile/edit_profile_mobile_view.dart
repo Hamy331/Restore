@@ -31,9 +31,6 @@ import 'widgets/phone_verify_flow.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/services/phone_otp_service.dart';
 
-export 'package:restore/core/utils/helpers/phone_number.dart'
-    show normalizePhone;
-
 enum _PhotoKind { avatar, cover }
 
 class EditProfileMobileView extends StatefulWidget {
@@ -67,6 +64,11 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
 
   // Ảnh bìa: chỉ người bán Professional đổi được
   late final bool _isProfessional = _profile?.isProfessional ?? false;
+
+  /// Thông tin tài khoản mở sẵn; thông tin riêng tư thu gọn
+  bool _accountOpen = true, _privateOpen = false;
+
+  AppLocalizations get _l => AppLocalizations.of(context)!;
 
   @override
   void dispose() {
@@ -224,36 +226,27 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     }
     final result = await cubit.update(changes);
     if (!mounted) return;
-    switch (result) {
-      case ProfileSaveResult.saved:
-        context.pop(true);
-      case ProfileSaveResult.usernameTaken:
-        setState(() {
-          _saving = false;
-          _usernameError = l.accUsernameTaken;
-        });
-      case ProfileSaveResult.invalidUsername:
-        setState(() {
-          _saving = false;
-          _usernameError = l.accUsernameInvalid;
-        });
-      case ProfileSaveResult.usernameChangeTooSoon:
-        setState(() {
-          _saving = false;
-          _usernameError = l.accUsernameChangeTooSoon;
-        });
-      case ProfileSaveResult.invalidPhone || ProfileSaveResult.failed:
-        setState(() => _saving = false);
-        _error(l.accSaveError);
+    if (result == ProfileSaveResult.saved) {
+      context.pop(true);
+      return;
     }
+    final usernameError = switch (result) {
+      ProfileSaveResult.usernameTaken => l.accUsernameTaken,
+      ProfileSaveResult.invalidUsername => l.accUsernameInvalid,
+      ProfileSaveResult.usernameChangeTooSoon => l.accUsernameChangeTooSoon,
+      _ => null,
+    };
+    setState(() {
+      _saving = false;
+      _usernameError = usernameError;
+    });
+    if (usernameError == null) _error(l.accSaveError);
   }
 
   bool get _hasChanges =>
       _name.text.trim() != (_profile?.fullName ?? '') ||
       _username.text.trim() != (_profile?.username ?? '') ||
       _bio.text.trim() != (_profile?.bio ?? '');
-
-  String _t(String vn, String en) => _vi ? vn : en;
 
   /// Bấm ảnh bìa: người bán Professional đổi / xoá; người dùng khác được
   /// nhắc rằng ảnh bìa dành cho người bán Professional
@@ -262,14 +255,8 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     if (!_isProfessional) {
       final goPro = await showAppOptionSheet<bool>(
         context,
-        title: _t(
-          'Ảnh bìa dành cho người bán Professional',
-          'Cover photos are for Professional sellers',
-        ),
-        subtitle: _t(
-          'Tài khoản thường dùng bìa mặc định. Chuyển sang Professional để đặt ảnh bìa riêng.',
-          'Regular accounts use the default cover. Go Professional to set your own.',
-        ),
+        title: _l.editProfileCoverProOnlyTitle,
+        subtitle: _l.editProfileCoverProOnlyBody,
         icon: AppIcons.verified,
         options: [
           AppSheetOption(
@@ -285,21 +272,12 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     await _changePhoto(_PhotoKind.cover);
   }
 
-  /// Thông tin tài khoản mở sẵn; thông tin riêng tư thu gọn
-  bool _accountOpen = true, _privateOpen = false;
-
-  bool get _vi => Localizations.localeOf(context).languageCode == 'vi';
-
   /// Thêm, đổi hoặc xác minh số điện thoại: chỉ lưu số đã xác minh bằng OTP
   /// (lưu ngay, không cần bấm Lưu thay đổi). [phone] là số điền sẵn.
   Future<void> _verifyPhone(String? phone) async {
     final otp = FirebasePhoneOtpService();
     if (!otp.supported) {
-      _error(
-        _vi
-            ? 'Hãy xác minh số điện thoại trên ứng dụng Android hoặc trang web.'
-            : 'Verify your phone number in the Android app or on the website.',
-      );
+      _error(_l.phoneRequiredUnsupported);
       return;
     }
     final cubit = context.read<UserProfileCubit>();
@@ -308,17 +286,14 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     setState(() {});
     TSnackBarHelper.showSuccess(
       context,
-      message: _vi ? 'Đã xác minh số $verified' : 'Verified $verified',
+      message: _l.phoneRequiredDone(verified),
     );
   }
 
   /// Dòng số điện thoại (như dòng email): chưa có số thì nút Thêm số; có số
   /// thì hiện số, dấu đã xác minh và nút Cập nhật (chưa xác minh thì Xác minh)
-  Widget _phoneRow(
-    ProfileData? live,
-    AppLocalizations l,
-    String Function(String, String) t,
-  ) {
+  Widget _phoneRow(ProfileData? live) {
+    final l = AppLocalizations.of(context)!;
     final phone = live?.phone ?? '';
     final verified = live?.phoneVerified == true;
     if (phone.isEmpty) {
@@ -342,7 +317,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
               child: AppLinkButton(
                 key: const ValueKey('edit-profile-phone-add'),
                 icon: Icons.add,
-                label: t('Thêm số điện thoại', 'Add number'),
+                label: _l.editProfileAddPhone,
                 onPressed: _saving ? null : () => _verifyPhone(null),
               ),
             ),
@@ -356,17 +331,11 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
       value: phone,
       verified: verified,
       caption: verified
-          ? t(
-              'Người mua gọi cho bạn qua số này khi bạn có tin đang bán.',
-              'Buyers can call you on this number while you have listings for sale.',
-            )
-          : t(
-              'Chưa xác minh. Xác minh để nhận huy hiệu đã xác minh.',
-              'Not verified. Verify to get the verified badge.',
-            ),
+          ? _l.editProfilePhoneVerifiedCaption
+          : _l.editProfilePhoneUnverifiedCaption,
       action: AppLinkButton(
         key: const ValueKey('edit-profile-phone-update'),
-        label: verified ? t('Cập nhật', 'Update') : t('Xác minh', 'Verify'),
+        label: verified ? _l.editProfileUpdate : _l.editProfileVerify,
         onPressed: _saving ? null : () => _verifyPhone(phone),
       ),
     );
@@ -382,15 +351,13 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
     setState(() {});
     TSnackBarHelper.showSuccess(
       context,
-      message: _vi ? 'Đã đổi email thành $email' : 'Email changed to $email',
+      message: _l.editProfileEmailChanged(email),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
     final usernameError =
         _usernameError ??
         (_showErrors && !_usernameValid ? l.accUsernameInvalid : null);
@@ -458,10 +425,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                   busy: _loadingCover,
                   onTap: _onBannerTap,
                   changeLabel: l.msChangeCover,
-                  lockedLabel: t(
-                    'Chỉ dành cho người bán Professional',
-                    'Professional sellers only',
-                  ),
+                  lockedLabel: _l.editProfileProfessionalSellersOnly,
                   avatar: EditProfileAvatar(
                     bytes: _avatarPreview,
                     url: _avatarUrl,
@@ -473,12 +437,9 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                 // Thông tin tài khoản (hiện trên hồ sơ công khai)
                 _Section(
                   key: const ValueKey('edit-profile-account'),
-                  title: t('Thông tin tài khoản', 'Account details'),
+                  title: _l.profAccountDetails,
                   icon: Icons.visibility_outlined,
-                  caption: t(
-                    'Hiện trên hồ sơ công khai của bạn',
-                    'This info appears on your public profile',
-                  ),
+                  caption: _l.editProfileAccountCaption,
                   open: _accountOpen,
                   onToggle: () => setState(() => _accountOpen = !_accountOpen),
                   children: [
@@ -489,7 +450,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                       prefix: '@',
                       maxLength: 30,
                       helper:
-                          '${t('Hồ sơ công khai', 'Public profile')}: '
+                          '${_l.editProfilePublicProfile}: '
                           '${kIsWeb ? Uri.base.origin : ''}'
                           '${profilePath(id: _profile?.id ?? '', username: _username.text.trim())}\n'
                           '${l.accUsernameHelper}',
@@ -523,9 +484,9 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                 // Thông tin riêng tư (chỉ mình người dùng thấy)
                 _Section(
                   key: const ValueKey('edit-profile-private'),
-                  title: t('Thông tin riêng tư', 'Private details'),
+                  title: _l.editProfilePrivateDetails,
                   icon: AppIcons.lock,
-                  caption: t('Chỉ mình bạn thấy', 'Only you can see this'),
+                  caption: _l.editProfilePrivateCaption,
                   open: _privateOpen,
                   onToggle: () => setState(() => _privateOpen = !_privateOpen),
                   children: [
@@ -536,17 +497,14 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                           ? l.accNotProvided
                           : maskEmail(email),
                       verified: email.isNotEmpty,
-                      caption: t(
-                        'Dùng để đăng nhập. Đổi email cần mã xác nhận gửi tới email mới.',
-                        'Used to sign in. Changing it needs a code sent to the new email.',
-                      ),
+                      caption: _l.editProfileEmailCaption,
                       action: AppLinkButton(
                         key: const ValueKey('edit-profile-email-update'),
-                        label: t('Cập nhật', 'Update'),
+                        label: _l.editProfileUpdate,
                         onPressed: _changeEmail,
                       ),
                     ),
-                    _phoneRow(liveProfile, l, t),
+                    _phoneRow(liveProfile),
                   ],
                 ),
               ],
@@ -566,21 +524,6 @@ String maskEmail(String email) {
   final name = email.substring(0, at), domain = email.substring(at);
   if (name.length <= 4) return '${name[0]}***$domain';
   return '${name.substring(0, 2)}****${name.substring(name.length - 2)}$domain';
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(
-      fontSize: 18,
-      fontWeight: FontWeight.w700,
-      color: AppColors.textPrimary,
-    ),
-  );
 }
 
 /// Nhóm thông tin thu gọn / mở ra: tiêu đề, một dòng ghi chú có icon (ai thấy
@@ -617,7 +560,14 @@ class _Section extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SectionTitle(title),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Row(
                       children: [

@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Search conversations…'**
   String get messagesSearchHint;
 
+  /// No description provided for @messagesSearchByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get messagesSearchByName;
+
   /// No description provided for @messagesSearchEmpty.
   ///
   /// In en, this message translates to:
@@ -9804,6 +9810,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sold listings'**
   String get accEmptySold;
+
+  /// No description provided for @accDesktopSelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling'**
+  String get accDesktopSelling;
+
+  /// No description provided for @accDesktopPromotionsPartners.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions & partners'**
+  String get accDesktopPromotionsPartners;
+
+  /// No description provided for @accDesktopPromotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions'**
+  String get accDesktopPromotions;
+
+  /// No description provided for @accDesktopWalletPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet & plan'**
+  String get accDesktopWalletPlan;
+
+  /// No description provided for @accDesktopFollowingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Following & saved listings'**
+  String get accDesktopFollowingSaved;
+
+  /// No description provided for @accDesktopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your profile, listings and posts'**
+  String get accDesktopSubtitle;
+
+  /// No description provided for @editProfileCoverProOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photos are for Professional sellers'**
+  String get editProfileCoverProOnlyTitle;
+
+  /// No description provided for @editProfileCoverProOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular accounts use the default cover. Go Professional to set your own.'**
+  String get editProfileCoverProOnlyBody;
+
+  /// No description provided for @editProfileAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add number'**
+  String get editProfileAddPhone;
+
+  /// No description provided for @editProfilePhoneVerifiedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers can call you on this number while you have listings for sale.'**
+  String get editProfilePhoneVerifiedCaption;
+
+  /// No description provided for @editProfilePhoneUnverifiedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified. Verify to get the verified badge.'**
+  String get editProfilePhoneUnverifiedCaption;
+
+  /// No description provided for @editProfileUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get editProfileUpdate;
+
+  /// No description provided for @editProfileVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get editProfileVerify;
+
+  /// No description provided for @editProfileEmailChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Email changed to {email}'**
+  String editProfileEmailChanged(String email);
+
+  /// No description provided for @editProfileProfessionalSellersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional sellers only'**
+  String get editProfileProfessionalSellersOnly;
+
+  /// No description provided for @editProfileAccountCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'This info appears on your public profile'**
+  String get editProfileAccountCaption;
+
+  /// No description provided for @editProfilePublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Public profile'**
+  String get editProfilePublicProfile;
+
+  /// No description provided for @editProfilePrivateDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Private details'**
+  String get editProfilePrivateDetails;
+
+  /// No description provided for @editProfilePrivateCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this'**
+  String get editProfilePrivateCaption;
+
+  /// No description provided for @editProfileEmailCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to sign in. Changing it needs a code sent to the new email.'**
+  String get editProfileEmailCaption;
+
+  /// No description provided for @commonActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get commonActionFailed;
+
+  /// No description provided for @emailChangeEnterValidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get emailChangeEnterValidEmail;
+
+  /// No description provided for @emailChangeCodeLength.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has 6 digits.'**
+  String get emailChangeCodeLength;
+
+  /// No description provided for @emailChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get emailChangeTitle;
+
+  /// No description provided for @emailChangeCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to {email}. It expires in 5 minutes.'**
+  String emailChangeCodeSent(String email);
+
+  /// No description provided for @emailChangeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a code to the new email. It changes only after you enter the code.'**
+  String get emailChangeIntro;
+
+  /// No description provided for @emailChangeNewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get emailChangeNewEmail;
+
+  /// No description provided for @emailChangeCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get emailChangeCurrentPassword;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// No description provided for @emailChangeSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get emailChangeSendCode;
+
+  /// No description provided for @emailChangeUseAnotherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email'**
+  String get emailChangeUseAnotherEmail;
+
+  /// No description provided for @commonResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String commonResendIn(int seconds);
+
+  /// No description provided for @commonResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get commonResendCode;
+
+  /// No description provided for @phoneVerifyErrInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This number cannot receive a code. Check the number.'**
+  String get phoneVerifyErrInvalidPhone;
+
+  /// No description provided for @phoneVerifyErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get phoneVerifyErrTooMany;
+
+  /// No description provided for @phoneVerifyErrWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code. Check the message again.'**
+  String get phoneVerifyErrWrongCode;
+
+  /// No description provided for @phoneVerifyErrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired. Tap Resend code.'**
+  String get phoneVerifyErrExpired;
+
+  /// No description provided for @phoneVerifyErrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification is not available here. Use the Android app or the website.'**
+  String get phoneVerifyErrUnavailable;
+
+  /// No description provided for @phoneVerifyErrTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the code took too long. Please try again.'**
+  String get phoneVerifyErrTimeout;
+
+  /// No description provided for @phoneVerifyErrNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not allowed to send codes yet. Please try again later.'**
+  String get phoneVerifyErrNotAuthorized;
+
+  /// No description provided for @phoneVerifyErrSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the code. Please try again.'**
+  String get phoneVerifyErrSendFailed;
+
+  /// No description provided for @phoneVerifyErrInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid mobile number (e.g. 901 234 567).'**
+  String get phoneVerifyErrInvalidNumber;
+
+  /// No description provided for @phoneVerifyCodeLength.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has 6 digits.'**
+  String get phoneVerifyCodeLength;
+
+  /// No description provided for @phoneVerifyAddMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mobile number'**
+  String get phoneVerifyAddMobileNumber;
+
+  /// No description provided for @phoneVerifyUpdateMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Update mobile number'**
+  String get phoneVerifyUpdateMobileNumber;
+
+  /// No description provided for @phoneVerifyMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneVerifyMobileNumber;
+
+  /// No description provided for @phoneVerifyReceiveOtpThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive OTP through'**
+  String get phoneVerifyReceiveOtpThrough;
+
+  /// No description provided for @phoneVerifyCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {phone}.'**
+  String phoneVerifyCodeSent(String phone);
+
+  /// No description provided for @phoneVerifyUseAnotherNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another number'**
+  String get phoneVerifyUseAnotherNumber;
+
+  /// No description provided for @phoneVerifyGetVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get verification code'**
+  String get phoneVerifyGetVerificationCode;
+
+  /// No description provided for @phoneVerifySmsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'By tapping \"Get verification code\", you allow RoundStore to send you an SMS message for verification.'**
+  String get phoneVerifySmsConsent;
+
+  /// No description provided for @phoneVerifyRecaptchaNotice.
+  ///
+  /// In en, this message translates to:
+  /// **' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.'**
+  String get phoneVerifyRecaptchaNotice;
+
+  /// No description provided for @authDesktopNeedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get authDesktopNeedHelp;
+
+  /// No description provided for @authDesktopTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-loved items, easily passed on'**
+  String get authDesktopTagline;
+
+  /// No description provided for @authDesktopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy, sell and swap second-hand items near you'**
+  String get authDesktopSubtitle;
+
+  /// No description provided for @feedsDesktopShareWithCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with the community'**
+  String get feedsDesktopShareWithCommunity;
+
+  /// No description provided for @feedsDesktopShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show off a find, ask for tips or tease something for sale.'**
+  String get feedsDesktopShareHint;
+
+  /// No description provided for @feedsDesktopWritePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a post'**
+  String get feedsDesktopWritePost;
+
+  /// No description provided for @feedsDesktopPostListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a listing'**
+  String get feedsDesktopPostListing;
+
+  /// No description provided for @commonSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get commonSaved;
+
+  /// No description provided for @productDetailShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share:'**
+  String get productDetailShare;
+
+  /// No description provided for @productDetailCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get productDetailCopyLink;
+
+  /// No description provided for @productDetailShareListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Share listing'**
+  String get productDetailShareListing;
+
+  /// No description provided for @productDetailListingLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing link copied'**
+  String get productDetailListingLinkCopied;
+
+  /// No description provided for @notifPanelViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get notifPanelViewAll;
+
+  /// No description provided for @policiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How offers, reviews and safe trading work on RoundStore.'**
+  String get policiesSubtitle;
+
+  /// No description provided for @policiesEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective'**
+  String get policiesEffective;
+
+  /// No description provided for @policiesHelpPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions, or want to appeal a moderation decision?'**
+  String get policiesHelpPrompt;
+
+  /// No description provided for @commonHelpCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Help centre'**
+  String get commonHelpCentre;
+
+  /// No description provided for @chatDockUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'({count} unread)'**
+  String chatDockUnread(int count);
+
+  /// No description provided for @chatDockOpenMessagesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open messages page'**
+  String get chatDockOpenMessagesPage;
+
+  /// No description provided for @chatDockMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get chatDockMinimize;
+
+  /// No description provided for @chatDockWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to RoundStore chat'**
+  String get chatDockWelcome;
+
+  /// No description provided for @footerCustomerService.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer service'**
+  String get footerCustomerService;
+
+  /// No description provided for @footerTradingSafely.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading safely'**
+  String get footerTradingSafely;
+
+  /// No description provided for @footerPolicies.
+  ///
+  /// In en, this message translates to:
+  /// **'Policies'**
+  String get footerPolicies;
+
+  /// No description provided for @footerOfferRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer rules'**
+  String get footerOfferRules;
+
+  /// No description provided for @footerReviewPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Review policy'**
+  String get footerReviewPolicy;
+
+  /// No description provided for @footerReporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting'**
+  String get footerReporting;
+
+  /// No description provided for @footerAboutRoundstore.
+  ///
+  /// In en, this message translates to:
+  /// **'About RoundStore'**
+  String get footerAboutRoundstore;
+
+  /// No description provided for @footerMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership'**
+  String get footerMembership;
+
+  /// No description provided for @footerPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get footerPayment;
+
+  /// No description provided for @footerCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get footerCoins;
+
+  /// No description provided for @footerFollowUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get footerFollowUs;
+
+  /// No description provided for @footerGetApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the app'**
+  String get footerGetApp;
+
+  /// No description provided for @footerCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 RoundStore. Buy, sell and swap pre-loved items.'**
+  String get footerCopyright;
+
+  /// No description provided for @headerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get headerSearch;
+
+  /// No description provided for @areaFilterLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this area, please try again.'**
+  String get areaFilterLoadError;
+
+  /// No description provided for @areaFilterChooseProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a province'**
+  String get areaFilterChooseProvince;
+
+  /// No description provided for @areaFilterProvinceNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'province'**
+  String get areaFilterProvinceNoun;
+
+  /// No description provided for @areaFilterChooseWard.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a ward'**
+  String get areaFilterChooseWard;
+
+  /// No description provided for @areaFilterWardNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'ward'**
+  String get areaFilterWardNoun;
+
+  /// No description provided for @areaFilterSearchNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Search near you'**
+  String get areaFilterSearchNear;
+
+  /// No description provided for @areaFilterUseMyCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get areaFilterUseMyCurrentLocation;
+
+  /// No description provided for @areaFilterSearchByArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by area'**
+  String get areaFilterSearchByArea;
+
+  /// No description provided for @areaFilterCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get areaFilterCouldNotLoad;
+
+  /// No description provided for @chipFilterAreaPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Area: '**
+  String get chipFilterAreaPrefix;
+
+  /// No description provided for @chipFilterAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area:'**
+  String get chipFilterAreaLabel;
+
+  /// No description provided for @chipFilterMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get chipFilterMore;
+
+  /// No description provided for @chipFilterListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get chipFilterListView;
+
+  /// No description provided for @chipFilterGridView.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid view'**
+  String get chipFilterGridView;
 }
 
 class _AppLocalizationsDelegate

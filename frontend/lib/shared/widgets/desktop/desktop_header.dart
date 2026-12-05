@@ -357,8 +357,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final vi = Localizations.localeOf(context).languageCode == 'vi';
-    String t(String vn, String en) => vi ? vn : en;
+    final l = AppLocalizations.of(context)!;
     final user = context.watchUser();
     NotificationBadgeCubit? notifications;
     try {
@@ -434,16 +433,16 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                 const SizedBox(width: 4),
                 _iconAction(
                   icon: AppIcons.favorite,
-                  tooltip: t('Tin đã lưu', 'Saved'),
+                  tooltip: l.commonSaved,
                   onTap: () => context.push('/saved'),
                 ),
                 if (notifications == null)
-                  _bellAction(tooltip: t('Thông báo', 'Notifications'))
+                  _bellAction(tooltip: l.notifications)
                 else
                   BlocBuilder<NotificationBadgeCubit, int>(
                     bloc: notifications,
                     builder: (context, count) => _bellAction(
-                      tooltip: t('Thông báo', 'Notifications'),
+                      tooltip: l.notifications,
                       count: user == null ? 0 : count,
                     ),
                   ),
@@ -472,7 +471,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                     ),
                   ),
                   icon: const Icon(AppIcons.add, size: 18),
-                  label: Text(t('Đăng tin', 'Post')),
+                  label: Text(l.quickActionPost),
                 ),
               ],
             ),
@@ -552,7 +551,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  child: Text(t('Tìm', 'Search')),
+                  child: Text(l.headerSearch),
                 ),
               ],
             ),
