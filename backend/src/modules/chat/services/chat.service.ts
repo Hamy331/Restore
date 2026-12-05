@@ -60,6 +60,8 @@ function listingContext(context: Thread['contexts'][number] | undefined | null, 
       listingStatus: listing.status,
       // Người mua trả giá được khi tin còn bán, chưa thống nhất và không có đề nghị đang chờ
       canOffer: listing.ownerId !== selfId && forSale && !trade && !pending,
+      // Giá cố định: nút đề nghị là "Mua" (yêu cầu mua đúng giá đăng)
+      fixedPrice: !listing.isNegotiable,
     }),
     title: trade?.title ?? listing!.title,
     seller: (trade?.sellerId ?? listing?.ownerId) === selfId,

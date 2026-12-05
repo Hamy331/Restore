@@ -167,7 +167,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(l.profAccountDetails), findsOneWidget);
         expect(find.byKey(const ValueKey('about-partner')), findsOneWidget);
-        expect(find.text(bio), findsNothing);
+        // Bio chỉ hiện ở tab Giới thiệu, không hiện ở đầu trang hồ sơ
+        expect(
+          tester.widget<Text>(find.byKey(const ValueKey('about-bio'))).data,
+          bio,
+        );
       }
       expect(tester.takeException(), isNull);
     });

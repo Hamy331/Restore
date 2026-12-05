@@ -396,6 +396,7 @@ class _LiveChatConversationMobileViewState
               key: const ValueKey('inline-trade'),
               panel: hasOfferRow ? null : tradePanel(),
               showOfferButton: trade.canOffer && trade.product != null,
+              fixedPrice: trade.fixedPrice,
               onMakeOffer: _openingOffer
                   ? null
                   : () => _makeOffer(trade.product!),
@@ -591,10 +592,12 @@ class _InlineTradeRow extends StatelessWidget {
     super.key,
     required this.panel,
     required this.showOfferButton,
+    required this.fixedPrice,
     required this.onMakeOffer,
   });
   final Widget? panel;
   final bool showOfferButton;
+  final bool fixedPrice;
   final VoidCallback? onMakeOffer;
 
   @override
@@ -612,11 +615,22 @@ class _InlineTradeRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ?panel,
-          if (showOfferButton)
+          if (showOfferButton) ...[
             FilledButton(
               onPressed: onMakeOffer,
-              child: Text(AppLocalizations.of(context)!.productOfferTitle),
+              child: Text(
+                fixedPrice
+                    ? AppLocalizations.of(context)!.productBuy
+                    : AppLocalizations.of(context)!.productOfferTitle,
+              ),
             ),
+            // Đánh giá chỉ mở sau khi người bán chấp nhận đề nghị
+            const SizedBox(height: 6),
+            Text(
+              AppLocalizations.of(context)!.reviewNeedsDealHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     ),

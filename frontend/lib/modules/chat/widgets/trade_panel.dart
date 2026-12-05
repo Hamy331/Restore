@@ -98,6 +98,10 @@ class _TradePanelState extends State<TradePanel> {
     if (_busy) return;
     final price = _money(offer.amount);
     final (title, label) = switch (action) {
+      OfferAction.accept when _trade.fixedPrice => (
+        _l.buyRequestAcceptTitle(price),
+        _l.offerAccept,
+      ),
       OfferAction.accept => (_l.offerAcceptTitle(price), _l.offerAccept),
       OfferAction.reject => (_l.offerRejectTitle(price), _l.offerReject),
       OfferAction.cancel => (_l.offerWithdrawTitle(price), _l.offerWithdraw),
@@ -290,9 +294,18 @@ class _TradePanelState extends State<TradePanel> {
     return _StatusRow(
       icon: AppIcons.offer,
       color: AppColors.actionPrimary,
-      title: _trade.seller
-          ? _l.offerPendingSeller(widget.conversation.otherUser.fullName, price)
-          : _l.offerPendingBuyer(price),
+      title: switch ((_trade.seller, _trade.fixedPrice)) {
+        (true, true) => _l.buyRequestPendingSeller(
+          widget.conversation.otherUser.fullName,
+          price,
+        ),
+        (true, false) => _l.offerPendingSeller(
+          widget.conversation.otherUser.fullName,
+          price,
+        ),
+        (false, true) => _l.buyRequestPendingBuyer(price),
+        (false, false) => _l.offerPendingBuyer(price),
+      },
       subtitle: expires,
       actions: actions,
     );

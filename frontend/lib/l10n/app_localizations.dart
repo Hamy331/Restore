@@ -7739,7 +7739,7 @@ abstract class AppLocalizations {
   /// No description provided for @fixedPriceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Buyers can only make an offer at your listed price'**
+  /// **'Buyers can\'t make offers, they send a buy request at your listed price'**
   String get fixedPriceSubtitle;
 
   /// No description provided for @meetUpTitle.
@@ -8670,6 +8670,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can review each other until {date}'**
   String offerResultReviewUntil(String date);
+
+  /// No description provided for @productBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get productBuy;
+
+  /// No description provided for @buyRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a buy request?'**
+  String get buyRequestTitle;
+
+  /// No description provided for @buyRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'d like to buy \"{title}\" for {price}. The seller needs to agree before you trade. Once they do, you can review each other.'**
+  String buyRequestBody(String title, String price);
+
+  /// No description provided for @buyRequestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get buyRequestSend;
+
+  /// No description provided for @buyRequestCard.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'d like to buy'**
+  String get buyRequestCard;
+
+  /// No description provided for @buyRequestSentToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy request sent'**
+  String get buyRequestSentToast;
+
+  /// No description provided for @buyRequestPendingBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy request: {price} · waiting for the seller'**
+  String buyRequestPendingBuyer(String price);
+
+  /// No description provided for @buyRequestPendingSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to buy for {price}'**
+  String buyRequestPendingSeller(String name, String price);
+
+  /// No description provided for @buyRequestAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to sell for {price}?'**
+  String buyRequestAcceptTitle(String price);
+
+  /// No description provided for @errFixedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing is fixed price and doesn\'t take offers.'**
+  String get errFixedPrice;
+
+  /// No description provided for @reviewNeedsDealHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review each other once the seller agrees.'**
+  String get reviewNeedsDealHint;
 
   /// No description provided for @phoneRequiredTitle.
   ///

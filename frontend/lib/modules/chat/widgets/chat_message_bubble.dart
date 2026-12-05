@@ -87,7 +87,12 @@ class ChatMessageBubble extends StatelessWidget {
         ] else if (isOffer) ...[
           _leftAligned(
             Text(
-              note.isEmpty ? l.sellerOfferNote : note,
+              // Tin giá cố định: thẻ "Tôi muốn mua", giá hiện bên dưới
+              message.buyRequest
+                  ? l.buyRequestCard
+                  : note.isEmpty
+                  ? l.sellerOfferNote
+                  : note,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),

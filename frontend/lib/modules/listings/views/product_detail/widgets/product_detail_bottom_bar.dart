@@ -88,7 +88,10 @@ class ProductDetailBottomBar extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: AppCompactActionButton(
-                  label: l10n.productMakeOffer,
+                  // Giá cố định: không trả giá, chỉ gửi yêu cầu mua đúng giá
+                  label: detail.listing.isNegotiable
+                      ? l10n.productMakeOffer
+                      : l10n.productBuy,
                   secondary: true,
                   onPressed: detail.canMakeOffer && detail.isAvailable
                       ? onOffer

@@ -71,6 +71,7 @@ class ChatMessage extends Equatable {
     this.retryable = false,
     this.offerId,
     this.offerAmount,
+    this.buyRequest = false,
     this.failureCode,
     this.failureMessage,
     this.offerResult,
@@ -81,6 +82,9 @@ class ChatMessage extends Equatable {
   final bool retryable;
   final String? offerId;
   final num? offerAmount;
+
+  /// Đề nghị trên tin giá cố định: thẻ ghi "Tôi muốn mua"
+  final bool buyRequest;
 
   /// Tin báo người bán chấp nhận / từ chối, người mua thu hồi một đề nghị
   final ChatOfferResult? offerResult;
@@ -113,6 +117,9 @@ class ChatMessage extends Equatable {
     offerAmount: json['listingPreview'] is Map
         ? num.tryParse('${json['listingPreview']['offerPrice']}')
         : null,
+    buyRequest:
+        json['listingPreview'] is Map &&
+        json['listingPreview']['buyRequest'] == true,
     product: ChatProduct.fromJson(json['listingPreview']),
     mediaName: json['mediaName'] as String?,
     offerResult: ChatOfferResult.fromMessage(json),
@@ -137,6 +144,7 @@ class ChatMessage extends Equatable {
     failureMessage,
     offerId,
     offerAmount,
+    buyRequest,
     offerResult,
   ];
 }
@@ -305,6 +313,7 @@ class ChatTrade extends Equatable {
     this.reviewed, {
     this.product,
     this.canOffer = false,
+    this.fixedPrice = false,
     this.contextId,
     this.offer,
     this.agreement,
@@ -317,6 +326,7 @@ class ChatTrade extends Equatable {
     json['reviewed'] == true,
     product: ChatProduct.fromJson(json['product']),
     canOffer: json['canOffer'] == true,
+    fixedPrice: json['fixedPrice'] == true,
     contextId: json['contextId'] as String?,
     offer: ChatOffer.fromJson(json['offer']),
     agreement: ChatAgreement.fromJson(json['agreement']),
@@ -330,6 +340,9 @@ class ChatTrade extends Equatable {
   final bool seller, reviewed;
   final ChatProduct? product;
   final bool canOffer;
+
+  /// Tin giá cố định: đề nghị là yêu cầu mua đúng giá đăng (nút "Mua")
+  final bool fixedPrice;
   final ChatOffer? offer;
   final ChatAgreement? agreement;
   final ListingStatus? listingStatus;
@@ -342,6 +355,7 @@ class ChatTrade extends Equatable {
     contextId,
     product,
     canOffer,
+    fixedPrice,
     offer,
     agreement,
     listingStatus,

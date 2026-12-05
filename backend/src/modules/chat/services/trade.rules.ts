@@ -35,8 +35,9 @@ export const reviewDeadline = (trade: { revealAt: Date | null; reviewDeadline: D
 
 /**
  * Tạo đề nghị giá trong transaction gửi tin nhắn trả giá. Trả về id đề nghị để gắn vào thẻ tin nhắn.
- * Chỉ người mua (không phải chủ tin), tin còn bán, giá trong (0, giá niêm yết], chưa có thỏa thuận,
- * không có đề nghị đang chờ, tối đa MAX_OFFERS_PER_DAY đề nghị mỗi 24 giờ.
+ * Chỉ người mua (không phải chủ tin), tin còn bán, giá trong (0, giá niêm yết] (tin giá cố định: đúng giá
+ * niêm yết, tức yêu cầu mua), chưa có thỏa thuận, không có đề nghị đang chờ, tối đa MAX_OFFERS_PER_DAY
+ * đề nghị mỗi 24 giờ.
  */
 export async function openOffer(
   tx: Prisma.TransactionClient,
@@ -44,7 +45,9 @@ export async function openOffer(
     contextId: string;
     buyerId: string;
     amount: number;
-    listing: { id: string; ownerId: string; price: Prisma.Decimal; allowSale: boolean; status: string };
+    listing: {
+      id: string; ownerId: string; price: Prisma.Decimal; allowSale: boolean; status: string; isNegotiable: boolean;
+    };
   },
 ) {
   const { contextId, buyerId, amount, listing } = input;
@@ -57,6 +60,9 @@ export async function openOffer(
   }
   if (!(amount > 0) || new Prisma.Decimal(amount).greaterThan(listing.price)) {
     throw new AppError(422, 'INVALID_OFFER', 'Giá đề nghị phải lớn hơn 0 và không cao hơn giá niêm yết.');
+  }
+  if (!listing.isNegotiable && !new Prisma.Decimal(amount).equals(listing.price)) {
+    throw new AppError(422, 'FIXED_PRICE', 'Tin này bán đúng giá đăng, không nhận trả giá.');
   }
   if (await tx.listingTrade.findUnique({ where: { conversationId: contextId }, select: { conversationId: true } })) {
     throw new AppError(409, 'OFFER_AGREED', 'Hai bên đã thống nhất giá cho tin này.');
