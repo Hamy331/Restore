@@ -5259,7 +5259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalContractTerms =>
-      '• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in credits and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.';
+      '• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in points and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.';
 
   @override
   String get professionalAgree =>
@@ -6169,7 +6169,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get footerPayment => 'Payment';
 
   @override
-  String get footerCoins => 'Coins';
+  String get footerCoins => 'Points';
 
   @override
   String get footerFollowUs => 'Follow us';
@@ -6291,7 +6291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalPriceNote =>
-      'Pay with credits. Active right away, no review needed.';
+      'Pay with points. Active right away, no review needed.';
 
   @override
   String professionalAgreeOnContinue(String contract) {
@@ -6321,17 +6321,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String professionalTopUp(int count) {
-    return 'Top up $count credits';
+    return 'Top up $count points';
   }
 
   @override
   String professionalWalletEnough(int available, int left) {
-    return 'Your wallet: $available credits · $left left after paying';
+    return 'Your wallet: $available points · $left left after paying';
   }
 
   @override
   String professionalWalletShort(int available, int missing) {
-    return 'Your wallet: $available credits · top up $missing more';
+    return 'Your wallet: $available points · top up $missing more';
   }
 
   @override
@@ -6372,7 +6372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSearchHint =>
-      'For example: top up credits, boost a listing, report a seller';
+      'For example: top up points, boost a listing, report a seller';
 
   @override
   String get helpSearchHintShort => 'Search: top up, boost…';
@@ -6384,7 +6384,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpPopular => 'Popular:';
 
   @override
-  String get helpPopularTopup => 'Top up credits';
+  String get helpPopularTopup => 'Top up points';
 
   @override
   String get helpPopularBoost => 'Boost a listing';
@@ -6429,7 +6429,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'When you can review and when reviews appear.';
 
   @override
-  String get helpTopicServices => 'Credits and paid services';
+  String get helpTopicServices => 'Points and paid services';
 
   @override
   String get helpTopicServicesBody =>
@@ -6613,7 +6613,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get footerPaymentNote =>
-      'Top up credits via VietQR to use RoundStore services.';
+      'Top up points via VietQR to use RoundStore services.';
 
   @override
   String partnerStepOf(int step, int total) {
@@ -6681,7 +6681,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerPerkPosterBody =>
-      'Rent a home page banner poster for 3, 7 or 14 days, paid with credits.';
+      'Rent a home page banner poster for 3, 7 or 14 days, paid with points.';
 
   @override
   String get partnerFreeReview =>

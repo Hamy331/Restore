@@ -8824,7 +8824,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalContractTerms.
   ///
   /// In en, this message translates to:
-  /// **'• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in credits and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.'**
+  /// **'• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in points and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.'**
   String get professionalContractTerms;
 
   /// No description provided for @professionalAgree.
@@ -10372,7 +10372,7 @@ abstract class AppLocalizations {
   /// No description provided for @footerCoins.
   ///
   /// In en, this message translates to:
-  /// **'Coins'**
+  /// **'Points'**
   String get footerCoins;
 
   /// No description provided for @footerFollowUs.
@@ -10588,7 +10588,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalPriceNote.
   ///
   /// In en, this message translates to:
-  /// **'Pay with credits. Active right away, no review needed.'**
+  /// **'Pay with points. Active right away, no review needed.'**
   String get professionalPriceNote;
 
   /// No description provided for @professionalAgreeOnContinue.
@@ -10630,19 +10630,19 @@ abstract class AppLocalizations {
   /// No description provided for @professionalTopUp.
   ///
   /// In en, this message translates to:
-  /// **'Top up {count} credits'**
+  /// **'Top up {count} points'**
   String professionalTopUp(int count);
 
   /// No description provided for @professionalWalletEnough.
   ///
   /// In en, this message translates to:
-  /// **'Your wallet: {available} credits · {left} left after paying'**
+  /// **'Your wallet: {available} points · {left} left after paying'**
   String professionalWalletEnough(int available, int left);
 
   /// No description provided for @professionalWalletShort.
   ///
   /// In en, this message translates to:
-  /// **'Your wallet: {available} credits · top up {missing} more'**
+  /// **'Your wallet: {available} points · top up {missing} more'**
   String professionalWalletShort(int available, int missing);
 
   /// No description provided for @professionalSuccessBody.
@@ -10714,7 +10714,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'For example: top up credits, boost a listing, report a seller'**
+  /// **'For example: top up points, boost a listing, report a seller'**
   String get helpSearchHint;
 
   /// No description provided for @helpSearchHintShort.
@@ -10738,7 +10738,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPopularTopup.
   ///
   /// In en, this message translates to:
-  /// **'Top up credits'**
+  /// **'Top up points'**
   String get helpPopularTopup;
 
   /// No description provided for @helpPopularBoost.
@@ -10822,7 +10822,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpTopicServices.
   ///
   /// In en, this message translates to:
-  /// **'Credits and paid services'**
+  /// **'Points and paid services'**
   String get helpTopicServices;
 
   /// No description provided for @helpTopicServicesBody.
@@ -11122,7 +11122,7 @@ abstract class AppLocalizations {
   /// No description provided for @footerPaymentNote.
   ///
   /// In en, this message translates to:
-  /// **'Top up credits via VietQR to use RoundStore services.'**
+  /// **'Top up points via VietQR to use RoundStore services.'**
   String get footerPaymentNote;
 
   /// No description provided for @partnerStepOf.
@@ -11236,7 +11236,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerPerkPosterBody.
   ///
   /// In en, this message translates to:
-  /// **'Rent a home page banner poster for 3, 7 or 14 days, paid with credits.'**
+  /// **'Rent a home page banner poster for 3, 7 or 14 days, paid with points.'**
   String get partnerPerkPosterBody;
 
   /// No description provided for @partnerFreeReview.

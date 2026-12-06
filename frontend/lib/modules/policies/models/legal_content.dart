@@ -91,16 +91,16 @@ const termsDocument = LegalDocument(
     PolicySection(
       id: 'credits',
       icon: AppIcons.wallet,
-      title: _T('Xu và dịch vụ trả phí', 'Credits and paid services'),
+      title: _T('Xu và dịch vụ trả phí', 'Points and paid services'),
       blocks: [
         PolicyBullets([
           _T(
             'Xu được nạp qua VietQR và chỉ dùng cho dịch vụ của RoundStore.',
-            'Credits are topped up via VietQR and can only be spent on RoundStore services.',
+            'Points are topped up via VietQR and can only be spent on RoundStore services.',
           ),
           _T(
             'Xu không đổi lại thành tiền. Xu giữ khi gửi tin được hoàn nếu tin bị từ chối.',
-            'Credits cannot be exchanged for cash. Credits held for a listing are refunded if it is rejected.',
+            'Points cannot be exchanged for cash. Points held for a listing are refunded if it is rejected.',
           ),
           _T(
             'Tài khoản chuyên nghiệp và gói Business trả trước, không hoàn khi dừng giữa kỳ.',
@@ -179,7 +179,7 @@ const privacyDocument = LegalDocument(
           ),
           _T(
             'Lịch sử nạp và dùng xu, gói đã mua.',
-            'Credit top-ups and spending, and the plans you bought.',
+            'Point top-ups and spending, and the plans you bought.',
           ),
           _T(
             'Hồ sơ Đối tác: tên doanh nghiệp, mã số thuế và ảnh giấy phép.',
@@ -235,7 +235,7 @@ const privacyDocument = LegalDocument(
           _T('Xử lý báo cáo và vi phạm.', 'Handle reports and violations.'),
           _T(
             'Ghi nhận xu và dịch vụ bạn đã mua.',
-            'Record your credits and the services you bought.',
+            'Record your points and the services you bought.',
           ),
         ]),
       ],
