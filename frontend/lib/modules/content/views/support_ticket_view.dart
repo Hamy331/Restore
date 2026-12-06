@@ -49,8 +49,22 @@ class _SupportTicketViewState extends State<SupportTicketView> {
     super.dispose();
   }
 
-  void _reload() =>
-      setState(() => _ticket = _repository.ticket(widget.ticketId));
+  void _reload() {
+    final ticket = _repository.ticket(widget.ticketId);
+    setState(() {
+      _ticket = ticket;
+    });
+  }
+
+  @override
+  void didUpdateWidget(SupportTicketView old) {
+    super.didUpdateWidget(old);
+    // Mở yêu cầu khác trên cùng màn (VD bấm thông báo khi đang xem): tải lại
+    if (old.ticketId != widget.ticketId) {
+      _reply.clear();
+      _reload();
+    }
+  }
 
   void _back() =>
       context.canPop() ? context.pop() : context.go(CommunityContentView.path);

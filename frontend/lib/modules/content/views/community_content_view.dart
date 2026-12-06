@@ -90,7 +90,12 @@ class _CommunityContentViewState extends State<CommunityContentView> {
     super.dispose();
   }
 
-  void _refresh() => setState(() => _tickets = _repository.tickets());
+  void _refresh() {
+    final tickets = _repository.tickets();
+    setState(() {
+      _tickets = tickets;
+    });
+  }
 
   Future<void> _search([String? text]) async {
     if (text != null) _query.text = text;
@@ -641,17 +646,36 @@ class _PopularSearches extends StatelessWidget {
           l10n.professionalTitle,
           l10n.helpPopularReport,
         ])
-          ActionChip(
-            label: Text(term),
-            onPressed: () => onPick(term),
-            backgroundColor: onDark
+          // Chip tự vẽ thay cho ActionChip: trên web ActionChip phủ nền trắng
+          // lên băng xanh, chữ trắng bị mất
+          Material(
+            key: ValueKey('help-popular-$term'),
+            color: onDark
                 ? Colors.white.withValues(alpha: 0.16)
                 : AppColors.surface,
-            labelStyle: TextStyle(
-              fontSize: 12.5,
-              color: onDark ? Colors.white : AppColors.textPrimary,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: onDark ? Colors.white38 : AppColors.border,
+              ),
             ),
-            side: BorderSide(color: onDark ? Colors.white38 : AppColors.border),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => onPick(term),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
+                child: Text(
+                  term,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: onDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
           ),
       ],
     );
