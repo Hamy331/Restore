@@ -5,13 +5,16 @@ import { toUserProfileDto } from '../users.dto.js';
 import { changed } from '../../../common/validation/admin-input.js';
 import * as usersRepository from '../repositories/users.repository.js';
 
-/** Hồ sơ của người đang đăng nhập. Tài khoản không còn ACTIVE coi như hết phiên. */
+/**
+ * Hồ sơ của người đang đăng nhập. Tài khoản không còn ACTIVE coi như hết phiên.
+ * hasPassword: false với tài khoản chỉ đăng nhập Google (app hiện "Đặt mật khẩu" thay vì "Đổi mật khẩu").
+ */
 export async function getMyProfile(userId: string) {
   const user = await usersRepository.findProfileById(userId);
   if (!user || user.status !== 'ACTIVE') {
     throw new AppError(401, 'ACCOUNT_UNAVAILABLE', 'Tài khoản không còn khả dụng.');
   }
-  return toUserProfileDto(user);
+  return { ...toUserProfileDto(user), hasPassword: user.password !== null };
 }
 
 /* ---------- Quản trị thành viên (dùng ở /admin/users và khi xử lý báo cáo) ---------- */

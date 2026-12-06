@@ -6744,4 +6744,434 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerStartPolicy => 'Edit your warranty and returns policy';
+
+  @override
+  String get authSignUp => 'Sign up';
+
+  @override
+  String get authForgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get authForgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get authLoginWelcome => 'Welcome back';
+
+  @override
+  String get authLoginSubtitle => 'Sign in to save listings, chat and sell.';
+
+  @override
+  String get authLoginFailed =>
+      'Incorrect email or password. Please try again.';
+
+  @override
+  String get authEnterVerificationCode => 'Enter verification code';
+
+  @override
+  String get authProcessing => 'Processing…';
+
+  @override
+  String get authVerifying => 'Verifying…';
+
+  @override
+  String get authSending => 'Sending…';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authHaveAccount => 'Already have an account?';
+
+  @override
+  String get authRememberPassword => 'Remembered your password?';
+
+  @override
+  String get authBackToSignIn => 'Back to sign in';
+
+  @override
+  String get authOr => 'or';
+
+  @override
+  String get authRegisterTitle => 'Create a RoundStore account';
+
+  @override
+  String get authRegisterSubtitle => 'One account for buying and selling.';
+
+  @override
+  String get authFullName => 'Full name';
+
+  @override
+  String get authFullNameHint => 'Your name';
+
+  @override
+  String get authUsername => 'Username';
+
+  @override
+  String get authUsernameHint => 'e.g. minh_restore';
+
+  @override
+  String get authPasswordHint => 'At least 8 characters';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authConfirmPasswordHint => 'Re-enter your password';
+
+  @override
+  String get authConfirmNewPasswordHint => 'Re-enter your new password';
+
+  @override
+  String get authAgreePrefix => 'I agree to the ';
+
+  @override
+  String get authAgreeTerms => 'Terms';
+
+  @override
+  String get authAgreeAnd => ' and ';
+
+  @override
+  String get authAgreePrivacy => 'Privacy Policy';
+
+  @override
+  String get authAcceptTermsRequired =>
+      'You need to accept the terms to continue.';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String authFieldRequired(String field) {
+    return 'Please enter $field.';
+  }
+
+  @override
+  String get authEmailRequired => 'Please enter your email.';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get authFullNameLength => 'Full name must be 2–80 characters.';
+
+  @override
+  String get authUsernameInvalid =>
+      'Use 3–30 characters: lowercase letters, numbers, dots or underscores, with at least one letter; dots can\'t be first, last or next to each other.';
+
+  @override
+  String get authPasswordInvalid =>
+      'Password must be 8–72 characters with uppercase, lowercase and a number.';
+
+  @override
+  String get authPasswordRequired => 'Please enter your password.';
+
+  @override
+  String get authPasswordMismatch => 'Passwords don\'t match.';
+
+  @override
+  String get authWelcomeHeadline => 'Good stuff';
+
+  @override
+  String get authWelcomeHeadlineAccent => 'finds a new home.';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Buy and sell pre-loved items near you. Chat and negotiate directly with sellers.';
+
+  @override
+  String get authWelcomeOneAccount => 'One account to both buy and sell.';
+
+  @override
+  String get authBrowseWithoutAccount => 'Browse listings without an account ›';
+
+  @override
+  String get authHeroElectronics => 'PHONES & ELECTRONICS';
+
+  @override
+  String get authHeroFurniture => 'FURNITURE';
+
+  @override
+  String get authHeroChair => 'Wooden chair';
+
+  @override
+  String get authHeroNegotiating => '1.2 km · Negotiating';
+
+  @override
+  String get authResetPasswordTitle => 'Reset password';
+
+  @override
+  String get authForgotPasswordSubtitle =>
+      'Enter your registered email. RoundStore will send you a verification code to create a new password.';
+
+  @override
+  String get authSendCode => 'Send verification code';
+
+  @override
+  String get authNewPassword => 'New password';
+
+  @override
+  String get authCreateNewPassword => 'Create a new password';
+
+  @override
+  String get authResetPasswordSubtitle =>
+      'Choose a new, secure password for your RoundStore account.';
+
+  @override
+  String get authPasswordRule =>
+      '• 8–72 characters with uppercase, lowercase and a number';
+
+  @override
+  String get authPasswordMatchRule => '• Both passwords must match';
+
+  @override
+  String get authEmailVerifiedTitle => 'Email verified';
+
+  @override
+  String get authEmailVerifiedBody =>
+      'Your RoundStore account is ready. Find great deals, message sellers or post your own listings.';
+
+  @override
+  String get authContinueExploring => 'Continue exploring';
+
+  @override
+  String get authEmailVerifiedNote => 'One account for buying and selling';
+
+  @override
+  String get authPasswordResetTitle => 'Password reset';
+
+  @override
+  String get authPasswordResetBody =>
+      'You can now sign in to RoundStore with your new password.';
+
+  @override
+  String get chatActiveNow => 'Active now';
+
+  @override
+  String get chatNoActivity => 'No activity status yet';
+
+  @override
+  String get chatActiveJustNow => 'Active just now';
+
+  @override
+  String chatActiveMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Active $count minutes ago',
+      one: 'Active 1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatActiveHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Active $count hours ago',
+      one: 'Active 1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Active $count days ago',
+      one: 'Active 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatHideConversation => 'Hide conversation';
+
+  @override
+  String get chatBlockUser => 'Block user';
+
+  @override
+  String get chatUnblockUser => 'Unblock user';
+
+  @override
+  String get chatHideConfirm =>
+      'This conversation will be hidden from your inbox and will come back when a new message arrives.';
+
+  @override
+  String get chatBlockConfirm =>
+      'Neither of you will be able to message the other until you unblock.';
+
+  @override
+  String get chatUnblockConfirm => 'Let both of you message each other again?';
+
+  @override
+  String get chatSaveFailed => 'Couldn\'t save your changes. Please try again.';
+
+  @override
+  String get chatReportSent => 'Report sent to RoundStore.';
+
+  @override
+  String get chatReportFailed =>
+      'Couldn\'t send the report. Check your connection, or you may already have a report pending.';
+
+  @override
+  String get chatReplyAbout => 'Message';
+
+  @override
+  String get chatDiscussedListings => 'Listings discussed';
+
+  @override
+  String get chatViewProfile => 'View profile';
+
+  @override
+  String get chatReloadMedia => 'Reload photos and videos';
+
+  @override
+  String get chatNoMediaInConversation =>
+      'No photos or videos in this conversation yet.';
+
+  @override
+  String get chatReloadListings => 'Reload listings';
+
+  @override
+  String get chatNoDiscussedListings =>
+      'You haven\'t discussed any listings yet.';
+
+  @override
+  String get chatReport => 'Report';
+
+  @override
+  String get chatReportUserTitle => 'Report user';
+
+  @override
+  String get chatReportDetails => 'Describe what happened';
+
+  @override
+  String get chatSendReport => 'Send report';
+
+  @override
+  String get chatSeeMore => 'See more';
+
+  @override
+  String get chatNoMedia => 'No photos or videos yet.';
+
+  @override
+  String get supportTitle => 'Help & FAQ';
+
+  @override
+  String get supportSearchLabel => 'Search the help docs for an answer';
+
+  @override
+  String get supportSendRequest => 'Send a support request';
+
+  @override
+  String get supportNewRequest => 'Support request';
+
+  @override
+  String get supportAdmin => 'Admin';
+
+  @override
+  String get supportYou => 'You';
+
+  @override
+  String get supportSubjectLabel => 'Subject (5–160 characters)';
+
+  @override
+  String get supportContentLabel => 'Message';
+
+  @override
+  String get supportSend => 'Send';
+
+  @override
+  String get supportServerUnreachable => 'Couldn\'t reach the server.';
+
+  @override
+  String get supportLoadFailed => 'Couldn\'t load data. Sign in or try again.';
+
+  @override
+  String get supportEmpty => 'No data yet.';
+
+  @override
+  String get pwChangeTitle => 'Change password';
+
+  @override
+  String get pwSetTitle => 'Set a password';
+
+  @override
+  String get pwChangeIntro =>
+      'After you change it, other devices signed in to your account will be signed out.';
+
+  @override
+  String get pwSetIntro =>
+      'You sign in with Google. Set a password to also sign in with your email. Other devices will be signed out.';
+
+  @override
+  String get pwCurrent => 'Current password';
+
+  @override
+  String get pwNew => 'New password';
+
+  @override
+  String get pwConfirm => 'Confirm new password';
+
+  @override
+  String get pwRules =>
+      '8-72 characters with an uppercase letter, a lowercase letter and a number.';
+
+  @override
+  String get pwCurrentRequired => 'Enter your current password.';
+
+  @override
+  String get pwWeak =>
+      'Use 8-72 characters with an uppercase letter, a lowercase letter and a number.';
+
+  @override
+  String get pwMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get pwSameAsCurrent =>
+      'The new password must be different from the current one.';
+
+  @override
+  String get pwWrongCurrent => 'The current password is wrong.';
+
+  @override
+  String get pwSubmit => 'Save password';
+
+  @override
+  String get pwChanged =>
+      'Password changed. Other devices have been signed out.';
+
+  @override
+  String get pwSetDone =>
+      'Password set. You can now sign in with your email and password.';
+
+  @override
+  String get pwFailed => 'Couldn\'t change your password. Please try again.';
+
+  @override
+  String get pwShow => 'Show password';
+
+  @override
+  String get pwHide => 'Hide password';
+
+  @override
+  String get pwRowCaption => 'Changing it signs out your other devices.';
+
+  @override
+  String get pwRowCaptionGoogle =>
+      'You sign in with Google. Set a password to also sign in with your email.';
+
+  @override
+  String get pwNotSet => 'Not set';
+
+  @override
+  String get pwRowChange => 'Change';
+
+  @override
+  String get pwRowSet => 'Set password';
 }

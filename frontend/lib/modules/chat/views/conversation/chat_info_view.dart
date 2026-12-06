@@ -1,4 +1,5 @@
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
+import 'package:restore/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/modules/content/repositories/report_repository.dart';
@@ -26,27 +27,30 @@ class _ChatInfoViewState extends State<ChatInfoView> {
   late Future<List<ChatMessage>> media = api.getMessages(id, mediaOnly: true);
   bool busy = false;
 
+  AppLocalizations get _l => AppLocalizations.of(context)!;
+
   Future<void> change({bool hide = false}) async {
+    final l = _l;
     final label = hide
-        ? 'Ẩn hội thoại'
+        ? l.chatHideConversation
         : blocked
-        ? 'Bỏ chặn người dùng'
-        : 'Chặn người dùng';
+        ? l.chatUnblockUser
+        : l.chatBlockUser;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(label),
         content: Text(
           hide
-              ? 'Hội thoại sẽ ẩn khỏi hộp thư của bạn và hiện lại khi có tin mới.'
+              ? l.chatHideConfirm
               : blocked
-              ? 'Cho phép hai bên tiếp tục gửi tin nhắn?'
-              : 'Hai bên sẽ không thể nhắn tin cho nhau cho đến khi bạn bỏ chặn.',
+              ? l.chatUnblockConfirm
+              : l.chatBlockConfirm,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -70,7 +74,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
         setState(() => blocked = !blocked);
       }
     } catch (_) {
-      if (mounted) _notice('Không lưu được thay đổi. Vui lòng thử lại.');
+      if (mounted) _notice(_l.chatSaveFailed);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -91,12 +95,10 @@ class _ChatInfoViewState extends State<ChatInfoView> {
         conversationId: id,
         details: detail,
       );
-      if (mounted) _notice('Đã gửi báo cáo đến RoundStore.');
+      if (mounted) _notice(_l.chatReportSent);
     } catch (_) {
       if (mounted) {
-        _notice(
-          'Không gửi được báo cáo. Hãy kiểm tra kết nối hoặc báo cáo đang chờ xử lý.',
-        );
+        _notice(_l.chatReportFailed);
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -109,7 +111,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
           product: row.product,
           onTap: () => context.push('/listings/${row.product.id}'),
         ),
-        trailing: TextButton(onPressed: reply, child: const Text('Nhắn')),
+        trailing: TextButton(onPressed: reply, child: Text(_l.chatReplyAbout)),
       );
   void select(DiscussedProduct row) =>
       Navigator.pop<ChatInfoResult>(context, (hidden: false, selection: row));
@@ -118,7 +120,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
       context,
       MaterialPageRoute(
         builder: (ctx) => Scaffold(
-          appBar: AppBar(title: const Text('Tin đang trao đổi')),
+          appBar: AppBar(title: Text(_l.chatDiscussedListings)),
           body: ListView.builder(
             itemCount: rows.length,
             itemBuilder: (_, i) =>
@@ -133,8 +135,9 @@ class _ChatInfoViewState extends State<ChatInfoView> {
   @override
   Widget build(BuildContext context) {
     final person = widget.chat.otherUser;
+    final l = _l;
     return Scaffold(
-      appBar: AppBar(title: const Text('Thông tin')),
+      appBar: AppBar(title: Text(l.infoTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -156,12 +159,12 @@ class _ChatInfoViewState extends State<ChatInfoView> {
           Center(
             child: TextButton(
               onPressed: () => context.push('/users/${person.id}'),
-              child: const Text('Xem trang'),
+              child: Text(l.chatViewProfile),
             ),
           ),
           const Divider(),
           ListTile(
-            title: const Text('Hình và video'),
+            title: Text(l.chatAttachMedia),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push<void>(
               context,
@@ -176,14 +179,12 @@ class _ChatInfoViewState extends State<ChatInfoView> {
                   onPressed: () => setState(
                     () => media = api.getMessages(id, mediaOnly: true),
                   ),
-                  child: const Text('Tải lại hình và video'),
+                  child: Text(l.chatReloadMedia),
                 );
               }
               if (!snap.hasData) return const LinearProgressIndicator();
               if (snap.data!.isEmpty) {
-                return const ListTile(
-                  subtitle: Text('Chưa có hình hoặc video trong hội thoại.'),
-                );
+                return ListTile(subtitle: Text(l.chatNoMediaInConversation));
               }
               return Wrap(
                 spacing: 8,
@@ -209,7 +210,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
               return Column(
                 children: [
                   ListTile(
-                    title: const Text('Tin đang trao đổi'),
+                    title: Text(l.chatDiscussedListings),
                     trailing: rows.isEmpty
                         ? null
                         : const Icon(Icons.chevron_right),
@@ -219,14 +220,12 @@ class _ChatInfoViewState extends State<ChatInfoView> {
                     TextButton(
                       onPressed: () =>
                           setState(() => products = api.discussed(id)),
-                      child: const Text('Tải lại tin'),
+                      child: Text(l.chatReloadListings),
                     ),
                   if (snap.connectionState == ConnectionState.waiting)
                     const LinearProgressIndicator(),
                   if (snap.hasData && rows.isEmpty)
-                    const ListTile(
-                      subtitle: Text('Chưa trao đổi về sản phẩm nào.'),
-                    ),
+                    ListTile(subtitle: Text(l.chatNoDiscussedListings)),
                   for (final row in rows.take(2))
                     productRow(row, reply: () => select(row)),
                 ],
@@ -236,17 +235,17 @@ class _ChatInfoViewState extends State<ChatInfoView> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.flag_outlined),
-            title: const Text('Báo xấu'),
+            title: Text(l.chatReport),
             onTap: busy ? null : report,
           ),
           ListTile(
             leading: const Icon(Icons.block),
-            title: Text(blocked ? 'Bỏ chặn người dùng' : 'Chặn người dùng'),
+            title: Text(blocked ? l.chatUnblockUser : l.chatBlockUser),
             onTap: busy ? null : () => change(),
           ),
           ListTile(
             leading: const Icon(Icons.visibility_off_outlined),
-            title: const Text('Ẩn hội thoại'),
+            title: Text(l.chatHideConversation),
             onTap: busy ? null : () => change(hide: true),
           ),
         ],
@@ -264,28 +263,31 @@ class _ReportDialog extends StatefulWidget {
 class _ReportDialogState extends State<_ReportDialog> {
   String details = '';
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Báo xấu người dùng'),
-    content: TextField(
-      autofocus: true,
-      maxLength: 2000,
-      maxLines: 4,
-      decoration: const InputDecoration(labelText: 'Mô tả sự việc'),
-      onChanged: (v) => setState(() => details = v.trim()),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Hủy'),
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l.chatReportUserTitle),
+      content: TextField(
+        autofocus: true,
+        maxLength: 2000,
+        maxLines: 4,
+        decoration: InputDecoration(labelText: l.chatReportDetails),
+        onChanged: (v) => setState(() => details = v.trim()),
       ),
-      FilledButton(
-        onPressed: details.length < 5
-            ? null
-            : () => Navigator.pop(context, details),
-        child: const Text('Gửi báo cáo'),
-      ),
-    ],
-  );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: details.length < 5
+              ? null
+              : () => Navigator.pop(context, details),
+          child: Text(l.chatSendReport),
+        ),
+      ],
+    );
+  }
 }
 
 class _Gallery extends StatefulWidget {
@@ -331,7 +333,7 @@ class _GalleryState extends State<_Gallery> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Hình và video')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context)!.chatAttachMedia)),
     body: GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -352,9 +354,13 @@ class _GalleryState extends State<_Gallery> {
                   : more
                   ? TextButton(
                       onPressed: load,
-                      child: Text(failed ? 'Thử lại' : 'Xem thêm'),
+                      child: Text(
+                        failed
+                            ? AppLocalizations.of(context)!.retry
+                            : AppLocalizations.of(context)!.chatSeeMore,
+                      ),
                     )
-                  : const Text('Chưa có hình hoặc video.'),
+                  : Text(AppLocalizations.of(context)!.chatNoMedia),
             ),
     ),
   );

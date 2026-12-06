@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
-import type { EmailInput, GoogleInput, LoginInput, OtpInput, RefreshTokenInput, RegisterInput, ResetPasswordInput } from '../auth.dto.js';
+import type { ChangePasswordInput, EmailInput, GoogleInput, LoginInput, OtpInput, RefreshTokenInput, RegisterInput, ResetPasswordInput } from '../auth.dto.js';
 import * as authService from '../services/auth.service.js';
 import { AppError } from '../../../common/errors/app-error.js';
 
@@ -89,6 +89,13 @@ export async function verifyOtp(_req: Request, res: Response) {
 export async function resetPassword(_req: Request, res: Response) {
   const { resetToken, newPassword } = bodyOf<ResetPasswordInput>(res);
   res.status(200).json({ success: true, ...await authService.resetPassword(resetToken, newPassword) });
+}
+
+/** Mọi phiên cũ đã bị thu hồi: trả phiên mới cho thiết bị đang đổi */
+export async function changePassword(req: AuthRequest, res: Response) {
+  const { currentPassword, newPassword } = bodyOf<ChangePasswordInput>(res);
+  const { message, session } = await authService.changePassword(req.user!.userId, currentPassword, newPassword);
+  res.status(200).json({ success: true, message, data: sessionData(req, res, session) });
 }
 
 export async function refresh(req: Request, res: Response) {

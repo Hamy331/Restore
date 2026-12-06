@@ -1,6 +1,7 @@
 import '../../../core/network/media_url.dart';
 import 'package:equatable/equatable.dart';
 import 'package:restore/data/models/enums/listing_status.dart';
+import 'package:restore/l10n/app_localizations.dart';
 
 class ChatPerson extends Equatable {
   const ChatPerson({
@@ -451,13 +452,13 @@ class ChatConversation extends Equatable {
   ];
 }
 
-String activityLabel(ChatPerson person) {
-  if (person.isOnline) return 'Đang hoạt động';
+String activityLabel(ChatPerson person, AppLocalizations l) {
+  if (person.isOnline) return l.chatActiveNow;
   final last = person.lastActiveAt;
-  if (last == null) return 'Chưa có trạng thái hoạt động';
+  if (last == null) return l.chatNoActivity;
   final elapsed = DateTime.now().difference(last);
-  if (elapsed.inMinutes < 1) return 'Hoạt động vừa xong';
-  if (elapsed.inHours < 1) return 'Hoạt động ${elapsed.inMinutes} phút trước';
-  if (elapsed.inDays < 1) return 'Hoạt động ${elapsed.inHours} giờ trước';
-  return 'Hoạt động ${elapsed.inDays} ngày trước';
+  if (elapsed.inMinutes < 1) return l.chatActiveJustNow;
+  if (elapsed.inHours < 1) return l.chatActiveMinutes(elapsed.inMinutes);
+  if (elapsed.inDays < 1) return l.chatActiveHours(elapsed.inHours);
+  return l.chatActiveDays(elapsed.inDays);
 }

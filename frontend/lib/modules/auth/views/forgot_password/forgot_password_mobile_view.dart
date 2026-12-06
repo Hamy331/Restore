@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/auth_primitives.dart';
@@ -14,7 +15,7 @@ class ForgotPasswordMobileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AuthScreen(
-    title: 'Quên mật khẩu',
+    title: AppLocalizations.of(context)!.authForgotPasswordTitle,
     onBack: () => context.go('/login'),
     child: const ForgotPasswordForm(),
   );
@@ -57,55 +58,61 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Form(
-    key: _formKey,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const AuthContextIcon(AppIcons.lock),
-        const SizedBox(height: 16),
-        const Text(
-          'Đặt lại mật khẩu',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Nhập email đã đăng ký. RoundStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 24),
-        AuthTextField(
-          label: 'Email',
-          hintText: 'email@example.com',
-          borderRadius: 14,
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          validator: AuthValidators.email,
-          autofillHints: const [AutofillHints.email],
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _submit(),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 13),
-          AuthFeedback(message: _error!),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AuthContextIcon(AppIcons.lock),
+          const SizedBox(height: 16),
+          Text(
+            l10n.authResetPasswordTitle,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.authForgotPasswordSubtitle,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          AuthTextField(
+            label: 'Email',
+            hintText: 'email@example.com',
+            borderRadius: 14,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            validator: (v) => AuthValidators.email(v, l10n),
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _submit(),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 13),
+            AuthFeedback(message: _error!),
+          ],
+          const SizedBox(height: 24),
+          AppButton(
+            label: _isLoading ? l10n.authSending : l10n.authSendCode,
+            isLoading: _isLoading,
+            height: 52,
+            borderRadius: 28,
+            onPressed: _isLoading ? null : _submit,
+          ),
+          const SizedBox(height: 18),
+          AuthSwitchPrompt(
+            question: l10n.authRememberPassword,
+            action: l10n.signIn,
+            onPressed: widget.onLogin ?? () => context.go('/login'),
+          ),
         ],
-        const SizedBox(height: 24),
-        AppButton(
-          label: _isLoading ? 'Đang gửi…' : 'Gửi mã xác minh',
-          isLoading: _isLoading,
-          height: 52,
-          borderRadius: 28,
-          onPressed: _isLoading ? null : _submit,
-        ),
-        const SizedBox(height: 18),
-        AuthSwitchPrompt(
-          question: 'Đã nhớ mật khẩu?',
-          action: 'Đăng nhập',
-          onPressed: widget.onLogin ?? () => context.go('/login'),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 class WelcomeMobileView extends StatelessWidget {
@@ -9,6 +10,7 @@ class WelcomeMobileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     const backgroundColor = AppColors.surface;
     final tablet = MediaQuery.sizeOf(context).width >= 600;
 
@@ -82,12 +84,12 @@ class WelcomeMobileView extends StatelessWidget {
                       ),
                       SizedBox(height: gap),
                       Text.rich(
-                        const TextSpan(
+                        TextSpan(
                           children: [
-                            TextSpan(text: 'Đồ tốt\n'),
+                            TextSpan(text: '${l10n.authWelcomeHeadline}\n'),
                             TextSpan(
-                              text: 'tìm chủ mới.',
-                              style: TextStyle(color: Color(0xFFC87800)),
+                              text: l10n.authWelcomeHeadlineAccent,
+                              style: const TextStyle(color: Color(0xFFC87800)),
                             ),
                           ],
                         ),
@@ -100,7 +102,7 @@ class WelcomeMobileView extends StatelessWidget {
                       ),
                       SizedBox(height: compact ? 6 : 10),
                       Text(
-                        'Mua bán đồ đã qua sử dụng quanh bạn. Nhắn tin và thương lượng trực tiếp với người bán.',
+                        l10n.authWelcomeSubtitle,
                         style: TextStyle(
                           fontSize: compact ? 14 : 15,
                           height: compact ? 1.35 : 1.5,
@@ -121,18 +123,18 @@ class WelcomeMobileView extends StatelessWidget {
                           color: AppColors.primarySoft,
                           borderRadius: BorderRadius.circular(17),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(
+                            const Icon(
                               AppIcons.swap,
                               size: 19,
                               color: AppColors.primaryDark,
                             ),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Một tài khoản để vừa mua vừa bán.',
-                                style: TextStyle(
+                                l10n.authWelcomeOneAccount,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textPrimary,
                                 ),
@@ -143,14 +145,14 @@ class WelcomeMobileView extends StatelessWidget {
                       ),
                       SizedBox(height: gap),
                       AppButton(
-                        label: 'Đăng nhập',
+                        label: l10n.signIn,
                         height: buttonHeight,
                         borderRadius: 28,
                         onPressed: () => context.go('/login'),
                       ),
                       SizedBox(height: compact ? 8 : 12),
                       AppButton(
-                        label: 'Đăng ký',
+                        label: l10n.authSignUp,
                         variant: AppButtonVariant.secondary,
                         height: buttonHeight,
                         borderRadius: 28,
@@ -160,9 +162,9 @@ class WelcomeMobileView extends StatelessWidget {
                       Center(
                         child: TextButton(
                           onPressed: () => context.go('/home'),
-                          child: const Text(
-                            'Tiếp tục xem tin không cần tài khoản ›',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.authBrowseWithoutAccount,
+                            style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.primaryDark,
                             ),
@@ -188,6 +190,7 @@ class _MarketplaceHero extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
+      final l10n = AppLocalizations.of(context)!;
       return Stack(
         children: [
           Positioned.fill(
@@ -200,7 +203,7 @@ class _MarketplaceHero extends StatelessWidget {
             left: width * .06,
             bottom: 42,
             child: _HeroLabel(
-              category: 'ĐIỆN THOẠI & ĐIỆN TỬ',
+              category: l10n.authHeroElectronics,
               title: 'Laptop',
               width: width * .46,
             ),
@@ -209,8 +212,8 @@ class _MarketplaceHero extends StatelessWidget {
             right: width * .03,
             bottom: 18,
             child: _HeroLabel(
-              category: 'NỘI THẤT',
-              title: 'Ghế gỗ',
+              category: l10n.authHeroFurniture,
+              title: l10n.authHeroChair,
               width: width * .35,
             ),
           ),
@@ -223,14 +226,14 @@ class _MarketplaceHero extends StatelessWidget {
                 color: AppColors.textPrimary,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(AppIcons.dot, size: 8, color: AppColors.primary),
-                  SizedBox(width: 6),
+                  const Icon(AppIcons.dot, size: 8, color: AppColors.primary),
+                  const SizedBox(width: 6),
                   Text(
-                    '1,2 km · Đang thương lượng',
-                    style: TextStyle(
+                    l10n.authHeroNegotiating,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,

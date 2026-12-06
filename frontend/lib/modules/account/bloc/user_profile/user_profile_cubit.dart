@@ -105,6 +105,19 @@ class UserProfileCubit extends Cubit<UserProfileState> {
     );
   }
 
+  /// Đã đặt / đổi mật khẩu: tài khoản Google vừa đặt mật khẩu đầu tiên thì
+  /// dòng Mật khẩu chuyển sang "Đổi"
+  void markHasPassword() {
+    final profile = state.profile;
+    if (isClosed || profile == null || profile.hasPassword) return;
+    emit(
+      UserProfileState(
+        profile: profile.copyWith(hasPassword: true),
+        loading: false,
+      ),
+    );
+  }
+
   /// Tải ảnh đại diện đã cắt lên và trả về URL để lưu cùng các trường khác.
   Future<String> uploadAvatar(Uint8List bytes) =>
       (_uploader ?? ImageUploadService()).uploadBytes(

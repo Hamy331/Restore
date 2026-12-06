@@ -21,6 +21,7 @@ import 'package:restore/modules/account/views/account/account_view.dart';
 import 'package:restore/modules/policies/views/legal_view.dart';
 import 'package:restore/modules/policies/views/policies_view.dart';
 import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
+import 'package:restore/modules/account/views/change_password/change_password_view.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
@@ -28,6 +29,7 @@ import 'package:restore/modules/following/views/following_hub/following_hub_view
 import 'package:restore/modules/partners/views/followed_partners/followed_partners_view.dart';
 import 'package:restore/modules/chat/views/messages/live_messages_view.dart';
 import 'package:restore/modules/home/views/home/home_view.dart';
+import 'package:restore/l10n/app_localizations.dart';
 
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
@@ -166,15 +168,17 @@ GoRouter createAppRouter(
     ),
     GoRoute(
       path: '/email-verified',
-      builder: (_, _) => const AuthSuccessView(
-        title: 'Email đã được xác minh',
-        description:
-            'Tài khoản RoundStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.',
-        actionLabel: 'Tiếp tục khám phá',
-        destination: '/home',
-        note: 'Một tài khoản cho cả mua và bán',
-        authenticateOnContinue: true,
-      ),
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context)!;
+        return AuthSuccessView(
+          title: l10n.authEmailVerifiedTitle,
+          description: l10n.authEmailVerifiedBody,
+          actionLabel: l10n.authContinueExploring,
+          destination: '/home',
+          note: l10n.authEmailVerifiedNote,
+          authenticateOnContinue: true,
+        );
+      },
     ),
     GoRoute(
       path: '/forgot-password',
@@ -194,12 +198,15 @@ GoRouter createAppRouter(
     ),
     GoRoute(
       path: '/password-reset-success',
-      builder: (_, _) => const AuthSuccessView(
-        title: 'Đã đặt lại mật khẩu',
-        description: 'Bạn có thể đăng nhập vào RoundStore bằng mật khẩu mới.',
-        actionLabel: 'Đăng nhập',
-        destination: '/login',
-      ),
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context)!;
+        return AuthSuccessView(
+          title: l10n.authPasswordResetTitle,
+          description: l10n.authPasswordResetBody,
+          actionLabel: l10n.signIn,
+          destination: '/login',
+        );
+      },
     ),
     ShellRoute(
       navigatorKey: _frameNavigatorKey,
@@ -415,6 +422,19 @@ GoRouter createAppRouter(
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
             state: state,
             child: EditProfileView(cubit: state.extra! as UserProfileCubit),
+          ),
+        ),
+        // Đổi mật khẩu (?first=1: tài khoản Google đặt mật khẩu đầu tiên).
+        // Cần đăng nhập: không nằm trong isPublicRoute nên router chuyển khách
+        // sang /login?from=...
+        GoRoute(
+          path: ChangePasswordView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
+            state: state,
+            child: ChangePasswordView(
+              firstPassword: state.uri.queryParameters['first'] == '1',
+            ),
           ),
         ),
         // Hồ sơ công khai theo tên người dùng: /u/@tên (?tab=reviews mở thẳng

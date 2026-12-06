@@ -90,7 +90,7 @@ class _EmailVerificationMobileViewState
               const SizedBox(height: 13),
               AppButton(
                 label: verifyState is VerifyEmailLoading
-                    ? 'Đang xử lý...'
+                    ? l10n.authProcessing
                     : l10n.verifyEmailButton,
                 isLoading: verifyState is VerifyEmailLoading,
                 onPressed: verifyState is VerifyEmailLoading

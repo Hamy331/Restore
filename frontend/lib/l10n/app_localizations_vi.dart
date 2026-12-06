@@ -6582,4 +6582,414 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerStartPolicy => 'Sửa chính sách bảo hành, đổi trả';
+
+  @override
+  String get authSignUp => 'Đăng ký';
+
+  @override
+  String get authForgotPasswordTitle => 'Quên mật khẩu';
+
+  @override
+  String get authForgotPasswordLink => 'Quên mật khẩu?';
+
+  @override
+  String get authLoginWelcome => 'Chào mừng trở lại';
+
+  @override
+  String get authLoginSubtitle => 'Đăng nhập để lưu tin, nhắn tin và đăng bán.';
+
+  @override
+  String get authLoginFailed =>
+      'Email hoặc mật khẩu chưa đúng. Vui lòng thử lại.';
+
+  @override
+  String get authEnterVerificationCode => 'Nhập mã xác minh';
+
+  @override
+  String get authProcessing => 'Đang xử lý…';
+
+  @override
+  String get authVerifying => 'Đang xác thực...';
+
+  @override
+  String get authSending => 'Đang gửi…';
+
+  @override
+  String get authNoAccount => 'Chưa có tài khoản?';
+
+  @override
+  String get authHaveAccount => 'Đã có tài khoản?';
+
+  @override
+  String get authRememberPassword => 'Đã nhớ mật khẩu?';
+
+  @override
+  String get authBackToSignIn => 'Quay lại đăng nhập';
+
+  @override
+  String get authOr => 'hoặc';
+
+  @override
+  String get authRegisterTitle => 'Tạo tài khoản RoundStore';
+
+  @override
+  String get authRegisterSubtitle => 'Một tài khoản cho cả mua và bán.';
+
+  @override
+  String get authFullName => 'Họ và tên';
+
+  @override
+  String get authFullNameHint => 'Tên của bạn';
+
+  @override
+  String get authUsername => 'Tên người dùng';
+
+  @override
+  String get authUsernameHint => 'vd: minh_restore';
+
+  @override
+  String get authPasswordHint => 'Tối thiểu 8 ký tự';
+
+  @override
+  String get authConfirmPassword => 'Xác nhận mật khẩu';
+
+  @override
+  String get authConfirmPasswordHint => 'Nhập lại mật khẩu';
+
+  @override
+  String get authConfirmNewPasswordHint => 'Nhập lại mật khẩu mới';
+
+  @override
+  String get authAgreePrefix => 'Tôi đồng ý ';
+
+  @override
+  String get authAgreeTerms => 'Điều khoản';
+
+  @override
+  String get authAgreeAnd => ' và ';
+
+  @override
+  String get authAgreePrivacy => 'Chính sách riêng tư';
+
+  @override
+  String get authAcceptTermsRequired =>
+      'Bạn cần đồng ý với điều khoản để tiếp tục.';
+
+  @override
+  String get authShowPassword => 'Hiện mật khẩu';
+
+  @override
+  String get authHidePassword => 'Ẩn mật khẩu';
+
+  @override
+  String authFieldRequired(String field) {
+    return 'Vui lòng nhập $field.';
+  }
+
+  @override
+  String get authEmailRequired => 'Vui lòng nhập email.';
+
+  @override
+  String get authEmailInvalid => 'Email chưa đúng định dạng.';
+
+  @override
+  String get authFullNameLength => 'Họ tên phải có từ 2 đến 80 ký tự.';
+
+  @override
+  String get authUsernameInvalid =>
+      'Dùng 3-30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất một chữ cái; dấu chấm không đứng đầu, cuối hoặc liền nhau.';
+
+  @override
+  String get authPasswordInvalid =>
+      'Mật khẩu cần 8-72 ký tự, có chữ hoa, chữ thường và số.';
+
+  @override
+  String get authPasswordRequired => 'Vui lòng nhập mật khẩu.';
+
+  @override
+  String get authPasswordMismatch => 'Mật khẩu xác nhận chưa trùng khớp.';
+
+  @override
+  String get authWelcomeHeadline => 'Đồ tốt';
+
+  @override
+  String get authWelcomeHeadlineAccent => 'tìm chủ mới.';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Mua bán đồ đã qua sử dụng quanh bạn. Nhắn tin và thương lượng trực tiếp với người bán.';
+
+  @override
+  String get authWelcomeOneAccount => 'Một tài khoản để vừa mua vừa bán.';
+
+  @override
+  String get authBrowseWithoutAccount =>
+      'Tiếp tục xem tin không cần tài khoản ›';
+
+  @override
+  String get authHeroElectronics => 'ĐIỆN THOẠI & ĐIỆN TỬ';
+
+  @override
+  String get authHeroFurniture => 'NỘI THẤT';
+
+  @override
+  String get authHeroChair => 'Ghế gỗ';
+
+  @override
+  String get authHeroNegotiating => '1,2 km · Đang thương lượng';
+
+  @override
+  String get authResetPasswordTitle => 'Đặt lại mật khẩu';
+
+  @override
+  String get authForgotPasswordSubtitle =>
+      'Nhập email đã đăng ký. RoundStore sẽ gửi mã xác minh để bạn tạo mật khẩu mới.';
+
+  @override
+  String get authSendCode => 'Gửi mã xác minh';
+
+  @override
+  String get authNewPassword => 'Mật khẩu mới';
+
+  @override
+  String get authCreateNewPassword => 'Tạo mật khẩu mới';
+
+  @override
+  String get authResetPasswordSubtitle =>
+      'Dùng mật khẩu mới, an toàn cho tài khoản RoundStore.';
+
+  @override
+  String get authPasswordRule => '• 8-72 ký tự, có chữ hoa, chữ thường và số';
+
+  @override
+  String get authPasswordMatchRule => '• Mật khẩu xác nhận phải trùng khớp';
+
+  @override
+  String get authEmailVerifiedTitle => 'Email đã được xác minh';
+
+  @override
+  String get authEmailVerifiedBody =>
+      'Tài khoản RoundStore của bạn đã sẵn sàng. Tìm đồ hay, nhắn người bán hoặc đăng tin của riêng bạn.';
+
+  @override
+  String get authContinueExploring => 'Tiếp tục khám phá';
+
+  @override
+  String get authEmailVerifiedNote => 'Một tài khoản cho cả mua và bán';
+
+  @override
+  String get authPasswordResetTitle => 'Đã đặt lại mật khẩu';
+
+  @override
+  String get authPasswordResetBody =>
+      'Bạn có thể đăng nhập vào RoundStore bằng mật khẩu mới.';
+
+  @override
+  String get chatActiveNow => 'Đang hoạt động';
+
+  @override
+  String get chatNoActivity => 'Chưa có trạng thái hoạt động';
+
+  @override
+  String get chatActiveJustNow => 'Hoạt động vừa xong';
+
+  @override
+  String chatActiveMinutes(int count) {
+    return 'Hoạt động $count phút trước';
+  }
+
+  @override
+  String chatActiveHours(int count) {
+    return 'Hoạt động $count giờ trước';
+  }
+
+  @override
+  String chatActiveDays(int count) {
+    return 'Hoạt động $count ngày trước';
+  }
+
+  @override
+  String get chatHideConversation => 'Ẩn hội thoại';
+
+  @override
+  String get chatBlockUser => 'Chặn người dùng';
+
+  @override
+  String get chatUnblockUser => 'Bỏ chặn người dùng';
+
+  @override
+  String get chatHideConfirm =>
+      'Hội thoại sẽ ẩn khỏi hộp thư của bạn và hiện lại khi có tin mới.';
+
+  @override
+  String get chatBlockConfirm =>
+      'Hai bên sẽ không thể nhắn tin cho nhau cho đến khi bạn bỏ chặn.';
+
+  @override
+  String get chatUnblockConfirm => 'Cho phép hai bên tiếp tục gửi tin nhắn?';
+
+  @override
+  String get chatSaveFailed => 'Không lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get chatReportSent => 'Đã gửi báo cáo đến RoundStore.';
+
+  @override
+  String get chatReportFailed =>
+      'Không gửi được báo cáo. Hãy kiểm tra kết nối hoặc báo cáo đang chờ xử lý.';
+
+  @override
+  String get chatReplyAbout => 'Nhắn';
+
+  @override
+  String get chatDiscussedListings => 'Tin đang trao đổi';
+
+  @override
+  String get chatViewProfile => 'Xem trang';
+
+  @override
+  String get chatReloadMedia => 'Tải lại hình và video';
+
+  @override
+  String get chatNoMediaInConversation =>
+      'Chưa có hình hoặc video trong hội thoại.';
+
+  @override
+  String get chatReloadListings => 'Tải lại tin';
+
+  @override
+  String get chatNoDiscussedListings => 'Chưa trao đổi về sản phẩm nào.';
+
+  @override
+  String get chatReport => 'Báo xấu';
+
+  @override
+  String get chatReportUserTitle => 'Báo xấu người dùng';
+
+  @override
+  String get chatReportDetails => 'Mô tả sự việc';
+
+  @override
+  String get chatSendReport => 'Gửi báo cáo';
+
+  @override
+  String get chatSeeMore => 'Xem thêm';
+
+  @override
+  String get chatNoMedia => 'Chưa có hình hoặc video.';
+
+  @override
+  String get supportTitle => 'Hỗ trợ & câu hỏi thường gặp';
+
+  @override
+  String get supportSearchLabel => 'Tìm câu trả lời từ tài liệu hệ thống';
+
+  @override
+  String get supportSendRequest => 'Gửi yêu cầu hỗ trợ';
+
+  @override
+  String get supportNewRequest => 'Yêu cầu hỗ trợ';
+
+  @override
+  String get supportAdmin => 'Quản trị viên';
+
+  @override
+  String get supportYou => 'Bạn';
+
+  @override
+  String get supportSubjectLabel => 'Tiêu đề (5–160 ký tự)';
+
+  @override
+  String get supportContentLabel => 'Nội dung';
+
+  @override
+  String get supportSend => 'Gửi';
+
+  @override
+  String get supportServerUnreachable => 'Không kết nối được máy chủ.';
+
+  @override
+  String get supportLoadFailed =>
+      'Không tải được dữ liệu. Đăng nhập hoặc thử lại.';
+
+  @override
+  String get supportEmpty => 'Chưa có dữ liệu.';
+
+  @override
+  String get pwChangeTitle => 'Đổi mật khẩu';
+
+  @override
+  String get pwSetTitle => 'Đặt mật khẩu';
+
+  @override
+  String get pwChangeIntro =>
+      'Sau khi đổi, các thiết bị khác đang đăng nhập tài khoản của bạn sẽ bị đăng xuất.';
+
+  @override
+  String get pwSetIntro =>
+      'Bạn đang đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được bằng email. Các thiết bị khác sẽ bị đăng xuất.';
+
+  @override
+  String get pwCurrent => 'Mật khẩu hiện tại';
+
+  @override
+  String get pwNew => 'Mật khẩu mới';
+
+  @override
+  String get pwConfirm => 'Nhập lại mật khẩu mới';
+
+  @override
+  String get pwRules => '8-72 ký tự, có chữ hoa, chữ thường và chữ số.';
+
+  @override
+  String get pwCurrentRequired => 'Vui lòng nhập mật khẩu hiện tại.';
+
+  @override
+  String get pwWeak =>
+      'Mật khẩu cần 8-72 ký tự, có chữ hoa, chữ thường và chữ số.';
+
+  @override
+  String get pwMismatch => 'Mật khẩu nhập lại chưa khớp.';
+
+  @override
+  String get pwSameAsCurrent => 'Mật khẩu mới phải khác mật khẩu hiện tại.';
+
+  @override
+  String get pwWrongCurrent => 'Mật khẩu hiện tại không đúng.';
+
+  @override
+  String get pwSubmit => 'Lưu mật khẩu';
+
+  @override
+  String get pwChanged =>
+      'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.';
+
+  @override
+  String get pwSetDone =>
+      'Đã đặt mật khẩu. Giờ bạn có thể đăng nhập bằng email và mật khẩu.';
+
+  @override
+  String get pwFailed => 'Chưa đổi được mật khẩu. Vui lòng thử lại.';
+
+  @override
+  String get pwShow => 'Hiện mật khẩu';
+
+  @override
+  String get pwHide => 'Ẩn mật khẩu';
+
+  @override
+  String get pwRowCaption => 'Đổi mật khẩu sẽ đăng xuất các thiết bị khác.';
+
+  @override
+  String get pwRowCaptionGoogle =>
+      'Bạn đang đăng nhập bằng Google. Đặt mật khẩu để đăng nhập được bằng email.';
+
+  @override
+  String get pwNotSet => 'Chưa đặt';
+
+  @override
+  String get pwRowChange => 'Đổi';
+
+  @override
+  String get pwRowSet => 'Đặt mật khẩu';
 }

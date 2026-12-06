@@ -516,7 +516,7 @@ class _PersonHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                activityLabel(person),
+                activityLabel(person, AppLocalizations.of(context)!),
                 style: TextStyle(
                   fontSize: 11,
                   color: person.isOnline
