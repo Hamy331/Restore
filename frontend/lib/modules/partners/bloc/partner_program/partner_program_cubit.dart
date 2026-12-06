@@ -136,6 +136,9 @@ class PartnerProgramCubit extends Cubit<PartnerProgramState>
   void setReturnDays(int days) => emit(state.copyWith(returnDays: days));
   void acceptTerms(bool value) => emit(state.copyWith(termsAccepted: value));
 
+  /// Hiện lỗi của các ô đang thiếu (bấm Tiếp tục ở bước giấy tờ khi chưa đủ)
+  void showErrors() => emit(state.copyWith(showErrors: true));
+
   void removeDocument(String url) => emit(
     state.copyWith(
       documents: [

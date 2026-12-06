@@ -1,12 +1,34 @@
 import { Suspense, useEffect, useState } from 'react';
-import { Alert, Button, Card, Drawer, Form, Grid, Input, Menu, Spin, Typography } from 'antd';
+import { Alert, Badge, Button, Card, Drawer, Form, Grid, Input, Menu, Spin, Typography } from 'antd';
 import type { MenuProps } from 'antd';
 import { Session, errorText } from '../shared/api/session';
 import { CalendarOutlined, LogoutOutlined } from '@ant-design/icons';
 import { MarketplaceLink } from './MarketplaceLink';
 import { WorkspaceContext } from './workspace';
-import { sections } from './navigation';
+import { allowed, movedSections, sections } from './navigation';
 import { readRoute, routeHash } from './route';
+
+/** Mục đã gộp vào mục khác: link cũ vẫn mở đúng chỗ */
+function followMoved(route: { key: string; filter: string }) {
+  return movedSections[route.key] ?? route;
+}
+
+/** Số việc đang chờ theo key mục menu (/admin/badges); tải lại mỗi lần đổi mục. Lỗi thì không hiện số */
+function useBadges(session: Session | undefined, section: string) {
+  const [badges, setBadges] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!session) return;
+    let current = true;
+    session
+      .call<Record<string, number>>('/admin/badges')
+      .then((data) => current && setBadges(data))
+      .catch(() => current && setBadges({}));
+    return () => {
+      current = false;
+    };
+  }, [session, section]);
+  return badges;
+}
 
 type NavigationProps = {
   items: MenuProps['items'];
@@ -69,10 +91,10 @@ function MobileNavigation(props: NavigationProps) {
 export function AdminApp() {
   const { lg: desktop } = Grid.useBreakpoint();
   const [auth, setAuth] = useState<Awaited<ReturnType<typeof Session.login>>>();
-  const [{ key, filter }, setRoute] = useState(() => readRoute());
+  const [{ key, filter }, setRoute] = useState(() => followMoved(readRoute()));
   useEffect(() => {
     const follow = () => {
-      setRoute(readRoute());
+      setRoute(followMoved(readRoute()));
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', follow);
@@ -93,6 +115,7 @@ export function AdminApp() {
       .catch((err) => setError(errorText(err)))
       .finally(() => setRestoring(false));
   }, []); // Chỉ chạy một lần khi mở trang
+  const badges = useBadges(auth?.session, key + '/' + filter);
   async function login({ email, password }: { email: string; password: string }) {
     if (busy) return;
     setBusy(true);
@@ -152,7 +175,8 @@ export function AdminApp() {
         </Card>
       </main>
     );
-  const visible = sections.filter((item) => auth.admin.permissions.includes(item.permission));
+  const permissions = auth.admin.permissions;
+  const visible = sections.filter((item) => allowed(item.permission, permissions));
   const active = visible.find((item) => item.key === key) ?? visible[0];
   const View = active.View;
   function openSection(next: string, nextFilter = '') {
@@ -163,7 +187,17 @@ export function AdminApp() {
   const items: MenuProps['items'] = groups.flatMap((group): NonNullable<MenuProps['items']> => {
     const children = visible
       .filter((item) => item.group === group)
-      .map(({ key, label, icon: Icon }) => ({ key, label, icon: <Icon /> }));
+      .map(({ key, label, icon: Icon }) => ({
+        key,
+        icon: <Icon />,
+        // Số 0 thì Badge tự ẩn
+        label: (
+          <span className="menu-label">
+            {label}
+            <Badge count={badges[key] ?? 0} overflowCount={99} size="small" />
+          </span>
+        ),
+      }));
     return group ? [{ type: 'group' as const, key: group, label: group, children }] : children;
   });
   const navigation = { items, selected: active.key, onSelect: openSection };
@@ -176,7 +210,12 @@ export function AdminApp() {
   const name = auth.admin.fullName;
   return (
     <WorkspaceContext.Provider
-      value={{ openSection, canOpen: (id) => visible.some((s) => s.key === id), filter }}
+      value={{
+        openSection,
+        canOpen: (id) => visible.some((s) => s.key === id),
+        can: (permission) => permissions.includes(permission),
+        filter,
+      }}
     >
       <div className="workspace">
         {desktop && (

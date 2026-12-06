@@ -53,6 +53,7 @@ export const NOTIFICATION_TYPES = {
   REVIEW_PUBLISHED: 'activity',
   REVIEW_REMINDER: 'activity',
   REVIEW_REMOVED: 'system',
+  SUPPORT_REPLIED: 'system',
   SYSTEM: 'system',
 } as const satisfies Record<string, NotificationGroup>;
 

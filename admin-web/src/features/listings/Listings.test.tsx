@@ -42,7 +42,7 @@ function open() {
     ),
   );
   render(
-    <WorkspaceContext.Provider value={{ canOpen: () => true, openSection: () => {}, filter: '' }}>
+    <WorkspaceContext.Provider value={{ canOpen: () => true, can: () => true, openSection: () => {}, filter: '' }}>
       <Listings session={{ call } as unknown as Session} />
     </WorkspaceContext.Provider>,
   );

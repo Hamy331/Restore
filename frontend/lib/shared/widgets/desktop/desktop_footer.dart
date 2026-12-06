@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restore/core/blocs/language/language_bloc.dart';
+import 'package:restore/core/blocs/language/language_event.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/modules/policies/views/legal_view.dart';
 import 'package:restore/modules/policies/views/policies_view.dart';
 
 /// Chân trang web desktop: nền trắng trải hết màn hình, nội dung 1200px
-/// ở giữa (liên kết hỗ trợ, thanh toán, mạng xã hội, tải ứng dụng).
+/// ở giữa (logo kèm mạng xã hội, liên kết hỗ trợ, chính sách, thanh toán;
+/// thanh dưới cùng có điều khoản và nút đổi ngôn ngữ).
 class DesktopFooter extends StatelessWidget {
   const DesktopFooter({super.key});
 
@@ -80,6 +85,7 @@ class DesktopFooter extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: AppColors.textPrimary,
     );
+    const bottom = TextStyle(fontSize: 12.5, color: AppColors.textSecondary);
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -101,8 +107,56 @@ class DesktopFooter extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: Image.asset(AppImages.appLogos.appLogo),
+                              ),
+                              const SizedBox(width: 8),
+                              const Text(
+                                'RoundStore',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l.footerTagline,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              height: 1.4,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          // Chưa có trang mạng xã hội thật: nút chỉ để hiển thị
+                          const Row(
+                            children: [
+                              _SocialButton(AppIcons.globe, 'Website'),
+                              SizedBox(width: 8),
+                              _SocialButton(AppIcons.camera, 'Instagram'),
+                              SizedBox(width: 8),
+                              _SocialButton(AppIcons.chat, 'Zalo OA'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 24),
                     column(l.footerCustomerService, [
                       link(l.commonHelpCentre, path: '/support'),
+                      link(l.footerSendRequest, path: '/support'),
                       link(
                         l.footerTradingSafely,
                         path: PoliciesView.sectionPath('safety'),
@@ -135,41 +189,17 @@ class DesktopFooter extends StatelessWidget {
                         runSpacing: 8,
                         children: [
                           chip(Image.asset(AppImages.appLogos.vietQr)),
-                          chip(const Text('COD', style: chipText)),
                           chip(Text(l.footerCoins, style: chipText)),
                         ],
                       ),
-                    ]),
-                    column(l.footerFollowUs, [
-                      link('Facebook', icon: AppIcons.globe),
-                      link('Instagram', icon: AppIcons.camera),
-                      link('Zalo OA', icon: AppIcons.chat),
-                    ]),
-                    column(l.footerGetApp, [
-                      // Wrap: màn hẹp (1024px) thì nút tải xuống dòng
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          Container(
-                            width: 64,
-                            height: 64,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: AppColors.border),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Image.asset(AppImages.appLogos.appLogo),
-                          ),
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _StoreBadge('App Store'),
-                              SizedBox(height: 6),
-                              _StoreBadge('Google Play'),
-                            ],
-                          ),
-                        ],
+                      const SizedBox(height: 10),
+                      Text(
+                        l.footerPaymentNote,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ]),
                   ],
@@ -180,24 +210,36 @@ class DesktopFooter extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   child: Row(
                     children: [
-                      // Expanded: khung hẹp thì dòng bản quyền xuống dòng thay vì tràn
+                      // Expanded + Wrap: khung hẹp thì các link xuống dòng thay vì tràn
                       Expanded(
-                        child: Text(
-                          l.footerCopyright,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.textSecondary,
-                          ),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text('© 2026 RoundStore', style: bottom),
+                            for (final (label, path) in [
+                              (
+                                l.legalTermsTitle,
+                                LegalView.location(LegalDocumentId.terms),
+                              ),
+                              (
+                                l.legalPrivacyTitle,
+                                LegalView.location(LegalDocumentId.privacy),
+                              ),
+                              (l.accPolicies, PoliciesView.path),
+                            ]) ...[
+                              Text('·', style: bottom),
+                              InkWell(
+                                onTap: () => context.push(path),
+                                child: Text(label, style: bottom),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Text(
-                        'Tiếng Việt · English',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+                      const _LanguageToggle(),
                     ],
                   ),
                 ),
@@ -210,20 +252,68 @@ class DesktopFooter extends StatelessWidget {
   }
 }
 
-class _StoreBadge extends StatelessWidget {
-  const _StoreBadge(this.label);
+class _SocialButton extends StatelessWidget {
+  const _SocialButton(this.icon, this.label);
+  final IconData icon;
   final String label;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      border: Border.all(color: AppColors.border),
-      borderRadius: BorderRadius.circular(7),
-    ),
-    child: Text(
-      label,
-      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, size: 17, color: AppColors.textSecondary),
     ),
   );
+}
+
+/// Đổi ngôn ngữ ngay ở chân trang: Tiếng Việt | English
+class _LanguageToggle extends StatelessWidget {
+  const _LanguageToggle();
+
+  @override
+  Widget build(BuildContext context) {
+    final current = Localizations.localeOf(context).languageCode;
+    Widget option(String code, String label) {
+      final selected = current == code;
+      return InkWell(
+        key: ValueKey('footer-language-$code'),
+        borderRadius: BorderRadius.circular(6),
+        onTap: selected
+            ? null
+            : () => context.read<LanguageBloc>().add(
+                ChangeLanguage(Locale(code)),
+              ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: selected
+                  ? AppColors.actionPrimaryDark
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(AppIcons.globe, size: 15, color: AppColors.textSecondary),
+        const SizedBox(width: 4),
+        option('vi', 'Tiếng Việt'),
+        const Text('|', style: TextStyle(color: AppColors.border)),
+        option('en', 'English'),
+      ],
+    );
+  }
 }

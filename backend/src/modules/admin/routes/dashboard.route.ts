@@ -16,4 +16,11 @@ dashboardRouter.get('/dashboard', authorizePermission(PERMISSION.ADMIN_ACCESS), 
 
 dashboardRouter.get('/dashboard/insights', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.insights);
 
+/**
+ * Số việc đang chờ cho menu quản trị (số đỏ cạnh từng mục)
+ *
+ * Trả về: { listings (tin + bản sửa chờ duyệt), reports, tickets (chờ admin trả lời), partnerApplications, partnerPosters, stores }
+ */
+dashboardRouter.get('/badges', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.badges);
+
 export default dashboardRouter;

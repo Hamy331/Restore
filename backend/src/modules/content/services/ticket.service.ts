@@ -2,6 +2,7 @@ import { AppError } from '../../../common/errors/app-error.js';
 import { audit } from '../../../common/audit/admin-audit.js';
 import { ADMIN_PAGE_SIZE, changed } from '../../../common/validation/admin-input.js';
 import { withQuotaTransaction } from '../../commerce/index.js';
+import { notify } from '../../notifications/services/notification.service.js';
 import type { AdminTicketListQuery, AdminTicketReplyInput, PageQuery, TicketInput, TicketStatusInput } from '../content.dto.js';
 import { PAGE_SIZE } from '../content.type.js';
 import * as ticketRepository from '../repositories/ticket.repository.js';
@@ -25,20 +26,53 @@ export function reply(userId: string, id: string, content: string) {
 
 /* ---------- Quản trị (/admin/tickets) ---------- */
 
-/** Mọi yêu cầu hỗ trợ kèm tin nhắn, 25 mỗi trang */
-export async function listForAdmin({ page, status }: AdminTicketListQuery) {
-  const [tickets, total] = await ticketRepository.findPage((page - 1) * ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZE, status);
+/**
+ * Yêu cầu đang chờ admin trả lời: còn mở và tin nhắn cuối là của người dùng.
+ * Tin nhắn đã xếp cũ trước mới.
+ */
+export const awaitingAdmin = (ticket: { status: string; messages: { isAdmin: boolean }[] }) =>
+  ticket.status === 'OPEN' && ticket.messages.at(-1)?.isAdmin === false;
+
+/** Mọi yêu cầu hỗ trợ kèm tin nhắn, 25 mỗi trang; tìm theo tiêu đề / tên / email người gửi */
+export async function listForAdmin({ page, status, q }: AdminTicketListQuery) {
+  const [tickets, total] = await ticketRepository.findPage((page - 1) * ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZE, status, q);
   const senders = new Map((await ticketRepository.findSenders([...new Set(tickets.map((t) => t.userId))])).map((u) => [u.id, u]));
-  const items = tickets.map((ticket) => ({ ...ticket, sender: senders.get(ticket.userId) ?? null }));
+  const items = tickets.map((ticket) => ({
+    ...ticket,
+    awaitingAdmin: awaitingAdmin(ticket),
+    sender: senders.get(ticket.userId) ?? null,
+  }));
   return { items, total, page };
 }
 
-/** Admin trả lời yêu cầu đang mở (updatedAt phải khớp), ghi AdminAudit */
-export function adminReply(actorId: string, id: string, { content, expected }: AdminTicketReplyInput) {
+/** Câu báo cho người gửi khi admin trả lời; app dựng câu theo type, đây là câu dự phòng */
+export function repliedNotice(ticketId: string, subject: string, resolved: boolean) {
+  return {
+    type: 'SUPPORT_REPLIED' as const,
+    title: 'RoundStore đã trả lời yêu cầu hỗ trợ',
+    body: resolved
+      ? `Yêu cầu "${subject}" đã có câu trả lời và được đánh dấu đã giải quyết.`
+      : `Yêu cầu "${subject}" đã có câu trả lời. Bấm để xem.`,
+    link: `/support/tickets/${ticketId}`,
+    data: { ticketId, subject, resolved },
+  };
+}
+
+/**
+ * Admin trả lời yêu cầu đang mở (updatedAt phải khớp), ghi AdminAudit và báo người gửi.
+ * resolve: đóng yêu cầu luôn trong cùng transaction, ghi thêm một dòng audit RESOLVED.
+ */
+export function adminReply(actorId: string, id: string, { content, expected, resolve }: AdminTicketReplyInput) {
   return withQuotaTransaction(async (tx) => {
     changed(await ticketRepository.touchOpenWhereVersion(tx, id, expected));
     const message = await ticketRepository.createAdminMessage(tx, id, actorId, content);
     await audit(tx, actorId, 'REPLY', 'TICKET', id, 'Phản hồi hỗ trợ');
+    if (resolve) {
+      await ticketRepository.resolve(tx, id);
+      await audit(tx, actorId, 'RESOLVED', 'TICKET', id, 'Cập nhật trạng thái hỗ trợ');
+    }
+    const owner = await ticketRepository.findOwner(tx, id);
+    if (owner) await notify({ userId: owner.userId, ...repliedNotice(id, owner.subject, resolve) }, tx);
     return message;
   });
 }

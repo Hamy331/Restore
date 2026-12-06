@@ -22,7 +22,7 @@ const entry = (id: string, action: string, reason: string) => ({
 function open(canOpen: boolean, page: unknown) {
   const call = vi.fn().mockResolvedValue(page);
   render(
-    <WorkspaceContext.Provider value={{ canOpen: () => canOpen, openSection: () => {}, filter: '' }}>
+    <WorkspaceContext.Provider value={{ canOpen: () => canOpen, can: () => canOpen, openSection: () => {}, filter: '' }}>
       <TargetHistory session={{ call } as unknown as Session} type="USER" id="u1" />
     </WorkspaceContext.Provider>,
   );

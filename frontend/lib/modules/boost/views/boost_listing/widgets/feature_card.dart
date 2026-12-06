@@ -50,11 +50,11 @@ class FeatureCard extends StatelessWidget {
         key: const ValueKey('promo-feature-card'),
         icon: AppIcons.hot,
         title: _title,
-        child: Row(
+        // Xếp dọc: nhãn nút "Tài khoản chuyên nghiệp" dài, đặt cạnh câu thì tràn ở màn hẹp
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(l.spotlightProfessionalRequired, style: _subtitle),
-            ),
+            Text(l.spotlightProfessionalRequired, style: _subtitle),
             TextButton(
               onPressed: busy
                   ? null

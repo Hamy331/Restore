@@ -2,19 +2,22 @@
   box-sizing: border-box;
 }
 :root {
-  --bg: #f7f7f8;
-  --line: #e9e9ec;
-  --ink: #242427;
-  --muted: #61626a;
-  --accent: #bd430d;
-  --orange: #ef6425;
+  /* Màu RoundStore (frontend app_colors.dart): xanh hành động, nền xám nhạt */
+  --bg: #f4f5f7;
+  --line: #e5e7eb;
+  --ink: #1f2329;
+  --muted: #646a73;
+  --accent: #1068fe;
+  --accent-dark: #0956d6;
+  --accent-soft: #edf4ff;
+  --accent-hover: #f5f9ff;
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font:
-    14px/1.5 Inter,
+    14px/1.5 Roboto,
     'Segoe UI',
     Arial,
     sans-serif;
@@ -24,7 +27,7 @@ button {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #c45322;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .login {
@@ -32,7 +35,7 @@ a:focus-visible {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(at 15% 5%, #ffe5d7, transparent 45%), var(--bg);
+  background: var(--bg);
 }
 .login-card {
   width: min(410px, 100%);
@@ -117,7 +120,7 @@ nav[aria-label='Menu quản trị'] .ant-menu-item-selected:before {
   position: absolute;
   inset: 9px auto 9px 0;
   width: 3px;
-  background: var(--orange);
+  background: var(--accent);
   border-radius: 3px;
 }
 nav[aria-label='Menu quản trị'] .ant-menu-item-group-title {
@@ -126,7 +129,7 @@ nav[aria-label='Menu quản trị'] .ant-menu-item-group-title {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 17px 16px 5px;
-  color: #6a6871;
+  color: var(--muted);
 }
 .market-link {
   display: flex;
@@ -134,10 +137,10 @@ nav[aria-label='Menu quản trị'] .ant-menu-item-group-title {
   gap: 10px;
   margin: 12px;
   padding: 14px;
-  background: #fff2ea;
+  background: var(--accent-soft);
   border-radius: 12px;
   text-decoration: none;
-  color: var(--accent);
+  color: var(--accent-dark);
 }
 .admin-header {
   height: 64px;
@@ -220,7 +223,7 @@ nav[aria-label='Menu quản trị'] .ant-menu-item-group-title {
 .avatar.member {
   width: 36px;
   height: 36px;
-  background: #b94519;
+  background: var(--accent);
   font-size: 15px;
 }
 .content {
@@ -352,8 +355,8 @@ h1 {
   font-weight: 600;
 }
 .queue-status.pending {
-  color: #94410d;
-  background: #fff3e8;
+  color: #a65b00;
+  background: #fdf5e6;
 }
 .queue-grid {
   display: grid;
@@ -380,7 +383,7 @@ h1 {
 }
 .queue-item:hover:enabled,
 .platform button:hover:enabled {
-  background: #fff8f4;
+  background: var(--accent-hover);
 }
 .queue-item:disabled,
 .platform button:disabled {
@@ -440,7 +443,7 @@ h1 {
   height: 100%;
 }
 .bar {
-  background: var(--orange);
+  background: var(--accent);
   width: min(80%, 32px);
   border-radius: 4px 4px 0 0;
 }
@@ -831,10 +834,10 @@ h1 {
   margin-bottom: 16px;
 }
 .revision-compare .changed-row > td {
-  background: #fff8f4;
+  background: var(--accent-hover);
 }
 .revision-compare .changed-row > td:first-child {
-  box-shadow: inset 3px 0 0 var(--orange);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .revision-compare .value-text {
   white-space: pre-wrap;
@@ -1002,5 +1005,172 @@ h1 {
   }
   .ai-cards .queue-item:nth-child(-n + 2) {
     border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Hỗ trợ dạng hộp thư: danh sách bên trái, hội thoại bên phải */
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  min-height: 560px;
+}
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.inbox-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  overflow: auto;
+  max-height: 640px;
+}
+.inbox-item {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-item:hover {
+  background: var(--accent-hover);
+}
+.inbox-item.active {
+  background: var(--accent-soft);
+  border-color: #c9dcff;
+}
+.inbox-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inbox-item-top b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-item-top .ant-tag {
+  margin: 0;
+  flex-shrink: 0;
+}
+.inbox-item small {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ticket-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.ticket-thread.empty {
+  justify-content: center;
+}
+.ticket-thread-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  border-radius: 12px 12px 0 0;
+}
+.ticket-thread-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.ticket-messages {
+  list-style: none;
+  margin: 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow: auto;
+  max-height: 460px;
+}
+.ticket-messages li {
+  display: flex;
+  flex-direction: column;
+  max-width: 78%;
+  gap: 3px;
+}
+.ticket-messages li.from-user {
+  align-self: flex-start;
+}
+.ticket-messages li.from-admin {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.ticket-messages small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ticket-messages .bubble {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ticket-messages .from-admin .bubble {
+  background: var(--accent-soft);
+  border-color: #c9dcff;
+}
+.ticket-thread > .notice {
+  margin: 0 18px 12px;
+}
+.ticket-reply {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  background: white;
+  border-radius: 0 0 12px 12px;
+}
+.ticket-reply.closed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ticket-actions {
+  width: 100%;
+}
+.ticket-actions .spacer {
+  flex: 1;
+}
+/* Số việc đang chờ cạnh mục menu */
+.menu-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .inbox {
+    grid-template-columns: 1fr;
+  }
+  .inbox-list ul {
+    max-height: 280px;
+  }
+  .ticket-messages li {
+    max-width: 92%;
   }
 }

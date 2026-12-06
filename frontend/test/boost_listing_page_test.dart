@@ -258,10 +258,10 @@ void main() {
     expect(find.byKey(const ValueKey('promo-boost-button')), findsOneWidget);
     expect(find.byKey(const ValueKey('promo-feature-button')), findsNothing);
     expect(
-      find.textContaining('Spotlight dành cho người bán Professional còn hạn.'),
+      find.textContaining('Spotlight dành cho tài khoản chuyên nghiệp còn hạn.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Người bán Professional'));
+    await tester.tap(find.text('Tài khoản chuyên nghiệp'));
     await tester.pumpAndSettle();
     expect(find.text('professional-destination'), findsOneWidget);
     expect(repository.features, isEmpty);

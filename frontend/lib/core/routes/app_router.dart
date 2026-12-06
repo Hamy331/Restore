@@ -1,4 +1,5 @@
 import 'package:restore/modules/content/views/community_content_view.dart';
+import 'package:restore/modules/content/views/support_ticket_view.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dart';
 import 'package:restore/modules/credits/views/credit_history/credit_history_view.dart';
@@ -17,6 +18,7 @@ import 'package:restore/modules/account/views/my_reviews/my_reviews_view.dart';
 import 'package:restore/modules/account/views/public_profile/public_profile_entry.dart';
 import 'package:restore/modules/account/views/reviews/seller_reviews_view.dart';
 import 'package:restore/modules/account/views/account/account_view.dart';
+import 'package:restore/modules/policies/views/legal_view.dart';
 import 'package:restore/modules/policies/views/policies_view.dart';
 import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
 import 'package:restore/modules/account/views/change_password/change_password_view.dart';
@@ -143,11 +145,6 @@ GoRouter createAppRouter(
   redirect: (_, state) => authRouteRedirect(authBloc.state, state.uri),
   routes: [
     GoRoute(path: splashPath, builder: (_, _) => const SplashView()),
-    GoRoute(
-      path: '/support',
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (_, _) => const CommunityContentView(),
-    ),
     GoRoute(path: '/welcome', builder: (_, _) => const WelcomeView()),
     GoRoute(
       path: '/login',
@@ -370,6 +367,30 @@ GoRouter createAppRouter(
           parentNavigatorKey: _frameNavigatorKey,
           builder: (_, state) =>
               PoliciesView(section: state.uri.queryParameters['section']),
+        ),
+        // Điều khoản người dùng / Chính sách dữ liệu cá nhân; ?doc=terms|privacy
+        GoRoute(
+          path: LegalView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          builder: (_, state) => LegalView(
+            document: LegalDocumentId.fromSlug(
+              state.uri.queryParameters['doc'],
+            ),
+          ),
+        ),
+        // Trung tâm trợ giúp và hội thoại một yêu cầu (link của SUPPORT_REPLIED)
+        GoRoute(
+          path: CommunityContentView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          builder: (_, _) => const CommunityContentView(),
+        ),
+        GoRoute(
+          path: SupportTicketView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          builder: (_, state) => SupportTicketView(
+            key: ValueKey(state.pathParameters['id']),
+            ticketId: state.pathParameters['id']!,
+          ),
         ),
         GoRoute(
           path: '/settings',

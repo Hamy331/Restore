@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { aiPermissions } from '../features/ai/aiTypes';
 
 // Mỗi mục là một chunk riêng: trang đăng nhập và mục đầu tiên không phải tải cả bảng quản trị
 const Dashboard = lazy(() =>
@@ -16,9 +17,6 @@ const Reports = lazy(() =>
 );
 const Tickets = lazy(() =>
   import('../features/support/Tickets').then((m) => ({ default: m.Tickets })),
-);
-const Knowledge = lazy(() =>
-  import('../features/knowledge/Knowledge').then((m) => ({ default: m.Knowledge })),
 );
 const Catalog = lazy(() =>
   import('../features/catalog/Catalog').then((m) => ({ default: m.Catalog })),
@@ -53,7 +51,6 @@ import {
   TeamOutlined,
   ApartmentOutlined,
   CustomerServiceOutlined,
-  ReadOutlined,
   HistoryOutlined,
   PictureOutlined,
   NotificationOutlined,
@@ -61,6 +58,10 @@ import {
   RobotOutlined,
 } from '@ant-design/icons';
 
+/**
+ * Menu quản trị. `permission` là một quyền, hoặc danh sách quyền mà có một trong số đó là mở được.
+ * Nhóm "Cần xử lý" là các hàng chờ admin phải xem; các nhóm sau là cấu hình và tra cứu.
+ */
 export const sections = [
   {
     key: 'dashboard',
@@ -74,43 +75,53 @@ export const sections = [
   {
     key: 'listings',
     label: 'Kiểm duyệt tin',
-    group: 'Vận hành',
+    group: 'Cần xử lý',
     icon: SafetyCertificateOutlined,
     detail: 'Xem xét nội dung và xử lý tin đăng.',
     permission: 'listing:moderate',
     View: Listings,
   },
   {
-    key: 'partnerApplications',
-    label: 'Hồ sơ Đối tác',
-    group: 'Vận hành',
-    icon: IdcardOutlined,
-    detail: 'Đối chiếu giấy phép kinh doanh của người bán Professional để cấp tư cách Đối tác RoundStore.',
-    permission: 'listing:moderate',
-    View: PartnerApplications,
-  },
-  {
-    key: 'partnerPosters',
-    label: 'Poster Đối tác',
-    group: 'Vận hành',
-    icon: NotificationOutlined,
-    detail: 'Duyệt poster quảng cáo Đối tác thuê trên trang chủ.',
-    permission: 'banner:manage',
-    View: PartnerPosters,
-  },
-  {
     key: 'reports',
     label: 'Báo cáo vi phạm',
-    group: 'Vận hành',
+    group: 'Cần xử lý',
     icon: FlagOutlined,
     detail: 'Xem xét báo cáo từ người dùng về tin đăng và tài khoản.',
     permission: 'user:manage',
     View: Reports,
   },
   {
+    key: 'tickets',
+    label: 'Hỗ trợ',
+    group: 'Cần xử lý',
+    icon: CustomerServiceOutlined,
+    detail: 'Theo dõi và phản hồi yêu cầu hỗ trợ của người dùng.',
+    permission: 'content:manage',
+    View: Tickets,
+  },
+  {
+    key: 'partnerApplications',
+    label: 'Hồ sơ Đối tác',
+    group: 'Cần xử lý',
+    icon: IdcardOutlined,
+    detail:
+      'Đối chiếu giấy phép kinh doanh của tài khoản chuyên nghiệp để cấp tư cách Đối tác RoundStore.',
+    permission: 'listing:moderate',
+    View: PartnerApplications,
+  },
+  {
+    key: 'partnerPosters',
+    label: 'Poster Đối tác',
+    group: 'Cần xử lý',
+    icon: NotificationOutlined,
+    detail: 'Duyệt poster quảng cáo Đối tác thuê trên trang chủ.',
+    permission: 'banner:manage',
+    View: PartnerPosters,
+  },
+  {
     key: 'stores',
     label: 'Đơn gói Business',
-    group: 'Vận hành',
+    group: 'Cần xử lý',
     icon: ShoppingOutlined,
     detail: 'Đối soát đơn mua gói Business.',
     permission: 'store:order-manage',
@@ -119,16 +130,17 @@ export const sections = [
   {
     key: 'pricing',
     label: 'Gói và giá bán',
-    group: 'Vận hành',
+    group: 'Kinh doanh',
     icon: DollarOutlined,
-    detail: 'Chỉnh giá gói Business, người bán Professional, poster Đối tác, giá dịch vụ và hạn mức đăng tin.',
+    detail:
+      'Chỉnh giá gói Business, tài khoản chuyên nghiệp, poster Đối tác, giá dịch vụ và hạn mức đăng tin.',
     permission: 'store:order-manage',
     View: Pricing,
   },
   {
     key: 'promotions',
     label: 'Đẩy tin',
-    group: 'Vận hành',
+    group: 'Kinh doanh',
     icon: RocketOutlined,
     detail: 'Quản lý gói đẩy tin.',
     permission: 'promotion:manage',
@@ -137,7 +149,7 @@ export const sections = [
   {
     key: 'members',
     label: 'Thành viên',
-    group: 'Quản lý',
+    group: 'Dữ liệu',
     icon: TeamOutlined,
     detail: 'Tra cứu thông tin và trạng thái tài khoản thành viên.',
     permission: 'user:manage',
@@ -146,7 +158,7 @@ export const sections = [
   {
     key: 'catalog',
     label: 'Danh mục',
-    group: 'Quản lý',
+    group: 'Dữ liệu',
     icon: ApartmentOutlined,
     detail: 'Quản lý danh mục và tình trạng sản phẩm khi đăng tin.',
     permission: 'catalog:manage',
@@ -155,37 +167,20 @@ export const sections = [
   {
     key: 'banners',
     label: 'Banner trang chủ',
-    group: 'Nội dung & hỗ trợ',
+    group: 'Dữ liệu',
     icon: PictureOutlined,
     detail: 'Quản lý banner hiển thị trên trang chủ ứng dụng.',
     permission: 'banner:manage',
     View: HomeBanners,
   },
   {
-    key: 'tickets',
-    label: 'Hỗ trợ',
-    group: 'Nội dung & hỗ trợ',
-    icon: CustomerServiceOutlined,
-    detail: 'Theo dõi và phản hồi yêu cầu hỗ trợ của người dùng.',
-    permission: 'content:manage',
-    View: Tickets,
-  },
-  {
-    key: 'knowledge',
-    label: 'Kho tri thức',
-    group: 'Nội dung & hỗ trợ',
-    icon: ReadOutlined,
-    detail: 'Quản lý tài liệu và chỉ mục tìm kiếm của trợ lý.',
-    permission: 'content:manage',
-    View: Knowledge,
-  },
-  {
     key: 'ai',
-    label: 'AI',
+    label: 'AI và kho tri thức',
     group: 'Hệ thống',
     icon: RobotOutlined,
-    detail: 'Chi phí, hiệu quả và công tắc của AI soạn tin, trợ lý AI, AI duyệt tin.',
-    permission: 'ai:manage',
+    detail:
+      'Chi phí, hiệu quả và công tắc của AI soạn tin, trợ lý AI, AI duyệt tin; tài liệu và chỉ mục tìm kiếm của trợ lý.',
+    permission: [aiPermissions.usage, aiPermissions.knowledge],
     View: Ai,
   },
   {
@@ -198,3 +193,12 @@ export const sections = [
     View: Audit,
   },
 ];
+
+/** Có một trong các quyền mục yêu cầu */
+export const allowed = (required: string | readonly string[], granted: readonly string[]) =>
+  (typeof required === 'string' ? [required] : required).some((p) => granted.includes(p));
+
+/** Link cũ trước khi gộp mục: #knowledge giờ là tab Kho tri thức trong trang AI */
+export const movedSections: Record<string, { key: string; filter: string }> = {
+  knowledge: { key: 'ai', filter: 'knowledge' },
+};

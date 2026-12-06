@@ -12,6 +12,7 @@ afterEach(cleanup);
 const person = { fullName: 'Ngô Tường Phát', email: 'phat@example.com' };
 const workspace = (canOpen: boolean, openSection = () => {}, filter = '') => ({
   canOpen: () => canOpen,
+  can: () => canOpen,
   openSection,
   filter,
 });

@@ -42,7 +42,7 @@ const summary: AiSummary = {
   unpricedModels: ['gemini-embedding-001'],
 };
 
-const workspace = () => ({ canOpen: () => true, openSection: vi.fn(), filter: '' });
+const workspace = () => ({ canOpen: () => true, can: () => true, openSection: vi.fn(), filter: '' });
 
 it('ô biểu đồ theo ngày kết thúc ở hôm nay (giờ Việt Nam), 24 giờ thì theo giờ', () => {
   const days = bucketKeys(summary);

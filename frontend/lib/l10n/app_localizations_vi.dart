@@ -1883,7 +1883,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get postingRulePersonalUse =>
-      'Cả tài khoản Personal và Professional đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
+      'Cả tài khoản cá nhân và tài khoản chuyên nghiệp đều mua được gói Business. Bài Feeds không trừ lượt đăng tin.';
 
   @override
   String get planPersonal => 'Cá nhân';
@@ -4298,7 +4298,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingSellerPersonal => 'Cá nhân';
 
   @override
-  String get listingSellerPro => 'Professional';
+  String get listingSellerPro => 'Chuyên nghiệp';
 
   @override
   String get listingSellerPartner => 'Đối tác';
@@ -4651,7 +4651,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String plansProfessionalDiscount(int percent) {
-    return 'Giảm $percent% Professional';
+    return 'Chuyên nghiệp giảm $percent%';
   }
 
   @override
@@ -4677,31 +4677,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansPeriodUnavailable => 'Gói này chưa bán theo kỳ đã chọn';
 
   @override
-  String get professionalTitle => 'Người bán Professional';
+  String get professionalTitle => 'Tài khoản chuyên nghiệp';
 
   @override
   String professionalPaidUntil(String date) {
-    return 'Professional còn hạn đến $date';
+    return 'Tài khoản chuyên nghiệp còn hạn đến $date';
   }
 
   @override
   String get professionalExpiredPersonal =>
-      'Professional đã hết hạn · Nhãn và quyền lợi đang tạm ẩn';
+      'Tài khoản chuyên nghiệp đã hết hạn · Nhãn và quyền lợi đang tạm ẩn';
 
   @override
-  String get professionalActivate => 'Chuyển sang Professional';
+  String get professionalActivate => 'Chuyển sang tài khoản chuyên nghiệp';
 
   @override
-  String get professionalRenew => 'Gia hạn Professional';
+  String get professionalRenew => 'Gia hạn tài khoản chuyên nghiệp';
 
   @override
-  String get professionalManage => 'Quản lý Professional';
+  String get professionalManage => 'Quản lý tài khoản chuyên nghiệp';
 
   @override
-  String get professionalPersonalAccount => 'Bạn đang bán với tư cách Cá nhân';
+  String get professionalPersonalAccount => 'Bạn đang dùng tài khoản cá nhân';
 
   @override
-  String get professionalPrepayTitle => 'Chuyển sang Professional';
+  String get professionalPrepayTitle => 'Thanh toán';
 
   @override
   String professionalMonthlyPrice(String price) {
@@ -4723,7 +4723,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get professionalEndsAt => 'Hết hạn';
 
   @override
-  String get professionalLoadError => 'Không tải được thông tin Professional.';
+  String get professionalLoadError =>
+      'Không tải được thông tin tài khoản chuyên nghiệp.';
 
   @override
   String get professionalQuoteError =>
@@ -4738,11 +4739,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.';
 
   @override
-  String get professionalPaymentDone => 'Bạn đã là người bán Professional.';
+  String get professionalPaymentDone => 'Bạn đã có tài khoản chuyên nghiệp';
 
   @override
   String get professionalBusinessSeparate =>
-      'Gói Business có thời hạn riêng với Professional.';
+      'Gói Business có thời hạn riêng với tài khoản chuyên nghiệp.';
 
   @override
   String get professionalQuoteRetry => 'Tải lại báo giá';
@@ -4759,7 +4760,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spotlightProfessionalRequired =>
-      'Spotlight dành cho người bán Professional còn hạn.';
+      'Spotlight dành cho tài khoản chuyên nghiệp còn hạn.';
 
   @override
   String get bumpSevenDays => 'Bump 7 ngày';
@@ -4769,7 +4770,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedProfessionalRequired =>
-      'Bạn có thể xem, thích và bình luận. Cần Professional còn hiệu lực để đăng bài.';
+      'Bạn có thể xem, thích và bình luận. Cần tài khoản chuyên nghiệp còn hạn để đăng bài.';
 
   @override
   String insPeriod(String start, String end) {
@@ -4783,7 +4784,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get insProfessionalRequired =>
-      'Professional có thống kê theo kỳ, xu hướng tìm kiếm và hiệu quả bài Feeds.';
+      'Tài khoản chuyên nghiệp có thống kê theo kỳ, xu hướng tìm kiếm và hiệu quả bài Feeds.';
 
   @override
   String get insLifetimeViews => 'Tổng lượt mở từng tin';
@@ -4854,7 +4855,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingVideoProfessional =>
-      'Kích hoạt Professional để thêm video vào tin đăng.';
+      'Chuyển sang tài khoản chuyên nghiệp để thêm video vào tin đăng.';
 
   @override
   String get listingVideoUpgrade => 'Nâng cấp';
@@ -5084,7 +5085,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalInvite =>
-      'Chuyển sang Professional để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.';
+      'Chuyển sang tài khoản chuyên nghiệp để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.';
 
   @override
   String get professionalPrepayHint =>
@@ -5107,15 +5108,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get professionalBenefitPartner => 'Được đăng ký Đối tác RoundStore';
 
   @override
-  String get professionalContractTitle => 'Hợp đồng người bán Professional';
+  String get professionalContractTitle => 'Hợp đồng tài khoản chuyên nghiệp';
 
   @override
   String get professionalContractTerms =>
-      '• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi Professional nếu vi phạm.';
+      '• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi tài khoản chuyên nghiệp nếu vi phạm.';
 
   @override
   String get professionalAgree =>
-      'Tôi đã đọc và đồng ý hợp đồng người bán Professional';
+      'Tôi đã đọc và đồng ý hợp đồng tài khoản chuyên nghiệp';
 
   @override
   String get professionalTermsRequired =>
@@ -5129,7 +5130,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spProfessionalUntil(String date) {
-    return 'Poster phải kết thúc trước khi Professional hết hạn ($date).';
+    return 'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ($date).';
   }
 
   @override
@@ -5185,12 +5186,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spErrAfterProfessional(String date) {
-    return 'Poster phải kết thúc trước khi Professional hết hạn ($date). Hãy gia hạn Professional hoặc chọn gói ngắn hơn.';
+    return 'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ($date). Hãy gia hạn tài khoản chuyên nghiệp hoặc chọn gói ngắn hơn.';
   }
 
   @override
   String get spErrAfterProfessionalShort =>
-      'Poster phải kết thúc trước khi Professional hết hạn.';
+      'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn.';
 
   @override
   String get spErrCredits => 'Không đủ xu để thuê poster này. Hãy nạp thêm xu.';
@@ -5203,7 +5204,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerIntro =>
-      'Đối tác là người bán Professional đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
+      'Đối tác RoundStore là tài khoản chuyên nghiệp đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
 
   @override
   String get partnerBenefitBadge =>
@@ -5250,7 +5251,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String partnerSuspendedBody(String date) {
-    return 'Professional đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn Professional trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
+    return 'Tài khoản chuyên nghiệp đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn tài khoản chuyên nghiệp trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
   }
 
   @override
@@ -5263,14 +5264,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerExpiredBody =>
-      'Professional hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
+      'Tài khoản chuyên nghiệp hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
 
   @override
-  String get partnerNeedsProfessionalTitle => 'Cần là người bán Professional';
+  String get partnerNeedsProfessionalTitle => 'Cần tài khoản chuyên nghiệp';
 
   @override
   String get partnerNeedsProfessionalBody =>
-      'Chỉ người bán Professional còn hạn mới đăng ký được Đối tác RoundStore.';
+      'Chỉ tài khoản chuyên nghiệp còn hạn mới đăng ký được Đối tác RoundStore.';
 
   @override
   String get partnerApplicationTitle => 'Hồ sơ Đối tác';
@@ -5342,7 +5343,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerTerms =>
-      '• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành và đổi trả đúng chính sách đã chọn khi hàng lỗi hoặc sai mô tả.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ Professional còn hạn; hết hạn quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.';
+      '• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành, đổi trả đúng chính sách đã chọn.\n• Phối hợp với RoundStore khi người mua khiếu nại.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ tài khoản chuyên nghiệp còn hạn; quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.';
 
   @override
   String get partnerAgree => 'Tôi đồng ý các cam kết Đối tác RoundStore';
@@ -5359,7 +5360,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerErrProfessional =>
-      'Bạn cần là người bán Professional còn hạn.';
+      'Bạn cần có tài khoản chuyên nghiệp còn hạn.';
 
   @override
   String get partnerErrPending => 'Hồ sơ của bạn đang chờ duyệt.';
@@ -5396,15 +5397,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sellerBadgeProfessionalBody =>
-      'Người bán đồng ý hợp đồng Professional và trả phí hằng tháng: có ảnh bìa, đăng Feeds và xem số liệu tin đăng.';
+      'Người bán đồng ý hợp đồng tài khoản chuyên nghiệp và trả phí hằng tháng: có ảnh bìa, đăng Feeds và xem số liệu tin đăng.';
 
   @override
   String get sellerBadgePartnerBody =>
-      'Người bán Professional đã gửi giấy phép kinh doanh, mã số thuế và được RoundStore duyệt. Cam kết bảo hành, đổi trả hiện trên mọi tin.';
+      'Tài khoản chuyên nghiệp đã gửi giấy phép kinh doanh, mã số thuế và được RoundStore duyệt. Cam kết bảo hành, đổi trả hiện trên mọi tin.';
 
   @override
   String get sellerBadgesNote =>
-      'Khi Professional hết hạn, nhãn tạm ẩn cho tới khi người bán gia hạn. RoundStore thu hồi nhãn Đối tác nếu người bán không giữ cam kết.';
+      'Khi tài khoản chuyên nghiệp hết hạn, nhãn tạm ẩn cho tới khi người bán gia hạn. RoundStore thu hồi nhãn Đối tác nếu người bán không giữ cam kết.';
 
   @override
   String partnerPolicyLine(int months, int days) {
@@ -5447,7 +5448,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnersEmptyBody =>
-      'Khi người bán Professional được duyệt Đối tác, họ sẽ hiện ở đây.';
+      'Khi tài khoản chuyên nghiệp được duyệt Đối tác, họ sẽ hiện ở đây.';
 
   @override
   String get partnersLoadErrorTitle => 'Chưa tải được Đối Tác RoundStore';
@@ -5663,7 +5664,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansRowSpotlight => 'Giảm giá Spotlight';
 
   @override
-  String get plansRowSpotlightNote => 'Cần Professional còn hạn';
+  String get plansRowSpotlightNote => 'Cần tài khoản chuyên nghiệp còn hạn';
 
   @override
   String get plansRowDisplayDays => 'Số ngày hiển thị tin';
@@ -5757,11 +5758,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editProfileCoverProOnlyTitle =>
-      'Ảnh bìa dành cho người bán Professional';
+      'Ảnh bìa dành cho tài khoản chuyên nghiệp';
 
   @override
   String get editProfileCoverProOnlyBody =>
-      'Tài khoản thường dùng bìa mặc định. Chuyển sang Professional để đặt ảnh bìa riêng.';
+      'Tài khoản cá nhân dùng bìa mặc định. Chuyển sang tài khoản chuyên nghiệp để đặt ảnh bìa riêng.';
 
   @override
   String get editProfileAddPhone => 'Thêm số điện thoại';
@@ -5787,7 +5788,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editProfileProfessionalSellersOnly =>
-      'Chỉ dành cho người bán Professional';
+      'Chỉ dành cho tài khoản chuyên nghiệp';
 
   @override
   String get editProfileAccountCaption => 'Hiện trên hồ sơ công khai của bạn';
@@ -6071,6 +6072,516 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chipFilterGridView => 'Xem dạng lưới';
+
+  @override
+  String get professionalBenefitsTitle => 'Quyền lợi tài khoản chuyên nghiệp';
+
+  @override
+  String get professionalFitHeading =>
+      'Tài khoản chuyên nghiệp hợp với bạn nếu:';
+
+  @override
+  String get professionalFitResell =>
+      'Bạn mua hàng về để bán lại, muốn có thu nhập đều đặn';
+
+  @override
+  String get professionalFitNewItems =>
+      'Bạn chủ yếu bán đồ mới, nhận đặt trước hoặc bán nhiều món giống nhau';
+
+  @override
+  String get professionalFitVolume => 'Bạn thường xuyên đăng bán số lượng lớn';
+
+  @override
+  String get professionalFitRegistered =>
+      'Bạn là hộ kinh doanh hoặc doanh nghiệp đã đăng ký';
+
+  @override
+  String get professionalFitElsewhere =>
+      'Bạn bán ở nhiều nơi khác, trên mạng hoặc tại điểm bán riêng';
+
+  @override
+  String get professionalSeeBenefits => 'Xem quyền lợi tài khoản chuyên nghiệp';
+
+  @override
+  String get professionalPerkBadgeTitle => 'Nhãn người bán chuyên nghiệp';
+
+  @override
+  String get professionalPerkBadgeBody =>
+      'Nhãn hiện trên tin đăng và trang cá nhân, kèm ảnh bìa riêng để người mua nhận ra bạn.';
+
+  @override
+  String get professionalPerkInsightsTitle => 'Hiểu người mua rõ hơn';
+
+  @override
+  String get professionalPerkInsightsBody =>
+      'Mục Thống kê cho xem lượt xem theo ngày, tin được xem nhiều và từ khoá người mua đang tìm trên RoundStore.';
+
+  @override
+  String get professionalPerkReachTitle => 'Thêm cách tiếp cận người mua';
+
+  @override
+  String get professionalPerkReachBody =>
+      'Đăng bài lên Bảng tin, thêm video vào tin đăng và chạy Spotlight cho tin nổi bật.';
+
+  @override
+  String get professionalPerkPartnerTitle => 'Mở đường lên Đối tác RoundStore';
+
+  @override
+  String get professionalPerkPartnerBody =>
+      'Gửi giấy phép kinh doanh và mã số thuế để được duyệt làm Đối tác.';
+
+  @override
+  String professionalPriceLine(String price, int min) {
+    return '$price/tháng · trả trước từ $min tháng';
+  }
+
+  @override
+  String get professionalPriceNote =>
+      'Thanh toán bằng xu. Có hiệu lực ngay, không cần chờ duyệt.';
+
+  @override
+  String professionalAgreeOnContinue(String contract) {
+    return 'Khi tiếp tục, bạn đồng ý với $contract.';
+  }
+
+  @override
+  String professionalAgreed(String contract) {
+    return 'Bạn đã đồng ý $contract';
+  }
+
+  @override
+  String professionalAgreeOnPay(String contract) {
+    return 'Khi thanh toán, bạn đồng ý với $contract.';
+  }
+
+  @override
+  String get professionalAgreeAction => 'Đồng ý';
+
+  @override
+  String get professionalReviewContract => 'Xem và đồng ý hợp đồng';
+
+  @override
+  String professionalMonthsHint(String price, int min, int max) {
+    return '$price/tháng · chọn từ $min đến $max tháng';
+  }
+
+  @override
+  String professionalTopUp(int count) {
+    return 'Nạp $count xu';
+  }
+
+  @override
+  String professionalWalletEnough(int available, int left) {
+    return 'Ví của bạn: $available xu · còn $left xu sau khi trả';
+  }
+
+  @override
+  String professionalWalletShort(int available, int missing) {
+    return 'Ví của bạn: $available xu · cần nạp thêm $missing xu';
+  }
+
+  @override
+  String professionalSuccessBody(String date) {
+    return 'Có hiệu lực đến $date. Nhãn đã hiện trên trang cá nhân và tin đăng của bạn.';
+  }
+
+  @override
+  String get professionalStartWith => 'Bắt đầu với';
+
+  @override
+  String get professionalStartCover => 'Thêm ảnh bìa cho trang cá nhân';
+
+  @override
+  String get professionalStartInsights => 'Xem Thống kê bán hàng';
+
+  @override
+  String get professionalStartFeeds => 'Đăng bài đầu tiên lên Bảng tin';
+
+  @override
+  String get professionalDone => 'Xong';
+
+  @override
+  String get helpCenterTitle => 'Trung tâm trợ giúp';
+
+  @override
+  String get helpBreadcrumbHome => 'Trang chủ';
+
+  @override
+  String get helpGreeting => 'Chào bạn, RoundStore có thể giúp gì?';
+
+  @override
+  String get helpMobileGreeting => 'RoundStore có thể giúp gì?';
+
+  @override
+  String get helpHeroSubtitle =>
+      'Tìm trong tài liệu hướng dẫn, hoặc gửi yêu cầu cho đội hỗ trợ.';
+
+  @override
+  String get helpSearchHint => 'Ví dụ: nạp xu, đẩy tin, báo cáo người bán';
+
+  @override
+  String get helpSearchHintShort => 'Tìm: nạp xu, đẩy tin…';
+
+  @override
+  String get helpSearchAction => 'Tìm';
+
+  @override
+  String get helpPopular => 'Hay được tìm:';
+
+  @override
+  String get helpPopularTopup => 'Nạp xu';
+
+  @override
+  String get helpPopularBoost => 'Đẩy tin';
+
+  @override
+  String get helpPopularReport => 'Báo cáo vi phạm';
+
+  @override
+  String get helpTopicsTitle => 'Chủ đề hướng dẫn';
+
+  @override
+  String get helpTopicsShort => 'Chủ đề';
+
+  @override
+  String get helpAllTopics => 'Xem tất cả chủ đề';
+
+  @override
+  String get helpTopicSafety => 'Mua bán an toàn';
+
+  @override
+  String get helpTopicSafetyBody =>
+      'Gặp mặt, giao hàng và dấu hiệu lừa đảo cần tránh.';
+
+  @override
+  String get helpTopicListings => 'Đăng tin và quản lý tin';
+
+  @override
+  String get helpTopicListingsBody =>
+      'Đăng, sửa, ẩn tin và thời gian hiển thị.';
+
+  @override
+  String get helpTopicOffers => 'Trả giá';
+
+  @override
+  String get helpTopicOffersBody => 'Gửi, nhận và chấp nhận đề nghị giá.';
+
+  @override
+  String get helpTopicReviews => 'Đánh giá hai chiều';
+
+  @override
+  String get helpTopicReviewsBody =>
+      'Khi nào được đánh giá và lúc nào đánh giá hiện ra.';
+
+  @override
+  String get helpTopicServices => 'Xu và dịch vụ trả phí';
+
+  @override
+  String get helpTopicServicesBody =>
+      'Nạp xu, đẩy tin, tài khoản chuyên nghiệp và gói thành viên.';
+
+  @override
+  String get helpTopicReports => 'Báo cáo và kiểm duyệt';
+
+  @override
+  String get helpTopicReportsBody =>
+      'Báo cáo tin, người dùng và cách RoundStore xử lý.';
+
+  @override
+  String get helpTopicConduct => 'Quy tắc nội dung';
+
+  @override
+  String get helpTopicConductBody => 'Những gì được đăng và không được đăng.';
+
+  @override
+  String get helpTopicPrivacy => 'Quyền riêng tư';
+
+  @override
+  String get helpTopicPrivacyBody =>
+      'Ai thấy hồ sơ, chat và thông tin của bạn.';
+
+  @override
+  String get helpTopicTerms => 'Điều khoản và dữ liệu';
+
+  @override
+  String get helpTopicTermsBody =>
+      'Điều khoản người dùng, chính sách dữ liệu cá nhân.';
+
+  @override
+  String get helpNotFoundTitle => 'Chưa tìm thấy câu trả lời?';
+
+  @override
+  String get helpNotFoundBody =>
+      'Gửi yêu cầu cho đội hỗ trợ. Câu trả lời hiện ở mục bên dưới và trong thông báo.';
+
+  @override
+  String get helpSendRequest => 'Gửi yêu cầu hỗ trợ';
+
+  @override
+  String get helpYourRequests => 'Yêu cầu của bạn';
+
+  @override
+  String helpRequestCount(int count) {
+    return '$count yêu cầu';
+  }
+
+  @override
+  String get helpNoRequests => 'Bạn chưa gửi yêu cầu nào.';
+
+  @override
+  String get helpTicketsError => 'Không tải được yêu cầu hỗ trợ.';
+
+  @override
+  String get helpStatusOpen => 'Đang xử lý';
+
+  @override
+  String get helpStatusResolved => 'Đã giải quyết';
+
+  @override
+  String helpTicketReplied(String date) {
+    return 'RoundStore đã trả lời · $date';
+  }
+
+  @override
+  String helpTicketSent(String date) {
+    return 'Đã gửi · $date';
+  }
+
+  @override
+  String helpResultsTitle(String query) {
+    return 'Kết quả cho \"$query\"';
+  }
+
+  @override
+  String get helpNoResults =>
+      'Chưa có hướng dẫn khớp. Thử từ khoá khác hoặc gửi yêu cầu hỗ trợ.';
+
+  @override
+  String get helpSearchError => 'Không tìm được lúc này. Vui lòng thử lại.';
+
+  @override
+  String get helpSent =>
+      'Đã gửi yêu cầu. RoundStore sẽ trả lời trong mục Yêu cầu của bạn.';
+
+  @override
+  String get helpSendError => 'Không gửi được, vui lòng thử lại.';
+
+  @override
+  String get helpSubjectLabel => 'Tiêu đề';
+
+  @override
+  String helpSubjectRange(int min, int max) {
+    return '$min–$max ký tự';
+  }
+
+  @override
+  String get helpContentLabel => 'Nội dung';
+
+  @override
+  String get helpNoPasswordWarning =>
+      'RoundStore không bao giờ hỏi mật khẩu hay mã OTP. Đừng gửi chúng ở đây.';
+
+  @override
+  String get helpSendAction => 'Gửi yêu cầu';
+
+  @override
+  String get helpTicketTitle => 'Yêu cầu hỗ trợ';
+
+  @override
+  String helpTicketSentAt(String time) {
+    return 'Gửi lúc $time';
+  }
+
+  @override
+  String get helpTicketMissing => 'Không tìm thấy yêu cầu này.';
+
+  @override
+  String get helpTicketResolvedNote =>
+      'Yêu cầu đã giải quyết. Cần hỏi thêm? Gửi yêu cầu mới.';
+
+  @override
+  String get helpNewRequest => 'Gửi yêu cầu mới';
+
+  @override
+  String get helpReplyHint => 'Trả lời RoundStore…';
+
+  @override
+  String get helpYou => 'Bạn';
+
+  @override
+  String get notifSupportRepliedTitle => 'RoundStore đã trả lời yêu cầu hỗ trợ';
+
+  @override
+  String notifSupportRepliedBody(String subject) {
+    return 'Yêu cầu \"$subject\" đã có câu trả lời. Bấm để xem.';
+  }
+
+  @override
+  String notifSupportResolvedBody(String subject) {
+    return 'Yêu cầu \"$subject\" đã có câu trả lời và được đánh dấu đã giải quyết.';
+  }
+
+  @override
+  String get legalTitle => 'Điều khoản và dữ liệu';
+
+  @override
+  String get legalTermsTitle => 'Điều khoản người dùng';
+
+  @override
+  String get legalPrivacyTitle => 'Chính sách dữ liệu cá nhân';
+
+  @override
+  String get legalTermsTab => 'Điều khoản';
+
+  @override
+  String get legalPrivacyTab => 'Dữ liệu cá nhân';
+
+  @override
+  String get legalOnThisPage => 'TRONG TRANG NÀY';
+
+  @override
+  String get legalDataRequest => 'Gửi yêu cầu về dữ liệu';
+
+  @override
+  String get footerTagline => 'Mua bán, trao đổi đồ cũ với người quanh bạn.';
+
+  @override
+  String get footerSendRequest => 'Gửi yêu cầu hỗ trợ';
+
+  @override
+  String get footerPaymentNote =>
+      'Nạp xu qua VietQR để dùng dịch vụ của RoundStore.';
+
+  @override
+  String partnerStepOf(int step, int total) {
+    return 'Bước $step/$total';
+  }
+
+  @override
+  String get partnerBecomeTitle => 'Trở thành Đối tác RoundStore';
+
+  @override
+  String get partnerYouNeed => 'Bạn cần có:';
+
+  @override
+  String get partnerNeedProfessional => 'Tài khoản chuyên nghiệp còn hạn';
+
+  @override
+  String partnerProfessionalUntil(String date) {
+    return 'Còn hạn đến $date';
+  }
+
+  @override
+  String get partnerNeedProfessionalMissing =>
+      'Bạn chưa có tài khoản chuyên nghiệp còn hạn';
+
+  @override
+  String get partnerNeedLicense =>
+      'Giấy phép kinh doanh còn hiệu lực (hộ kinh doanh hoặc công ty)';
+
+  @override
+  String get partnerNeedTaxCode => 'Mã số thuế của doanh nghiệp';
+
+  @override
+  String get partnerNeedPolicy =>
+      'Cam kết bảo hành, đổi trả theo chính sách RoundStore';
+
+  @override
+  String get partnerSeeBenefits => 'Xem quyền lợi Đối tác';
+
+  @override
+  String get partnerBenefitsTitle => 'Quyền lợi của Đối tác';
+
+  @override
+  String get partnerPerkBadgeTitle => 'Nhãn Đối tác';
+
+  @override
+  String get partnerPerkBadgeBody =>
+      'Nhãn màu cam hiện trên mọi tin đăng và trang cá nhân, thay cho nhãn Người bán chuyên nghiệp.';
+
+  @override
+  String get partnerPerkPolicyTitle => 'Bảo hành, đổi trả trên mọi tin';
+
+  @override
+  String get partnerPerkPolicyBody =>
+      'Người mua thấy ngay chính sách của bạn và yên tâm hơn. RoundStore hỗ trợ khi có khiếu nại.';
+
+  @override
+  String get partnerPerkDirectoryTitle => 'Có mặt ở mục Đối Tác RoundStore';
+
+  @override
+  String get partnerPerkDirectoryBody =>
+      'Người mua tìm và theo dõi bạn trong danh sách Đối tác.';
+
+  @override
+  String get partnerPerkPosterTitle => 'Poster trên trang chủ';
+
+  @override
+  String get partnerPerkPosterBody =>
+      'Thuê poster trên banner trang chủ 3, 7 hoặc 14 ngày, trả bằng xu.';
+
+  @override
+  String get partnerFreeReview =>
+      'Miễn phí đăng ký · duyệt trong 1–2 ngày làm việc';
+
+  @override
+  String get partnerStart => 'Bắt đầu đăng ký';
+
+  @override
+  String get partnerDocumentsStepTitle => 'Giấy tờ kinh doanh';
+
+  @override
+  String get partnerContinue => 'Tiếp tục';
+
+  @override
+  String get partnerPolicyStepHint =>
+      'Áp dụng cho hàng lỗi hoặc không đúng mô tả, không áp dụng khi người mua đổi ý.';
+
+  @override
+  String get partnerPreviewLabel => 'Người mua sẽ thấy trên mọi tin';
+
+  @override
+  String get partnerPreviewSupport =>
+      'RoundStore hỗ trợ giải quyết khi có khiếu nại';
+
+  @override
+  String get partnerSentTitle => 'Đã gửi hồ sơ Đối tác';
+
+  @override
+  String get partnerSentBody =>
+      'RoundStore sẽ duyệt trong 1–2 ngày làm việc và báo kết quả qua thông báo.';
+
+  @override
+  String get partnerTimelineSent => 'Đã gửi hồ sơ';
+
+  @override
+  String get partnerTimelineReview => 'RoundStore đang duyệt';
+
+  @override
+  String get partnerTimelineReviewBody => 'Kiểm tra giấy phép và mã số thuế';
+
+  @override
+  String get partnerTimelineResult => 'Có kết quả';
+
+  @override
+  String partnerTimelineExpected(String date) {
+    return 'Dự kiến trước $date';
+  }
+
+  @override
+  String get partnerViewApplication => 'Xem hồ sơ đã gửi';
+
+  @override
+  String get partnerResubmit => 'Sửa và gửi lại hồ sơ';
+
+  @override
+  String get partnerStartPoster => 'Thuê poster trên trang chủ';
+
+  @override
+  String get partnerStartDirectory => 'Xem mục Đối Tác RoundStore';
+
+  @override
+  String get partnerStartPolicy => 'Sửa chính sách bảo hành, đổi trả';
 
   @override
   String get authSignUp => 'Đăng ký';

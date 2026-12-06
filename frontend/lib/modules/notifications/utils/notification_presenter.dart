@@ -51,6 +51,7 @@ class NotificationPresenter {
       _revoked(item)
           ? l10n.notifPartnerRevokedTitle
           : l10n.notifPartnerRejectedTitle,
+    NotificationType.supportReplied => l10n.notifSupportRepliedTitle,
     NotificationType.wantedAlertMatch => l10n.notifWantedMatchTitle,
     NotificationType.newFollower => l10n.notifNewFollowerTitle,
     NotificationType.listingFavorited => l10n.notifFavoritedTitle,
@@ -215,6 +216,10 @@ class NotificationPresenter {
         _revoked(item)
             ? l10n.notifPartnerRevokedBody
             : l10n.notifPartnerRejectedBody,
+      NotificationType.supportReplied when item.text('subject') != null =>
+        item.data['resolved'] == true
+            ? l10n.notifSupportResolvedBody(item.text('subject')!)
+            : l10n.notifSupportRepliedBody(item.text('subject')!),
       NotificationType.wantedAlertMatch
           when title != null && item.text('alertKeywords') != null =>
         l10n.notifWantedMatchBody(title, item.text('alertKeywords')!),
@@ -288,6 +293,7 @@ class NotificationPresenter {
     NotificationType.savedListingSold => AppIcons.buy,
     NotificationType.feedPostCommented ||
     NotificationType.feedCommentReplied ||
+    NotificationType.supportReplied ||
     NotificationType.chatMessage => AppIcons.chat,
     NotificationType.system ||
     NotificationType.unknown => AppIcons.notification,
@@ -330,6 +336,7 @@ class NotificationPresenter {
     NotificationType.newFollower ||
     NotificationType.feedPostCommented ||
     NotificationType.feedCommentReplied ||
+    NotificationType.supportReplied ||
     NotificationType.chatMessage ||
     NotificationType.system ||
     NotificationType.unknown => AppColors.info,
