@@ -12,6 +12,8 @@ const DAY = 86_400_000;
 /** Đối tác mới: được duyệt trong 180 ngày gần đây */
 const NEW_PARTNER_DAYS = 180;
 const SHOWCASE_SIZE = 6;
+/** Số Đối tác có hàng trưng bày (nhiều người theo dõi nhất) */
+const SHOWCASE_PARTNERS = 12;
 /** "Tin mới" của Đối tác đang theo dõi: đăng trong 7 ngày gần đây */
 const NEW_LISTING_DAYS = 7;
 /** Số tin xem trước trên mỗi thẻ gợi ý */
@@ -29,11 +31,19 @@ export async function partnerCards(viewerId: string | undefined, users: PartnerC
   return users.map((user) => toPartnerCard(user, { listingCount: counts.get(user.id) ?? 0, isFollowing: followed.has(user.id) }, now));
 }
 
+/** Thẻ tin (như trang chủ); [favorites] = id các tin người xem đã lưu */
+const card = (listing: ListingRecord, favorites: Set<string>) =>
+  toFeedItemDto(listing, { distanceKm: null, isFeatured: false, isFavorite: favorites.has(listing.id) });
+
 /** Thẻ tin (như trang chủ) cho danh sách tin, tính isFavorite theo người xem */
 export async function cards(viewerId: string | undefined, listings: ListingRecord[]) {
   const favorites = await findFavoriteIds(viewerId, listings.map((listing) => listing.id));
-  return listings.map((listing) => toFeedItemDto(listing, { distanceKm: null, isFeatured: false, isFavorite: favorites.has(listing.id) }));
+  return listings.map((listing) => card(listing, favorites));
 }
+
+/** Tin đã lưu của người xem trong mọi nhóm tin, tra một lần */
+const favoritesAmong = (viewerId: string | undefined, ...groups: ListingRecord[][]) =>
+  findFavoriteIds(viewerId, groups.flat().map((listing) => listing.id));
 
 const byFollowers = (a: PartnerCardDto, b: PartnerCardDto) => b.followerCount - a.followerCount || a.fullName.localeCompare(b.fullName);
 
@@ -45,17 +55,20 @@ const byFollowers = (a: PartnerCardDto, b: PartnerCardDto) => b.followerCount - 
 export async function overview(viewerId: string | undefined, now = new Date()) {
   const partners = await partnerCards(viewerId, await partnerRepository.findPartners(now), now);
   const byId = new Map(partners.map((partner) => [partner.id, partner]));
-  const [listingCount, categories, posters, releases] = await Promise.all([
+  const ranked = [...partners].sort(byFollowers);
+  const showcased = ranked.filter((partner) => partner.listingCount > 0).slice(0, SHOWCASE_PARTNERS);
+  const [listingCount, categories, posters, releases, showcaseListings] = await Promise.all([
     partnerRepository.countListings(partnerRepository.partnerListing(now)),
     partnerRepository.findPartnerCategories(now),
     listRunningPosters(now),
     partnerRepository.findListings(partnerRepository.partnerListing(now), 8),
+    partnerRepository.findLatestByOwners(showcased.map((partner) => partner.id), SHOWCASE_SIZE),
   ]);
-  const ranked = [...partners].sort(byFollowers);
-  const showcases = await Promise.all(ranked.filter((partner) => partner.listingCount > 0).slice(0, 12).map(async (partner) => ({
+  const favorites = await favoritesAmong(viewerId, releases, ...showcaseListings.values());
+  const showcases = showcased.map((partner) => ({
     partner,
-    listings: await cards(viewerId, await partnerRepository.findListings({ ...visible, ownerId: partner.id }, SHOWCASE_SIZE)),
-  })));
+    listings: (showcaseListings.get(partner.id) ?? []).map((listing) => card(listing, favorites)),
+  }));
   return {
     stats: { partnerCount: partners.length, listingCount },
     categories: categories.map((category) => toCategoryDto(category)),
@@ -65,7 +78,7 @@ export async function overview(viewerId: string | undefined, now = new Date()) {
       .filter((partner) => partner.partnerSince && now.getTime() - partner.partnerSince.getTime() <= NEW_PARTNER_DAYS * DAY)
       .sort((a, b) => b.partnerSince!.getTime() - a.partnerSince!.getTime())
       .slice(0, 10),
-    newReleases: (await cards(viewerId, releases)).map((card) => ({ ...card, partner: byId.get(card.ownerId) ?? null })),
+    newReleases: releases.map((listing) => ({ ...card(listing, favorites), partner: byId.get(listing.ownerId) ?? null })),
     showcases,
   };
 }
@@ -152,10 +165,14 @@ export async function listSuggestedPartners(userId: string, limit: number, now =
     .sort((a, b) => b.score - a.score || b.user._count.followers - a.user._count.followers
       || a.user.fullName.localeCompare(b.user.fullName))
     .slice(0, limit);
-  const dtos = await partnerCards(userId, ranked.map((row) => row.user), now);
-  return Promise.all(dtos.map(async (dto, index) => ({
+  const [dtos, previews] = await Promise.all([
+    partnerCards(userId, ranked.map((row) => row.user), now),
+    partnerRepository.findLatestByOwners(ranked.map((row) => row.user.id), PREVIEW_SIZE),
+  ]);
+  const favorites = await favoritesAmong(userId, ...previews.values());
+  return dtos.map((dto, index) => ({
     ...dto,
     reason: ranked[index].score > 0 ? 'MATCHES_INTEREST' : 'POPULAR',
-    previews: await cards(userId, await partnerRepository.findListings({ ...visible, ownerId: dto.id }, PREVIEW_SIZE)),
-  })));
+    previews: (previews.get(dto.id) ?? []).map((listing) => card(listing, favorites)),
+  }));
 }

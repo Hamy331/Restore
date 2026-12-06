@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
-import { listingSelect } from '../../listings/listing.dto.js';
+import { listingSelect, type ListingRecord } from '../../listings/listing.dto.js';
 import { visible } from '../../listings/repositories/listing.repository.js';
 import { partnerCardSelect } from '../partner.dto.js';
 import { partnerWhere } from '../seller-badges.js';
@@ -32,6 +32,28 @@ export const findListings = (where: Prisma.ListingWhereInput, take: number, skip
   prisma.listing.findMany({ where, select: listingSelect, take, skip, orderBy: newestFirst });
 
 export const countListings = (where: Prisma.ListingWhereInput) => prisma.listing.count({ where });
+
+/**
+ * [perOwner] tin đang bán mới nhất của từng người bán trong [ownerIds], gom theo người bán (thứ tự như findListings).
+ * Một câu SQL chọn id rồi một lần đọc tin, thay cho mỗi người bán một lần findListings.
+ */
+export async function findLatestByOwners(ownerIds: string[], perOwner: number) {
+  const byOwner = new Map<string, ListingRecord[]>(ownerIds.map((id) => [id, []]));
+  if (!ownerIds.length) return byOwner;
+  // Cùng điều kiện với `visible` và cùng thứ tự với `newestFirst`
+  const ranked = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM (
+      SELECT l.id, ROW_NUMBER() OVER (PARTITION BY l."ownerId" ORDER BY l."publishedAt" DESC, l.id DESC) AS n
+      FROM "Listing" l JOIN "User" u ON u.id = l."ownerId" AND u.status = 'ACTIVE'
+      WHERE l.status = 'AVAILABLE' AND l."ownerId" IN (${Prisma.join(ownerIds)})
+    ) ranked
+    WHERE n <= ${perOwner}`;
+  const listings = await prisma.listing.findMany({
+    where: { id: { in: ranked.map((row) => row.id) } }, select: listingSelect, orderBy: newestFirst,
+  });
+  for (const listing of listings) byOwner.get(listing.ownerId)?.push(listing);
+  return byOwner;
+}
 
 /** Danh mục có ít nhất một tin đang bán của Đối tác */
 export async function findPartnerCategories(now: Date) {
