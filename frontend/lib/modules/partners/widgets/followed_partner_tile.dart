@@ -56,7 +56,8 @@ class FollowedPartnerTile extends StatelessWidget {
                       ),
                       if (model.isPartner) ...[
                         const SizedBox(width: 4),
-                        const ListingPartnerBadge(),
+                        // Dòng hẹp thì nhãn co lại (chữ rút gọn) thay vì tràn
+                        const Flexible(child: ListingPartnerBadge()),
                       ],
                     ],
                   ),

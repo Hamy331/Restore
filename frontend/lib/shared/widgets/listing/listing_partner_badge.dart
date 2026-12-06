@@ -71,32 +71,45 @@ class SellerBadge extends StatelessWidget {
       : const SizedBox.shrink();
 }
 
-/// Nhãn "Đối tác": người bán Professional có hồ sơ giấy phép kinh doanh đã duyệt
+/// Nhãn "Đối tác": người bán Professional có hồ sơ giấy phép kinh doanh đã duyệt.
+///
+/// Cao cố định 18, icon và chữ căn giữa theo chiều dọc (chữ bỏ khoảng dòng
+/// thừa trên / dưới) để nhãn đều khi đứng riêng lẫn khi nằm trong dòng tiêu đề.
 class ListingPartnerBadge extends StatelessWidget {
   const ListingPartnerBadge({super.key});
 
+  static const height = 18.0;
+  static const color = Color(0xFFE8590C);
+
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+    height: height,
+    padding: const EdgeInsets.symmetric(horizontal: 6),
     decoration: BoxDecoration(
-      color: const Color(0xFFE8590C),
-      borderRadius: BorderRadius.circular(4),
+      color: color,
+      borderRadius: BorderRadius.circular(5),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Icon(AppIcons.shield, color: Colors.white, size: 11),
-        const SizedBox(width: 2),
+        const Icon(AppIcons.shield, color: Colors.white, size: 12),
+        const SizedBox(width: 3),
         Flexible(
           child: Text(
             AppLocalizations.of(context)!.sellerPartnerBadge,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textHeightBehavior: const TextHeightBehavior(
+              applyHeightToFirstAscent: false,
+              applyHeightToLastDescent: false,
+            ),
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 10,
-              height: 1.2,
-              fontWeight: FontWeight.bold,
+              fontSize: 11,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.1,
             ),
           ),
         ),
