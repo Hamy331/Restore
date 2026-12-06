@@ -1,7 +1,6 @@
 import 'widgets/product_detail_actions.dart';
 import 'widgets/product_detail_circle_button.dart';
 import 'package:flutter/material.dart';
-import '../../widgets/listing_video_player.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -195,7 +194,6 @@ class _ProductDetailDesktopViewState extends State<ProductDetailDesktopView> {
     final category = detail.category;
     final categoryId = detail.listing.categoryId ?? category?.id;
     final details = <Widget>[
-      if (detail.listing.videoUrl case final url?) ListingVideoPlayer(url: url),
       ProductDetailDescription(description: detail.listing.description),
       if (category != null && category.attributes.isNotEmpty)
         ProductDetailAttributes(

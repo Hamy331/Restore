@@ -9,11 +9,11 @@ enum PartnerState {
   pending,
   approved,
 
-  /// Đã duyệt nhưng Professional hết hạn: nhãn tạm ẩn, gia hạn trước [MyPartner.graceEndsAt] thì hiện lại
+  /// Đã duyệt nhưng Professional hoặc gói Business hết hạn: nhãn tạm ẩn, gia hạn trước [MyPartner.graceEndsAt] thì hiện lại
   suspended,
   rejected,
 
-  /// Professional hết hạn quá thời gian gia hạn: phải gửi lại hồ sơ
+  /// Professional hoặc gói Business hết hạn quá 14 ngày: phải gửi lại hồ sơ
   expired;
 
   static PartnerState fromApi(Object? value) => switch (value) {
@@ -87,6 +87,8 @@ class MyPartner extends Equatable {
     this.state = PartnerState.none,
     this.graceEndsAt,
     this.professional = const ProfessionalAccess(),
+    this.businessActive = false,
+    this.businessEndsAt,
     this.termsVersion = '',
     this.application,
     this.canApply = false,
@@ -99,6 +101,10 @@ class MyPartner extends Equatable {
   final DateTime? graceEndsAt;
   final ProfessionalAccess professional;
 
+  /// Gói Business trả phí (Basic trở lên) còn hạn: Đối tác bắt buộc có
+  final bool businessActive;
+  final DateTime? businessEndsAt;
+
   /// Cam kết Đối tác hiện hành, gửi kèm hồ sơ
   final String termsVersion;
   final PartnerApplication? application;
@@ -109,9 +115,14 @@ class MyPartner extends Equatable {
   final List<int> returnDayOptions;
 
   bool get canEditPolicy =>
-      state == PartnerState.approved && professional.activeAt(DateTime.now());
+      state == PartnerState.approved &&
+      professional.activeAt(DateTime.now()) &&
+      businessActive;
 
   factory MyPartner.fromJson(Map<String, dynamic> json) {
+    final business = json['business'] is Map
+        ? Map<String, dynamic>.from(json['business'] as Map)
+        : const <String, dynamic>{};
     final options = json['policyOptions'] is Map
         ? Map<String, dynamic>.from(json['policyOptions'] as Map)
         : const <String, dynamic>{};
@@ -123,6 +134,8 @@ class MyPartner extends Equatable {
               Map<String, dynamic>.from(json['professional'] as Map),
             )
           : const ProfessionalAccess(),
+      businessActive: business['active'] == true,
+      businessEndsAt: _date(business['endsAt']),
       termsVersion: json['termsVersion'] as String? ?? '',
       application: json['application'] is Map
           ? PartnerApplication.fromJson(
@@ -150,6 +163,8 @@ class MyPartner extends Equatable {
     state,
     graceEndsAt,
     professional,
+    businessActive,
+    businessEndsAt,
     termsVersion,
     application,
     canApply,

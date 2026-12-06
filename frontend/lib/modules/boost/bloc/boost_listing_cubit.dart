@@ -68,7 +68,7 @@ class BoostListingCubit extends Cubit<BoostListingState>
         : state.promotion?.featureOptions
               .where((o) => o.packageId == packageId)
               .firstOrNull;
-    if (option == null || state.promotion?.featureProfessional != true) {
+    if (option == null) {
       return Future.value(const PromotionFailed());
     }
     return _run(PromotionKind.featured, () async {

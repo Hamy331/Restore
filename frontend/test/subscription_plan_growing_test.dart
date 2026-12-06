@@ -54,10 +54,12 @@ void main() {
       expect(quota.quotaMultiplierPercent, 200);
       expect(quota.groupFor('phu-tung-xe', {'part_type': 'car'})?.limit, 50);
       expect(quota.groupFor('xe-dap')?.limit, 10);
-      expect(quota.forCategory('vehicles').displayDays, 33);
-      expect(quota.forCategory('electronics').displayDays, 49);
+      expect(quota.display.displayDays, 66);
+      expect(quota.forCategory('vehicles').displayDays, 66);
+      expect(quota.forCategory('electronics').displayDays, 66);
       expect(quota.display.extendDiscountPercent, 7);
-      expect(quota.forCategory('vehicles').extraCredits, 19);
+      // 20.000 xu giảm 7% theo Growing
+      expect(quota.forCategory('vehicles').extraCredits, 18600);
       expect(DraftQuota.mockLimitFor(SubscriptionPlan.growing), 20);
     },
   );

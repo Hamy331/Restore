@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/modules/boost/models/listing_promotion.dart';
-import 'package:restore/modules/boost/models/promotion_hub.dart';
 import 'package:restore/modules/boost/repositories/promotion_repository.dart';
 import 'package:restore/modules/listings/repositories/listings_repository.dart';
 
@@ -82,18 +81,6 @@ void main() {
       },
     });
     expect(value.bumpChoices.map((o) => o.credits), [0, 57, 123]);
-    expect(value.featureProfessional, isFalse);
-  });
-
-  test('promotion hub reads Professional access from the API', () {
-    expect(
-      PromotionHub.fromJson({
-        'available': 0,
-        'professional': true,
-      }).professional,
-      isTrue,
-    );
-    expect(PromotionHub.fromJson({'available': 0}).professional, isFalse);
   });
 
   test('a changed Spotlight price or mode updates the overview', () {
@@ -103,7 +90,6 @@ void main() {
       promotable: true,
       available: 80,
       boostCredits: 9,
-      featureProfessional: true,
       featureOptions: [option],
     );
     final start = overview(

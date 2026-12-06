@@ -304,8 +304,7 @@ class _CategoryDetailMobileViewState extends State<CategoryDetailMobileView> {
         );
         // Nút quay lại của hệ thống đi cùng đường với nút ← trên ô tìm kiếm
         return PopScope(
-          canPop:
-              state.isAllCategories || widget.fromAll || widget.fromSearch,
+          canPop: state.isAllCategories || widget.fromAll || widget.fromSearch,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _back();
           },

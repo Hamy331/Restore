@@ -270,7 +270,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save your language preference.';
 
   @override
-  String get feedRequired => 'Add text or a photo before posting.';
+  String get feedRequired => 'Add text, a photo or a video before posting.';
 
   @override
   String get feedDelete => 'Delete post';
@@ -2250,7 +2250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditRate =>
-      '1 point = 1,000 VND. Bigger packs include bonus points.';
+      '1 point = 1 VND: top up 20,000 VND to get 20,000 points.';
 
   @override
   String get creditPopular => 'Popular';
@@ -2427,12 +2427,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingPayTitle(int credits) {
-    return 'Post this listing for $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Post this listing for $creditsString points';
   }
 
   @override
   String postingPayBalance(int available) {
-    return 'Your wallet: $available points';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+
+    return 'Your wallet: $availableString points';
   }
 
   @override
@@ -2441,17 +2449,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingPayMissing(int missing) {
-    return 'You need $missing more points.';
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'You need $missingString more points.';
   }
 
   @override
   String postingPayContinue(int credits) {
-    return 'Continue · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Continue · $creditsString points';
   }
 
   @override
   String postingPayPublish(int credits) {
-    return 'Post · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Post · $creditsString points';
   }
 
   @override
@@ -2462,7 +2482,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Out of submissions? Post more with points, from $credits points per listing.';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Out of submissions? Post more with points, from $creditsString points per listing.';
   }
 
   @override
@@ -2476,12 +2500,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accExtendPay(int credits) {
-    return 'Extend · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Extend · $creditsString points';
   }
 
   @override
   String postingPayReactivate(int credits) {
-    return 'Reactivate · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Reactivate · $creditsString points';
   }
 
   @override
@@ -2531,7 +2563,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String postingPayReactivateTitle(int credits) {
-    return 'Show this listing again for $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Show this listing again for $creditsString points';
   }
 
   @override
@@ -2549,7 +2585,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String boostPayNote(int credits) {
-    return 'Costs $credits points, spent right away.';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Costs $creditsString points, spent right away.';
   }
 
   @override
@@ -2562,7 +2602,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String boostPay(int credits) {
-    return 'Boost · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Boost · $creditsString points';
   }
 
   @override
@@ -2623,12 +2667,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plansCredits(int count) {
-    return '$count points';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString points';
   }
 
   @override
   String plansPay(int amount) {
-    return 'Pay $amount points';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Pay $amountString points';
   }
 
   @override
@@ -2664,7 +2716,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String featurePay(int credits) {
-    return 'Buy · $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Buy · $creditsString points';
   }
 
   @override
@@ -2733,38 +2789,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayDaysToday => 'Today, once approved';
 
   @override
-  String get displayDaysCount => 'Days on display';
-
-  @override
-  String get displayDaysExtraCount => 'Extra days';
-
-  @override
-  String displayDaysIncluded(int free) {
-    return 'Includes $free free days for this category';
+  String displayDaysIncluded(Object free) {
+    return 'Your plan shows listings for $free days in every category.';
   }
 
   @override
   String displayDaysExtraPrice(int days, int credits) {
-    return '$days extra days: $credits points';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return '$days extra days: $creditsString points';
   }
 
   @override
   String get displayDaysNoCharge => 'Free';
-
-  @override
-  String displayDaysPackSave(int days, int credits) {
-    return '$days-day pack price, you save $credits points';
-  }
-
-  @override
-  String displayDaysSuggest(int days, int credits) {
-    return 'Get $days days for $credits points';
-  }
-
-  @override
-  String displayDaysMax(int days) {
-    return 'This category can be shown for up to $days days.';
-  }
 
   @override
   String get displayDaysPayNote =>
@@ -2774,7 +2813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayDaysDone => 'Done';
 
   @override
-  String get displayDaysCardHint => 'Tap to change the start date or add days';
+  String get displayDaysCardHint => 'Tap to schedule the start date';
 
   @override
   String displayDaysScheduled(String date) {
@@ -2792,32 +2831,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String extendAddable(int days) {
-    return 'You can add up to $days more days';
-  }
-
-  @override
-  String extendLimitReached(int days) {
-    return 'This listing is already at the $days-day maximum.';
-  }
-
-  @override
   String get extendChargeNote =>
       'Points are charged now, no new review needed.';
-
-  @override
-  String get autoExtendTitle => 'Auto-extend 30 days';
-
-  @override
-  String autoExtendBody(int credits) {
-    return 'When less than a day is left, $credits points are charged if your wallet has enough.';
-  }
-
-  @override
-  String get autoExtendOn => 'Auto-extend is on';
-
-  @override
-  String get autoExtendOff => 'Auto-extend is off';
 
   @override
   String accExtendedDays(int days) {
@@ -2832,7 +2847,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String displayDaysShortBody(int missing) {
-    return 'You need $missing more points for the extra days. Top up, or post with the free days.';
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'You need $missingString more points for the extra days. Top up, or post with the free days.';
   }
 
   @override
@@ -2879,7 +2898,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String promoBalanceAfter(int left) {
-    return '$left points left in your wallet after paying.';
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '$leftString points left in your wallet after paying.';
   }
 
   @override
@@ -2946,9 +2970,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get hubAutoExtend => 'Auto-extend';
 
   @override
   String get hubDetails => 'Details';
@@ -3072,7 +3093,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spDates(String start, String end, int days, int price) {
-    return '$start – $end · $days days · $price credits';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$start – $end · $daysString days · $priceString credits';
   }
 
   @override
@@ -3125,7 +3154,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spCancelBody(int price) {
-    return 'The poster hasn\'t started, so you get all $price credits back and the slot is released.';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'The poster hasn\'t started, so you get all $priceString credits back and the slot is released.';
   }
 
   @override
@@ -3585,12 +3618,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifTopupSuccessBody(int amount) {
-    return 'You received $amount Points.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'You received $amountString Points.';
   }
 
   @override
   String notifTopupSuccessBonusBody(int amount, int bonus) {
-    return 'You received $amount Points (+$bonus bonus Points).';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+    final intl.NumberFormat bonusNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bonusString = bonusNumberFormat.format(bonus);
+
+    return 'You received $amountString Points (+$bonusString bonus Points).';
   }
 
   @override
@@ -3606,7 +3650,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRefundBody(int amount) {
-    return '$amount Points were refunded to your wallet.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString Points were refunded to your wallet.';
   }
 
   @override
@@ -3614,7 +3662,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBonusExpiringBody(int amount, int days) {
-    return '$amount bonus Points expire in $days days.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString bonus Points expire in $days days.';
   }
 
   @override
@@ -3670,7 +3722,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifAutoExtendedBody(String title, int days, int amount) {
-    return '\"$title\" was renewed for $days more days, $amount Points deducted.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '\"$title\" was renewed for $days more days, $amountString Points deducted.';
   }
 
   @override
@@ -3699,7 +3755,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRefundIncluded(int amount) {
-    return '$amount Points were refunded to your wallet.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString Points were refunded to your wallet.';
   }
 
   @override
@@ -4867,7 +4927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalBusinessSeparate =>
-      'Business plans run separately from Professional.';
+      'Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.';
 
   @override
   String get professionalQuoteRetry => 'Reload quote';
@@ -4881,10 +4941,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String spotlightExtendDays(int days) {
     return 'Extend by $days days';
   }
-
-  @override
-  String get spotlightProfessionalRequired =>
-      'Spotlight requires an active Professional subscription.';
 
   @override
   String get bumpSevenDays => 'Bump 7 days';
@@ -4982,55 +5038,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$date: $_temp0';
   }
-
-  @override
-  String get listingVideoTitle => 'Product video';
-
-  @override
-  String get listingVideoLimits =>
-      '1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM';
-
-  @override
-  String get listingVideoCancel => 'Cancel';
-
-  @override
-  String get listingVideoRetry => 'Retry';
-
-  @override
-  String get listingVideoProfessional =>
-      'Activate Professional to add video to your listings.';
-
-  @override
-  String get listingVideoUpgrade => 'Upgrade';
-
-  @override
-  String get listingVideoNetworkError =>
-      'Couldn\'t reach the server. Check your connection and retry.';
-
-  @override
-  String get listingVideoAdd => 'Add video';
-
-  @override
-  String get listingVideoRemove => 'Remove video from listing';
-
-  @override
-  String get listingVideoPlay => 'Play video';
-
-  @override
-  String get listingVideoPause => 'Pause video';
-
-  @override
-  String get listingVideoUnavailable => 'Could not play video. Retry';
-
-  @override
-  String get listingVideoTooLarge => 'Video must be 100 MB or smaller.';
-
-  @override
-  String get listingVideoTooLong => 'Video must be no longer than 60 seconds.';
-
-  @override
-  String get listingVideoUploadError =>
-      'Could not upload the video. Check the MP4, MOV or WebM file and retry.';
 
   @override
   String get spDisabled =>
@@ -5285,7 +5292,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spRefunded(int price) {
-    return 'Poster cancelled, $price credits refunded';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Poster cancelled, $priceString credits refunded';
   }
 
   @override
@@ -5296,7 +5307,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spPackagePrice(int days, int price) {
-    return '$days days · $price credits';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$daysString days · $priceString credits';
   }
 
   @override
@@ -5324,7 +5343,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String spSubmitPaid(int price) {
-    return 'Submit · $price credits';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Submit · $priceString credits';
   }
 
   @override
@@ -5352,7 +5375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerIntro =>
-      'Partners are Professional sellers who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.';
+      'Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.';
 
   @override
   String get partnerBenefitBadge =>
@@ -5397,8 +5420,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String partnerSuspendedBody(String date) {
-    return 'Professional expired, so your Partner badge, policy and posters are hidden. Renew Professional before $date to restore them; after that you\'ll need to apply again.';
+  String partnerSuspendedBody(Object date) {
+    return 'Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before $date to restore them; after that you will need to apply again.';
   }
 
   @override
@@ -5411,7 +5434,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerExpiredBody =>
-      'Professional lapsed for more than 7 days, so your Partner status ended. Apply again to return.';
+      'Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.';
 
   @override
   String get partnerNeedsProfessionalTitle => 'Professional required';
@@ -5489,7 +5512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerTerms =>
-      '• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.';
+      '• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional and a Business plan (Basic or higher) active; after 14 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.';
 
   @override
   String get partnerAgree => 'I agree to the RoundStore Partner commitments';
@@ -5810,25 +5833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansRowDrafts => 'Drafts';
 
   @override
-  String get plansRowExtraListing => 'Extra listing discount';
-
-  @override
-  String get plansRowBump => 'Bump discount';
-
-  @override
-  String get plansRowSpotlight => 'Spotlight discount';
-
-  @override
-  String get plansRowSpotlightNote => 'Needs active Professional';
-
-  @override
   String get plansRowDisplayDays => 'Listing display days';
-
-  @override
-  String get plansDisplayStandard => 'Standard';
-
-  @override
-  String get plansRowExtend => 'Display extension discount';
 
   @override
   String get plansRowPriceMonth => 'Monthly price';
@@ -6275,14 +6280,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalPerkReachBody =>
-      'Post to Feeds, add videos to your listings and run Spotlight on featured listings.';
+      'Post 3 Feed posts a day (photo or video) instead of 1.';
 
   @override
   String get professionalPerkPartnerTitle => 'A path to RoundStore Partner';
 
   @override
   String get professionalPerkPartnerBody =>
-      'Send your business licence and tax code to apply as a Partner.';
+      'Buy a Business plan (Basic or higher), then send your business licence and tax code to apply as a Partner.';
 
   @override
   String professionalPriceLine(String price, int min) {
@@ -6321,17 +6326,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String professionalTopUp(int count) {
-    return 'Top up $count points';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Top up $countString points';
   }
 
   @override
   String professionalWalletEnough(int available, int left) {
-    return 'Your wallet: $available points · $left left after paying';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Your wallet: $availableString points · $leftString left after paying';
   }
 
   @override
   String professionalWalletShort(int available, int missing) {
-    return 'Your wallet: $available points · top up $missing more';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Your wallet: $availableString points · top up $missingString more';
   }
 
   @override
@@ -7363,4 +7387,97 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editProfileAddressPrivacyNote =>
       'Your address is not shown on your public profile or your listings.';
+
+  @override
+  String get feedVideoAdd => 'Add video';
+
+  @override
+  String get feedVideoRemove => 'Remove video';
+
+  @override
+  String get feedVideoPlay => 'Play video';
+
+  @override
+  String get feedVideoPause => 'Pause video';
+
+  @override
+  String get feedVideoUnavailable => 'Could not play video. Retry';
+
+  @override
+  String get feedVideoTooLarge => 'Video must be 100 MB or smaller.';
+
+  @override
+  String get feedVideoTooLong => 'Video must be no longer than 60 seconds.';
+
+  @override
+  String get feedVideoUploadError =>
+      'Could not upload the video. Check the MP4, MOV or WebM file and retry.';
+
+  @override
+  String get feedVideoNetworkError =>
+      'Couldn\'t reach the server. Check your connection and retry.';
+
+  @override
+  String get feedVideoPickError =>
+      'Could not pick the video. Please try again.';
+
+  @override
+  String get feedVideoSelected => 'Selected video';
+
+  @override
+  String get feedVideoLimits => 'Up to 60 seconds, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String feedDailyQuota(int count) {
+    return 'Post up to $count posts a day (photo or video).';
+  }
+
+  @override
+  String feedDailyLimit(int count) {
+    return 'You\'ve posted $count posts today. Come back tomorrow.';
+  }
+
+  @override
+  String get displayDaysExtendLater =>
+      'Need more time? Extend by 15 or 30 days from My listings, as often as you like.';
+
+  @override
+  String displayDaysPlanDiscount(int percent) {
+    return '$percent% Business plan discount applied';
+  }
+
+  @override
+  String get extendUnavailable =>
+      'This category has no extension price yet. Please try again later.';
+
+  @override
+  String get partnerNeedBusiness =>
+      'An active paid Business plan (Basic or higher)';
+
+  @override
+  String get partnerNeedBusinessMissing =>
+      'You don\'t have an active paid Business plan';
+
+  @override
+  String get plansRowServiceDiscount =>
+      'Discount on extra listings, bumps, extra display days and Spotlight';
+
+  @override
+  String accTabExpired(int count) {
+    return 'EXPIRED ($count)';
+  }
+
+  @override
+  String accTabDraft(int count) {
+    return 'DRAFTS ($count)';
+  }
+
+  @override
+  String get accEmptyExpired => 'No expired listings';
+
+  @override
+  String get accEmptyDraft => 'No drafts yet';
+
+  @override
+  String get accContinueDraft => 'Continue editing';
 }

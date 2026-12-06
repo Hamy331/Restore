@@ -25,7 +25,8 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showFeedImage(context, path, heroTag: 'feed-image-p1'),
+              onPressed: () =>
+                  showFeedImage(context, path, heroTag: 'feed-image-p1'),
               child: const Text('open'),
             ),
           ),

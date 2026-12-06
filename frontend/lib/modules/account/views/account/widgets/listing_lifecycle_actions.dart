@@ -4,11 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../boost/views/boost_listing/boost_listing_view.dart';
-import '../../../../../shared/widgets/app_switch_tile.dart';
 import '../../../../credits/views/credit_topup/credit_topup_view.dart';
 import '../../../../../data/models/category_model.dart';
 import '../../../../../shared/models/localized_text.dart';
-import '../../../../listings/models/display_pricing.dart';
 import '../../../../listings/models/posting_quota.dart';
 import '../../../../listings/widgets/display_days_sheet.dart';
 import '../../../../listings/widgets/posting_limit_sheet.dart';
@@ -106,9 +104,8 @@ Future<void> showAccountListing(
   }
 }
 
-/// Gia hạn tin đang hiển thị thêm số ngày tuỳ chọn bằng xu: sheet chọn số
-/// ngày (hoặc ngày hết hạn mới) hiện giá ngay, thiếu xu thì sang nạp xu.
-/// Gói có tự gia hạn (Cửa hàng) thì sheet có thêm công tắc tự gia hạn.
+/// Gia hạn tin đang hiển thị thêm đúng 15 hoặc 30 ngày bằng xu: sheet chọn mốc hiện giá ngay
+/// (giảm theo gói Business), thiếu xu thì sang nạp xu. Không giới hạn số lần gia hạn.
 Future<void> extendAccountListing(
   BuildContext context,
   AccountListing item,
@@ -139,25 +136,10 @@ Future<void> extendAccountListing(
     walletAvailable: available,
     currentEnd: item.expiresAt,
     subtitle: item.title,
-    footer: pricing.autoExtend
-        ? _AutoExtendSwitch(
-            item: item,
-            credits: pricing.extraDaysCredits(
-              DisplayPricing.autoExtendDays,
-              rule.dayPackCredits,
-              categoryPacks: rule.dayPacks,
-            ),
-            cubit: cubit,
-            toast: toast,
-          )
-        : null,
   );
   if (choice == null || choice.days <= 0 || !context.mounted) return;
-  final price = pricing.extraDaysCredits(
-    choice.days,
-    rule.dayPackCredits,
-    categoryPacks: rule.dayPacks,
-  );
+  final price =
+      pricing.creditsFor(choice.days, categoryPacks: rule.dayPacks) ?? 0;
   if (price > available) {
     await context.push(CreditTopupView.location(need: price - available));
     return;
@@ -171,69 +153,9 @@ Future<void> extendAccountListing(
       case AccountListingActionException.notEnoughCredits:
         final missing = (error.details['missing'] as num?)?.toInt() ?? price;
         await context.push(CreditTopupView.location(need: missing));
-      case AccountListingActionException.extendTooLong:
-        final addable = (error.details['addableDays'] as num?)?.toInt() ?? 0;
-        toast.warning(
-          addable > 0
-              ? l.extendAddable(addable)
-              : l.extendLimitReached(rule.maxDisplayDays),
-        );
       default:
         toast.error(error.message);
     }
-  }
-}
-
-/// Công tắc tự gia hạn trong sheet gia hạn: đổi ngay khi chạm, lỗi thì trả
-/// công tắc về như cũ.
-class _AutoExtendSwitch extends StatefulWidget {
-  const _AutoExtendSwitch({
-    required this.item,
-    required this.credits,
-    required this.cubit,
-    required this.toast,
-  });
-  final AccountListing item;
-  final int credits;
-  final AccountListingsCubit cubit;
-  final AppToaster toast;
-
-  @override
-  State<_AutoExtendSwitch> createState() => _AutoExtendSwitchState();
-}
-
-class _AutoExtendSwitchState extends State<_AutoExtendSwitch> {
-  late bool _value = widget.item.autoExtend;
-  bool _busy = false;
-
-  Future<void> _toggle(bool value) async {
-    if (_busy) return;
-    final l = AppLocalizations.of(context)!;
-    setState(() {
-      _busy = true;
-      _value = value;
-    });
-    try {
-      await widget.cubit.setAutoExtend(widget.item.id, value);
-      widget.toast.success(value ? l.autoExtendOn : l.autoExtendOff);
-    } on AccountListingActionException catch (error) {
-      if (mounted) setState(() => _value = !value);
-      widget.toast.error(error.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    return AppSwitchTile(
-      key: const ValueKey('listing-auto-extend'),
-      label: l.autoExtendTitle,
-      subtitle: l.autoExtendBody(widget.credits),
-      value: _value,
-      onChanged: _toggle,
-    );
   }
 }
 

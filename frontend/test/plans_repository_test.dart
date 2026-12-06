@@ -47,12 +47,9 @@ Map<String, dynamic> _packageJson() => {
   'yearlyPriceCredits': 1111,
   'priorityLevel': 2,
   'quotaMultiplierPercent': 210,
-  'freeDaysPercent': 115,
   'draftLimit': 22,
-  'extraListingDiscountPercent': 6,
-  'boostDiscountPercent': 8,
-  'spotlightDiscountPercent': 9,
-  'extendDiscountPercent': 4,
+  'displayDays': 66,
+  'serviceDiscountPercent': 7,
 };
 
 Map<String, dynamic> _quoteJson({int periodMonths = 1}) => {
@@ -112,12 +109,9 @@ void main() {
       expect(growing.creditsForPeriod(1), 121);
       expect(growing.creditsForPeriod(12), 1111);
       expect(growing.quotaMultiplierPercent, 210);
-      expect(growing.freeDaysPercent, 115);
       expect(growing.draftLimit, 22);
-      expect(growing.extraListingDiscountPercent, 6);
-      expect(growing.boostDiscountPercent, 8);
-      expect(growing.spotlightDiscountPercent, 9);
-      expect(growing.extendDiscountPercent, 4);
+      expect(growing.displayDays, 66);
+      expect(growing.serviceDiscountPercent, 7);
     },
   );
 

@@ -1,16 +1,27 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../models/feed_models.dart';
 import '../../repositories/feeds_repository.dart';
+import '../../services/feed_video_service.dart';
 import 'feeds_state.dart';
 
 class FeedsCubit extends Cubit<FeedsState> {
   /// [authorId] khác null: danh sách bài của một người (trang hồ sơ), không
   /// có tab "Đang theo dõi".
-  FeedsCubit({FeedsRepository? repository, this.authorId})
-    : repository = repository ?? ApiFeedsRepository(),
-      super(const FeedsState());
+  FeedsCubit({
+    FeedsRepository? repository,
+    this.authorId,
+    FeedVideoService? videoService,
+  }) : repository = repository ?? ApiFeedsRepository(),
+       _videoService = videoService,
+       super(const FeedsState());
   final FeedsRepository repository;
   final String? authorId;
+  final FeedVideoService? _videoService;
+
+  /// Mã lỗi lần đăng bài gần nhất (FEED_DAILY_LIMIT, VIDEO_TOO_LARGE, VIDEO_TOO_LONG, NETWORK...); null khi thành công
+  String? publishError;
   final Set<String> _reached = {};
 
   Future<void> recordReach(String postId) async {
@@ -339,21 +350,31 @@ class FeedsCubit extends Cubit<FeedsState> {
     }
   }
 
-  /// Lỗi đăng bài không phát qua [FeedsState.error]; composer tự báo lỗi.
-  Future<bool> publish(String text, String? image) async {
+  /// Lỗi đăng bài không phát qua [FeedsState.error]; composer đọc [publishError] để báo lỗi.
+  /// Bài có ảnh hoặc video, không cả hai.
+  Future<bool> publish(String text, String? image, {XFile? video}) async {
     const key = 'publish';
-    if ((text.trim().isEmpty && image == null) ||
+    publishError = null;
+    if ((text.trim().isEmpty && image == null && video == null) ||
+        (image != null && video != null) ||
         text.length > 2000 ||
         !_begin(key)) {
       return false;
     }
     try {
-      // Kiểm tra lại trước khi tải ảnh vì Professional có thể vừa hết hạn.
+      // Kiểm tra lại trước khi tải ảnh / video vì phiên đăng nhập có thể vừa hết.
       final me = await repository.me();
       _emit(state.copyWith(me: me));
       if (!me.canPost) return false;
       final url = image == null ? null : await repository.upload(image);
-      final post = await repository.publish(text.trim(), url);
+      final videoUrl = video == null
+          ? null
+          : await (_videoService ?? FeedVideoService()).upload(video);
+      final post = await repository.publish(
+        text.trim(),
+        url,
+        videoUrl: videoUrl,
+      );
       // Bài của mình không thuộc tab "Đang theo dõi" nên chỉ chèn vào
       // "Dành cho bạn" hoặc trang hồ sơ của chính mình.
       if (!state.onlyFollowing &&
@@ -362,6 +383,17 @@ class FeedsCubit extends Cubit<FeedsState> {
         _emit(state.copyWith(posts: [post, ...state.posts]));
       }
       return true;
+    } on FeedVideoException catch (e) {
+      publishError = e.code;
+      return false;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      publishError = data is Map && data['code'] is String
+          ? data['code'] as String
+          : e.response == null
+          ? 'NETWORK'
+          : null;
+      return false;
     } catch (e) {
       return false;
     } finally {

@@ -134,10 +134,7 @@ void main() {
     await tapChipClose(tester, petsName);
 
     // Vẫn ở trang tin, chỉ bỏ lọc danh mục: chip trở về "Danh mục"
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
     expect(find.text('home'), findsNothing);
     expect(categoryChip(l10n.listingFilterCategory), findsOneWidget);
     expect(categoryChip(petsName), findsNothing);
@@ -149,10 +146,7 @@ void main() {
     // Quay lại thì về trang mọi danh mục (bảng chọn danh mục cha), không
     // về Home
     await tapBack(tester);
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
     expect(categoryChip(l10n.listingFilterCategory), findsOneWidget);
 
     // Trang mọi danh mục quay lại mới về Home
@@ -167,10 +161,7 @@ void main() {
     await openPets(tester);
 
     await tapBack(tester);
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
     expect(categoryChip(l10n.listingFilterCategory), findsOneWidget);
 
     await tapBack(tester);
@@ -185,10 +176,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
   });
 
   testWidgets('"All categories" in the picker drops the category filter', (
@@ -216,10 +204,7 @@ void main() {
     await tester.tap(allRow);
     await tester.pumpAndSettle();
 
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
     expect(categoryChip(l10n.listingFilterCategory), findsOneWidget);
   });
 
@@ -233,10 +218,7 @@ void main() {
     expect(pathOf(app), '/categories/pets');
 
     await tapChipClose(tester, petsName);
-    expect(
-      pathOf(app),
-      '/categories/${CategoryDetailState.allCategoriesId}',
-    );
+    expect(pathOf(app), '/categories/${CategoryDetailState.allCategoriesId}');
     // Trang mọi danh mục cũ được giữ (không chồng thêm trang): quay lại là
     // về Home
     await tapBack(tester);

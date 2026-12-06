@@ -1,5 +1,4 @@
 import 'partner_policy.dart';
-import 'package:restore/core/network/media_url.dart';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:equatable/equatable.dart';
@@ -56,7 +55,6 @@ class ListingModel extends Equatable {
   /// Gặp mặt giao dịch tại khu vực của tin
   final bool meetUp;
   final List<String> images;
-  final String? videoUrl;
   final int viewCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -123,7 +121,6 @@ class ListingModel extends Equatable {
     this.multipleUnits = false,
     this.meetUp = true,
     this.images = const [],
-    this.videoUrl,
     this.viewCount = 0,
     this.createdAt,
     this.updatedAt,
@@ -183,10 +180,6 @@ class ListingModel extends Equatable {
       isNegotiable: json['isNegotiable'] as bool? ?? true,
       multipleUnits: json['multipleUnits'] == true,
       meetUp: json['meetUp'] as bool? ?? true,
-      videoUrl: resolveMediaUrl(
-        json['videoUrl'] as String?,
-        apiBaseUrl: apiBaseUrl,
-      ),
       images: [
         for (final image in json['images'] as List? ?? const [])
           '$image'.startsWith('/api/')
@@ -269,7 +262,6 @@ class ListingModel extends Equatable {
     multipleUnits,
     meetUp,
     images,
-    videoUrl,
     viewCount,
     createdAt,
     updatedAt,

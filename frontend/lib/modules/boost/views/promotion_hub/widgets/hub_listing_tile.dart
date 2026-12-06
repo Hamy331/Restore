@@ -111,13 +111,7 @@ class HubListingTile extends StatelessWidget {
                       color: AppColors.error,
                       background: AppColors.errorBg,
                     ),
-                  if (item.autoExtend)
-                    PromotionChip(
-                      label: l.hubAutoExtend,
-                      color: AppColors.info,
-                      background: AppColors.infoBg,
-                    )
-                  else if (expiresAt != null && expiresAt.isAfter(now))
+                  if (expiresAt != null && expiresAt.isAfter(now))
                     PromotionChip(
                       key: expiring
                           ? const ValueKey('hub-chip-expiring')

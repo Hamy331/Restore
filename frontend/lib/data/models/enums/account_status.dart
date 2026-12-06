@@ -1,4 +1,4 @@
-/// Trạng thái tài khoản (AccountStatus) 
+/// Trạng thái tài khoản (AccountStatus)
 enum AccountStatus {
   unverified('UNVERIFIED'),
   active('ACTIVE'),

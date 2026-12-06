@@ -32,7 +32,10 @@ void main() {
   test('draft sends the subcategory only with a category', () {
     const withCategory = WantedAlertDraft(
       keywords: 'xe máy',
-      filter: ListingFilter(categoryId: 'vehicles', subcategoryId: 'motorbikes'),
+      filter: ListingFilter(
+        categoryId: 'vehicles',
+        subcategoryId: 'motorbikes',
+      ),
     );
     expect(withCategory.toJson()['subcategoryId'], 'motorbikes');
 

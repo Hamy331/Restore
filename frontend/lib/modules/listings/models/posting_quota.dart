@@ -36,20 +36,16 @@ class CategoryPostingQuota extends Equatable {
   /// Lý do hết suất miễn phí, null = còn suất
   final PostingQuotaBlock? blockedBy;
 
-  /// Số ngày hiển thị miễn phí của chuyên mục theo gói
+  /// Thời hạn hiển thị ban đầu theo gói Business (mọi chuyên mục)
   final int displayDays;
-
-  /// Thời gian hiển thị tối đa (ngày, tính từ hôm nay)
-  final int maxDisplayDays;
-
-  /// Giá (xu) cho 30 ngày hiển thị thêm, trước khi giảm theo mốc và gói
-  final int dayPackCredits;
 
   /// Giá (xu) mốc 30 ngày thêm, đã giảm theo gói
   final int? extendCredits;
 
   /// Giá (xu) một lần đẩy tin, đã giảm theo gói
   final int? boostCredits;
+
+  /// Mốc gia hạn 15 / 30 ngày của chuyên mục (giá niêm yết và giá xu sau ưu đãi)
   final List<DisplayDayPack> dayPacks;
   final List<String> groupIds;
   final String? groupId;
@@ -74,8 +70,6 @@ class CategoryPostingQuota extends Equatable {
     this.extraCredits,
     this.blockedBy,
     this.displayDays = 60,
-    int? maxDisplayDays,
-    this.dayPackCredits = 0,
     this.extendCredits,
     this.boostCredits,
     this.dayPacks = const [],
@@ -87,7 +81,7 @@ class CategoryPostingQuota extends Equatable {
     this.cycleStartsAt,
     this.cycleEndsAt,
     this.freeAvailable,
-  }) : maxDisplayDays = maxDisplayDays ?? displayDays;
+  });
 
   int get remaining => (limit - used).clamp(0, limit);
 
@@ -110,15 +104,9 @@ class CategoryPostingQuota extends Equatable {
       limit: limit,
       extraCredits: (json['extraCredits'] as num?)?.toInt(),
       displayDays: displayDays,
-      maxDisplayDays:
-          (json['maxDisplayDays'] as num?)?.toInt() ?? displayDays * 2,
-      dayPackCredits: (json['dayPackCredits'] as num?)?.toInt() ?? 0,
       extendCredits: (json['extendCredits'] as num?)?.toInt(),
       boostCredits: (json['boostCredits'] as num?)?.toInt(),
-      dayPacks: [
-        for (final item in json['dayPacks'] as List? ?? const [])
-          DisplayDayPack.fromJson(Map<String, dynamic>.from(item as Map)),
-      ],
+      dayPacks: DisplayPricing.parsePacks(json['dayPacks']),
       groupIds: [for (final id in json['groupIds'] as List? ?? const []) '$id'],
       groupId: json['groupId'] as String?,
       groupName: json['groupName'] as String?,
@@ -142,8 +130,6 @@ class CategoryPostingQuota extends Equatable {
     extraCredits,
     blockedBy,
     displayDays,
-    maxDisplayDays,
-    dayPackCredits,
     extendCredits,
     boostCredits,
     dayPacks,
@@ -420,8 +406,6 @@ class PostingQuota extends Equatable {
       blockedBy: group?.isFull == true ? PostingQuotaBlock.category : null,
       freeAvailable: group?.freeAvailable ?? true,
       displayDays: category.displayDays,
-      maxDisplayDays: category.maxDisplayDays,
-      dayPackCredits: category.dayPackCredits,
       extendCredits: category.extendCredits,
       boostCredits: category.boostCredits,
       dayPacks: category.dayPacks,
@@ -509,8 +493,6 @@ class PostingQuota extends Equatable {
             PostingQuotaBlock.category,
         freeAvailable: false,
         displayDays: category.displayDays,
-        maxDisplayDays: category.maxDisplayDays,
-        dayPackCredits: category.dayPackCredits,
         extendCredits: category.extendCredits,
         boostCredits: category.boostCredits,
         dayPacks: category.dayPacks,

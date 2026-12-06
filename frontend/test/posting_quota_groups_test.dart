@@ -22,12 +22,11 @@ Map<String, dynamic> groupedFixture() => {
       'limit': 55,
       'freeAvailable': false,
       'extraCredits': 19,
-      'displayDays': 30,
-      'maxDisplayDays': 180,
-      'dayPackCredits': 15,
+      'displayDays': 60,
       'dayPacks': [
         {'days': 30, 'vnd': 15000},
-        {'days': 60, 'vnd': 27000, 'discountPercent': 10},
+        {'days': 15, 'vnd': 9000},
+        {'days': 60, 'vnd': 27000},
       ],
     },
   ],
@@ -124,9 +123,9 @@ void main() {
       expect(car.isFull, isFalse);
       expect(car.remaining, 35);
       expect(car.groupName, 'Phụ tùng ô tô');
-      expect(car.displayDays, 30);
-      expect(car.maxDisplayDays, 180);
-      expect(car.dayPacks.last.vnd, 27000);
+      expect(car.displayDays, 60);
+      expect(car.dayPacks.map((pack) => pack.days), [15, 30]);
+      expect(car.dayPacks.last.vnd, 15000);
       expect(car.extraCredits, 19);
       final motorbike = quota.forListing(
         'vehicles',
@@ -173,7 +172,6 @@ void main() {
         'extraCredits': 20,
       });
       expect(category.extraCredits, 20);
-      expect(category.dayPackCredits, 0);
       expect(category.extendCredits, isNull);
       expect(category.dayPacks, isEmpty);
     },
@@ -286,8 +284,10 @@ void main() {
           quota.groupFor('phu-tung-xe', {'part_type': 'motorbike'})?.limit,
           18,
         );
-        expect(quota.forCategory('electronics').dayPacks.last.vnd, 21000);
-        expect(quota.forCategory('pets').dayPacks.last.vnd, 10000);
+        expect(quota.forCategory('electronics').dayPacks.last.vnd, 12000);
+        expect(quota.forCategory('pets').dayPacks.last.vnd, 6000);
+        // Basic giảm 5%: 6.000 → 5.700 xu
+        expect(quota.forCategory('pets').dayPacks.last.credits, 5700);
       },
     );
 

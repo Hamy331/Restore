@@ -172,8 +172,7 @@ void main() {
     );
     final draft = drafts!.items.firstWhere(
       (item) =>
-          item.title == 'Máy giặt LG 9kg' &&
-          item.categoryId == 'electronics',
+          item.title == 'Máy giặt LG 9kg' && item.categoryId == 'electronics',
     );
     await tester.runAsync(() => MockListingsRepository().deleteDraft(draft.id));
     // Chờ thông báo "Đã lưu nháp" tự đóng

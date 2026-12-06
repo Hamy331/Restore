@@ -24,7 +24,10 @@ import 'widgets/draft_card.dart';
 /// Trang Tin nháp: tin đã lưu nháp, vừa sửa trước. Bấm một tin để soạn tiếp
 /// (mở thẳng bước Thông tin sản phẩm, hoặc bước chọn danh mục nếu chưa chọn).
 class ListingDraftsMobileView extends StatefulWidget {
-  const ListingDraftsMobileView({super.key});
+  const ListingDraftsMobileView({super.key, this.openId});
+
+  /// Mở thẳng tin nháp này khi vào trang
+  final String? openId;
 
   @override
   State<ListingDraftsMobileView> createState() =>
@@ -36,6 +39,12 @@ class _ListingDraftsMobileViewState extends State<ListingDraftsMobileView> {
   void initState() {
     super.initState();
     context.read<CreateListingBloc>().add(const DraftsRequested());
+    final openId = widget.openId;
+    if (openId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(openId);
+      });
+    }
   }
 
   void _onBack() {
@@ -46,10 +55,10 @@ class _ListingDraftsMobileViewState extends State<ListingDraftsMobileView> {
     }
   }
 
-  Future<void> _open(ListingModel draft) async {
+  Future<void> _open(String id) async {
     final bloc = context.read<CreateListingBloc>();
     // Đang soạn dở tin khác mà chưa lưu: hỏi lưu trước khi mở tin nháp này
-    if (bloc.state.hasUnsavedChanges && bloc.state.draft.id != draft.id) {
+    if (bloc.state.hasUnsavedChanges && bloc.state.draft.id != id) {
       final action = await showLeaveDraftSheet(context);
       if (action == null || !mounted) return;
       if (action == LeaveDraftAction.save) {
@@ -70,7 +79,7 @@ class _ListingDraftsMobileViewState extends State<ListingDraftsMobileView> {
         }
       }
     }
-    bloc.add(DraftOpened(draft.id));
+    bloc.add(DraftOpened(id));
   }
 
   Future<void> _delete(ListingModel draft) async {
@@ -242,7 +251,7 @@ class _ListingDraftsMobileViewState extends State<ListingDraftsMobileView> {
                 draft: draft,
                 categoryName: _categoryName(context, state, draft.categoryId),
                 isOpening: isOpening,
-                onTap: opening ? null : () => _open(draft),
+                onTap: opening ? null : () => _open(draft.id),
                 onDelete: opening ? null : () => _delete(draft),
               ),
             );

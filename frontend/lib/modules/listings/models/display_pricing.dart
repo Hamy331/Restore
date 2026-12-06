@@ -1,191 +1,97 @@
 import 'package:equatable/equatable.dart';
 
-/// Mốc mua thêm ngày hiển thị (30 / 60 ngày), theo giá của chuyên mục.
+/// Mốc gia hạn hiển thị (thêm 15 / 30 ngày), theo giá của chuyên mục.
+/// [vnd] là giá niêm yết, [credits] là giá xu sau ưu đãi gói (1 xu = 1 đ).
 class DisplayDayPack extends Equatable {
   final int days;
   final int discountPercent;
   final int? vnd;
+  final int? credits;
 
   const DisplayDayPack({
     required this.days,
     this.discountPercent = 0,
     this.vnd,
+    this.credits,
   });
 
   factory DisplayDayPack.fromJson(Map<String, dynamic> json) => DisplayDayPack(
     days: (json['days'] as num).toInt(),
     discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
     vnd: (json['vnd'] as num?)?.toInt(),
+    credits: (json['credits'] as num?)?.toInt(),
   );
 
   @override
-  List<Object?> get props => [days, discountPercent, vnd];
+  List<Object?> get props => [days, discountPercent, vnd, credits];
 }
 
-/// Một mốc gợi ý thay cho số ngày lẻ
-class SuggestedDayPack extends Equatable {
-  final int days;
-  final int credits;
-
-  const SuggestedDayPack({required this.days, required this.credits});
-
-  @override
-  List<Object?> get props => [days, credits];
-}
-
-/// Cách tính giá ngày hiển thị của gói tài khoản, nhận trong
-/// `GET /listings/posting-quota` (trường `display`). Cùng công thức với
-/// backend (display-pricing.ts) để báo giá ngay khi chọn ngày; backend vẫn
-/// tính lại khi đăng / gia hạn.
+/// Thời gian hiển thị theo gói, nhận trong `GET /listings/posting-quota` (trường `display`).
 ///
-/// Giá ngày lẻ dựa trên mốc ngắn nhất. Giá đồng được giảm theo gói trước
-/// khi đổi sang xu và làm tròn lên. Backend vẫn quyết định số tiền thanh toán.
+/// - Thời hạn ban đầu theo gói Business ([displayDays]: Miễn phí / Basic 60, Growing 66, Pro 72 ngày),
+///   mọi chuyên mục; lúc đăng không mua thêm ngày.
+/// - Gia hạn: thêm đúng 15 hoặc 30 ngày, giá theo chuyên mục, giảm theo gói ([extendDiscountPercent]),
+///   làm tròn lên, ít nhất 1 xu. Không giới hạn số lần gia hạn. Backend vẫn tính lại khi gia hạn.
 class DisplayPricing extends Equatable {
+  /// Mốc gia hạn mặc định (khi chuyên mục chưa có bảng mốc riêng)
   final List<DisplayDayPack> packs;
 
-  /// Phần trăm ngày miễn phí, dùng khi dữ liệu chưa được backend tính sẵn.
-  final int freeDaysPercent;
+  /// Thời hạn hiển thị ban đầu theo gói (ngày)
+  final int displayDays;
 
-  /// Giảm giá (%) khi mua thêm ngày
+  /// Giảm giá (%) theo gói Business khi mua thêm ngày
   final int extendDiscountPercent;
-
-  /// Gói được bật tự gia hạn 30 ngày
-  final bool autoExtend;
 
   /// Hẹn ngày bắt đầu xa nhất (tính từ hôm nay)
   final int maxStartDelayDays;
 
-  /// Số ngày mỗi lần tự gia hạn
-  static const int autoExtendDays = 30;
+  /// Các mốc gia hạn hợp lệ
+  static const List<int> packDays = [15, 30];
 
   const DisplayPricing({
-    this.packs = defaultPacks,
-    this.freeDaysPercent = 100,
+    this.packs = const [],
+    this.displayDays = 60,
     this.extendDiscountPercent = 0,
-    this.autoExtend = false,
     this.maxStartDelayDays = 14,
   });
 
-  static const List<DisplayDayPack> defaultPacks = [
-    DisplayDayPack(days: 30),
-    DisplayDayPack(days: 60),
-  ];
-
   factory DisplayPricing.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const DisplayPricing();
-    final packs = [
-      for (final item in json['packs'] as List? ?? const [])
-        if (item['days'] == 30 || item['days'] == 60)
-          DisplayDayPack.fromJson(Map<String, dynamic>.from(item as Map)),
-    ]..sort((a, b) => a.days.compareTo(b.days));
     return DisplayPricing(
-      packs: packs,
-      freeDaysPercent: (json['freeDaysPercent'] as num?)?.toInt() ?? 100,
+      packs: parsePacks(json['packs']),
+      displayDays: (json['displayDays'] as num?)?.toInt() ?? 60,
       extendDiscountPercent:
           (json['extendDiscountPercent'] as num?)?.toInt() ?? 0,
-      autoExtend: json['autoExtend'] == true,
       maxStartDelayDays: (json['maxStartDelayDays'] as num?)?.toInt() ?? 14,
     );
   }
 
-  static int _percent(int value) => value.clamp(0, 100);
+  /// Mốc 15 / 30 ngày từ API, sắp theo số ngày; bỏ mốc khác (app cũ / dữ liệu cũ)
+  static List<DisplayDayPack> parsePacks(Object? value) => [
+    for (final item in value as List? ?? const [])
+      if (packDays.contains(item['days']))
+        DisplayDayPack.fromJson(Map<String, dynamic>.from(item as Map)),
+  ]..sort((a, b) => a.days.compareTo(b.days));
 
-  /// Làm tròn xuống như backend; category.displayDays từ API đã tính sẵn ưu đãi.
-  int freeDaysFor(int baseDays, {required int maxDisplayDays}) =>
-      ((baseDays * freeDaysPercent) ~/ 100).clamp(1, maxDisplayDays);
-
-  List<DisplayDayPack> _packs(List<DisplayDayPack>? categoryPacks) => [
+  /// Mốc có giá của chuyên mục ([categoryPacks]), không có thì dùng mốc mặc định
+  List<DisplayDayPack> packsFor(List<DisplayDayPack>? categoryPacks) => [
     for (final pack
         in categoryPacks == null || categoryPacks.isEmpty
             ? packs
             : categoryPacks)
-      if (pack.days == 30 || pack.days == 60) pack,
+      if (packDays.contains(pack.days) &&
+          ((pack.credits ?? 0) > 0 || (pack.vnd ?? 0) > 0))
+        pack,
   ]..sort((a, b) => a.days.compareTo(b.days));
 
-  DisplayDayPack? packFor(int days, {List<DisplayDayPack>? categoryPacks}) {
-    for (final pack in _packs(categoryPacks)) {
-      if (pack.days == days) return pack;
-    }
-    return null;
-  }
-
-  /// Giá xu cho [days] ngày thêm với giá 30 ngày [dayPackCredits] của chuyên mục
-  int extraDaysCredits(
-    int days,
-    int dayPackCredits, {
-    bool usePack = true,
-    List<DisplayDayPack>? categoryPacks,
-  }) {
-    if (days <= 0) return 0;
-    if (categoryPacks?.isEmpty == true && dayPackCredits <= 0) return 0;
-    final prices = _packs(
-      categoryPacks,
-    ).where((pack) => pack.vnd != null && pack.vnd! > 0).toList();
-    if (prices.isNotEmpty) {
-      final exact = usePack ? packFor(days, categoryPacks: prices) : null;
-      final keep = 100 - _percent(extendDiscountPercent);
-      final numerator = exact != null
-          ? exact.vnd! * keep
-          : prices.first.vnd! * days * keep;
-      final denominator = exact != null ? 100000 : prices.first.days * 100000;
-      final credits = (numerator + denominator - 1) ~/ denominator;
+  /// Giá xu để thêm [days] ngày; null khi không phải mốc 15 / 30 hoặc chưa có giá
+  int? creditsFor(int days, {List<DisplayDayPack>? categoryPacks}) {
+    for (final pack in packsFor(categoryPacks)) {
+      if (pack.days != days) continue;
+      if (pack.credits case final credits? when credits > 0) return credits;
+      final keep = 100 - extendDiscountPercent.clamp(0, 100);
+      final credits = (pack.vnd! * keep + 99) ~/ 100;
       return credits < 1 ? 1 : credits;
-    }
-    if (dayPackCredits <= 0) return 0;
-    final pack = usePack
-        ? packFor(days, categoryPacks: categoryPacks)?.discountPercent ?? 0
-        : 0;
-    // Tương thích API cũ chỉ gửi giá xu và phần trăm giảm của từng mốc.
-    final numerator =
-        days *
-        dayPackCredits *
-        (100 - _percent(pack)) *
-        (100 - _percent(extendDiscountPercent));
-    final credits = (numerator + 299999) ~/ 300000;
-    return credits < 1 ? 1 : credits;
-  }
-
-  /// Số xu tiết kiệm khi [days] đúng một mốc (0 nếu không phải mốc)
-  int packSaving(
-    int days,
-    int dayPackCredits, {
-    List<DisplayDayPack>? categoryPacks,
-  }) {
-    if (packFor(days, categoryPacks: categoryPacks) == null) return 0;
-    return extraDaysCredits(
-          days,
-          dayPackCredits,
-          usePack: false,
-          categoryPacks: categoryPacks,
-        ) -
-        extraDaysCredits(days, dayPackCredits, categoryPacks: categoryPacks);
-  }
-
-  /// Mốc nhỏ nhất dài hơn [days], không quá [maxDays], mà giá không cao hơn
-  SuggestedDayPack? suggestedPack(
-    int days,
-    int maxDays,
-    int dayPackCredits, {
-    List<DisplayDayPack>? categoryPacks,
-  }) {
-    if (days <= 0 || packFor(days, categoryPacks: categoryPacks) != null) {
-      return null;
-    }
-    final price = extraDaysCredits(
-      days,
-      dayPackCredits,
-      categoryPacks: categoryPacks,
-    );
-    for (final pack in _packs(categoryPacks)) {
-      if (pack.days <= days || pack.days > maxDays) continue;
-      final credits = extraDaysCredits(
-        pack.days,
-        dayPackCredits,
-        categoryPacks: categoryPacks,
-      );
-      if (credits <= price) {
-        return SuggestedDayPack(days: pack.days, credits: credits);
-      }
     }
     return null;
   }
@@ -193,9 +99,8 @@ class DisplayPricing extends Equatable {
   @override
   List<Object?> get props => [
     packs,
-    freeDaysPercent,
+    displayDays,
     extendDiscountPercent,
-    autoExtend,
     maxStartDelayDays,
   ];
 }

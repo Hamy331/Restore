@@ -1,18 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'video_local_controller.dart'
     if (dart.library.io) 'video_local_controller_io.dart';
 
-class ListingVideoException implements Exception {
-  const ListingVideoException(this.code);
+class FeedVideoException implements Exception {
+  const FeedVideoException(this.code);
   final String code;
 }
 
-/// App kiểm tra sớm để tránh tải file quá lớn; backend đọc lại file độc lập.
-class ListingVideoService {
-  ListingVideoService({
+/// Video bài Bảng tin (mọi tài khoản đăng bài được): app kiểm tra sớm để tránh tải file quá lớn;
+/// backend đọc lại file độc lập.
+class FeedVideoService {
+  FeedVideoService({
     Dio? dio,
     ImagePicker? picker,
     Future<Duration> Function(XFile)? duration,
@@ -35,12 +35,6 @@ class ListingVideoService {
     }
   }
 
-  Future<bool> canAttach() async {
-    if (AppEnvironment.useMockData) return true;
-    final data = (await _dio.get('/users/me')).data['data'];
-    return data['professional']?['active'] == true;
-  }
-
   Future<XFile?> pick() =>
       _picker.pickVideo(source: ImageSource.gallery, maxDuration: maxDuration);
 
@@ -50,11 +44,11 @@ class ListingVideoService {
     ProgressCallback? onProgress,
   }) async {
     if (await file.length() > maxBytes) {
-      throw const ListingVideoException('VIDEO_TOO_LARGE');
+      throw const FeedVideoException('VIDEO_TOO_LARGE');
     }
     final duration = await _duration(file);
     if (duration <= Duration.zero || duration > maxDuration) {
-      throw const ListingVideoException('VIDEO_TOO_LONG');
+      throw const FeedVideoException('VIDEO_TOO_LONG');
     }
     final bytes = await file.readAsBytes();
     final response = await _dio.post(

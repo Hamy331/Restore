@@ -10,6 +10,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/app_local_image.dart';
 import '../../../../feeds/widgets/feed_shared.dart';
 import '../../../../listings/models/create_listing_step.dart';
+import '../../../../listings/views/listing_drafts/listing_drafts_view.dart';
 import '../../../bloc/account_listings/account_listings_cubit.dart';
 import '../../../bloc/account_listings/account_listings_state.dart';
 import '../../../models/account_listing.dart';
@@ -82,6 +83,8 @@ class _ListingTabs extends StatelessWidget {
                 AccountListingStatus.visible => l.accTabVisible,
                 AccountListingStatus.pending => l.accTabPending,
                 AccountListingStatus.hidden => l.accTabHidden,
+                AccountListingStatus.expired => l.accTabExpired,
+                AccountListingStatus.draft => l.accTabDraft,
                 AccountListingStatus.sold => l.accTabSold,
               }(state.count(status)),
             ),
@@ -106,7 +109,7 @@ class _Tab extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 2),
               child: FittedBox(
                 child: Text(
                   label,
@@ -148,6 +151,8 @@ class _EmptyListings extends StatelessWidget {
               AccountListingStatus.visible => l.accEmptyVisible,
               AccountListingStatus.pending => l.accEmptyPending,
               AccountListingStatus.hidden => l.accEmptyHidden,
+              AccountListingStatus.expired => l.accEmptyExpired,
+              AccountListingStatus.draft => l.accEmptyDraft,
               AccountListingStatus.sold => l.accEmptySold,
             },
             textAlign: TextAlign.center,
@@ -176,7 +181,12 @@ class _ListingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final isHidden = item.status == AccountListingStatus.hidden;
+    if (item.status == AccountListingStatus.draft) {
+      return _DraftRow(item: item);
+    }
+    final isHidden =
+        item.status == AccountListingStatus.hidden ||
+        item.status == AccountListingStatus.expired;
     final now = DateTime.now();
     final expired = item.isExpiredAt(now);
     final daysLeft = item.daysLeftAt(now);
@@ -361,6 +371,102 @@ class _ListingRow extends StatelessWidget {
               ],
             ),
           ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+}
+
+/// Tin nháp: bấm để soạn tiếp ở luồng đăng tin
+class _DraftRow extends StatelessWidget {
+  const _DraftRow({required this.item});
+  final AccountListing item;
+
+  Future<void> _open(BuildContext context) async {
+    final cubit = context.read<AccountListingsCubit>();
+    await context.push(ListingDraftsView.location(open: item.id));
+    if (!cubit.isClosed) await cubit.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final title = item.title.trim();
+    return Column(
+      children: [
+        const Divider(height: 1, color: AppColors.border),
+        const SizedBox(height: 14),
+        InkWell(
+          key: ValueKey('account-draft-${item.id}'),
+          onTap: () => _open(context),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: AppLocalImage(
+                  path: item.image,
+                  width: 78,
+                  height: 79,
+                  cacheWidth: 160,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isEmpty ? l.draftUntitled : title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: profileFontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    if (item.price > 0) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        CurrencyFormatter.formatVnd(
+                          item.price,
+                          locale: l.localeName,
+                        ),
+                        style: const TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                    if (item.category.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        item.category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _RowAction(
+          l.accContinueDraft,
+          icon: AppIcons.edit,
+          filled: true,
+          onTap: () => _open(context),
+        ),
         const SizedBox(height: 12),
       ],
     );

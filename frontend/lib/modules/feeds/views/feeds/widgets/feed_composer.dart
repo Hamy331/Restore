@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../services/media_picker_service.dart';
 import '../../../../../shared/widgets/app_local_image.dart';
 import '../../../bloc/feeds/feeds_cubit.dart';
+import '../../../services/feed_video_service.dart';
 import '../../../widgets/feed_shared.dart';
 import '../../../widgets/feed_professional_invitation.dart';
 
@@ -38,6 +40,9 @@ class _Composer extends StatefulWidget {
 class _ComposerState extends State<_Composer> {
   final text = TextEditingController();
   String? image;
+
+  /// Video chọn từ thư viện (tải lên khi bấm Đăng); bài có ảnh hoặc video, không cả hai
+  XFile? video;
   bool picking = false, submitted = false;
   @override
   void dispose() {
@@ -52,7 +57,12 @@ class _ComposerState extends State<_Composer> {
         source: source,
         limit: 1,
       );
-      if (mounted && images.isNotEmpty) setState(() => image = images.first);
+      if (mounted && images.isNotEmpty) {
+        setState(() {
+          image = images.first;
+          video = null;
+        });
+      }
     } catch (_) {
       if (mounted) {
         feedNotice(context, AppLocalizations.of(context)!.feedPhotoError);
@@ -62,25 +72,50 @@ class _ComposerState extends State<_Composer> {
     }
   }
 
+  Future<void> pickVideo() async {
+    setState(() => picking = true);
+    try {
+      final file = await FeedVideoService().pick();
+      if (mounted && file != null) {
+        setState(() {
+          video = file;
+          image = null;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        feedNotice(context, AppLocalizations.of(context)!.feedVideoPickError);
+      }
+    } finally {
+      if (mounted) setState(() => picking = false);
+    }
+  }
+
   Future<void> submit() async {
     final l = AppLocalizations.of(context)!;
     setState(() => submitted = true);
-    final success = await widget.cubit.publish(text.text, image);
+    final success = await widget.cubit.publish(text.text, image, video: video);
     if (!mounted) return;
     if (success) {
       Navigator.pop(context);
     } else {
       setState(() => submitted = false);
-      feedNotice(
-        context,
-        text.text.trim().isEmpty && image == null
-            ? l.feedRequired
-            : l.feedPublishError,
-      );
+      final limit = widget.cubit.state.me?.feedDailyLimit;
+      feedNotice(context, switch (widget.cubit.publishError) {
+        'FEED_DAILY_LIMIT' => l.feedDailyLimit(limit ?? 1),
+        'VIDEO_TOO_LARGE' => l.feedVideoTooLarge,
+        'VIDEO_TOO_LONG' => l.feedVideoTooLong,
+        'INVALID_VIDEO' => l.feedVideoUploadError,
+        'NETWORK' => l.feedVideoNetworkError,
+        _ when text.text.trim().isEmpty && image == null && video == null =>
+          l.feedRequired,
+        _ => l.feedPublishError,
+      });
     }
   }
 
-  bool get dirty => text.text.trim().isNotEmpty || image != null;
+  bool get dirty =>
+      text.text.trim().isNotEmpty || image != null || video != null;
 
   Future<void> confirmDiscard() async {
     final l = AppLocalizations.of(context)!;
@@ -112,7 +147,7 @@ class _ComposerState extends State<_Composer> {
     final canPost =
         !submitted &&
         !picking &&
-        (text.text.trim().isNotEmpty || image != null);
+        (text.text.trim().isNotEmpty || image != null || video != null);
     // Navigator.pop khi đăng thành công không đi qua PopScope; nút đóng và
     // nút back của hệ thống thì có, nên hỏi trước khi bỏ nội dung đã nhập.
     return PopScope(
@@ -194,6 +229,16 @@ class _ComposerState extends State<_Composer> {
                       focusedBorder: InputBorder.none,
                     ),
                   ),
+                  if (widget.cubit.state.me?.feedDailyLimit case final limit?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(l.feedDailyQuota(limit), style: small),
+                    ),
+                  if (video != null)
+                    _SelectedVideo(
+                      name: video!.name,
+                      onRemove: () => setState(() => video = null),
+                    ),
                   if (image != null)
                     Stack(
                       children: [
@@ -235,6 +280,11 @@ class _ComposerState extends State<_Composer> {
                     icon: const Icon(AppIcons.camera),
                     onPressed: picking ? null : () => pick(MediaSource.camera),
                   ),
+                  IconButton(
+                    tooltip: l.feedVideoAdd,
+                    icon: const Icon(AppIcons.video),
+                    onPressed: picking ? null : pickVideo,
+                  ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -252,6 +302,57 @@ class _ComposerState extends State<_Composer> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Video đã chọn (chưa tải lên): tên file, giới hạn và nút bỏ
+class _SelectedVideo extends StatelessWidget {
+  const _SelectedVideo({required this.name, required this.onRemove});
+  final String name;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(AppIcons.video, size: 28, color: AppColors.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.feedVideoSelected,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Text(
+                  l.feedVideoLimits,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l.feedVideoRemove,
+            icon: const Icon(AppIcons.close, size: 18),
+            onPressed: onRemove,
+          ),
+        ],
       ),
     );
   }

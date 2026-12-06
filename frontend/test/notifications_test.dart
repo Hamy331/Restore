@@ -67,30 +67,33 @@ void main() {
     );
   });
 
-  test('revoked partner status reads differently from a declined application', () {
-    NotificationModel partner({required bool revoked}) =>
-        NotificationModel.fromJson({
-          'id': revoked ? 'n-revoke' : 'n-reject',
-          'type': 'PARTNER_REJECTED',
-          'title': 'server',
-          'body': 'server',
-          'data': {'reason': 'Vi phạm cam kết', 'revoked': revoked},
-          'createdAt': '2026-12-04T10:00:00.000Z',
-        });
-    final l = AppLocalizationsEn();
-    expect(
-      NotificationPresenter.title(l, partner(revoked: true)),
-      'Partner status revoked',
-    );
-    expect(
-      NotificationPresenter.title(l, partner(revoked: false)),
-      'Partner application declined',
-    );
-    expect(
-      NotificationPresenter.body(l, partner(revoked: true)),
-      contains('Vi phạm cam kết'),
-    );
-  });
+  test(
+    'revoked partner status reads differently from a declined application',
+    () {
+      NotificationModel partner({required bool revoked}) =>
+          NotificationModel.fromJson({
+            'id': revoked ? 'n-revoke' : 'n-reject',
+            'type': 'PARTNER_REJECTED',
+            'title': 'server',
+            'body': 'server',
+            'data': {'reason': 'Vi phạm cam kết', 'revoked': revoked},
+            'createdAt': '2026-12-04T10:00:00.000Z',
+          });
+      final l = AppLocalizationsEn();
+      expect(
+        NotificationPresenter.title(l, partner(revoked: true)),
+        'Partner status revoked',
+      );
+      expect(
+        NotificationPresenter.title(l, partner(revoked: false)),
+        'Partner application declined',
+      );
+      expect(
+        NotificationPresenter.body(l, partner(revoked: true)),
+        contains('Vi phạm cam kết'),
+      );
+    },
+  );
 
   test('1.7 scheduled listing published is localized', () {
     final item = NotificationModel.fromJson({
@@ -231,8 +234,17 @@ void main() {
       'Đơn Spotlight 3 ngày cho tin "Tủ sách" không được xác nhận. '
       'Lý do: Chưa nhận được thanh toán',
     );
-    expect(NotificationPresenter.title(en, item('PARTNER_APPROVED', {})), en.notifPartnerApprovedTitle);
-    expect(NotificationPresenter.body(vi, item('PARTNER_REJECTED', {'reason': 'Thiếu giấy tờ'})), contains('Thiếu giấy tờ'));
+    expect(
+      NotificationPresenter.title(en, item('PARTNER_APPROVED', {})),
+      en.notifPartnerApprovedTitle,
+    );
+    expect(
+      NotificationPresenter.body(
+        vi,
+        item('PARTNER_REJECTED', {'reason': 'Thiếu giấy tờ'}),
+      ),
+      contains('Thiếu giấy tờ'),
+    );
     final endsAt = DateTime(2026, 12, 18, 12).toUtc().toIso8601String();
     expect(
       NotificationPresenter.body(

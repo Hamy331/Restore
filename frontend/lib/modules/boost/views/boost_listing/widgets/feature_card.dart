@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../professional/views/professional/professional_view.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -24,7 +22,6 @@ class FeatureCard extends StatelessWidget {
     required this.onSelect,
     required this.onBuy,
     this.loading = false,
-    this.onProfessionalReturn,
   });
 
   final ListingPromotion promotion;
@@ -38,36 +35,12 @@ class FeatureCard extends StatelessWidget {
   final String? selectedPackageId;
   final ValueChanged<String> onSelect;
   final VoidCallback onBuy;
-  final Future<void> Function()? onProfessionalReturn;
 
   static const _title = 'Spotlight';
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    if (!promotion.featureProfessional) {
-      return PromotionSection(
-        key: const ValueKey('promo-feature-card'),
-        icon: AppIcons.hot,
-        title: _title,
-        // Xếp dọc: nhãn nút "Tài khoản chuyên nghiệp" dài, đặt cạnh câu thì tràn ở màn hẹp
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.spotlightProfessionalRequired, style: _subtitle),
-            TextButton(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      await context.push(ProfessionalView.path);
-                      await onProfessionalReturn?.call();
-                    },
-              child: Text(l.professionalTitle),
-            ),
-          ],
-        ),
-      );
-    }
     final until = promotion.featureRunningUntil;
     final running = until != null && until.isAfter(now);
     final options = promotion.featureOptions;

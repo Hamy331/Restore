@@ -29,9 +29,6 @@ abstract class AccountListingsRepository {
   /// Bỏ bản sửa đang chờ duyệt / bị từ chối, tin giữ bản đang hiển thị
   Future<void> discardEdit(String id);
 
-  /// Bật/tắt tự gia hạn ([AccountListingActionException] khi gói không có)
-  Future<void> setAutoExtend(String id, bool enabled);
-
   /// Hạn mức đăng tin (giá xu, số ngày hiển thị, số xu trong ví)
   Future<PostingQuota> postingQuota();
 
@@ -109,10 +106,6 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
 
   @override
   Future<void> discardEdit(String id) => _repository.discardEdit(id);
-
-  @override
-  Future<void> setAutoExtend(String id, bool enabled) =>
-      _conflicts(() => _repository.setAutoExtend(id, enabled));
 
   @override
   Future<PostingQuota> postingQuota() => _quotaRepository.getQuota();

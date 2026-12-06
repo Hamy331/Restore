@@ -106,7 +106,7 @@
   "settingsLanguage": "Ngôn ngữ ứng dụng",
   "settingsLanguageHint": "Chọn ngôn ngữ giao diện. Bài viết người dùng giữ nguyên ngôn ngữ gốc.",
   "settingsLanguageError": "Không lưu được lựa chọn ngôn ngữ.",
-  "feedRequired": "Thêm nội dung hoặc ảnh trước khi đăng.",
+  "feedRequired": "Thêm nội dung, ảnh hoặc video trước khi đăng.",
   "feedDelete": "Xóa bài viết",
   "feedDeleteConfirm": "Xóa bài viết này? Không thể hoàn tác.",
   "feedDeleted": "Đã xóa bài viết",
@@ -1132,7 +1132,7 @@
   "creditTxnAdjust": "Điều chỉnh",
   "creditTxnOrder": "Đơn {code}",
   "creditTopupTitle": "Chọn gói nạp",
-  "creditRate": "1 xu = 1.000 đ. Gói lớn được tặng thêm xu.",
+  "creditRate": "1 xu = 1 đ: nạp 20.000 đ được 20.000 xu.",
   "creditPopular": "Phổ biến",
   "creditBonusTag": "tặng {amount} xu",
   "creditNoBonus": "Không kèm tặng",
@@ -1203,7 +1203,8 @@
   "@postingPayTitle": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1211,7 +1212,8 @@
   "@postingPayBalance": {
     "placeholders": {
       "available": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1220,7 +1222,8 @@
   "@postingPayMissing": {
     "placeholders": {
       "missing": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1228,7 +1231,8 @@
   "@postingPayContinue": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1236,7 +1240,8 @@
   "@postingPayPublish": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1246,7 +1251,8 @@
   "@postingQuotaPaidHint": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1257,7 +1263,8 @@
   "@accExtendPay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1265,7 +1272,8 @@
   "@postingPayReactivate": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1287,7 +1295,8 @@
   "@postingPayReactivateTitle": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1308,7 +1317,8 @@
   "@boostPayNote": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1325,7 +1335,8 @@
   "@boostPay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1364,7 +1375,8 @@
   "@plansCredits": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1372,7 +1384,8 @@
   "@plansPay": {
     "placeholders": {
       "amount": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1403,7 +1416,8 @@
   "@featurePay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1475,16 +1489,7 @@
   "displayDaysStart": "Bắt đầu",
   "displayDaysEnd": "Kết thúc",
   "displayDaysToday": "Hôm nay, khi tin được duyệt",
-  "displayDaysCount": "Số ngày hiển thị",
-  "displayDaysExtraCount": "Số ngày thêm",
-  "displayDaysIncluded": "Gồm {free} ngày miễn phí của chuyên mục",
-  "@displayDaysIncluded": {
-    "placeholders": {
-      "free": {
-        "type": "int"
-      }
-    }
-  },
+  "displayDaysIncluded": "Gói của bạn hiển thị tin {free} ngày, mọi chuyên mục.",
   "displayDaysExtraPrice": "Thêm {days} ngày: {credits} xu",
   "@displayDaysExtraPrice": {
     "placeholders": {
@@ -1492,44 +1497,15 @@
         "type": "int"
       },
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "displayDaysNoCharge": "Miễn phí",
-  "displayDaysPackSave": "Giá theo mốc {days} ngày, tiết kiệm {credits} xu",
-  "@displayDaysPackSave": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "displayDaysSuggest": "Lấy {days} ngày chỉ {credits} xu",
-  "@displayDaysSuggest": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "displayDaysMax": "Chuyên mục này hiển thị tối đa {days} ngày.",
-  "@displayDaysMax": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "displayDaysPayNote": "Xu được giữ khi gửi tin, trừ khi tin được duyệt, hoàn lại nếu bị từ chối.",
   "displayDaysDone": "Xong",
-  "displayDaysCardHint": "Chạm để đổi ngày bắt đầu hoặc thêm ngày",
+  "displayDaysCardHint": "Chạm để hẹn ngày bắt đầu",
   "displayDaysScheduled": "Hẹn hiện từ {date}",
   "@displayDaysScheduled": {
     "placeholders": {
@@ -1554,34 +1530,7 @@
       }
     }
   },
-  "extendAddable": "Thêm được tối đa {days} ngày nữa",
-  "@extendAddable": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "extendLimitReached": "Tin đã hiển thị tối đa {days} ngày, chưa gia hạn thêm được.",
-  "@extendLimitReached": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "extendChargeNote": "Xu bị trừ ngay, không cần duyệt lại.",
-  "autoExtendTitle": "Tự gia hạn 30 ngày",
-  "autoExtendBody": "Khi tin còn dưới 1 ngày, tự trừ {credits} xu nếu ví đủ.",
-  "@autoExtendBody": {
-    "placeholders": {
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "autoExtendOn": "Đã bật tự gia hạn",
-  "autoExtendOff": "Đã tắt tự gia hạn",
   "accExtendedDays": "Đã gia hạn thêm {days} ngày",
   "@accExtendedDays": {
     "placeholders": {
@@ -1596,7 +1545,8 @@
   "@displayDaysShortBody": {
     "placeholders": {
       "missing": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1643,7 +1593,8 @@
   "@promoBalanceAfter": {
     "placeholders": {
       "left": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1715,7 +1666,6 @@
       }
     }
   },
-  "hubAutoExtend": "Tự gia hạn",
   "hubDetails": "Chi tiết",
   "hubEmptyRunning": "Chưa có tin nào đang được đẩy hoặc ở Spotlight.",
   "hubEmptyExpiring": "Không có tin nào hết hạn trong 7 ngày tới.",
@@ -1776,7 +1726,24 @@
   "spEmptyBody": "Thuê poster đầu tiên để quảng bá chương trình của bạn trên trang chủ.",
   "spEmptyFilter": "Không có poster nào ở mục này.",
   "spDates": "{start} – {end} · {days} ngày · {price} xu",
-  "@spDates": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}, "price": {"type": "int"}}},
+  "@spDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "spOpensListing": "Bấm vào mở tin: {title}",
   "@spOpensListing": {
     "placeholders": {
@@ -1806,7 +1773,7 @@
   "spStopBody": "Poster ngừng hiện ngay, không chạy lại được và không hoàn xu.",
   "spCancelTitle": "Hủy poster chưa chạy?",
   "spCancelBody": "Poster chưa chạy nên bạn được hoàn đủ {price} xu và nhả chỗ trang chủ.",
-  "@spCancelBody": {"placeholders": {"price": {"type": "int"}}},
+  "@spCancelBody": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spConfirmStop": "Dừng poster",
   "spConfirmCancel": "Hủy poster",
   "spKeep": "Giữ lại",
@@ -2016,14 +1983,14 @@
   "notifTopupSuccessBody": "Bạn đã nhận {amount} Xu.",
   "@notifTopupSuccessBody": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifTopupSuccessBonusBody": "Bạn đã nhận {amount} Xu (tặng thêm {bonus} Xu).",
   "@notifTopupSuccessBonusBody": {
     "placeholders": {
-      "amount": {"type": "int"},
-      "bonus": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"},
+      "bonus": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifTopupFailedTitle": "Nạp Xu không thành công",
@@ -2037,14 +2004,14 @@
   "notifRefundBody": "{amount} Xu đã được hoàn vào ví.",
   "@notifRefundBody": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifBonusExpiringTitle": "Xu tặng sắp hết hạn",
   "notifBonusExpiringBody": "{amount} Xu tặng sẽ hết hạn sau {days} ngày.",
   "@notifBonusExpiringBody": {
     "placeholders": {
-      "amount": {"type": "int"},
+      "amount": {"type": "int", "format": "decimalPattern"},
       "days": {"type": "int"}
     }
   },
@@ -2099,7 +2066,7 @@
     "placeholders": {
       "title": {"type": "String"},
       "days": {"type": "int"},
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifAutoExtendFailedTitle": "Không đủ Xu để tự gia hạn",
@@ -2127,7 +2094,7 @@
   "notifRefundIncluded": "Đã hoàn {amount} Xu vào ví.",
   "@notifRefundIncluded": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifOrderRejectedTitle": "Đơn bị từ chối",
@@ -2646,11 +2613,10 @@
   "professionalPaymentError": "Chưa thanh toán được. Vui lòng thử lại.",
   "professionalInvalidMonths": "Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.",
   "professionalPaymentDone": "Bạn đã có tài khoản chuyên nghiệp",
-  "professionalBusinessSeparate": "Gói Business có thời hạn riêng với tài khoản chuyên nghiệp.",
+  "professionalBusinessSeparate": "Gói Business có thời hạn riêng với tài khoản chuyên nghiệp. Người bán chuyên nghiệp được giảm 7% khi mua gói Business, Đối tác được giảm 10%.",
   "professionalQuoteRetry": "Tải lại báo giá",
   "bumpDuration": "Bump {hours} giờ",
   "spotlightExtendDays": "Gia hạn thêm {days} ngày",
-  "spotlightProfessionalRequired": "Spotlight dành cho tài khoản chuyên nghiệp còn hạn.",
   "@bumpDuration": {
     "placeholders": {
       "hours": {
@@ -2749,21 +2715,6 @@
       }
     }
   },
-  "listingVideoTitle": "Video sản phẩm",
-  "listingVideoLimits": "1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM",
-  "listingVideoCancel": "Huỷ",
-  "listingVideoRetry": "Thử lại",
-  "listingVideoProfessional": "Chuyển sang tài khoản chuyên nghiệp để thêm video vào tin đăng.",
-  "listingVideoUpgrade": "Nâng cấp",
-  "listingVideoNetworkError": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
-  "listingVideoAdd": "Thêm video",
-  "listingVideoRemove": "Xoá video khỏi tin",
-  "listingVideoPlay": "Phát video",
-  "listingVideoPause": "Tạm dừng video",
-  "listingVideoUnavailable": "Không phát được video. Thử lại",
-  "listingVideoTooLarge": "Video tối đa 100 MB.",
-  "listingVideoTooLong": "Video phải có thời lượng tối đa 60 giây.",
-  "listingVideoUploadError": "Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.",
   "spDisabled": "Tính năng thuê poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.",
   "aiComposeButton": "Soạn bằng AI",
   "aiComposeLoading": "AI đang xem ảnh…",
@@ -2835,11 +2786,22 @@
   "@spProfessionalUntil": {"placeholders": {"date": {"type": "String"}}},
   "spOpensProfile": "Bấm vào mở trang cá nhân của bạn",
   "spRefunded": "Đã hủy poster và hoàn {price} xu",
-  "@spRefunded": {"placeholders": {"price": {"type": "int"}}},
+  "@spRefunded": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spOpenProfile": "Mở trang cá nhân",
   "spPackage": "Gói thuê",
   "spPackagePrice": "{days} ngày · {price} xu",
-  "@spPackagePrice": {"placeholders": {"days": {"type": "int"}, "price": {"type": "int"}}},
+  "@spPackagePrice": {
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "spScheduleLocked": "{start} – {end} · {days} ngày. Lịch và gói đã giữ chỗ nên không đổi được; muốn đổi, hãy hủy (hoàn xu) rồi thuê lại.",
   "@spScheduleLocked": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}}},
   "spSlotFree": "Còn chỗ trên banner trang chủ cho lịch này.",
@@ -2849,7 +2811,7 @@
   "spEditPendingNote": "Poster đang chờ duyệt: bạn sửa được ảnh, tên và nơi mở. Lịch chạy và gói giữ nguyên.",
   "spSave": "Lưu thay đổi",
   "spSubmitPaid": "Gửi duyệt · {price} xu",
-  "@spSubmitPaid": {"placeholders": {"price": {"type": "int"}}},
+  "@spSubmitPaid": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spErrActive": "Bạn đã có đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc hủy một poster.",
   "spErrAfterProfessional": "Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ({date}). Hãy gia hạn tài khoản chuyên nghiệp hoặc chọn gói ngắn hơn.",
   "@spErrAfterProfessional": {"placeholders": {"date": {"type": "String"}}},
@@ -2857,7 +2819,7 @@
   "spErrCredits": "Không đủ xu để thuê poster này. Hãy nạp thêm xu.",
   "sponsoredLabel": "Tài trợ",
   "partnerProgramTitle": "Đối tác RoundStore",
-  "partnerIntro": "Đối tác RoundStore là tài khoản chuyên nghiệp đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.",
+  "partnerIntro": "Đối tác RoundStore là tài khoản chuyên nghiệp có gói Business (Basic trở lên), đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.",
   "partnerBenefitBadge": "Nhãn \"Đối tác\" trên tin và trang cá nhân",
   "partnerBenefitPolicy": "Chính sách bảo hành, đổi trả hiện trên mọi tin",
   "partnerBenefitDirectory": "Có mặt trong mục Đối Tác RoundStore",
@@ -2872,12 +2834,11 @@
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Đã gửi ngày {date}. Bạn vẫn sửa được chính sách trong lúc chờ.",
   "@partnerPendingBody": {"placeholders": {"date": {"type": "String"}}},
-  "partnerSuspendedBody": "Tài khoản chuyên nghiệp đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn tài khoản chuyên nghiệp trước {date} để hiện lại, quá hạn phải gửi lại hồ sơ.",
-  "@partnerSuspendedBody": {"placeholders": {"date": {"type": "String"}}},
+  "partnerSuspendedBody": "Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn trước {date} để hiện lại, quá hạn phải gửi lại hồ sơ.",
   "partnerRejectedBody": "Lý do: {note}\nHãy sửa lại thông tin rồi gửi lại hồ sơ.",
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Hãy sửa lại thông tin rồi gửi lại hồ sơ.",
-  "partnerExpiredBody": "Tài khoản chuyên nghiệp hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.",
+  "partnerExpiredBody": "Tài khoản chuyên nghiệp hoặc gói Business hết hạn quá 14 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.",
   "partnerNeedsProfessionalTitle": "Cần tài khoản chuyên nghiệp",
   "partnerNeedsProfessionalBody": "Chỉ tài khoản chuyên nghiệp còn hạn mới đăng ký được Đối tác RoundStore.",
   "partnerApplicationTitle": "Hồ sơ Đối tác",
@@ -2902,7 +2863,7 @@
   "partnerPolicySave": "Lưu chính sách",
   "partnerPolicySaved": "Đã lưu chính sách, áp dụng ngay cho mọi tin.",
   "partnerTermsTitle": "Cam kết Đối tác RoundStore",
-  "partnerTerms": "• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành, đổi trả đúng chính sách đã chọn.\n• Phối hợp với RoundStore khi người mua khiếu nại.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ tài khoản chuyên nghiệp còn hạn; quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.",
+  "partnerTerms": "• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành, đổi trả đúng chính sách đã chọn.\n• Phối hợp với RoundStore khi người mua khiếu nại.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ tài khoản chuyên nghiệp và gói Business (Basic trở lên) còn hạn; quá 14 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.",
   "partnerAgree": "Tôi đồng ý các cam kết Đối tác RoundStore",
   "partnerTermsRequired": "Hãy đồng ý cam kết trước khi gửi.",
   "partnerSubmit": "Gửi hồ sơ",
@@ -3002,13 +2963,7 @@
   "plansCompareSubtitle": "So sánh quyền lợi giữa các gói",
   "plansRowQuota": "Lượt đăng theo nhóm mặt hàng",
   "plansRowDrafts": "Số tin nháp",
-  "plansRowExtraListing": "Giảm giá đăng thêm tin",
-  "plansRowBump": "Giảm giá Bump",
-  "plansRowSpotlight": "Giảm giá Spotlight",
-  "plansRowSpotlightNote": "Cần tài khoản chuyên nghiệp còn hạn",
   "plansRowDisplayDays": "Số ngày hiển thị tin",
-  "plansDisplayStandard": "Tiêu chuẩn",
-  "plansRowExtend": "Giảm giá gia hạn hiển thị",
   "plansRowPriceMonth": "Giá theo tháng",
   "plansRowPriceYear": "Giá theo năm",
   "promoPlaceHint": "Đẩy tin để lên trang đầu và bán nhanh hơn",
@@ -3146,9 +3101,9 @@
   "professionalPerkInsightsTitle": "Hiểu người mua rõ hơn",
   "professionalPerkInsightsBody": "Mục Thống kê cho xem lượt xem theo ngày, tin được xem nhiều và từ khoá người mua đang tìm trên RoundStore.",
   "professionalPerkReachTitle": "Thêm cách tiếp cận người mua",
-  "professionalPerkReachBody": "Đăng bài lên Bảng tin, thêm video vào tin đăng và chạy Spotlight cho tin nổi bật.",
+  "professionalPerkReachBody": "Đăng 3 bài Bảng tin mỗi ngày (ảnh hoặc video) thay vì 1 bài.",
   "professionalPerkPartnerTitle": "Mở đường lên Đối tác RoundStore",
-  "professionalPerkPartnerBody": "Gửi giấy phép kinh doanh và mã số thuế để được duyệt làm Đối tác.",
+  "professionalPerkPartnerBody": "Mua gói Business (Basic trở lên), gửi giấy phép kinh doanh và mã số thuế để được duyệt làm Đối tác.",
   "professionalPriceLine": "{price}/tháng · trả trước từ {min} tháng",
   "@professionalPriceLine": {"placeholders": {"price": {"type": "String"}, "min": {"type": "int"}}},
   "professionalPriceNote": "Thanh toán bằng xu. Có hiệu lực ngay, không cần chờ duyệt.",
@@ -3163,11 +3118,18 @@
   "professionalMonthsHint": "{price}/tháng · chọn từ {min} đến {max} tháng",
   "@professionalMonthsHint": {"placeholders": {"price": {"type": "String"}, "min": {"type": "int"}, "max": {"type": "int"}}},
   "professionalTopUp": "Nạp {count} xu",
-  "@professionalTopUp": {"placeholders": {"count": {"type": "int"}}},
+  "@professionalTopUp": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "professionalWalletEnough": "Ví của bạn: {available} xu · còn {left} xu sau khi trả",
-  "@professionalWalletEnough": {"placeholders": {"available": {"type": "int"}, "left": {"type": "int"}}},
+  "@professionalWalletEnough": {"placeholders": {"available": {"type": "int", "format": "decimalPattern"}, "left": {"type": "int", "format": "decimalPattern"}}},
   "professionalWalletShort": "Ví của bạn: {available} xu · cần nạp thêm {missing} xu",
-  "@professionalWalletShort": {"placeholders": {"available": {"type": "int"}, "missing": {"type": "int"}}},
+  "@professionalWalletShort": {"placeholders": {"available": {"type": "int", "format": "decimalPattern"}, "missing": {"type": "int", "format": "decimalPattern"}}},
   "professionalSuccessBody": "Có hiệu lực đến {date}. Nhãn đã hiện trên trang cá nhân và tin đăng của bạn.",
   "@professionalSuccessBody": {"placeholders": {"date": {"type": "String"}}},
   "professionalStartWith": "Bắt đầu với",
@@ -3508,5 +3470,65 @@
   "editProfileAddressSaved": "Đã lưu địa chỉ",
   "accLanguage": "Ngôn ngữ",
   "editProfileAddressSheetTitle": "Địa chỉ của bạn",
-  "editProfileAddressPrivacyNote": "Địa chỉ này không hiện trên hồ sơ công khai hay tin đăng của bạn."
+  "editProfileAddressPrivacyNote": "Địa chỉ này không hiện trên hồ sơ công khai hay tin đăng của bạn.",
+  "feedVideoAdd": "Thêm video",
+  "feedVideoRemove": "Bỏ video",
+  "feedVideoPlay": "Phát video",
+  "feedVideoPause": "Tạm dừng video",
+  "feedVideoUnavailable": "Không phát được video. Thử lại",
+  "feedVideoTooLarge": "Video tối đa 100 MB.",
+  "feedVideoTooLong": "Video phải có thời lượng tối đa 60 giây.",
+  "feedVideoUploadError": "Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.",
+  "feedVideoNetworkError": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
+  "feedVideoPickError": "Không chọn được video. Vui lòng thử lại.",
+  "feedVideoSelected": "Video đã chọn",
+  "feedVideoLimits": "Tối đa 60 giây, 100 MB · MP4, MOV, WebM",
+  "feedDailyQuota": "Đăng tối đa {count} bài mỗi ngày (ảnh hoặc video).",
+  "@feedDailyQuota": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedDailyLimit": "Hôm nay bạn đã đăng đủ {count} bài. Quay lại vào ngày mai nhé.",
+  "@feedDailyLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "displayDaysExtendLater": "Cần thêm thời gian? Gia hạn 15 hoặc 30 ngày trong Quản lý tin, không giới hạn số lần.",
+  "displayDaysPlanDiscount": "Đã giảm {percent}% theo gói Business",
+  "@displayDaysPlanDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "extendUnavailable": "Chuyên mục này chưa có giá gia hạn. Vui lòng thử lại sau.",
+  "partnerNeedBusiness": "Gói Business trả phí (Basic trở lên) còn hạn",
+  "partnerNeedBusinessMissing": "Bạn chưa có gói Business trả phí còn hạn",
+  "plansRowServiceDiscount": "Giảm giá đăng thêm tin, đẩy tin, thêm ngày hiển thị, Spotlight",
+  "accTabExpired": "HẾT HẠN ({count})",
+  "@accTabExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accTabDraft": "NHÁP ({count})",
+  "@accTabDraft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accEmptyExpired": "Chưa có tin hết hạn",
+  "accEmptyDraft": "Chưa có tin nháp",
+  "accContinueDraft": "Soạn tiếp"
 }

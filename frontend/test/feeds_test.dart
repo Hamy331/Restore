@@ -631,11 +631,16 @@ class FakeFeedsRepository implements FeedsRepository {
       FeedPost.fromJson(rows.firstWhere((r) => r['id'] == id));
 
   @override
-  Future<FeedPost> publish(String text, String? imageUrl) async {
+  Future<FeedPost> publish(
+    String text,
+    String? imageUrl, {
+    String? videoUrl,
+  }) async {
     final row = {
       ...fakePost('me'),
       'id': 'new-${_created++}',
       'text': text,
+      'videoUrl': videoUrl,
       'isMine': true,
       'likeCount': 0,
     };

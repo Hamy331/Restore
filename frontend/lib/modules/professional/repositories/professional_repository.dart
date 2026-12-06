@@ -91,12 +91,12 @@ class MockProfessionalRepository implements ProfessionalRepository {
   MockProfessionalRepository({
     ProfessionalSubscription? initial,
     ProfessionalConfig config = const ProfessionalConfig(
-      monthlyPrice: 99000,
-      minMonths: 3,
-      maxMonths: 36,
-      businessDiscountPercent: 3,
+      monthlyPrice: 59000,
+      minMonths: 1,
+      maxMonths: 12,
+      businessDiscountPercent: 7,
     ),
-    int available = 500,
+    int available = 500000,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        _config = initial?.config ?? config,
@@ -153,7 +153,7 @@ class MockProfessionalRepository implements ProfessionalRepository {
     final start = paidUntil != null && paidUntil.isAfter(now) ? paidUntil : now;
     return ProfessionalQuote(
       months: months,
-      amount: (_config.monthlyPrice * months + 999) ~/ 1000,
+      amount: _config.monthlyPrice * months,
       startsAt: start,
       endsAt: start.add(Duration(days: months * 30)),
       available: _available,

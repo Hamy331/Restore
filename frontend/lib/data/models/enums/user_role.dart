@@ -1,4 +1,4 @@
-/// Vai trò tài khoản (Role). 
+/// Vai trò tài khoản (Role).
 enum UserRole {
   user('USER'),
   admin('ADMIN');

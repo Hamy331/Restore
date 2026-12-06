@@ -13,12 +13,10 @@ const _phones = CategoryPostingQuota(
   categoryId: 'phones',
   used: 0,
   limit: 1,
-  displayDays: 30,
-  maxDisplayDays: 120,
-  dayPackCredits: 15,
+  displayDays: 60,
   dayPacks: [
-    DisplayDayPack(days: 30, vnd: 15000),
-    DisplayDayPack(days: 60, vnd: 27000),
+    DisplayDayPack(days: 15, vnd: 7000, credits: 7000),
+    DisplayDayPack(days: 30, vnd: 12000, credits: 12000),
   ],
 );
 
@@ -36,104 +34,67 @@ Widget _app(Widget child) => MaterialApp(
 
 void main() {
   group('DisplayPricing (khớp backend display-pricing.ts)', () {
-    const personal = DisplayPricing();
-
-    test('giá theo ngày không áp ưu đãi mốc viết cứng', () {
-      expect(personal.extraDaysCredits(7, 15), 4);
-      expect(personal.extraDaysCredits(30, 15), 15);
-      expect(personal.extraDaysCredits(90, 15), 45);
-      expect(personal.extraDaysCredits(30, 8), 8);
-      expect(personal.extraDaysCredits(1, 3), 1);
-      expect(personal.extraDaysCredits(0, 15), 0);
-      expect(personal.packSaving(30, 15), 0);
-      expect(personal.extraDaysCredits(30, 0), 0);
-      expect(personal.packFor(90), isNull);
-    });
-
-    test('gợi ý mốc khi số ngày lẻ đắt hơn hoặc bằng', () {
-      expect(
-        personal.suggestedPack(55, 120, 15, categoryPacks: _phones.dayPacks),
-        const SuggestedDayPack(days: 60, credits: 27),
-      );
-      expect(personal.suggestedPack(30, 120, 15), isNull);
-      // Mốc vượt quá tối đa của chuyên mục thì không gợi ý
-      expect(personal.suggestedPack(85, 60, 8), isNull);
-    });
-
-    test('đọc JSON API cũ và bỏ mốc 90 ngày', () {
-      final store = DisplayPricing.fromJson({
-        'packs': [
-          {'days': 60, 'discountPercent': 20},
-          {'days': 30, 'discountPercent': 10},
-          {'days': 90, 'discountPercent': 30},
-        ],
-        'freeDaysPercent': 200,
-        'extendDiscountPercent': 30,
-        'autoExtend': true,
-      });
-      expect(store.packs.first.days, 30);
-      expect(store.packs.map((pack) => pack.days), [30, 60]);
-      expect(store.autoExtend, isTrue);
-      expect(store.extraDaysCredits(30, 15), 10);
-    });
-
-    test('giá VND riêng từng chuyên mục được giảm trước khi đổi sang xu', () {
+    test('chỉ nhận mốc 15 / 30 ngày, bỏ mốc cũ', () {
       final pricing = DisplayPricing.fromJson({
+        'displayDays': 66,
         'packs': [
-          {'days': 30, 'vnd': 99000},
-          {'days': 60, 'vnd': 199000},
+          {'days': 60, 'vnd': 20000},
+          {'days': 30, 'vnd': 12000, 'credits': 11160},
+          {'days': 15, 'vnd': 7000, 'credits': 6510},
         ],
         'extendDiscountPercent': 7,
       });
+      expect(pricing.displayDays, 66);
+      expect(pricing.packs.map((pack) => pack.days), [15, 30]);
+      expect(pricing.creditsFor(15), 6510);
+      expect(pricing.creditsFor(30), 11160);
+      expect(pricing.creditsFor(60), isNull);
+      expect(pricing.creditsFor(7), isNull);
+    });
+
+    test('giá chuyên mục được ưu tiên, giảm theo gói và làm tròn lên', () {
+      const pricing = DisplayPricing(
+        extendDiscountPercent: 7,
+        packs: [DisplayDayPack(days: 30, vnd: 6000)],
+      );
+      // 7.000 × 93% = 6.510; 12.345 × 93% = 11.480,85 → 11.481
+      const packs = [
+        DisplayDayPack(days: 15, vnd: 7000),
+        DisplayDayPack(days: 30, vnd: 12345),
+      ];
+      expect(pricing.creditsFor(15, categoryPacks: packs), 6510);
+      expect(pricing.creditsFor(30, categoryPacks: packs), 11481);
+      // Chuyên mục chưa có bảng mốc thì dùng mốc mặc định
+      expect(pricing.creditsFor(30, categoryPacks: const []), 5580);
+      expect(pricing.creditsFor(15, categoryPacks: const []), isNull);
+    });
+
+    test('quota chuyên mục đọc mốc 15 / 30 ngày từ API', () {
       final rule = CategoryPostingQuota.fromJson({
         'categoryId': 'electronics',
         'used': 0,
         'limit': 2,
-        'displayDays': 49,
-        'maxDisplayDays': 180,
-        'dayPackCredits': 13,
+        'displayDays': 72,
         'dayPacks': [
-          {'days': 60, 'discountPercent': 17, 'vnd': 20555},
-          {'days': 30, 'discountPercent': 0, 'vnd': 12345},
+          {'days': 30, 'vnd': 12000, 'credits': 10800, 'discountPercent': 10},
+          {'days': 15, 'vnd': 7000, 'credits': 6300, 'discountPercent': 10},
         ],
       });
-      expect(rule.displayDays, 49);
-      int quote(int days) => pricing.extraDaysCredits(
-        days,
-        rule.dayPackCredits,
-        categoryPacks: rule.dayPacks,
-      );
-      expect(quote(30), 12);
-      expect(quote(60), 20);
-      expect(quote(7), 3);
-      expect(quote(90), 35);
-      expect(
-        personal.extraDaysCredits(60, 15, categoryPacks: _phones.dayPacks),
-        27,
-      );
-      expect(personal.packSaving(60, 15, categoryPacks: _phones.dayPacks), 3);
-    });
-
-    test('ngày miễn phí làm tròn xuống và không vượt thời hạn tối đa', () {
-      const growing = DisplayPricing(freeDaysPercent: 110);
-      const pro = DisplayPricing(freeDaysPercent: 120);
-      expect(growing.freeDaysFor(45, maxDisplayDays: 180), 49);
-      expect(pro.freeDaysFor(45, maxDisplayDays: 180), 54);
-      expect(pro.freeDaysFor(45, maxDisplayDays: 50), 50);
+      expect(rule.displayDays, 72);
+      expect(rule.dayPacks.map((pack) => pack.credits), [6300, 10800]);
     });
   });
 
-  test('tin nháp gửi số ngày và ngày bắt đầu (UTC) lên backend', () {
+  test('tin nháp chỉ gửi ngày bắt đầu (UTC), không gửi số ngày', () {
     final start = DateTime.utc(2026, 11, 20, 1);
     final payload = ListingDraft(
       categoryId: 'phones',
       displayDays: 45,
       startsAt: start,
     ).toPayload(category: null);
-    expect(payload['displayDays'], 45);
+    expect(payload.containsKey('displayDays'), isFalse);
     expect(payload['startsAt'], '2026-11-20T01:00:00.000Z');
     final empty = const ListingDraft().toPayload(category: null);
-    expect(empty['displayDays'], isNull);
     expect(empty['startsAt'], isNull);
   });
 
@@ -155,7 +116,7 @@ void main() {
                         mode: DisplayDaysMode.extend,
                         rule: _phones,
                         pricing: const DisplayPricing(),
-                        walletAvailable: 50,
+                        walletAvailable: 50000,
                         currentEnd: now.add(const Duration(days: 10)),
                         now: now,
                       ),
@@ -173,40 +134,19 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    // Còn 10 ngày, tối đa 120: chỉ có mốc 30 và 60 ngày, không có mốc 90.
-    expect(find.text('+90 ngày'), findsNothing);
+    expect(find.text('+15 ngày'), findsOneWidget);
+    expect(find.text('+60 ngày'), findsNothing);
     await tester.tap(find.text('+30 ngày'));
     await tester.pump();
-    expect(find.text('Gia hạn · 15 xu'), findsOneWidget);
-    await tester.tap(find.text('Gia hạn · 15 xu'));
+    expect(find.text('Gia hạn · 12.000 xu'), findsOneWidget);
+    await tester.tap(find.text('Gia hạn · 12.000 xu'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(result?.days, 30);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('gia hạn: đã đủ tối đa thì báo không thêm được', (tester) async {
-    final now = DateTime(2026, 11, 11, 9);
-    await tester.pumpWidget(
-      _app(
-        DisplayDaysPicker(
-          mode: DisplayDaysMode.extend,
-          rule: _phones,
-          pricing: const DisplayPricing(),
-          walletAvailable: 50,
-          currentEnd: now.add(const Duration(days: 120)),
-          now: now,
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(
-      find.text('Tin đã hiển thị tối đa 120 ngày, chưa gia hạn thêm được.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('đăng tin: mặc định số ngày miễn phí, không tính xu', (
+  testWidgets('đăng tin: thời hạn theo gói, không bán thêm ngày', (
     tester,
   ) async {
     final now = DateTime(2026, 11, 11, 9);
@@ -222,21 +162,21 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Miễn phí 30 ngày'), findsOneWidget);
+    expect(
+      find.text('Gói của bạn hiển thị tin 60 ngày, mọi chuyên mục.'),
+      findsOneWidget,
+    );
     expect(find.text('Xong'), findsOneWidget);
-    await tester.tap(find.text('+60 ngày'));
-    await tester.pump();
-    // Mốc 60 ngày lấy trực tiếp giá 27.000đ của chuyên mục.
-    expect(find.textContaining('27 xu'), findsWidgets);
+    expect(find.text('+15 ngày'), findsNothing);
+    expect(find.text('+30 ngày'), findsNothing);
+    expect(find.textContaining('xu'), findsNothing);
   });
 
-  test('cubit gửi số ngày gia hạn và công tắc tự gia hạn', () async {
+  test('cubit gửi số ngày gia hạn', () async {
     final repository = FakeAccountListingsRepository();
     final cubit = AccountListingsCubit(repository);
-    await cubit.extend('101', 45);
-    await cubit.setAutoExtend('101', true);
-    expect(repository.extended, [('101', 45)]);
-    expect(repository.autoExtended, [('101', true)]);
+    await cubit.extend('101', 30);
+    expect(repository.extended, [('101', 30)]);
     await cubit.close();
   });
 }

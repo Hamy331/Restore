@@ -10,6 +10,7 @@ class FeedUser extends Equatable {
     this.isProfessional = false,
     this.isPartner = false,
     this.isAdmin = false,
+    this.feedDailyLimit,
   });
   FeedUser.fromJson(Map<String, dynamic> j)
     : id = '${j['id'] ?? ''}',
@@ -18,7 +19,8 @@ class FeedUser extends Equatable {
       canPost = j['canPost'] == true,
       isProfessional = j['isProfessional'] == true,
       isPartner = j['isPartner'] == true,
-      isAdmin = j['isAdmin'] == true;
+      isAdmin = j['isAdmin'] == true,
+      feedDailyLimit = (j['feedDailyLimit'] as num?)?.toInt();
   final String id, name;
   final String? avatarUrl;
 
@@ -27,8 +29,11 @@ class FeedUser extends Equatable {
   /// Tác giả là admin RoundStore (nhãn "Admin RoundStore" trên bài)
   final bool isAdmin;
 
-  /// Người bán Professional và admin mới đăng bài; người khác chỉ xem, thả tim, bình luận
+  /// Mọi tài khoản đã đăng nhập đăng được bài (ảnh hoặc video)
   final bool canPost;
+
+  /// Số bài được đăng mỗi ngày: Cá nhân 1, Professional / Đối tác 3; null = không giới hạn (admin)
+  final int? feedDailyLimit;
 
   @override
   List<Object?> get props => [
@@ -39,6 +44,7 @@ class FeedUser extends Equatable {
     isProfessional,
     isPartner,
     isAdmin,
+    feedDailyLimit,
   ];
 }
 
@@ -100,6 +106,7 @@ class FeedPost extends Equatable {
     required this.text,
     required this.createdAt,
     this.image,
+    this.video,
     this.isMine = false,
     this.likes = 0,
     this.liked = false,
@@ -112,6 +119,7 @@ class FeedPost extends Equatable {
       text = j['text'] ?? '',
       createdAt = DateTime.parse('${j['createdAt']}'),
       image = resolveMediaUrl(j['imageUrl'] as String?),
+      video = j['videoUrl'] as String?,
       likes = (j['likeCount'] as num?)?.toInt() ?? 0,
       liked = j['likedByMe'] == true,
       isMine = j['isMine'] == true,
@@ -121,6 +129,9 @@ class FeedPost extends Equatable {
   final FeedUser author;
   final DateTime createdAt;
   final String? image;
+
+  /// Đường dẫn video của bài (bài có ảnh hoặc video, không cả hai); trình phát tự ghép địa chỉ máy chủ
+  final String? video;
   final bool isMine, liked, following;
   final int likes, commentCount;
 
@@ -137,6 +148,7 @@ class FeedPost extends Equatable {
     text: text,
     createdAt: createdAt,
     image: image,
+    video: video,
     isMine: isMine,
     likes: likes ?? this.likes,
     liked: liked ?? this.liked,
@@ -151,6 +163,7 @@ class FeedPost extends Equatable {
     text,
     createdAt,
     image,
+    video,
     isMine,
     likes,
     liked,

@@ -9,6 +9,7 @@ import '../bloc/feeds/feeds_cubit.dart';
 import '../models/feed_models.dart';
 import 'feed_comments_sheet.dart';
 import 'feed_image_viewer.dart';
+import 'feed_video_player.dart';
 import '../../../shared/widgets/gallery/app_photo_viewer.dart';
 import 'feed_shared.dart';
 
@@ -277,6 +278,14 @@ class FeedPostCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                  if (post.video case final video?)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ColoredBox(
+                        color: AppColors.fill,
+                        child: FeedVideoPlayer(url: video),
                       ),
                     ),
                   const SizedBox(height: 8),

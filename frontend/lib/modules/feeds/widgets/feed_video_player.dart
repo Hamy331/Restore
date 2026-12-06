@@ -3,20 +3,16 @@ import 'package:video_player/video_player.dart';
 import 'package:restore/core/network/media_url.dart';
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Tải và phát khi người xem bấm; không tự phát trong danh sách hoặc khi vừa mở tin.
-class ListingVideoPlayer extends StatefulWidget {
-  const ListingVideoPlayer({
-    super.key,
-    required this.url,
-    this.controllerBuilder,
-  });
+/// Video bài Bảng tin: tải và phát khi người xem bấm, không tự phát trong danh sách.
+class FeedVideoPlayer extends StatefulWidget {
+  const FeedVideoPlayer({super.key, required this.url, this.controllerBuilder});
   final String url;
   final VideoPlayerController Function(Uri)? controllerBuilder;
   @override
-  State<ListingVideoPlayer> createState() => _ListingVideoPlayerState();
+  State<FeedVideoPlayer> createState() => _FeedVideoPlayerState();
 }
 
-class _ListingVideoPlayerState extends State<ListingVideoPlayer>
+class _FeedVideoPlayerState extends State<FeedVideoPlayer>
     with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   int _generation = 0;
@@ -71,7 +67,7 @@ class _ListingVideoPlayerState extends State<ListingVideoPlayer>
   }
 
   @override
-  void didUpdateWidget(ListingVideoPlayer oldWidget) {
+  void didUpdateWidget(FeedVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.url != widget.url) {
       _generation++;
@@ -104,7 +100,7 @@ class _ListingVideoPlayerState extends State<ListingVideoPlayer>
       return TextButton.icon(
         onPressed: _start,
         icon: const Icon(Icons.refresh),
-        label: Text(l.listingVideoUnavailable),
+        label: Text(l.feedVideoUnavailable),
       );
     }
     if (controller == null || !controller.value.isInitialized) {
@@ -112,10 +108,10 @@ class _ListingVideoPlayerState extends State<ListingVideoPlayer>
         height: 180,
         child: Center(
           child: FilledButton.icon(
-            key: const ValueKey('listing-video-play'),
+            key: const ValueKey('feed-video-play'),
             onPressed: _start,
             icon: const Icon(Icons.play_arrow),
-            label: Text(l.listingVideoPlay),
+            label: Text(l.feedVideoPlay),
           ),
         ),
       );
@@ -130,7 +126,7 @@ class _ListingVideoPlayerState extends State<ListingVideoPlayer>
         ValueListenableBuilder<VideoPlayerValue>(
           valueListenable: controller,
           builder: (_, value, _) => IconButton(
-            tooltip: value.isPlaying ? l.listingVideoPause : l.listingVideoPlay,
+            tooltip: value.isPlaying ? l.feedVideoPause : l.feedVideoPlay,
             onPressed: () =>
                 value.isPlaying ? controller.pause() : controller.play(),
             icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),

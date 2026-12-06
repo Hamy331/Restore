@@ -52,11 +52,8 @@ abstract class ListingsRepository {
   });
 
   /// Gia hạn tin đang hiển thị thêm [days] ngày, trả xu theo chuyên mục
-  /// (giá theo ngày, tròn gói 30/60/90 thì rẻ hơn)
+  /// (đúng 15 hoặc 30 ngày, giá theo chuyên mục và ưu đãi gói)
   Future<void> extend(String id, int days);
-
-  /// Bật/tắt tự gia hạn (chỉ gói có hỗ trợ, ví dụ Cửa hàng)
-  Future<void> setAutoExtend(String id, bool enabled);
 
   /// Đẩy tin đang hiển thị lên đầu 1 ngày: dùng lượt tặng của gói, hết lượt
   /// thì trả xu. Lỗi 409 ném [ListingBoostException].
@@ -100,7 +97,6 @@ class MockListingsRepository implements ListingsRepository {
         description: draft.description,
         price: draft.price,
         images: draft.images,
-        videoUrl: draft.videoUrl,
         categoryId: draft.categoryId,
         condition: draft.condition,
         status: draft.status,
@@ -126,9 +122,14 @@ class MockListingsRepository implements ListingsRepository {
       );
   @override
   Future<PagedResult<ListingModel>> mine({int page = 1, String? status}) async {
+    // Tin mẫu chưa có hạn hiển thị nên bộ lọc EXPIRED (tin ẩn đã quá hạn) luôn rỗng
     final rows =
         _store.values
-            .where((draft) => status == null || draft.status.apiValue == status)
+            .where(
+              (draft) =>
+                  status == null ||
+                  (status != 'EXPIRED' && draft.status.apiValue == status),
+            )
             .map(_model)
             .toList()
           // Giống API: mới sửa trước
@@ -163,9 +164,6 @@ class MockListingsRepository implements ListingsRepository {
 
   @override
   Future<void> extend(String id, int days) async {}
-
-  @override
-  Future<void> setAutoExtend(String id, bool enabled) async {}
 
   @override
   Future<BoostResult> boost(String id, {int days = 1}) async =>
@@ -861,12 +859,6 @@ class ApiListingsRepository implements ListingsRepository {
   Future<void> extend(String id, int days) => _dio.post<void>(
     '/listings/${Uri.encodeComponent(id)}/extend',
     data: {'days': days},
-  );
-
-  @override
-  Future<void> setAutoExtend(String id, bool enabled) => _dio.patch<void>(
-    '/listings/${Uri.encodeComponent(id)}/auto-extend',
-    data: {'enabled': enabled},
   );
 
   @override

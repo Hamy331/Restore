@@ -65,7 +65,6 @@ class ListingPromotion extends Equatable {
     this.featureOptions = const [],
     this.history = const [],
     this.boostOptions = const [],
-    this.featureProfessional = false,
     this.featureDiscountPercent = 0,
     this.placement,
   });
@@ -85,7 +84,6 @@ class ListingPromotion extends Equatable {
   /// Giá đẩy tin khi hết lượt tặng (đã giảm theo gói)
   final int boostCredits;
   final List<BoostOption> boostOptions;
-  final bool featureProfessional;
   final int featureDiscountPercent;
   List<BoostOption> get bumpChoices => boostOptions.isEmpty
       ? [BoostOption(days: 1, credits: boostCost)]
@@ -131,7 +129,6 @@ class ListingPromotion extends Equatable {
         for (final row in boost['options'] as List? ?? const [])
           BoostOption.fromJson(Map<String, dynamic>.from(row as Map)),
       ],
-      featureProfessional: feature['professional'] == true,
       featureDiscountPercent:
           (feature['discountPercent'] as num?)?.toInt() ?? 0,
       boostFreeLeft: (boost['freeLeft'] as num?)?.toInt() ?? 0,
@@ -167,7 +164,6 @@ class ListingPromotion extends Equatable {
     discountPercent,
     boostCredits,
     boostOptions,
-    featureProfessional,
     featureDiscountPercent,
     boostFreeLeft,
     boostFreePerMonth,

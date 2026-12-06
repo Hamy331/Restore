@@ -96,6 +96,8 @@ class MockPartnerProgramRepository implements PartnerProgramRepository {
               active: true,
               endsAt: DateTime.now().add(const Duration(days: 60)),
             ),
+            businessActive: true,
+            businessEndsAt: DateTime.now().add(const Duration(days: 30)),
             termsVersion: partnerTermsVersion,
             canApply: true,
           );
@@ -116,6 +118,8 @@ class MockPartnerProgramRepository implements PartnerProgramRepository {
       MyPartner(
         state: state,
         professional: _current.professional,
+        businessActive: _current.businessActive,
+        businessEndsAt: _current.businessEndsAt,
         termsVersion: _current.termsVersion,
         application: application,
         canApply: false,

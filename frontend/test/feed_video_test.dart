@@ -2,40 +2,24 @@ import 'dart:typed_data';
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
-import 'package:restore/modules/listings/widgets/listing_video_player.dart';
-import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
-import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
-import 'package:restore/modules/listings/services/listing_video_service.dart';
-import 'package:restore/modules/listings/views/item_details/widgets/listing_video_section.dart';
-import 'package:restore/modules/professional/views/professional/professional_view.dart';
+import 'package:restore/modules/feeds/models/feed_models.dart';
+import 'package:restore/modules/feeds/services/feed_video_service.dart';
+import 'package:restore/modules/feeds/widgets/feed_video_player.dart';
 
 const _url =
-    '/api/v1/media/listing-videos/seller_12345678-1234-1234-1234-123456789012.mp4';
+    '/api/v1/media/feed-videos/seller_12345678-1234-1234-1234-123456789012.mp4';
 
 class _LargeFile extends XFile {
   _LargeFile() : super('large.mp4');
   @override
-  Future<int> length() async => ListingVideoService.maxBytes + 1;
+  Future<int> length() async => FeedVideoService.maxBytes + 1;
   @override
   Future<Uint8List> readAsBytes() =>
       throw StateError('must not read oversized file');
-}
-
-class _PersonalVideo extends ListingVideoService {
-  @override
-  Future<bool> canAttach() async => false;
-  @override
-  Future<XFile?> pick() => throw StateError('must not open gallery');
 }
 
 class _DelayedVideo extends VideoPlayerController {
@@ -83,7 +67,7 @@ void main() {
                 valueListenable: visible,
                 builder: (_, enabled, _) => TickerMode(
                   enabled: enabled,
-                  child: ListingVideoPlayer(
+                  child: FeedVideoPlayer(
                     url: _url,
                     controllerBuilder: (_) => controller,
                   ),
@@ -93,7 +77,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('listing-video-play')));
+        await tester.tap(find.byKey(const ValueKey('feed-video-play')));
         await tester.pump();
         if (background) {
           tester.binding.handleAppLifecycleStateChanged(
@@ -149,7 +133,7 @@ void main() {
         ),
       );
       var durationReads = 0;
-      final service = ListingVideoService(
+      final service = FeedVideoService(
         dio: dio,
         duration: (_) async {
           durationReads++;
@@ -159,7 +143,7 @@ void main() {
       await expectLater(
         service.upload(_LargeFile()),
         throwsA(
-          isA<ListingVideoException>().having(
+          isA<FeedVideoException>().having(
             (e) => e.code,
             'code',
             'VIDEO_TOO_LARGE',
@@ -172,7 +156,7 @@ void main() {
           XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'a.mp4'),
         ),
         throwsA(
-          isA<ListingVideoException>().having(
+          isA<FeedVideoException>().having(
             (e) => e.code,
             'code',
             'VIDEO_TOO_LONG',
@@ -205,7 +189,7 @@ void main() {
           },
         ),
       );
-      final service = ListingVideoService(
+      final service = FeedVideoService(
         dio: dio,
         duration: (_) async => const Duration(seconds: 60),
       );
@@ -218,68 +202,16 @@ void main() {
       expect(requests, 1);
     },
   );
-  test('video survives draft, pending revision and explicit removal', () {
-    final model = ListingModel.fromJson({
-      'id': 'a',
-      'title': 'Tủ gỗ',
+  test('a Feed post reads its video path and keeps it on copy', () {
+    final post = FeedPost.fromJson({
+      'id': 'p1',
+      'author': {'id': 'u1', 'fullName': 'A'},
+      'text': '',
+      'createdAt': '2026-12-07T00:00:00Z',
       'videoUrl': _url,
-      'pendingEdit': {'status': 'PENDING', 'videoUrl': null},
-    }, apiBaseUrl: 'https://example.test/api/v1');
-    expect(model.videoUrl, 'https://example.test$_url');
-    expect(model.pendingEdit!.content.videoUrl, isNull);
-    final draft = ListingDraft.fromListing(model);
-    expect(draft.videoUrl, model.videoUrl);
-    expect(
-      draft
-          .copyWith(videoUrl: () => null)
-          .toPayload(category: null)['videoUrl'],
-      isNull,
-    );
-    expect(draft.sameContentAs(draft.copyWith(videoUrl: () => null)), isFalse);
-  });
-  testWidgets('Personal is directed to Professional before picking a video', (
-    tester,
-  ) async {
-    final bloc = CreateListingBloc(
-      listingsRepository: MockListingsRepository(),
-      categoryRepository: MockCategoryRepository(),
-      postingQuotaRepository: MockPostingQuotaRepository(),
-    );
-    addTearDown(bloc.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => Scaffold(
-            body: ListingVideoSection(
-              videoUrl: null,
-              service: _PersonalVideo(),
-            ),
-          ),
-        ),
-        GoRoute(
-          path: ProfessionalView.path,
-          builder: (_, _) =>
-              const Scaffold(body: Text('professional-video-destination')),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      BlocProvider.value(
-        value: bloc,
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: const Locale('vi'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('listing-video-add')));
-    await tester.pumpAndSettle();
-    expect(find.text('professional-video-destination'), findsOneWidget);
-    expect(bloc.state.draft.videoUrl, isNull);
+    });
+    expect(post.video, _url);
+    expect(post.image, isNull);
+    expect(post.copyWith(likes: 3).video, _url);
   });
 }
