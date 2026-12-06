@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/helpers/t_snackbar_helper.dart';
+import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../utils/auth_validators.dart';
@@ -247,7 +248,13 @@ class _RegisterFormState extends State<RegisterForm> {
             ),
             if (state is RegisterFailure) ...[
               const SizedBox(height: 10),
-              AuthFeedback(message: state.error),
+              AuthFeedback(
+                message: authErrorText(
+                  l10n,
+                  code: state.code,
+                  message: state.error,
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             AppButton(

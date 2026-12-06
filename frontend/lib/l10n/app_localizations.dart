@@ -12114,6 +12114,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set password'**
   String get pwRowSet;
+
+  /// No description provided for @authErrMissingFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in all required fields.'**
+  String get authErrMissingFields;
+
+  /// No description provided for @authErrInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get authErrInvalidCredentials;
+
+  /// No description provided for @authErrEmailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email before signing in.'**
+  String get authErrEmailNotVerified;
+
+  /// No description provided for @authErrAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is suspended or disabled.'**
+  String get authErrAccountDisabled;
+
+  /// No description provided for @authErrAccountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is no longer available.'**
+  String get authErrAccountUnavailable;
+
+  /// No description provided for @authErrAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found with this email.'**
+  String get authErrAccountNotFound;
+
+  /// No description provided for @authErrEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already in use.'**
+  String get authErrEmailTaken;
+
+  /// No description provided for @authErrUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already taken.'**
+  String get authErrUsernameTaken;
+
+  /// No description provided for @authErrInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authErrInvalidEmail;
+
+  /// No description provided for @authErrInvalidUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username must be 3-30 lowercase letters, numbers, dots or underscores, with at least one letter.'**
+  String get authErrInvalidUsername;
+
+  /// No description provided for @authErrInvalidFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name must be 2 to 80 characters.'**
+  String get authErrInvalidFullName;
+
+  /// No description provided for @authErrWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be 8-72 characters with an uppercase letter, a lowercase letter and a number.'**
+  String get authErrWeakPassword;
+
+  /// No description provided for @authErrPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get authErrPasswordRequired;
+
+  /// No description provided for @authErrWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is incorrect.'**
+  String get authErrWrongPassword;
+
+  /// No description provided for @authErrSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one.'**
+  String get authErrSamePassword;
+
+  /// No description provided for @authErrOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has expired. Please request a new one.'**
+  String get authErrOtpExpired;
+
+  /// No description provided for @authErrOtpAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong attempts. Please request a new code.'**
+  String get authErrOtpAttempts;
+
+  /// No description provided for @authErrResetSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reset session has expired. Please start again.'**
+  String get authErrResetSession;
+
+  /// No description provided for @authErrAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already verified.'**
+  String get authErrAlreadyVerified;
+
+  /// No description provided for @authErrRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get authErrRateLimited;
+
+  /// No description provided for @authErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your connection and try again.'**
+  String get authErrNetwork;
+
+  /// No description provided for @phoneVerifyErrRegionBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS codes cannot be sent to this country yet. Please try again later.'**
+  String get phoneVerifyErrRegionBlocked;
+
+  /// No description provided for @phoneVerifyErrPhoneInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already verified on another account.'**
+  String get phoneVerifyErrPhoneInUse;
+
+  /// No description provided for @phoneVerifyErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the number right now. Please try again later.'**
+  String get phoneVerifyErrServer;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which alerts reach this device'**
+  String get settingsNotificationsHint;
+
+  /// No description provided for @settingsGroupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsGroupPreferences;
+
+  /// No description provided for @settingsLanguageCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageCurrent;
+
+  /// No description provided for @notifSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning a group off only stops alerts on your device. You can still see them in the Notifications tab.'**
+  String get notifSettingsIntro;
+
+  /// No description provided for @notifSettingsDeviceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for RoundStore on this device. Turn them on in your device settings to get alerts.'**
+  String get notifSettingsDeviceOff;
+
+  /// No description provided for @notifSettingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your change. Please try again.'**
+  String get notifSettingsSaveFailed;
+
+  /// No description provided for @notifSettingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your notification settings.'**
+  String get notifSettingsLoadFailed;
+
+  /// No description provided for @notifCatChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notifCatChat;
+
+  /// No description provided for @notifCatChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat messages from buyers and sellers'**
+  String get notifCatChatHint;
+
+  /// No description provided for @notifCatListing.
+  ///
+  /// In en, this message translates to:
+  /// **'My listings'**
+  String get notifCatListing;
+
+  /// No description provided for @notifCatListingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals, rejections, expiry and renewals'**
+  String get notifCatListingHint;
+
+  /// No description provided for @notifCatActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get notifCatActivity;
+
+  /// No description provided for @notifCatActivityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers, reviews, saved listings and matching alerts'**
+  String get notifCatActivityHint;
+
+  /// No description provided for @notifCatWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins and plans'**
+  String get notifCatWallet;
+
+  /// No description provided for @notifCatWalletHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-ups, boosts, plans and Partner status'**
+  String get notifCatWalletHint;
+
+  /// No description provided for @notifCatSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'From RoundStore'**
+  String get notifCatSystem;
+
+  /// No description provided for @notifCatSystemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Support replies and announcements'**
+  String get notifCatSystemHint;
+
+  /// No description provided for @settingsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsOn;
+
+  /// No description provided for @settingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOff;
+
+  /// No description provided for @accGroupAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accGroupAccount;
+
+  /// No description provided for @accGroupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and reviews'**
+  String get accGroupSaved;
+
+  /// No description provided for @accGroupPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan and partners'**
+  String get accGroupPlan;
+
+  /// No description provided for @accGroupSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get accGroupSupport;
+
+  /// No description provided for @accEditProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile, email, phone and password'**
+  String get accEditProfileHint;
+
+  /// No description provided for @editProfileAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get editProfileAddress;
+
+  /// No description provided for @editProfileAddAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get editProfileAddAddress;
+
+  /// No description provided for @editProfileAddressCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Your home or shop address. Only you can see it.'**
+  String get editProfileAddressCaption;
+
+  /// No description provided for @editProfileAddressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved'**
+  String get editProfileAddressSaved;
+
+  /// No description provided for @accLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get accLanguage;
+
+  /// No description provided for @editProfileAddressSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your address'**
+  String get editProfileAddressSheetTitle;
+
+  /// No description provided for @editProfileAddressPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your address is not shown on your public profile or your listings.'**
+  String get editProfileAddressPrivacyNote;
 }
 
 class _AppLocalizationsDelegate

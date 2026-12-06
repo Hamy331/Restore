@@ -20,7 +20,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState>
         event.password.isEmpty ||
         event.username.isEmpty ||
         event.fullName.isEmpty) {
-      emit(RegisterFailure('Please fill in all required fields.'));
+      emit(RegisterFailure('', code: 'MISSING_FIELDS'));
       return;
     }
 
@@ -34,6 +34,8 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState>
         fullName: event.fullName,
       );
       emit(RegisterSuccess());
+    } on AuthException catch (e) {
+      emit(RegisterFailure(e.message, code: e.code));
     } catch (e) {
       emit(RegisterFailure(e.toString().replaceAll('Exception: ', '')));
     }

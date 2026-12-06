@@ -52,6 +52,11 @@ class AppToaster {
   final OverlayState _overlay;
   final AppLocalizations _l10n;
 
+  static const _autoClose = Duration(seconds: 3);
+
+  /// Toast vừa hiện (khoá → lúc hiện), để không hiện trùng
+  static final _recent = <String, DateTime>{};
+
   void success(String? message, {String? title}) => _show(
     title: title ?? _l10n.successTitle,
     message: message,
@@ -99,6 +104,14 @@ class AppToaster {
     required IconData icon,
   }) {
     if (message == null || message.isEmpty || !_overlay.mounted) return;
+    // Bấm lại khi câu cũ còn đang hiện thì thôi, không chồng thêm toast
+    final now = DateTime.now();
+    final key = '${type.name}|${title ?? ''}|$message';
+    final last = _recent[key];
+    if (last != null && now.difference(last) < _autoClose) return;
+    _recent
+      ..removeWhere((_, at) => now.difference(at) >= _autoClose)
+      ..[key] = now;
     toastification.show(
       overlayState: _overlay,
       type: type,
@@ -119,7 +132,7 @@ class AppToaster {
           ? null
           : Text(message, style: const TextStyle(fontSize: 13)),
       alignment: Alignment.topCenter,
-      autoCloseDuration: const Duration(seconds: 3),
+      autoCloseDuration: _autoClose,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       borderRadius: BorderRadius.circular(12),

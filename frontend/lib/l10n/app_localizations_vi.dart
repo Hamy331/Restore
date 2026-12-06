@@ -6992,4 +6992,192 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pwRowSet => 'Đặt mật khẩu';
+
+  @override
+  String get authErrMissingFields => 'Vui lòng nhập đầy đủ thông tin bắt buộc.';
+
+  @override
+  String get authErrInvalidCredentials =>
+      'Email hoặc mật khẩu không chính xác.';
+
+  @override
+  String get authErrEmailNotVerified =>
+      'Vui lòng xác minh email trước khi đăng nhập.';
+
+  @override
+  String get authErrAccountDisabled =>
+      'Tài khoản đã bị tạm ngưng hoặc vô hiệu hóa.';
+
+  @override
+  String get authErrAccountUnavailable => 'Tài khoản không còn khả dụng.';
+
+  @override
+  String get authErrAccountNotFound =>
+      'Không tìm thấy tài khoản với email này.';
+
+  @override
+  String get authErrEmailTaken => 'Email đã được sử dụng.';
+
+  @override
+  String get authErrUsernameTaken => 'Tên người dùng đã được sử dụng.';
+
+  @override
+  String get authErrInvalidEmail => 'Email chưa đúng định dạng.';
+
+  @override
+  String get authErrInvalidUsername =>
+      'Tên người dùng phải có 3-30 ký tự gồm chữ thường, số, dấu chấm hoặc gạch dưới, có ít nhất một chữ cái.';
+
+  @override
+  String get authErrInvalidFullName => 'Họ tên phải có từ 2 đến 80 ký tự.';
+
+  @override
+  String get authErrWeakPassword =>
+      'Mật khẩu phải có 8-72 ký tự, gồm chữ hoa, chữ thường và chữ số.';
+
+  @override
+  String get authErrPasswordRequired => 'Vui lòng nhập mật khẩu.';
+
+  @override
+  String get authErrWrongPassword => 'Mật khẩu hiện tại không đúng.';
+
+  @override
+  String get authErrSamePassword => 'Mật khẩu mới phải khác mật khẩu hiện tại.';
+
+  @override
+  String get authErrOtpExpired => 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.';
+
+  @override
+  String get authErrOtpAttempts =>
+      'Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.';
+
+  @override
+  String get authErrResetSession =>
+      'Phiên đặt lại mật khẩu đã hết hạn. Vui lòng làm lại từ đầu.';
+
+  @override
+  String get authErrAlreadyVerified => 'Tài khoản đã được xác minh.';
+
+  @override
+  String get authErrRateLimited =>
+      'Bạn thao tác quá nhiều lần. Vui lòng thử lại sau.';
+
+  @override
+  String get authErrNetwork =>
+      'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.';
+
+  @override
+  String get phoneVerifyErrRegionBlocked =>
+      'Chưa gửi được mã SMS tới quốc gia này. Vui lòng thử lại sau.';
+
+  @override
+  String get phoneVerifyErrPhoneInUse =>
+      'Số điện thoại này đã được xác minh cho tài khoản khác.';
+
+  @override
+  String get phoneVerifyErrServer =>
+      'Chưa xác minh được số điện thoại lúc này. Vui lòng thử lại sau.';
+
+  @override
+  String get settingsNotifications => 'Thông báo';
+
+  @override
+  String get settingsNotificationsHint =>
+      'Chọn thông báo được gửi tới thiết bị này';
+
+  @override
+  String get settingsGroupPreferences => 'Tùy chọn';
+
+  @override
+  String get settingsLanguageCurrent => 'Tiếng Việt';
+
+  @override
+  String get notifSettingsIntro =>
+      'Tắt một nhóm chỉ ngừng thông báo đẩy trên thiết bị. Bạn vẫn xem được chúng ở tab Thông báo.';
+
+  @override
+  String get notifSettingsDeviceOff =>
+      'Thiết bị này đang tắt thông báo của RoundStore. Hãy bật lại trong cài đặt của thiết bị để nhận thông báo.';
+
+  @override
+  String get notifSettingsSaveFailed =>
+      'Chưa lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get notifSettingsLoadFailed => 'Không tải được cài đặt thông báo.';
+
+  @override
+  String get notifCatChat => 'Tin nhắn';
+
+  @override
+  String get notifCatChatHint => 'Tin nhắn mới từ người mua và người bán';
+
+  @override
+  String get notifCatListing => 'Tin đăng của tôi';
+
+  @override
+  String get notifCatListingHint => 'Duyệt, từ chối, hết hạn và gia hạn tin';
+
+  @override
+  String get notifCatActivity => 'Hoạt động';
+
+  @override
+  String get notifCatActivityHint =>
+      'Trả giá, đánh giá, tin đã lưu và tin khớp báo khi có hàng';
+
+  @override
+  String get notifCatWallet => 'Xu và gói';
+
+  @override
+  String get notifCatWalletHint => 'Nạp xu, đẩy tin, gói tài khoản và Đối tác';
+
+  @override
+  String get notifCatSystem => 'Từ RoundStore';
+
+  @override
+  String get notifCatSystemHint => 'Phản hồi hỗ trợ và thông báo chung';
+
+  @override
+  String get settingsOn => 'Bật';
+
+  @override
+  String get settingsOff => 'Tắt';
+
+  @override
+  String get accGroupAccount => 'Tài khoản';
+
+  @override
+  String get accGroupSaved => 'Đã lưu và đánh giá';
+
+  @override
+  String get accGroupPlan => 'Gói và đối tác';
+
+  @override
+  String get accGroupSupport => 'Hỗ trợ';
+
+  @override
+  String get accEditProfileHint => 'Hồ sơ, email, số điện thoại và mật khẩu';
+
+  @override
+  String get editProfileAddress => 'Địa chỉ';
+
+  @override
+  String get editProfileAddAddress => 'Thêm địa chỉ';
+
+  @override
+  String get editProfileAddressCaption =>
+      'Địa chỉ nhà hoặc cửa hàng của bạn. Chỉ mình bạn thấy.';
+
+  @override
+  String get editProfileAddressSaved => 'Đã lưu địa chỉ';
+
+  @override
+  String get accLanguage => 'Ngôn ngữ';
+
+  @override
+  String get editProfileAddressSheetTitle => 'Địa chỉ của bạn';
+
+  @override
+  String get editProfileAddressPrivacyNote =>
+      'Địa chỉ này không hiện trên hồ sơ công khai hay tin đăng của bạn.';
 }

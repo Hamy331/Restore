@@ -13,7 +13,8 @@ class RegisterSuccess extends RegisterState {}
 
 class RegisterFailure extends RegisterState {
   final String error;
-  RegisterFailure(this.error);
+  final String? code;
+  RegisterFailure(this.error, {this.code});
   @override
-  List<Object> get props => [error];
+  List<Object> get props => [error, if (code != null) code!];
 }

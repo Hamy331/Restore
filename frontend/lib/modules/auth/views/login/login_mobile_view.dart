@@ -8,6 +8,7 @@ import '../../utils/auth_route_guard.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
+import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../bloc/login/login_bloc.dart';
 import '../../bloc/login/login_event.dart';
@@ -158,9 +159,13 @@ class _LoginFormState extends State<LoginForm> {
             if (state is LoginFailure) ...[
               const SizedBox(height: 13),
               AuthFeedback(
-                message: state.error.isEmpty
+                message: state.error.isEmpty && state.code == null
                     ? l10n.authLoginFailed
-                    : state.error,
+                    : authErrorText(
+                        l10n,
+                        code: state.code,
+                        message: state.error,
+                      ),
               ),
               if (state.code == 'EMAIL_NOT_VERIFIED')
                 Align(

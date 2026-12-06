@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
+import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -85,7 +86,13 @@ class _EmailVerificationMobileViewState
                 AuthFeedback(message: _localError!),
               ] else if (verifyState is VerifyEmailFailure) ...[
                 const SizedBox(height: 13),
-                AuthFeedback(message: verifyState.error),
+                AuthFeedback(
+                  message: authErrorText(
+                    l10n,
+                    code: verifyState.code,
+                    message: verifyState.error,
+                  ),
+                ),
               ],
               const SizedBox(height: 13),
               AppButton(
