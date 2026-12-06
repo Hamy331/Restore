@@ -62,6 +62,10 @@ class AppPageTitleRow extends StatelessWidget {
   /// Mặc định chữ tối cho nền sáng (header kính, nền trắng).
   final bool onDark;
 
+  /// Luôn hiện nút quay lại trên desktop, kể cả ở trang gốc của menu: dùng
+  /// khi trang có nhiều bước và đang ở bước sau bước đầu
+  final bool forceBack;
+
   const AppPageTitleRow({
     super.key,
     required this.title,
@@ -69,6 +73,7 @@ class AppPageTitleRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onDark = false,
+    this.forceBack = false,
   });
 
   @override
@@ -81,7 +86,7 @@ class AppPageTitleRow extends StatelessWidget {
         title: title,
         subtitle: this.subtitle,
         trailing: this.trailing,
-        onBack: needsBackButton(context) ? onBack : null,
+        onBack: forceBack || needsBackButton(context) ? onBack : null,
       );
     }
     final l10n = AppLocalizations.of(context)!;

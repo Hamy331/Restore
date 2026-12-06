@@ -89,16 +89,19 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
 
   void _close() => context.canPop() ? context.pop() : context.go('/account');
 
+  /// Bước trước trong trang; null nếu nút quay lại phải rời trang
+  PartnerStep? _previous(MyPartner? partner) =>
+      switch (partner == null ? null : _current(partner)) {
+        PartnerStep.benefits => PartnerStep.requirements,
+        PartnerStep.documents => PartnerStep.benefits,
+        PartnerStep.policy => PartnerStep.documents,
+        PartnerStep.manage when partner!.state == PartnerState.approved =>
+          PartnerStep.result,
+        _ => null,
+      };
+
   void _back(MyPartner? partner) {
-    final step = partner == null ? null : _current(partner);
-    final previous = switch (step) {
-      PartnerStep.benefits => PartnerStep.requirements,
-      PartnerStep.documents => PartnerStep.benefits,
-      PartnerStep.policy => PartnerStep.documents,
-      PartnerStep.manage when partner!.state == PartnerState.approved =>
-        PartnerStep.result,
-      _ => null,
-    };
+    final previous = _previous(partner);
     if (previous == null ||
         context.read<PartnerProgramCubit>().state.submitting) {
       return _close();
@@ -238,6 +241,7 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
                         ? l.partnerApplicationTitle
                         : l.partnerProgramTitle,
                     onBack: () => _back(partner),
+                    forceBack: _previous(partner) != null,
                     trailing: form
                         ? Text(
                             l.partnerStepOf(
