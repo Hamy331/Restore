@@ -16,6 +16,8 @@
         "ratingCount": 0,
         "createdAt": "2026-10-01T00:00:00.000Z",
         "updatedAt": "<date>",
+        "hasPassword": true,
+        "address": null,
         "bio": null,
         "followerCount": 0,
         "followingCount": 0,
@@ -33,8 +35,7 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": false,
-        "hasPassword": true
+        "canPost": false
       }
     }
   },
@@ -55,6 +56,8 @@
         "ratingCount": 0,
         "createdAt": "2026-10-01T00:00:00.000Z",
         "updatedAt": "<date>",
+        "hasPassword": true,
+        "address": null,
         "bio": null,
         "followerCount": 0,
         "followingCount": 0,
@@ -72,8 +75,7 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": true,
-        "hasPassword": true
+        "canPost": true
       }
     }
   },
