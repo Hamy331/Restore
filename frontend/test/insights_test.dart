@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Chưa có tiêu đề'), findsOneWidget);
     expect(find.byKey(const ValueKey('ins-period')), findsNothing);
     expect(find.byKey(const ValueKey('ins-kpi-views')), findsNothing);
-    expect(find.text('Người bán Professional'), findsWidgets);
+    expect(find.text('Tài khoản chuyên nghiệp'), findsWidgets);
   });
   testWidgets(
     'partial search collection hides growth and zero previous opens shows absolute gain',

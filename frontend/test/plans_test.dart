@@ -257,7 +257,7 @@ void main() {
       expect(find.text('11%'), findsOneWidget);
       expect(find.text('12%'), findsOneWidget);
       expect(find.text('13%'), findsOneWidget);
-      expect(find.text('Cần Professional còn hạn'), findsOneWidget);
+      expect(find.text('Cần tài khoản chuyên nghiệp còn hạn'), findsOneWidget);
       expect(find.text('+15%'), findsOneWidget);
       expect(find.text('14%'), findsOneWidget);
       await tester.tap(find.text('Năm'));
