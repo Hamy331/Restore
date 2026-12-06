@@ -50,6 +50,19 @@ class PushMessagingService {
         defaultTargetPlatform == TargetPlatform.iOS;
   }
 
+  /// Người dùng đã tắt thông báo của app trong cài đặt thiết bị / trình duyệt.
+  /// Không biết (nền tảng không có push, Firebase chưa sẵn sàng) thì trả false.
+  static Future<bool> isBlockedOnDevice() async {
+    if (!isSupported || Firebase.apps.isEmpty) return false;
+    try {
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
+      return settings.authorizationStatus == AuthorizationStatus.denied;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String get _platform => kIsWeb
       ? 'web'
       : defaultTargetPlatform == TargetPlatform.iOS

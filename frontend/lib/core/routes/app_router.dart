@@ -14,6 +14,8 @@ import 'package:restore/modules/feeds/views/feeds/feeds_view.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 import 'package:restore/modules/account/views/follow_list/follow_list_view.dart';
 import 'package:restore/modules/account/views/language_settings/language_settings_view.dart';
+import 'package:restore/modules/account/views/settings/notification_settings_view.dart';
+import 'package:restore/modules/account/views/settings/settings_view.dart';
 import 'package:restore/modules/account/views/my_reviews/my_reviews_view.dart';
 import 'package:restore/modules/account/views/public_profile/public_profile_entry.dart';
 import 'package:restore/modules/account/views/reviews/seller_reviews_view.dart';
@@ -382,7 +384,9 @@ GoRouter createAppRouter(
         GoRoute(
           path: CommunityContentView.path,
           parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, _) => const CommunityContentView(),
+          builder: (_, state) => CommunityContentView(
+            openRequestForm: state.uri.queryParameters['new'] == '1',
+          ),
         ),
         GoRoute(
           path: SupportTicketView.path,
@@ -393,9 +397,19 @@ GoRouter createAppRouter(
           ),
         ),
         GoRoute(
-          path: '/settings',
+          path: SettingsView.path,
+          parentNavigatorKey: _frameNavigatorKey,
+          builder: (_, _) => const SettingsView(),
+        ),
+        GoRoute(
+          path: SettingsView.languagePath,
           parentNavigatorKey: _frameNavigatorKey,
           builder: (_, _) => const LanguageSettingsView(),
+        ),
+        GoRoute(
+          path: SettingsView.notificationsPath,
+          parentNavigatorKey: _frameNavigatorKey,
+          builder: (_, _) => const NotificationSettingsView(),
         ),
         GoRoute(
           path: MyReviewsView.path,

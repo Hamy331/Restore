@@ -64,10 +64,20 @@ class HelpTopic {
 /// Trung tâm trợ giúp (`/support`): tìm tài liệu hướng dẫn, chủ đề,
 /// và các yêu cầu hỗ trợ đã gửi.
 class CommunityContentView extends StatefulWidget {
-  const CommunityContentView({super.key, this.repository});
+  const CommunityContentView({
+    super.key,
+    this.repository,
+    this.openRequestForm = false,
+  });
 
   static const path = '/support';
+
+  /// Mở trang với form gửi yêu cầu bật sẵn (mục Đóng góp ý kiến)
+  static const newRequestPath = '/support?new=1';
   final SupportRepository? repository;
+
+  /// Mở form gửi yêu cầu ngay khi vào trang
+  final bool openRequestForm;
 
   @override
   State<CommunityContentView> createState() => _CommunityContentViewState();
@@ -83,6 +93,16 @@ class _CommunityContentViewState extends State<CommunityContentView> {
   bool _searching = false;
   bool _searchFailed = false;
   bool _allTopics = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openRequestForm) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _newTicket();
+      });
+    }
+  }
 
   @override
   void dispose() {

@@ -5,6 +5,7 @@ import 'package:restore/shared/models/paged_result.dart';
 
 import '../data/notification_mock_data.dart';
 import '../models/notification_filter.dart';
+import '../models/notification_settings.dart';
 
 /// Thông báo trong app. Hợp đồng API: `/notifications`.
 abstract class NotificationRepository {
@@ -32,6 +33,12 @@ abstract class NotificationRepository {
 
   /// Gỡ token push của thiết bị này
   Future<void> unregisterPushDevice(String token);
+
+  /// Nhóm thông báo đẩy đang bật / tắt (Cài đặt > Thông báo)
+  Future<NotificationSettings> getSettings();
+
+  /// Bật / tắt push một nhóm; trả về tùy chọn sau khi lưu
+  Future<NotificationSettings> updateSetting(PushCategory category, bool on);
 }
 
 /// Dữ liệu mẫu giữ trong bộ nhớ (đọc / xoá còn nguyên khi mở lại trang)
@@ -116,6 +123,23 @@ class MockNotificationRepository implements NotificationRepository {
 
   @override
   Future<void> unregisterPushDevice(String token) async {}
+
+  static NotificationSettings _settings = NotificationSettings.allOn;
+
+  @override
+  Future<NotificationSettings> getSettings() async {
+    await _wait();
+    return _settings;
+  }
+
+  @override
+  Future<NotificationSettings> updateSetting(
+    PushCategory category,
+    bool on,
+  ) async {
+    await _wait();
+    return _settings = _settings.copyWith(category, on);
+  }
 }
 
 /// Gọi API backend `/notifications`
@@ -181,4 +205,27 @@ class ApiNotificationRepository implements NotificationRepository {
   @override
   Future<void> unregisterPushDevice(String token) =>
       _dio.delete<void>('/notifications/devices', data: {'token': token});
+
+  @override
+  Future<NotificationSettings> getSettings() async => _settingsOf(
+    await _dio.get<Map<String, dynamic>>('/notifications/settings'),
+  );
+
+  @override
+  Future<NotificationSettings> updateSetting(
+    PushCategory category,
+    bool on,
+  ) async => _settingsOf(
+    await _dio.patch<Map<String, dynamic>>(
+      '/notifications/settings',
+      data: {category.apiValue: on},
+    ),
+  );
+
+  NotificationSettings _settingsOf(Response<Map<String, dynamic>> response) {
+    final data = response.data?['data'];
+    return data is Map
+        ? NotificationSettings.fromJson(Map<String, dynamic>.from(data))
+        : NotificationSettings.allOn;
+  }
 }

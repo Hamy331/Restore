@@ -340,7 +340,7 @@ class _TopBar extends StatelessWidget {
         ),
         IconButton(
           tooltip: l.accMenu,
-          onPressed: () => showAccountMenu(context),
+          onPressed: () => showAccountMenu(context, onEditProfile: onEdit),
           icon: const Icon(
             AppIcons.menu,
             color: AppColors.textPrimary,
@@ -373,8 +373,9 @@ class _TopAction extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(28),
       onTap: onTap,
-      child: SizedBox(
+      child: Container(
         height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

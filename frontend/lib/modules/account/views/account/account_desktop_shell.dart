@@ -45,6 +45,7 @@ bool isAccountSectionPath(String path, {String? userId}) {
     '/boost',
     PartnerPostersView.path,
     '/create-listing/drafts',
+    '/settings/',
   ];
   if (exact.contains(path)) return true;
   if (prefixes.any(path.startsWith)) return true;

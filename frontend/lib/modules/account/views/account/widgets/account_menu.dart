@@ -1,7 +1,10 @@
-import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restore/modules/content/views/community_content_view.dart';
+import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
+import 'package:restore/modules/wanted_alert/views/wanted_alerts/wanted_alerts_view.dart';
+
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_icons.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -9,21 +12,17 @@ import '../../../../auth/bloc/auth/auth_bloc.dart';
 import '../../../../auth/bloc/auth/auth_event.dart';
 import '../../../../credits/views/credit_wallet/credit_wallet_view.dart';
 import '../../../../partners/views/partners_directory/partners_directory_view.dart';
-import '../../../widgets/profile_header.dart';
-import '../../my_reviews/my_reviews_view.dart';
-import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
-import 'package:restore/modules/wanted_alert/views/wanted_alerts/wanted_alerts_view.dart';
 import '../../../../plans/views/plans/plans_view.dart';
 import '../../../../policies/views/policies_view.dart';
+import '../../../widgets/settings_group.dart';
+import '../../my_reviews/my_reviews_view.dart';
+import '../../settings/settings_view.dart';
 
-/// Báo tính năng chưa có màn hình; giữ nút theo thiết kế Figma.
-void showComingSoon(BuildContext context) => TSnackBarHelper.showNotice(
-  context,
-  AppLocalizations.of(context)!.accComingSoon,
-);
-
-/// Ngăn kéo menu bên phải của tab Tài khoản.
-void showAccountMenu(BuildContext context) {
+/// Ngăn kéo menu bên phải của tab Tài khoản: các nhóm có tiêu đề, cài đặt
+/// (Thông báo, Ngôn ngữ) nằm thẳng trong menu.
+///
+/// [onEditProfile] mở trang Chỉnh sửa hồ sơ (cần cubit hồ sơ của tab Tài khoản).
+void showAccountMenu(BuildContext context, {VoidCallback? onEditProfile}) {
   final l = AppLocalizations.of(context)!;
   showGeneralDialog<void>(
     context: context,
@@ -32,14 +31,29 @@ void showAccountMenu(BuildContext context) {
     barrierColor: Colors.black54,
     transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (dialogContext, _, _) {
+      void close() => Navigator.of(dialogContext).pop();
       void open(String path) {
-        Navigator.of(dialogContext).pop();
+        close();
         context.push(path);
       }
 
-      void soon() => showComingSoon(dialogContext);
+      SettingsTile item(
+        IconData icon,
+        String title,
+        String path, {
+        String? subtitle,
+        String? value,
+      }) => SettingsTile(
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        value: value,
+        onTap: () => open(path),
+      );
 
-      final width = MediaQuery.sizeOf(context).width * .75;
+      // Máy nhỏ (dưới 400) cho menu rộng hơn để chữ ít bị xuống dòng
+      final screen = MediaQuery.sizeOf(context).width;
+      final width = screen * (screen < 400 ? .86 : .75);
       return Align(
         alignment: Alignment.centerRight,
         child: Material(
@@ -48,96 +62,118 @@ void showAccountMenu(BuildContext context) {
             width: width > 360 ? 360 : width,
             height: double.infinity,
             child: SafeArea(
+              // Cuộn thường (không lười) để mọi dòng luôn được dựng
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(14, 28, 14, 28),
+                padding: const EdgeInsets.fromLTRB(14, 20, 14, 28),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _MenuGroup(
-                      items: [
-                        _MenuItem(
-                          AppIcons.coin,
-                          l.accCoins,
-                          onTap: () => open(CreditWalletView.path),
-                        ),
+                    SettingsGroup(
+                      title: l.accGroupAccount,
+                      tiles: [
+                        if (onEditProfile != null)
+                          SettingsTile(
+                            tileKey: const ValueKey('menu-edit-profile'),
+                            icon: AppIcons.edit,
+                            title: l.accEditTitle,
+                            subtitle: l.accEditProfileHint,
+                            onTap: () {
+                              close();
+                              onEditProfile();
+                            },
+                          ),
+                        item(AppIcons.coin, l.accCoins, CreditWalletView.path),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _MenuGroup(
-                      items: [
-                        _MenuItem(
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      title: l.accGroupSaved,
+                      tiles: [
+                        item(
                           AppIcons.favorite,
                           l.accSaved,
-                          onTap: () => open(SavedListingsView.path),
+                          SavedListingsView.path,
                         ),
                         // Tìm kiếm đã lưu = các thông báo "Báo khi có hàng"
-                        _MenuItem(
+                        item(
                           AppIcons.search,
                           l.accSavedSearches,
-                          onTap: () => open(WantedAlertsView.path),
+                          WantedAlertsView.path,
                         ),
-                        _MenuItem(
+                        item(
                           AppIcons.clock,
                           l.accRecentlyViewed,
-                          onTap: () => open(SavedListingsView.recentPath),
+                          SavedListingsView.recentPath,
                         ),
-                        _MenuItem(
-                          AppIcons.star,
-                          l.accMyReviews,
-                          onTap: () => open(MyReviewsView.path),
-                        ),
-                        _MenuItem(
+                        item(AppIcons.star, l.accMyReviews, MyReviewsView.path),
+                        item(
                           AppIcons.star,
                           l.accReceivedRatings,
-                          onTap: () => open(MyReviewsView.ratingsPath),
+                          MyReviewsView.ratingsPath,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _MenuGroup(
-                      items: [
-                        _MenuItem(
-                          AppIcons.pro,
-                          l.accProPlan,
-                          onTap: () => open(PlansView.path),
-                        ),
-                        _MenuItem(
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      title: l.accGroupPlan,
+                      tiles: [
+                        item(AppIcons.pro, l.accProPlan, PlansView.path),
+                        item(
                           AppIcons.listings,
                           l.accTransactions,
-                          onTap: () => open(MyReviewsView.transactionsPath),
+                          MyReviewsView.transactionsPath,
                         ),
-                        _MenuItem(
+                        item(
                           AppIcons.shield,
                           l.partnersTitle,
-                          onTap: () => open(PartnersDirectoryView.path),
+                          PartnersDirectoryView.path,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _MenuGroup(
-                      items: [
-                        _MenuItem(
-                          AppIcons.settings,
-                          l.settingsPageTitle,
-                          onTap: () => open('/settings'),
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      title: l.settingsPageTitle,
+                      tiles: [
+                        item(
+                          AppIcons.notification,
+                          l.settingsNotifications,
+                          SettingsView.notificationsPath,
                         ),
-                        _MenuItem(AppIcons.help, l.accHelp, onTap: soon),
-                        _MenuItem(
-                          AppIcons.shield,
-                          l.accPolicies,
-                          onTap: () => open(PoliciesView.path),
+                        item(
+                          AppIcons.globe,
+                          l.accLanguage,
+                          SettingsView.languagePath,
+                          value: l.settingsLanguageCurrent,
                         ),
-                        _MenuItem(AppIcons.chat, l.accFeedback, onTap: soon),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _MenuGroup(
-                      items: [
-                        _MenuItem(
-                          AppIcons.logout,
-                          l.accLogout,
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      title: l.accGroupSupport,
+                      tiles: [
+                        item(
+                          AppIcons.help,
+                          l.accHelp,
+                          CommunityContentView.path,
+                        ),
+                        item(AppIcons.shield, l.accPolicies, PoliciesView.path),
+                        // Mở Trung tâm trợ giúp với form gửi yêu cầu bật sẵn
+                        item(
+                          AppIcons.chat,
+                          l.accFeedback,
+                          CommunityContentView.newRequestPath,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      tiles: [
+                        SettingsTile(
+                          icon: AppIcons.logout,
+                          title: l.accLogout,
                           danger: true,
                           onTap: () async {
-                            Navigator.of(dialogContext).pop();
+                            close();
                             if (await confirmLogout(context) &&
                                 context.mounted) {
                               context.read<AuthBloc>().add(LoggedOut());
@@ -185,78 +221,4 @@ Future<bool> confirmLogout(BuildContext context) async {
         ),
       ) ==
       true;
-}
-
-class _MenuItem {
-  const _MenuItem(
-    this.icon,
-    this.label, {
-    required this.onTap,
-    this.danger = false,
-  });
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
-}
-
-class _MenuGroup extends StatelessWidget {
-  const _MenuGroup({required this.items});
-  final List<_MenuItem> items;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(18),
-    child: ColoredBox(
-      color: AppColors.surface,
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.border),
-            InkWell(
-              onTap: items[i].onTap,
-              child: SizedBox(
-                height: 57,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 17),
-                  child: Row(
-                    children: [
-                      Icon(
-                        items[i].icon,
-                        size: 22,
-                        color: items[i].danger
-                            ? AppColors.error
-                            : AppColors.textPrimary,
-                      ),
-                      const SizedBox(width: 17),
-                      Expanded(
-                        child: Text(
-                          items[i].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: profileFontFamily,
-                            fontSize: 14,
-                            color: items[i].danger
-                                ? AppColors.error
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        AppIcons.chevronRight,
-                        size: 17,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
 }
