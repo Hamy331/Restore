@@ -12,7 +12,8 @@ class PhoneOtpException implements Exception {
   const PhoneOtpException(this.code);
 
   /// invalid-phone, too-many-requests, invalid-code, expired, unavailable,
-  /// app-not-authorized, cancelled (đóng reCAPTCHA), timeout, failed
+  /// region-blocked (Firebase chưa bật vùng SMS), app-not-authorized,
+  /// cancelled (đóng reCAPTCHA), timeout, failed
   final String code;
 }
 
@@ -150,7 +151,9 @@ class FirebasePhoneOtpService implements PhoneOtpService {
 
   PhoneOtpException _mapError(FirebaseAuthException error) =>
       PhoneOtpException(switch (error.code) {
-        'invalid-phone-number' || 'operation-not-allowed' => 'invalid-phone',
+        'invalid-phone-number' => 'invalid-phone',
+        // Firebase chưa cho gửi SMS tới vùng này (SMS region policy)
+        'operation-not-allowed' => 'region-blocked',
         'too-many-requests' || 'quota-exceeded' => 'too-many-requests',
         'invalid-verification-code' => 'invalid-code',
         'session-expired' ||

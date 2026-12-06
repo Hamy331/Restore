@@ -4,8 +4,9 @@ import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
 import type { ListQuery, NotificationIdParams } from '../notification.dto.js';
 import * as notificationPush from '../notification.push.js';
+import * as notificationSettings from '../notification.settings.js';
 import * as notificationService from '../services/notification.service.js';
-import type { RegisterDeviceBody, UnregisterDeviceBody } from '../notification.validator.js';
+import type { RegisterDeviceBody, SettingsBody, UnregisterDeviceBody } from '../notification.validator.js';
 
 export async function list(req: AuthRequest, res: Response) {
   const { query } = getInput<ValidatedInput<ListQuery>>(res);
@@ -43,4 +44,13 @@ export async function unregisterDevice(req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, UnregisterDeviceBody>>(res);
   await notificationPush.unregisterDevice(req.user!.userId, body.token);
   noContent(res);
+}
+
+export async function getSettings(req: AuthRequest, res: Response) {
+  ok(res, await notificationSettings.getSettings(req.user!.userId));
+}
+
+export async function updateSettings(req: AuthRequest, res: Response) {
+  const { body } = getInput<ValidatedInput<undefined, undefined, SettingsBody>>(res);
+  ok(res, await notificationSettings.updateSettings(req.user!.userId, body));
 }

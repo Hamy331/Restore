@@ -3,7 +3,7 @@ import { PERMISSION } from '../../../common/auth/permissions.js';
 import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as notificationController from '../controllers/notification.controller.js';
-import { listQuery, notificationIdParams, registerDeviceBody, unregisterDeviceBody } from '../notification.validator.js';
+import { listQuery, notificationIdParams, registerDeviceBody, settingsBody, unregisterDeviceBody } from '../notification.validator.js';
 
 /**
  * /api/v1/notifications: thông báo trong app của người đang đăng nhập.
@@ -39,6 +39,20 @@ notificationRouter.post('/devices', validate({ body: registerDeviceBody }), noti
 
 /** Gỡ token của thiết bị này (đăng xuất). Body: { token }. Trả 204 */
 notificationRouter.delete('/devices', validate({ body: unregisterDeviceBody }), notificationController.unregisterDevice);
+
+/**
+ * Bật / tắt push theo nhóm (Cài đặt > Thông báo). Tắt chỉ bỏ push lên máy, thông báo vẫn có trong app.
+ *
+ * Trả về: { chat, listing, wallet, activity, system } (boolean, true = bật)
+ */
+notificationRouter.get('/settings', notificationController.getSettings);
+
+/**
+ * Đổi một vài nhóm, nhóm không gửi giữ nguyên. Body: { chat?, listing?, wallet?, activity?, system? } (boolean)
+ *
+ * Trả về: tùy chọn sau khi lưu (như GET /settings)
+ */
+notificationRouter.patch('/settings', validate({ body: settingsBody }), notificationController.updateSettings);
 
 /** Đánh dấu tất cả đã đọc. Trả về: { updated } */
 notificationRouter.post('/read-all', notificationController.markAllRead);

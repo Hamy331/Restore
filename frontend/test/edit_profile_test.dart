@@ -23,6 +23,10 @@ import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/account/repositories/profile_repository.dart';
 import 'package:restore/modules/account/views/change_password/change_password_view.dart';
 import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
+import 'package:restore/modules/account/views/edit_profile/edit_profile_mobile_view.dart'
+    show ProfileAddressPicker;
+import 'package:restore/data/models/administrative_unit_model.dart';
+import 'package:restore/modules/location/models/address_info.dart';
 import 'package:restore/services/image_upload_service.dart';
 import 'package:restore/services/media_picker_service.dart';
 
@@ -65,6 +69,14 @@ class _FakeRepository implements ProfileRepository {
       avatarUrl: resolveMediaUrl(changes['avatarUrl'] as String?),
       clearAvatar:
           changes.containsKey('avatarUrl') && changes['avatarUrl'] == null,
+      // Như backend: trả địa chỉ kèm tên tỉnh, phường
+      address: changes['address'] is Map
+          ? profileAddressFromJson({
+              ...changes['address'] as Map,
+              'provinceName': 'Thành phố Hồ Chí Minh',
+              'wardName': 'Phường Thủ Dầu Một',
+            })
+          : null,
     );
     return profile;
   }
@@ -125,6 +137,7 @@ Future<AuthBloc> _pumpPage(
   UserProfileCubit cubit, {
   MediaPickerService? picker,
   _SessionRepository? session,
+  ProfileAddressPicker? addressPicker,
 }) async {
   final sessionRepository = session ?? _SessionRepository();
   final auth = AuthBloc(sessionRepository)
@@ -163,7 +176,11 @@ Future<AuthBloc> _pumpPage(
       ),
       GoRoute(
         path: EditProfileView.path,
-        builder: (_, _) => EditProfileView(cubit: cubit, picker: picker),
+        builder: (_, _) => EditProfileView(
+          cubit: cubit,
+          picker: picker,
+          addressPicker: addressPicker,
+        ),
       ),
       GoRoute(
         path: ChangePasswordView.path,
@@ -207,6 +224,72 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('adds an address from private details and saves it', (
+    tester,
+  ) async {
+    final repository = _FakeRepository();
+    final cubit = UserProfileCubit(repository, initial: _profile);
+    addTearDown(cubit.close);
+    AddressInfo? opened;
+    var pickerCalls = 0;
+    await _pumpPage(
+      tester,
+      cubit,
+      addressPicker: (_, initial) async {
+        pickerCalls++;
+        opened = initial;
+        return const AddressInfo(
+          province: AdministrativeUnitModel(
+            code: '79',
+            name: 'Thành phố Hồ Chí Minh',
+            level: AdministrativeLevel.province,
+          ),
+          ward: AdministrativeUnitModel(
+            code: '25747',
+            name: 'Phường Thủ Dầu Một',
+            level: AdministrativeLevel.ward,
+          ),
+          streetAddress: '12 Lê Lợi ',
+        );
+      },
+    );
+    await tester.ensureVisible(find.text('Thông tin riêng tư'));
+    await tester.tap(find.text('Thông tin riêng tư'));
+    await _settle(tester);
+    final row = find.byKey(const ValueKey('edit-profile-address-row'));
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    expect(
+      find.descendant(of: row, matching: find.text('Chưa cung cấp')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Thêm địa chỉ'));
+    await _settle(tester);
+    expect(pickerCalls, 1);
+    expect(opened, isNull, reason: 'chưa có địa chỉ để điền sẵn');
+    expect(repository.saved, {
+      'address': {
+        'provinceCode': '79',
+        'wardCode': '25747',
+        'streetAddress': '12 Lê Lợi',
+      },
+    });
+    expect(
+      find.text('12 Lê Lợi, Phường Thủ Dầu Một, Thành phố Hồ Chí Minh'),
+      findsOneWidget,
+    );
+
+    // Mở lại thì bộ chọn điền sẵn địa chỉ đã lưu
+    await tester.tap(find.byKey(const ValueKey('edit-profile-address-update')));
+    await _settle(tester);
+    expect(opened?.ward.code, '25747');
+    // Toast tự tắt
+    await tester.pump(const Duration(seconds: 4));
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('private details mask the email', (tester) async {
     final cubit = UserProfileCubit(_FakeRepository(), initial: _profile);
     addTearDown(cubit.close);

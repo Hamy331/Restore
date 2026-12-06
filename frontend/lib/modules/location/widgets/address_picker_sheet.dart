@@ -29,9 +29,14 @@ import 'saved_address_list.dart';
 /// Cần [LocationRepository] và [DeviceLocationService] trong cây widget.
 /// [suggestRepository], [savedRepository] để test; mặc định theo USE_MOCK_DATA.
 /// Đầu sheet có mục "Địa chỉ đã lưu" (tối đa 5) để chọn lại địa chỉ đã dùng.
+/// [title], [subtitle], [privacyNote] thay chữ mặc định (địa chỉ của món đồ),
+/// VD khi chọn địa chỉ cho hồ sơ.
 Future<AddressInfo?> showAddressPickerSheet(
   BuildContext context, {
   AddressInfo? initial,
+  String? title,
+  String? subtitle,
+  String? privacyNote,
   LocationRepository? locationRepository,
   DeviceLocationService? deviceLocationService,
   AddressSuggestRepository? suggestRepository,
@@ -60,11 +65,13 @@ Future<AddressInfo?> showAddressPickerSheet(
 
   return showAppGlassSheet<AddressInfo>(
     context,
-    title: l10n.addressSheetTitle,
-    subtitle: l10n.addressNearbyHint,
+    title: title ?? l10n.addressSheetTitle,
+    subtitle: subtitle ?? l10n.addressNearbyHint,
     icon: AppIcons.locationArea,
-    builder: (_) =>
-        BlocProvider.value(value: cubit, child: const _AddressPickerBody()),
+    builder: (_) => BlocProvider.value(
+      value: cubit,
+      child: _AddressPickerBody(privacyNote: privacyNote),
+    ),
   ).whenComplete(cubit.close);
 }
 
@@ -72,7 +79,10 @@ Future<AddressInfo?> showAddressPickerSheet(
 final _mockSavedRepository = MockSavedAddressRepository();
 
 class _AddressPickerBody extends StatelessWidget {
-  const _AddressPickerBody();
+  const _AddressPickerBody({this.privacyNote});
+
+  /// Ghi chú quyền riêng tư cuối sheet; null dùng câu của tin đăng
+  final String? privacyNote;
 
   /// Địa chỉ đang chọn trùng phường và số nhà/đường với địa chỉ đã lưu
   static bool _matches(AddressPickerState state, SavedAddressModel saved) =>
@@ -287,7 +297,7 @@ class _AddressPickerBody extends StatelessWidget {
                       onSuggestionSelected: cubit.applySuggestion,
                     ),
                     const SizedBox(height: 16),
-                    _PrivacyNote(text: l10n.addressPrivacyNote),
+                    _PrivacyNote(text: privacyNote ?? l10n.addressPrivacyNote),
                   ],
                 ),
               ),

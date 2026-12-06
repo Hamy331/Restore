@@ -119,11 +119,20 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
         'unavailable' => _l.phoneVerifyErrUnavailable,
         'timeout' => _l.phoneVerifyErrTimeout,
         'app-not-authorized' => _l.phoneVerifyErrNotAuthorized,
+        'region-blocked' => _l.phoneVerifyErrRegionBlocked,
         _ => _l.phoneVerifyErrSendFailed,
       };
     }
-    if (error is ProfileUpdateException && error.message != null) {
-      return error.message!;
+    if (error is ProfileUpdateException) {
+      // Câu của backend là tiếng Việt: đổi mã lỗi sang chuỗi theo ngôn ngữ app
+      return switch (error.code) {
+        'INVALID_PHONE' => _l.phoneVerifyErrInvalidNumber,
+        'INVALID_PHONE_TOKEN' => _l.phoneVerifyErrExpired,
+        'PHONE_IN_USE' => _l.phoneVerifyErrPhoneInUse,
+        'PHONE_VERIFY_UNAVAILABLE' => _l.phoneVerifyErrServer,
+        'RATE_LIMITED' => _l.phoneVerifyErrTooMany,
+        _ => _l.commonActionFailed,
+      };
     }
     return _l.commonActionFailed;
   }

@@ -15,8 +15,9 @@ class VerifyEmailSuccess extends VerifyEmailState {}
 
 class VerifyEmailFailure extends VerifyEmailState {
   final String error;
-  const VerifyEmailFailure(this.error);
+  final String? code;
+  const VerifyEmailFailure(this.error, {this.code});
 
   @override
-  List<Object?> get props => [error];
+  List<Object?> get props => [error, code];
 }

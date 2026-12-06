@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: ["main"]
 
+# paths-filter đọc danh sách file của PR qua API nên cần pull-requests: read
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   test_and_build:
     name: Analyze & Build Test APK
@@ -65,14 +70,28 @@ jobs:
         run: |
           echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > android/app/google-services.json
 
-      - name: Build Android APK (Debug)
+      # Ký bằng khóa release cố định để SHA khớp với Firebase (đăng nhập bằng số điện thoại).
+      # Thiếu secret (VD PR từ fork) thì Gradle ký bằng khóa debug.
+      - name: Setup release keystore
         if: steps.changes.outputs.frontend == 'true'
-        run: flutter build apk --debug
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=roundstore\n' \
+              "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+          fi
+
+      - name: Build Android APK (Release)
+        if: steps.changes.outputs.frontend == 'true'
+        run: flutter build apk --release
 
       - name: Upload Artifact
         if: steps.changes.outputs.frontend == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: restore-test-apk
-          path: frontend/build/app/outputs/flutter-apk/app-debug.apk
+          path: frontend/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7

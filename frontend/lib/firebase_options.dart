@@ -19,25 +19,10 @@ class DefaultFirebaseOptions {
     if (kIsWeb) {
       return web;
     }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return android;
-      case TargetPlatform.iOS:
-        return ios;
-      case TargetPlatform.macOS:
-        return macos;
-      case TargetPlatform.windows:
-        return windows;
-      case TargetPlatform.linux:  
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      default:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
-        );
-    }
+    // Chỉ có bản web (kể cả iPhone mở bằng Safari) và app Android.
+    // Nền tảng khác không khởi tạo Firebase (main.dart bỏ qua lỗi này)
+    if (defaultTargetPlatform == TargetPlatform.android) return android;
+    throw UnsupportedError('Firebase is only configured for web and Android.');
   }
 
   static const FirebaseOptions web = FirebaseOptions(
@@ -59,33 +44,5 @@ class DefaultFirebaseOptions {
     messagingSenderId: '592018871802',
     projectId: 'restore-5cfcb',
     storageBucket: 'restore-5cfcb.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyC8lG3tfoADJyZdUDNToauExv4Tzu1GXBw',
-    appId: '1:592018871802:ios:fdcea2965bf97425d4c043',
-    messagingSenderId: '592018871802',
-    projectId: 'restore-5cfcb',
-    storageBucket: 'restore-5cfcb.firebasestorage.app',
-    iosBundleId: 'com.example.restore',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyC8lG3tfoADJyZdUDNToauExv4Tzu1GXBw',
-    appId: '1:592018871802:ios:fdcea2965bf97425d4c043',
-    messagingSenderId: '592018871802',
-    projectId: 'restore-5cfcb',
-    storageBucket: 'restore-5cfcb.firebasestorage.app',
-    iosBundleId: 'com.example.restore',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAryMG9mf-zjMXEe1aFI5vgFH1VBrZ1Ilc',
-    appId: '1:592018871802:web:69a83ab5b7c83c4cd4c043',
-    messagingSenderId: '592018871802',
-    projectId: 'restore-5cfcb',
-    authDomain: 'restore-5cfcb.firebaseapp.com',
-    storageBucket: 'restore-5cfcb.firebasestorage.app',
-    measurementId: 'G-H0R29QQ2VD',
   );
 }

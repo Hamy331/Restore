@@ -10,6 +10,7 @@ import { assertProfessional } from '../../commerce/index.js';
 import { prisma } from '../../../lib/prisma.js';
 import { FirebaseTokenError, verifyFirebaseIdToken, type FirebaseTokenClaims } from '../../../services/firebase-token.service.js';
 
+import { parseProfileAddress, toProfileAddress } from '../profile-address.js';
 import { profileSelect } from '../repositories/profile.repository.js';
 import { emit } from '../../../common/events/domain-events.js';
 const onlineThresholdMs = 2 * 60 * 1000;
@@ -149,7 +150,7 @@ export const updateProfile = async (id: string, body: unknown) => {
     throw new AppError(422, 'INVALID_PROFILE', 'Thông tin hồ sơ không hợp lệ.');
   }
   const input = body as Record<string, unknown>;
-  const allowed = ['fullName', 'username', 'bio', 'avatarUrl', 'coverUrl', 'phone'];
+  const allowed = ['fullName', 'username', 'bio', 'avatarUrl', 'coverUrl', 'phone', 'address'];
   if (!Object.keys(input).length || Object.keys(input).some((key) => !allowed.includes(key))) {
     throw new AppError(422, 'INVALID_PROFILE_FIELDS', 'Hồ sơ chứa trường không hợp lệ.');
   }
@@ -188,10 +189,14 @@ export const updateProfile = async (id: string, body: unknown) => {
       data.phoneVerifiedAt = null;
     }
   }
+  if ('address' in input) Object.assign(data, parseProfileAddress(input.address));
   try {
     const user = await repository.updateProfile(id, data);
     // Trả kèm email / số điện thoại (chỉ người dùng tự xem) để app cập nhật ngay
-    return { ...formatProfile(user, await repository.countFollowedPartners(id)), email: user.email, phone: user.phone };
+    return {
+      ...formatProfile(user, await repository.countFollowedPartners(id)),
+      email: user.email, phone: user.phone, address: toProfileAddress(user),
+    };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       throw new AppError(409, 'USERNAME_TAKEN', 'Tên người dùng đã được sử dụng.', 'username');

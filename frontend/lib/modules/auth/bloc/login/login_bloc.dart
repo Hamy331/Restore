@@ -16,7 +16,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> with SafeEmit<LoginState> {
     Emitter<LoginState> emit,
   ) async {
     if (event.email.isEmpty || event.password.isEmpty) {
-      emit(LoginFailure('Vui lòng nhập đầy đủ email và mật khẩu.'));
+      emit(LoginFailure('', code: 'MISSING_FIELDS'));
       return;
     }
 
@@ -28,8 +28,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> with SafeEmit<LoginState> {
     } on AuthException catch (e) {
       emit(LoginFailure(e.message, code: e.code));
     } catch (e) {
-      final errorMessage = e.toString().replaceAll('Exception: ', '');
-      emit(LoginFailure(errorMessage));
+      emit(LoginFailure(e.toString().replaceAll('Exception: ', '')));
     }
   }
 }

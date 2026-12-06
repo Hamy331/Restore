@@ -1,5 +1,6 @@
 import { prisma } from '../../lib/prisma.js';
 import { isPushEnabled, PushMessage, PushResult, sendPush } from '../../services/push.service.js';
+import { mutedCategories } from './notification.settings.js';
 import { groupOf } from './notification.type.js';
 
 /**
@@ -61,14 +62,17 @@ async function dispatch(now: Date) {
   if (!count) return 0;
 
   const userIds = [...new Set(rows.map((row) => row.userId))];
-  const [devices, unread] = await Promise.all([
+  const [devices, unread, muted] = await Promise.all([
     prisma.pushDevice.findMany({ where: { userId: { in: userIds } }, select: { token: true, userId: true } }),
     prisma.notification.groupBy({ by: ['userId'], where: { userId: { in: userIds }, readAt: null }, _count: { _all: true } }),
+    mutedCategories(userIds),
   ]);
   const unreadOf = new Map(unread.map((row) => [row.userId, row._count._all]));
   const invalid = new Set<string>();
   let sent = 0;
   for (const row of rows) {
+    // Người nhận tắt push nhóm này (Cài đặt > Thông báo): vẫn có trong trang Thông báo, chỉ không đẩy lên máy
+    if (muted.get(row.userId)?.has(groupOf(row.type))) continue;
     const message: PushMessage = {
       title: row.title,
       body: row.body,
@@ -103,12 +107,16 @@ async function dispatch(now: Date) {
  */
 export async function pushToUsers(messages: { userId: string; message: PushMessage }[]): Promise<number> {
   if (!enabled() || !messages.length) return 0;
-  const devices = await prisma.pushDevice.findMany({
-    where: { userId: { in: [...new Set(messages.map((item) => item.userId))] } }, select: { token: true, userId: true },
-  });
+  const userIds = [...new Set(messages.map((item) => item.userId))];
+  const [devices, muted] = await Promise.all([
+    prisma.pushDevice.findMany({ where: { userId: { in: userIds } }, select: { token: true, userId: true } }),
+    mutedCategories(userIds),
+  ]);
   const invalid = new Set<string>();
   let sent = 0;
   for (const { userId, message } of messages) {
+    // Hàm này chỉ dùng cho tin nhắn chat: người nhận tắt push Tin nhắn thì bỏ
+    if (muted.get(userId)?.has('chat')) continue;
     for (const device of devices) {
       if (device.userId !== userId || invalid.has(device.token)) continue;
       const result = await sender(device.token, message);

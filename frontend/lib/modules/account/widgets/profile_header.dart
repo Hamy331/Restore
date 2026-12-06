@@ -301,7 +301,8 @@ class ProfileStat extends StatelessWidget {
           ),
           Text(
             label,
-            maxLines: 1,
+            // Màn hẹp: xuống 2 dòng thay vì cắt "Đang theo d…"
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontFamily: profileFontFamily,

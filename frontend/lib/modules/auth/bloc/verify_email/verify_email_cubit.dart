@@ -11,7 +11,7 @@ class VerifyEmailCubit extends Cubit<VerifyEmailState>
 
   Future<void> verifyOtp(String email, String otp) async {
     if (otp.length != 6) {
-      emit(const VerifyEmailFailure('Mã OTP không hợp lệ.'));
+      emit(const VerifyEmailFailure('', code: 'INVALID_OTP_FORMAT'));
       return;
     }
 
@@ -19,6 +19,8 @@ class VerifyEmailCubit extends Cubit<VerifyEmailState>
     try {
       await _authRepository.verifyRegistrationOtp(email, otp);
       emit(VerifyEmailSuccess());
+    } on AuthException catch (e) {
+      emit(VerifyEmailFailure(e.message, code: e.code));
     } catch (e) {
       emit(VerifyEmailFailure(e.toString().replaceAll('Exception: ', '')));
     }

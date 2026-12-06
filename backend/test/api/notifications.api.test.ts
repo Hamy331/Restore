@@ -195,6 +195,58 @@ test('notifications: push devices and FCM dispatch', async () => {
   assert.deepEqual((await prisma.pushDevice.findMany({ select: { token: true } })).map((d) => d.token), ['shared-phone']);
 });
 
+test('notifications: push settings per category', async () => {
+  const { api, tokens } = ctx;
+  const { prisma } = await import('../../src/lib/prisma.js');
+  const push = await import('../../src/modules/notifications/notification.push.js');
+  const allOn = { chat: true, listing: true, wallet: true, activity: true, system: true };
+
+  assert.equal((await api.get('/notifications/settings')).status, 401);
+  const initial = await api.get('/notifications/settings', { token: tokens.seller });
+  assert.equal(initial.status, 200);
+  assert.deepEqual(initial.body.data, allOn, 'mặc định bật hết');
+
+  assert.equal((await api.patch('/notifications/settings', { token: tokens.seller, body: {} })).status, 400);
+  assert.equal((await api.patch('/notifications/settings', { token: tokens.seller, body: { listing: 'no' } })).status, 400);
+  assert.equal((await api.patch('/notifications/settings', { token: tokens.seller, body: { marketing: false } })).status, 400);
+
+  const muted = await api.patch('/notifications/settings', { token: tokens.seller, body: { listing: false, chat: false } });
+  assert.equal(muted.status, 200);
+  assert.deepEqual(muted.body.data, { ...allOn, listing: false, chat: false });
+  // Đổi nhóm khác giữ nguyên các nhóm đã tắt
+  const partial = await api.patch('/notifications/settings', { token: tokens.seller, body: { chat: true } });
+  assert.deepEqual(partial.body.data, { ...allOn, listing: false });
+  assert.deepEqual((await api.get('/notifications/settings', { token: tokens.buyer })).body.data, allOn, 'người khác không bị ảnh hưởng');
+
+  await prisma.pushDevice.deleteMany();
+  await prisma.pushDevice.create({ data: { userId: 'user-seller', token: 'seller-muted-phone', platform: 'android' } });
+  await prisma.notification.updateMany({ data: { pushedAt: new Date() } });
+  const sent: string[] = [];
+  push.setPushSenderForTest(async (_token, message) => {
+    sent.push(message.data.type ?? message.data.kind);
+    return 'ok';
+  });
+  try {
+    const { notify } = await import('../../src/modules/notifications/services/notification.service.js');
+    await notify([
+      { userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt', body: 'Tin đã hiển thị.' },
+      { userId: 'user-seller', type: 'CREDIT_TOPUP_SUCCESS', title: 'Nạp xu thành công', body: 'Đã cộng xu.' },
+    ]);
+    assert.equal(await push.dispatchPendingPushes(), 1);
+    assert.deepEqual(sent, ['CREDIT_TOPUP_SUCCESS'], 'nhóm Tin đăng đã tắt thì không push');
+    const rows = await prisma.notification.count({ where: { userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt' } });
+    assert.ok(rows >= 1, 'thông báo vẫn ghi vào trang Thông báo');
+
+    await api.patch('/notifications/settings', { token: tokens.seller, body: { chat: false } });
+    assert.equal(await push.pushToUsers([{ userId: 'user-seller', message: { title: 'Tin nhắn', body: 'Chào', data: { kind: 'chat' } } }]), 0);
+    await api.patch('/notifications/settings', { token: tokens.seller, body: { chat: true, listing: true } });
+    assert.equal(await push.pushToUsers([{ userId: 'user-seller', message: { title: 'Tin nhắn', body: 'Chào', data: { kind: 'chat' } } }]), 1);
+  } finally {
+    push.setPushSenderForTest(null);
+    await prisma.pushDevice.deleteMany();
+  }
+});
+
 /**
  * Mục 2 (Ví Xu, đẩy tin, gói): nạp xu thành công / thất bại / hết hạn, hoàn xu gộp vào thông báo từ chối,
  * xu tặng sắp hết hạn, đẩy tin bắt đầu / kết thúc, đơn bị từ chối, gói kích hoạt / sắp hết / đã hết, poster duyệt / từ chối.

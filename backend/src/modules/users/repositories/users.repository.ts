@@ -1,3 +1,4 @@
+import { profileAddressSelect } from '../profile-address.js';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 
@@ -21,7 +22,7 @@ export type UserProfile = Prisma.UserGetPayload<{ select: typeof profileSelect }
 
 /** Hồ sơ của chính người dùng; password chỉ để biết đã có mật khẩu chưa, không trả ra ngoài */
 export const findProfileById = (id: string) =>
-  prisma.user.findUnique({ where: { id }, select: { ...profileSelect, password: true } });
+  prisma.user.findUnique({ where: { id }, select: { ...profileSelect, password: true, ...profileAddressSelect } });
 
 /* ---------- Quản trị thành viên ---------- */
 

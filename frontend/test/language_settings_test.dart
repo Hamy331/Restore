@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiếng Việt'));
     await tester.pumpAndSettle();
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Ngôn ngữ ứng dụng'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getString('app_language'),
       'vi',
@@ -36,7 +36,7 @@ void main() {
     await tester.runAsync(restored.close);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('App language'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getString('app_language'),
       'en',

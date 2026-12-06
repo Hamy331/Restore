@@ -7174,4 +7174,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pwRowSet => 'Set password';
+
+  @override
+  String get authErrMissingFields => 'Please fill in all required fields.';
+
+  @override
+  String get authErrInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get authErrEmailNotVerified =>
+      'Please verify your email before signing in.';
+
+  @override
+  String get authErrAccountDisabled => 'This account is suspended or disabled.';
+
+  @override
+  String get authErrAccountUnavailable =>
+      'This account is no longer available.';
+
+  @override
+  String get authErrAccountNotFound => 'No account found with this email.';
+
+  @override
+  String get authErrEmailTaken => 'This email is already in use.';
+
+  @override
+  String get authErrUsernameTaken => 'This username is already taken.';
+
+  @override
+  String get authErrInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authErrInvalidUsername =>
+      'Username must be 3-30 lowercase letters, numbers, dots or underscores, with at least one letter.';
+
+  @override
+  String get authErrInvalidFullName => 'Full name must be 2 to 80 characters.';
+
+  @override
+  String get authErrWeakPassword =>
+      'Password must be 8-72 characters with an uppercase letter, a lowercase letter and a number.';
+
+  @override
+  String get authErrPasswordRequired => 'Please enter your password.';
+
+  @override
+  String get authErrWrongPassword => 'Your current password is incorrect.';
+
+  @override
+  String get authErrSamePassword =>
+      'The new password must be different from the current one.';
+
+  @override
+  String get authErrOtpExpired =>
+      'The code has expired. Please request a new one.';
+
+  @override
+  String get authErrOtpAttempts =>
+      'Too many wrong attempts. Please request a new code.';
+
+  @override
+  String get authErrResetSession =>
+      'Your reset session has expired. Please start again.';
+
+  @override
+  String get authErrAlreadyVerified => 'This account is already verified.';
+
+  @override
+  String get authErrRateLimited => 'Too many attempts. Please try again later.';
+
+  @override
+  String get authErrNetwork =>
+      'Cannot reach the server. Check your connection and try again.';
+
+  @override
+  String get phoneVerifyErrRegionBlocked =>
+      'SMS codes cannot be sent to this country yet. Please try again later.';
+
+  @override
+  String get phoneVerifyErrPhoneInUse =>
+      'This phone number is already verified on another account.';
+
+  @override
+  String get phoneVerifyErrServer =>
+      'Could not verify the number right now. Please try again later.';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsHint =>
+      'Choose which alerts reach this device';
+
+  @override
+  String get settingsGroupPreferences => 'Preferences';
+
+  @override
+  String get settingsLanguageCurrent => 'English';
+
+  @override
+  String get notifSettingsIntro =>
+      'Turning a group off only stops alerts on your device. You can still see them in the Notifications tab.';
+
+  @override
+  String get notifSettingsDeviceOff =>
+      'Notifications are turned off for RoundStore on this device. Turn them on in your device settings to get alerts.';
+
+  @override
+  String get notifSettingsSaveFailed =>
+      'Could not save your change. Please try again.';
+
+  @override
+  String get notifSettingsLoadFailed =>
+      'Could not load your notification settings.';
+
+  @override
+  String get notifCatChat => 'Messages';
+
+  @override
+  String get notifCatChatHint => 'New chat messages from buyers and sellers';
+
+  @override
+  String get notifCatListing => 'My listings';
+
+  @override
+  String get notifCatListingHint =>
+      'Approvals, rejections, expiry and renewals';
+
+  @override
+  String get notifCatActivity => 'Activity';
+
+  @override
+  String get notifCatActivityHint =>
+      'Offers, reviews, saved listings and matching alerts';
+
+  @override
+  String get notifCatWallet => 'Coins and plans';
+
+  @override
+  String get notifCatWalletHint => 'Top-ups, boosts, plans and Partner status';
+
+  @override
+  String get notifCatSystem => 'From RoundStore';
+
+  @override
+  String get notifCatSystemHint => 'Support replies and announcements';
+
+  @override
+  String get settingsOn => 'On';
+
+  @override
+  String get settingsOff => 'Off';
+
+  @override
+  String get accGroupAccount => 'Account';
+
+  @override
+  String get accGroupSaved => 'Saved and reviews';
+
+  @override
+  String get accGroupPlan => 'Plan and partners';
+
+  @override
+  String get accGroupSupport => 'Support';
+
+  @override
+  String get accEditProfileHint => 'Profile, email, phone and password';
+
+  @override
+  String get editProfileAddress => 'Address';
+
+  @override
+  String get editProfileAddAddress => 'Add address';
+
+  @override
+  String get editProfileAddressCaption =>
+      'Your home or shop address. Only you can see it.';
+
+  @override
+  String get editProfileAddressSaved => 'Address saved';
+
+  @override
+  String get accLanguage => 'Language';
+
+  @override
+  String get editProfileAddressSheetTitle => 'Your address';
+
+  @override
+  String get editProfileAddressPrivacyNote =>
+      'Your address is not shown on your public profile or your listings.';
 }

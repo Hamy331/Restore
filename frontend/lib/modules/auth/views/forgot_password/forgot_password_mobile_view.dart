@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../repositories/auth_repository.dart';
@@ -135,7 +136,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e.toString().replaceAll('Exception: ', ''));
+        setState(() => _error = authErrorOf(AppLocalizations.of(context)!, e));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

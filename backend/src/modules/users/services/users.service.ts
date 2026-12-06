@@ -1,3 +1,4 @@
+import { toProfileAddress } from '../profile-address.js';
 import type { Prisma } from '@prisma/client';
 import { audit } from '../../../common/audit/admin-audit.js';
 import { AppError } from '../../../common/errors/app-error.js';
@@ -14,7 +15,7 @@ export async function getMyProfile(userId: string) {
   if (!user || user.status !== 'ACTIVE') {
     throw new AppError(401, 'ACCOUNT_UNAVAILABLE', 'Tài khoản không còn khả dụng.');
   }
-  return { ...toUserProfileDto(user), hasPassword: user.password !== null };
+  return { ...toUserProfileDto(user), hasPassword: user.password !== null, address: toProfileAddress(user) };
 }
 
 /* ---------- Quản trị thành viên (dùng ở /admin/users và khi xử lý báo cáo) ---------- */
