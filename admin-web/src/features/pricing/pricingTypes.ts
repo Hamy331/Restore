@@ -7,14 +7,12 @@ export type BusinessPlan = {
   monthlyPrice: string;
   yearlyPrice: string;
   quotaMultiplierPercent: number;
-  dailyListingLimit: number;
   draftLimit: number;
   priorityLevel: number;
-  extraListingDiscountPercent: number;
-  boostDiscountPercent: number;
-  spotlightDiscountPercent: number;
-  extendDiscountPercent: number;
-  freeDaysPercent: number;
+  /** % giảm mua thêm lượt đăng, đẩy tin, thêm 15 / 30 ngày hiển thị, Spotlight */
+  serviceDiscountPercent: number;
+  /** Thời hạn hiển thị ban đầu của tin (ngày), mọi chuyên mục */
+  displayDays: number;
   active: boolean;
 };
 
@@ -22,6 +20,8 @@ export type ProfessionalConfig = {
   monthlyPrice: string;
   minMonths: number;
   businessDiscountPercent: number;
+  /** % giảm khi Đối tác (hồ sơ đã duyệt) mua gói Business */
+  partnerBusinessDiscountPercent: number;
   posterActiveLimit: number;
   posterMonthlyLimit: number;
   /** Số chỗ poster Đối tác trên banner trang chủ */
@@ -42,19 +42,12 @@ export type ServiceCode =
   | 'SPOTLIGHT_EXTEND_1D'
   | 'SPOTLIGHT_EXTEND_3D'
   | 'SPOTLIGHT_EXTEND_7D'
-  | 'DISPLAY_30D'
-  | 'DISPLAY_60D';
+  | 'DISPLAY_15D'
+  | 'DISPLAY_30D';
 
 type PricingGroup = { id: string; name: string; sortOrder: number };
 export type ServicePrice = { service: ServiceCode; pricingGroupId: string; price: string; active: boolean };
-export type PricingCategory = {
-  id: string;
-  name: string;
-  active: boolean;
-  pricingGroupId: string | null;
-  displayDays: number;
-  maxDisplayDays: number;
-};
+export type PricingCategory = { id: string; name: string; active: boolean; pricingGroupId: string | null };
 export type Pricing = { groups: PricingGroup[]; prices: ServicePrice[]; categories: PricingCategory[] };
 
 type QuotaMember = { subcategoryId: string; attributeKey: string; attributeValue: string };
@@ -81,7 +74,7 @@ export const SERVICE_SECTIONS: { title: string; services: { code: ServiceCode; l
     ],
   },
   {
-    title: 'Spotlight (chỉ người bán Professional)',
+    title: 'Spotlight',
     services: [
       { code: 'SPOTLIGHT_1D', label: 'Đăng vào Spotlight 24 giờ' },
       { code: 'SPOTLIGHT_EXTEND_1D', label: 'Gia hạn thêm 24 giờ' },
@@ -92,8 +85,8 @@ export const SERVICE_SECTIONS: { title: string; services: { code: ServiceCode; l
   {
     title: 'Gia hạn hiển thị 1 tin',
     services: [
+      { code: 'DISPLAY_15D', label: 'Thêm 15 ngày' },
       { code: 'DISPLAY_30D', label: 'Thêm 30 ngày' },
-      { code: 'DISPLAY_60D', label: 'Thêm 60 ngày' },
     ],
   },
 ];

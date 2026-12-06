@@ -12,6 +12,7 @@ const application = (status: PartnerApplication['status']): PartnerApplication =
   id: 'a1',
   status,
   state: status,
+  graceEndsAt: null,
   businessName: 'Hộ kinh doanh Minh Anh',
   taxCode: '0312345678',
   documentUrls: [],
@@ -25,16 +26,34 @@ const application = (status: PartnerApplication['status']): PartnerApplication =
   user: {
     id: 'u1', email: 'minhanh@example.com', fullName: 'Minh Anh', username: 'minhanh', phone: '0901234567',
     phoneVerified: true, status: 'ACTIVE', professionalUntil: '2027-03-01T00:00:00Z',
+    businessTier: 'BASIC', businessUntil: '2027-01-15T00:00:00Z',
   },
 });
 
-function openApplications(status: PartnerApplication['status']) {
+function openApplications(status: PartnerApplication['status'], item = application(status)) {
   const call = vi.fn((path: string) =>
-    Promise.resolve(path.startsWith('/admin/partner-applications?') ? { pendingCount: 1, items: [application(status)] } : {}),
+    Promise.resolve(path.startsWith('/admin/partner-applications?') ? { pendingCount: 1, items: [item] } : {}),
   );
   render(<PartnerApplications session={{ call } as unknown as Session} />);
   return call;
 }
+
+it('Đối tác tạm ẩn hiện gói Business và hạn bổ sung; chưa có gói trả phí thì ghi rõ', async () => {
+  const item = application('APPROVED');
+  openApplications('APPROVED', {
+    ...item, state: 'SUSPENDED', graceEndsAt: '2026-12-20T00:00:00Z',
+    user: { ...item.user, businessTier: null, businessUntil: null },
+  });
+  expect(await screen.findByText('Tạm ẩn (thiếu Professional hoặc gói Business)')).toBeTruthy();
+  expect(screen.getByText(/^Hạn bổ sung tới/)).toBeTruthy();
+  expect(screen.getByText('Chưa có gói Business trả phí')).toBeTruthy();
+});
+
+it('Đối tác đang hoạt động hiện hạn gói Business', async () => {
+  openApplications('APPROVED');
+  expect(await screen.findByText(/^Business Basic tới/)).toBeTruthy();
+  expect(screen.queryByText(/^Hạn bổ sung tới/)).toBeNull();
+});
 
 it('hồ sơ chờ duyệt hiện chính sách cam kết; duyệt gửi đúng đường dẫn', async () => {
   const call = openApplications('PENDING');

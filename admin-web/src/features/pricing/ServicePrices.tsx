@@ -17,7 +17,7 @@ const thousands = (value: number | string | undefined) =>
   value === undefined || value === '' ? '' : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const digits = (value: string | undefined) => Number((value ?? '').replace(/\D/g, '')) || 0;
 
-/** Bảng giá dịch vụ theo nhóm ngành (sửa nhiều ô rồi lưu một lần) và nhóm ngành / thời hạn hiển thị của chuyên mục */
+/** Bảng giá dịch vụ theo nhóm ngành (sửa nhiều ô rồi lưu một lần) và nhóm ngành của chuyên mục (thời hạn hiển thị theo gói Business) */
 export function ServicePrices({ session }: { session: Session }) {
   const { data, error, reload } = useResource<Pricing>(session, '/admin/pricing');
   if (error) return <Failure error={error} reload={reload} />;
@@ -136,7 +136,7 @@ function PriceTable({ session, data, reload }: { session: Session; data: Pricing
   );
 }
 
-type CategoryDraft = Pick<PricingCategory, 'pricingGroupId' | 'displayDays' | 'maxDisplayDays'>;
+type CategoryDraft = Pick<PricingCategory, 'pricingGroupId'>;
 
 function CategoryTable({ session, data, reload }: { session: Session; data: Pricing; reload: () => void }) {
   const [draft, setDraft] = useState<Record<string, CategoryDraft>>({});
@@ -145,7 +145,7 @@ function CategoryTable({ session, data, reload }: { session: Session; data: Pric
   const value = (c: PricingCategory) => draft[c.id] ?? c;
   const dirty = (c: PricingCategory) => {
     const d = draft[c.id];
-    return !!d && (d.pricingGroupId !== c.pricingGroupId || d.displayDays !== c.displayDays || d.maxDisplayDays !== c.maxDisplayDays);
+    return !!d && d.pricingGroupId !== c.pricingGroupId;
   };
   const change = (c: PricingCategory, next: Partial<CategoryDraft>) =>
     setDraft((old) => ({ ...old, [c.id]: { ...value(c), ...next } }));
@@ -156,8 +156,6 @@ function CategoryTable({ session, data, reload }: { session: Session; data: Pric
     try {
       await session.put('/admin/pricing-categories/' + encodeURIComponent(c.id), {
         pricingGroupId: d.pricingGroupId ?? 'other',
-        displayDays: d.displayDays,
-        maxDisplayDays: d.maxDisplayDays,
       });
       setDraft(({ [c.id]: _, ...rest }) => rest);
       reload();
@@ -169,7 +167,8 @@ function CategoryTable({ session, data, reload }: { session: Session; data: Pric
   }
   return (
     <div>
-      <Typography.Title level={5}>Nhóm ngành và thời hạn hiển thị của chuyên mục</Typography.Title>
+      <Typography.Title level={5}>Nhóm ngành tính giá của chuyên mục</Typography.Title>
+      <Typography.Paragraph type="secondary">Thời hạn hiển thị của tin tính theo gói Business của người bán (mục Gói Business).</Typography.Paragraph>
       {error && <Alert type="error" title={error} className="notice" />}
       <Table<PricingCategory>
         rowKey="id"
@@ -189,30 +188,6 @@ function CategoryTable({ session, data, reload }: { session: Session; data: Pric
                 placeholder="Các ngành còn lại"
                 options={data.groups.map((g) => ({ value: g.id, label: g.name }))}
                 onChange={(pricingGroupId) => change(c, { pricingGroupId })}
-              />
-            ),
-          },
-          {
-            title: 'Thời hạn cơ bản (ngày)',
-            render: (_, c) => (
-              <InputNumber
-                aria-label={'Thời hạn cơ bản của ' + c.name}
-                min={1}
-                max={365}
-                value={value(c).displayDays}
-                onChange={(v) => change(c, { displayDays: v ?? 1 })}
-              />
-            ),
-          },
-          {
-            title: 'Tối đa sau gia hạn (ngày)',
-            render: (_, c) => (
-              <InputNumber
-                aria-label={'Số ngày tối đa của ' + c.name}
-                min={1}
-                max={730}
-                value={value(c).maxDisplayDays}
-                onChange={(v) => change(c, { maxDisplayDays: v ?? 1 })}
               />
             ),
           },
