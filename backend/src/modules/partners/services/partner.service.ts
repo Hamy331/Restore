@@ -8,10 +8,9 @@ import { isMediaUrl } from '../../media/services/media.service.js';
 import {
   PARTNER_POLICY, PARTNER_TERMS_VERSION, type PartnerApplicationBody, type PartnerPolicyBody,
 } from '../partner.validator.js';
-import { PARTNER_GRACE_DAYS, sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
+import { businessPaidUntil, partnerStatus, sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
+import { feedPostLimit } from '../feed-limits.js';
 import { stopPostersOf } from './poster.service.js';
-
-const DAY = 86_400_000;
 
 const applicationSelect = {
   id: true, status: true, businessName: true, taxCode: true, documentUrls: true, warrantyMonths: true, returnDays: true,
@@ -20,37 +19,31 @@ const applicationSelect = {
 
 type ApplicationRecord = Prisma.PartnerApplicationGetPayload<{ select: typeof applicationSelect }>;
 
-/**
- * Trạng thái Đối tác người bán thấy: hồ sơ đã duyệt mà Professional hết hạn thì SUSPENDED (ẩn nhãn, gia hạn trong
- * PARTNER_GRACE_DAYS ngày là hiện lại), quá hạn thì EXPIRED (phải gửi lại giấy phép). Chưa gửi hồ sơ: NONE.
- */
-export function partnerState(application: { status: PartnerStatus } | null, paidUntil: Date | null, now: Date) {
-  if (!application) return 'NONE' as const;
-  if (application.status !== 'APPROVED') return application.status;
-  if (paidUntil && paidUntil > now) return 'APPROVED' as const;
-  return paidUntil && now.getTime() - paidUntil.getTime() <= PARTNER_GRACE_DAYS * DAY ? 'SUSPENDED' as const : 'EXPIRED' as const;
-}
-
-/** Hạn chót gia hạn Professional để giữ tư cách Đối tác (chỉ khi SUSPENDED) */
-const graceEndsAt = (paidUntil: Date | null) => (paidUntil ? new Date(paidUntil.getTime() + PARTNER_GRACE_DAYS * DAY) : null);
+/** Hạn gói Business trả phí của người dùng (null = đang ở gói Miễn phí) */
+const findBusinessUntil = async (userId: string) => businessPaidUntil(await prisma.storeSubscription.findUnique({
+  where: { userId }, select: { endsAt: true, package: { select: { tier: true } } },
+}));
 
 /**
  * Trang Đối tác RoundStore của tôi: { state (NONE | PENDING | APPROVED | SUSPENDED | REJECTED | EXPIRED),
- *   graceEndsAt (khi SUSPENDED), professional { status, active, endsAt }, termsVersion,
+ *   graceEndsAt (khi SUSPENDED: hạn bổ sung Professional / gói Business), professional { status, active, endsAt },
+ *   business { active, endsAt } (gói Business trả phí, Đối tác bắt buộc có), termsVersion,
  *   policyOptions { warrantyMinMonths, warrantyMaxMonths, returnDays [7, 15, 30] },
  *   application { id, status, businessName, taxCode, documentUrls, warrantyMonths, returnDays, submittedAt, reviewedAt,
  *     rejectNote, approvedAt } | null, canApply (Professional còn hạn và không có hồ sơ chờ duyệt / đang hiệu lực) }
  */
 export async function getMyPartner(userId: string, now = new Date()) {
-  const [application, professional] = await Promise.all([
+  const [application, professional, businessUntil] = await Promise.all([
     prisma.partnerApplication.findUnique({ where: { userId }, select: applicationSelect }),
     professionalOf(prisma, userId, now),
+    findBusinessUntil(userId),
   ]);
-  const state = partnerState(application, professional.paidUntil, now);
+  const { state, graceEndsAt } = partnerStatus(application, professional.paidUntil, businessUntil, now);
   return {
     state,
-    graceEndsAt: state === 'SUSPENDED' ? graceEndsAt(professional.paidUntil) : null,
+    graceEndsAt,
     professional: { status: professional.status, active: professional.active, endsAt: professional.endsAt },
+    business: { active: !!businessUntil && businessUntil > now, endsAt: businessUntil && businessUntil > now ? businessUntil : null },
     termsVersion: PARTNER_TERMS_VERSION,
     policyOptions: PARTNER_POLICY,
     application: application as ApplicationRecord | null,
@@ -69,13 +62,16 @@ export async function submitApplication(userId: string, body: PartnerApplication
   }
   await prisma.$transaction(async (tx) => {
     const [application, professional] = await Promise.all([
-      tx.partnerApplication.findUnique({ where: { userId }, select: { status: true } }),
+      tx.partnerApplication.findUnique({ where: { userId }, select: { status: true, approvedAt: true } }),
       professionalOf(tx, userId, now),
     ]);
+    const businessUntil = businessPaidUntil(await tx.storeSubscription.findUnique({
+      where: { userId }, select: { endsAt: true, package: { select: { tier: true } } },
+    }));
     if (!professional.active) {
       throw new AppError(403, 'PROFESSIONAL_REQUIRED', 'Chuyển sang người bán Professional trước khi đăng ký Đối tác.');
     }
-    const state = partnerState(application, professional.paidUntil, now);
+    const { state } = partnerStatus(application, professional.paidUntil, businessUntil, now);
     if (state === 'PENDING') throw new AppError(409, 'PARTNER_PENDING', 'Hồ sơ Đối tác đang chờ duyệt.');
     if (state === 'APPROVED') throw new AppError(409, 'PARTNER_ALREADY', 'Bạn đã là Đối tác RoundStore.');
     const data = {
@@ -90,7 +86,7 @@ export async function submitApplication(userId: string, body: PartnerApplication
 
 /**
  * Đối tác sửa chính sách bảo hành / đổi trả (vẫn ≥ mức cam kết tối thiểu), áp dụng ngay cho mọi tin.
- * Yêu cầu Professional còn hạn và hồ sơ đã duyệt. Lỗi 409 PARTNER_REQUIRED
+ * Yêu cầu Professional còn hạn và hồ sơ đã duyệt (gói Business có thể đang chờ gia hạn). Lỗi 409 PARTNER_REQUIRED
  */
 export async function updatePolicy(userId: string, body: PartnerPolicyBody, now = new Date()) {
   const { count } = await prisma.partnerApplication.updateMany({
@@ -105,7 +101,8 @@ export async function updatePolicy(userId: string, body: PartnerPolicyBody, now 
 
 /**
  * Nhãn và quyền của người bán cho tab Tài khoản và Bảng tin: isProfessional, isPartner,
- * partnerState (như GET /partners/me), professional { status, active, endsAt }, canPost (Professional còn hạn hoặc admin)
+ * partnerState (như GET /partners/me), professional { status, active, endsAt },
+ * canPost (mọi tài khoản đăng được bài Bảng tin), feedDailyLimit (số bài mỗi ngày: Cá nhân 1, Professional / Đối tác 3, admin null)
  */
 export async function sellerAccess(userId: string, now = new Date()) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, ...sellerBadgeSelect } });
@@ -114,16 +111,16 @@ export async function sellerAccess(userId: string, now = new Date()) {
   const professional = { status: paidUntil ? (isProfessional ? 'ACTIVE' : 'EXPIRED') : 'NONE', active: isProfessional, endsAt: isProfessional ? paidUntil : null };
   return {
     isProfessional, isPartner,
-    partnerState: partnerState(user?.partnerApplication ?? null, paidUntil, now),
+    partnerState: partnerStatus(user?.partnerApplication, paidUntil, businessPaidUntil(user?.storeSubscription), now).state,
     professional,
-    canPost: isProfessional || user?.role === 'ADMIN',
+    canPost: !!user,
+    feedDailyLimit: user?.role === 'ADMIN' ? null : feedPostLimit(isProfessional),
   };
 }
 
-/** Bảng tin chỉ cho người bán Professional và admin đăng bài. Lỗi 403 FEED_POST_FORBIDDEN */
-export async function assertCanPost(userId: string) {
-  if ((await sellerAccess(userId)).canPost) return;
-  throw new AppError(403, 'FEED_POST_FORBIDDEN', 'Chỉ người bán Professional còn hạn mới đăng bài lên Bảng tin.');
+/** Số bài Bảng tin được đăng mỗi ngày của người dùng (null = không giới hạn, admin) */
+export async function feedDailyLimitOf(userId: string, now = new Date()) {
+  return (await sellerAccess(userId, now)).feedDailyLimit;
 }
 
 /* ---------- admin ---------- */
@@ -134,54 +131,52 @@ const adminSelect = {
     select: {
       id: true, email: true, fullName: true, username: true, avatarUrl: true, phone: true, phoneVerifiedAt: true, status: true,
       professionalSubscription: { select: { paidUntil: true } },
+      storeSubscription: { select: { endsAt: true, package: { select: { tier: true } } } },
     },
   },
 } as const satisfies Prisma.PartnerApplicationSelect;
 
 type AdminApplicationRecord = Prisma.PartnerApplicationGetPayload<{ select: typeof adminSelect }>;
 
-/** Hồ sơ cho admin: hồ sơ + user { id, email, fullName, username, avatarUrl, phone, phoneVerified, status, professionalUntil } */
+/**
+ * Hồ sơ cho admin: hồ sơ + state, graceEndsAt + user { id, email, fullName, username, avatarUrl, phone, phoneVerified, status,
+ *   professionalUntil, businessTier, businessUntil (gói Business trả phí, null = gói Miễn phí) }
+ */
 function toAdminDto({ user, ...application }: AdminApplicationRecord, now: Date) {
   const paidUntil = user.professionalSubscription?.paidUntil ?? null;
+  const businessUntil = businessPaidUntil(user.storeSubscription);
   return {
     ...application,
-    state: partnerState(application, paidUntil, now),
+    ...partnerStatus(application, paidUntil, businessUntil, now),
     user: {
       id: user.id, email: user.email, fullName: user.fullName, username: user.username, avatarUrl: user.avatarUrl,
       phone: user.phone, phoneVerified: !!user.phoneVerifiedAt, status: user.status, professionalUntil: paidUntil,
+      businessTier: businessUntil ? user.storeSubscription!.package.tier : null, businessUntil,
     },
   };
 }
 
 /** Hồ sơ cho trang admin (100 hồ sơ), chờ duyệt thì gửi lâu nhất trước: { pendingCount, items } */
 /**
- * Lọc theo trạng thái thực tế như partnerState: hồ sơ APPROVED mà Professional hết hạn quá PARTNER_GRACE_DAYS ngày
- * (hoặc chưa từng có) nằm ở tab EXPIRED; trong hạn gia hạn (SUSPENDED) vẫn ở tab APPROVED.
+ * Lọc theo trạng thái thực tế như partnerStatus: hồ sơ APPROVED thiếu Professional hoặc gói Business quá PARTNER_GRACE_DAYS ngày
+ * nằm ở tab EXPIRED; trong hạn bổ sung (SUSPENDED) vẫn ở tab APPROVED. Hai tab này lọc sau khi tính trạng thái.
  */
-function adminStatusWhere(status: PartnerStatus | 'ALL', now: Date): Prisma.PartnerApplicationWhereInput {
-  if (status !== 'APPROVED' && status !== 'EXPIRED') return status === 'ALL' ? {} : { status };
-  const cutoff = new Date(now.getTime() - PARTNER_GRACE_DAYS * DAY);
-  if (status === 'APPROVED') return { status, user: { professionalSubscription: { is: { paidUntil: { gte: cutoff } } } } };
-  const lapsed = {
-    OR: [
-      { professionalSubscription: { is: null } },
-      { professionalSubscription: { is: { OR: [{ paidUntil: null }, { paidUntil: { lt: cutoff } }] } } },
-    ],
-  };
-  return { OR: [{ status }, { status: 'APPROVED', user: lapsed }] };
-}
+const ADMIN_LIST_SIZE = 100;
+const tabOf = (state: string) => (state === 'SUSPENDED' ? 'APPROVED' : state);
 
 export async function adminListApplications(status: PartnerStatus | 'ALL', now = new Date()) {
+  const computed = status === 'APPROVED' || status === 'EXPIRED';
   const [items, pendingCount] = await Promise.all([
     prisma.partnerApplication.findMany({
-      where: adminStatusWhere(status, now),
+      where: computed ? { status: { in: ['APPROVED', 'EXPIRED'] } } : status === 'ALL' ? {} : { status },
       select: adminSelect,
       orderBy: status === 'PENDING' ? [{ submittedAt: 'asc' }, { id: 'asc' }] : [{ submittedAt: 'desc' }, { id: 'asc' }],
-      take: 100,
+      take: computed ? ADMIN_LIST_SIZE * 5 : ADMIN_LIST_SIZE,
     }),
     prisma.partnerApplication.count({ where: { status: 'PENDING' } }),
   ]);
-  return { pendingCount, items: items.map((item) => toAdminDto(item, now)) };
+  const dtos = items.map((item) => toAdminDto(item, now));
+  return { pendingCount, items: (computed ? dtos.filter((item) => tabOf(item.state) === status) : dtos).slice(0, ADMIN_LIST_SIZE) };
 }
 
 type Decision = { action: 'APPROVE' } | { action: 'REJECT'; note: string } | { action: 'REVOKE'; note: string };

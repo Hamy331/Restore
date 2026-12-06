@@ -8,12 +8,11 @@ import ffprobe from '@ffprobe-installer/ffprobe';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../common/errors/app-error.js';
-import { assertProfessional } from '../../commerce/services/professional.service.js';
 import { putObject, readStored, removeObject } from '../../../services/storage.service.js';
 
 export const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 export const VIDEO_MAX_SECONDS = 60;
-export const VIDEO_AREA = 'listing-videos';
+export const VIDEO_AREA = 'feed-videos';
 const PREFIX = `/api/v1/media/${VIDEO_AREA}/`;
 const NAME = /^[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(mp4|mov|webm)$/;
 const execute = promisify(execFile);
@@ -61,7 +60,7 @@ export async function inspectVideo(bytes: unknown) {
   const mp4 = bytes.toString('ascii', 4, 8) === 'ftyp';
   const webm = bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
   if (!mp4 && !webm) throw new AppError(415, 'INVALID_VIDEO', 'Chọn video MP4, MOV hoặc WebM.');
-  const directory = await mkdtemp(path.join(tmpdir(), 'listing-video-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'feed-video-'));
   try {
     const file = path.join(directory, 'upload');
     await writeFile(file, bytes, { flag: 'wx' });
@@ -79,15 +78,15 @@ export async function inspectVideo(bytes: unknown) {
   }
 }
 
-export async function uploadListingVideo(userId: string, bytes: unknown) {
-  await assertProfessional(prisma, userId, new Date(), 'Video');
+/** Video bài Bảng tin (mọi tài khoản đăng bài được): MP4 / MOV / WebM, tối đa 60 giây, 100 MB */
+export async function uploadFeedVideo(userId: string, bytes: unknown) {
   const info = await inspectVideo(bytes);
   const name = `${userId}_${randomUUID()}.${info.extension}`;
   if (!NAME.test(name)) throw new AppError(400, 'INVALID_USER', 'Tài khoản không hợp lệ.');
   const url = `${PREFIX}${name}`;
   await putObject(VIDEO_AREA, name, bytes as Buffer);
   try {
-    await prisma.listingVideoUpload.create({ data: { url, ownerId: userId, bytes: (bytes as Buffer).length, durationSeconds: info.durationSeconds } });
+    await prisma.feedVideoUpload.create({ data: { url, ownerId: userId, bytes: (bytes as Buffer).length, durationSeconds: info.durationSeconds } });
   } catch (error) {
     await removeObject(VIDEO_AREA, name);
     throw error;
@@ -95,20 +94,19 @@ export async function uploadListingVideo(userId: string, bytes: unknown) {
   return { videoUrl: url, durationSeconds: info.durationSeconds, bytes: (bytes as Buffer).length };
 }
 
-export const isListingVideoUrl = (url: unknown): url is string =>
+export const isFeedVideoUrl = (url: unknown): url is string =>
   typeof url === 'string' && url.startsWith(PREFIX) && NAME.test(url.slice(PREFIX.length));
 
-/** Chỉ gắn file đã được backend kiểm tra và do chính chủ tin tải lên. */
-export async function assertListingVideo(db: Prisma.TransactionClient, userId: string, url: string | null | undefined, current?: string | null) {
-  if (!url || url === current) return;
-  await assertProfessional(db, userId, new Date(), 'Video');
-  const upload = await db.listingVideoUpload.findUnique({ where: { url } });
-  if (!isListingVideoUrl(url) || !upload || upload.ownerId !== userId || upload.bytes > VIDEO_MAX_BYTES || upload.durationSeconds > VIDEO_MAX_SECONDS) {
+/** Chỉ gắn file đã được backend kiểm tra và do chính người đăng bài tải lên. */
+export async function assertFeedVideo(db: Prisma.TransactionClient, userId: string, url: string | null | undefined) {
+  if (!url) return;
+  const upload = await db.feedVideoUpload.findUnique({ where: { url } });
+  if (!isFeedVideoUrl(url) || !upload || upload.ownerId !== userId || upload.bytes > VIDEO_MAX_BYTES || upload.durationSeconds > VIDEO_MAX_SECONDS) {
     throw new AppError(400, 'INVALID_VIDEO', 'Video cần được tải lên từ tài khoản của bạn.');
   }
 }
 
-export async function readListingVideo(name: string) {
+export async function readFeedVideo(name: string) {
   if (!NAME.test(name)) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy video.');
   const file = await readStored(VIDEO_AREA, name);
   if (!file) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy video.');

@@ -2,13 +2,14 @@
  * Chính sách người bán: giá dịch vụ theo nhóm ngành và hạn mức đăng theo nhóm mặt hàng.
  * Phần tính toán thuần, không đụng database, để test được.
  *
- * - Giá lưu bằng VND (ServicePrice.price), trả bằng xu: 1 xu = 1.000 đ, làm tròn lên, ít nhất 1 xu.
+ * - Giá lưu bằng VND (ServicePrice.price), trả bằng xu: 1 xu = 1 đ, làm tròn lên, ít nhất 1 xu.
  * - Giảm giá theo gói Business áp dụng trên giá niêm yết rồi mới đổi sang xu.
  * - Hạn mức nhóm = hạn mức gốc × hệ số gói (phần trăm) / 100, làm tròn xuống.
  * - Kỳ cấp lượt theo giờ Việt Nam: chu kỳ 1 tháng bắt đầu ngày 1 mỗi tháng; chu kỳ 3 tháng theo quý (1/1, 1/4, 1/7, 1/10).
  */
 
-export const VND_PER_CREDIT = 1000;
+/** Số đồng của 1 xu */
+export const VND_PER_CREDIT = 1;
 /** Giờ Việt Nam (UTC+7) */
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 

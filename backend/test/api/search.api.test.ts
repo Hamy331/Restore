@@ -85,8 +85,9 @@ test('search: users by name or username, with Professional / Đối tác badges'
   assert.equal(bich.body.data[0].email, undefined, 'không lộ email');
   assert.deepEqual(ids(await api.get('/search/users?q=tran%20thi')), ['user-seller']);
   assert.deepEqual(ids(await api.get('/search/users?q=%40bichsh')), ['user-seller']);
-  // Đối tác: Professional còn hạn và hồ sơ đã duyệt
+  // Đối tác: Professional và gói Business còn hạn, hồ sơ đã duyệt
   await prisma.professionalSubscription.create({ data: { userId: 'user-seller', paidUntil: new Date(Date.now() + 30 * 86_400_000) } });
+  await prisma.storeSubscription.create({ data: { userId: 'user-seller', packageId: 'basic', startsAt: new Date(), endsAt: new Date(Date.now() + 30 * 86_400_000) } });
   await prisma.partnerApplication.create({ data: { userId: 'user-seller', status: 'APPROVED', businessName: 'Nội Thất Bích',
     taxCode: '0312345678', documentUrls: [], warrantyMonths: 3, returnDays: 7, termsVersion: '2026-12-partner', approvedAt: new Date() } });
   const partner = (await api.get('/search/users?q=bich')).body.data[0];

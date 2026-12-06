@@ -264,7 +264,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const DAY = 86_400_000;
   const of = (userId: string, type: string) => prisma.notification.findMany({ where: { userId, type }, orderBy: { createdAt: 'asc' } });
   const data = (row: { data: unknown }) => row.data as Record<string, unknown>;
-  const pack = await prisma.creditPackage.findFirstOrThrow({ where: { bonusCredits: { gt: 0 } } });
+  // 1 xu = 1 đ, gói nạp không còn xu tặng
+  const pack = await prisma.creditPackage.findFirstOrThrow({ where: { priceVnd: 20000 } });
   const order = (code: string, expiresAt: Date) => prisma.creditTopupOrder.create({ data: {
     code, userId: 'user-buyer', packageId: pack.id, method: 'VIETQR', amountVnd: pack.priceVnd,
     credits: pack.credits, bonusCredits: pack.bonusCredits, expiresAt } });
@@ -275,8 +276,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   await credits.markPaid(paid.id, { providerTxnId: 'TXN-1', amountVnd: pack.priceVnd });
   const topup = await of('user-buyer', 'CREDIT_TOPUP_SUCCESS');
   assert.equal(topup.length, 1);
-  assert.deepEqual([data(topup[0]).amount, data(topup[0]).bonus, topup[0].link], [pack.credits, pack.bonusCredits, '/credits/history']);
-  assert.equal(topup[0].body, `Bạn đã nhận ${pack.credits} Xu (tặng thêm ${pack.bonusCredits} Xu).`);
+  assert.deepEqual([data(topup[0]).amount, data(topup[0]).bonus, topup[0].link], [20000, 0, '/credits/history']);
+  assert.equal(topup[0].body, 'Bạn đã nhận 20.000 Xu.');
 
   // 2.2 quá 15 phút chưa trả (job) và cổng báo thất bại (giả lập); người dùng tự huỷ thì không báo
   await order('RSLATE01', new Date(Date.now() - 60_000));
@@ -314,7 +315,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
     ownerId: 'user-buyer', categoryId: 'furniture', title: 'Tủ sách gỗ', description: 'Tủ sách gỗ dùng để kiểm thử thông báo.',
     price: 500_000, condition: 'USED_GOOD', status: 'AVAILABLE', images: ['/api/v1/listings/media/tu.jpg'],
     location: { provinceCode: '79', wardCode: '26740' }, publishedAt: new Date(), expiresAt: new Date(Date.now() + 30 * DAY) } });
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 5000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 500_000, note: 'test' } });
   await listingPromotions.boostListing('user-buyer', listing.id);
   const started = await of('user-buyer', 'BOOST_STARTED');
   assert.equal(started.length, 1);

@@ -16,8 +16,8 @@ test('package comparison optionally includes free plan settings without changing
   t.after(() => { prisma.storePackage.findMany = original; });
   const legacy = await listPackages();
   assert.deepEqual(legacy.map((item) => item.id), ['basic']);
-  assert.equal(legacy[0]!.priceCredits, 50);
-  assert.equal(legacy[0]!.yearlyPriceCredits, 492);
+  assert.equal(legacy[0]!.priceCredits, 49500);
+  assert.equal(legacy[0]!.yearlyPriceCredits, 491500);
   const comparison = await listPackages(true);
   assert.deepEqual(comparison.map((item) => item.id), ['free', 'basic']);
   assert.equal(comparison[0]!.draftLimit, 7);

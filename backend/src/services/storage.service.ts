@@ -18,7 +18,7 @@ import { v2 as cloudinary, type UploadApiOptions } from 'cloudinary';
 /** Thư mục logic: listings = ảnh tin, admin = ảnh nội dung, feeds = ảnh bảng tin, avatars = ảnh đại diện,
  *  covers = ảnh bìa trang cá nhân, posters = poster Đối tác, shops = ảnh bìa cũ (chỉ đọc),
  *  verifications = giấy tờ hồ sơ Đối tác, chat = tệp trong chat */
-export type StorageArea = 'listing-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'covers' | 'posters' | 'shops' | 'verifications' | 'chat';
+export type StorageArea = 'feed-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'covers' | 'posters' | 'shops' | 'verifications' | 'chat';
 
 export const STORAGE_DRIVERS = ['disk', 'cloudinary'] as const;
 export type StorageDriver = (typeof STORAGE_DRIVERS)[number];

@@ -22,7 +22,7 @@ test('paid period starts now or after the current paid end, never earlier than n
   assert.equal(lapsed.startsAt.getTime(), now.getTime());
 });
 
-test('price: 99.000đ/month, minimum 3 months = 297 xu', () => {
-  assert.equal(professionalAmount(99000, 3), 297);
-  assert.equal(professionalAmount(99000, 12), 1188);
+test('price: 59.000 xu/month (1 xu = 1 đ), 1 to 12 months', () => {
+  assert.equal(professionalAmount(59000, 1), 59000);
+  assert.equal(professionalAmount(59000, 12), 708000);
 });

@@ -6,8 +6,8 @@ import { listingBody, PNG } from './support/fixtures.js';
 const { ctx } = useApi('display-days');
 const DAY = 86_400_000;
 
-/** Chọn số ngày hiển thị và ngày hẹn bắt đầu khi đăng; ngày thêm trả xu (giữ khi gửi, trừ khi duyệt); tắt tự gia hạn cũ */
-test('display days: choose days and start, pay for extra days, scheduled start, auto-extend', async () => {
+/** Thời hạn hiển thị theo gói Business (không mua thêm ngày lúc đăng), ngày hẹn bắt đầu; tắt tự gia hạn cũ */
+test('display days: plan days only, scheduled start, auto-extend', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   const { autoExtendDueListings, publishScheduledListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
@@ -22,31 +22,24 @@ test('display days: choose days and start, pay for extra days, scheduled start, 
 
   const quota = (await api.get('/listings/posting-quota', { token })).body.data;
   const other = quota.categories.find((item: { categoryId: string }) => item.categoryId === 'other');
-  assert.deepEqual([other.displayDays, other.maxDisplayDays, other.dayPackCredits, other.extendCredits], [45, 120, 6, 6]);
-  assert.deepEqual(quota.display.packs.map((p: { days: number }) => p.days), [30, 60]);
-  assert.equal(quota.display.autoExtend, false);
+  assert.deepEqual([other.displayDays, other.extendCredits], [60, 6000]);
+  assert.deepEqual([quota.display.displayDays, quota.display.autoExtend], [60, false]);
+  assert.deepEqual(quota.display.packs.map((p: { days: number }) => p.days), [15, 30]);
 
-  const tooMany = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), displayDays: 121 } });
-  assert.deepEqual([tooMany.status, tooMany.body.field], [400, 'displayDays']);
   const tooFar = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), startsAt: new Date(Date.now() + 15 * DAY).toISOString() } });
   assert.deepEqual([tooFar.status, tooFar.body.field], [400, 'startsAt']);
 
-  const poor = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), displayDays: 75 } });
-  assert.equal(poor.body.code, 'NOT_ENOUGH_CREDITS');
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 20, note: 'test' } });
-
-  // 75 ngày = 45 miễn phí + mốc 30 ngày (6 xu, nhóm giá "khác"), hẹn bắt đầu sau 3 ngày
+  // App cũ gửi displayDays thì bỏ qua: luôn 60 ngày của gói Miễn phí, không giữ xu; hẹn bắt đầu sau 3 ngày
   const startsAt = new Date(Date.now() + 3 * DAY);
   const created = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), displayDays: 75, startsAt: startsAt.toISOString() } });
   assert.equal(created.status, 201, JSON.stringify(created.body));
-  assert.deepEqual([created.body.data.displayDays, created.body.data.paidDays, created.body.data.paidCredits], [75, 30, 0]);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [14, 6]);
+  assert.deepEqual([created.body.data.displayDays, created.body.data.paidDays, created.body.data.paidCredits], [60, 0, 0]);
+  assert.deepEqual([(await wallet()).available, (await wallet()).held], [0, 0]);
 
   assert.equal((await approve(created.body.data.id)).status, 200);
   const waiting = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;
   assert.equal(waiting.status, 'HIDDEN', 'chưa tới ngày hẹn thì chờ');
-  assert.equal(new Date(waiting.expiresAt).getTime(), startsAt.getTime() + 75 * DAY);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [14, 0]);
+  assert.equal(new Date(waiting.expiresAt).getTime(), startsAt.getTime() + 60 * DAY);
 
   assert.equal(await publishScheduledListings(new Date(startsAt.getTime() + 1000)), 1);
   const shown = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;

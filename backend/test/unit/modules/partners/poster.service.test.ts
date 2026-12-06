@@ -10,7 +10,7 @@ const imageUrl = '/api/v1/media/posters/seller_11111111-2222-4333-8444-555555555
 const body = { title: 'Sale cuối tuần', imageUrl, days: 7 as const, listingId: undefined, startsAt: undefined };
 
 type Options = {
-  partner?: boolean; paidUntil?: Date; taken?: { startsAt: Date; endsAt: Date }[]; own?: number; used?: number;
+  partner?: boolean; paidUntil?: Date; businessUntil?: Date | null; taken?: { startsAt: Date; endsAt: Date }[]; own?: number; used?: number;
   rejections?: Date[]; credits?: number; poster?: Record<string, unknown>;
 };
 
@@ -18,12 +18,12 @@ type Options = {
 function database(options: Options = {}) {
   const calls: string[] = [];
   const config = {
-    id: 'default', monthlyPrice: 99000, posterActiveLimit: 2, posterMonthlyLimit: 4, posterHomeSlots: 5,
-    posterPrice3d: 150, posterPrice7d: 315, posterPrice14d: 560,
+    id: 'default', monthlyPrice: 59000, posterActiveLimit: 2, posterMonthlyLimit: 4, posterHomeSlots: 5,
+    posterPrice3d: 150000, posterPrice7d: 315000, posterPrice14d: 560000,
   };
   const row = (data: Record<string, unknown>) => ({
     id: 'poster', userId: 'seller', title: body.title, imageUrl, status: 'PENDING', startsAt: now, endsAt: at(7), days: 7,
-    priceCredits: 315, holdId: 'hold', listingId: null, listing: null, rejectReason: null, rejectNote: null, reviewedAt: null,
+    priceCredits: 315000, holdId: 'hold', listingId: null, listing: null, rejectReason: null, rejectNote: null, reviewedAt: null,
     createdAt: now, updatedAt: now, ...options.poster, ...data,
   });
   const db = {
@@ -31,6 +31,8 @@ function database(options: Options = {}) {
     $queryRaw: async () => (options.rejections ?? []).map((createdAt) => ({ createdAt })),
     user: { findUnique: async () => ({
       professionalSubscription: { paidUntil: options.paidUntil ?? at(90) },
+      storeSubscription: options.businessUntil === null ? null
+        : { startsAt: at(-5), endsAt: options.businessUntil ?? at(60), package: { tier: 'BASIC' } },
       partnerApplication: options.partner === false ? null : { status: 'APPROVED', warrantyMonths: 3, returnDays: 7, approvedAt: at(-30) },
     }) },
     professionalConfig: { findUnique: async () => config },
@@ -43,12 +45,12 @@ function database(options: Options = {}) {
       update: async ({ data }: any) => { calls.push(`update:${data.status}`); return row(data); },
     },
     creditTransaction: {
-      groupBy: async () => [{ bucket: 'PAID', _sum: { amount: options.credits ?? 1000 } }],
+      groupBy: async () => [{ bucket: 'PAID', _sum: { amount: options.credits ?? 1_000_000 } }],
       createMany: async ({ data }: any) => { calls.push(`txn:${data.map((item: any) => `${item.type}${item.amount}`).join(',')}`); },
     },
     creditHold: {
       create: async ({ data }: any) => { calls.push(`hold:${data.status}:${data.amount}`); return { id: 'hold', ...data }; },
-      findUnique: async () => ({ id: 'hold', userId: 'seller', amount: 315, bonusAmount: 0, paidAmount: 315, status: 'CAPTURED' }),
+      findUnique: async () => ({ id: 'hold', userId: 'seller', amount: 315000, bonusAmount: 0, paidAmount: 315000, status: 'CAPTURED' }),
       updateMany: async ({ data }: any) => { calls.push(`hold:${data.status}`); return { count: 1 }; },
     },
   };
@@ -65,11 +67,11 @@ test('a poster takes the home slot lock before the seller lock, then holds the p
   const calls = run(t);
   const poster = await createPoster('seller', body, now);
   assert.equal(poster.state, 'PENDING');
-  assert.deepEqual(calls, ['lock:home', 'lock:user', 'hold:HELD:315', 'txn:SPEND-315', 'create:315:hold']);
+  assert.deepEqual(calls, ['lock:home', 'lock:user', 'hold:HELD:315000', 'txn:SPEND-315000', 'create:315000:hold']);
 });
 
-test('only approved partners with an active Professional period may book posters', async (t) => {
-  for (const options of [{ partner: false }, { paidUntil: at(-1) }]) {
+test('only approved partners with active Professional and Business periods may book posters', async (t) => {
+  for (const options of [{ partner: false }, { paidUntil: at(-1) }, { businessUntil: null }, { businessUntil: at(-1) }]) {
     const calls = run(t, options);
     await assert.rejects(createPoster('seller', body, now), { code: 'PARTNER_REQUIRED' });
     assert.ok(!calls.some((call) => call.startsWith('hold')));
@@ -92,9 +94,10 @@ test('booking limits: monthly quota, concurrent posters, Professional end, lead 
     [{ used: 4 }, body, 'POSTER_MONTHLY_LIMIT'],
     [{ own: 2 }, body, 'POSTER_ACTIVE_LIMIT'],
     [{ paidUntil: at(5) }, body, 'POSTER_AFTER_PROFESSIONAL'],
+    [{ businessUntil: at(5) }, body, 'POSTER_AFTER_PROFESSIONAL'],
     [{}, { ...body, startsAt: at(15) }, 'POSTER_START_TOO_LATE'],
     [{ rejections: [at(-1), at(-3), at(-10)] }, body, 'POSTER_COOLDOWN'],
-    [{ credits: 100 }, body, 'NOT_ENOUGH_CREDITS'],
+    [{ credits: 100_000 }, body, 'NOT_ENOUGH_CREDITS'],
   ];
   for (const [options, input, code] of cases) {
     const calls = run(t, options);
@@ -105,7 +108,7 @@ test('booking limits: monthly quota, concurrent posters, Professional end, lead 
 
 test('cancelling before the start refunds the hold; stopping a running poster does not', async (t) => {
   let calls = run(t, { poster: { status: 'APPROVED', startsAt: at(2), endsAt: at(9) } });
-  assert.equal((await stopPoster('seller', 'poster', now)).refunded, 315);
+  assert.equal((await stopPoster('seller', 'poster', now)).refunded, 315000);
   assert.ok(calls.includes('hold:RELEASED') && calls.includes('update:STOPPED'));
 
   calls = run(t, { poster: { status: 'APPROVED', startsAt: at(-1), endsAt: at(6) } });

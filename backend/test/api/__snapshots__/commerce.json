@@ -11,15 +11,10 @@
           "monthlyPrice": "0",
           "yearlyPrice": "0",
           "quotaMultiplierPercent": 100,
-          "extraListingDiscountPercent": 0,
-          "spotlightDiscountPercent": 0,
+          "serviceDiscountPercent": 0,
           "active": true,
-          "dailyListingLimit": 3,
           "draftLimit": 3,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 0,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 0,
+          "displayDays": 60,
           "priorityLevel": 0,
           "priceCredits": 0,
           "yearlyPriceCredits": 0
@@ -35,7 +30,7 @@
           "promotionsThisMonth": 1
         },
         "remaining": {
-          "listingsToday": 3,
+          "listingsToday": null,
           "activeListings": null,
           "drafts": 3,
           "promotionsThisMonth": 0
@@ -80,15 +75,10 @@
           "monthlyPrice": "49000",
           "yearlyPrice": "490000",
           "quotaMultiplierPercent": 150,
-          "extraListingDiscountPercent": 5,
-          "spotlightDiscountPercent": 5,
+          "serviceDiscountPercent": 5,
           "active": true,
-          "dailyListingLimit": 10,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 5,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 5,
+          "displayDays": 60,
           "priorityLevel": 1
         }
       }
@@ -137,15 +127,10 @@
             "monthlyPrice": "49000",
             "yearlyPrice": "490000",
             "quotaMultiplierPercent": 150,
-            "extraListingDiscountPercent": 5,
-            "spotlightDiscountPercent": 5,
+            "serviceDiscountPercent": 5,
             "active": true,
-            "dailyListingLimit": 10,
             "draftLimit": 10,
-            "monthlyPromotionQuota": 0,
-            "boostDiscountPercent": 5,
-            "freeDaysPercent": 100,
-            "extendDiscountPercent": 5,
+            "displayDays": 60,
             "priorityLevel": 1
           }
         }
@@ -173,15 +158,10 @@
             "monthlyPrice": "49000",
             "yearlyPrice": "490000",
             "quotaMultiplierPercent": 150,
-            "extraListingDiscountPercent": 5,
-            "spotlightDiscountPercent": 5,
+            "serviceDiscountPercent": 5,
             "active": true,
-            "dailyListingLimit": 10,
             "draftLimit": 10,
-            "monthlyPromotionQuota": 0,
-            "boostDiscountPercent": 5,
-            "freeDaysPercent": 100,
-            "extendDiscountPercent": 5,
+            "displayDays": 60,
             "priorityLevel": 1
           }
         }
@@ -208,18 +188,13 @@
           "monthlyPrice": "49000",
           "yearlyPrice": "490000",
           "quotaMultiplierPercent": 150,
-          "extraListingDiscountPercent": 5,
-          "spotlightDiscountPercent": 5,
+          "serviceDiscountPercent": 5,
           "active": true,
-          "dailyListingLimit": 10,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 5,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 5,
+          "displayDays": 60,
           "priorityLevel": 1,
-          "priceCredits": 49,
-          "yearlyPriceCredits": 490
+          "priceCredits": 49000,
+          "yearlyPriceCredits": 490000
         },
         "endsAt": "<date>",
         "periodMonths": 1,
@@ -232,7 +207,7 @@
           "promotionsThisMonth": 1
         },
         "remaining": {
-          "listingsToday": 10,
+          "listingsToday": null,
           "activeListings": null,
           "drafts": 10,
           "promotionsThisMonth": 0

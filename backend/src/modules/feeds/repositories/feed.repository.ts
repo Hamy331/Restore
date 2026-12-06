@@ -74,8 +74,21 @@ export const findPostDetail = (postId: string, userId: string) =>
 export const findVisibleListing = (listingId: string) =>
   prisma.listing.findFirst({ where: { id: listingId, status: 'AVAILABLE', owner: { status: 'ACTIVE' } } });
 
-export const createPost = (data: Pick<Prisma.FeedPostUncheckedCreateInput, 'text' | 'imageUrl' | 'listingId'>, userId: string) =>
-  prisma.feedPost.create({ data: { ...data, authorId: userId }, include: postInclude(userId) });
+/**
+ * Đăng bài trong transaction, khoá theo người đăng để đếm số bài trong ngày đúng khi gửi đồng thời.
+ * [check] chạy sau khi khoá (kiểm số bài trong ngày, video tải lên).
+ */
+export const createPost = (data: Pick<Prisma.FeedPostUncheckedCreateInput, 'text' | 'imageUrl' | 'videoUrl' | 'listingId'>, userId: string,
+  check: (tx: Prisma.TransactionClient) => Promise<void>) =>
+  prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`feed-post:${userId}`}))`;
+    await check(tx);
+    return tx.feedPost.create({ data: { ...data, authorId: userId }, include: postInclude(userId) });
+  });
+
+/** Số bài người dùng đã đăng từ [since] */
+export const countPostsSince = (tx: Prisma.TransactionClient, userId: string, since: Date) =>
+  tx.feedPost.count({ where: { authorId: userId, createdAt: { gte: since } } });
 
 export const deletePost = (postId: string) =>
   prisma.feedPost.delete({ where: { id: postId } });

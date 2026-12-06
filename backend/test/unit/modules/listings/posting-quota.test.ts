@@ -61,11 +61,12 @@ test('category summary adds up its groups and stays open while any group has roo
   assert.deepEqual([books.limit, books.freeAvailable, books.blockedBy], [0, true, null], 'không thuộc nhóm nào thì không giới hạn');
 });
 
-test('service price: VND to points after the plan discount', () => {
-  assert.equal(serviceCredits(20000), 20);
-  assert.equal(serviceCredits(13000, 5), 13, '12.350đ làm tròn lên 13 xu');
-  assert.equal(serviceCredits(9000, 8), 9, '8.280đ làm tròn lên 9 xu');
-  assert.equal(serviceCredits(50000, 10), 45);
+test('service price: 1 xu = 1 đ after the Business discount, rounded up, at least 1 xu', () => {
+  assert.equal(serviceCredits(20000), 20000);
+  assert.equal(serviceCredits(13000, 5), 12350);
+  assert.equal(serviceCredits(9000, 7), 8370);
+  assert.equal(serviceCredits(259, 7), 241, '240,87đ làm tròn lên 241 xu');
+  assert.equal(serviceCredits(1, 10), 1);
   assert.equal(serviceCredits(0, 5), 0);
 });
 

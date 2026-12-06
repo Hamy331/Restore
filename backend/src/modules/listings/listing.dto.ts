@@ -44,7 +44,6 @@ export const listingSelect = {
   allowSale: true, allowExchange: true, exchangeWish: true, sellerType: true, attributes: true, location: true, reviewReason: true,
   condition: true,
   category: { select: { id: true, name: true } },
-  videoUrl: true,
   images: true,
   createdAt: true,
   viewCount: true,
@@ -58,7 +57,6 @@ export const listingSelect = {
   aiAssisted: true,
   owner: { select: {
     id: true, fullName: true, avatarUrl: true, ratingAverage: true, ratingCount: true,
-    storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
     ...sellerBadgeSelect,
     _count: { select: { listings: { where: { status: 'SOLD' } } } },
   } },
@@ -70,7 +68,7 @@ export type ListingRecord = Prisma.ListingGetPayload<{ select: typeof listingSel
 export const revisionSelect = {
   status: true, title: true, description: true, price: true, isNegotiable: true,
   isFree: true, multipleUnits: true, meetUp: true, aiAssisted: true, condition: true,
-  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true, videoUrl: true,
+  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true,
   reviewReason: true, submittedAt: true, updatedAt: true,
 } as const satisfies Prisma.ListingRevisionSelect;
 
@@ -100,9 +98,9 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
  */
 export function toListingDto(listing: ListingRecord, owner = false) {
   const { paidCredits, paidDays, autoExtend, aiAssisted,
-    owner: { storeSubscription: _plan, professionalSubscription, partnerApplication, _count, ...publicOwner }, ...rest } = listing;
-  // Nhãn người bán: Professional còn hạn, Đối tác = Professional có hồ sơ giấy phép đã duyệt (không phụ thuộc gói Business)
-  const { isProfessional, isPartner, partnerPolicy } = sellerBadges({ professionalSubscription, partnerApplication });
+    owner: { storeSubscription, professionalSubscription, partnerApplication, _count, ...publicOwner }, ...rest } = listing;
+  // Nhãn người bán: Professional còn hạn, Đối tác = Professional và gói Business còn hạn, hồ sơ giấy phép đã duyệt
+  const { isProfessional, isPartner, partnerPolicy } = sellerBadges({ professionalSubscription, partnerApplication, storeSubscription });
   const location = owner ? listing.location : publicLocation(listing.location);
   const address = listing.location as { province?: { name?: string }; ward?: { name?: string } } | null;
   return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isProfessional, isPartner, partnerPolicy, ...(owner && { paidCredits, paidDays, autoExtend, aiAssisted }), price: listing.price.toString(),
@@ -127,12 +125,11 @@ export const toFeedItemDto = (listing: ListingRecord, extra: { distanceKm: numbe
 
 /** Cột tin trả cho trang quản trị (/admin/listings, đối tượng của báo cáo); trả nguyên bản ghi, không qua DTO */
 export const adminListingSelect = {
-  id: true, title: true, description: true, price: true, status: true, images: true, videoUrl: true, reviewReason: true,
+  id: true, title: true, description: true, price: true, status: true, images: true, reviewReason: true,
   updatedAt: true, categoryId: true, subcategoryId: true, ownerId: true, condition: true, flagged: true, aiReview: true, aiAssisted: true,
   owner: {
     select: {
       id: true, fullName: true, email: true,
-      storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
       ...sellerBadgeSelect,
     },
   },
@@ -144,7 +141,7 @@ type AdminOwnerRecord = Prisma.UserGetPayload<{ select: typeof adminListingSelec
 /** Người đăng cho trang quản trị: gói đang dùng (hết hạn hoặc chưa bắt đầu tính là Cá nhân), nhãn Professional / Đối tác */
 function toAdminOwner({ storeSubscription: plan, professionalSubscription, partnerApplication, ...owner }: AdminOwnerRecord, now: Date) {
   const active = plan && plan.startsAt <= now && plan.endsAt > now;
-  const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication }, now);
+  const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication, storeSubscription: plan }, now);
   return { ...owner, planTier: active ? plan.package.tier : 'PERSONAL', isProfessional, isPartner };
 }
 

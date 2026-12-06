@@ -35,7 +35,8 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": false
+        "canPost": true,
+        "feedDailyLimit": 1
       }
     }
   },
@@ -75,7 +76,8 @@
           "active": false,
           "endsAt": null
         },
-        "canPost": true
+        "canPost": true,
+        "feedDailyLimit": null
       }
     }
   },

@@ -34,7 +34,6 @@ export function findMemberPage(
   };
   const extra = details ? {
     phone: true, _count: { select: { listings: true } },
-    storeSubscription: { select: { endsAt: true, package: { select: { tier: true } } } },
     ...sellerBadgeSelect,
   } : {};
   // Promise.all thay $transaction: chạy song song trên pool thay vì lần lượt trong một giao dịch

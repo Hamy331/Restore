@@ -1,4 +1,3 @@
-import { isListingVideoUrl } from '../media/services/listing-video.service.js';
 import { ListingCondition, ListingStatus, Prisma, SellerType } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
@@ -27,8 +26,7 @@ export function listingInput(value: unknown, draft = false) {
   const flags = draft ? [] : ['payWithCredits', 'allowDuplicate', 'acceptFlags'];
   if (Object.keys(body).some((key) => !allowed.includes(key) && !flags.includes(key))) fail('Tin có trường không được hỗ trợ.');
   if (flags.some((key) => body[key] !== undefined && typeof body[key] !== 'boolean')) fail('Dữ liệu tin không hợp lệ.');
-  const videoUrl = body.videoUrl;
-  if (videoUrl !== undefined && videoUrl !== null && !isListingVideoUrl(videoUrl)) fail('Video không hợp lệ.', 'videoUrl');
+  // videoUrl: tin đăng không còn video; app cũ vẫn gửi thì nhận rồi bỏ qua để không chặn việc đăng tin
   const title = body.title ?? '', description = body.description ?? '';
   if (typeof title !== 'string' || title.trim().length > 70 || (!draft && title.trim().length < 5)) fail('Tiêu đề cần từ 5 đến 70 ký tự.', 'title');
   // Mô tả không bắt buộc, tối đa 1500 ký tự
@@ -62,15 +60,12 @@ export function listingInput(value: unknown, draft = false) {
     Object.keys(attributes).length > 40 || JSON.stringify(attributes).length > 10000) fail('Thuộc tính không hợp lệ.', 'attributes');
   const location = listingLocation(body.location);
   if (!draft && !location) fail('Chọn địa chỉ giao dịch.', 'location');
-  // Thời gian hiển thị: số ngày (null = số ngày miễn phí) và ngày hẹn bắt đầu (null = ngay khi duyệt); khoảng hợp lệ xét theo chuyên mục
-  const displayDays = body.displayDays ?? null;
-  if (displayDays !== null && (typeof displayDays !== 'number' || !Number.isInteger(displayDays) || displayDays < 1 || displayDays > 365)) {
-    fail('Số ngày hiển thị không hợp lệ.', 'displayDays');
-  }
+  // Thời gian hiển thị theo gói Business; displayDays của app cũ (mua thêm ngày lúc đăng) được bỏ qua.
+  // Ngày hẹn bắt đầu: null = ngay khi duyệt
   const rawStart = body.startsAt ?? null;
   const startsAt = typeof rawStart === 'string' && rawStart.length <= 40 ? new Date(rawStart) : null;
   if (rawStart !== null && (!startsAt || Number.isNaN(startsAt.getTime()))) fail('Ngày bắt đầu không hợp lệ.', 'startsAt');
-  return { videoUrl: videoUrl as string | null | undefined, title: (title as string).trim(), description: (description as string).trim(), categoryId: categoryId as string | null,
+  return { title: (title as string).trim(), description: (description as string).trim(), categoryId: categoryId as string | null,
     subcategoryId: categoryId ? subcategoryId as string | null : null,
     condition: condition as ListingCondition | null, price: allowSale ? rawPrice : '0',
     // Giá cố định (isNegotiable = false) chỉ có nghĩa với tin bán có giá
@@ -80,7 +75,7 @@ export function listingInput(value: unknown, draft = false) {
     exchangeWish: allowExchange ? (exchangeWish as string).trim() : '', sellerType: sellerType as SellerType,
     attributes: attributes as Prisma.InputJsonObject,
     location: location ? JSON.parse(JSON.stringify(location)) as Prisma.InputJsonObject : Prisma.DbNull,
-    displayDays: displayDays as number | null, startsAt };
+    displayDays: null as number | null, startsAt };
 }
 
 /** Tin đầy đủ để đăng: bắt buộc danh mục (tình trạng xét theo danh mục trong assertPublishable) */
@@ -279,7 +274,7 @@ export const statusBody = z.unknown().transform((body) => {
 export const extendBody = z.unknown().transform((body) => {
   const days = (body as { days?: unknown } | undefined)?.days;
   if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 365) {
-    throw new AppError(400, 'INVALID_INPUT', 'Số ngày gia hạn không hợp lệ.', 'days');
+    throw new AppError(400, 'INVALID_EXTEND_DAYS', 'Chỉ gia hạn thêm 15 hoặc 30 ngày.', 'days', { options: [15, 30] });
   }
   return { days };
 });
@@ -361,14 +356,18 @@ function positiveInteger(value: unknown, fallback: number, max: number): number 
 }
 
 /** Query GET /mine: page, pageSize (1-100, mặc định 20), status? */
+/** Bộ lọc Quản lý tin: trạng thái tin, thêm EXPIRED (đã hết hạn hiển thị) */
+export type MineStatus = ListingStatus | 'EXPIRED';
+
 export const mineQuery = z.record(z.string(), z.unknown()).transform((query) => {
   const page = positiveInteger(query.page, 1, 1_000_000);
   const pageSize = positiveInteger(query.pageSize, 20, 100);
+  // EXPIRED: tin đã hết hạn hiển thị (HIDDEN, expiresAt đã qua), tab "Hết hạn" của Quản lý tin
   const status = query.status;
-  if (status !== undefined && (typeof status !== 'string' || !Object.values(ListingStatus).includes(status as ListingStatus))) {
+  if (status !== undefined && (typeof status !== 'string' || ![...Object.values(ListingStatus), 'EXPIRED'].includes(status))) {
     throw new AppError(400, 'INVALID_STATUS', 'Bộ lọc trạng thái không hợp lệ.');
   }
-  return { page, pageSize, status: status as ListingStatus | undefined };
+  return { page, pageSize, status: status as MineStatus | undefined };
 });
 
 /** Query GET /listings/insights: kỳ cố định 7 ngày trọn vẹn */

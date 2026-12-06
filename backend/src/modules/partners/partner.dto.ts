@@ -16,7 +16,7 @@ export type PartnerCardRecord = Prisma.UserGetPayload<{ select: typeof partnerCa
  *   partnerSince }
  */
 export function toPartnerCard(user: PartnerCardRecord, extra: { listingCount: number; isFollowing: boolean }, now: Date) {
-  const { professionalSubscription: _sub, partnerApplication: _app, _count, coverUrl, ...rest } = user;
+  const { professionalSubscription: _sub, partnerApplication: _app, storeSubscription: _plan, _count, coverUrl, ...rest } = user;
   const badges = sellerBadges(user, now);
   return {
     ...rest, coverUrl: badges.isProfessional ? coverUrl : null, followerCount: _count.followers, ...extra, ...badges,

@@ -1,8 +1,8 @@
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { emit } from '../../../common/events/domain-events.js';
-import { assertProfessional, createPromotion, findActivePackage, findActivePackagesOfKind, findListingPromotions, findPromotionKindsSince,
-  findRunningPromotion, findRunningPromotionsOf, professionalOf, promotionEvent, storeUsage, utcMonthStart,
+import { createPromotion, findActivePackage, findActivePackagesOfKind, findListingPromotions, findPromotionKindsSince,
+  findRunningPromotion, findRunningPromotionsOf, promotionEvent, utcMonthStart,
   withQuotaTransaction, type PriceBook } from '../../commerce/index.js';
 import { serviceCredits } from '../../commerce/seller-pricing.js';
 import { availableCredits } from '../../credits/index.js';
@@ -55,6 +55,12 @@ export async function getListingPlacement(ownerId: string, id: string) {
   return category ? categoryPlacement(id, category, new Date()) : null;
 }
 
+/**
+ * Mọi hạng người bán (Cá nhân, Professional, Đối tác) đều mua được đẩy tin và Spotlight; ưu đãi theo gói Business
+ * (StorePackage.serviceDiscountPercent). Trường professional trong báo giá luôn true, giữ cho app cũ không khoá Spotlight.
+ */
+const CAN_FEATURE = true;
+
 /** Giá xu Bump [days] ngày cho tin thuộc chuyên mục, giảm theo gói */
 const bumpCredits = (book: PriceBook, categoryId: string, days: BumpDays, discountPercent: number) =>
   serviceCredits(book.require(categoryId, BUMP[days].service), discountPercent);
@@ -86,8 +92,8 @@ function spotlightOptions(book: PriceBook, categoryId: string, discountPercent: 
 }
 
 /**
- * Đẩy tin (Bump) đang hiển thị lên đầu [days] ngày. Còn lượt tặng của gói trong tháng thì miễn phí,
- * hết lượt thì trả giá BUMP_* của nhóm ngành (giảm theo gói). Đang trong lượt đẩy thì 409 BOOST_TOO_SOON
+ * Đẩy tin (Bump) đang hiển thị lên đầu [days] ngày, trả giá BUMP_* của nhóm ngành (giảm theo gói).
+ * Lượt đẩy mới chỉ mua được khi lượt đang chạy đã kết thúc: đang trong lượt đẩy thì 409 BOOST_TOO_SOON
  * (details.availableAt); thiếu xu thì 409 NOT_ENOUGH_CREDITS.
  */
 export async function boostListing(ownerId: string, id: string, days: BumpDays = 1) {
@@ -103,17 +109,16 @@ export async function boostListing(ownerId: string, id: string, days: BumpDays =
       throw new AppError(409, 'BOOST_TOO_SOON', 'Tin đang được đẩy, chờ hết lượt đẩy hiện tại rồi đẩy tiếp.', undefined,
         { availableAt: running.endsAt.toISOString() });
     }
-    const [{ plan, book }, usage] = await Promise.all([listingPricing(tx, ownerId, now), storeUsage(tx, ownerId, now)]);
-    // Lượt tặng của gói chỉ áp dụng cho đẩy 1 ngày
-    const free = days === 1 && usage.promotionsThisMonth < plan.monthlyPromotionQuota;
-    const credits = free ? 0 : bumpCredits(book, category.id, days, plan.boostDiscountPercent);
+    const { plan, book } = await listingPricing(tx, ownerId, now);
+    const free = false;
+    const credits = bumpCredits(book, category.id, days, plan.serviceDiscountPercent);
     await spendForListing(tx, ownerId, id, credits, `Đẩy tin ${days} ngày · ${current.title}`, `đẩy tin này ${days} ngày`);
     const promotion = await createPromotion(tx, {
-      userId: ownerId, listingId: id, packageId: BUMP[days].packageId, source: free ? 'INCLUDED' : 'PURCHASED', credits,
+      userId: ownerId, listingId: id, packageId: BUMP[days].packageId, source: 'PURCHASED', credits,
       startsAt: now, endsAt: addDays(now, days),
     });
     const result = { listingId: id, days, free, credits, startsAt: promotion.startsAt, endsAt: promotion.endsAt,
-      freeLeft: Math.max(0, plan.monthlyPromotionQuota - usage.promotionsThisMonth - (free ? 1 : 0)) };
+      freeLeft: 0 };
     return { result, event: promotionEvent(current, promotion) };
   });
   // Sau khi commit: báo tin bắt đầu được đẩy (2.5)
@@ -132,19 +137,19 @@ async function requireFeaturable(tx: Db, id: string, ownerId: string) {
 }
 
 /**
- * Báo giá Spotlight: gói đang bán theo giá nhóm ngành và giảm Spotlight của gói Business, số xu đang có,
- * hạn Spotlight đang chạy (nếu có) và quyền người bán Professional.
+ * Báo giá Spotlight: gói đang bán theo giá nhóm ngành và ưu đãi gói Business, số xu đang có,
+ * hạn Spotlight đang chạy (nếu có).
  */
 export async function getFeatureQuote(ownerId: string, id: string) {
   return listingRepository.transaction(async (tx) => {
     const now = new Date();
     const { category } = await requireFeaturable(tx, id, ownerId);
-    const [{ plan, book }, packages, running, available, professional] = await Promise.all([
+    const [{ plan, book }, packages, running, available] = await Promise.all([
       listingPricing(tx, ownerId, now), findActivePackagesOfKind(tx, 'FEATURED'),
-      findRunningPromotion(tx, id, 'FEATURED', now), availableCredits(tx, ownerId), professionalOf(tx, ownerId, now)]);
-    const discountPercent = plan.spotlightDiscountPercent;
+      findRunningPromotion(tx, id, 'FEATURED', now), availableCredits(tx, ownerId)]);
+    const discountPercent = plan.serviceDiscountPercent;
     return {
-      listingId: id, professional: professional.active, discountPercent, available, runningUntil: running?.endsAt ?? null,
+      listingId: id, professional: CAN_FEATURE, discountPercent, available, runningUntil: running?.endsAt ?? null,
       options: spotlightOptions(book, category.id, discountPercent, !!running, packages),
     };
   });
@@ -155,7 +160,7 @@ const PROMOTION_HUB_LIMIT = 100;
 
 /**
  * Trang Boost của tôi: tất cả tin đang hiển thị (sắp hết hạn trước) kèm hạn đẩy tin / Spotlight
- * đang chạy và giá Bump 1 ngày theo nhóm ngành; lượt đẩy tặng còn lại, số xu, số lượt đã dùng tháng này.
+ * đang chạy và giá Bump 1 ngày theo nhóm ngành; số xu, số lượt đã dùng tháng này.
  */
 export async function getPromotionHub(ownerId: string) {
   return listingRepository.transaction(async (tx) => {
@@ -167,12 +172,11 @@ export async function getPromotionHub(ownerId: string) {
       orderBy: [{ expiresAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
       take: PROMOTION_HUB_LIMIT,
     });
-    const [{ plan, book }, usage, available, running, usedKinds, professional] = await Promise.all([
-      listingPricing(tx, ownerId, now), storeUsage(tx, ownerId, now), availableCredits(tx, ownerId),
+    const [{ plan, book }, available, running, usedKinds] = await Promise.all([
+      listingPricing(tx, ownerId, now), availableCredits(tx, ownerId),
       findRunningPromotionsOf(tx, listings.map((l) => l.id), now),
-      findPromotionKindsSince(tx, ownerId, utcMonthStart(now)), professionalOf(tx, ownerId, now)]);
-    const discountPercent = plan.boostDiscountPercent;
-    const freePerMonth = plan.monthlyPromotionQuota;
+      findPromotionKindsSince(tx, ownerId, utcMonthStart(now))]);
+    const discountPercent = plan.serviceDiscountPercent;
     const price = (categoryId: string | null) => {
       const vnd = categoryId ? book.vnd(categoryId, 'BUMP_1D') : null;
       return vnd === null ? null : serviceCredits(vnd, discountPercent);
@@ -181,8 +185,8 @@ export async function getPromotionHub(ownerId: string) {
       .filter((p) => p.listingId === listingId && p.package.kind === kind)
       .reduce<Date | null>((max, p) => (!max || p.endsAt > max ? p.endsAt : max), null);
     return {
-      available, discountPercent, professional: professional.active,
-      boost: { freeLeft: Math.max(0, freePerMonth - usage.promotionsThisMonth), freePerMonth },
+      available, discountPercent, professional: CAN_FEATURE,
+      boost: { freeLeft: 0, freePerMonth: 0 },
       thisMonth: { boosts: usedKinds.filter((p) => p.package.kind === 'BUMP').length,
         features: usedKinds.filter((p) => p.package.kind === 'FEATURED').length },
       items: listings.map((l) => ({
@@ -196,8 +200,7 @@ export async function getPromotionHub(ownerId: string) {
 }
 
 /**
- * Trang quảng bá một tin: giá Bump / Spotlight theo nhóm ngành và gói Business, lượt đẩy tặng
- * còn lại, số xu đang có, hạn quảng bá đang chạy, 10 lượt gần nhất và vị trí của tin trong danh mục
+ * Trang quảng bá một tin: giá Bump / Spotlight theo nhóm ngành và gói Business, số xu đang có, hạn quảng bá đang chạy, 10 lượt gần nhất và vị trí của tin trong danh mục
  * (placement: trang mấy / bao nhiêu trang). Tin không hiển thị vẫn
  * trả về (promotable = false) để trang báo lý do thay vì lỗi.
  */
@@ -206,24 +209,22 @@ export async function getPromotionOverview(ownerId: string, id: string) {
     const now = new Date();
     const current = await requireOwnedListing(tx, id, ownerId);
     const category = current.categoryId ? await listingRepository.findActiveCategory(tx, current.categoryId) : null;
-    const [{ plan, book }, usage, packages, bump, featured, available, history, professional] = await Promise.all([
-      listingPricing(tx, ownerId, now), storeUsage(tx, ownerId, now), findActivePackagesOfKind(tx, 'FEATURED'),
+    const [{ plan, book }, packages, bump, featured, available, history] = await Promise.all([
+      listingPricing(tx, ownerId, now), findActivePackagesOfKind(tx, 'FEATURED'),
       findRunningPromotion(tx, id, 'BUMP', now), findRunningPromotion(tx, id, 'FEATURED', now),
-      availableCredits(tx, ownerId), findListingPromotions(tx, id), professionalOf(tx, ownerId, now)]);
+      availableCredits(tx, ownerId), findListingPromotions(tx, id)]);
     const promotable = current.status === ListingStatus.AVAILABLE && !!category;
     const placement = promotable && category ? await categoryPlacement(id, category, now) : null;
-    const discountPercent = plan.boostDiscountPercent;
-    const freePerMonth = plan.monthlyPromotionQuota;
-    const freeLeft = Math.max(0, freePerMonth - usage.promotionsThisMonth);
+    const discountPercent = plan.serviceDiscountPercent;
     const options = category ? bumpOptions(book, category.id, discountPercent) : [];
     return {
       listingId: id, title: current.title, price: current.price.toString(), image: current.images[0] ?? null,
       status: current.status, promotable, placement, available, discountPercent,
-      boost: { credits: options.find((item) => item.days === 1)?.credits ?? null, options, free: freeLeft > 0, freeLeft, freePerMonth,
+      boost: { credits: options.find((item) => item.days === 1)?.credits ?? null, options, free: false, freeLeft: 0, freePerMonth: 0,
         runningUntil: bump?.endsAt ?? null },
       feature: {
-        professional: professional.active, discountPercent: plan.spotlightDiscountPercent, runningUntil: featured?.endsAt ?? null,
-        options: category ? spotlightOptions(book, category.id, plan.spotlightDiscountPercent, !!featured, packages) : [],
+        professional: CAN_FEATURE, discountPercent, runningUntil: featured?.endsAt ?? null,
+        options: category ? spotlightOptions(book, category.id, discountPercent, !!featured, packages) : [],
       },
       history: history.map((p) => ({ id: p.id, kind: p.package.kind, packageId: p.packageId,
         durationDays: p.package.durationDays, source: p.source, startsAt: p.startsAt, endsAt: p.endsAt })),
@@ -232,14 +233,13 @@ export async function getPromotionOverview(ownerId: string, id: string) {
 }
 
 /**
- * Mua Spotlight bằng xu (chỉ người bán Professional): tin đứng đầu danh sách và hiện ở mục Spotlight.
+ * Mua Spotlight bằng xu (mọi hạng người bán): tin đứng đầu danh sách và hiện ở mục Spotlight.
  * Chưa chạy thì mua gói 24 giờ; đang chạy thì gia hạn 1 / 3 / 7 ngày nối tiếp hạn hiện tại.
- * Lỗi 403 PROFESSIONAL_REQUIRED, 409 SPOTLIGHT_START_REQUIRED (chưa chạy mà chọn gói dài hơn 24 giờ), NOT_ENOUGH_CREDITS
+ * Lỗi 409 SPOTLIGHT_START_REQUIRED (chưa chạy mà chọn gói dài hơn 24 giờ), NOT_ENOUGH_CREDITS
  */
 export async function featureListing(ownerId: string, id: string, packageId: string) {
   const { result, event } = await withQuotaTransaction(async (tx) => {
     const now = new Date();
-    await assertProfessional(tx, ownerId, now, 'Spotlight');
     const { current, category } = await requireFeaturable(tx, id, ownerId);
     const promotionPackage = await findActivePackage(tx, packageId);
     if (!promotionPackage || promotionPackage.kind !== 'FEATURED') {
@@ -247,7 +247,7 @@ export async function featureListing(ownerId: string, id: string, packageId: str
     }
     const running = await findRunningPromotion(tx, id, 'FEATURED', now);
     const { plan, book } = await listingPricing(tx, ownerId, now);
-    const option = spotlightOptions(book, category.id, plan.spotlightDiscountPercent, !!running, [promotionPackage])[0];
+    const option = spotlightOptions(book, category.id, plan.serviceDiscountPercent, !!running, [promotionPackage])[0];
     if (!option) {
       if (!running) throw new AppError(409, 'SPOTLIGHT_START_REQUIRED', 'Đăng vào Spotlight 24 giờ trước, sau đó mới gia hạn thêm.');
       throw new AppError(404, 'PROMOTION_PACKAGE_NOT_FOUND', 'Gói Spotlight không còn bán.');

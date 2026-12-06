@@ -11,7 +11,6 @@ import { removeStoredImages, revisionOnlyImages } from './image.service.js';
 import { aiReviewFor } from './ai-review.service.js';
 import { approvalWindow, categoryHasCondition } from '../listing-lifecycle.js';
 import { resolveSubcategory } from '../../catalog/category-tree.js';
-import { freeDaysFor } from '../display-pricing.js';
 import type { ModerationAction } from '../listing.type.js';
 
 /** Danh mục con còn hợp lệ và có tình trạng nếu danh mục (con) hỏi tình trạng */
@@ -58,7 +57,7 @@ export async function moderate(tx: Prisma.TransactionClient, actorId: string, id
     }
     // Bắt đầu tính thời gian hiển thị từ ngày hẹn (hoặc lúc duyệt nếu muộn hơn), đủ số ngày người bán chọn;
     // tin sửa lại lúc còn hạn giữ hạn cũ. Chưa tới ngày hẹn thì tin chờ (HIDDEN + startsAt), job tự hiện.
-    const days = item.displayDays ?? freeDaysFor(category, (await storePackageForUser(tx, item.ownerId, now)).package);
+    const days = item.displayDays ?? (await storePackageForUser(tx, item.ownerId, now)).package.displayDays;
     ({ expiresAt, startsAt, scheduled } = approvalWindow(item.expiresAt, item.startsAt, now, days));
   }
   const status = action === 'APPROVE' ? (scheduled ? ListingStatus.HIDDEN : ListingStatus.AVAILABLE) : ListingStatus.REJECTED;
@@ -133,7 +132,7 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
     condition: revision.condition, allowSale: revision.allowSale,
     allowExchange: revision.allowExchange, exchangeWish: revision.exchangeWish,
     attributes: revision.attributes as Prisma.InputJsonValue, location: (revision.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-    images: revision.images, videoUrl: revision.videoUrl, flagged: isFlagged(revision.title, revision.description),
+    images: revision.images, flagged: isFlagged(revision.title, revision.description),
     aiAssisted: revision.aiAssisted,
   }));
   await audit(tx, actorId, 'APPROVE_EDIT', 'LISTING', item.id, reason,
@@ -152,16 +151,16 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
 export const AUTO_APPROVER = 'Hệ thống';
 
 type AutoApproveCandidate = { id: string; ownerId: string; categoryId: string | null; title: string; description: string;
-  price: { toString(): string }; flagged: boolean; videoUrl: string | null; version: Date };
+  price: { toString(): string }; flagged: boolean; version: Date };
 
 /**
  * Tự duyệt tin / bản sửa đơn giản sau khi AI xem ảnh và thấy bình thường (gọi từ job AI xem tin chờ duyệt).
- * Chỉ duyệt khi: không có cờ nội dung (lúc gửi và quét lại theo luật hiện tại), không có video (AI chưa xem video),
+ * Chỉ duyệt khi: không có cờ nội dung (lúc gửi và quét lại theo luật hiện tại),
  * giá không bất thường, người đăng không bị từ chối / gỡ tin trong 30 ngày. Không đủ điều kiện hoặc lỗi
  * (VD người bán vừa sửa tiếp, danh mục đã tắt) thì để admin duyệt tay. Trả về true khi đã duyệt.
  */
 export async function autoApprove(item: AutoApproveCandidate) {
-  if (item.flagged || item.videoUrl || contentFlags(item.title, item.description).length) return false;
+  if (item.flagged || contentFlags(item.title, item.description).length) return false;
   const [history, typical] = await Promise.all([listingRepository.findSellerHistory([item.ownerId]),
     listingRepository.findTypicalPrices([item.categoryId], MIN_SAMPLES)]);
   if ((history.get(item.ownerId)?.recentStrikes ?? 0) > 0 || priceWarning(item.price, typical.get(item.categoryId ?? ''))) return false;
@@ -202,7 +201,7 @@ export async function listPending() {
           isNegotiable: current.isNegotiable, isFree: current.isFree, multipleUnits: current.multipleUnits, meetUp: current.meetUp,
           condition: current.condition, allowSale: current.allowSale,
           allowExchange: current.allowExchange, exchangeWish: current.exchangeWish, attributes: current.attributes,
-          location: current.location, images: current.images, videoUrl: current.videoUrl } };
+          location: current.location, images: current.images } };
     }),
   ];
 }
@@ -237,7 +236,7 @@ export async function listForAdmin({ status, q, tier, edit, flagged, ai, offende
       current: { title: item.title, description: item.description, price: item.price.toString(),
         isNegotiable, isFree, multipleUnits, meetUp, condition: item.condition,
         allowSale, allowExchange,
-        exchangeWish, attributes, location, images: item.images, videoUrl: item.videoUrl },
+        exchangeWish, attributes, location, images: item.images },
     }),
   }));
   return { items, total, page };

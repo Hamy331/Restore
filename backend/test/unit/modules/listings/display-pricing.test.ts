@@ -1,57 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extraDaysCredits, freeDaysFor, legacyPacks, postingDisplayQuote, suggestedPack } from '../../../../src/modules/listings/display-pricing.js';
+import { displayPacks, extendCredits, isDisplayPack } from '../../../../src/modules/listings/display-pricing.js';
 
-const free = { freeDaysPercent: 100, extendDiscountPercent: 0 };
-const growing = { freeDaysPercent: 110, extendDiscountPercent: 7 };
-const pro = { freeDaysPercent: 120, extendDiscountPercent: 8 };
-const vehicles = { displayDays: 30, maxDisplayDays: 180, dayPrices: [{ days: 30, vnd: 15000 }, { days: 60, vnd: 27000 }] };
-const electronics = { displayDays: 45, maxDisplayDays: 180, dayPrices: [{ days: 30, vnd: 12000 }, { days: 60, vnd: 21000 }] };
-const other = { displayDays: 45, maxDisplayDays: 120, dayPrices: [{ days: 60, vnd: 10000 }, { days: 30, vnd: 6000 }] };
+const vehicles = [{ days: 15, vnd: 9000 }, { days: 30, vnd: 15000 }];
+const other = [{ days: 30, vnd: 6000 }, { days: 15, vnd: 4000 }];
 
-test('packs cost the table price, odd days use the 30-day daily price', () => {
-  assert.deepEqual([30, 60].map((days) => extraDaysCredits(days, vehicles, free)), [15, 27]);
-  assert.deepEqual([30, 60].map((days) => extraDaysCredits(days, other, free)), [6, 10]);
-  assert.equal(extraDaysCredits(7, vehicles, free), 4, '7 x 15.000 / 30 = 3.500đ, làm tròn lên 4 xu');
-  assert.equal(extraDaysCredits(1, other, free), 1, 'ít nhất 1 xu');
-  assert.equal(extraDaysCredits(0, vehicles, free), 0);
-  assert.equal(extraDaysCredits(30, { dayPrices: [] }, free), 0, 'chưa có bảng giá thì không tính');
+test('only +15 and +30 days can be bought', () => {
+  assert.deepEqual([15, 30, 7, 60, 0].map(isDisplayPack), [true, true, false, false, false]);
 });
 
-test('Business discounts apply before converting to points', () => {
-  assert.equal(extraDaysCredits(60, electronics, growing), 20, '21.000đ giảm 7% = 19.530đ');
-  assert.equal(extraDaysCredits(30, vehicles, pro), 14, '15.000đ giảm 8% = 13.800đ');
+test('extension costs the table price (1 xu = 1 đ) after the Business discount, rounded up', () => {
+  assert.deepEqual([15, 30].map((days) => extendCredits(days, vehicles, 0)), [9000, 15000]);
+  assert.deepEqual([15, 30].map((days) => extendCredits(days, other, 0)), [4000, 6000]);
+  assert.equal(extendCredits(30, vehicles, 10), 13500, 'Pro giảm 10%');
+  assert.equal(extendCredits(15, [{ days: 15, vnd: 333 }], 7), 310, '309,69đ làm tròn lên 310 xu');
+  assert.equal(extendCredits(60, vehicles, 0), null, 'không có mốc 60 ngày');
+  assert.equal(extendCredits(15, [], 0), null, 'chưa có bảng giá');
 });
 
-test('Growing adds 10% and Pro 20% free days, rounded down, capped at the maximum', () => {
-  assert.deepEqual([free, growing, pro].map((plan) => freeDaysFor(vehicles, plan)), [30, 33, 36]);
-  assert.deepEqual([free, growing, pro].map((plan) => freeDaysFor(electronics, plan)), [45, 49, 54]);
-  assert.equal(freeDaysFor({ displayDays: 45, maxDisplayDays: 50 }, pro), 50);
-});
-
-test('suggests a pack when it costs the same or less', () => {
-  assert.deepEqual(suggestedPack(55, 180, vehicles, free), { days: 60, credits: 27 });
-  assert.equal(suggestedPack(10, 180, vehicles, free), null);
-  assert.equal(suggestedPack(30, 180, vehicles, free), null);
-  assert.equal(suggestedPack(55, 50, vehicles, free), null, 'mốc vượt tối đa thì không gợi ý');
-});
-
-test('posting quote charges only the days above the free ones', () => {
-  assert.deepEqual(postingDisplayQuote(null, vehicles, free), { freeDays: 30, displayDays: 30, paidDays: 0, credits: 0 });
-  assert.deepEqual(postingDisplayQuote(60, vehicles, free), { freeDays: 30, displayDays: 60, paidDays: 30, credits: 15 });
-});
-
-test('legacy packs for older app builds', () => {
-  assert.deepEqual(legacyPacks(vehicles), { dayPackCredits: 15, packs: [{ days: 30, discountPercent: 0, vnd: 15000 }, { days: 60, discountPercent: 10, vnd: 27000 }] });
-  assert.deepEqual(legacyPacks(other).packs.map((item) => item.discountPercent), [0, 17]);
-});
-
-test('app day packs preserve exact VND prices configured by admin', () => {
-  const rule = { dayPrices: [{ days: 60, vnd: 20555 }, { days: 30, vnd: 12345 }] };
-  const payload = legacyPacks(rule);
-  assert.equal(payload.dayPackCredits, 13);
-  assert.deepEqual(payload.packs.map(({ days, vnd }) => ({ days, vnd })), [
-    { days: 30, vnd: 12345 }, { days: 60, vnd: 20555 },
+test('app packs list both prices in order and skip missing ones', () => {
+  assert.deepEqual(displayPacks(other, 5), [
+    { days: 15, vnd: 4000, credits: 3800, discountPercent: 5 },
+    { days: 30, vnd: 6000, credits: 5700, discountPercent: 5 },
   ]);
-  assert.deepEqual(legacyPacks({ dayPrices: [] }), { dayPackCredits: 0, packs: [] });
+  assert.deepEqual(displayPacks([{ days: 30, vnd: 12000 }, { days: 15, vnd: 0 }], 0), [{ days: 30, vnd: 12000, credits: 12000, discountPercent: 0 }]);
 });

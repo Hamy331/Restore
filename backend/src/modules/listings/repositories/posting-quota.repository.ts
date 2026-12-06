@@ -10,7 +10,7 @@ const NOT_POSTED: ListingStatus[] = [ListingStatus.DRAFT, ListingStatus.REJECTED
 export const findCategoryRules = (tx: Db) =>
   tx.category.findMany({
     where: { active: true }, orderBy: { id: 'asc' },
-    select: { id: true, displayDays: true, maxDisplayDays: true, metadata: true },
+    select: { id: true, metadata: true },
   });
 
 /** Nhóm hạn mức kèm danh mục con, theo thứ tự hiển thị */

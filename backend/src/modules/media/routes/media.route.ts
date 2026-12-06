@@ -6,27 +6,26 @@ import { AuthRequest, verifyToken } from '../../../middlewares/auth.middleware.j
 import { sendStored } from '../../../common/http/stored-file.js';
 import { thumbWidth } from '../../../services/storage.service.js';
 import { MEDIA_AREAS, mediaPurpose, PRIVATE_AREAS, readMedia, readPrivateMedia, uploadMedia } from '../services/media.service.js';
-import { readListingVideo, uploadListingVideo, VIDEO_AREA, VIDEO_MAX_BYTES } from '../services/listing-video.service.js';
-import { assertProfessional } from '../../commerce/services/professional.service.js';
-import { prisma } from '../../../lib/prisma.js';
+import { readFeedVideo, uploadFeedVideo, VIDEO_AREA, VIDEO_MAX_BYTES } from '../services/feed-video.service.js';
 import { videoRange } from '../video-range.js';
 
-/** /api/v1/media: ảnh bài viết bảng tin và ảnh đại diện (lưu qua storage.service) */
+/** /api/v1/media: ảnh và video bài viết bảng tin, ảnh đại diện (lưu qua storage.service) */
 export const mediaRouter = Router();
 
-// Kiểm quyền trước khi đọc body lớn; gắn video vào tin còn kiểm lại quyền trong transaction.
-mediaRouter.post('/videos', verifyToken, async (req: AuthRequest, _res, next) => {
-  try { await assertProfessional(prisma, req.user!.userId, new Date(), 'Video'); next(); }
-  catch (error) { next(error); }
-}, raw({ type: ['video/mp4', 'video/quicktime', 'video/webm', 'application/octet-stream'], limit: VIDEO_MAX_BYTES }),
-async (req: AuthRequest, res, next) => {
-  try { created(res, await uploadListingVideo(req.user!.userId, req.body)); }
-  catch (error) { next(error); }
-});
+/**
+ * Tải video bài Bảng tin. Body là byte video MP4 / MOV / WebM, tối đa 60 giây, 100 MB.
+ * Trả về: 201 { videoUrl: "/api/v1/media/feed-videos/<userId>_<uuid>.<ext>", durationSeconds, bytes }.
+ */
+mediaRouter.post('/videos', verifyToken,
+  raw({ type: ['video/mp4', 'video/quicktime', 'video/webm', 'application/octet-stream'], limit: VIDEO_MAX_BYTES }),
+  async (req: AuthRequest, res, next) => {
+    try { created(res, await uploadFeedVideo(req.user!.userId, req.body)); }
+    catch (error) { next(error); }
+  });
 
 mediaRouter.get(`/${VIDEO_AREA}/:name`, async (req, res, next) => {
   try {
-    const file = await readListingVideo(String(req.params.name));
+    const file = await readFeedVideo(String(req.params.name));
     if ('url' in file) { sendStored(req, res, file, 'public, max-age=31536000, immutable'); return; }
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

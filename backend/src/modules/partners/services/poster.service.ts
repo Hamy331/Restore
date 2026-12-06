@@ -13,7 +13,7 @@ import {
 import type {
   AdminPosterQuery, PosterApproveBody, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
 } from '../poster.validator.js';
-import { sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
+import { businessPaidUntil, sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
 
 type Db = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -39,7 +39,10 @@ async function quota(db: Db, userId: string, now: Date) {
     professionalConfig(db),
   ]);
   const { isPartner } = sellerBadges(user, now);
-  const paidUntil = user?.professionalSubscription?.paidUntil ?? null;
+  // Poster phải kết thúc trước khi Đối tác hết Professional hoặc gói Business
+  const ends = [user?.professionalSubscription?.paidUntil ?? null, businessPaidUntil(user?.storeSubscription)]
+    .filter((date): date is Date => !!date);
+  const paidUntil = ends.length ? new Date(Math.min(...ends.map((date) => date.getTime()))) : null;
   const [usedThisMonth, slotsInUse, rejections] = await Promise.all([
     posterRepository.countCreatedSince(db, userId, utcMonthStart(now)),
     posterRepository.countHoldingSlots(db, userId, now),
@@ -52,7 +55,7 @@ const prices = (config: Awaited<ReturnType<typeof professionalConfig>>) =>
   POSTER_RULES.packages.map((days) => ({ days, price: posterPrice(config, days) }));
 
 /**
- * Trang quản lý poster: { isPartner, paidUntil (hạn Professional: poster phải kết thúc trước), packages [{ days, price }],
+ * Trang quản lý poster: { isPartner, paidUntil (hạn sớm nhất của Professional và gói Business: poster phải kết thúc trước), packages [{ days, price }],
  *   limits { activeLimit, monthlyLimit, usedThisMonth, slotsInUse, homeSlots, maxLeadDays, cooldownUntil },
  *   posters [50 poster mới nhất] }
  */
@@ -146,7 +149,7 @@ export async function createPoster(userId: string, body: PosterCreateBody, now =
     }
     const range = window(body.startsAt, body.days, now);
     if (q.paidUntil && range.endsAt > q.paidUntil) {
-      throw new AppError(409, 'POSTER_AFTER_PROFESSIONAL', 'Poster phải kết thúc trước hạn Professional, hãy gia hạn trước.', undefined,
+      throw new AppError(409, 'POSTER_AFTER_PROFESSIONAL', 'Poster phải kết thúc trước hạn Professional và gói Business, hãy gia hạn trước.', undefined,
         { paidUntil: q.paidUntil.toISOString() });
     }
     const own = await posterRepository.findOwnOverlapping(tx, userId, range.startsAt, range.endsAt);

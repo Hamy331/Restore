@@ -212,7 +212,7 @@ test('admin listings name the subcategory next to the category', async () => {
   assert.equal(toAdminListing({ id: 'c', subcategoryId: null, category: null }).category, null);
 });
 
-test('listings show Professional / Đối tác badges and the partner policy whatever the account plan', async () => {
+test('listings show Professional / Đối tác badges and the partner policy, Đối tác only with a paid Business plan', async () => {
   const { toListingDto } = await import('../../../../src/modules/listings/listing.dto.js');
   const day = 86_400_000;
   const pro = { startsAt: new Date(Date.now() - day), endsAt: new Date(Date.now() + day), package: { tier: 'PRO' } };
@@ -226,8 +226,9 @@ test('listings show Professional / Đối tác badges and the partner policy wha
   } as unknown as Parameters<typeof toListingDto>[0]);
   const partner = listing(pro, paid, approved);
   assert.deepEqual([partner.isProfessional, partner.isPartner, partner.partnerPolicy], [true, true, { warrantyMonths: 6, returnDays: 15 }]);
-  assert.deepEqual([listing(null, paid, approved).isPartner, listing({ ...pro, package: { tier: 'BASIC' } }, paid, approved).isPartner],
-    [true, true], 'nhãn không phụ thuộc gói Business');
+  assert.equal(listing({ ...pro, package: { tier: 'BASIC' } }, paid, approved).isPartner, true, 'gói Basic trở lên');
+  assert.deepEqual([listing(null, paid, approved).isPartner, listing({ ...pro, package: { tier: 'PERSONAL' } }, paid, approved).isPartner,
+    listing({ ...pro, endsAt: new Date(Date.now() - day) }, paid, approved).isPartner], [false, false, false], 'cần gói Business trả phí còn hạn');
   const professional = listing(null, paid, null);
   assert.deepEqual([professional.isProfessional, professional.isPartner, professional.partnerPolicy], [true, false, null]);
   for (const status of ['PENDING', 'REJECTED', 'EXPIRED']) {
@@ -236,6 +237,6 @@ test('listings show Professional / Đối tác badges and the partner policy wha
   const lapsed = listing(pro, { paidUntil: new Date(Date.now() - day) }, approved);
   assert.deepEqual([lapsed.isProfessional, lapsed.isPartner, lapsed.partnerPolicy], [false, false, null], 'Professional hết hạn');
   const owner = partner.owner as Record<string, unknown>;
-  assert.deepEqual([owner.professionalSubscription, owner.partnerApplication, 'shopId' in partner], [undefined, undefined, false],
+  assert.deepEqual([owner.professionalSubscription, owner.partnerApplication, owner.storeSubscription, 'shopId' in partner], [undefined, undefined, undefined, false],
     'không lộ bản ghi gốc trong owner');
 });

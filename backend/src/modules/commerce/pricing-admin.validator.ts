@@ -17,25 +17,27 @@ const slug = (value: unknown, name: string) => {
 };
 
 /**
- * Body PUT /admin/professional-config: { monthlyPrice, minMonths, businessDiscountPercent, posterActiveLimit?, posterMonthlyLimit?,
- *   posterHomeSlots?, posterPrice3d?, posterPrice7d?, posterPrice14d? (xu) }; trường tuỳ chọn không gửi thì giữ nguyên
+ * Body PUT /admin/professional-config: { monthlyPrice, minMonths (1-12), businessDiscountPercent, partnerBusinessDiscountPercent?,
+ *   posterActiveLimit?, posterMonthlyLimit?, posterHomeSlots?, posterPrice3d?, posterPrice7d?, posterPrice14d? (xu, 1 xu = 1 đ) };
+ *   trường tuỳ chọn không gửi thì giữ nguyên
  */
 export const professionalConfigBody = z.unknown().transform((value) => {
-  const body = object(value, ['monthlyPrice', 'minMonths', 'businessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit',
+  const body = object(value, ['monthlyPrice', 'minMonths', 'businessDiscountPercent', 'partnerBusinessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit',
     'posterHomeSlots', 'posterPrice3d', 'posterPrice7d', 'posterPrice14d']);
   // Trường không gửi thì không có trong kết quả (giữ nguyên giá trị đang lưu)
   const optional = <K extends string>(key: K, min: number, max: number) =>
     (body[key] === undefined ? {} : { [key]: integer(body[key], min, max) }) as Partial<Record<K, number>>;
   return {
     monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
-    minMonths: integer(body.minMonths, 1, 36),
+    minMonths: integer(body.minMonths, 1, 12),
     businessDiscountPercent: discount(body.businessDiscountPercent),
+    ...optional('partnerBusinessDiscountPercent', 0, 100),
     ...optional('posterActiveLimit', 0, 2),
     ...optional('posterMonthlyLimit', 0, 4),
     ...optional('posterHomeSlots', 0, 5),
-    ...optional('posterPrice3d', 0, 100000),
-    ...optional('posterPrice7d', 0, 100000),
-    ...optional('posterPrice14d', 0, 100000),
+    ...optional('posterPrice3d', 0, 100_000_000),
+    ...optional('posterPrice7d', 0, 100_000_000),
+    ...optional('posterPrice14d', 0, 100_000_000),
   };
 });
 
@@ -59,15 +61,13 @@ export const servicePricesBody = z.unknown().transform((value) => {
   };
 });
 
-/** Body PUT /admin/pricing-categories/:id: { pricingGroupId, displayDays, maxDisplayDays } */
+/**
+ * Body PUT /admin/pricing-categories/:id: { pricingGroupId }. Thời hạn hiển thị giờ theo gói Business (StorePackage.displayDays),
+ * displayDays / maxDisplayDays của bản admin cũ được bỏ qua.
+ */
 export const pricingCategoryBody = z.unknown().transform((value) => {
   const body = object(value, ['pricingGroupId', 'displayDays', 'maxDisplayDays']);
-  const displayDays = integer(body.displayDays, 1, 365);
-  const maxDisplayDays = integer(body.maxDisplayDays, 1, 730);
-  if (maxDisplayDays < displayDays) {
-    throw new AppError(400, 'INVALID_ADMIN_INPUT', 'Số ngày tối đa phải lớn hơn hoặc bằng thời hạn cơ bản.', 'maxDisplayDays');
-  }
-  return { pricingGroupId: slug(body.pricingGroupId, 'pricingGroupId'), displayDays, maxDisplayDays };
+  return { pricingGroupId: slug(body.pricingGroupId, 'pricingGroupId') };
 });
 
 /** Một danh mục con trong nhóm hạn mức; attributeKey/attributeValue rỗng = cả danh mục con */

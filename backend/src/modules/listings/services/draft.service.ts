@@ -1,4 +1,3 @@
-import { assertListingVideo } from '../../media/services/listing-video.service.js';
 import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 import { ListingStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
@@ -25,7 +24,6 @@ export async function createDraft(ownerId: string, data: DraftInput) {
     throw new AppError(400, 'INVALID_DRAFT', 'Danh mục không tồn tại.', 'categoryId');
   }
   const listing = await withListingWriteTransaction(async (tx) => {
-    await assertListingVideo(tx, ownerId, data.videoUrl);
     await assertDraftQuota(tx, ownerId, new Date());
     return listingRepository.createListing({ ...data, ownerId, status: ListingStatus.DRAFT, images: [] }, tx);
   });
@@ -36,7 +34,6 @@ export async function createDraft(ownerId: string, data: DraftInput) {
 export async function updateDraft(ownerId: string, id: string, data: DraftInput) {
   const listing = await withListingWriteTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
-    await assertListingVideo(tx, ownerId, data.videoUrl, current.videoUrl);
     if (!DRAFT_EDITABLE.includes(current.status)) throw new AppError(409, 'DRAFT_CHANGED', 'Tin này không còn sửa được.');
     // Đưa tin đã đăng về nháp cũng chiếm một chỗ nháp
     if (current.status !== ListingStatus.DRAFT) await assertDraftQuota(tx, ownerId, new Date());
@@ -83,18 +80,17 @@ export async function publishDraft(ownerId: string, id: string, payWithCredits =
         ? Object.fromEntries(['provinceCode', 'wardCode', 'streetAddress', 'latitude', 'longitude', 'geoSource'].map((key) => [key, location[key]]))
         : null,
     });
-    const category = await assertPublishable(tx, data);
-    await assertListingVideo(tx, ownerId, current.videoUrl);
+    await assertPublishable(tx, data);
     const now = new Date();
     assertNoContentFlags(acceptFlags, data.title, data.description);
     await assertNotDuplicate(tx, ownerId, data, { excludeId: id, allowDuplicate, now });
     const price = await assertPostingSlot(tx, ownerId, now, {
-      categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, daily: true, payWithCredits, excludeId: id,
+      categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, payWithCredits, excludeId: id,
     });
-    const display = await resolveDisplay(tx, ownerId, now, category, data);
+    const display = await resolveDisplay(tx, ownerId, now, data);
     await updateOwnedListing(tx, id, ownerId, ListingStatus.DRAFT, { status: ListingStatus.PENDING, publishedAt: now, paidCredits: price,
-      condition: data.condition, flagged: isFlagged(data.title, data.description), displayDays: display.displayDays, startsAt: display.startsAt, paidDays: display.paidDays });
-    await chargeListing(tx, ownerId, id, price, data.title, display);
+      condition: data.condition, flagged: isFlagged(data.title, data.description), displayDays: display.displayDays, startsAt: display.startsAt, paidDays: 0 });
+    await chargeListing(tx, ownerId, id, price, data.title);
     return listingRepository.findSelected(tx, id);
   });
   return toOwnerListingDto(listing);

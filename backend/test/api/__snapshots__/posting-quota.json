@@ -7,12 +7,12 @@
         "tier": "PERSONAL",
         "accountType": "personal",
         "quotaMultiplierPercent": 100,
-        "displayDays": 45,
+        "displayDays": 60,
         "recentWindowDays": 30,
         "businessLimit": 30,
         "daily": {
           "used": 0,
-          "limit": 3
+          "limit": null
         },
         "wallet": {
           "available": 0
@@ -23,16 +23,19 @@
           "discountPercent": 0
         },
         "display": {
+          "displayDays": 60,
           "packs": [
             {
-              "days": 30,
-              "discountPercent": 0,
-              "vnd": 12000
+              "days": 15,
+              "vnd": 7000,
+              "credits": 7000,
+              "discountPercent": 0
             },
             {
-              "days": 60,
-              "discountPercent": 13,
-              "vnd": 21000
+              "days": 30,
+              "vnd": 12000,
+              "credits": 12000,
+              "discountPercent": 0
             }
           ],
           "freeDaysPercent": 100,
@@ -53,24 +56,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 13,
-            "boostCredits": 13,
-            "displayDays": 45,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 12,
+            "extraCredits": 13000,
+            "boostCredits": 13000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 12000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 12000
+                "days": 15,
+                "vnd": 7000,
+                "credits": 7000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 13,
-                "vnd": 21000
+                "days": 30,
+                "vnd": 12000,
+                "credits": 12000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 12,
+            "extendCredits": 12000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -81,24 +86,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -109,24 +116,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 13,
-            "boostCredits": 13,
-            "displayDays": 45,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 12,
+            "extraCredits": 13000,
+            "boostCredits": 13000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 12000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 12000
+                "days": 15,
+                "vnd": 7000,
+                "credits": 7000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 13,
-                "vnd": 21000
+                "days": 30,
+                "vnd": 12000,
+                "credits": 12000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 12,
+            "extendCredits": 12000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -137,24 +146,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -165,24 +176,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -195,24 +208,26 @@
             "groupIds": [
               "test-antiques"
             ],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -223,24 +238,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -251,24 +268,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -279,24 +298,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -307,24 +328,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 20,
-            "boostCredits": 20,
-            "displayDays": 30,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 15,
+            "extraCredits": 20000,
+            "boostCredits": 20000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 15000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 15000
+                "days": 15,
+                "vnd": 9000,
+                "credits": 9000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 10,
-                "vnd": 27000
+                "days": 30,
+                "vnd": 15000,
+                "credits": 15000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 15,
+            "extendCredits": 15000,
             "freeAvailable": true,
             "blockedBy": null
           }
@@ -344,7 +367,7 @@
               "en": "Other"
             },
             "categoryId": "other",
-            "extraCredits": 9,
+            "extraCredits": 9000,
             "members": [
               {
                 "subcategoryId": "do-co",
@@ -866,14 +889,13 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
         "publishedAt": "<date>",
         "expiresAt": null,
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -948,14 +970,13 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
         "publishedAt": "<date>",
         "expiresAt": null,
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -991,7 +1012,7 @@
         "cycleEndsAt": "<date>",
         "totalUsed": 2,
         "totalLimit": 124,
-        "extraCredits": 9,
+        "extraCredits": 9000,
         "available": 0
       }
     }
@@ -1000,12 +1021,12 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 9 xu để đăng tin này, ví của bạn còn 0 xu.",
+      "error": "Cần 9.000 xu để đăng tin này, ví của bạn còn 0 xu.",
       "code": "NOT_ENOUGH_CREDITS",
       "details": {
-        "required": 9,
+        "required": 9000,
         "available": 0,
-        "missing": 9
+        "missing": 9000
       }
     }
   },
@@ -1064,14 +1085,13 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [],
         "createdAt": "<date>",
         "viewCount": 0,
         "publishedAt": "<date>",
         "expiresAt": null,
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1083,7 +1103,7 @@
         "isProfessional": false,
         "isPartner": false,
         "partnerPolicy": null,
-        "paidCredits": 9,
+        "paidCredits": 9000,
         "paidDays": 0,
         "autoExtend": false,
         "aiAssisted": false,
@@ -1158,7 +1178,6 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -1167,7 +1186,7 @@
         "publishedAt": "<date>",
         "expiresAt": "<date>",
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1255,7 +1274,6 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -1264,7 +1282,7 @@
         "publishedAt": "<date>",
         "expiresAt": "<date>",
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1300,8 +1318,8 @@
         "cycleEndsAt": "<date>",
         "totalUsed": 2,
         "totalLimit": 124,
-        "extraCredits": 9,
-        "available": 50
+        "extraCredits": 9000,
+        "available": 50000
       }
     }
   },
@@ -1360,7 +1378,6 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -1369,7 +1386,7 @@
         "publishedAt": "<date>",
         "expiresAt": "<date>",
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1381,7 +1398,7 @@
         "isProfessional": false,
         "isPartner": false,
         "partnerPolicy": null,
-        "paidCredits": 9,
+        "paidCredits": 9000,
         "paidDays": 0,
         "autoExtend": false,
         "aiAssisted": false,
@@ -1444,7 +1461,6 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -1453,7 +1469,7 @@
         "publishedAt": "<date>",
         "expiresAt": "<date>",
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1465,7 +1481,7 @@
         "isProfessional": false,
         "isPartner": false,
         "partnerPolicy": null,
-        "paidCredits": 9,
+        "paidCredits": 9000,
         "paidDays": 0,
         "autoExtend": false,
         "aiAssisted": false,
@@ -1473,16 +1489,18 @@
       }
     }
   },
-  "extend too long": {
-    "status": 409,
+  "extend 7 days": {
+    "status": 400,
     "body": {
       "success": false,
-      "error": "Tin chỉ gia hạn thêm được tối đa 45 ngày (hiển thị tối đa 120 ngày).",
-      "code": "EXTEND_TOO_LONG",
+      "error": "Chỉ gia hạn thêm 15 hoặc 30 ngày.",
+      "code": "INVALID_EXTEND_DAYS",
       "field": "days",
       "details": {
-        "addableDays": 45,
-        "maxDisplayDays": 120
+        "options": [
+          15,
+          30
+        ]
       }
     }
   },
@@ -1490,9 +1508,15 @@
     "status": 400,
     "body": {
       "success": false,
-      "error": "Số ngày gia hạn không hợp lệ.",
-      "code": "INVALID_INPUT",
-      "field": "days"
+      "error": "Chỉ gia hạn thêm 15 hoặc 30 ngày.",
+      "code": "INVALID_EXTEND_DAYS",
+      "field": "days",
+      "details": {
+        "options": [
+          15,
+          30
+        ]
+      }
     }
   },
   "extend hidden": {
@@ -1503,7 +1527,7 @@
       "code": "LISTING_NOT_FOUND"
     }
   },
-  "extend 7 days": {
+  "extend 15 days": {
     "status": 200,
     "body": {
       "success": true,
@@ -1558,7 +1582,6 @@
           "id": "other",
           "name": "Khác"
         },
-        "videoUrl": null,
         "images": [
           "/api/v1/listings/media/<uuid>.png"
         ],
@@ -1567,7 +1590,7 @@
         "publishedAt": "<date>",
         "expiresAt": "<date>",
         "startsAt": null,
-        "displayDays": 45,
+        "displayDays": 60,
         "owner": {
           "id": "user-buyer",
           "fullName": "user-buyer",
@@ -1579,7 +1602,7 @@
         "isProfessional": false,
         "isPartner": false,
         "partnerPolicy": null,
-        "paidCredits": 9,
+        "paidCredits": 9000,
         "paidDays": 0,
         "autoExtend": false,
         "aiAssisted": false,
@@ -1595,7 +1618,7 @@
         "listingId": "<uuid>",
         "days": 1,
         "free": false,
-        "credits": 9,
+        "credits": 9000,
         "startsAt": "<date>",
         "endsAt": "<date>",
         "freeLeft": 0
@@ -1627,27 +1650,19 @@
       "success": true,
       "data": {
         "listingId": "<uuid>",
-        "professional": false,
+        "professional": true,
         "discountPercent": 0,
-        "available": 24,
+        "available": 22000,
         "runningUntil": null,
         "options": [
           {
             "packageId": "featured-1",
             "durationDays": 1,
-            "credits": 20,
+            "credits": 20000,
             "kind": "START"
           }
         ]
       }
-    }
-  },
-  "feature without Professional": {
-    "status": 403,
-    "body": {
-      "success": false,
-      "error": "Spotlight chỉ dành cho người bán Professional còn hạn.",
-      "code": "PROFESSIONAL_REQUIRED"
     }
   },
   "feature extend before start": {
@@ -1666,7 +1681,7 @@
         "listingId": "<uuid>",
         "packageId": "featured-1",
         "kind": "START",
-        "credits": 20,
+        "credits": 20000,
         "startsAt": "<date>",
         "endsAt": "<date>"
       }
@@ -1680,25 +1695,25 @@
         "listingId": "<uuid>",
         "professional": true,
         "discountPercent": 0,
-        "available": 4,
+        "available": 2000,
         "runningUntil": "<date>",
         "options": [
           {
             "packageId": "featured-1",
             "durationDays": 1,
-            "credits": 15,
+            "credits": 15000,
             "kind": "EXTEND"
           },
           {
             "packageId": "featured-3",
             "durationDays": 3,
-            "credits": 40,
+            "credits": 40000,
             "kind": "EXTEND"
           },
           {
             "packageId": "featured-7",
             "durationDays": 7,
-            "credits": 90,
+            "credits": 90000,
             "kind": "EXTEND"
           }
         ]
@@ -1709,12 +1724,12 @@
     "status": 409,
     "body": {
       "success": false,
-      "error": "Cần 15 xu để gia hạn Spotlight 1 ngày, ví của bạn còn 4 xu.",
+      "error": "Cần 15.000 xu để gia hạn Spotlight 1 ngày, ví của bạn còn 2.000 xu.",
       "code": "NOT_ENOUGH_CREDITS",
       "details": {
-        "required": 15,
-        "available": 4,
-        "missing": 11
+        "required": 15000,
+        "available": 2000,
+        "missing": 13000
       }
     }
   },
@@ -1726,15 +1741,15 @@
         "tier": "PERSONAL",
         "accountType": "personal",
         "quotaMultiplierPercent": 100,
-        "displayDays": 45,
+        "displayDays": 60,
         "recentWindowDays": 30,
         "businessLimit": 30,
         "daily": {
           "used": 4,
-          "limit": 3
+          "limit": null
         },
         "wallet": {
-          "available": 15
+          "available": 13000
         },
         "boost": {
           "freePerMonth": 0,
@@ -1742,16 +1757,19 @@
           "discountPercent": 0
         },
         "display": {
+          "displayDays": 60,
           "packs": [
             {
-              "days": 30,
-              "discountPercent": 0,
-              "vnd": 12000
+              "days": 15,
+              "vnd": 7000,
+              "credits": 7000,
+              "discountPercent": 0
             },
             {
-              "days": 60,
-              "discountPercent": 13,
-              "vnd": 21000
+              "days": 30,
+              "vnd": 12000,
+              "credits": 12000,
+              "discountPercent": 0
             }
           ],
           "freeDaysPercent": 100,
@@ -1772,24 +1790,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 13,
-            "boostCredits": 13,
-            "displayDays": 45,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 12,
+            "extraCredits": 13000,
+            "boostCredits": 13000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 12000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 12000
+                "days": 15,
+                "vnd": 7000,
+                "credits": 7000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 13,
-                "vnd": 21000
+                "days": 30,
+                "vnd": 12000,
+                "credits": 12000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 12,
+            "extendCredits": 12000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1800,24 +1820,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1828,24 +1850,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 13,
-            "boostCredits": 13,
-            "displayDays": 45,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 12,
+            "extraCredits": 13000,
+            "boostCredits": 13000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 12000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 12000
+                "days": 15,
+                "vnd": 7000,
+                "credits": 7000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 13,
-                "vnd": 21000
+                "days": 30,
+                "vnd": 12000,
+                "credits": 12000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 12,
+            "extendCredits": 12000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1856,24 +1880,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1884,24 +1910,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1914,24 +1942,26 @@
             "groupIds": [
               "test-antiques"
             ],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": false,
             "blockedBy": "CATEGORY"
           },
@@ -1942,24 +1972,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1970,24 +2002,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -1998,24 +2032,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 9,
-            "boostCredits": 9,
-            "displayDays": 45,
-            "maxDisplayDays": 120,
-            "dayPackCredits": 6,
+            "extraCredits": 9000,
+            "boostCredits": 9000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 6000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 6000
+                "days": 15,
+                "vnd": 4000,
+                "credits": 4000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 17,
-                "vnd": 10000
+                "days": 30,
+                "vnd": 6000,
+                "credits": 6000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 6,
+            "extendCredits": 6000,
             "freeAvailable": true,
             "blockedBy": null
           },
@@ -2026,24 +2062,26 @@
             "recentUsed": 0,
             "recentLimit": 0,
             "groupIds": [],
-            "extraCredits": 20,
-            "boostCredits": 20,
-            "displayDays": 30,
-            "maxDisplayDays": 180,
-            "dayPackCredits": 15,
+            "extraCredits": 20000,
+            "boostCredits": 20000,
+            "displayDays": 60,
+            "maxDisplayDays": 60,
+            "dayPackCredits": 15000,
             "dayPacks": [
               {
-                "days": 30,
-                "discountPercent": 0,
-                "vnd": 15000
+                "days": 15,
+                "vnd": 9000,
+                "credits": 9000,
+                "discountPercent": 0
               },
               {
-                "days": 60,
-                "discountPercent": 10,
-                "vnd": 27000
+                "days": 30,
+                "vnd": 15000,
+                "credits": 15000,
+                "discountPercent": 0
               }
             ],
-            "extendCredits": 15,
+            "extendCredits": 15000,
             "freeAvailable": true,
             "blockedBy": null
           }
@@ -2063,7 +2101,7 @@
               "en": "Other"
             },
             "categoryId": "other",
-            "extraCredits": 9,
+            "extraCredits": 9000,
             "members": [
               {
                 "subcategoryId": "do-co",

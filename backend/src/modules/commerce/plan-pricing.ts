@@ -1,9 +1,9 @@
 /**
  * Giá mua / gia hạn / nâng cấp gói Business bằng xu (chính sách người bán, mục 2). Phần tính toán thuần để test được.
  *
- * - Giá gói lưu bằng VND (StorePackage.monthlyPrice / yearlyPrice), trả bằng xu: 1 xu = 1.000 đ, làm tròn lên.
+ * - Giá gói lưu bằng VND (StorePackage.monthlyPrice / yearlyPrice), trả bằng xu: 1 xu = 1 đ, làm tròn lên.
  * - Kỳ tháng 30 ngày, kỳ năm 365 ngày (12 tháng, giá bằng 10 tháng theo cấu hình).
- * - người bán Professional được giảm [discountPercent] (ProfessionalConfig.businessDiscountPercent) trên giá gói.
+ * - Giảm [discountPercent] theo hạng người bán (Professional 7%, Đối tác 10% theo ProfessionalConfig) trên giá đồng rồi mới đổi xu.
  * - Mua mới: trả đủ giá, dùng một kỳ từ hôm nay.
  * - Gia hạn đúng gói đang dùng (tháng hoặc năm): trả đủ giá, cộng một kỳ nối tiếp ngày hết hạn cũ.
  * - Nâng gói giữa kỳ: có hiệu lực ngay, trừ phần giá trị còn lại của gói cũ theo thời gian còn lại của kỳ đã mua,
@@ -11,7 +11,9 @@
  * - Hạ gói khi gói cao hơn còn hạn: không cho, đợi gói hiện tại hết hạn.
  */
 
-export const VND_PER_CREDIT = 1000;
+import { VND_PER_CREDIT } from './seller-pricing.js';
+
+export { VND_PER_CREDIT };
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const PLAN_PERIOD_MS = 30 * DAY_MS;
 export const YEAR_PERIOD_MS = 365 * DAY_MS;

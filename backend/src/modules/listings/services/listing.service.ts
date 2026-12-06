@@ -11,13 +11,12 @@ import { LISTING_EDITABLE } from '../listing.type.js';
 import { validateAttributes } from '../listing.validator.js';
 import * as listingRepository from '../repositories/listing.repository.js';
 import type { Db } from '../repositories/listing.repository.js';
-import { addableDays, addDays, categoryHasCondition, isExpired } from '../listing-lifecycle.js';
-import { extraDaysCredits, freeDaysFor, MAX_START_DELAY_DAYS, postingDisplayQuote } from '../display-pricing.js';
+import { addDays, categoryHasCondition, isExpired } from '../listing-lifecycle.js';
+import { DISPLAY_PACKS, extendCredits, isDisplayPack, MAX_START_DELAY_DAYS } from '../display-pricing.js';
 import { COUNTED_STATUSES } from '../repositories/posting-quota.repository.js';
 import { assertNotDuplicate, spendForListing } from './listing-lifecycle.service.js';
-import { assertListingVideo } from '../../media/services/listing-video.service.js';
 import { removeStoredImages, revisionOnlyImages } from './image.service.js';
-import { assertPostingSlot, chargeListing, displayRuleOf, listingPricing, postingQuota } from './posting-quota.service.js';
+import { assertPostingSlot, chargeListing, displayPricesOf, listingPricing, postingQuota } from './posting-quota.service.js';
 import { recordRecentView } from './favorite.service.js';
 import { isFlagged } from '../content-flags.js';
 import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
@@ -67,8 +66,6 @@ export async function assertPublishable(tx: Db, data: Pick<ListingInput, 'catego
   return category;
 }
 
-type DisplayCategory = { id: string; displayDays: number; maxDisplayDays: number };
-
 /** Chuyên mục còn dùng của tin đã đăng, không còn thì 409 */
 export async function requireActiveCategory(tx: Db, categoryId: string | null) {
   const category = categoryId ? await listingRepository.findActiveCategory(tx, categoryId) : null;
@@ -77,21 +74,16 @@ export async function requireActiveCategory(tx: Db, categoryId: string | null) {
 }
 
 /**
- * Thời gian hiển thị lúc đăng: số ngày chọn (null = miễn phí) không quá tối đa của chuyên mục,
- * ngày hẹn bắt đầu trong MAX_START_DELAY_DAYS ngày tới (đã qua thì hiện ngay khi duyệt). Trả về ngày phải trả và giá.
+ * Thời gian hiển thị lúc đăng: thời hạn ban đầu theo gói Business (StorePackage.displayDays), không mua thêm ngày lúc đăng
+ * (displayDays của app cũ bỏ qua); ngày hẹn bắt đầu trong MAX_START_DELAY_DAYS ngày tới (đã qua thì hiện ngay khi duyệt).
  */
-export async function resolveDisplay(tx: Db, ownerId: string, now: Date, category: DisplayCategory,
-  data: { displayDays: number | null; startsAt: Date | null }) {
-  if (data.displayDays !== null && data.displayDays > category.maxDisplayDays) {
-    throw new AppError(400, 'INVALID_LISTING', `Chuyên mục này hiển thị tối đa ${category.maxDisplayDays} ngày.`, 'displayDays',
-      { maxDisplayDays: category.maxDisplayDays });
-  }
+export async function resolveDisplay(tx: Db, ownerId: string, now: Date, data: { startsAt: Date | null }) {
   const startsAt = data.startsAt && data.startsAt.getTime() > now.getTime() ? data.startsAt : null;
   if (startsAt && startsAt.getTime() > addDays(now, MAX_START_DELAY_DAYS).getTime()) {
     throw new AppError(400, 'INVALID_LISTING', `Chỉ hẹn ngày bắt đầu trong ${MAX_START_DELAY_DAYS} ngày tới.`, 'startsAt');
   }
-  const { plan, book } = await listingPricing(tx, ownerId, now);
-  return { ...postingDisplayQuote(data.displayDays, displayRuleOf(category, book), plan), startsAt };
+  const { plan } = await listingPricing(tx, ownerId, now);
+  return { displayDays: plan.displayDays, startsAt };
 }
 
 /* ---------- Tin đăng ---------- */
@@ -118,16 +110,15 @@ export async function createListing(ownerId: string, data: ListingInput, payWith
   await assertVerifiedPhone(ownerId);
   const listing = await withListingWriteTransaction(async (tx) => {
     const now = new Date();
-    await assertListingVideo(tx, ownerId, data.videoUrl);
-    const category = await assertPublishable(tx, data);
+    await assertPublishable(tx, data);
     await assertNotDuplicate(tx, ownerId, data, { allowDuplicate, now });
     const price = await assertPostingSlot(tx, ownerId, now,
-      { categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, daily: true, payWithCredits });
-    const display = await resolveDisplay(tx, ownerId, now, category, data);
+      { categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, payWithCredits });
+    const display = await resolveDisplay(tx, ownerId, now, data);
     const created = await listingRepository.createListing(
       { ...data, ownerId, images: [], publishedAt: now, status: ListingStatus.PENDING, paidCredits: price, flagged: isFlagged(data.title, data.description),
-        displayDays: display.displayDays, startsAt: display.startsAt, paidDays: display.paidDays }, tx);
-    await chargeListing(tx, ownerId, created.id, price, data.title, display);
+        displayDays: display.displayDays, startsAt: display.startsAt, paidDays: 0 }, tx);
+    await chargeListing(tx, ownerId, created.id, price, data.title);
     return created;
   });
   return toOwnerListingDto(listing);
@@ -148,7 +139,6 @@ export const REVISABLE: readonly ListingStatus[] = [ListingStatus.AVAILABLE, Lis
 export async function updateListing(ownerId: string, id: string, data: ListingInput, payWithCredits = false) {
   const listing = await withListingWriteTransaction(async (tx) => {
     const current = await requireOwnedListing(tx, id, ownerId);
-    await assertListingVideo(tx, ownerId, data.videoUrl, current.revision?.videoUrl ?? current.videoUrl);
     if (!LISTING_EDITABLE.includes(current.status)) {
       throw new AppError(409, 'LISTING_NOT_EDITABLE', 'Chỉ sửa được tin đang hiển thị, đã ẩn, chờ duyệt hoặc bị từ chối.');
     }
@@ -170,34 +160,32 @@ export async function updateListing(ownerId: string, id: string, data: ListingIn
         attributes: data.attributes as Prisma.InputJsonValue, location: (data.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
         // Sửa lần đầu: lấy ảnh của tin; đang có bản sửa thì giữ ảnh của bản sửa
         images: current.revision?.images ?? current.images,
-        videoUrl: data.videoUrl === undefined ? (current.revision ? current.revision.videoUrl : current.videoUrl) : data.videoUrl,
       });
       return listingRepository.findSelected(tx, id);
     }
-    const category = await assertPublishable(tx, data);
+    await assertPublishable(tx, data);
     if (current.paidCredits > 0 && categoryChanged) {
       throw new AppError(409, 'CATEGORY_LOCKED', 'Tin đã trả xu không đổi được chuyên mục.', 'categoryId');
     }
     const now = new Date();
-    // Tin bị từ chối đã được hoàn hết xu đang giữ: gửi lại mà bắt đầu kỳ hiển thị mới thì chọn lại thời gian
-    // hiển thị và trả lại ngày mua thêm như đăng mới. Tin chờ duyệt (xu vẫn giữ) và tin bị gỡ còn hạn (duyệt lại
-    // giữ hạn cũ) không đổi thời gian đã chọn; muốn thêm ngày thì gia hạn.
+    // Tin bị từ chối gửi lại mà bắt đầu kỳ hiển thị mới thì lấy lại thời hạn ban đầu theo gói như đăng mới.
+    // Tin chờ duyệt và tin bị gỡ còn hạn (duyệt lại giữ hạn cũ) không đổi; muốn thêm ngày thì gia hạn.
     const resubmit = current.status === ListingStatus.REJECTED && !(current.expiresAt && !isExpired(current.expiresAt, now));
-    const display = resubmit ? await resolveDisplay(tx, ownerId, now, category, data) : null;
+    const display = resubmit ? await resolveDisplay(tx, ownerId, now, data) : null;
     data.displayDays = display ? display.displayDays : current.displayDays;
     data.startsAt = display ? display.startsAt : current.startsAt;
     let price = 0;
     if (current.paidCredits === 0 && (categoryChanged || !COUNTED_STATUSES.includes(current.status))) {
       price = await assertPostingSlot(tx, ownerId, now, {
-        categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, daily: false, payWithCredits, excludeId: id,
+        categoryId: data.categoryId, subcategoryId: data.subcategoryId, attributes: data.attributes, payWithCredits, excludeId: id,
       });
     }
     await updateOwnedListing(tx, id, ownerId, current.status, {
       ...data, status: ListingStatus.PENDING, reviewReason: null, ...(price > 0 && { paidCredits: price }),
-      ...(display && { paidDays: display.paidDays }),
+      ...(display && { paidDays: 0 }),
       flagged: isFlagged(data.title, data.description),
     });
-    await chargeListing(tx, ownerId, id, price, data.title, display ?? undefined);
+    await chargeListing(tx, ownerId, id, price, data.title);
     return listingRepository.findSelected(tx, id);
   });
   return toOwnerListingDto(listing);
@@ -230,16 +218,16 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
       throw new AppError(409, 'INVALID_STATUS_CHANGE', 'Không thể đổi trạng thái tin theo cách này.');
     }
     if (target === ListingStatus.AVAILABLE && current.categoryId) {
-      const category = await requireActiveCategory(tx, current.categoryId);
+      await requireActiveCategory(tx, current.categoryId);
+      const { plan } = await listingPricing(tx, ownerId, now);
       if (isExpired(current.expiresAt, now)) {
         // Kích hoạt lại tin hết hạn: tính như đăng mới (còn suất thì miễn phí, hết suất thì trả xu), hiển thị thêm một kỳ
         const price = await assertPostingSlot(tx, ownerId, now, {
           categoryId: current.categoryId, subcategoryId: current.subcategoryId, attributes: current.attributes,
-          daily: false, payWithCredits, excludeId: id,
+          payWithCredits, excludeId: id,
         });
-        const { plan } = await listingPricing(tx, ownerId, now);
         await updateOwnedListing(tx, id, ownerId, current.status, {
-          status: target, publishedAt: now, paidCredits: price, startsAt: null, expiresAt: addDays(now, freeDaysFor(category, plan)),
+          status: target, publishedAt: now, paidCredits: price, startsAt: null, expiresAt: addDays(now, plan.displayDays),
         });
         await spendForListing(tx, ownerId, id, price, `Kích hoạt lại tin · ${current.title}`, 'kích hoạt lại tin này');
         return listingRepository.findSelected(tx, id);
@@ -249,7 +237,7 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
         status: target,
         // Tin đang chờ ngày hẹn mà người bán cho hiện sớm: bắt đầu hiển thị luôn, giữ ngày hết hạn
         ...(current.startsAt && { startsAt: null, publishedAt: now }),
-        ...(current.expiresAt === null && { expiresAt: addDays(now, category.displayDays) }),
+        ...(current.expiresAt === null && { expiresAt: addDays(now, plan.displayDays) }),
       });
       return listingRepository.findSelected(tx, id);
     }
@@ -271,9 +259,9 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
 }
 
 /**
- * Gia hạn tin đang hiển thị (hoặc đang chờ ngày hẹn) thêm [days] ngày, trả xu theo giá ngày của chuyên mục
- * (mua đúng mốc 30 / 60 / 90 ngày rẻ hơn, gói cao được giảm). Hạn mới không quá Category.maxDisplayDays ngày tính từ hôm nay:
- * vượt thì 409 EXTEND_TOO_LONG (details.addableDays); thiếu xu thì 409 NOT_ENOUGH_CREDITS.
+ * Gia hạn tin đang hiển thị (hoặc đang chờ ngày hẹn): cộng đúng 15 hoặc 30 ngày vào hạn hiện tại, trả xu theo giá
+ * DISPLAY_15D / DISPLAY_30D của nhóm ngành, giảm theo gói Business. Không giới hạn số lần gia hạn.
+ * Lỗi 400 INVALID_EXTEND_DAYS (details.options), 503 SERVICE_PRICE_UNAVAILABLE, 409 NOT_ENOUGH_CREDITS.
  */
 export async function extendListing(ownerId: string, id: string, days: number) {
   const listing = await withQuotaTransaction(async (tx) => {
@@ -283,17 +271,14 @@ export async function extendListing(ownerId: string, id: string, days: number) {
     if (current.status !== ListingStatus.AVAILABLE && !waiting) {
       throw new AppError(409, 'LISTING_NOT_EXTENDABLE', 'Chỉ gia hạn được tin đang hiển thị.');
     }
+    if (!isDisplayPack(days)) {
+      throw new AppError(400, 'INVALID_EXTEND_DAYS', 'Chỉ gia hạn thêm 15 hoặc 30 ngày.', 'days', { options: DISPLAY_PACKS.map((pack) => pack.days) });
+    }
     const category = await requireActiveCategory(tx, current.categoryId);
     const base = current.expiresAt && !isExpired(current.expiresAt, now) ? current.expiresAt : null;
-    const addable = addableDays(base, now, category.maxDisplayDays);
-    if (days > addable) {
-      throw new AppError(409, 'EXTEND_TOO_LONG', addable > 0
-        ? `Tin chỉ gia hạn thêm được tối đa ${addable} ngày (hiển thị tối đa ${category.maxDisplayDays} ngày).`
-        : `Tin đã hiển thị tối đa ${category.maxDisplayDays} ngày, chưa gia hạn thêm được.`,
-      'days', { addableDays: addable, maxDisplayDays: category.maxDisplayDays });
-    }
     const { plan, book } = await listingPricing(tx, ownerId, now);
-    const credits = extraDaysCredits(days, displayRuleOf(category, book), plan);
+    const credits = extendCredits(days, displayPricesOf(category.id, book), plan.serviceDiscountPercent);
+    if (credits === null) throw new AppError(503, 'SERVICE_PRICE_UNAVAILABLE', 'Dịch vụ tạm thời chưa có giá. Vui lòng thử lại sau.');
     await updateOwnedListing(tx, id, ownerId, current.status, { expiresAt: addDays(base ?? now, days) });
     await spendForListing(tx, ownerId, id, credits, `Gia hạn tin ${days} ngày · ${current.title}`, `gia hạn tin này ${days} ngày`);
     return listingRepository.findSelected(tx, id);
