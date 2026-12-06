@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idParam, oneOf, optionalBool, pageQuery, parse, str, strictBody } from '../../common/validation/schemas.js';
+import { PUSH_CATEGORIES } from './notification.settings.js';
 import { NOTIFICATION_GROUPS } from './notification.type.js';
 
 /**
@@ -26,3 +27,8 @@ export type RegisterDeviceBody = z.output<typeof registerDeviceBody>;
 /** Body DELETE /notifications/devices: { token } */
 export const unregisterDeviceBody = strictBody({ token: str('token', { max: 512 }) });
 export type UnregisterDeviceBody = z.output<typeof unregisterDeviceBody>;
+
+/** Body PATCH /notifications/settings: { chat?, listing?, wallet?, activity?, system? } (boolean), ít nhất một khoá */
+export const settingsBody = strictBody(Object.fromEntries(PUSH_CATEGORIES.map((key) => [key, z.boolean({ error: `${key} chỉ nhận true hoặc false.` }).optional()])) as Record<(typeof PUSH_CATEGORIES)[number], z.ZodOptional<z.ZodBoolean>>)
+  .refine((body) => Object.keys(body).length > 0, { message: 'Cần ít nhất một nhóm để đổi.' });
+export type SettingsBody = z.output<typeof settingsBody>;

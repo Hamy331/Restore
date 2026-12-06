@@ -48,6 +48,8 @@ model User {
   /// Ảnh bìa trang cá nhân (người bán Professional còn hạn mới đổi được và mới hiện)
   coverUrl       String?
   bio            String?        @db.VarChar(300)
+  /// Nhóm push đã tắt: { chat?: false, listing?: false, ... }; thiếu khoá = bật. Chỉ tắt push, thông báo trong app vẫn ghi
+  notificationSettings Json  @default("{}")
   lastActiveAt   DateTime?
   role           Role          @default(USER)
   status         AccountStatus @default(UNVERIFIED)
