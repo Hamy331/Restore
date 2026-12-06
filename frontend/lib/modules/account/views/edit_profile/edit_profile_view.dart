@@ -9,16 +9,22 @@ import 'edit_profile_mobile_view.dart';
 /// thiệu). Dùng chung [UserProfileCubit] của tab Tài khoản để lưu xong là cập
 /// nhật ngay.
 class EditProfileView extends StatelessWidget {
-  const EditProfileView({super.key, required this.cubit, this.picker});
+  const EditProfileView({
+    super.key,
+    required this.cubit,
+    this.picker,
+    this.addressPicker,
+  });
 
   static const String path = '/profile/edit';
 
   final UserProfileCubit cubit;
   final MediaPickerService? picker;
+  final ProfileAddressPicker? addressPicker;
 
   @override
   Widget build(BuildContext context) => BlocProvider.value(
     value: cubit,
-    child: EditProfileMobileView(picker: picker),
+    child: EditProfileMobileView(picker: picker, addressPicker: addressPicker),
   );
 }

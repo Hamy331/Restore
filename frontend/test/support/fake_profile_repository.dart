@@ -27,6 +27,10 @@ class FakeProfileRepository implements ProfileRepository {
           ratingAverage: 0,
           isFollowing: _following.contains(id),
         );
+
+  /// Thay đổi gửi lên ở lần lưu gần nhất
+  Map<String, dynamic>? lastChanges;
+
   @override
   Future<ProfileData> update(Map<String, dynamic> changes) async {
     if (changes['username'] == 'taken') {
@@ -39,7 +43,12 @@ class FakeProfileRepository implements ProfileRepository {
       avatarUrl: changes['avatarUrl'] as String?,
       clearAvatar:
           changes.containsKey('avatarUrl') && changes['avatarUrl'] == null,
+      // Như backend: trả địa chỉ kèm tên (ở đây tên = mã)
+      address: profileAddressFromJson(changes['address']),
+      clearAddress:
+          changes.containsKey('address') && changes['address'] == null,
     );
+    lastChanges = changes;
     return _profile;
   }
 

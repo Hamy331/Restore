@@ -31,13 +31,23 @@ import 'widgets/email_change_flow.dart';
 import 'widgets/phone_verify_flow.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/services/phone_otp_service.dart';
+import 'package:restore/modules/location/models/address_info.dart';
+import 'package:restore/modules/location/widgets/address_picker_sheet.dart';
+import 'package:restore/modules/location/repositories/location_repository.dart';
+import 'package:restore/services/device_location_service.dart';
+import 'package:restore/core/config/app_environment.dart';
+
+/// Mở bộ chọn địa chỉ (test thay bằng hàm giả)
+typedef ProfileAddressPicker =
+    Future<AddressInfo?> Function(BuildContext context, AddressInfo? initial);
 
 enum _PhotoKind { avatar, cover }
 
 class EditProfileMobileView extends StatefulWidget {
-  const EditProfileMobileView({super.key, this.picker});
+  const EditProfileMobileView({super.key, this.picker, this.addressPicker});
 
   final MediaPickerService? picker;
+  final ProfileAddressPicker? addressPicker;
 
   @override
   State<EditProfileMobileView> createState() => _EditProfileMobileViewState();
@@ -367,6 +377,56 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
   }
 
   /// Dòng mật khẩu ở Thông tin riêng tư
+  /// Chọn địa chỉ (tỉnh/thành → phường/xã → số nhà) và lưu ngay như số điện thoại
+  Future<void> _changeAddress(AddressInfo? current) async {
+    final picked =
+        await (widget.addressPicker ??
+            (context, initial) => showAddressPickerSheet(
+              context,
+              initial: initial,
+              title: _l.editProfileAddressSheetTitle,
+              subtitle: _l.editProfilePrivateCaption,
+              privacyNote: _l.editProfileAddressPrivacyNote,
+              // Trang hồ sơ không nằm trong luồng đăng tin nên tự tạo repo
+              locationRepository: AppEnvironment.useMockData
+                  ? MockLocationRepository()
+                  : ApiLocationRepository(),
+              deviceLocationService: DeviceLocationService(),
+            ))(context, current);
+    if (picked == null || !mounted) return;
+    final l = _l;
+    setState(() => _saving = true);
+    final result = await context.read<UserProfileCubit>().update({
+      'address': profileAddressPayload(picked),
+    });
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (result == ProfileSaveResult.saved) {
+      TSnackBarHelper.showSuccess(context, message: l.editProfileAddressSaved);
+    } else {
+      _error(l.accSaveError);
+    }
+  }
+
+  /// Dòng địa chỉ: chưa có thì nút Thêm địa chỉ; có thì hiện địa chỉ đầy đủ
+  /// và nút Cập nhật
+  Widget _addressRow(ProfileData? live) {
+    final address = live?.address;
+    return _ReadOnlyRow(
+      fieldKey: 'edit-profile-address-row',
+      label: _l.editProfileAddress,
+      value: address?.fullLabel ?? _l.accNotProvided,
+      caption: _l.editProfileAddressCaption,
+      action: AppLinkButton(
+        key: const ValueKey('edit-profile-address-update'),
+        label: address == null
+            ? _l.editProfileAddAddress
+            : _l.editProfileUpdate,
+        onPressed: _saving ? null : () => _changeAddress(address),
+      ),
+    );
+  }
+
   Widget _passwordRow(ProfileData? live) {
     final hasPassword = live?.hasPassword ?? true;
     return _ReadOnlyRow(
@@ -532,6 +592,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
                       ),
                     ),
                     _phoneRow(liveProfile),
+                    _addressRow(liveProfile),
                     _passwordRow(liveProfile),
                   ],
                 ),

@@ -54,6 +54,10 @@ class UserProfileCubit extends Cubit<UserProfileState> {
         email: updated.email ?? state.profile?.email,
         phone: updated.phone ?? state.profile?.phone,
         clearPhone: changes.containsKey('phone') && changes['phone'] == null,
+        // PATCH /users/me trả địa chỉ hiện tại; mock / bản cũ không có thì giữ
+        address: updated.address ?? state.profile?.address,
+        clearAddress:
+            changes.containsKey('address') && changes['address'] == null,
       );
       if (!isClosed) emit(UserProfileState(profile: profile, loading: false));
       return ProfileSaveResult.saved;

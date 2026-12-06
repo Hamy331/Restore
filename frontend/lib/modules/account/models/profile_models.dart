@@ -2,6 +2,8 @@ import '../../../core/network/media_url.dart';
 import 'package:restore/data/models/partner_policy.dart';
 import 'package:restore/data/models/running_poster_model.dart';
 import 'package:equatable/equatable.dart';
+import 'package:restore/data/models/administrative_unit_model.dart';
+import 'package:restore/modules/location/models/address_info.dart';
 import '../../professional/models/professional.dart';
 
 /// Phần người bán của hồ sơ công khai (`storefront` trong `GET /users/:id`):
@@ -87,8 +89,12 @@ class ProfileData extends Equatable {
     this.canPost = false,
     this.phoneVerified = false,
     this.hasPassword = true,
+    this.address,
   });
   final SellerStorefront storefront;
+
+  /// Địa chỉ trong hồ sơ (chỉ có ở /users/me, chỉ chủ tài khoản thấy)
+  final AddressInfo? address;
 
   /// Chỉ có ở /users/me: false khi tài khoản chỉ đăng nhập Google, chưa đặt
   /// mật khẩu (Sửa hồ sơ hiện "Đặt mật khẩu" thay vì "Đổi mật khẩu")
@@ -163,6 +169,7 @@ class ProfileData extends Equatable {
     canPost: json['canPost'] == true,
     phoneVerified: json['phoneVerified'] == true,
     hasPassword: json['hasPassword'] != false,
+    address: profileAddressFromJson(json['address']),
   );
 
   ProfileData copyWith({
@@ -181,6 +188,8 @@ class ProfileData extends Equatable {
     bool? isFollowing,
     bool? phoneVerified,
     bool? hasPassword,
+    AddressInfo? address,
+    bool clearAddress = false,
   }) => ProfileData(
     storefront: storefront ?? this.storefront,
     joined: joined,
@@ -207,11 +216,13 @@ class ProfileData extends Equatable {
     canPost: canPost,
     phoneVerified: phoneVerified ?? this.phoneVerified,
     hasPassword: hasPassword ?? this.hasPassword,
+    address: clearAddress ? null : address ?? this.address,
   );
 
   @override
   List<Object?> get props => [
     id,
+    address,
     fullName,
     username,
     avatarUrl,
@@ -282,3 +293,34 @@ class FollowUser extends Equatable {
 }
 
 enum FollowListKind { followers, following }
+
+/// `address` của /users/me: { provinceCode, provinceName, wardCode, wardName, streetAddress }
+AddressInfo? profileAddressFromJson(Object? json) {
+  if (json is! Map) return null;
+  final provinceCode = json['provinceCode'], wardCode = json['wardCode'];
+  if (provinceCode is! String || wardCode is! String) return null;
+  return AddressInfo(
+    province: AdministrativeUnitModel(
+      code: provinceCode,
+      name: json['provinceName'] as String? ?? provinceCode,
+      level: AdministrativeLevel.province,
+    ),
+    ward: AdministrativeUnitModel(
+      code: wardCode,
+      name: json['wardName'] as String? ?? wardCode,
+      level: AdministrativeLevel.ward,
+      parentCode: provinceCode,
+    ),
+    streetAddress: json['streetAddress'] as String? ?? '',
+  );
+}
+
+/// Body `address` của PATCH /users/me (null để xoá)
+Map<String, dynamic>? profileAddressPayload(AddressInfo? address) =>
+    address == null
+    ? null
+    : {
+        'provinceCode': address.province.code,
+        'wardCode': address.ward.code,
+        'streetAddress': address.streetAddress.trim(),
+      };
