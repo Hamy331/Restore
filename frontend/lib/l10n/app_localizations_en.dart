@@ -7564,4 +7564,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accContinueDraft => 'Continue editing';
+
+  @override
+  String get plansPayMethod => 'Payment method';
+
+  @override
+  String get plansPayWithCredits => 'Points in wallet';
+
+  @override
+  String get plansPayWithQr => 'Bank transfer (QR)';
+
+  @override
+  String get plansPayWithQrHint =>
+      'Scan with your banking app; the plan activates as soon as the payment arrives.';
+
+  @override
+  String plansPayQrAction(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get plansQrSuccessTitle => 'Plan activated';
+
+  @override
+  String get plansQrSuccessBody => 'Payment received, your plan is now active.';
 }

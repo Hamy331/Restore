@@ -15,15 +15,17 @@ class CreditTopupView extends StatelessWidget {
     super.key,
     this.preselectId,
     this.need,
+    this.orderId,
     this.repository,
   });
 
   static const String path = '/credits/topup';
 
-  static String location({String? packageId, int? need}) {
+  static String location({String? packageId, int? need, String? orderId}) {
     final query = {
       if (packageId != null) 'package': packageId,
       if (need != null && need > 0) 'need': '$need',
+      if (orderId != null) 'order': orderId,
     };
     return query.isEmpty
         ? path
@@ -34,6 +36,9 @@ class CreditTopupView extends StatelessWidget {
 
   /// Số xu còn thiếu, để chọn sẵn gói nhỏ nhất đủ dùng
   final int? need;
+
+  /// Đơn đã tạo sẵn cần trả (bỏ qua bước chọn gói)
+  final String? orderId;
   final CreditRepository? repository;
 
   @override
@@ -44,9 +49,14 @@ class CreditTopupView extends StatelessWidget {
             ? MockCreditRepository()
             : ApiCreditRepository());
     return BlocProvider(
-      create: (_) =>
-          CreditTopupCubit(repository: repository)
-            ..load(preselectId: preselectId, need: need),
+      create: (_) {
+        final cubit = CreditTopupCubit(repository: repository);
+        final orderId = this.orderId;
+        orderId == null
+            ? cubit.load(preselectId: preselectId, need: need)
+            : cubit.resume(orderId);
+        return cubit;
+      },
       child: const TResponsiveLayout(mobile: CreditTopupMobileView()),
     );
   }

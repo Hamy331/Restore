@@ -18,6 +18,10 @@ class CreditTopupState extends Equatable {
   final CreditPayMethod method;
   final bool agreed;
 
+  /// Trang mở thẳng một đơn có sẵn (VD đơn QR trả gói Business): không có
+  /// bước chọn gói / xác nhận, lùi hay thất bại thì đóng trang
+  final bool fixedOrder;
+
   /// Đang gọi API (tạo đơn, giả lập, huỷ, kiểm tra lại)
   final bool busy;
   final CreditTopupModel? order;
@@ -32,6 +36,7 @@ class CreditTopupState extends Equatable {
     this.selectedId,
     this.method = CreditPayMethod.vietQr,
     this.agreed = false,
+    this.fixedOrder = false,
     this.busy = false,
     this.order,
     this.errorCode,
@@ -57,6 +62,7 @@ class CreditTopupState extends Equatable {
     String? selectedId,
     CreditPayMethod? method,
     bool? agreed,
+    bool? fixedOrder,
     bool? busy,
     CreditTopupModel? order,
     bool clearOrder = false,
@@ -68,6 +74,7 @@ class CreditTopupState extends Equatable {
     selectedId: selectedId ?? this.selectedId,
     method: method ?? this.method,
     agreed: agreed ?? this.agreed,
+    fixedOrder: fixedOrder ?? this.fixedOrder,
     busy: busy ?? this.busy,
     order: clearOrder ? null : (order ?? this.order),
     errorCode: errorCode,
@@ -81,6 +88,7 @@ class CreditTopupState extends Equatable {
     selectedId,
     method,
     agreed,
+    fixedOrder,
     busy,
     order,
     errorCode,

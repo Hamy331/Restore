@@ -3541,5 +3541,19 @@
   },
   "accEmptyExpired": "Chưa có tin hết hạn",
   "accEmptyDraft": "Chưa có tin nháp",
-  "accContinueDraft": "Soạn tiếp"
+  "accContinueDraft": "Soạn tiếp",
+  "plansPayMethod": "Phương thức thanh toán",
+  "plansPayWithCredits": "Xu trong ví",
+  "plansPayWithQr": "Chuyển khoản QR",
+  "plansPayWithQrHint": "Quét mã bằng app ngân hàng, gói kích hoạt ngay khi nhận tiền.",
+  "plansPayQrAction": "Thanh toán {amount}",
+  "@plansPayQrAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansQrSuccessTitle": "Gói đã kích hoạt",
+  "plansQrSuccessBody": "Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động."
 }

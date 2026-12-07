@@ -26,8 +26,10 @@ class TopupResultSection extends StatelessWidget {
         AppIcons.check,
         AppColors.success,
         AppColors.successBg,
-        l10n.creditSuccessTitle,
-        l10n.creditSuccessBody,
+        order.isPlanPayment
+            ? l10n.plansQrSuccessTitle
+            : l10n.creditSuccessTitle,
+        order.isPlanPayment ? l10n.plansQrSuccessBody : l10n.creditSuccessBody,
       ),
       TopupOutcome.pending => (
         AppIcons.clock,
@@ -69,7 +71,7 @@ class TopupResultSection extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
         ),
-        if (state.outcome == TopupOutcome.success) ...[
+        if (state.outcome == TopupOutcome.success && !order.isPlanPayment) ...[
           const SizedBox(height: 6),
           Text(
             l10n.creditSuccessAmount(

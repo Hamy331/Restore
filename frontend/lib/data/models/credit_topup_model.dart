@@ -48,6 +48,9 @@ class CreditTopupModel extends Equatable {
 
   final VietQrInfo? vietQr;
 
+  /// Đơn trả gói Business bằng QR (không phải nạp xu): gói kích hoạt khi tiền về
+  final String? planPackageId;
+
   const CreditTopupModel({
     required this.id,
     required this.code,
@@ -60,7 +63,11 @@ class CreditTopupModel extends Equatable {
     this.paidAt,
     this.sandbox = false,
     this.vietQr,
+    this.planPackageId,
   });
+
+  /// Đơn này trả cho một gói Business
+  bool get isPlanPayment => planPackageId != null;
 
   int get totalCredits => credits + bonusCredits;
 
@@ -84,6 +91,7 @@ class CreditTopupModel extends Equatable {
       vietQr: vietQr is Map
           ? VietQrInfo.fromJson(Map<String, dynamic>.from(vietQr))
           : null,
+      planPackageId: json['planPackageId'] as String?,
     );
   }
 
@@ -100,6 +108,7 @@ class CreditTopupModel extends Equatable {
         paidAt: paidAt ?? this.paidAt,
         sandbox: sandbox,
         vietQr: vietQr,
+        planPackageId: planPackageId,
       );
 
   @override

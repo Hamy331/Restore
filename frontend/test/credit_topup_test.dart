@@ -53,6 +53,31 @@ void main() {
     await cubit.close();
   });
 
+  test('an order opened by id goes straight to payment; back closes it', () async {
+    final repository = repo();
+    final order = await repository.createTopup('p20', CreditPayMethod.vietQr);
+
+    final cubit = CreditTopupCubit(repository: repository);
+    await cubit.resume(order.id);
+    expect(cubit.state.fixedOrder, isTrue);
+    expect(cubit.state.step, TopupStep.pay);
+    expect(cubit.state.order?.id, order.id);
+    // Không có bước xác nhận để lùi về: báo trang đóng, đơn chưa trả bị huỷ
+    expect(cubit.back(), isFalse);
+    await Future<void>.delayed(Duration.zero);
+    expect((await repository.getTopup(order.id)).status, TopupStatus.failed);
+    await cubit.close();
+
+    // Đơn đã xong thì mở thẳng kết quả
+    final paid = await repository.createTopup('p20', CreditPayMethod.vietQr);
+    await repository.simulate(paid.id, success: true);
+    final again = CreditTopupCubit(repository: repository);
+    await again.resume(paid.id);
+    expect(again.state.step, TopupStep.result);
+    expect(again.state.outcome, TopupOutcome.success);
+    await again.close();
+  });
+
   test('failed or cancelled topup adds nothing and can be retried', () async {
     final repository = repo();
     final cubit = CreditTopupCubit(repository: repository);

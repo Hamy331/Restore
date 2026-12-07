@@ -5,6 +5,8 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/app_switch_tile.dart';
+import 'package:restore/modules/credits/utils/credit_format.dart';
+import 'package:restore/modules/credits/views/credit_topup/widgets/topup_option_card.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 import '../../../models/plan_package.dart';
@@ -26,6 +28,16 @@ class PlanCheckoutPay extends PlanCheckoutResult {
 class PlanCheckoutTopUp extends PlanCheckoutResult {
   const PlanCheckoutTopUp();
 }
+
+/// Trả bằng chuyển khoản VietQR: màn gọi tạo đơn rồi mở màn quét QR
+class PlanCheckoutQr extends PlanCheckoutResult {
+  const PlanCheckoutQr({required this.periodMonths, this.autoRenew = true});
+  final int periodMonths;
+  final bool autoRenew;
+}
+
+/// Cách trả gói
+enum PlanPayMethod { credits, qr }
 
 /// Mở xác nhận cho báo giá từ server; chọn kỳ và mua gói do màn gọi xử lý.
 Future<PlanCheckoutResult?> showPlanCheckoutSheet(
@@ -52,6 +64,11 @@ class PlanCheckoutSheet extends StatefulWidget {
 class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
   bool _resolved = false;
   bool _autoRenew = true;
+
+  /// Đủ xu thì mặc định trả bằng xu, thiếu thì chuyển khoản QR
+  late PlanPayMethod _method = widget.quote.enough
+      ? PlanPayMethod.credits
+      : PlanPayMethod.qr;
 
   void _finish([PlanCheckoutResult? result]) {
     if (_resolved || !mounted) return;
@@ -111,17 +128,36 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
             value: _autoRenew,
             onChanged: (value) => setState(() => _autoRenew = value),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Text(
-            missing > 0
+            l10n.plansPayMethod,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _MethodOption(
+            key: const ValueKey('plan-pay-credits'),
+            icon: AppIcons.coin,
+            title: l10n.plansPayWithCredits,
+            subtitle: missing > 0
                 ? '${l10n.postingPayBalance(quote.available)} · '
                       '${l10n.postingPayMissing(missing)}'
                 : l10n.postingPayBalance(quote.available),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: missing > 0 ? AppColors.error : AppColors.primaryDark,
-            ),
+            subtitleColor: missing > 0 ? AppColors.error : null,
+            selected: _method == PlanPayMethod.credits,
+            onTap: () => setState(() => _method = PlanPayMethod.credits),
+          ),
+          const SizedBox(height: 8),
+          _MethodOption(
+            key: const ValueKey('plan-pay-qr'),
+            icon: AppIcons.wallet,
+            title: l10n.plansPayWithQr,
+            subtitle: l10n.plansPayWithQrHint,
+            selected: _method == PlanPayMethod.qr,
+            onTap: () => setState(() => _method = PlanPayMethod.qr),
           ),
           const SizedBox(height: 16),
           Row(
@@ -134,7 +170,21 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: quote.enough
+                child: _method == PlanPayMethod.qr
+                    ? AppPrimaryActionButton(
+                        key: const ValueKey('plan-pay-qr-action'),
+                        label: l10n.plansPayQrAction(
+                          CreditFormat.vnd(context, quote.amount),
+                        ),
+                        icon: AppIcons.wallet,
+                        onPressed: () => _finish(
+                          PlanCheckoutQr(
+                            periodMonths: quote.periodMonths,
+                            autoRenew: _autoRenew,
+                          ),
+                        ),
+                      )
+                    : quote.enough
                     ? AppPrimaryActionButton(
                         label: l10n.plansPay(quote.amount),
                         icon: AppIcons.coin,
@@ -157,6 +207,70 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
       ),
     );
   }
+}
+
+/// Một cách trả: biểu tượng, tên, dòng phụ; viền đậm khi đang chọn
+class _MethodOption extends StatelessWidget {
+  const _MethodOption({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+    this.subtitleColor,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color? subtitleColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TopupOptionCard(
+    selected: selected,
+    onTap: onTap,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Row(
+      children: [
+        Icon(icon, size: 22, color: AppColors.primaryDark),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: subtitleColor == null
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                  color: subtitleColor ?? AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(
+          selected ? AppIcons.radioOn : AppIcons.radioOff,
+          size: 20,
+          color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+        ),
+      ],
+    ),
+  );
 }
 
 class _Line extends StatelessWidget {

@@ -3849,5 +3849,19 @@
   },
   "accEmptyExpired": "No expired listings",
   "accEmptyDraft": "No drafts yet",
-  "accContinueDraft": "Continue editing"
+  "accContinueDraft": "Continue editing",
+  "plansPayMethod": "Payment method",
+  "plansPayWithCredits": "Points in wallet",
+  "plansPayWithQr": "Bank transfer (QR)",
+  "plansPayWithQrHint": "Scan with your banking app; the plan activates as soon as the payment arrives.",
+  "plansPayQrAction": "Pay {amount}",
+  "@plansPayQrAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plansQrSuccessTitle": "Plan activated",
+  "plansQrSuccessBody": "Payment received, your plan is now active."
 }

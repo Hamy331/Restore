@@ -12509,6 +12509,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue editing'**
   String get accContinueDraft;
+
+  /// No description provided for @plansPayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get plansPayMethod;
+
+  /// No description provided for @plansPayWithCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Points in wallet'**
+  String get plansPayWithCredits;
+
+  /// No description provided for @plansPayWithQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer (QR)'**
+  String get plansPayWithQr;
+
+  /// No description provided for @plansPayWithQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your banking app; the plan activates as soon as the payment arrives.'**
+  String get plansPayWithQrHint;
+
+  /// No description provided for @plansPayQrAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String plansPayQrAction(String amount);
+
+  /// No description provided for @plansQrSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan activated'**
+  String get plansQrSuccessTitle;
+
+  /// No description provided for @plansQrSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received, your plan is now active.'**
+  String get plansQrSuccessBody;
 }
 
 class _AppLocalizationsDelegate

@@ -46,7 +46,11 @@ Future<MockPlansRepository> _pumpPlans(
             GoRoute(
               path: CreditTopupView.path,
               builder: (_, state) => Scaffold(
-                body: Text('topup=${state.uri.queryParameters['need'] ?? ''}'),
+                body: Text(
+                  state.uri.queryParameters['order'] != null
+                      ? 'order=${state.uri.queryParameters['order']}'
+                      : 'topup=${state.uri.queryParameters['need'] ?? ''}',
+                ),
               ),
             ),
           ],
@@ -76,6 +80,22 @@ class _CheckoutCreditConflict extends MockPlansRepository {
       PlanActionException.notEnoughCredits,
       details: {'missing': 7000, 'available': 42000},
     );
+  }
+}
+
+/// Trả QR: ghi lại yêu cầu, trả về mã đơn để mở màn quét QR
+class _QrPlans extends MockPlansRepository {
+  _QrPlans() : super(available: 10000);
+  final requests = <(String, int, bool)>[];
+
+  @override
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
+    requests.add((packageId, periodMonths, autoRenew));
+    return 'order-1';
   }
 }
 
@@ -204,6 +224,11 @@ void main() {
       );
       await tester.tap(find.text('Mua gói').first);
       await tester.pumpAndSettle();
+      // Thiếu xu thì mặc định chọn chuyển khoản QR; chọn lại xu thì nạp xu
+      expect(find.byKey(const ValueKey('plan-pay-qr-action')), findsOneWidget);
+      expect(find.textContaining('Thanh toán 49.000'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('plan-pay-credits')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Nạp xu'));
       await tester.pumpAndSettle();
       expect(find.text('topup=39000'), findsOneWidget);
@@ -211,6 +236,28 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('choosing QR then confirming opens the QR screen for the order', (
+    tester,
+  ) async {
+    final repository = _QrPlans();
+    await _pumpPlans(tester, const Size(1280, 1000), repository: repository);
+    await tester.tap(find.text('Mua gói').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Phương thức thanh toán'), findsOneWidget);
+    expect(find.text('Xu trong ví'), findsOneWidget);
+    expect(find.text('Chuyển khoản QR'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('plan-pay-qr')));
+    await tester.tap(find.byKey(const ValueKey('plan-auto-renew')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('plan-pay-qr-action')));
+    await tester.pumpAndSettle();
+    expect(repository.requests, [('basic', 1, false)]);
+    expect(find.text('order=order-1'), findsOneWidget);
+    // Chưa trả thì gói chưa đổi
+    expect((await repository.current()).package.isPersonal, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'balance changed at payment uses missing credits from the server',

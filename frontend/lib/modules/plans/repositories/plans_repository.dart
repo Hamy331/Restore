@@ -26,6 +26,16 @@ abstract class PlansRepository {
     bool autoRenew = true,
   });
 
+  /// Trả gói bằng chuyển khoản VietQR: tạo đơn đúng số tiền cần trả, trả về
+  /// mã đơn để mở màn quét QR (`/credits/topup?order=`). Tiền về thì gói kích
+  /// hoạt ngay. Bản mock kích hoạt luôn và trả null (không có QR để quét).
+  /// Lỗi 409 / 400 ném [PlanActionException]
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  });
+
   /// Chọn kỳ sau của gói đang dùng: tắt tự gia hạn, hoặc hẹn hạ / đổi sang
   /// [packageId] kỳ [periodMonths] từ ngày hết hạn. Lỗi ném
   /// [PlanActionException]
@@ -96,6 +106,16 @@ class ApiPlansRepository implements PlansRepository {
         'autoRenew': autoRenew,
       },
     ),
+  );
+
+  @override
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) => _conflicts(
+    () async =>
+        '${_data(await _dio.post<Map<String, dynamic>>('/stores/subscribe/qr', data: {'packageId': packageId, 'periodMonths': periodMonths, 'autoRenew': autoRenew}))['id']}',
   );
 
   @override
@@ -370,5 +390,21 @@ class MockPlansRepository implements PlansRepository {
       periodMonths: periodMonths,
       businessDiscountPercent: _businessDiscountPercent,
     );
+  }
+
+  /// Mock: coi như đã nhận chuyển khoản, kích hoạt gói ngay
+  @override
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
+    _available += _quote(packageId, periodMonths, _now()).amount;
+    await subscribe(
+      packageId,
+      periodMonths: periodMonths,
+      autoRenew: autoRenew,
+    );
+    return null;
   }
 }

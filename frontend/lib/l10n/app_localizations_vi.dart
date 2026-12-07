@@ -7379,4 +7379,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accContinueDraft => 'Soạn tiếp';
+
+  @override
+  String get plansPayMethod => 'Phương thức thanh toán';
+
+  @override
+  String get plansPayWithCredits => 'Xu trong ví';
+
+  @override
+  String get plansPayWithQr => 'Chuyển khoản QR';
+
+  @override
+  String get plansPayWithQrHint =>
+      'Quét mã bằng app ngân hàng, gói kích hoạt ngay khi nhận tiền.';
+
+  @override
+  String plansPayQrAction(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get plansQrSuccessTitle => 'Gói đã kích hoạt';
+
+  @override
+  String get plansQrSuccessBody =>
+      'Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động.';
 }

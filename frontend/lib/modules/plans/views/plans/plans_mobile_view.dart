@@ -129,8 +129,54 @@ class _PlansMobileViewState extends State<PlansMobileView> {
             TSnackBarHelper.showError(context, message: l10n.plansActionError);
           }
         }
+      case PlanCheckoutQr(
+        periodMonths: final quotedPeriod,
+        autoRenew: final autoRenew,
+      ):
+        await _payByQr(cubit, package, quotedPeriod, autoRenew);
       case null:
         break;
+    }
+  }
+
+  /// Tạo đơn chuyển khoản VietQR cho gói rồi mở màn quét QR; tiền về thì
+  /// máy chủ kích hoạt gói, quay lại thì tải lại gói hiện tại
+  Future<void> _payByQr(
+    PlansCubit cubit,
+    PlanPackage package,
+    int periodMonths,
+    bool autoRenew,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final String? orderId;
+    try {
+      orderId = await cubit.repository.subscribeQr(
+        package.id,
+        periodMonths: periodMonths,
+        autoRenew: autoRenew,
+      );
+    } on PlanActionException catch (error) {
+      if (mounted && !cubit.isClosed) {
+        TSnackBarHelper.showInfo(context, message: _actionError(l10n, error));
+      }
+      return;
+    } catch (_) {
+      if (mounted && !cubit.isClosed) {
+        TSnackBarHelper.showError(context, message: l10n.plansActionError);
+      }
+      return;
+    }
+    if (!mounted || cubit.isClosed) return;
+    final paid = orderId == null
+        ? true
+        : await context.push<bool>(CreditTopupView.location(orderId: orderId));
+    if (!mounted || cubit.isClosed) return;
+    await cubit.load(showLoading: false);
+    if (paid == true && mounted && !cubit.isClosed) {
+      TSnackBarHelper.showSuccess(
+        context,
+        message: l10n.plansActivated(package.plan.label(l10n)),
+      );
     }
   }
 
