@@ -52,7 +52,7 @@ export function Revenue({ insights }: { insights: Insights }) {
   return (
     <Panel
       title="Doanh thu đẩy tin"
-      detail="Bump và Spotlight mua bằng xu, theo ngày mua (1 xu = 1.000 đ)"
+      detail="Bump và Spotlight mua bằng xu, theo ngày mua (1 xu = 1 đ)"
       action={
         <Segmented
           aria-label="Khoảng thời gian"
