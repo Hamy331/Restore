@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parsePrompt, prompt, PROMPT_IDS } from '../../../../src/modules/ai/prompts/prompt.service.js';
 
@@ -11,7 +11,7 @@ test('every prompt file is loaded with its id, version and text', () => {
     assert.ok(loaded.text.length > 100, id);
     assert.ok(!loaded.text.startsWith('---'), id);
   }
-  assert.equal(prompt('listing-review').version, 2);
+  assert.equal(prompt('listing-review').version, 3);
   assert.match(prompt('listing-review').text, /mismatch:/);
 });
 
@@ -27,4 +27,17 @@ test('a prompt file needs the header, a matching id, a positive version and text
   assert.throws(() => parsePrompt('listing-review', '---\nid: listing-compose\nversion: 1\n---\nHi'), /id trong file/);
   assert.throws(() => parsePrompt('listing-review', '---\nid: listing-review\nversion: 0\n---\nHi'), /version/);
   assert.throws(() => parsePrompt('listing-review', '---\nid: listing-review\nversion: 1\n---\n  '), /rỗng/);
+});
+
+test('the listing review evaluation set has at least 20 valid cases of every kind', () => {
+  const { cases } = JSON.parse(readFileSync(new URL('../../../../evals/listing-review/cases.json', import.meta.url), 'utf8')) as {
+    cases: { id: string; kind: string; image: string | null; expected: string }[];
+  };
+  assert.ok(cases.length >= 20);
+  assert.equal(new Set(cases.map((item) => item.id)).size, cases.length);
+  for (const kind of ['normal', 'edge', 'refuse']) assert.ok(cases.some((item) => item.kind === kind), kind);
+  for (const item of cases) {
+    assert.ok(['OK', 'SUSPECT', 'MISMATCH'].includes(item.expected), item.id);
+    if (item.image) assert.ok(existsSync(new URL(`../../../../../${item.image}`, import.meta.url)), item.image);
+  }
 });

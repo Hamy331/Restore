@@ -70,7 +70,7 @@ test('records one call with tokens, operation and image count for a vision reque
   assert.equal(calls[0].outputTokens, 80);
   assert.equal(calls[0].thoughtTokens, 15);
   assert.ok(calls[0].latencyMs >= 0);
-  assert.equal(calls[0].promptVersion, 'listing-review@v2');
+  assert.equal(calls[0].promptVersion, prompt('listing-review').ref);
   assert.deepEqual(calls[0].tools, []);
 });
 

@@ -2,7 +2,7 @@ import { ListingCondition } from '@prisma/client';
 import { z } from 'zod';
 import { redactValue } from '../../common/security/redaction.js';
 import type { GeminiProvider } from '../ai/assistant/services/gemini.provider.js';
-import { prompt } from '../ai/prompts/prompt.service.js';
+import { prompt, type Prompt } from '../ai/prompts/prompt.service.js';
 
 /*
  * AI xem ảnh tin đăng chờ duyệt (job duyệt tin) và đánh giá món có phải hàng cấm không, ảnh có khớp tiêu đề và
@@ -43,15 +43,16 @@ export type ListingInspection = {
 /**
  * Gửi ảnh (tối đa AI_MAX_IMAGES) và nội dung đã có cho AI.
  * null khi AI trả lời hỏng; Gemini chặn vì nội dung nhạy cảm thì coi là nghi hàng cấm.
- * Lỗi nhà cung cấp (hạn mức, mạng) ném AppError.
+ * Lỗi nhà cung cấp (hạn mức, mạng) ném AppError. [system]: prompt khác bản đang dùng (script đánh giá so phiên bản).
  */
 export async function inspectListing(provider: GeminiProvider, images: { mimeType: string; data: Buffer }[],
-  context: { category?: string | null; title?: string; description?: string }, signal: AbortSignal): Promise<ListingInspection | null> {
+  context: { category?: string | null; title?: string; description?: string }, signal: AbortSignal,
+  system: Prompt = prompt('listing-review')): Promise<ListingInspection | null> {
   const parts = [
     ...images.slice(0, AI_MAX_IMAGES).map(({ mimeType, data }) => ({ inlineData: { mimeType, data: data.toString('base64') } })),
     { text: JSON.stringify(redactValue(context)) },
   ];
-  const result = await provider.generateJson(prompt('listing-review'), parts, SCHEMA, signal);
+  const result = await provider.generateJson(system, parts, SCHEMA, signal);
   if (!result) return null;
   if (result.blocked) {
     return { title: '', description: '', condition: null, prohibited: true, mismatch: false, reason: 'AI từ chối xem vì nội dung có thể nhạy cảm.' };
