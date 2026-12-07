@@ -67,7 +67,11 @@ class _DowngradeQuote extends MockPlansRepository {
 
 class _CheckoutCreditConflict extends MockPlansRepository {
   @override
-  Future<void> subscribe(String packageId, {int periodMonths = 1}) async {
+  Future<void> subscribe(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
     throw const PlanActionException(
       PlanActionException.notEnoughCredits,
       details: {'missing': 7000, 'available': 42000},
@@ -78,12 +82,12 @@ class _CheckoutCreditConflict extends MockPlansRepository {
 void main() {
   testWidgets('buy a plan with points from the plans page', (tester) async {
     final repository = await _pumpPlans(tester, const Size(1280, 1000));
-    expect(find.text('Miễn phí'), findsNothing);
+    expect(find.text('Miễn phí'), findsOneWidget);
     expect(find.text('Basic'), findsOneWidget);
     expect(find.text('Growing'), findsOneWidget);
     expect(find.text('Pro'), findsOneWidget);
     expect(find.text('49.000'), findsOneWidget);
-    expect(find.text('xu / tháng'), findsNWidgets(3));
+    expect(find.text('xu / tháng'), findsNWidgets(4));
     expect(find.text('Mua gói'), findsNWidgets(3));
 
     await tester.tap(find.text('Mua gói').first);
@@ -115,6 +119,13 @@ void main() {
     final third = tester.getRect(
       find.byKey(const ValueKey('business-plan-PRO')),
     );
+    // Cột Miễn phí đứng đầu để đối chiếu, giá 0 và không có nút
+    final free = tester.getRect(
+      find.byKey(const ValueKey('business-plan-PERSONAL')),
+    );
+    expect(free.top, first.top);
+    expect(first.left, greaterThanOrEqualTo(free.right));
+    expect(find.text('Miễn phí'), findsOneWidget);
     // Cùng hàng tiêu đề, trái sang phải, cột rộng bằng nhau
     expect(second.top, first.top);
     expect(third.top, first.top);
@@ -219,7 +230,7 @@ void main() {
   );
 
   testWidgets(
-    'comparison reads configured benefits and prices and hides free',
+    'comparison reads configured benefits and prices with free first',
     (tester) async {
       const free = PlanPackage(
         id: 'free',
@@ -247,8 +258,8 @@ void main() {
         repository: MockPlansRepository(packages: [configured, free]),
       );
       expect(find.text('77'), findsOneWidget);
-      // Gói miễn phí không có cột: số tin nháp 8 của nó không hiện
-      expect(find.text('8'), findsNothing);
+      // Cột Miễn phí để đối chiếu: số tin nháp 8 của nó hiện
+      expect(find.text('8'), findsOneWidget);
       expect(find.text('14'), findsOneWidget);
       expect(find.text('×1,75'), findsOneWidget);
       expect(find.text('63'), findsOneWidget);
@@ -260,47 +271,74 @@ void main() {
     },
   );
 
-  testWidgets('active Growing locks Basic and renews in the selected period', (
-    tester,
-  ) async {
-    final seed = MockPlansRepository();
-    final growing = (await seed.packages()).firstWhere(
-      (p) => p.tier == 'GROWING',
-    );
-    final repository = MockPlansRepository(
-      initialCurrent: CurrentPlan(
-        package: growing,
-        endsAt: DateTime.now().add(const Duration(days: 10)),
-      ),
-    );
-    await _pumpPlans(tester, const Size(1280, 1000), repository: repository);
-    // Cột gói đang dùng được tô; nút Hạ gói của Basic bị khoá
-    expect(find.byKey(const ValueKey('business-plan-current')), findsOneWidget);
-    expect(find.text('Đang dùng'), findsOneWidget);
-    final downgrade = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Hạ gói'),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    expect(downgrade.onPressed, isNull);
-    expect(find.text('Chọn được khi gói hiện tại hết hạn'), findsOneWidget);
-    expect(find.text('Gia hạn'), findsOneWidget);
-    // Basic thấp hơn gói đang dùng: ghi "Hạ gói", không ghi "Nâng cấp"
-    expect(find.text('Hạ gói'), findsOneWidget);
-    expect(find.text('Nâng cấp'), findsOneWidget);
-    await tester.tap(find.text('Năm'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gia hạn'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Thanh toán 990.000 xu'));
-    await tester.pumpAndSettle();
-    final current = await repository.current();
-    expect(current.periodMonths, 12);
-    expect(current.endsAt!.difference(DateTime.now()).inDays, 374);
-    await tester.pump(const Duration(seconds: 5));
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'active Growing schedules a downgrade, auto-renew and renews yearly',
+    (tester) async {
+      final seed = MockPlansRepository();
+      final growing = (await seed.packages()).firstWhere(
+        (p) => p.tier == 'GROWING',
+      );
+      final repository = MockPlansRepository(
+        initialCurrent: CurrentPlan(
+          package: growing,
+          endsAt: DateTime.now().add(const Duration(days: 10)),
+        ),
+      );
+      await _pumpPlans(tester, const Size(1280, 1000), repository: repository);
+      expect(
+        find.byKey(const ValueKey('business-plan-current')),
+        findsOneWidget,
+      );
+      expect(find.text('Đang dùng'), findsOneWidget);
+      // Kỳ sau: Growing tự gia hạn; Miễn phí và Basic thấp hơn ghi "Hạ gói"
+      expect(find.byKey(const ValueKey('plan-renewal')), findsOneWidget);
+      expect(find.textContaining('Growing tự gia hạn ngày'), findsOneWidget);
+      expect(find.text('Hạ gói'), findsNWidgets(2));
+      expect(find.text('Nâng cấp'), findsOneWidget);
+
+      // Hạ xuống Basic: xác nhận rồi hẹn từ ngày hết hạn, gói hiện tại giữ nguyên
+      await tester.tap(find.text('Hạ gói').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Hạ xuống Basic?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('plan-downgrade-confirm')));
+      await tester.pumpAndSettle();
+      var current = await repository.current();
+      expect(current.package.tier, 'GROWING');
+      expect(
+        [current.renewal!.packageId, current.renewal!.changed],
+        ['basic', true],
+      );
+      expect(find.text('Đã hẹn'), findsOneWidget);
+      expect(find.textContaining('Kỳ sau: Basic từ'), findsOneWidget);
+      // Giữ gói hiện tại: bỏ hẹn
+      await tester.tap(find.byKey(const ValueKey('plan-renewal-keep')));
+      await tester.pumpAndSettle();
+      expect((await repository.current()).renewal!.changed, isFalse);
+      expect(find.text('Đã hẹn'), findsNothing);
+      // Tắt tự gia hạn: hết hạn về Miễn phí, cột Miễn phí ghi "Đã hẹn"
+      await tester.tap(find.byKey(const ValueKey('plan-renewal-switch')));
+      await tester.pumpAndSettle();
+      expect((await repository.current()).renewal!.autoRenew, isFalse);
+      expect(find.textContaining('tài khoản về gói Miễn phí'), findsOneWidget);
+      expect(find.text('Đã hẹn'), findsOneWidget);
+
+      // Gia hạn theo năm, tắt tự gia hạn ngay lúc mua
+      await tester.tap(find.text('Năm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gia hạn'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('plan-auto-renew')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thanh toán 990.000 xu'));
+      await tester.pumpAndSettle();
+      current = await repository.current();
+      expect(current.periodMonths, 12);
+      expect(current.endsAt!.difference(DateTime.now()).inDays, 374);
+      expect(current.renewal!.autoRenew, isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final locale in const [Locale('vi'), Locale('en')]) {
     for (final width in [320.0, 768.0]) {

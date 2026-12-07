@@ -2579,11 +2579,59 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansInUse => 'Đang dùng';
 
   @override
-  String get plansLowerLocked => 'Chọn được khi gói hiện tại hết hạn';
+  String get plansAutoRenew => 'Tự động gia hạn';
+
+  @override
+  String get plansAutoRenewHint =>
+      'Hết hạn sẽ tự trừ xu cho kỳ tiếp theo. Tắt bất cứ lúc nào ở trang gói.';
+
+  @override
+  String plansRenewalOn(String plan, String date, String price) {
+    return '$plan tự gia hạn ngày $date · $price';
+  }
+
+  @override
+  String plansRenewalScheduled(String plan, String date, String price) {
+    return 'Kỳ sau: $plan từ $date · $price';
+  }
+
+  @override
+  String plansRenewalOff(String date) {
+    return 'Hết hạn ngày $date, tài khoản về gói Miễn phí';
+  }
+
+  @override
+  String get plansRenewalCancel => 'Giữ gói hiện tại';
+
+  @override
+  String get plansScheduled => 'Đã hẹn';
+
+  @override
+  String plansDowngradeTitle(String plan) {
+    return 'Hạ xuống $plan?';
+  }
+
+  @override
+  String plansDowngradeBody(
+    String current,
+    String date,
+    String plan,
+    String price,
+  ) {
+    return '$current vẫn dùng tới $date. Ngày đó tài khoản chuyển sang $plan và trừ $price.';
+  }
+
+  @override
+  String plansDowngradeFreeBody(String current, String date) {
+    return '$current vẫn dùng tới $date, sau đó tài khoản về gói Miễn phí và không trừ xu.';
+  }
+
+  @override
+  String get plansRenewalSaved => 'Đã lưu kỳ sau';
 
   @override
   String get plansNote =>
-      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.';
+      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Hạ gói có hiệu lực khi gói hiện tại hết hạn.';
 
   @override
   String get plansCheckoutPrice => 'Giá gói';
@@ -3712,6 +3760,36 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String notifPlanExpiredBody(String plan) {
     return 'Gói $plan đã hết hạn, tài khoản chuyển về gói Cá nhân. Gia hạn để dùng lại hạn mức của gói.';
+  }
+
+  @override
+  String get notifPlanAutoRenewedTitle => 'Gói đã tự gia hạn';
+
+  @override
+  String notifPlanAutoRenewedBody(String plan, String date) {
+    return 'Gói $plan đã tự gia hạn, dùng đến ngày $date.';
+  }
+
+  @override
+  String notifPlanExpiringAutoBody(String plan, String date) {
+    return 'Gói $plan sẽ tự gia hạn ngày $date. Giữ đủ xu trong ví để gia hạn.';
+  }
+
+  @override
+  String get notifPlanRenewFailedTitle => 'Chưa tự gia hạn được gói';
+
+  @override
+  String notifPlanRenewFailedBody(String plan, int missing) {
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Ví thiếu $missingString xu để tự gia hạn gói $plan. Tài khoản đã về gói Miễn phí, nạp xu rồi mua lại để dùng tiếp.';
+  }
+
+  @override
+  String notifPlanRenewUnavailableBody(String plan) {
+    return 'Gói $plan đã ngừng bán nên không tự gia hạn được. Tài khoản đã về gói Miễn phí.';
   }
 
   @override

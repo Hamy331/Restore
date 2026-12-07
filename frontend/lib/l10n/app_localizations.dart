@@ -4538,16 +4538,81 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plansInUse;
 
-  /// No description provided for @plansLowerLocked.
+  /// No description provided for @plansAutoRenew.
   ///
   /// In en, this message translates to:
-  /// **'Available when your current plan ends'**
-  String get plansLowerLocked;
+  /// **'Auto-renew'**
+  String get plansAutoRenew;
+
+  /// No description provided for @plansAutoRenewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When the plan ends we deduct points for the next period. Turn it off any time on this page.'**
+  String get plansAutoRenewHint;
+
+  /// No description provided for @plansRenewalOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} renews on {date} for {price}'**
+  String plansRenewalOn(String plan, String date, String price);
+
+  /// No description provided for @plansRenewalScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period: {plan} from {date} for {price}'**
+  String plansRenewalScheduled(String plan, String date, String price);
+
+  /// No description provided for @plansRenewalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}, then your account moves to the Free plan'**
+  String plansRenewalOff(String date);
+
+  /// No description provided for @plansRenewalCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current plan'**
+  String get plansRenewalCancel;
+
+  /// No description provided for @plansScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get plansScheduled;
+
+  /// No description provided for @plansDowngradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {plan}?'**
+  String plansDowngradeTitle(String plan);
+
+  /// No description provided for @plansDowngradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} stays active until {date}. On that day your account moves to {plan} and {price} are deducted.'**
+  String plansDowngradeBody(
+    String current,
+    String date,
+    String plan,
+    String price,
+  );
+
+  /// No description provided for @plansDowngradeFreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} stays active until {date}. After that your account moves to the Free plan and no points are deducted.'**
+  String plansDowngradeFreeBody(String current, String date);
+
+  /// No description provided for @plansRenewalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period saved'**
+  String get plansRenewalSaved;
 
   /// No description provided for @plansNote.
   ///
   /// In en, this message translates to:
-  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.'**
+  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading takes effect when your current plan ends.'**
   String get plansNote;
 
   /// No description provided for @plansCheckoutPrice.
@@ -6313,6 +6378,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The {plan} plan has expired and your account is back on the Personal plan. Renew to get its limits back.'**
   String notifPlanExpiredBody(String plan);
+
+  /// No description provided for @notifPlanAutoRenewedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan renewed automatically'**
+  String get notifPlanAutoRenewedTitle;
+
+  /// No description provided for @notifPlanAutoRenewedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan renewed automatically and is active until {date}.'**
+  String notifPlanAutoRenewedBody(String plan, String date);
+
+  /// No description provided for @notifPlanExpiringAutoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan renews automatically on {date}. Keep enough points in your wallet.'**
+  String notifPlanExpiringAutoBody(String plan, String date);
+
+  /// No description provided for @notifPlanRenewFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t renew your plan'**
+  String get notifPlanRenewFailedTitle;
+
+  /// No description provided for @notifPlanRenewFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet was {missing} points short to renew the {plan} plan. Your account moved to the Free plan; top up and buy again to continue.'**
+  String notifPlanRenewFailedBody(String plan, int missing);
+
+  /// No description provided for @notifPlanRenewUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan is no longer sold, so it wasn\'t renewed. Your account moved to the Free plan.'**
+  String notifPlanRenewUnavailableBody(String plan);
 
   /// No description provided for @notifPosterApprovedTitle.
   ///

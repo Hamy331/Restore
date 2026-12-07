@@ -9,8 +9,9 @@ import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 import '../../../models/plan_package.dart';
 
-/// Một cột gói trong bảng so sánh. [actionLabel] là chữ trên nút; [onAction]
-/// null thì nút bị khoá (hạ gói khi gói cao hơn còn hạn, kỳ chưa bán).
+/// Một cột gói trong bảng so sánh. [actionLabel] là chữ trên nút, null thì
+/// không có nút (cột Miễn phí chỉ để đối chiếu); [onAction] null thì nút bị
+/// khoá (hạ gói khi gói cao hơn còn hạn, kỳ chưa bán).
 class PlanColumn {
   const PlanColumn({
     required this.package,
@@ -25,7 +26,7 @@ class PlanColumn {
   /// Số xu của kỳ đang chọn đã định dạng, "—" nếu gói chưa bán theo kỳ này
   final String price;
   final bool isCurrent;
-  final String actionLabel;
+  final String? actionLabel;
   final VoidCallback? onAction;
 }
 
@@ -118,8 +119,12 @@ class PlanCompareTable extends StatelessWidget {
         TableRow(
           children: [
             _LabelCell(label: priceLabel),
+            // Canh trên để nút các cột thẳng hàng dù dòng đơn vị xuống dòng
             for (final column in columns)
-              _PriceCell(column: column, unit: priceUnit),
+              TableCell(
+                verticalAlignment: TableCellVerticalAlignment.top,
+                child: _PriceCell(column: column, unit: priceUnit),
+              ),
           ],
         ),
       ],
@@ -288,61 +293,74 @@ class _PriceCell extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(6, 14, 6, 16),
       child: Column(
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              column.price,
-              style: const TextStyle(
-                fontSize: 24,
-                height: 1.1,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+          // Cao cố định: số dài bị thu nhỏ vẫn giữ nút các cột thẳng hàng
+          SizedBox(
+            height: 27,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                column.price,
+                style: const TextStyle(
+                  fontSize: 24,
+                  height: 1.1,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            unit,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
+          // Một dòng ở mọi cột (thu nhỏ nếu hẹp) để nút các cột thẳng hàng
+          SizedBox(
+            height: 14,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                unit,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
             height: 34,
-            child: FilledButton(
-              onPressed: column.onAction,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                backgroundColor: tonal
-                    ? AppColors.surface
-                    : AppColors.actionPrimary,
-                side: tonal
-                    ? const BorderSide(color: AppColors.actionPrimary)
-                    : null,
-                foregroundColor: tonal
-                    ? AppColors.actionPrimary
-                    : AppColors.onAction,
-                disabledBackgroundColor: AppColors.fill,
-                disabledForegroundColor: AppColors.textSecondary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(column.actionLabel, maxLines: 1),
-              ),
-            ),
+            child: column.actionLabel == null
+                ? null
+                : FilledButton(
+                    onPressed: column.onAction,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: tonal
+                          ? AppColors.surface
+                          : AppColors.actionPrimary,
+                      side: tonal
+                          ? const BorderSide(color: AppColors.actionPrimary)
+                          : null,
+                      foregroundColor: tonal
+                          ? AppColors.actionPrimary
+                          : AppColors.onAction,
+                      disabledBackgroundColor: AppColors.fill,
+                      disabledForegroundColor: AppColors.textSecondary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(column.actionLabel!, maxLines: 1),
+                    ),
+                  ),
           ),
         ],
       ),

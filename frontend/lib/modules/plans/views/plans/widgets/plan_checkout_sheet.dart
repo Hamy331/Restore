@@ -4,6 +4,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
+import 'package:restore/shared/widgets/app_switch_tile.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 import '../../../models/plan_package.dart';
@@ -13,10 +14,12 @@ sealed class PlanCheckoutResult {
   const PlanCheckoutResult();
 }
 
-/// Trả xu cho đúng kỳ được báo giá, áp dụng trên mọi ngành.
+/// Trả xu cho đúng kỳ được báo giá, áp dụng trên mọi ngành; [autoRenew]:
+/// hết hạn tự trừ xu gia hạn.
 class PlanCheckoutPay extends PlanCheckoutResult {
-  const PlanCheckoutPay({required this.periodMonths});
+  const PlanCheckoutPay({required this.periodMonths, this.autoRenew = true});
   final int periodMonths;
+  final bool autoRenew;
 }
 
 /// Ví không đủ xu: mở trang nạp
@@ -48,6 +51,7 @@ class PlanCheckoutSheet extends StatefulWidget {
 
 class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
   bool _resolved = false;
+  bool _autoRenew = true;
 
   void _finish([PlanCheckoutResult? result]) {
     if (_resolved || !mounted) return;
@@ -100,6 +104,14 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
             ),
           ),
           const SizedBox(height: 12),
+          AppSwitchTile(
+            key: const ValueKey('plan-auto-renew'),
+            label: l10n.plansAutoRenew,
+            subtitle: l10n.plansAutoRenewHint,
+            value: _autoRenew,
+            onChanged: (value) => setState(() => _autoRenew = value),
+          ),
+          const SizedBox(height: 12),
           Text(
             missing > 0
                 ? '${l10n.postingPayBalance(quote.available)} · '
@@ -127,7 +139,10 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
                         label: l10n.plansPay(quote.amount),
                         icon: AppIcons.coin,
                         onPressed: () => _finish(
-                          PlanCheckoutPay(periodMonths: quote.periodMonths),
+                          PlanCheckoutPay(
+                            periodMonths: quote.periodMonths,
+                            autoRenew: _autoRenew,
+                          ),
                         ),
                       )
                     : AppPrimaryActionButton(

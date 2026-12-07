@@ -40,8 +40,31 @@ class PlansCubit extends Cubit<PlansState> with SafeEmit<PlansState> {
   }
 
   /// Trả xu và kích hoạt gói rồi tải lại; lỗi nghiệp vụ được chuyển cho màn gọi.
-  Future<void> subscribe(String packageId, {int periodMonths = 1}) async {
-    await repository.subscribe(packageId, periodMonths: periodMonths);
+  Future<void> subscribe(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
+    await repository.subscribe(
+      packageId,
+      periodMonths: periodMonths,
+      autoRenew: autoRenew,
+    );
+    if (isClosed) return;
+    await load(showLoading: false);
+  }
+
+  /// Đổi kỳ sau (tự gia hạn / hẹn hạ gói) rồi tải lại; lỗi chuyển cho màn gọi.
+  Future<void> setRenewal({
+    required bool autoRenew,
+    String? packageId,
+    int? periodMonths,
+  }) async {
+    await repository.setRenewal(
+      autoRenew: autoRenew,
+      packageId: packageId,
+      periodMonths: periodMonths,
+    );
     if (isClosed) return;
     await load(showLoading: false);
   }

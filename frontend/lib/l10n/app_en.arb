@@ -1520,8 +1520,84 @@
   "plansUpgrade": "Upgrade",
   "plansDowngrade": "Downgrade",
   "plansInUse": "Current",
-  "plansLowerLocked": "Available when your current plan ends",
-  "plansNote": "Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.",
+  "plansAutoRenew": "Auto-renew",
+  "plansAutoRenewHint": "When the plan ends we deduct points for the next period. Turn it off any time on this page.",
+  "plansRenewalOn": "{plan} renews on {date} for {price}",
+  "@plansRenewalOn": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRenewalScheduled": "Next period: {plan} from {date} for {price}",
+  "@plansRenewalScheduled": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRenewalOff": "Ends on {date}, then your account moves to the Free plan",
+  "@plansRenewalOff": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRenewalCancel": "Keep current plan",
+  "plansScheduled": "Scheduled",
+  "plansDowngradeTitle": "Switch to {plan}?",
+  "@plansDowngradeTitle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "plansDowngradeBody": "{current} stays active until {date}. On that day your account moves to {plan} and {price} are deducted.",
+  "@plansDowngradeBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "plansDowngradeFreeBody": "{current} stays active until {date}. After that your account moves to the Free plan and no points are deducted.",
+  "@plansDowngradeFreeBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "plansRenewalSaved": "Next period saved",
+  "plansNote": "Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading takes effect when your current plan ends.",
   "plansCheckoutPrice": "Plan price",
   "plansCheckoutCredit": "Credit for unused days",
   "plansCheckoutTotal": "To pay",
@@ -2289,6 +2365,16 @@
       "plan": {"type": "String"}
     }
   },
+  "notifPlanAutoRenewedTitle": "Plan renewed automatically",
+  "notifPlanAutoRenewedBody": "The {plan} plan renewed automatically and is active until {date}.",
+  "@notifPlanAutoRenewedBody": {"placeholders": {"plan": {"type": "String"}, "date": {"type": "String"}}},
+  "notifPlanExpiringAutoBody": "The {plan} plan renews automatically on {date}. Keep enough points in your wallet.",
+  "@notifPlanExpiringAutoBody": {"placeholders": {"plan": {"type": "String"}, "date": {"type": "String"}}},
+  "notifPlanRenewFailedTitle": "Couldn't renew your plan",
+  "notifPlanRenewFailedBody": "Your wallet was {missing} points short to renew the {plan} plan. Your account moved to the Free plan; top up and buy again to continue.",
+  "@notifPlanRenewFailedBody": {"placeholders": {"plan": {"type": "String"}, "missing": {"type": "int", "format": "decimalPattern"}}},
+  "notifPlanRenewUnavailableBody": "The {plan} plan is no longer sold, so it wasn't renewed. Your account moved to the Free plan.",
+  "@notifPlanRenewUnavailableBody": {"placeholders": {"plan": {"type": "String"}}},
   "notifPosterApprovedTitle": "Poster approved",
   "notifPosterApprovedBody": "Poster \"{title}\" was approved and will appear on the home page as scheduled.",
   "@notifPosterApprovedBody": {
