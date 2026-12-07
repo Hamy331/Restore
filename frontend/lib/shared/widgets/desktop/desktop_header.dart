@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/shared/widgets/search/app_listing_search_bar.dart';
 import 'package:flutter/material.dart';
@@ -565,6 +567,9 @@ class _DesktopHeaderState extends State<DesktopHeader> {
 /// Ảnh đại diện + tên ▾ trên thanh chính: bấm mở menu tài khoản (hồ sơ, ví
 /// xu, gói thành viên, đang theo dõi, báo khi có hàng, ngôn ngữ, đăng xuất).
 /// Chưa đăng nhập thì là nút Đăng nhập.
+/// Chiều cao tối đa của menu tài khoản, đo lại mỗi lần mở
+final _menuMaxHeight = ValueNotifier<double>(600);
+
 class _AccountMenu extends StatelessWidget {
   const _AccountMenu({required this.location, required this.expandedGroups});
   final String location;
@@ -604,17 +609,38 @@ class _AccountMenu extends StatelessWidget {
         padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
       ),
       menuChildren: [
-        SizedBox(
-          width: 240,
-          child: DesktopAccountNavigation(
-            location: location,
-            expandedGroups: expandedGroups,
+        // Menu cao hơn khoảng trống dưới nút thì MenuAnchor đẩy menu lên,
+        // che mất nút tài khoản: giới hạn chiều cao, phần dư cuộn trong menu
+        ValueListenableBuilder(
+          valueListenable: _menuMaxHeight,
+          builder: (context, maxHeight, child) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(child: child),
+          ),
+          child: SizedBox(
+            width: 240,
+            child: DesktopAccountNavigation(
+              location: location,
+              expandedGroups: expandedGroups,
+            ),
           ),
         ),
       ],
       builder: (context, controller, _) => _BarButton(
         tooltip: l10n.accountTitle,
-        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+        onTap: () {
+          if (controller.isOpen) return controller.close();
+          final box = context.findRenderObject() as RenderBox?;
+          if (box != null && box.hasSize) {
+            final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+            // Lệch 6 + đệm menu 2 × 6 + chừa 8 ở đáy màn hình
+            _menuMaxHeight.value = math.max(
+              120,
+              MediaQuery.sizeOf(context).height - bottom - 26,
+            );
+          }
+          controller.open();
+        },
         child: Row(
           children: [
             ProfileAvatar(
