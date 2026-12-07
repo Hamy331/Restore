@@ -221,17 +221,3 @@ class ListingEditOpened extends CreateListingEvent {
   @override
   List<Object?> get props => [id];
 }
-
-class VideoChanged extends CreateListingEvent {
-  const VideoChanged(this.url);
-  final String? url;
-  @override
-  List<Object?> get props => [url];
-}
-
-class VideoUploadChanged extends CreateListingEvent {
-  const VideoUploadChanged(this.uploading);
-  final bool uploading;
-  @override
-  List<Object?> get props => [uploading];
-}

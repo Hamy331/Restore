@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedRequired.
   ///
   /// In en, this message translates to:
-  /// **'Add text or a photo before posting.'**
+  /// **'Add text, a photo or a video before posting.'**
   String get feedRequired;
 
   /// No description provided for @feedDelete.
@@ -3959,7 +3959,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditRate.
   ///
   /// In en, this message translates to:
-  /// **'1 point = 1,000 VND. Bigger packs include bonus points.'**
+  /// **'1 point = 1 VND: top up 20,000 VND to get 20,000 points.'**
   String get creditRate;
 
   /// No description provided for @creditPopular.
@@ -4748,23 +4748,11 @@ abstract class AppLocalizations {
   /// **'Today, once approved'**
   String get displayDaysToday;
 
-  /// No description provided for @displayDaysCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Days on display'**
-  String get displayDaysCount;
-
-  /// No description provided for @displayDaysExtraCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Extra days'**
-  String get displayDaysExtraCount;
-
   /// No description provided for @displayDaysIncluded.
   ///
   /// In en, this message translates to:
-  /// **'Includes {free} free days for this category'**
-  String displayDaysIncluded(int free);
+  /// **'Your plan shows listings for {free} days in every category.'**
+  String displayDaysIncluded(Object free);
 
   /// No description provided for @displayDaysExtraPrice.
   ///
@@ -4777,24 +4765,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free'**
   String get displayDaysNoCharge;
-
-  /// No description provided for @displayDaysPackSave.
-  ///
-  /// In en, this message translates to:
-  /// **'{days}-day pack price, you save {credits} points'**
-  String displayDaysPackSave(int days, int credits);
-
-  /// No description provided for @displayDaysSuggest.
-  ///
-  /// In en, this message translates to:
-  /// **'Get {days} days for {credits} points'**
-  String displayDaysSuggest(int days, int credits);
-
-  /// No description provided for @displayDaysMax.
-  ///
-  /// In en, this message translates to:
-  /// **'This category can be shown for up to {days} days.'**
-  String displayDaysMax(int days);
 
   /// No description provided for @displayDaysPayNote.
   ///
@@ -4811,7 +4781,7 @@ abstract class AppLocalizations {
   /// No description provided for @displayDaysCardHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap to change the start date or add days'**
+  /// **'Tap to schedule the start date'**
   String get displayDaysCardHint;
 
   /// No description provided for @displayDaysScheduled.
@@ -4832,47 +4802,11 @@ abstract class AppLocalizations {
   /// **'Showing until {date}'**
   String extendCurrentEnd(String date);
 
-  /// No description provided for @extendAddable.
-  ///
-  /// In en, this message translates to:
-  /// **'You can add up to {days} more days'**
-  String extendAddable(int days);
-
-  /// No description provided for @extendLimitReached.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing is already at the {days}-day maximum.'**
-  String extendLimitReached(int days);
-
   /// No description provided for @extendChargeNote.
   ///
   /// In en, this message translates to:
   /// **'Points are charged now, no new review needed.'**
   String get extendChargeNote;
-
-  /// No description provided for @autoExtendTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-extend 30 days'**
-  String get autoExtendTitle;
-
-  /// No description provided for @autoExtendBody.
-  ///
-  /// In en, this message translates to:
-  /// **'When less than a day is left, {credits} points are charged if your wallet has enough.'**
-  String autoExtendBody(int credits);
-
-  /// No description provided for @autoExtendOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-extend is on'**
-  String get autoExtendOn;
-
-  /// No description provided for @autoExtendOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-extend is off'**
-  String get autoExtendOff;
 
   /// No description provided for @accExtendedDays.
   ///
@@ -5047,12 +4981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String hubDays(int count);
-
-  /// No description provided for @hubAutoExtend.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-extend'**
-  String get hubAutoExtend;
 
   /// No description provided for @hubDetails.
   ///
@@ -5369,7 +5297,7 @@ abstract class AppLocalizations {
   /// No description provided for @spConfirmCancel.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw'**
+  /// **'Cancel poster'**
   String get spConfirmCancel;
 
   /// No description provided for @spKeep.
@@ -6953,7 +6881,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerWithdraw.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw'**
+  /// **'Cancel'**
   String get offerWithdraw;
 
   /// No description provided for @offerAcceptTitle.
@@ -6977,7 +6905,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerWithdrawTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw your {price} offer?'**
+  /// **'Cancel your {price} offer?'**
   String offerWithdrawTitle(String price);
 
   /// No description provided for @offerStatusRejected.
@@ -6989,7 +6917,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerStatusCancelled.
   ///
   /// In en, this message translates to:
-  /// **'The {price} offer was withdrawn.'**
+  /// **'The {price} offer was cancelled.'**
   String offerStatusCancelled(String price);
 
   /// No description provided for @offerStatusExpired.
@@ -7229,7 +7157,7 @@ abstract class AppLocalizations {
   /// No description provided for @errOfferPending.
   ///
   /// In en, this message translates to:
-  /// **'You already have a pending offer. Withdraw it before sending a new price.'**
+  /// **'You already have a pending offer. Cancel it before sending a new price.'**
   String get errOfferPending;
 
   /// No description provided for @errOfferLimit.
@@ -8224,7 +8152,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalBusinessSeparate.
   ///
   /// In en, this message translates to:
-  /// **'Business plans run separately from Professional.'**
+  /// **'Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.'**
   String get professionalBusinessSeparate;
 
   /// No description provided for @professionalQuoteRetry.
@@ -8244,12 +8172,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extend by {days} days'**
   String spotlightExtendDays(int days);
-
-  /// No description provided for @spotlightProfessionalRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Spotlight requires an active Professional subscription.'**
-  String get spotlightProfessionalRequired;
 
   /// No description provided for @bumpSevenDays.
   ///
@@ -8370,96 +8292,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date}: {views, plural, =1{1 open} other{{views} opens}}'**
   String insOpenDay(String date, int views);
-
-  /// No description provided for @listingVideoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Product video'**
-  String get listingVideoTitle;
-
-  /// No description provided for @listingVideoLimits.
-  ///
-  /// In en, this message translates to:
-  /// **'1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM'**
-  String get listingVideoLimits;
-
-  /// No description provided for @listingVideoCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get listingVideoCancel;
-
-  /// No description provided for @listingVideoRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get listingVideoRetry;
-
-  /// No description provided for @listingVideoProfessional.
-  ///
-  /// In en, this message translates to:
-  /// **'Activate Professional to add video to your listings.'**
-  String get listingVideoProfessional;
-
-  /// No description provided for @listingVideoUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade'**
-  String get listingVideoUpgrade;
-
-  /// No description provided for @listingVideoNetworkError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t reach the server. Check your connection and retry.'**
-  String get listingVideoNetworkError;
-
-  /// No description provided for @listingVideoAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add video'**
-  String get listingVideoAdd;
-
-  /// No description provided for @listingVideoRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove video from listing'**
-  String get listingVideoRemove;
-
-  /// No description provided for @listingVideoPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Play video'**
-  String get listingVideoPlay;
-
-  /// No description provided for @listingVideoPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause video'**
-  String get listingVideoPause;
-
-  /// No description provided for @listingVideoUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not play video. Retry'**
-  String get listingVideoUnavailable;
-
-  /// No description provided for @listingVideoTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'Video must be 100 MB or smaller.'**
-  String get listingVideoTooLarge;
-
-  /// No description provided for @listingVideoTooLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Video must be no longer than 60 seconds.'**
-  String get listingVideoTooLong;
-
-  /// No description provided for @listingVideoUploadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not upload the video. Check the MP4, MOV or WebM file and retry.'**
-  String get listingVideoUploadError;
 
   /// No description provided for @spDisabled.
   ///
@@ -8662,7 +8494,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerResultCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Offer withdrawn'**
+  /// **'Offer cancelled'**
   String get offerResultCancelled;
 
   /// No description provided for @offerResultReviewUntil.
@@ -8788,7 +8620,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalBenefitBadge.
   ///
   /// In en, this message translates to:
-  /// **'\"Professional seller\" badge on listings and your profile'**
+  /// **'Store badge next to your name on listings and your profile'**
   String get professionalBenefitBadge;
 
   /// No description provided for @professionalBenefitCover.
@@ -8968,7 +8800,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerIntro.
   ///
   /// In en, this message translates to:
-  /// **'Partners are Professional sellers who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.'**
+  /// **'Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.'**
   String get partnerIntro;
 
   /// No description provided for @partnerBenefitBadge.
@@ -9046,8 +8878,8 @@ abstract class AppLocalizations {
   /// No description provided for @partnerSuspendedBody.
   ///
   /// In en, this message translates to:
-  /// **'Professional expired, so your Partner badge, policy and posters are hidden. Renew Professional before {date} to restore them; after that you\'ll need to apply again.'**
-  String partnerSuspendedBody(String date);
+  /// **'Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before {date} to restore them; after that you will need to apply again.'**
+  String partnerSuspendedBody(Object date);
 
   /// No description provided for @partnerRejectedBody.
   ///
@@ -9064,7 +8896,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerExpiredBody.
   ///
   /// In en, this message translates to:
-  /// **'Professional lapsed for more than 7 days, so your Partner status ended. Apply again to return.'**
+  /// **'Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.'**
   String get partnerExpiredBody;
 
   /// No description provided for @partnerNeedsProfessionalTitle.
@@ -9202,7 +9034,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerTerms.
   ///
   /// In en, this message translates to:
-  /// **'• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.'**
+  /// **'• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional and a Business plan (Basic or higher) active; after 14 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.'**
   String get partnerTerms;
 
   /// No description provided for @partnerAgree.
@@ -9292,7 +9124,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerBadgeVerifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'The seller confirmed their phone number with a one-time code.'**
+  /// **'The seller confirmed their information.'**
   String get sellerBadgeVerifiedBody;
 
   /// No description provided for @sellerBadgeProfessionalBody.
@@ -9739,47 +9571,11 @@ abstract class AppLocalizations {
   /// **'Drafts'**
   String get plansRowDrafts;
 
-  /// No description provided for @plansRowExtraListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Extra listing discount'**
-  String get plansRowExtraListing;
-
-  /// No description provided for @plansRowBump.
-  ///
-  /// In en, this message translates to:
-  /// **'Bump discount'**
-  String get plansRowBump;
-
-  /// No description provided for @plansRowSpotlight.
-  ///
-  /// In en, this message translates to:
-  /// **'Spotlight discount'**
-  String get plansRowSpotlight;
-
-  /// No description provided for @plansRowSpotlightNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs active Professional'**
-  String get plansRowSpotlightNote;
-
   /// No description provided for @plansRowDisplayDays.
   ///
   /// In en, this message translates to:
   /// **'Listing display days'**
   String get plansRowDisplayDays;
-
-  /// No description provided for @plansDisplayStandard.
-  ///
-  /// In en, this message translates to:
-  /// **'Standard'**
-  String get plansDisplayStandard;
-
-  /// No description provided for @plansRowExtend.
-  ///
-  /// In en, this message translates to:
-  /// **'Display extension discount'**
-  String get plansRowExtend;
 
   /// No description provided for @plansRowPriceMonth.
   ///
@@ -10564,7 +10360,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalPerkReachBody.
   ///
   /// In en, this message translates to:
-  /// **'Post to Feeds, add videos to your listings and run Spotlight on featured listings.'**
+  /// **'Post 3 Feed posts a day (photo or video) instead of 1.'**
   String get professionalPerkReachBody;
 
   /// No description provided for @professionalPerkPartnerTitle.
@@ -10576,7 +10372,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalPerkPartnerBody.
   ///
   /// In en, this message translates to:
-  /// **'Send your business licence and tax code to apply as a Partner.'**
+  /// **'Buy a Business plan (Basic or higher), then send your business licence and tax code to apply as a Partner.'**
   String get professionalPerkPartnerBody;
 
   /// No description provided for @professionalPriceLine.
@@ -12450,6 +12246,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your address is not shown on your public profile or your listings.'**
   String get editProfileAddressPrivacyNote;
+
+  /// No description provided for @feedVideoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add video'**
+  String get feedVideoAdd;
+
+  /// No description provided for @feedVideoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove video'**
+  String get feedVideoRemove;
+
+  /// No description provided for @feedVideoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get feedVideoPlay;
+
+  /// No description provided for @feedVideoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get feedVideoPause;
+
+  /// No description provided for @feedVideoMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get feedVideoMute;
+
+  /// No description provided for @feedVideoUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get feedVideoUnmute;
+
+  /// No description provided for @feedMediaLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} photos or videos per post.'**
+  String feedMediaLimit(int count);
+
+  /// No description provided for @feedVideoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play video. Retry'**
+  String get feedVideoUnavailable;
+
+  /// No description provided for @feedVideoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be 100 MB or smaller.'**
+  String get feedVideoTooLarge;
+
+  /// No description provided for @feedVideoTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Video must be no longer than 60 seconds.'**
+  String get feedVideoTooLong;
+
+  /// No description provided for @feedVideoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the video. Check the MP4, MOV or WebM file and retry.'**
+  String get feedVideoUploadError;
+
+  /// No description provided for @feedVideoNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your connection and retry.'**
+  String get feedVideoNetworkError;
+
+  /// No description provided for @feedVideoPickError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pick the video. Please try again.'**
+  String get feedVideoPickError;
+
+  /// No description provided for @feedVideoSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected video'**
+  String get feedVideoSelected;
+
+  /// No description provided for @feedVideoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 60 seconds, 100 MB · MP4, MOV, WebM'**
+  String get feedVideoLimits;
+
+  /// No description provided for @feedDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve posted {count} posts today. Come back tomorrow.'**
+  String feedDailyLimit(int count);
+
+  /// No description provided for @displayDaysExtendLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Need more time? Extend by 15 or 30 days from My listings, as often as you like.'**
+  String get displayDaysExtendLater;
+
+  /// No description provided for @displayDaysPlanDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% Business plan discount applied'**
+  String displayDaysPlanDiscount(int percent);
+
+  /// No description provided for @extendUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This category has no extension price yet. Please try again later.'**
+  String get extendUnavailable;
+
+  /// No description provided for @partnerNeedBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'An active paid Business plan (Basic or higher)'**
+  String get partnerNeedBusiness;
+
+  /// No description provided for @partnerNeedBusinessMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have an active paid Business plan'**
+  String get partnerNeedBusinessMissing;
+
+  /// No description provided for @plansRowServiceDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on extra listings, bumps, extra display days and Spotlight'**
+  String get plansRowServiceDiscount;
+
+  /// No description provided for @accTabExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED ({count})'**
+  String accTabExpired(int count);
+
+  /// No description provided for @accTabDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFTS ({count})'**
+  String accTabDraft(int count);
+
+  /// No description provided for @accEmptyExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'No expired listings'**
+  String get accEmptyExpired;
+
+  /// No description provided for @accEmptyDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts yet'**
+  String get accEmptyDraft;
+
+  /// No description provided for @accContinueDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue editing'**
+  String get accContinueDraft;
 }
 
 class _AppLocalizationsDelegate

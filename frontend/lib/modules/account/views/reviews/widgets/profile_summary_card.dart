@@ -124,38 +124,53 @@ class _Front extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: name),
-                    if (p.phoneVerified)
-                      const WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 6),
-                          child: Icon(
-                            AppIcons.verified,
-                            size: 20,
-                            color: AppColors.success,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: name),
+                        // Professional / Đối tác chỉ mang dấu cửa hàng, dấu tích
+                        // xanh dành cho người bán chưa có gói
+                        if (p.phoneVerified &&
+                            !(s.isProfessional || s.isPartner))
+                          const WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 6),
+                              child: Icon(
+                                AppIcons.verified,
+                                size: 20,
+                                color: AppColors.success,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    if (s.isProfessional || s.isPartner)
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: SellerBadge(
-                            isProfessional: s.isProfessional,
-                            isPartner: s.isPartner,
+                        if (s.isProfessional || s.isPartner)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: SellerBadge(
+                                isProfessional: s.isProfessional,
+                                isPartner: s.isPartner,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  // Dòng 2: chip Đối tác
+                  if (s.isPartner) ...[
+                    const SizedBox(height: 4),
+                    const ListingPartnerBadge(key: ValueKey('partner-badge')),
                   ],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                ],
               ),
             ),
           ],

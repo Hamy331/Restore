@@ -240,7 +240,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLanguageError => 'Không lưu được lựa chọn ngôn ngữ.';
 
   @override
-  String get feedRequired => 'Thêm nội dung hoặc ảnh trước khi đăng.';
+  String get feedRequired => 'Thêm nội dung, ảnh hoặc video trước khi đăng.';
 
   @override
   String get feedDelete => 'Xóa bài viết';
@@ -2183,7 +2183,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditTopupTitle => 'Chọn gói nạp';
 
   @override
-  String get creditRate => '1 xu = 1.000 đ. Gói lớn được tặng thêm xu.';
+  String get creditRate => '1 xu = 1 đ: nạp 20.000 đ được 20.000 xu.';
 
   @override
   String get creditPopular => 'Phổ biến';
@@ -2359,12 +2359,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingPayTitle(int credits) {
-    return 'Đăng tin này với $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Đăng tin này với $creditsString xu';
   }
 
   @override
   String postingPayBalance(int available) {
-    return 'Ví của bạn: $available xu';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+
+    return 'Ví của bạn: $availableString xu';
   }
 
   @override
@@ -2373,17 +2381,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingPayMissing(int missing) {
-    return 'Bạn cần nạp thêm $missing xu.';
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Bạn cần nạp thêm $missingString xu.';
   }
 
   @override
   String postingPayContinue(int credits) {
-    return 'Tiếp tục · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Tiếp tục · $creditsString xu';
   }
 
   @override
   String postingPayPublish(int credits) {
-    return 'Đăng · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Đăng · $creditsString xu';
   }
 
   @override
@@ -2394,7 +2414,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingQuotaPaidHint(int credits) {
-    return 'Hết lượt? Đăng thêm bằng xu, từ $credits xu một tin.';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Hết lượt? Đăng thêm bằng xu, từ $creditsString xu một tin.';
   }
 
   @override
@@ -2408,12 +2432,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String accExtendPay(int credits) {
-    return 'Gia hạn · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Gia hạn · $creditsString xu';
   }
 
   @override
   String postingPayReactivate(int credits) {
-    return 'Kích hoạt · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Kích hoạt · $creditsString xu';
   }
 
   @override
@@ -2463,7 +2495,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String postingPayReactivateTitle(int credits) {
-    return 'Hiện lại tin này với $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Hiện lại tin này với $creditsString xu';
   }
 
   @override
@@ -2481,7 +2517,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String boostPayNote(int credits) {
-    return 'Giá $credits xu, trừ ngay khi đẩy.';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Giá $creditsString xu, trừ ngay khi đẩy.';
   }
 
   @override
@@ -2494,7 +2534,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String boostPay(int credits) {
-    return 'Đẩy tin · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Đẩy tin · $creditsString xu';
   }
 
   @override
@@ -2555,12 +2599,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String plansCredits(int count) {
-    return '$count xu';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString xu';
   }
 
   @override
   String plansPay(int amount) {
-    return 'Thanh toán $amount xu';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Thanh toán $amountString xu';
   }
 
   @override
@@ -2596,7 +2648,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String featurePay(int credits) {
-    return 'Mua · $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Mua · $creditsString xu';
   }
 
   @override
@@ -2665,38 +2721,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayDaysToday => 'Hôm nay, khi tin được duyệt';
 
   @override
-  String get displayDaysCount => 'Số ngày hiển thị';
-
-  @override
-  String get displayDaysExtraCount => 'Số ngày thêm';
-
-  @override
-  String displayDaysIncluded(int free) {
-    return 'Gồm $free ngày miễn phí của chuyên mục';
+  String displayDaysIncluded(Object free) {
+    return 'Gói của bạn hiển thị tin $free ngày, mọi chuyên mục.';
   }
 
   @override
   String displayDaysExtraPrice(int days, int credits) {
-    return 'Thêm $days ngày: $credits xu';
+    final intl.NumberFormat creditsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String creditsString = creditsNumberFormat.format(credits);
+
+    return 'Thêm $days ngày: $creditsString xu';
   }
 
   @override
   String get displayDaysNoCharge => 'Miễn phí';
-
-  @override
-  String displayDaysPackSave(int days, int credits) {
-    return 'Giá theo mốc $days ngày, tiết kiệm $credits xu';
-  }
-
-  @override
-  String displayDaysSuggest(int days, int credits) {
-    return 'Lấy $days ngày chỉ $credits xu';
-  }
-
-  @override
-  String displayDaysMax(int days) {
-    return 'Chuyên mục này hiển thị tối đa $days ngày.';
-  }
 
   @override
   String get displayDaysPayNote =>
@@ -2706,7 +2745,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayDaysDone => 'Xong';
 
   @override
-  String get displayDaysCardHint => 'Chạm để đổi ngày bắt đầu hoặc thêm ngày';
+  String get displayDaysCardHint => 'Chạm để hẹn ngày bắt đầu';
 
   @override
   String displayDaysScheduled(String date) {
@@ -2724,31 +2763,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String extendAddable(int days) {
-    return 'Thêm được tối đa $days ngày nữa';
-  }
-
-  @override
-  String extendLimitReached(int days) {
-    return 'Tin đã hiển thị tối đa $days ngày, chưa gia hạn thêm được.';
-  }
-
-  @override
   String get extendChargeNote => 'Xu bị trừ ngay, không cần duyệt lại.';
-
-  @override
-  String get autoExtendTitle => 'Tự gia hạn 30 ngày';
-
-  @override
-  String autoExtendBody(int credits) {
-    return 'Khi tin còn dưới 1 ngày, tự trừ $credits xu nếu ví đủ.';
-  }
-
-  @override
-  String get autoExtendOn => 'Đã bật tự gia hạn';
-
-  @override
-  String get autoExtendOff => 'Đã tắt tự gia hạn';
 
   @override
   String accExtendedDays(int days) {
@@ -2763,7 +2778,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String displayDaysShortBody(int missing) {
-    return 'Ví còn thiếu $missing xu để hiển thị thêm ngày. Bạn có thể nạp xu, hoặc đăng với số ngày miễn phí.';
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Ví còn thiếu $missingString xu để hiển thị thêm ngày. Bạn có thể nạp xu, hoặc đăng với số ngày miễn phí.';
   }
 
   @override
@@ -2810,7 +2829,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String promoBalanceAfter(int left) {
-    return 'Ví còn $left xu sau khi trả.';
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Ví còn $leftString xu sau khi trả.';
   }
 
   @override
@@ -2865,9 +2889,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String hubDays(int count) {
     return '$count ngày';
   }
-
-  @override
-  String get hubAutoExtend => 'Tự gia hạn';
 
   @override
   String get hubDetails => 'Chi tiết';
@@ -2991,7 +3012,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spDates(String start, String end, int days, int price) {
-    return '$start – $end · $days ngày · $price xu';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$start – $end · $daysString ngày · $priceString xu';
   }
 
   @override
@@ -3044,7 +3073,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spCancelBody(int price) {
-    return 'Poster chưa chạy nên bạn được hoàn đủ $price xu và nhả chỗ trang chủ.';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Poster chưa chạy nên bạn được hoàn đủ $priceString xu và nhả chỗ trang chủ.';
   }
 
   @override
@@ -3500,12 +3533,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifTopupSuccessBody(int amount) {
-    return 'Bạn đã nhận $amount Xu.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Bạn đã nhận $amountString Xu.';
   }
 
   @override
   String notifTopupSuccessBonusBody(int amount, int bonus) {
-    return 'Bạn đã nhận $amount Xu (tặng thêm $bonus Xu).';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+    final intl.NumberFormat bonusNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bonusString = bonusNumberFormat.format(bonus);
+
+    return 'Bạn đã nhận $amountString Xu (tặng thêm $bonusString Xu).';
   }
 
   @override
@@ -3521,7 +3565,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifRefundBody(int amount) {
-    return '$amount Xu đã được hoàn vào ví.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString Xu đã được hoàn vào ví.';
   }
 
   @override
@@ -3529,7 +3577,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifBonusExpiringBody(int amount, int days) {
-    return '$amount Xu tặng sẽ hết hạn sau $days ngày.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return '$amountString Xu tặng sẽ hết hạn sau $days ngày.';
   }
 
   @override
@@ -3585,7 +3637,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifAutoExtendedBody(String title, int days, int amount) {
-    return 'Tin \"$title\" được gia hạn thêm $days ngày, trừ $amount Xu.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Tin \"$title\" được gia hạn thêm $days ngày, trừ $amountString Xu.';
   }
 
   @override
@@ -3614,7 +3670,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String notifRefundIncluded(int amount) {
-    return 'Đã hoàn $amount Xu vào ví.';
+    final intl.NumberFormat amountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String amountString = amountNumberFormat.format(amount);
+
+    return 'Đã hoàn $amountString Xu vào ví.';
   }
 
   @override
@@ -4006,7 +4066,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offerReject => 'Từ chối';
 
   @override
-  String get offerWithdraw => 'Thu hồi';
+  String get offerWithdraw => 'Hủy';
 
   @override
   String offerAcceptTitle(String price) {
@@ -4024,7 +4084,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String offerWithdrawTitle(String price) {
-    return 'Thu hồi đề nghị $price?';
+    return 'Hủy đề nghị $price?';
   }
 
   @override
@@ -4034,7 +4094,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String offerStatusCancelled(String price) {
-    return 'Đã thu hồi đề nghị $price.';
+    return 'Đã hủy đề nghị $price.';
   }
 
   @override
@@ -4165,7 +4225,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errOfferPending =>
-      'Bạn đã có đề nghị đang chờ. Thu hồi đề nghị đó trước khi gửi giá mới.';
+      'Bạn đã có đề nghị đang chờ. Hủy đề nghị đó trước khi gửi giá mới.';
 
   @override
   String get errOfferLimit =>
@@ -4743,7 +4803,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalBusinessSeparate =>
-      'Gói Business có thời hạn riêng với tài khoản chuyên nghiệp.';
+      'Gói Business có thời hạn riêng với tài khoản chuyên nghiệp. Người bán chuyên nghiệp được giảm 7% khi mua gói Business, Đối tác được giảm 10%.';
 
   @override
   String get professionalQuoteRetry => 'Tải lại báo giá';
@@ -4757,10 +4817,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String spotlightExtendDays(int days) {
     return 'Gia hạn thêm $days ngày';
   }
-
-  @override
-  String get spotlightProfessionalRequired =>
-      'Spotlight dành cho tài khoản chuyên nghiệp còn hạn.';
 
   @override
   String get bumpSevenDays => 'Bump 7 ngày';
@@ -4839,55 +4895,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String insOpenDay(String date, int views) {
     return '$date: $views lượt mở';
   }
-
-  @override
-  String get listingVideoTitle => 'Video sản phẩm';
-
-  @override
-  String get listingVideoLimits =>
-      '1 video/tin · tối đa 60 giây, 100 MB · MP4, MOV, WebM';
-
-  @override
-  String get listingVideoCancel => 'Huỷ';
-
-  @override
-  String get listingVideoRetry => 'Thử lại';
-
-  @override
-  String get listingVideoProfessional =>
-      'Chuyển sang tài khoản chuyên nghiệp để thêm video vào tin đăng.';
-
-  @override
-  String get listingVideoUpgrade => 'Nâng cấp';
-
-  @override
-  String get listingVideoNetworkError =>
-      'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
-
-  @override
-  String get listingVideoAdd => 'Thêm video';
-
-  @override
-  String get listingVideoRemove => 'Xoá video khỏi tin';
-
-  @override
-  String get listingVideoPlay => 'Phát video';
-
-  @override
-  String get listingVideoPause => 'Tạm dừng video';
-
-  @override
-  String get listingVideoUnavailable => 'Không phát được video. Thử lại';
-
-  @override
-  String get listingVideoTooLarge => 'Video tối đa 100 MB.';
-
-  @override
-  String get listingVideoTooLong => 'Video phải có thời lượng tối đa 60 giây.';
-
-  @override
-  String get listingVideoUploadError =>
-      'Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.';
 
   @override
   String get spDisabled =>
@@ -5012,7 +5019,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offerResultRejected => 'Đã từ chối đề nghị';
 
   @override
-  String get offerResultCancelled => 'Đã thu hồi đề nghị';
+  String get offerResultCancelled => 'Đã hủy đề nghị';
 
   @override
   String offerResultReviewUntil(String date) {
@@ -5093,7 +5100,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalBenefitBadge =>
-      'Nhãn \"Người bán chuyên nghiệp\" trên tin và trang cá nhân';
+      'Huy hiệu cửa hàng cạnh tên trên tin và trang cá nhân';
 
   @override
   String get professionalBenefitCover => 'Ảnh bìa trên trang cá nhân';
@@ -5138,7 +5145,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spRefunded(int price) {
-    return 'Đã hủy poster và hoàn $price xu';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Đã hủy poster và hoàn $priceString xu';
   }
 
   @override
@@ -5149,7 +5160,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spPackagePrice(int days, int price) {
-    return '$days ngày · $price xu';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '$daysString ngày · $priceString xu';
   }
 
   @override
@@ -5177,7 +5196,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spSubmitPaid(int price) {
-    return 'Gửi duyệt · $price xu';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Gửi duyệt · $priceString xu';
   }
 
   @override
@@ -5204,7 +5227,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerIntro =>
-      'Đối tác RoundStore là tài khoản chuyên nghiệp đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
+      'Đối tác RoundStore là tài khoản chuyên nghiệp có gói Business (Basic trở lên), đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
 
   @override
   String get partnerBenefitBadge =>
@@ -5250,8 +5273,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String partnerSuspendedBody(String date) {
-    return 'Tài khoản chuyên nghiệp đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn tài khoản chuyên nghiệp trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
+  String partnerSuspendedBody(Object date) {
+    return 'Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
   }
 
   @override
@@ -5264,7 +5287,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerExpiredBody =>
-      'Tài khoản chuyên nghiệp hết hạn quá 7 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
+      'Tài khoản chuyên nghiệp hoặc gói Business hết hạn quá 14 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
 
   @override
   String get partnerNeedsProfessionalTitle => 'Cần tài khoản chuyên nghiệp';
@@ -5343,7 +5366,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerTerms =>
-      '• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành, đổi trả đúng chính sách đã chọn.\n• Phối hợp với RoundStore khi người mua khiếu nại.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ tài khoản chuyên nghiệp còn hạn; quá 7 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.';
+      '• Thông tin và giấy phép kinh doanh là thật, còn hiệu lực.\n• Bảo hành, đổi trả đúng chính sách đã chọn.\n• Phối hợp với RoundStore khi người mua khiếu nại.\n• Không bán hàng giả, hàng nhái, hàng cấm.\n• Giữ tài khoản chuyên nghiệp và gói Business (Basic trở lên) còn hạn; quá 14 ngày phải gửi lại hồ sơ.\n• RoundStore có thể thu hồi tư cách Đối tác nếu vi phạm.';
 
   @override
   String get partnerAgree => 'Tôi đồng ý các cam kết Đối tác RoundStore';
@@ -5392,8 +5415,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sellerBadgeVerifiedTitle => 'Đã xác minh';
 
   @override
-  String get sellerBadgeVerifiedBody =>
-      'Người bán đã xác minh số điện thoại bằng mã OTP.';
+  String get sellerBadgeVerifiedBody => 'Người bán đã xác nhận thông tin.';
 
   @override
   String get sellerBadgeProfessionalBody =>
@@ -5655,25 +5677,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansRowDrafts => 'Số tin nháp';
 
   @override
-  String get plansRowExtraListing => 'Giảm giá đăng thêm tin';
-
-  @override
-  String get plansRowBump => 'Giảm giá Bump';
-
-  @override
-  String get plansRowSpotlight => 'Giảm giá Spotlight';
-
-  @override
-  String get plansRowSpotlightNote => 'Cần tài khoản chuyên nghiệp còn hạn';
-
-  @override
   String get plansRowDisplayDays => 'Số ngày hiển thị tin';
-
-  @override
-  String get plansDisplayStandard => 'Tiêu chuẩn';
-
-  @override
-  String get plansRowExtend => 'Giảm giá gia hạn hiển thị';
 
   @override
   String get plansRowPriceMonth => 'Giá theo tháng';
@@ -6121,14 +6125,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalPerkReachBody =>
-      'Đăng bài lên Bảng tin, thêm video vào tin đăng và chạy Spotlight cho tin nổi bật.';
+      'Đăng 3 bài Bảng tin mỗi ngày (ảnh hoặc video) thay vì 1 bài.';
 
   @override
   String get professionalPerkPartnerTitle => 'Mở đường lên Đối tác RoundStore';
 
   @override
   String get professionalPerkPartnerBody =>
-      'Gửi giấy phép kinh doanh và mã số thuế để được duyệt làm Đối tác.';
+      'Mua gói Business (Basic trở lên), gửi giấy phép kinh doanh và mã số thuế để được duyệt làm Đối tác.';
 
   @override
   String professionalPriceLine(String price, int min) {
@@ -6167,17 +6171,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String professionalTopUp(int count) {
-    return 'Nạp $count xu';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Nạp $countString xu';
   }
 
   @override
   String professionalWalletEnough(int available, int left) {
-    return 'Ví của bạn: $available xu · còn $left xu sau khi trả';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Ví của bạn: $availableString xu · còn $leftString xu sau khi trả';
   }
 
   @override
   String professionalWalletShort(int available, int missing) {
-    return 'Ví của bạn: $available xu · cần nạp thêm $missing xu';
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Ví của bạn: $availableString xu · cần nạp thêm $missingString xu';
   }
 
   @override
@@ -7180,4 +7203,102 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get editProfileAddressPrivacyNote =>
       'Địa chỉ này không hiện trên hồ sơ công khai hay tin đăng của bạn.';
+
+  @override
+  String get feedVideoAdd => 'Thêm video';
+
+  @override
+  String get feedVideoRemove => 'Bỏ video';
+
+  @override
+  String get feedVideoPlay => 'Phát video';
+
+  @override
+  String get feedVideoPause => 'Tạm dừng video';
+
+  @override
+  String get feedVideoMute => 'Tắt tiếng';
+
+  @override
+  String get feedVideoUnmute => 'Bật tiếng';
+
+  @override
+  String feedMediaLimit(int count) {
+    return 'Mỗi bài tối đa $count ảnh hoặc video.';
+  }
+
+  @override
+  String get feedVideoUnavailable => 'Không phát được video. Thử lại';
+
+  @override
+  String get feedVideoTooLarge => 'Video tối đa 100 MB.';
+
+  @override
+  String get feedVideoTooLong => 'Video phải có thời lượng tối đa 60 giây.';
+
+  @override
+  String get feedVideoUploadError =>
+      'Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.';
+
+  @override
+  String get feedVideoNetworkError =>
+      'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.';
+
+  @override
+  String get feedVideoPickError => 'Không chọn được video. Vui lòng thử lại.';
+
+  @override
+  String get feedVideoSelected => 'Video đã chọn';
+
+  @override
+  String get feedVideoLimits => 'Tối đa 60 giây, 100 MB · MP4, MOV, WebM';
+
+  @override
+  String feedDailyLimit(int count) {
+    return 'Hôm nay bạn đã đăng đủ $count bài. Quay lại vào ngày mai nhé.';
+  }
+
+  @override
+  String get displayDaysExtendLater =>
+      'Cần thêm thời gian? Gia hạn 15 hoặc 30 ngày trong Quản lý tin, không giới hạn số lần.';
+
+  @override
+  String displayDaysPlanDiscount(int percent) {
+    return 'Đã giảm $percent% theo gói Business';
+  }
+
+  @override
+  String get extendUnavailable =>
+      'Chuyên mục này chưa có giá gia hạn. Vui lòng thử lại sau.';
+
+  @override
+  String get partnerNeedBusiness =>
+      'Gói Business trả phí (Basic trở lên) còn hạn';
+
+  @override
+  String get partnerNeedBusinessMissing =>
+      'Bạn chưa có gói Business trả phí còn hạn';
+
+  @override
+  String get plansRowServiceDiscount =>
+      'Giảm giá đăng thêm tin, đẩy tin, thêm ngày hiển thị, Spotlight';
+
+  @override
+  String accTabExpired(int count) {
+    return 'HẾT HẠN ($count)';
+  }
+
+  @override
+  String accTabDraft(int count) {
+    return 'NHÁP ($count)';
+  }
+
+  @override
+  String get accEmptyExpired => 'Chưa có tin hết hạn';
+
+  @override
+  String get accEmptyDraft => 'Chưa có tin nháp';
+
+  @override
+  String get accContinueDraft => 'Soạn tiếp';
 }

@@ -23,7 +23,6 @@ export async function findStorefront(id: string, viewerId: string) {
       select: {
         ...profileSelect,
         followers: { where: { followerId: viewerId }, select: { followerId: true } },
-        storeSubscription: { select: { startsAt: true, endsAt: true, package: { select: { tier: true } } } },
         coverUrl: true,
         ...sellerBadgeSelect,
       },

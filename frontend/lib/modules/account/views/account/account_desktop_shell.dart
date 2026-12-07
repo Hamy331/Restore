@@ -77,7 +77,6 @@ List<(String, List<_Item>)> _menuGroups(
     (
       l.accDesktopSelling,
       [
-        _Item(AppIcons.saveDraft, l.draftsTitle, '/create-listing/drafts'),
         _Item(
           AppIcons.listings,
           l.accTransactions,

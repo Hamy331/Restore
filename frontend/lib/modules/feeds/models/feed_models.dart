@@ -10,6 +10,7 @@ class FeedUser extends Equatable {
     this.isProfessional = false,
     this.isPartner = false,
     this.isAdmin = false,
+    this.feedDailyLimit,
   });
   FeedUser.fromJson(Map<String, dynamic> j)
     : id = '${j['id'] ?? ''}',
@@ -18,7 +19,8 @@ class FeedUser extends Equatable {
       canPost = j['canPost'] == true,
       isProfessional = j['isProfessional'] == true,
       isPartner = j['isPartner'] == true,
-      isAdmin = j['isAdmin'] == true;
+      isAdmin = j['isAdmin'] == true,
+      feedDailyLimit = (j['feedDailyLimit'] as num?)?.toInt();
   final String id, name;
   final String? avatarUrl;
 
@@ -27,8 +29,11 @@ class FeedUser extends Equatable {
   /// Tác giả là admin RoundStore (nhãn "Admin RoundStore" trên bài)
   final bool isAdmin;
 
-  /// Người bán Professional và admin mới đăng bài; người khác chỉ xem, thả tim, bình luận
+  /// Mọi tài khoản đã đăng nhập đăng được bài (ảnh hoặc video)
   final bool canPost;
+
+  /// Số bài được đăng mỗi ngày: Cá nhân 1, Professional / Đối tác 3; null = không giới hạn (admin)
+  final int? feedDailyLimit;
 
   @override
   List<Object?> get props => [
@@ -39,6 +44,7 @@ class FeedUser extends Equatable {
     isProfessional,
     isPartner,
     isAdmin,
+    feedDailyLimit,
   ];
 }
 
@@ -93,13 +99,67 @@ class FeedComment extends Equatable {
   ];
 }
 
+enum FeedMediaType { image, video }
+
+/// Một ảnh / video của bài viết. Ảnh: [url] đã ghép địa chỉ máy chủ để hiện
+/// ngay; video: đường dẫn API, trình phát tự ghép.
+class FeedMedia extends Equatable {
+  const FeedMedia.image(this.url) : type = FeedMediaType.image, poster = null;
+  const FeedMedia.video(this.url, {this.poster}) : type = FeedMediaType.video;
+  final FeedMediaType type;
+  final String url;
+
+  /// Ảnh bìa của video (khung hình đầu, máy chủ tạo khi lưu trên CDN; đã ghép
+  /// máy chủ). null thì trình phát tự lấy khung hình đầu từ video.
+  final String? poster;
+
+  bool get isVideo => type == FeedMediaType.video;
+
+  /// Đọc { type: IMAGE | VIDEO, url, posterUrl? } từ API; kiểu lạ thì bỏ qua
+  static FeedMedia? fromJson(Object? json) {
+    if (json is! Map || json['url'] is! String) return null;
+    final url = json['url'] as String;
+    return switch (json['type']) {
+      'IMAGE' => FeedMedia.image(resolveMediaUrl(url) ?? url),
+      'VIDEO' => FeedMedia.video(
+        url,
+        poster: resolveMediaUrl(json['posterUrl'] as String?),
+      ),
+      _ => null,
+    };
+  }
+
+  /// Body gửi lên khi đăng bài ([url] là đường dẫn vừa tải lên, chưa ghép máy
+  /// chủ). Không gửi ảnh bìa: máy chủ từ chối trường lạ.
+  Map<String, String> toJson() => {
+    'type': isVideo ? 'VIDEO' : 'IMAGE',
+    'url': url,
+  };
+
+  @override
+  List<Object?> get props => [type, url, poster];
+}
+
+/// media của bài; máy chủ cũ chỉ trả imageUrl / videoUrl thì dựng từ đó
+List<FeedMedia> _postMedia(Map<String, dynamic> j) {
+  if (j['media'] is List) {
+    return [for (final item in j['media'] as List) ?FeedMedia.fromJson(item)];
+  }
+  final image = resolveMediaUrl(j['imageUrl'] as String?);
+  final video = j['videoUrl'] as String?;
+  return [
+    ?(image == null ? null : FeedMedia.image(image)),
+    ?(video == null ? null : FeedMedia.video(video)),
+  ];
+}
+
 class FeedPost extends Equatable {
   const FeedPost({
     required this.id,
     required this.author,
     required this.text,
     required this.createdAt,
-    this.image,
+    this.media = const [],
     this.isMine = false,
     this.likes = 0,
     this.liked = false,
@@ -111,7 +171,7 @@ class FeedPost extends Equatable {
       author = FeedUser.fromJson(Map<String, dynamic>.from(j['author'])),
       text = j['text'] ?? '',
       createdAt = DateTime.parse('${j['createdAt']}'),
-      image = resolveMediaUrl(j['imageUrl'] as String?),
+      media = _postMedia(j),
       likes = (j['likeCount'] as num?)?.toInt() ?? 0,
       liked = j['likedByMe'] == true,
       isMine = j['isMine'] == true,
@@ -120,8 +180,16 @@ class FeedPost extends Equatable {
   final String id, text;
   final FeedUser author;
   final DateTime createdAt;
-  final String? image;
+
+  /// Ảnh / video của bài theo thứ tự hiển thị (tối đa [maxMedia])
+  final List<FeedMedia> media;
   final bool isMine, liked, following;
+
+  /// Số ảnh / video tối đa của một bài (giống backend)
+  static const maxMedia = 10;
+
+  /// Ảnh đầu tiên (VD nội dung báo cáo bài chỉ có ảnh)
+  String? get image => media.where((item) => !item.isVideo).firstOrNull?.url;
   final int likes, commentCount;
 
   String get authorId => author.id;
@@ -136,7 +204,7 @@ class FeedPost extends Equatable {
     author: author,
     text: text,
     createdAt: createdAt,
-    image: image,
+    media: media,
     isMine: isMine,
     likes: likes ?? this.likes,
     liked: liked ?? this.liked,
@@ -150,7 +218,7 @@ class FeedPost extends Equatable {
     author,
     text,
     createdAt,
-    image,
+    media,
     isMine,
     likes,
     liked,

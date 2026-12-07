@@ -104,7 +104,7 @@ void main() {
       ),
     );
     for (final label in [
-      'Tin nháp',
+      'Lịch sử giao dịch',
       'Quảng bá tin',
       'Xu RoundStore',
       'Tin đã lưu',
@@ -123,17 +123,17 @@ void main() {
     expect(during, lessThan(before));
     expect(during, greaterThan(after));
     expect(menuText(sidebar, 'Xu RoundStore'), findsNothing);
-    expect(menuText(sidebar, 'Tin nháp'), findsOneWidget);
+    expect(menuText(sidebar, 'Lịch sử giao dịch'), findsOneWidget);
 
     await tester.tap(find.text('Mở menu'));
     await tester.pumpAndSettle();
-    expect(menuText(dropdown, 'Tin nháp'), findsOneWidget);
+    expect(menuText(dropdown, 'Lịch sử giao dịch'), findsOneWidget);
     expect(menuText(dropdown, 'Xu RoundStore'), findsOneWidget);
 
     await tester.tap(menuText(dropdown, 'Bán hàng'));
     await tester.pumpAndSettle();
-    expect(menuText(sidebar, 'Tin nháp'), findsOneWidget);
-    expect(menuText(dropdown, 'Tin nháp'), findsNothing);
+    expect(menuText(sidebar, 'Lịch sử giao dịch'), findsOneWidget);
+    expect(menuText(dropdown, 'Lịch sử giao dịch'), findsNothing);
     expect(menuText(dropdown, 'Xu RoundStore'), findsOneWidget);
   });
 
@@ -198,9 +198,13 @@ void main() {
     await tester.tap(find.text('Ẩn tin').first);
     await tester.pumpAndSettle();
     expect(find.text('ĐANG HIỂN THỊ (2)'), findsOneWidget);
+    await tester.ensureVisible(find.text('ĐÃ ẨN (1)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ĐÃ ẨN (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Máy ảnh Fujifilm X-T20 kèm kit'), findsOneWidget);
+    await tester.ensureVisible(find.text('CHỜ DUYỆT (0)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('CHỜ DUYỆT (0)'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa có tin chờ duyệt'), findsOneWidget);

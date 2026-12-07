@@ -200,7 +200,6 @@ class BoostListingMobileView extends StatelessWidget {
                       loading: state.busyKind == PromotionKind.featured,
                       selectedPackageId: state.selectedPackageId,
                       onSelect: cubit.selectPackage,
-                      onProfessionalReturn: cubit.refresh,
                       onBuy: () => _feature(context, promotion),
                     ),
                   ],

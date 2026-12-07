@@ -31,11 +31,11 @@ export function updateProfessionalConfig(actorId: string, data: ProfessionalConf
   });
 }
 
-/* ---------- Giá dịch vụ, nhóm ngành, thời hạn hiển thị ---------- */
+/* ---------- Giá dịch vụ, nhóm ngành ---------- */
 
 /**
  * Bảng giá: { groups [{ id, name, sortOrder }], prices [{ service, pricingGroupId, price, active, updatedAt }],
- *   categories [{ id, name, active, pricingGroupId, displayDays, maxDisplayDays }] }
+ *   categories [{ id, name, active, pricingGroupId }] }
  */
 export async function getPricing() {
   const [groups, prices, categories] = await Promise.all([
@@ -43,7 +43,7 @@ export async function getPricing() {
     prisma.servicePrice.findMany({ orderBy: [{ service: 'asc' }, { pricingGroupId: 'asc' }] }),
     prisma.category.findMany({
       orderBy: [{ active: 'desc' }, { name: 'asc' }],
-      select: { id: true, name: true, active: true, pricingGroupId: true, displayDays: true, maxDisplayDays: true },
+      select: { id: true, name: true, active: true, pricingGroupId: true },
     }),
   ]);
   return { groups, prices, categories };
@@ -74,17 +74,17 @@ export function updateServicePrices(actorId: string, { prices }: ServicePricesIn
   });
 }
 
-/** Đổi nhóm ngành và thời hạn hiển thị của chuyên mục. Lỗi 404 CATEGORY_NOT_FOUND, 400 PRICING_GROUP_NOT_FOUND */
+/** Đổi nhóm ngành tính giá của chuyên mục. Lỗi 404 CATEGORY_NOT_FOUND, 400 PRICING_GROUP_NOT_FOUND */
 export function updatePricingCategory(actorId: string, id: string, data: PricingCategoryInput) {
   return withQuotaTransaction(async (tx) => {
     const old = await tx.category.findUnique({
-      where: { id }, select: { id: true, name: true, pricingGroupId: true, displayDays: true, maxDisplayDays: true },
+      where: { id }, select: { id: true, name: true, pricingGroupId: true },
     });
     if (!old) throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Không tìm thấy danh mục.');
     await assertGroups(tx, [data.pricingGroupId]);
     const item = await tx.category.update({
       where: { id }, data,
-      select: { id: true, name: true, active: true, pricingGroupId: true, displayDays: true, maxDisplayDays: true },
+      select: { id: true, name: true, active: true, pricingGroupId: true },
     });
     await audit(tx, actorId, 'UPDATE', 'CATEGORY_PRICING', id, old.name, old, item);
     return item;

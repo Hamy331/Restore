@@ -49,7 +49,7 @@ async function readImages(urls: string[]) {
 }
 
 type Pending = { id: string; kind: 'LISTING' | 'REVISION'; title: string; description: string; images: string[]; category: string | null;
-  hash: string; ownerId: string; categoryId: string | null; price: { toString(): string }; flagged: boolean; videoUrl: string | null;
+  hash: string; ownerId: string; categoryId: string | null; price: { toString(): string }; flagged: boolean;
   version: Date };
 
 /**
@@ -59,16 +59,16 @@ type Pending = { id: string; kind: 'LISTING' | 'REVISION'; title: string; descri
  */
 export async function reviewPendingListings(provider: GeminiProvider, batch = 5) {
   const rows = await prisma.$queryRaw<Pending[]>`
-    SELECT id, kind, title, description, images, category, hash, "ownerId", "categoryId", price, flagged, "videoUrl", version FROM (
+    SELECT id, kind, title, description, images, category, hash, "ownerId", "categoryId", price, flagged, version FROM (
       SELECT l.id, 'LISTING' AS kind, l.title, l.description, l.images, c.name AS category, l."updatedAt" AS since,
         md5(l.title || chr(10) || l.description || chr(10) || array_to_string(l.images, ' ')) AS hash, l."aiReview" AS review,
-        l."ownerId", l."categoryId", l.price, l.flagged, l."videoUrl", l."updatedAt" AS version
+        l."ownerId", l."categoryId", l.price, l.flagged, l."updatedAt" AS version
       FROM "Listing" l LEFT JOIN "Category" c ON c.id = l."categoryId"
       WHERE l.status = 'PENDING'
       UNION ALL
       SELECT r."listingId", 'REVISION', r.title, r.description, r.images, c.name, r."submittedAt",
         md5(r.title || chr(10) || r.description || chr(10) || array_to_string(r.images, ' ')), r."aiReview",
-        l."ownerId", l."categoryId", r.price, r.flagged, r."videoUrl", r."updatedAt"
+        l."ownerId", l."categoryId", r.price, r.flagged, r."updatedAt"
       FROM "ListingRevision" r JOIN "Listing" l ON l.id = r."listingId" LEFT JOIN "Category" c ON c.id = l."categoryId"
       WHERE r.status = 'PENDING'
     ) pending

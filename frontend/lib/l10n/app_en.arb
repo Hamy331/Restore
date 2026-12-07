@@ -106,7 +106,7 @@
   "settingsLanguage": "App language",
   "settingsLanguageHint": "Choose the interface language. User posts keep their original language.",
   "settingsLanguageError": "Couldn't save your language preference.",
-  "feedRequired": "Add text or a photo before posting.",
+  "feedRequired": "Add text, a photo or a video before posting.",
   "feedDelete": "Delete post",
   "feedDeleteConfirm": "Delete this post? This can't be undone.",
   "feedDeleted": "Post deleted",
@@ -1242,7 +1242,7 @@
     }
   },
   "creditTopupTitle": "Choose a pack",
-  "creditRate": "1 point = 1,000 VND. Bigger packs include bonus points.",
+  "creditRate": "1 point = 1 VND: top up 20,000 VND to get 20,000 points.",
   "creditPopular": "Popular",
   "creditBonusTag": "+{amount} bonus",
   "@creditBonusTag": {
@@ -1358,7 +1358,8 @@
   "@postingPayTitle": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1366,7 +1367,8 @@
   "@postingPayBalance": {
     "placeholders": {
       "available": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1375,7 +1377,8 @@
   "@postingPayMissing": {
     "placeholders": {
       "missing": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1383,7 +1386,8 @@
   "@postingPayContinue": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1391,7 +1395,8 @@
   "@postingPayPublish": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1401,7 +1406,8 @@
   "@postingQuotaPaidHint": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1412,7 +1418,8 @@
   "@accExtendPay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1420,7 +1427,8 @@
   "@postingPayReactivate": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1442,7 +1450,8 @@
   "@postingPayReactivateTitle": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1463,7 +1472,8 @@
   "@boostPayNote": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1480,7 +1490,8 @@
   "@boostPay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1519,7 +1530,8 @@
   "@plansCredits": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1527,7 +1539,8 @@
   "@plansPay": {
     "placeholders": {
       "amount": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1558,7 +1571,8 @@
   "@featurePay": {
     "placeholders": {
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1630,16 +1644,7 @@
   "displayDaysStart": "Starts",
   "displayDaysEnd": "Ends",
   "displayDaysToday": "Today, once approved",
-  "displayDaysCount": "Days on display",
-  "displayDaysExtraCount": "Extra days",
-  "displayDaysIncluded": "Includes {free} free days for this category",
-  "@displayDaysIncluded": {
-    "placeholders": {
-      "free": {
-        "type": "int"
-      }
-    }
-  },
+  "displayDaysIncluded": "Your plan shows listings for {free} days in every category.",
   "displayDaysExtraPrice": "{days} extra days: {credits} points",
   "@displayDaysExtraPrice": {
     "placeholders": {
@@ -1647,44 +1652,15 @@
         "type": "int"
       },
       "credits": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "displayDaysNoCharge": "Free",
-  "displayDaysPackSave": "{days}-day pack price, you save {credits} points",
-  "@displayDaysPackSave": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "displayDaysSuggest": "Get {days} days for {credits} points",
-  "@displayDaysSuggest": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "displayDaysMax": "This category can be shown for up to {days} days.",
-  "@displayDaysMax": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "displayDaysPayNote": "Points are held when you post, charged on approval and refunded if rejected.",
   "displayDaysDone": "Done",
-  "displayDaysCardHint": "Tap to change the start date or add days",
+  "displayDaysCardHint": "Tap to schedule the start date",
   "displayDaysScheduled": "Scheduled from {date}",
   "@displayDaysScheduled": {
     "placeholders": {
@@ -1709,34 +1685,7 @@
       }
     }
   },
-  "extendAddable": "You can add up to {days} more days",
-  "@extendAddable": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "extendLimitReached": "This listing is already at the {days}-day maximum.",
-  "@extendLimitReached": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "extendChargeNote": "Points are charged now, no new review needed.",
-  "autoExtendTitle": "Auto-extend 30 days",
-  "autoExtendBody": "When less than a day is left, {credits} points are charged if your wallet has enough.",
-  "@autoExtendBody": {
-    "placeholders": {
-      "credits": {
-        "type": "int"
-      }
-    }
-  },
-  "autoExtendOn": "Auto-extend is on",
-  "autoExtendOff": "Auto-extend is off",
   "accExtendedDays": "Extended by {days} days",
   "@accExtendedDays": {
     "placeholders": {
@@ -1751,7 +1700,8 @@
   "@displayDaysShortBody": {
     "placeholders": {
       "missing": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1798,7 +1748,8 @@
   "@promoBalanceAfter": {
     "placeholders": {
       "left": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1870,7 +1821,6 @@
       }
     }
   },
-  "hubAutoExtend": "Auto-extend",
   "hubDetails": "Details",
   "hubEmptyRunning": "No listing is boosted or on Spotlight right now.",
   "hubEmptyExpiring": "No listing expires in the next 7 days.",
@@ -1931,7 +1881,24 @@
   "spEmptyBody": "Book your first poster to promote your deals on the home page.",
   "spEmptyFilter": "No posters here.",
   "spDates": "{start} – {end} · {days} days · {price} credits",
-  "@spDates": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}, "price": {"type": "int"}}},
+  "@spDates": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "spOpensListing": "Opens listing: {title}",
   "@spOpensListing": {
     "placeholders": {
@@ -1961,9 +1928,9 @@
   "spStopBody": "The poster stops right away, can't be restarted and isn't refunded.",
   "spCancelTitle": "Cancel this poster?",
   "spCancelBody": "The poster hasn't started, so you get all {price} credits back and the slot is released.",
-  "@spCancelBody": {"placeholders": {"price": {"type": "int"}}},
+  "@spCancelBody": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spConfirmStop": "Stop poster",
-  "spConfirmCancel": "Withdraw",
+  "spConfirmCancel": "Cancel poster",
   "spKeep": "Keep",
   "spStopped": "Poster stopped",
   "spNewTitle": "Book a poster",
@@ -2171,14 +2138,14 @@
   "notifTopupSuccessBody": "You received {amount} Points.",
   "@notifTopupSuccessBody": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifTopupSuccessBonusBody": "You received {amount} Points (+{bonus} bonus Points).",
   "@notifTopupSuccessBonusBody": {
     "placeholders": {
-      "amount": {"type": "int"},
-      "bonus": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"},
+      "bonus": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifTopupFailedTitle": "Top-up not completed",
@@ -2192,14 +2159,14 @@
   "notifRefundBody": "{amount} Points were refunded to your wallet.",
   "@notifRefundBody": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifBonusExpiringTitle": "Bonus Points expiring",
   "notifBonusExpiringBody": "{amount} bonus Points expire in {days} days.",
   "@notifBonusExpiringBody": {
     "placeholders": {
-      "amount": {"type": "int"},
+      "amount": {"type": "int", "format": "decimalPattern"},
       "days": {"type": "int"}
     }
   },
@@ -2254,7 +2221,7 @@
     "placeholders": {
       "title": {"type": "String"},
       "days": {"type": "int"},
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifAutoExtendFailedTitle": "Not enough Points to auto-renew",
@@ -2282,7 +2249,7 @@
   "notifRefundIncluded": "{amount} Points were refunded to your wallet.",
   "@notifRefundIncluded": {
     "placeholders": {
-      "amount": {"type": "int"}
+      "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
   "notifOrderRejectedTitle": "Order rejected",
@@ -2504,17 +2471,17 @@
   "@offerExpiresAt": {"placeholders": {"time": {"type": "String"}}},
   "offerAccept": "Accept",
   "offerReject": "Decline",
-  "offerWithdraw": "Withdraw",
+  "offerWithdraw": "Cancel",
   "offerAcceptTitle": "Accept the {price} offer?",
   "@offerAcceptTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerAcceptBody": "RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.",
   "offerRejectTitle": "Decline the {price} offer?",
   "@offerRejectTitle": {"placeholders": {"price": {"type": "String"}}},
-  "offerWithdrawTitle": "Withdraw your {price} offer?",
+  "offerWithdrawTitle": "Cancel your {price} offer?",
   "@offerWithdrawTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerStatusRejected": "The seller declined {price}. You can offer another price.",
   "@offerStatusRejected": {"placeholders": {"price": {"type": "String"}}},
-  "offerStatusCancelled": "The {price} offer was withdrawn.",
+  "offerStatusCancelled": "The {price} offer was cancelled.",
   "@offerStatusCancelled": {"placeholders": {"price": {"type": "String"}}},
   "offerStatusExpired": "The {price} offer expired.",
   "@offerStatusExpired": {"placeholders": {"price": {"type": "String"}}},
@@ -2558,7 +2525,7 @@
   "errOfferNotFound": "Offer not found.",
   "errOfferExpired": "This offer has expired.",
   "errOfferAgreed": "A price has already been agreed for this listing.",
-  "errOfferPending": "You already have a pending offer. Withdraw it before sending a new price.",
+  "errOfferPending": "You already have a pending offer. Cancel it before sending a new price.",
   "errOfferLimit": "You've sent too many offers for this listing. Try again in 24 hours.",
   "errInvalidOffer": "Invalid offer price.",
   "errOfferOwnListing": "You can't make an offer on your own listing.",
@@ -2843,11 +2810,10 @@
   "professionalPaymentError": "Payment could not be completed. Please try again.",
   "professionalInvalidMonths": "The number of months no longer matches the configuration. Please reload.",
   "professionalPaymentDone": "You are now a Professional seller.",
-  "professionalBusinessSeparate": "Business plans run separately from Professional.",
+  "professionalBusinessSeparate": "Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.",
   "professionalQuoteRetry": "Reload quote",
   "bumpDuration": "Bump {hours} hours",
   "spotlightExtendDays": "Extend by {days} days",
-  "spotlightProfessionalRequired": "Spotlight requires an active Professional subscription.",
   "@bumpDuration": {
     "placeholders": {
       "hours": {
@@ -2946,21 +2912,6 @@
       }
     }
   },
-  "listingVideoTitle": "Product video",
-  "listingVideoLimits": "1 video per listing · up to 60 seconds, 100 MB · MP4, MOV, WebM",
-  "listingVideoCancel": "Cancel",
-  "listingVideoRetry": "Retry",
-  "listingVideoProfessional": "Activate Professional to add video to your listings.",
-  "listingVideoUpgrade": "Upgrade",
-  "listingVideoNetworkError": "Couldn't reach the server. Check your connection and retry.",
-  "listingVideoAdd": "Add video",
-  "listingVideoRemove": "Remove video from listing",
-  "listingVideoPlay": "Play video",
-  "listingVideoPause": "Pause video",
-  "listingVideoUnavailable": "Could not play video. Retry",
-  "listingVideoTooLarge": "Video must be 100 MB or smaller.",
-  "listingVideoTooLong": "Video must be no longer than 60 seconds.",
-  "listingVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry.",
   "spDisabled": "Poster booking is paused. Approved posters keep running until they end.",
   "aiComposeButton": "Write with AI",
   "aiComposeLoading": "AI is looking at your photo…",
@@ -3019,7 +2970,7 @@
   "postingQuotaFreeTitle": "Free submissions this period",
   "offerResultAccepted": "Offer accepted",
   "offerResultRejected": "Offer declined",
-  "offerResultCancelled": "Offer withdrawn",
+  "offerResultCancelled": "Offer cancelled",
   "offerResultReviewUntil": "You can review each other until {date}",
   "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}},
   "productBuy": "Buy",
@@ -3046,7 +2997,7 @@
   "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
   "professionalInvite": "Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.",
   "professionalPrepayHint": "Active right after payment, no review needed. Renewing early adds the new period after the current one.",
-  "professionalBenefitBadge": "\"Professional seller\" badge on listings and your profile",
+  "professionalBenefitBadge": "Store badge next to your name on listings and your profile",
   "professionalBenefitCover": "Cover photo on your profile",
   "professionalBenefitFeeds": "Post to Feeds",
   "professionalBenefitInsights": "Sales Insights",
@@ -3061,11 +3012,22 @@
   "@spProfessionalUntil": {"placeholders": {"date": {"type": "String"}}},
   "spOpensProfile": "Opens your profile",
   "spRefunded": "Poster cancelled, {price} credits refunded",
-  "@spRefunded": {"placeholders": {"price": {"type": "int"}}},
+  "@spRefunded": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spOpenProfile": "Open my profile",
   "spPackage": "Package",
   "spPackagePrice": "{days} days · {price} credits",
-  "@spPackagePrice": {"placeholders": {"days": {"type": "int"}, "price": {"type": "int"}}},
+  "@spPackagePrice": {
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "price": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "spScheduleLocked": "{start} – {end} · {days} days. The schedule and package are reserved and can't change; cancel (refunded) and book again to change them.",
   "@spScheduleLocked": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}}},
   "spSlotFree": "There's a home banner slot for these dates.",
@@ -3075,7 +3037,7 @@
   "spEditPendingNote": "This poster is pending: you can change the image, name and link. The schedule and package stay the same.",
   "spSave": "Save changes",
   "spSubmitPaid": "Submit · {price} credits",
-  "@spSubmitPaid": {"placeholders": {"price": {"type": "int"}}},
+  "@spSubmitPaid": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spErrActive": "You already have the maximum posters at once. Pick other dates or cancel one.",
   "spErrAfterProfessional": "Posters must end before Professional expires ({date}). Renew Professional or pick a shorter package.",
   "@spErrAfterProfessional": {"placeholders": {"date": {"type": "String"}}},
@@ -3083,7 +3045,7 @@
   "spErrCredits": "Not enough credits for this poster. Please top up.",
   "sponsoredLabel": "Sponsored",
   "partnerProgramTitle": "RoundStore Partner",
-  "partnerIntro": "Partners are Professional sellers who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.",
+  "partnerIntro": "Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.",
   "partnerBenefitBadge": "\"Partner\" badge on listings and your profile",
   "partnerBenefitPolicy": "Your warranty and return policy shown on every listing",
   "partnerBenefitDirectory": "Featured in RoundStore Partners",
@@ -3098,12 +3060,11 @@
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Sent on {date}. You can still edit your policy while waiting.",
   "@partnerPendingBody": {"placeholders": {"date": {"type": "String"}}},
-  "partnerSuspendedBody": "Professional expired, so your Partner badge, policy and posters are hidden. Renew Professional before {date} to restore them; after that you'll need to apply again.",
-  "@partnerSuspendedBody": {"placeholders": {"date": {"type": "String"}}},
+  "partnerSuspendedBody": "Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before {date} to restore them; after that you will need to apply again.",
   "partnerRejectedBody": "Reason: {note}\nPlease fix the details and apply again.",
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Please fix the details and apply again.",
-  "partnerExpiredBody": "Professional lapsed for more than 7 days, so your Partner status ended. Apply again to return.",
+  "partnerExpiredBody": "Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.",
   "partnerNeedsProfessionalTitle": "Professional required",
   "partnerNeedsProfessionalBody": "Only active Professional sellers can apply to become RoundStore Partners.",
   "partnerApplicationTitle": "Partner application",
@@ -3128,7 +3089,7 @@
   "partnerPolicySave": "Save policy",
   "partnerPolicySaved": "Policy saved and applied to all listings.",
   "partnerTermsTitle": "RoundStore Partner commitments",
-  "partnerTerms": "• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional active; after 7 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.",
+  "partnerTerms": "• Your details and business licence are genuine and valid.\n• Honour the warranty and returns policy you chose.\n• Work with RoundStore when a buyer complains.\n• No counterfeit, fake or prohibited goods.\n• Keep Professional and a Business plan (Basic or higher) active; after 14 days lapsed you must apply again.\n• RoundStore may revoke Partner status for violations.",
   "partnerAgree": "I agree to the RoundStore Partner commitments",
   "partnerTermsRequired": "Please accept the commitments before sending.",
   "partnerSubmit": "Send application",
@@ -3143,7 +3104,7 @@
   "sellerBadgesTitle": "Seller badges",
   "sellerBadgesSubtitle": "What the badges on listings and profiles mean",
   "sellerBadgeVerifiedTitle": "Verified",
-  "sellerBadgeVerifiedBody": "The seller confirmed their phone number with a one-time code.",
+  "sellerBadgeVerifiedBody": "The seller confirmed their information.",
   "sellerBadgeProfessionalBody": "The seller accepted the Professional contract and pays monthly: profile cover, Feeds posts and listing insights.",
   "sellerBadgePartnerBody": "A Professional seller whose business licence and tax code RoundStore approved. Their warranty and return policy shows on every listing.",
   "sellerBadgesNote": "When Professional lapses the badges are hidden until the seller renews. RoundStore revokes the Partner badge if the seller breaks their commitments.",
@@ -3228,13 +3189,7 @@
   "plansCompareSubtitle": "Compare benefits across plans",
   "plansRowQuota": "Listings per category group",
   "plansRowDrafts": "Drafts",
-  "plansRowExtraListing": "Extra listing discount",
-  "plansRowBump": "Bump discount",
-  "plansRowSpotlight": "Spotlight discount",
-  "plansRowSpotlightNote": "Needs active Professional",
   "plansRowDisplayDays": "Listing display days",
-  "plansDisplayStandard": "Standard",
-  "plansRowExtend": "Display extension discount",
   "plansRowPriceMonth": "Monthly price",
   "plansRowPriceYear": "Yearly price",
   "promoPlaceHint": "Boost to reach the first page and sell faster",
@@ -3377,9 +3332,9 @@
   "professionalPerkInsightsTitle": "Understand your buyers",
   "professionalPerkInsightsBody": "Insights shows daily views, your most-viewed listings and what buyers search for on RoundStore.",
   "professionalPerkReachTitle": "More ways to reach buyers",
-  "professionalPerkReachBody": "Post to Feeds, add videos to your listings and run Spotlight on featured listings.",
+  "professionalPerkReachBody": "Post 3 Feed posts a day (photo or video) instead of 1.",
   "professionalPerkPartnerTitle": "A path to RoundStore Partner",
-  "professionalPerkPartnerBody": "Send your business licence and tax code to apply as a Partner.",
+  "professionalPerkPartnerBody": "Buy a Business plan (Basic or higher), then send your business licence and tax code to apply as a Partner.",
   "professionalPriceLine": "{price}/month · prepay from {min} months",
   "@professionalPriceLine": {"placeholders": {"price": {"type": "String"}, "min": {"type": "int"}}},
   "professionalPriceNote": "Pay with points. Active right away, no review needed.",
@@ -3394,11 +3349,18 @@
   "professionalMonthsHint": "{price}/month · choose {min} to {max} months",
   "@professionalMonthsHint": {"placeholders": {"price": {"type": "String"}, "min": {"type": "int"}, "max": {"type": "int"}}},
   "professionalTopUp": "Top up {count} points",
-  "@professionalTopUp": {"placeholders": {"count": {"type": "int"}}},
+  "@professionalTopUp": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "professionalWalletEnough": "Your wallet: {available} points · {left} left after paying",
-  "@professionalWalletEnough": {"placeholders": {"available": {"type": "int"}, "left": {"type": "int"}}},
+  "@professionalWalletEnough": {"placeholders": {"available": {"type": "int", "format": "decimalPattern"}, "left": {"type": "int", "format": "decimalPattern"}}},
   "professionalWalletShort": "Your wallet: {available} points · top up {missing} more",
-  "@professionalWalletShort": {"placeholders": {"available": {"type": "int"}, "missing": {"type": "int"}}},
+  "@professionalWalletShort": {"placeholders": {"available": {"type": "int", "format": "decimalPattern"}, "missing": {"type": "int", "format": "decimalPattern"}}},
   "professionalSuccessBody": "Active until {date}. Your badge now shows on your profile and listings.",
   "@professionalSuccessBody": {"placeholders": {"date": {"type": "String"}}},
   "professionalStartWith": "Get started",
@@ -3739,5 +3701,67 @@
   "editProfileAddressSaved": "Address saved",
   "accLanguage": "Language",
   "editProfileAddressSheetTitle": "Your address",
-  "editProfileAddressPrivacyNote": "Your address is not shown on your public profile or your listings."
+  "editProfileAddressPrivacyNote": "Your address is not shown on your public profile or your listings.",
+  "feedVideoAdd": "Add video",
+  "feedVideoRemove": "Remove video",
+  "feedVideoPlay": "Play video",
+  "feedVideoPause": "Pause video",
+  "feedVideoMute": "Mute",
+  "feedVideoUnmute": "Unmute",
+  "feedMediaLimit": "Up to {count} photos or videos per post.",
+  "@feedMediaLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedVideoUnavailable": "Could not play video. Retry",
+  "feedVideoTooLarge": "Video must be 100 MB or smaller.",
+  "feedVideoTooLong": "Video must be no longer than 60 seconds.",
+  "feedVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry.",
+  "feedVideoNetworkError": "Couldn't reach the server. Check your connection and retry.",
+  "feedVideoPickError": "Could not pick the video. Please try again.",
+  "feedVideoSelected": "Selected video",
+  "feedVideoLimits": "Up to 60 seconds, 100 MB · MP4, MOV, WebM",
+  "feedDailyLimit": "You've posted {count} posts today. Come back tomorrow.",
+  "@feedDailyLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "displayDaysExtendLater": "Need more time? Extend by 15 or 30 days from My listings, as often as you like.",
+  "displayDaysPlanDiscount": "{percent}% Business plan discount applied",
+  "@displayDaysPlanDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "extendUnavailable": "This category has no extension price yet. Please try again later.",
+  "partnerNeedBusiness": "An active paid Business plan (Basic or higher)",
+  "partnerNeedBusinessMissing": "You don't have an active paid Business plan",
+  "plansRowServiceDiscount": "Discount on extra listings, bumps, extra display days and Spotlight",
+  "accTabExpired": "EXPIRED ({count})",
+  "@accTabExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accTabDraft": "DRAFTS ({count})",
+  "@accTabDraft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accEmptyExpired": "No expired listings",
+  "accEmptyDraft": "No drafts yet",
+  "accContinueDraft": "Continue editing"
 }

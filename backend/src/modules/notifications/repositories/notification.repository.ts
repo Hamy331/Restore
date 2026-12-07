@@ -61,7 +61,7 @@ export const findSaverIds = async (listingId: string, ownerId: string) =>
   })).map((row) => row.userId);
 
 export const findPost = (id: string) =>
-  prisma.feedPost.findUnique({ where: { id }, select: { id: true, authorId: true, text: true, imageUrl: true } });
+  prisma.feedPost.findUnique({ where: { id }, select: { id: true, authorId: true, text: true, media: true } });
 
 export const findComment = (id: string) =>
   prisma.feedComment.findUnique({ where: { id }, select: { id: true, authorId: true, postId: true, text: true, parentId: true } });

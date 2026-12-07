@@ -1,7 +1,6 @@
 import 'package:restore/modules/content/views/community_content_view.dart'
     show reportListing;
 import 'package:flutter/material.dart';
-import '../../widgets/listing_video_player.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -288,7 +287,6 @@ class _ProductDetailMobileViewState extends State<ProductDetailMobileView> {
           detail: detail,
           signedIn: _signedIn,
         ),
-      if (detail.listing.videoUrl case final url?) ListingVideoPlayer(url: url),
       ProductDetailDescription(description: detail.listing.description),
       if (category != null && category.attributes.isNotEmpty)
         ProductDetailAttributes(

@@ -10,6 +10,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/modules/professional/models/professional.dart';
+import 'package:restore/modules/plans/views/plans/plans_view.dart';
 import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:restore/services/media_picker_service.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
@@ -122,6 +123,12 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
     'VALIDATION_ERROR' => l.partnerErrInvalid,
     _ => l.partnerErrGeneric,
   };
+
+  Future<void> _openPlans() async {
+    final cubit = context.read<PartnerProgramCubit>();
+    await context.push(PlansView.path);
+    if (mounted && !cubit.isClosed) await cubit.load();
+  }
 
   Future<void> _openProfessional() async {
     final cubit = context.read<PartnerProgramCubit>();
@@ -321,6 +328,13 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
           detail: active && professional.endsAt != null
               ? l.partnerProfessionalUntil(_date(professional.endsAt!))
               : l.partnerNeedProfessionalMissing,
+        ),
+        _Requirement(
+          met: partner.businessActive,
+          text: l.partnerNeedBusiness,
+          detail: partner.businessActive && partner.businessEndsAt != null
+              ? l.partnerProfessionalUntil(_date(partner.businessEndsAt!))
+              : l.partnerNeedBusinessMissing,
         ),
         _Requirement(text: l.partnerNeedLicense),
         _Requirement(text: l.partnerNeedTaxCode),
@@ -562,13 +576,24 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
           const SizedBox(height: 14),
           _Summary(application: application),
         ],
-        if (partner.state == PartnerState.suspended) ...[
+        if (partner.state == PartnerState.suspended &&
+            !partner.professional.activeAt(DateTime.now())) ...[
           const SizedBox(height: 14),
           AppPrimaryActionButton(
             key: const ValueKey('partner-renew-professional'),
             label: l.professionalRenew,
             icon: AppIcons.wallet,
             onPressed: _openProfessional,
+          ),
+        ],
+        if (partner.state == PartnerState.suspended &&
+            !partner.businessActive) ...[
+          const SizedBox(height: 14),
+          AppPrimaryActionButton(
+            key: const ValueKey('partner-open-plans'),
+            label: l.plansTitle,
+            icon: AppIcons.store,
+            onPressed: _openPlans,
           ),
         ],
         if (partner.canEditPolicy) ...[

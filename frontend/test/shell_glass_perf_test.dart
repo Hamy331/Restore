@@ -17,9 +17,7 @@ void main() {
   testWidgets('bong bóng AI chỉ nhấp nháy vài nhịp rồi đứng yên', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      _app(Scaffold(body: ShellAiBubble(onTap: () {}))),
-    );
+    await tester.pumpWidget(_app(Scaffold(body: ShellAiBubble(onTap: () {}))));
     // Lặp mãi thì pumpAndSettle sẽ báo hết giờ
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);

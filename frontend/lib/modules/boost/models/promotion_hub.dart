@@ -11,7 +11,6 @@ class PromotionHubItem extends Equatable {
     this.categoryId,
     this.viewCount = 0,
     this.expiresAt,
-    this.autoExtend = false,
     this.boostCredits,
     this.bumpUntil,
     this.featuredUntil,
@@ -24,7 +23,6 @@ class PromotionHubItem extends Equatable {
   final String? categoryId;
   final int viewCount;
   final DateTime? expiresAt;
-  final bool autoExtend;
 
   /// Giá đẩy tin khi hết lượt tặng (đã giảm theo gói), null khi không rõ
   final int? boostCredits;
@@ -38,7 +36,7 @@ class PromotionHubItem extends Equatable {
   /// Hết hạn trong [PromotionHub.expiringDays] ngày tới và không tự gia hạn
   bool isExpiringAt(DateTime now) {
     final end = expiresAt;
-    if (end == null || autoExtend || !end.isAfter(now)) return false;
+    if (end == null || !end.isAfter(now)) return false;
     return end.difference(now) <=
         const Duration(days: PromotionHub.expiringDays);
   }
@@ -54,7 +52,6 @@ class PromotionHubItem extends Equatable {
         categoryId: json['categoryId'] as String?,
         viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
         expiresAt: _date(json['expiresAt']),
-        autoExtend: json['autoExtend'] == true,
         boostCredits: (json['boostCredits'] as num?)?.toInt(),
         bumpUntil: _date(json['bumpUntil']),
         featuredUntil: _date(json['featuredUntil']),
@@ -69,7 +66,6 @@ class PromotionHubItem extends Equatable {
     categoryId,
     viewCount,
     expiresAt,
-    autoExtend,
     boostCredits,
     bumpUntil,
     featuredUntil,
@@ -81,7 +77,6 @@ class PromotionHubItem extends Equatable {
 class PromotionHub extends Equatable {
   const PromotionHub({
     required this.available,
-    this.professional = false,
     this.discountPercent = 0,
     this.freeLeft = 0,
     this.freePerMonth = 0,
@@ -94,7 +89,6 @@ class PromotionHub extends Equatable {
   static const int expiringDays = 7;
 
   final int available;
-  final bool professional;
   final int discountPercent;
   final int freeLeft;
   final int freePerMonth;
@@ -115,7 +109,6 @@ class PromotionHub extends Equatable {
     );
     return PromotionHub(
       available: (json['available'] as num?)?.toInt() ?? 0,
-      professional: json['professional'] == true,
       discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
       freeLeft: (boost['freeLeft'] as num?)?.toInt() ?? 0,
       freePerMonth: (boost['freePerMonth'] as num?)?.toInt() ?? 0,
@@ -132,7 +125,6 @@ class PromotionHub extends Equatable {
   @override
   List<Object?> get props => [
     available,
-    professional,
     discountPercent,
     freeLeft,
     freePerMonth,

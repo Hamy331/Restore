@@ -38,7 +38,7 @@ export const quoteQuery = z.record(z.string(), z.unknown()).transform(planBody);
 /** Số tháng trả trước Professional (kiểm tra tối thiểu / tối đa ở service theo cấu hình) */
 function professionalMonths(value: unknown) {
   const months = Number(value);
-  if (!Number.isInteger(months) || months < 1 || months > 120) {
+  if (!Number.isInteger(months) || months < 1 || months > 12) {
     throw new AppError(400, 'INVALID_PROFESSIONAL_MONTHS', 'Số tháng không hợp lệ.', 'months');
   }
   return months;
@@ -105,14 +105,13 @@ export function vndPrice(value: unknown, name: string) {
 export const discount = (value: unknown) => integer(value, 0, 100);
 
 const PACKAGE_KEYS = [
-  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'dailyListingLimit', 'draftLimit',
-  'monthlyPromotionQuota', 'priorityLevel', 'extraListingDiscountPercent', 'boostDiscountPercent', 'spotlightDiscountPercent',
-  'extendDiscountPercent', 'freeDaysPercent', 'active',
+  'name', 'monthlyPrice', 'yearlyPrice', 'quotaMultiplierPercent', 'draftLimit', 'priorityLevel', 'serviceDiscountPercent',
+  'displayDays', 'active',
 ];
 
 /**
- * Body PUT /admin/store-packages/:id (gói Business). Bắt buộc: name, monthlyPrice, dailyListingLimit, priorityLevel.
- * Trường mới của chính sách người bán không gửi thì giữ nguyên giá trị hiện tại.
+ * Body PUT /admin/store-packages/:id (gói Business). Bắt buộc: name, monthlyPrice, priorityLevel.
+ * Trường không gửi thì giữ nguyên giá trị hiện tại.
  */
 export const storePackageBody = z.unknown().transform((value) => {
   const body = object(value, PACKAGE_KEYS);
@@ -120,22 +119,15 @@ export const storePackageBody = z.unknown().transform((value) => {
   return {
     name: text(body.name, 'name', 3, 80),
     monthlyPrice: vndPrice(body.monthlyPrice, 'monthlyPrice'),
-    dailyListingLimit: integer(body.dailyListingLimit, 1, 10000),
     priorityLevel: integer(body.priorityLevel, 0, 10),
     ...optional('yearlyPrice', (v) => vndPrice(v, 'yearlyPrice')),
     ...optional('quotaMultiplierPercent', (v) => integer(v, 0, 1000)),
     ...optional('draftLimit', (v) => integer(v, 1, 1000)),
-    ...optional('monthlyPromotionQuota', (v) => integer(v, 0, 10000)),
-    ...optional('extraListingDiscountPercent', discount),
-    ...optional('boostDiscountPercent', discount),
-    ...optional('spotlightDiscountPercent', discount),
-    ...optional('extendDiscountPercent', discount),
-    ...optional('freeDaysPercent', (v) => integer(v, 100, 300)),
+    ...optional('serviceDiscountPercent', discount),
+    ...optional('displayDays', (v) => integer(v, 1, 365)),
     ...optional('active', boolean),
   } as {
-    name: string; monthlyPrice: string; dailyListingLimit: number; priorityLevel: number; yearlyPrice?: string;
-    quotaMultiplierPercent?: number; draftLimit?: number; monthlyPromotionQuota?: number;
-    extraListingDiscountPercent?: number; boostDiscountPercent?: number; spotlightDiscountPercent?: number;
-    extendDiscountPercent?: number; freeDaysPercent?: number; active?: boolean;
+    name: string; monthlyPrice: string; priorityLevel: number; yearlyPrice?: string; quotaMultiplierPercent?: number;
+    draftLimit?: number; serviceDiscountPercent?: number; displayDays?: number; active?: boolean;
   };
 });

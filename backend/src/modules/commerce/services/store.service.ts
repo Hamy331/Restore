@@ -10,14 +10,14 @@ import { planPriceCredits, quotePlan, VND_PER_CREDIT } from '../plan-pricing.js'
 import * as storeRepository from '../repositories/store.repository.js';
 import { transaction, type Db } from '../repositories/quota.repository.js';
 import { assertBuyerActive, assertPending, auditDecision, markConfirmed, rejectOrder } from './order-approval.service.js';
-import { professionalConfig, professionalOf } from './professional.service.js';
+import { expireLapsedPartner, partnerStateOf, professionalConfig, professionalOf } from './professional.service.js';
 import { storePackageForUser, storeUsage, withQuotaTransaction } from './quota.service.js';
 
 export const listCategories = () => storeRepository.findAllCategories();
 
 type PackageRow = Awaited<ReturnType<typeof storeRepository.findPackageOrThrow>>;
 
-/** Gói kèm giá theo xu (1 xu = 1.000 đ): priceCredits (tháng), yearlyPriceCredits (năm) */
+/** Gói kèm giá theo xu (1 xu = 1 đ): priceCredits (tháng), yearlyPriceCredits (năm) */
 const withCredits = <T extends PackageRow>(item: T) => ({
   ...item, priceCredits: planPriceCredits(item.monthlyPrice), yearlyPriceCredits: planPriceCredits(item.yearlyPrice),
 });
@@ -28,10 +28,16 @@ export const listPackages = async (includeFree = false) =>
     ? [StoreTier.PERSONAL, ...PURCHASABLE_STORE_TIERS]
     : [...PURCHASABLE_STORE_TIERS])).map(withCredits);
 
-/** % giảm khi mua gói Business: người bán Professional đang hiệu lực được ProfessionalConfig.businessDiscountPercent */
+/**
+ * % giảm khi mua gói Business theo hạng người bán: Cá nhân 0, Professional ProfessionalConfig.businessDiscountPercent (7%),
+ * Đối tác partnerBusinessDiscountPercent (10%). Hồ sơ Đối tác đã duyệt đang chờ gói Business (SUSPENDED) cũng được mức Đối tác,
+ * vì lần mua này kích hoạt Đối tác.
+ */
 async function businessDiscount(tx: Db, userId: string, now: Date) {
   const professional = await professionalOf(tx, userId, now);
-  return professional.active ? (await professionalConfig(tx)).businessDiscountPercent : 0;
+  if (!professional.active) return 0;
+  const [config, partner] = await Promise.all([professionalConfig(tx), partnerStateOf(tx, userId, now)]);
+  return partner.state === 'APPROVED' || partner.state === 'SUSPENDED' ? config.partnerBusinessDiscountPercent : config.businessDiscountPercent;
 }
 
 /** Gói đang dùng, kỳ gói, lượt đã dùng, lượt còn lại và đơn đang chờ của người dùng */
@@ -49,11 +55,11 @@ export async function getMyStore(userId: string) {
       pendingOrder,
       usage,
       remaining: {
-        listingsToday: Math.max(0, current.package.dailyListingLimit - usage.today),
-        // Không giới hạn tổng tin đang hiển thị; lượt đăng tính theo nhóm và chu kỳ.
+        // Không giới hạn tin mỗi ngày và tổng tin đang hiển thị; lượt đăng tính theo nhóm và chu kỳ. null giữ cho app cũ.
+        listingsToday: null,
         activeListings: null,
         drafts: Math.max(0, current.package.draftLimit - usage.drafts),
-        promotionsThisMonth: Math.max(0, current.package.monthlyPromotionQuota - usage.promotionsThisMonth),
+        promotionsThisMonth: 0,
       },
     };
   });
@@ -110,6 +116,7 @@ export async function subscribeWithCredits(userId: string, { packageId, periodMo
   const { result, planName } = await withQuotaTransaction(async (tx) => {
     const now = new Date();
     const { target, quote } = await planQuote(tx, userId, packageId, periodMonths, now);
+    await expireLapsedPartner(tx, userId, now);
     const verb = quote.mode === 'UPGRADE' ? 'Nâng cấp' : quote.mode === 'RENEW' ? 'Gia hạn' : 'Mua';
     await spendCredits(tx, { userId, amount: quote.amount, note: `${verb} gói ${target.name} ${periodLabel(periodMonths)}` });
     const subscription = await storeRepository.upsertSubscription(tx, userId, {
@@ -159,6 +166,7 @@ export async function confirmOrder(actorId: string, id: string, reason: unknown)
       activePlan(current), now);
     if (!quote) throw downgradeError(current.endsAt);
     await markConfirmed(tx, 'STORE_ORDER', id, now);
+    await expireLapsedPartner(tx, order.userId, now);
     const subscription = await storeRepository.upsertSubscription(tx, order.userId, {
       packageId: order.packageId, periodMonths: order.periodMonths, startsAt: now, endsAt: quote.endsAt,
     });
@@ -207,7 +215,7 @@ export async function listOrders({ page, status }: AdminOrderQuery) {
 }
 
 /**
- * Sửa gói Business, ghi AdminAudit. Gói Miễn phí (PERSONAL): giá 0, ưu tiên 0, không kèm lượt đẩy tin, luôn bật.
+ * Sửa gói Business, ghi AdminAudit. Gói Miễn phí (PERSONAL): giá 0, ưu tiên 0, luôn bật.
  * Gói trả phí: giá tháng > 0, giá năm không vượt 12 tháng. Lỗi 400 INVALID_PERSONAL_PACKAGE | INVALID_PACKAGE_PRICE
  */
 export function updatePackage(actorId: string, id: string, data: StorePackageInput) {
@@ -215,12 +223,10 @@ export function updatePackage(actorId: string, id: string, data: StorePackageInp
     const old = await storeRepository.findPackageOrThrow(tx, id);
     const next = {
       yearlyPrice: data.yearlyPrice ?? old.yearlyPrice.toString(),
-      monthlyPromotionQuota: data.monthlyPromotionQuota ?? old.monthlyPromotionQuota,
       active: data.active ?? old.active,
     };
-    if (old.tier === StoreTier.PERSONAL && (data.monthlyPrice !== '0' || next.yearlyPrice !== '0' || data.priorityLevel !== 0 ||
-        next.monthlyPromotionQuota !== 0 || !next.active)) {
-      throw new AppError(400, 'INVALID_PERSONAL_PACKAGE', 'Gói Miễn phí phải giá 0, không có ưu tiên, không kèm lượt đẩy tin và luôn bật.');
+    if (old.tier === StoreTier.PERSONAL && (data.monthlyPrice !== '0' || next.yearlyPrice !== '0' || data.priorityLevel !== 0 || !next.active)) {
+      throw new AppError(400, 'INVALID_PERSONAL_PACKAGE', 'Gói Miễn phí phải giá 0, không có ưu tiên và luôn bật.');
     }
     if (old.tier !== StoreTier.PERSONAL) {
       if (Number(data.monthlyPrice) <= 0) throw new AppError(400, 'INVALID_PACKAGE_PRICE', 'Gói trả phí cần giá tháng lớn hơn 0.', 'monthlyPrice');

@@ -21,7 +21,8 @@ const _config = ProfessionalConfig(
 );
 
 class _Repository extends MockProfessionalRepository {
-  _Repository({super.available = 100, super.initial}) : super(config: _config);
+  _Repository({super.available = 100000, super.initial})
+    : super(config: _config);
 
   bool delayQuotes = false;
   bool failQuotes = false;
@@ -173,7 +174,7 @@ void main() {
       repository.failLoads = false;
       await cubit.load(showLoading: false);
       expect(cubit.state.subscription?.paidUntil, isNotNull);
-      expect(cubit.state.subscription?.available, 75);
+      expect(cubit.state.subscription?.available, 75310);
       expect(repository.purchases, [2]);
     },
   );
@@ -322,9 +323,9 @@ void main() {
     await tester.tap(find.text('3 tháng').last);
     await tester.pumpAndSettle();
     expect(repository.requested, contains(3));
-    expect(find.text('38 xu'), findsOneWidget);
+    expect(find.text('37.035 xu'), findsOneWidget);
     expect(
-      find.text('Ví của bạn: 100 xu · còn 62 xu sau khi trả'),
+      find.text('Ví của bạn: 100.000 xu · còn 62.965 xu sau khi trả'),
       findsOneWidget,
     );
     await pay(tester);
@@ -343,13 +344,16 @@ void main() {
   testWidgets('thiếu xu thì nút là Nạp N xu, đi nạp đúng phần thiếu', (
     tester,
   ) async {
-    final repository = _Repository(available: 3);
+    final repository = _Repository(available: 3000);
     final router = await _pump(tester, repository);
     await toCheckout(tester);
-    expect(find.text('Ví của bạn: 3 xu · cần nạp thêm 22 xu'), findsOneWidget);
-    expect(find.text('Nạp 22 xu'), findsOneWidget);
+    expect(
+      find.text('Ví của bạn: 3.000 xu · cần nạp thêm 21.690 xu'),
+      findsOneWidget,
+    );
+    expect(find.text('Nạp 21.690 xu'), findsOneWidget);
     await pay(tester);
-    expect(find.text('topup=22'), findsOneWidget);
+    expect(find.text('topup=21690'), findsOneWidget);
     expect(repository.purchases, isEmpty);
     router.pop();
     await tester.pumpAndSettle();
@@ -404,7 +408,7 @@ void main() {
           status: ProfessionalStatus.expired,
           paidUntil: DateTime.now().subtract(const Duration(days: 1)),
           config: _config,
-          available: 100,
+          available: 100000,
         ),
       ),
       size: const Size(320, 568),

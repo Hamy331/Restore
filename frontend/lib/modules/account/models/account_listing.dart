@@ -7,6 +7,12 @@ enum AccountListingStatus {
   visible(ListingStatus.available),
   pending(ListingStatus.pending),
   hidden(ListingStatus.hidden),
+
+  /// Tin ẩn vì quá hạn hiển thị (backend lọc `status=EXPIRED`)
+  expired(ListingStatus.expired),
+
+  /// Tin nháp chưa gửi duyệt
+  draft(ListingStatus.draft),
   sold(ListingStatus.sold);
 
   const AccountListingStatus(this.listingStatus);
@@ -29,7 +35,6 @@ class AccountListing extends Equatable {
     this.expiresAt,
     this.paidCredits = 0,
     this.startsAt,
-    this.autoExtend = false,
     this.editStatus,
     this.editReason,
   });
@@ -55,9 +60,6 @@ class AccountListing extends Equatable {
   /// Ngày hẹn bắt đầu hiển thị: tin đã duyệt nhưng chưa tới ngày nằm ở tab
   /// Đã ẩn cho tới ngày đó
   final DateTime? startsAt;
-
-  /// Đang bật tự gia hạn (gói Cửa hàng)
-  final bool autoExtend;
 
   /// Bản sửa của tin đã duyệt: đang chờ duyệt / bị từ chối; null khi không
   /// có bản sửa. Trong lúc chờ, người mua vẫn thấy bản cũ.
@@ -99,7 +101,6 @@ class AccountListing extends Equatable {
     expiresAt: expiresAt,
     paidCredits: paidCredits,
     startsAt: startsAt,
-    autoExtend: autoExtend,
     editStatus: editStatus,
     editReason: editReason,
   );
@@ -120,7 +121,6 @@ class AccountListing extends Equatable {
     expiresAt,
     paidCredits,
     startsAt,
-    autoExtend,
     editStatus,
     editReason,
   ];
@@ -140,7 +140,6 @@ class AccountListingActionException implements Exception {
 
   static const postingLimitReached = 'POSTING_LIMIT_REACHED';
   static const notEnoughCredits = 'NOT_ENOUGH_CREDITS';
-  static const extendTooLong = 'EXTEND_TOO_LONG';
 
   @override
   String toString() => 'AccountListingActionException($code)';

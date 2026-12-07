@@ -18,7 +18,7 @@ import { v2 as cloudinary, type UploadApiOptions } from 'cloudinary';
 /** Thư mục logic: listings = ảnh tin, admin = ảnh nội dung, feeds = ảnh bảng tin, avatars = ảnh đại diện,
  *  covers = ảnh bìa trang cá nhân, posters = poster Đối tác, shops = ảnh bìa cũ (chỉ đọc),
  *  verifications = giấy tờ hồ sơ Đối tác, chat = tệp trong chat */
-export type StorageArea = 'listing-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'covers' | 'posters' | 'shops' | 'verifications' | 'chat';
+export type StorageArea = 'feed-videos' | 'listings' | 'admin' | 'feeds' | 'avatars' | 'covers' | 'posters' | 'shops' | 'verifications' | 'chat';
 
 export const STORAGE_DRIVERS = ['disk', 'cloudinary'] as const;
 export type StorageDriver = (typeof STORAGE_DRIVERS)[number];
@@ -131,6 +131,17 @@ function asset(area: StorageArea, name: string) {
 /** Ảnh lưu tối đa 2000px cạnh dài; Cloudinary mã hoá lại nên bỏ luôn EXIF / GPS của ảnh gốc */
 const IMAGE_INCOMING = [{ width: 2000, height: 2000, crop: 'limit' }];
 
+/** Khu video được nén: giữ bản gốc, thêm bản xem MP4 ≤720px (chất lượng / codec tự chọn) và ảnh bìa */
+const COMPRESSED_VIDEO_AREAS: readonly StorageArea[] = ['feed-videos'];
+const VIDEO_VIEW = { width: 720, crop: 'limit', quality: 'auto', video_codec: 'auto' };
+/** Ảnh bìa: JPG ≤720px, Cloudinary tự chọn khung hình rõ nét (khung đầu hay là màn đen khi video mở dần) */
+const VIDEO_POSTER = { width: 720, crop: 'limit', start_offset: 'auto' };
+/**
+ * Cloudinary tạo sẵn bản xem và ảnh bìa ngay sau khi tải lên, chạy nền (không bắt người đăng chờ). Phải trùng
+ * đúng biến đổi của URL xem để CDN dùng lại file đã tạo, không nén lại mỗi lần
+ */
+const VIDEO_EAGER = [{ ...VIDEO_VIEW, format: 'mp4' }, { ...VIDEO_POSTER, format: 'jpg' }];
+
 const cloud = {
   async put(area: StorageArea, name: string, bytes: Buffer) {
     const a = asset(area, name);
@@ -138,6 +149,7 @@ const cloud = {
       public_id: a.publicId, asset_folder: a.folder, resource_type: a.resourceType, type: a.type,
       overwrite: false, unique_filename: false, use_filename: false,
       ...(a.resourceType === 'image' ? { transformation: IMAGE_INCOMING } : {}),
+      ...(a.resourceType === 'video' && COMPRESSED_VIDEO_AREAS.includes(area) ? { eager: VIDEO_EAGER, eager_async: true } : {}),
     };
     const result = await new Promise<Record<string, unknown>>((resolve, reject) => {
       const upload = cloudinaryReady().uploader.upload_stream(options, (error, response) =>
@@ -172,6 +184,14 @@ const cloud = {
         : {}),
     });
   },
+  /** URL bản xem đã nén và ảnh bìa của video */
+  videoUrls(area: StorageArea, name: string) {
+    const a = asset(area, name);
+    const signed = (format: string, transformation: object) => cloudinaryReady().url(a.publicId, {
+      resource_type: 'video', type: a.type, format, sign_url: a.type === 'authenticated', secure: true, transformation: [transformation],
+    });
+    return { view: signed('mp4', VIDEO_VIEW), poster: signed('jpg', VIDEO_POSTER) };
+  },
 };
 
 /* ---------- API dùng chung ---------- */
@@ -203,6 +223,70 @@ export function removeObject(area: StorageArea, name: string) {
 export function deliveryUrl(area: StorageArea, name: string, width: ThumbWidth | null = null): string | null {
   assertName(name);
   return driver().url(area, name, width);
+}
+
+/**
+ * Video nén (Cloudinary, khu video Feeds): URL bản xem MP4 ≤720px và ảnh bìa JPG (khung hình tự chọn).
+ * null khi không nén: driver disk, khu khác hoặc không phải video. Bản gốc vẫn ở deliveryUrl.
+ */
+export function compressedVideoUrls(area: StorageArea, name: string): { view: string; poster: string } | null {
+  assertName(name);
+  if (storageDriver() !== 'cloudinary' || !COMPRESSED_VIDEO_AREAS.includes(area) || !contentTypeOf(name).startsWith('video/')) return null;
+  return cloud.videoUrls(area, name);
+}
+
+/** Giấy phép tải video thẳng lên CDN: app gửi file kèm [fields] tới [uploadUrl] (multipart, trường file) */
+export type DirectUpload = { uploadUrl: string; fields: Record<string, string> };
+
+/**
+ * Giấy phép (có chữ ký, hạn 1 giờ) để app tải video <area>/<name> thẳng lên Cloudinary, không qua server.
+ * Chữ ký chốt tên, thư mục, kiểu riêng tư và bản nén nên app không đổi được. null khi driver disk.
+ */
+export function directVideoUpload(area: StorageArea, name: string, now = new Date()): DirectUpload | null {
+  assertName(name);
+  if (storageDriver() !== 'cloudinary') return null;
+  const a = asset(area, name);
+  if (a.resourceType !== 'video') throw new Error(`Not a video: ${area}/${name}`);
+  const sdk = cloudinaryReady();
+  const params: Record<string, string> = {
+    public_id: a.publicId, asset_folder: a.folder, type: a.type, overwrite: 'false',
+    timestamp: String(Math.floor(now.getTime() / 1000)),
+    ...(COMPRESSED_VIDEO_AREAS.includes(area) ? { eager: (sdk.utils as unknown as { build_eager(eager: object[]): string }).build_eager(VIDEO_EAGER), eager_async: 'true' } : {}),
+  };
+  const { api_key: apiKey, api_secret: apiSecret } = sdk.config();
+  return {
+    uploadUrl: sdk.utils.api_url('upload', { resource_type: 'video' }),
+    fields: { ...params, api_key: apiKey!, signature: sdk.utils.api_sign_request(params, apiSecret!) },
+  };
+}
+
+/** Thông tin video đã lưu trên CDN (sau khi app tải thẳng lên); null nếu chưa có / driver disk */
+export async function storedVideoInfo(area: StorageArea, name: string): Promise<{ bytes: number; durationSeconds: number | null; format: string } | null> {
+  assertName(name);
+  if (storageDriver() !== 'cloudinary') return null;
+  const a = asset(area, name);
+  try {
+    // Thiếu media_metadata thì Cloudinary không trả thời lượng video
+    const resource = await cloudinaryReady().api.resource(a.publicId, { resource_type: 'video', type: a.type, media_metadata: true }) as
+      { bytes?: number; duration?: number; format?: string };
+    return { bytes: Number(resource.bytes ?? 0), durationSeconds: typeof resource.duration === 'number' ? resource.duration : null, format: String(resource.format ?? '') };
+  } catch (error) {
+    if ((error as { error?: { http_code?: number } }).error?.http_code === 404) return null;
+    throw error;
+  }
+}
+
+/**
+ * Tên file video trong <area> tải lên CDN trong khoảng [from, to) (mới nhất trước, tối đa [max]); [] khi driver disk.
+ * Dùng để dọn video app đã tải thẳng lên nhưng không xác nhận.
+ */
+export async function recentVideoNames(area: StorageArea, from: Date, to: Date, max = 500): Promise<string[]> {
+  if (storageDriver() !== 'cloudinary') return [];
+  const folder = asset(area, 'x.mp4').folder;
+  const result = await cloudinaryReady().search
+    .expression(`asset_folder="${folder}" AND resource_type:video AND uploaded_at>"${from.toISOString()}" AND uploaded_at<"${to.toISOString()}"`)
+    .sort_by('uploaded_at', 'desc').max_results(max).execute() as { resources: { public_id: string; format: string }[] };
+  return result.resources.map((resource) => `${resource.public_id.slice(folder.length + 1)}.${resource.format}`);
 }
 
 /** Kiểm tra cấu hình lúc khởi động */

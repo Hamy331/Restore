@@ -3491,8 +3491,6 @@
               "vi": "Các món đồ chưa có danh mục phù hợp"
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -3588,8 +3586,6 @@
               "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -3682,8 +3678,6 @@
               "vi": "Sách giáo khoa, truyện, giáo trình..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -3832,8 +3826,6 @@
             },
             "hasCondition": false
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -3890,8 +3882,6 @@
               "vi": "Dụng cụ tập, xe đạp thể thao, đồ cắm trại..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -4040,8 +4030,6 @@
               "vi": "Quần áo, giày dép, túi xách..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -4181,8 +4169,6 @@
               "vi": "Xe máy, xe đạp, ô tô, phụ tùng..."
             }
           },
-          "displayDays": 30,
-          "maxDisplayDays": 180,
           "pricingGroupId": "vehicles"
         },
         {
@@ -4452,8 +4438,6 @@
               "vi": "iPhone, Samsung, Xiaomi, OPPO..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 120,
           "pricingGroupId": "other"
         },
         {
@@ -4600,8 +4584,6 @@
               "vi": "Tủ lạnh, máy giặt, điều hoà..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 180,
           "pricingGroupId": "electronics"
         },
         {
@@ -4758,8 +4740,6 @@
               "vi": "Laptop, máy ảnh, tai nghe, máy tính bảng..."
             }
           },
-          "displayDays": 45,
-          "maxDisplayDays": 180,
           "pricingGroupId": "electronics"
         }
       ]
@@ -4777,18 +4757,13 @@
           "monthlyPrice": "49000",
           "yearlyPrice": "490000",
           "quotaMultiplierPercent": 150,
-          "extraListingDiscountPercent": 5,
-          "spotlightDiscountPercent": 5,
+          "serviceDiscountPercent": 5,
           "active": true,
-          "dailyListingLimit": 10,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 5,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 5,
+          "displayDays": 60,
           "priorityLevel": 1,
-          "priceCredits": 49,
-          "yearlyPriceCredits": 490
+          "priceCredits": 49000,
+          "yearlyPriceCredits": 490000
         },
         {
           "id": "growing",
@@ -4797,18 +4772,13 @@
           "monthlyPrice": "99000",
           "yearlyPrice": "990000",
           "quotaMultiplierPercent": 200,
-          "extraListingDiscountPercent": 7,
-          "spotlightDiscountPercent": 7,
+          "serviceDiscountPercent": 7,
           "active": true,
-          "dailyListingLimit": 20,
           "draftLimit": 20,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 7,
-          "freeDaysPercent": 110,
-          "extendDiscountPercent": 7,
+          "displayDays": 66,
           "priorityLevel": 2,
-          "priceCredits": 99,
-          "yearlyPriceCredits": 990
+          "priceCredits": 99000,
+          "yearlyPriceCredits": 990000
         },
         {
           "id": "pro",
@@ -4817,18 +4787,13 @@
           "monthlyPrice": "179000",
           "yearlyPrice": "1790000",
           "quotaMultiplierPercent": 300,
-          "extraListingDiscountPercent": 8,
-          "spotlightDiscountPercent": 10,
+          "serviceDiscountPercent": 10,
           "active": true,
-          "dailyListingLimit": 30,
           "draftLimit": 30,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 8,
-          "freeDaysPercent": 120,
-          "extendDiscountPercent": 8,
+          "displayDays": 72,
           "priorityLevel": 3,
-          "priceCredits": 179,
-          "yearlyPriceCredits": 1790
+          "priceCredits": 179000,
+          "yearlyPriceCredits": 1790000
         }
       ]
     }

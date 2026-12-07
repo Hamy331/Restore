@@ -1,6 +1,7 @@
 import { ListingCondition, ListingStatus, Prisma, type StoreTier } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { adminListingSelect, listingSelect, ownerListingSelect, revisionSelect } from '../listing.dto.js';
+import type { MineStatus } from '../listing.validator.js';
 
 /** Prisma client hoặc transaction đang chạy */
 export type Db = Prisma.TransactionClient;
@@ -73,8 +74,17 @@ export async function deleteOwnedDraft(id: string, ownerId: string) {
   return deleted.count;
 }
 
-export const findMine = (ownerId: string, status: ListingStatus | undefined, skip: number, take: number) => {
-  const where = { ownerId, ...(status ? { status } : {}) };
+/**
+ * Tin của tôi theo bộ lọc. EXPIRED = tin ẩn vì hết hạn hiển thị (expiresAt đã qua); HIDDEN = tin tự ẩn hoặc chờ ngày hẹn,
+ * không gồm tin hết hạn.
+ */
+export const findMine = (ownerId: string, status: MineStatus | undefined, skip: number, take: number) => {
+  const now = new Date();
+  const where: Prisma.ListingWhereInput = status === 'EXPIRED'
+    ? { ownerId, status: ListingStatus.HIDDEN, expiresAt: { lte: now } }
+    : status === ListingStatus.HIDDEN
+      ? { ownerId, status, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
+      : { ownerId, ...(status ? { status } : {}) };
   // Tin nháp: cái vừa sửa lên đầu để soạn tiếp
   const orderBy = status === ListingStatus.DRAFT
     ? [{ updatedAt: 'desc' as const }, { id: 'desc' as const }]

@@ -87,7 +87,7 @@ class ChatMessage extends Equatable {
   /// Đề nghị trên tin giá cố định: thẻ ghi "Tôi muốn mua"
   final bool buyRequest;
 
-  /// Tin báo người bán chấp nhận / từ chối, người mua thu hồi một đề nghị
+  /// Tin báo người bán chấp nhận / từ chối, người mua hủy một đề nghị
   final ChatOfferResult? offerResult;
 
   /// Trạng thái gửi của tin tạm ([delivery]): đang gửi / gửi lỗi
@@ -180,10 +180,11 @@ class ChatOfferResult extends Equatable {
     return _legacy(json);
   }
 
-  /// Tin gửi trước khi server kèm offerResult chỉ có câu chữ
+  /// Tin gửi trước khi server kèm offerResult chỉ có câu chữ ("thu hồi" là
+  /// cách gọi cũ của "hủy")
   /// (VD "Đã chấp nhận đề nghị 16.000.000 đ. Hai bên có thể đánh giá nhau…")
   static final _legacyText = RegExp(
-    r'^Đã (chấp nhận|từ chối|thu hồi) đề nghị ([\d.,]+)',
+    r'^Đã (chấp nhận|từ chối|thu hồi|hủy) đề nghị ([\d.,]+)',
   );
 
   static ChatOfferResult? _legacy(Map<String, dynamic> json) {

@@ -30,7 +30,7 @@ commerceAdminRouter.get('/store-packages', manageStores, storeController.listAll
 commerceAdminRouter.get('/store-orders', manageStores, validate({ query: adminOrderQuery }), storeController.listOrders);
 
 /**
- * Sửa gói Business, ghi AdminAudit. Gói Miễn phí (PERSONAL) phải giá 0, priorityLevel 0, monthlyPromotionQuota 0, luôn bật.
+ * Sửa gói Business, ghi AdminAudit. Gói Miễn phí (PERSONAL) phải giá 0, priorityLevel 0, luôn bật.
  * Gói trả phí: giá tháng > 0, giá năm không vượt 12 lần giá tháng.
  *
  * Path params:
@@ -41,13 +41,10 @@ commerceAdminRouter.get('/store-orders', manageStores, validate({ query: adminOr
  *  - monthlyPrice: string - số nguyên VND, tối đa 12 chữ số
  *  - yearlyPrice?: string - giá gói năm (12 tháng), VND
  *  - quotaMultiplierPercent?: number (0-1000) - hệ số lượt đăng, 150 = ×1,5
- *  - dailyListingLimit: number (1-10000)
  *  - draftLimit?: number (1-1000) - số tin nháp giữ cùng lúc
- *  - monthlyPromotionQuota?: number (0-10000) - lượt đẩy tin tặng mỗi tháng
  *  - priorityLevel: number (0-10)
- *  - extraListingDiscountPercent?, boostDiscountPercent?, spotlightDiscountPercent?, extendDiscountPercent?: number (0-100)
- *    - % giảm đăng thêm tin / Bump / Spotlight / gia hạn hiển thị
- *  - freeDaysPercent?: number (100-300) - % thời hạn hiển thị cơ bản (110 = cộng 10%)
+ *  - serviceDiscountPercent?: number (0-100) - % giảm mua thêm lượt đăng, đẩy tin, thêm 15 / 30 ngày hiển thị, Spotlight
+ *  - displayDays?: number (1-365) - thời hạn hiển thị ban đầu của tin (ngày), mọi chuyên mục
  *  - active?: boolean - đang bán
  *
  * Trả về: StorePackage sau khi sửa. Lỗi 400 INVALID_PERSONAL_PACKAGE | INVALID_PACKAGE_PRICE
@@ -55,7 +52,7 @@ commerceAdminRouter.get('/store-orders', manageStores, validate({ query: adminOr
 commerceAdminRouter.put('/store-packages/:id', manageStores, validate({ params: idParams, body: storePackageBody }), storeController.updatePackage);
 
 /**
- * Cấu hình Professional: { id, monthlyPrice, minMonths, businessDiscountPercent, posterActiveLimit, posterMonthlyLimit, posterHomeSlots, posterPrice3d, posterPrice7d, posterPrice14d, updatedAt }
+ * Cấu hình Professional: { id, monthlyPrice, minMonths, businessDiscountPercent, partnerBusinessDiscountPercent, posterActiveLimit, posterMonthlyLimit, posterHomeSlots, posterPrice3d, posterPrice7d, posterPrice14d, updatedAt }
  */
 commerceAdminRouter.get('/professional-config', manageStores, pricingController.getProfessionalConfig);
 
@@ -64,19 +61,20 @@ commerceAdminRouter.get('/professional-config', manageStores, pricingController.
  *
  * Body:
  *  - monthlyPrice: string - VND mỗi tháng
- *  - minMonths: number (1-36) - số tháng trả trước tối thiểu
- *  - businessDiscountPercent: number (0-100) - % giảm khi mua gói Business
+ *  - minMonths: number (1-12) - số tháng trả trước tối thiểu (tối đa luôn 12)
+ *  - businessDiscountPercent: number (0-100) - % giảm khi người bán Professional mua gói Business
+ *  - partnerBusinessDiscountPercent?: number (0-100) - % giảm khi Đối tác (hồ sơ đã duyệt) mua gói Business
  *  - posterActiveLimit?: number (0-2) - poster cùng lúc mỗi Đối tác, 0 = tắt gửi
  *  - posterMonthlyLimit?: number (0-4) - poster gửi mỗi tháng mỗi Đối tác, 0 = tắt gửi
  *  - posterHomeSlots?: number (0-5) - poster Đối tác chạy cùng lúc ở banner trang chủ, 0 = tắt nhận poster mới
- *  - posterPrice3d?, posterPrice7d?, posterPrice14d?: number (xu) - giá gói poster 3 / 7 / 14 ngày
+ *  - posterPrice3d?, posterPrice7d?, posterPrice14d?: number (xu, 1 xu = 1 đ) - giá gói poster 3 / 7 / 14 ngày
  */
 commerceAdminRouter.put('/professional-config', manageStores, validate({ body: professionalConfigBody }), pricingController.updateProfessionalConfig);
 
 /**
  * Bảng giá dịch vụ và chuyên mục:
  * { groups [{ id, name, sortOrder }], prices [{ service, pricingGroupId, price, active, updatedAt }],
- *   categories [{ id, name, active, pricingGroupId, displayDays, maxDisplayDays }] }
+ *   categories [{ id, name, active, pricingGroupId }] }
  */
 commerceAdminRouter.get('/pricing', manageStores, pricingController.getPricing);
 
@@ -89,9 +87,9 @@ commerceAdminRouter.get('/pricing', manageStores, pricingController.getPricing);
 commerceAdminRouter.put('/service-prices', manageStores, validate({ body: servicePricesBody }), pricingController.updateServicePrices);
 
 /**
- * Đổi nhóm ngành tính giá và thời hạn hiển thị của chuyên mục, ghi AdminAudit
+ * Đổi nhóm ngành tính giá của chuyên mục, ghi AdminAudit. Thời hạn hiển thị theo gói Business (StorePackage.displayDays).
  *
- * Body: { pricingGroupId, displayDays (1-365), maxDisplayDays (>= displayDays, tối đa 730) }
+ * Body: { pricingGroupId } (displayDays / maxDisplayDays của bản admin cũ được bỏ qua)
  * Lỗi 404 CATEGORY_NOT_FOUND, 400 PRICING_GROUP_NOT_FOUND
  */
 commerceAdminRouter.put('/pricing-categories/:id', manageStores, validate({ params: idParams, body: pricingCategoryBody }),

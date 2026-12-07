@@ -86,7 +86,7 @@ test('notifications: expiring listings are reminded once per expiry', async () =
   const listing = await prisma.listing.findFirstOrThrow({ where: { ownerId: 'user-seller', status: 'AVAILABLE' }, select: { id: true, title: true } });
   // Các tin khác của người bán còn hạn xa để không lẫn vào
   await prisma.listing.updateMany({ where: { status: 'AVAILABLE', id: { not: listing.id } }, data: { expiresAt: hours(24 * 30) } });
-  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(36), autoExtend: false } });
+  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(36) } });
   const reminders = () => prisma.notification.findMany({ where: { userId: 'user-seller', type: 'LISTING_EXPIRING' }, orderBy: { createdAt: 'asc' } });
 
   assert.equal(await remindExpiringListings(now), 1);
@@ -107,15 +107,13 @@ test('notifications: expiring listings are reminded once per expiry', async () =
   assert.equal(after.length, 2);
   assert.equal((after[1].data as { days: number }).days, 1);
 
-  // Bật tự gia hạn: không nhắc; hết hạn rồi: không nhắc
-  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(24 * 20), autoExtend: true } });
-  assert.equal(await remindExpiringListings(hours(24 * 19)), 0);
-  await prisma.listing.update({ where: { id: listing.id }, data: { autoExtend: false } });
+  // Hết hạn rồi: không nhắc
+  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(24 * 20) } });
   assert.equal(await remindExpiringListings(hours(24 * 21)), 0);
 });
 
-/** Tin hết hạn bị ẩn; cờ tự gia hạn cũ được dọn mà không thu phí. */
-test('notifications: expired listings and disabled legacy auto-renewal', async () => {
+/** Tin hết hạn bị ẩn và báo người bán một lần */
+test('notifications: expired listings are hidden and reported once', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   const lifecycle = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
@@ -124,21 +122,13 @@ test('notifications: expired listings and disabled legacy auto-renewal', async (
   const listing = await prisma.listing.findFirstOrThrow({ where: { ownerId: 'user-seller', status: 'AVAILABLE' }, select: { id: true } });
 
   // 1.9: hết hạn → ẩn và báo; chạy lại không báo thêm
-  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(-1), autoExtend: false } });
+  await prisma.listing.update({ where: { id: listing.id }, data: { expiresAt: hours(-1) } });
   assert.equal(await lifecycle.expireDueListings(), 1);
   assert.equal(await lifecycle.expireDueListings(), 0);
   const expired = await latest('LISTING_EXPIRED');
   assert.equal(expired.length, 1);
   assert.deepEqual([expired[0].link, (expired[0].data as { listingId: string }).listingId], ['/account', listing.id]);
   expect('list after expired', await api.get('/notifications?group=listing&limit=1', { token: tokens.seller }));
-
-  // Cờ tự gia hạn cũ được dọn mà không phát sinh thông báo thu phí.
-  await prisma.listing.update({ where: { id: listing.id }, data: { status: 'AVAILABLE', expiresAt: hours(12), autoExtend: true } });
-  assert.equal(await lifecycle.autoExtendDueListings(), 0);
-  assert.equal(await lifecycle.autoExtendDueListings(), 0);
-  assert.equal((await latest('LISTING_AUTO_EXTEND_FAILED')).length, 0);
-  assert.equal((await latest('LISTING_AUTO_EXTENDED')).length, 0);
-  assert.equal((await prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })).autoExtend, false);
 });
 
 /** Push FCM: lưu / gỡ token thiết bị; thông báo ghi xong được gửi tới mọi máy của người nhận, token hỏng bị xoá */
@@ -264,7 +254,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const DAY = 86_400_000;
   const of = (userId: string, type: string) => prisma.notification.findMany({ where: { userId, type }, orderBy: { createdAt: 'asc' } });
   const data = (row: { data: unknown }) => row.data as Record<string, unknown>;
-  const pack = await prisma.creditPackage.findFirstOrThrow({ where: { bonusCredits: { gt: 0 } } });
+  // 1 xu = 1 đ, gói nạp không còn xu tặng
+  const pack = await prisma.creditPackage.findFirstOrThrow({ where: { priceVnd: 20000 } });
   const order = (code: string, expiresAt: Date) => prisma.creditTopupOrder.create({ data: {
     code, userId: 'user-buyer', packageId: pack.id, method: 'VIETQR', amountVnd: pack.priceVnd,
     credits: pack.credits, bonusCredits: pack.bonusCredits, expiresAt } });
@@ -275,8 +266,8 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   await credits.markPaid(paid.id, { providerTxnId: 'TXN-1', amountVnd: pack.priceVnd });
   const topup = await of('user-buyer', 'CREDIT_TOPUP_SUCCESS');
   assert.equal(topup.length, 1);
-  assert.deepEqual([data(topup[0]).amount, data(topup[0]).bonus, topup[0].link], [pack.credits, pack.bonusCredits, '/credits/history']);
-  assert.equal(topup[0].body, `Bạn đã nhận ${pack.credits} Xu (tặng thêm ${pack.bonusCredits} Xu).`);
+  assert.deepEqual([data(topup[0]).amount, data(topup[0]).bonus, topup[0].link], [20000, 0, '/credits/history']);
+  assert.equal(topup[0].body, 'Bạn đã nhận 20.000 Xu.');
 
   // 2.2 quá 15 phút chưa trả (job) và cổng báo thất bại (giả lập); người dùng tự huỷ thì không báo
   await order('RSLATE01', new Date(Date.now() - 60_000));
@@ -314,7 +305,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
     ownerId: 'user-buyer', categoryId: 'furniture', title: 'Tủ sách gỗ', description: 'Tủ sách gỗ dùng để kiểm thử thông báo.',
     price: 500_000, condition: 'USED_GOOD', status: 'AVAILABLE', images: ['/api/v1/listings/media/tu.jpg'],
     location: { provinceCode: '79', wardCode: '26740' }, publishedAt: new Date(), expiresAt: new Date(Date.now() + 30 * DAY) } });
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 5000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 500_000, note: 'test' } });
   await listingPromotions.boostListing('user-buyer', listing.id);
   const started = await of('user-buyer', 'BOOST_STARTED');
   assert.equal(started.length, 1);

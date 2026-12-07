@@ -24,7 +24,7 @@ void main() {
 
   test('topup credits the wallet only after the sandbox confirms', () async {
     final repository = repo();
-    expect((await repository.getWallet()).available, 125);
+    expect((await repository.getWallet()).available, 125000);
 
     final cubit = CreditTopupCubit(repository: repository);
     await cubit.load(preselectId: 'p20');
@@ -41,14 +41,15 @@ void main() {
     await cubit.pay();
     expect(cubit.state.step, TopupStep.pay);
     expect(cubit.state.order!.status, TopupStatus.pending);
-    expect((await repository.getWallet()).available, 125);
+    expect((await repository.getWallet()).available, 125000);
 
     await cubit.simulate(success: true);
     expect(cubit.state.step, TopupStep.result);
     expect(cubit.state.outcome, TopupOutcome.success);
     final wallet = await repository.getWallet();
-    expect(wallet.available, 235);
-    expect(wallet.bonus, 40);
+    // 1 xu = 1 đ, không tặng kèm khi nạp
+    expect(wallet.available, 225000);
+    expect(wallet.bonus, 30000);
     await cubit.close();
   });
 
@@ -64,7 +65,7 @@ void main() {
     expect(cubit.state.order!.vietQr, isNotNull);
     await cubit.cancel();
     expect(cubit.state.outcome, TopupOutcome.failed);
-    expect((await repository.getWallet()).available, 125);
+    expect((await repository.getWallet()).available, 125000);
     cubit.retry();
     expect(cubit.state.step, TopupStep.confirm);
     expect(cubit.state.order, isNull);
@@ -75,9 +76,9 @@ void main() {
     'topup preselects the smallest pack that covers the missing points',
     () async {
       final cubit = CreditTopupCubit(repository: repo());
-      await cubit.load(need: 40);
+      await cubit.load(need: 40000);
       expect(cubit.state.selectedId, 'p50');
-      await cubit.load(need: 5);
+      await cubit.load(need: 5000);
       expect(cubit.state.selectedId, 'p20');
       await cubit.close();
     },
@@ -131,8 +132,8 @@ void main() {
 
   test('bonus points are split per grant, soonest expiry first', () async {
     final batches = await repo().getBonusBatches();
-    // Số dư xu tặng 30 chia từ lần hạn xa nhất về: tặng kèm nạp 10 (83 ngày), hoàn 20/25 (81 ngày)
-    expect(batches.map((b) => b.amount), [20, 10]);
+    // Số dư xu tặng 30.000 chia từ lần hạn xa nhất về: tặng kèm nạp 10.000 (83 ngày), hoàn 20.000/25.000 (81 ngày)
+    expect(batches.map((b) => b.amount), [20000, 10000]);
     expect(batches.first.type, CreditTxnType.refund);
     expect(batches.first.daysLeft(DateTime.now()), 81);
   });
@@ -148,7 +149,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Xu tặng và hạn dùng'), findsOneWidget);
-    expect(find.textContaining('30'), findsWidgets);
+    expect(find.textContaining('30.000'), findsWidgets);
     expect(find.text('Xu được hoàn'), findsOneWidget);
     expect(find.text('Tặng kèm khi nạp'), findsOneWidget);
     expect(find.textContaining('còn 81 ngày'), findsOneWidget);
@@ -169,7 +170,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final vi = locale.languageCode == 'vi';
-      expect(find.text(vi ? '125 xu' : '125 points'), findsOneWidget);
+      expect(find.text(vi ? '125.000 xu' : '125,000 points'), findsOneWidget);
       expect(
         find.text(vi ? 'Lịch sử giao dịch' : 'Transaction history'),
         findsOneWidget,
@@ -240,7 +241,7 @@ void main() {
         find.text(vi ? 'Nạp thành công' : 'Purchase complete'),
         findsOneWidget,
       );
-      expect(find.text(vi ? '+110 xu' : '+110 points'), findsOneWidget);
+      expect(find.text(vi ? '+100.000 xu' : '+100,000 points'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addableDays, addDays, approvalWindow, approvedExpiry, daysLeft, extendedExpiry, isExpired, normalizeTitle } from '../../../../src/modules/listings/listing-lifecycle.js';
+import { addDays, approvalWindow, approvedExpiry, daysLeft, extendedExpiry, isExpired, normalizeTitle } from '../../../../src/modules/listings/listing-lifecycle.js';
 
 const now = new Date('2026-11-11T00:00:00Z');
 
@@ -24,10 +24,8 @@ test('approval starts on the scheduled day, or now when approved late', () => {
   assert.deepEqual(approvalWindow(running, addDays(now, 3), now, 30), { expiresAt: running, startsAt: null, scheduled: false });
 });
 
-test('extend any number of days up to the category maximum', () => {
-  assert.equal(addableDays(addDays(now, 30), now, 120), 90);
-  assert.equal(addableDays(null, now, 60), 60);
-  assert.equal(addableDays(addDays(now, 130), now, 120), 0);
+test('extension adds to the running expiry, or starts from now once expired; no maximum', () => {
+  assert.deepEqual(extendedExpiry(addDays(now, 200), now, 30), addDays(now, 230));
   assert.deepEqual(extendedExpiry(addDays(now, 5), now, 30), addDays(now, 35));
   assert.deepEqual(extendedExpiry(addDays(now, -5), now, 30), addDays(now, 30));
   assert.equal(daysLeft(addDays(now, 4.2), now), 5);

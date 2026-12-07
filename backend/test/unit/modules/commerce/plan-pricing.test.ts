@@ -7,11 +7,12 @@ const growing = { packageId: 'growing', priorityLevel: 2, priceCredits: 99, peri
 const pro = { packageId: 'pro', priorityLevel: 3, priceCredits: 179, periodMonths: 1 };
 const at = (days: number) => new Date(now.getTime() + days * 86_400_000);
 
-test('plan price: VND to points, rounded up, with the Professional discount', () => {
-  assert.equal(planPriceCredits(99000), 99);
-  assert.equal(planPriceCredits('299500'), 300);
-  assert.equal(planPriceCredits(179000, 3), 174, '179.000đ giảm 3% = 173.630đ, làm tròn lên 174 xu');
-  assert.equal(planPriceCredits(1790000, 3), 1737);
+test('plan price: 1 xu = 1 đ, rounded up, with the Professional / Đối tác discount', () => {
+  assert.equal(planPriceCredits(99000), 99000);
+  assert.equal(planPriceCredits('299500'), 299500);
+  assert.equal(planPriceCredits(179000, 7), 166470, '179.000đ giảm 7% = 166.470 xu');
+  assert.equal(planPriceCredits(49000, 10), 44100);
+  assert.equal(planPriceCredits(99999, 7), 93000, '92.999,07đ làm tròn lên 93.000 xu');
 });
 
 test('new plan and expired plan pay full price for one period', () => {

@@ -23,7 +23,10 @@ void main() {
           bottomNavigationBar: ShellBottomNav(
             selectedIndex: 0,
             onSelected: onSelected,
-            quickActions: ShellQuickAction.forAccount(plan, isPartner: isPartner),
+            quickActions: ShellQuickAction.forAccount(
+              plan,
+              isPartner: isPartner,
+            ),
             onQuickAction: onAction,
           ),
         ),

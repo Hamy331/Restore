@@ -167,18 +167,4 @@ class AccountListingsCubit extends Cubit<AccountListingsState> {
     }
     if (!isClosed) await load();
   }
-
-  /// Bật/tắt tự gia hạn rồi tải lại. Lỗi có mã ném
-  /// [AccountListingActionException].
-  Future<void> setAutoExtend(String id, bool enabled) async {
-    try {
-      await _repository.setAutoExtend(id, enabled);
-    } on AccountListingActionException {
-      rethrow;
-    } catch (_) {
-      if (!isClosed) emit(state.copyWith(error: AccountListingsError.update));
-      return;
-    }
-    if (!isClosed) await load();
-  }
 }

@@ -1,5 +1,4 @@
 import 'partner_policy.dart';
-import 'package:restore/core/network/media_url.dart';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:equatable/equatable.dart';
@@ -56,7 +55,6 @@ class ListingModel extends Equatable {
   /// Gặp mặt giao dịch tại khu vực của tin
   final bool meetUp;
   final List<String> images;
-  final String? videoUrl;
   final int viewCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -72,9 +70,6 @@ class ListingModel extends Equatable {
 
   /// Số ngày hiển thị người bán chọn lúc đăng (null = số ngày miễn phí)
   final int? displayDays;
-
-  /// Tự gia hạn khi sắp hết hạn (chỉ chủ tin thấy, gói Cửa hàng)
-  final bool autoExtend;
 
   /// Người bán có dùng gợi ý của AI soạn tin (chỉ chủ tin thấy)
   final bool aiAssisted;
@@ -123,7 +118,6 @@ class ListingModel extends Equatable {
     this.multipleUnits = false,
     this.meetUp = true,
     this.images = const [],
-    this.videoUrl,
     this.viewCount = 0,
     this.createdAt,
     this.updatedAt,
@@ -131,7 +125,6 @@ class ListingModel extends Equatable {
     this.paidCredits = 0,
     this.startsAt,
     this.displayDays,
-    this.autoExtend = false,
     this.aiAssisted = false,
     this.categoryId,
     this.subcategoryId,
@@ -183,10 +176,6 @@ class ListingModel extends Equatable {
       isNegotiable: json['isNegotiable'] as bool? ?? true,
       multipleUnits: json['multipleUnits'] == true,
       meetUp: json['meetUp'] as bool? ?? true,
-      videoUrl: resolveMediaUrl(
-        json['videoUrl'] as String?,
-        apiBaseUrl: apiBaseUrl,
-      ),
       images: [
         for (final image in json['images'] as List? ?? const [])
           '$image'.startsWith('/api/')
@@ -200,7 +189,6 @@ class ListingModel extends Equatable {
       paidCredits: (json['paidCredits'] as num?)?.toInt() ?? 0,
       startsAt: DateTime.tryParse('${json['startsAt']}'),
       displayDays: (json['displayDays'] as num?)?.toInt(),
-      autoExtend: json['autoExtend'] == true,
       aiAssisted: json['aiAssisted'] == true,
       categoryId: json['categoryId'] as String?,
       subcategoryId: json['subcategoryId'] as String?,
@@ -269,7 +257,6 @@ class ListingModel extends Equatable {
     multipleUnits,
     meetUp,
     images,
-    videoUrl,
     viewCount,
     createdAt,
     updatedAt,
@@ -277,7 +264,6 @@ class ListingModel extends Equatable {
     paidCredits,
     startsAt,
     displayDays,
-    autoExtend,
     aiAssisted,
     categoryId,
     subcategoryId,

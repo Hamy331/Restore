@@ -29,7 +29,7 @@ storeRouter.get('/packages', storeController.listPackages);
 storeRouter.get('/me', purchase, storeController.getMine);
 
 /**
- * Báo giá mua / gia hạn / nâng cấp gói Business, trả bằng xu (1 xu = 1.000 đ). Người bán Professional được giảm theo cấu hình.
+ * Báo giá mua / gia hạn / nâng cấp gói Business, trả bằng xu (1 xu = 1 đ). Giảm theo hạng người bán: Professional 7%, Đối tác 10%.
  *
  * Query:
  *  - packageId: string - gói Basic, Growing hoặc Pro

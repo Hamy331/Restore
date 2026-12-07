@@ -14,7 +14,7 @@ const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0]);
 /**
  * Poster Đối tác: gói 3 / 7 / 14 ngày trả xu, 5 chỗ trang chủ ai đặt trước giữ trước (hai người đặt chỗ cuối cùng lúc thì
  * một người nhận POSTER_SLOT_FULL và không mất xu), giữ xu khi gửi, tiêu khi duyệt, hoàn khi từ chối / hủy trước ngày chạy,
- * dừng khi đang chạy không hoàn; poster phải kết thúc trước hạn Professional.
+ * dừng khi đang chạy không hoàn; poster phải kết thúc trước hạn Professional và gói Business (1 xu = 1 đ).
  */
 test('partner posters: packages, home slots, race, credits, review, stop', async () => {
   const { api, tokens } = ctx;
@@ -22,16 +22,17 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   const later = (days: number) => new Date(Date.now() + days * DAY);
   const base = await prisma.user.findUniqueOrThrow({ where: { id: 'user-seller' } });
 
-  // Hai Đối tác: user-seller và user-partner2 (Professional còn 60 ngày, hồ sơ đã duyệt, 2.000 xu)
+  // Hai Đối tác: user-seller và user-partner2 (Professional và gói Basic còn 60 ngày, hồ sơ đã duyệt, 2.000.000 xu)
   await prisma.user.create({ data: { id: 'user-partner2', email: 'user-partner2@restore.test', fullName: 'Đối tác 2', username: 'user_partner2',
     password: base.password, status: 'ACTIVE', role: 'USER', phoneVerifiedAt: new Date() } });
   for (const [index, userId] of ['user-seller', 'user-partner2'].entries()) {
     await prisma.professionalSubscription.create({ data: { userId, paidUntil: later(60) } });
+    await prisma.storeSubscription.create({ data: { userId, packageId: 'basic', startsAt: new Date(), endsAt: later(60) } });
     await prisma.partnerApplication.create({ data: {
       userId, status: 'APPROVED', businessName: `Đối tác ${index + 1}`, taxCode: `031234567${index}`, documentUrls: [],
       warrantyMonths: 3, returnDays: 7, termsVersion: '2026-12-partner', approvedAt: new Date(),
     } });
-    await prisma.creditTransaction.create({ data: { userId, type: 'TOPUP', bucket: 'PAID', amount: 2000 } });
+    await prisma.creditTransaction.create({ data: { userId, type: 'TOPUP', bucket: 'PAID', amount: 2_000_000 } });
   }
   const partner2 = (await api.post('/auth/login', { body: { email: 'user-partner2@restore.test', password: 'Password@123' } })).body.data.accessToken as string;
   const credits = async (userId: string) =>
@@ -55,7 +56,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   const mine = await api.get('/partners/me/posters', { token: tokens.seller });
   expect('booking packages and limits', mine);
   assert.equal(mine.status, 200, JSON.stringify(mine.body));
-  assert.deepEqual(mine.body.data.packages, [{ days: 3, price: 150 }, { days: 7, price: 315 }, { days: 14, price: 560 }]);
+  assert.deepEqual(mine.body.data.packages, [{ days: 3, price: 150_000 }, { days: 7, price: 315_000 }, { days: 14, price: 560_000 }]);
   assert.deepEqual(mine.body.data.limits, {
     activeLimit: 2, monthlyLimit: 4, usedThisMonth: 0, slotsInUse: 0, homeSlots: 5, maxLeadDays: 14, cooldownUntil: null,
   });
@@ -78,11 +79,11 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
 
   const a = await send(tokens.seller, { listingId: 'listing-1' });
   assert.equal(a.status, 201, JSON.stringify(a.body));
-  assert.deepEqual([a.body.data.state, a.body.data.priceCredits, a.body.data.listing.id], ['PENDING', 315, 'listing-1']);
-  assert.equal(await credits('user-seller'), 2000 - 315, 'giữ xu khi gửi');
+  assert.deepEqual([a.body.data.state, a.body.data.priceCredits, a.body.data.listing.id], ['PENDING', 315_000, 'listing-1']);
+  assert.equal(await credits('user-seller'), 2_000_000 - 315_000, 'giữ xu khi gửi');
 
   const free = await api.get('/partners/me/posters/availability?days=3', { token: tokens.seller });
-  assert.deepEqual([free.body.data.available, free.body.data.price], [true, 150]);
+  assert.deepEqual([free.body.data.available, free.body.data.price], [true, 150_000]);
 
   // Chỗ cuối cùng: hai Đối tác đặt cùng lúc, đúng một người được, người kia không mất xu
   const [first, second] = await Promise.all([send(tokens.seller, { days: 3 }), send(partner2, { days: 3 })]);
@@ -93,7 +94,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   assert.equal(loser.body.code, 'POSTER_SLOT_FULL');
   assert.ok(new Date(loser.body.details.nextStartsAt).getTime() > Date.now(), 'gợi ý ngày còn chỗ');
   const loserId = loser === first ? 'user-seller' : 'user-partner2';
-  assert.equal(await credits(loserId), loserId === 'user-seller' ? 2000 - 315 : 2000, 'người thua không bị trừ xu');
+  assert.equal(await credits(loserId), loserId === 'user-seller' ? 2_000_000 - 315_000 : 2_000_000, 'người thua không bị trừ xu');
   const full = await api.get('/partners/me/posters/availability?days=3', { token: partner2 });
   assert.deepEqual([full.body.data.available, full.body.data.nextStartsAt], [false, loser.body.details.nextStartsAt]);
 
@@ -117,7 +118,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
     api.post(`/admin/partner-posters/${id}/reject`, { token: tokens.admin, body: { ...body, ...await version(id) } });
   assert.equal((await reject(winner.body.data.id, { reason: 'OTHER' })).body.code, 'REJECT_NOTE_REQUIRED');
   assert.equal((await reject(winner.body.data.id, { reason: 'WRONG_SIZE' })).body.data.state, 'REJECTED');
-  assert.equal(await credits(winnerId), before + 150, 'từ chối thì hoàn xu');
+  assert.equal(await credits(winnerId), before + 150_000, 'từ chối thì hoàn xu');
 
   // Poster đang chạy hiện ở trang chủ / trang cá nhân (poster của tài khoản không phải Đối tác thì không)
   const hero = (await api.get('/home/banners')).body.data;
@@ -137,8 +138,8 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   assert.equal((await approve(scheduled.body.data.id)).body.data.state, 'SCHEDULED');
   const beforeCancel = await credits('user-seller');
   const cancelled = await api.post(`/partners/me/posters/${scheduled.body.data.id}/stop`, { token: tokens.seller });
-  assert.deepEqual([cancelled.body.data.poster.state, cancelled.body.data.refunded], ['STOPPED', 150]);
-  assert.equal(await credits('user-seller'), beforeCancel + 150);
+  assert.deepEqual([cancelled.body.data.poster.state, cancelled.body.data.refunded], ['STOPPED', 150_000]);
+  assert.equal(await credits('user-seller'), beforeCancel + 150_000);
 
   // Không gia hạn poster: chỉ sửa nội dung khi còn chờ duyệt
   assert.equal((await api.patch(`/partners/me/posters/${a.body.data.id}`, { token: tokens.seller, body: { title: 'Mới' } })).body.code, 'POSTER_NOT_EDITABLE');
@@ -154,11 +155,11 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   await prisma.professionalConfig.update({ where: { id: 'default' }, data: { posterMonthlyLimit: 2 } });
   assert.equal((await send(tokens.seller, { days: 3 })).body.code, 'POSTER_MONTHLY_LIMIT');
   const config = await api.put('/admin/professional-config', { token: tokens.admin, body: {
-    monthlyPrice: '99000', minMonths: 3, businessDiscountPercent: 3, posterPrice3d: 200, posterMonthlyLimit: 4,
+    monthlyPrice: '59000', minMonths: 1, businessDiscountPercent: 7, posterPrice3d: 200_000, posterMonthlyLimit: 4,
   } });
   assert.equal(config.status, 200, JSON.stringify(config.body));
   const priced = await api.get('/partners/me/posters', { token: tokens.seller });
-  assert.deepEqual(priced.body.data.packages[0], { days: 3, price: 200 });
+  assert.deepEqual(priced.body.data.packages[0], { days: 3, price: 200_000 });
   assert.equal(priced.body.data.limits.homeSlots, 5, 'trường không gửi thì giữ nguyên');
 
   const removal = await send(partner2, { days: 3, startsAt: later(8).toISOString() });
@@ -193,5 +194,5 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
   assert.equal(await credits('user-partner2'), beforeRevoke, 'poster chưa chạy được hoàn xu khi thu hồi');
   const notice = await prisma.notification.findFirstOrThrow({ where: { userId: 'user-partner2', type: 'PARTNER_REJECTED' } });
   assert.equal(notice.title, 'Tư cách Đối tác đã bị thu hồi');
-  assert.match(notice.body, /hoàn 200 xu cho poster chưa chạy/);
+  assert.match(notice.body, /hoàn 200.000 xu cho poster chưa chạy/);
 });

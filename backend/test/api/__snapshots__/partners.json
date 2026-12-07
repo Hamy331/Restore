@@ -11,6 +11,10 @@
           "active": false,
           "endsAt": null
         },
+        "business": {
+          "active": false,
+          "endsAt": null
+        },
         "termsVersion": "2026-12-partner",
         "policyOptions": {
           "warrantyMinMonths": 3,
@@ -37,6 +41,10 @@
           "status": "ACTIVE",
           "active": true,
           "endsAt": "<date>"
+        },
+        "business": {
+          "active": false,
+          "endsAt": null
         },
         "termsVersion": "2026-12-partner",
         "policyOptions": {

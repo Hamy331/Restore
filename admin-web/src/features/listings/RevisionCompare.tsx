@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, Space, Table, Tag, Typography } from 'antd';
 import { Session } from '../../shared/api/session';
 import { vnd } from '../commerce/PackageFields';
-import { ListingPhoto, ListingVideo } from './ListingDetails';
+import { ListingPhoto } from './ListingDetails';
 import type { AiReview, ContentFlag, PriceWarning } from './ContentFlags';
 
 /** Nội dung tin có thể sửa (bản đang hiển thị và bản sửa chờ duyệt có cùng các trường này) */
@@ -18,7 +18,6 @@ export type ListingContent = {
   attributes: Record<string, unknown> | null;
   location: { ward?: { name?: string }; province?: { name?: string }; streetAddress?: string } | null;
   images: string[];
-  videoUrl?: string | null;
 };
 export type PendingEdit = ListingContent & {
   status: 'PENDING' | 'REJECTED';
@@ -111,10 +110,6 @@ export function RevisionCompare({
     changed: current.images.join('|') !== edit.images.join('|'),
     before: <Photos session={session} images={current.images} />,
     after: <Photos session={session} images={edit.images} />,
-  });
-  if (current.videoUrl || edit.videoUrl) rows.push({
-    key: 'video', label: 'Video', changed: current.videoUrl !== edit.videoUrl,
-    before: <ListingVideo path={current.videoUrl} />, after: <ListingVideo path={edit.videoUrl} />,
   });
   const changes = rows.filter((r) => r.changed).length;
   return (

@@ -17,7 +17,11 @@ abstract class FeedsRepository {
     String? cursor,
     String? query,
   });
-  Future<FeedPost> publish(String text, String? imageUrl);
+
+  /// Bài có chữ và / hoặc tối đa [FeedPost.maxMedia] ảnh / video đã tải lên
+  /// (ảnh: [upload], video: POST /media/videos), theo thứ tự hiển thị.
+  /// Quá số bài trong ngày thì 429 FEED_DAILY_LIMIT { limit, resetsAt }.
+  Future<FeedPost> publish(String text, {List<FeedMedia> media = const []});
 
   /// Một bài (mở từ thông báo); bài đã xoá / ẩn thì lỗi 404
   Future<FeedPost> post(String id);
@@ -83,15 +87,20 @@ class ApiFeedsRepository implements FeedsRepository {
       FeedPost.fromJson(await _get('/feeds/$id'));
 
   @override
-  Future<FeedPost> publish(String text, String? imageUrl) async =>
-      FeedPost.fromJson(
-        Map<String, dynamic>.from(
-          (await _dio.post(
-            '/feeds',
-            data: {'text': text, 'imageUrl': imageUrl},
-          )).data['data'],
-        ),
-      );
+  Future<FeedPost> publish(
+    String text, {
+    List<FeedMedia> media = const [],
+  }) async => FeedPost.fromJson(
+    Map<String, dynamic>.from(
+      (await _dio.post(
+        '/feeds',
+        data: {
+          'text': text,
+          'media': [for (final item in media) item.toJson()],
+        },
+      )).data['data'],
+    ),
+  );
 
   @override
   Future<void> delete(String postId) async {

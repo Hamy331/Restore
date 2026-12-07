@@ -33,6 +33,10 @@ void main() {
       findsOneWidget,
     );
     expect(
+      find.text('Bạn chưa có gói Business trả phí còn hạn'),
+      findsOneWidget,
+    );
+    expect(
       find.byKey(const ValueKey('partner-application-form')),
       findsNothing,
     );
@@ -262,6 +266,7 @@ void main() {
         MyPartner(
           state: PartnerState.approved,
           professional: professional,
+          businessActive: true,
           termsVersion: partnerTermsVersion,
           application: application,
         ),
@@ -279,4 +284,25 @@ void main() {
       expect(find.byKey(const ValueKey('partner-policy-card')), findsOneWidget);
     },
   );
+
+  testWidgets('tạm ẩn vì hết gói Business: mời mua gói, không sửa chính sách', (
+    tester,
+  ) async {
+    await pumpPartner(
+      tester,
+      MyPartner(
+        state: PartnerState.suspended,
+        graceEndsAt: DateTime.now().add(const Duration(days: 10)),
+        professional: professional,
+        termsVersion: partnerTermsVersion,
+        application: application,
+      ),
+    );
+    expect(find.byKey(const ValueKey('partner-open-plans')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('partner-renew-professional')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('partner-edit-policy')), findsNothing);
+  });
 }

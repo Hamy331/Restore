@@ -49,7 +49,7 @@ class ProfessionalAccess extends Equatable {
   List<Object?> get props => [status, active, endsAt];
 }
 
-/// Cấu hình từ server; giá tháng là đồng, không phải xu.
+/// Cấu hình từ server; giá tháng tính bằng xu (1 xu = 1 đ).
 class ProfessionalConfig extends Equatable {
   const ProfessionalConfig({
     required this.monthlyPrice,

@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
+import { Writable } from 'node:stream';
+import test, { mock } from 'node:test';
+import { v2 as cloudinary, type UploadApiOptions } from 'cloudinary';
 import {
-  contentTypeOf, deliveryUrl, getObject, putObject, readStored, removeObject, storageDriver, thumbWidth,
+  compressedVideoUrls, contentTypeOf, deliveryUrl, getObject, putObject, readStored, removeObject, storageDriver, thumbWidth,
   validateStorageEnvironment,
 } from '../../../src/services/storage.service.js';
 
@@ -78,4 +80,46 @@ test('cloudinary driver: public areas get plain CDN URLs, gated areas get signed
     const video = deliveryUrl('chat', 'v.mp4')!;
     assert.match(video, /\/video\/authenticated\/s--[A-Za-z0-9_-]{8}--\/(v1\/)?media\/chat\/v\.mp4$/);
   });
+});
+
+test('cloudinary driver: Feed videos get a 720p view and an auto-picked poster frame, others are not compressed', async () => {
+  await withEnv({ STORAGE_DRIVER: 'cloudinary', CLOUDINARY_URL: 'cloudinary://123:secret@demo' }, async () => {
+    const urls = compressedVideoUrls('feed-videos', 'u_1.mov')!;
+    assert.match(urls.view, /\/video\/authenticated\/s--[A-Za-z0-9_-]{8}--\/c_limit,q_auto,vc_auto,w_720\/(v1\/)?media\/feed-videos\/u_1\.mp4$/);
+    assert.match(urls.poster, /\/video\/authenticated\/s--[A-Za-z0-9_-]{8}--\/c_limit,so_auto,w_720\/(v1\/)?media\/feed-videos\/u_1\.jpg$/);
+    // Bản gốc vẫn còn, không biến đổi
+    assert.match(deliveryUrl('feed-videos', 'u_1.mov')!, /\/video\/authenticated\/s--[A-Za-z0-9_-]{8}--\/(v1\/)?media\/feed-videos\/u_1\.mov$/);
+    assert.equal(compressedVideoUrls('chat', 'v.mp4'), null);
+    assert.equal(compressedVideoUrls('feeds', 'a.jpg'), null);
+  });
+  await withEnv({}, async () => assert.equal(compressedVideoUrls('feed-videos', 'u_1.mp4'), null));
+});
+
+test('cloudinary upload: Feed videos ask for background compression matching the view URL', async () => {
+  const sent: UploadApiOptions[] = [];
+  const upload = mock.method(cloudinary.uploader, 'upload_stream', ((options: UploadApiOptions, done: (error?: Error, result?: object) => void) => {
+    sent.push(options);
+    return new Writable({ write: (_chunk, _encoding, next) => next(), final: (next) => { done(undefined, { public_id: options.public_id }); next(); } });
+  }) as never);
+  try {
+    await withEnv({ STORAGE_DRIVER: 'cloudinary', CLOUDINARY_URL: 'cloudinary://123:secret@demo' }, async () => {
+      await putObject('feed-videos', 'u_1.mp4', Buffer.from('video'));
+      await putObject('chat', 'v.mp4', Buffer.from('video'));
+      await putObject('feeds', 'a.jpg', Buffer.from('image'));
+    });
+  } finally {
+    upload.mock.restore();
+  }
+  const [video, chat, image] = sent;
+  assert.equal(video.resource_type, 'video');
+  assert.equal(video.eager_async, true);
+  assert.deepEqual(video.eager, [
+    { width: 720, crop: 'limit', quality: 'auto', video_codec: 'auto', format: 'mp4' },
+    { width: 720, crop: 'limit', start_offset: 'auto', format: 'jpg' },
+  ]);
+  // Biến đổi nén sẵn phải trùng URL xem để CDN dùng lại file đã nén
+  assert.equal(cloudinary.utils.generate_transformation_string({ ...(video.eager as object[])[0] } as never), 'c_limit,q_auto,vc_auto,w_720');
+  assert.equal(chat.eager, undefined);
+  assert.equal(image.eager, undefined);
+  assert.ok(image.transformation);
 });

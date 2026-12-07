@@ -81,7 +81,8 @@ class _ShellFanMenuState extends State<ShellFanMenu>
 
   void _open() {
     final button = context.findRenderObject() as RenderBox?;
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
     if (button != null && overlay != null) {
       _anchor = overlay.globalToLocal(
         button.localToGlobal(button.size.center(Offset.zero)),

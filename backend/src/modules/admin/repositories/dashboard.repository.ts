@@ -51,12 +51,12 @@ export async function countBadges() {
   return counts;
 }
 
-/** Doanh thu đẩy tin: một dòng cho mỗi ngày mua và mỗi gói, theo lịch Việt Nam; xu quy ra VND (1 xu = 1.000 đ). */
+/** Doanh thu đẩy tin: một dòng cho mỗi ngày mua và mỗi gói, theo lịch Việt Nam; xu quy ra VND (1 xu = 1 đ). */
 export async function getInsights() {
   const [daily, packages, categories, openTickets] = await Promise.all([
     prisma.$queryRaw<{ day: string; packageId: string; amount: string; orders: number }[]>`
       SELECT to_char("createdAt" + interval '7 hours', 'YYYY-MM-DD') AS day, "packageId",
-             (sum(credits) * 1000)::text AS amount, count(*)::int AS orders
+             sum(credits)::text AS amount, count(*)::int AS orders
       FROM "Promotion"
       WHERE credits > 0 AND "createdAt" >=
         date_trunc('month', (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')) - interval '11 months 7 hours'

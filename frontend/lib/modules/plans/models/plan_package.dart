@@ -11,15 +11,10 @@ class PlanPackage extends Equatable {
     required this.priorityLevel,
     this.yearlyPriceCredits = 0,
     this.quotaMultiplierPercent = 100,
-    this.freeDaysPercent = 100,
-    this.extraListingDiscountPercent = 0,
-    this.spotlightDiscountPercent = 0,
-    this.extendDiscountPercent = 0,
+    this.displayDays = 60,
+    this.serviceDiscountPercent = 0,
     this.periodMonths = 1,
-    this.dailyListingLimit = 0,
     this.draftLimit = 0,
-    this.monthlyPromotionQuota = 0,
-    this.boostDiscountPercent = 0,
   });
 
   final String id;
@@ -30,16 +25,15 @@ class PlanPackage extends Equatable {
   final int priceCredits;
   final int yearlyPriceCredits;
   final int quotaMultiplierPercent;
-  final int freeDaysPercent;
-  final int extraListingDiscountPercent;
-  final int spotlightDiscountPercent;
-  final int extendDiscountPercent;
+
+  /// Thời hạn hiển thị ban đầu của tin (ngày)
+  final int displayDays;
+
+  /// % giảm khi mua thêm lượt đăng, đẩy tin, thêm 15 / 30 ngày hiển thị, Spotlight
+  final int serviceDiscountPercent;
   final int periodMonths;
   final int priorityLevel;
-  final int dailyListingLimit;
   final int draftLimit;
-  final int monthlyPromotionQuota;
-  final int boostDiscountPercent;
 
   /// Gói tương ứng trong app.
   SubscriptionPlan get plan => SubscriptionPlan.fromTier(tier);
@@ -59,16 +53,11 @@ class PlanPackage extends Equatable {
       yearlyPriceCredits: read('yearlyPriceCredits'),
       quotaMultiplierPercent:
           (json['quotaMultiplierPercent'] as num?)?.toInt() ?? 100,
-      freeDaysPercent: (json['freeDaysPercent'] as num?)?.toInt() ?? 100,
-      extraListingDiscountPercent: read('extraListingDiscountPercent'),
-      spotlightDiscountPercent: read('spotlightDiscountPercent'),
-      extendDiscountPercent: read('extendDiscountPercent'),
+      displayDays: (json['displayDays'] as num?)?.toInt() ?? 60,
+      serviceDiscountPercent: read('serviceDiscountPercent'),
       periodMonths: (json['periodMonths'] as num?)?.toInt() ?? 1,
       priorityLevel: read('priorityLevel'),
-      dailyListingLimit: read('dailyListingLimit'),
       draftLimit: read('draftLimit'),
-      monthlyPromotionQuota: read('monthlyPromotionQuota'),
-      boostDiscountPercent: read('boostDiscountPercent'),
     );
   }
 
@@ -80,16 +69,11 @@ class PlanPackage extends Equatable {
     priceCredits,
     yearlyPriceCredits,
     quotaMultiplierPercent,
-    freeDaysPercent,
-    extraListingDiscountPercent,
-    spotlightDiscountPercent,
-    extendDiscountPercent,
+    displayDays,
+    serviceDiscountPercent,
     periodMonths,
     priorityLevel,
-    dailyListingLimit,
     draftLimit,
-    monthlyPromotionQuota,
-    boostDiscountPercent,
   ];
 }
 

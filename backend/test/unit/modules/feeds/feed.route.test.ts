@@ -123,7 +123,7 @@ test('media uploads go to their own area and are named after the uploader',async
 });
 test('posts only accept images uploaded to the feeds area',()=>{
  const ok='/api/v1/media/feeds/12345678-1234-1234-1234-123456789012_12345678-1234-1234-1234-123456789012.jpg';
- assert.equal(input({imageUrl:ok}).imageUrl,ok);
+ assert.deepEqual(input({imageUrl:ok}).media,[{type:'IMAGE',url:ok}]);
  for(const imageUrl of [ok.replace('/feeds/','/avatars/'),'https://evil.example/a.jpg','/api/v1/media/feeds/../x.jpg'])assert.throws(()=>input({imageUrl}),{code:'INVALID_IMAGE'});
 });
 

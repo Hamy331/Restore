@@ -3,11 +3,11 @@ import { foldKey } from '../../common/text/vietnamese.js';
  * Vòng đời hiển thị tin (tài liệu "Hạn mức đăng tin và hệ thống credit", mục "Hết hạn, gia hạn, kích hoạt lại").
  * Phần tính toán thuần, không đụng database, để test được.
  *
- * - Tin hiển thị Category.displayDays ngày kể từ lúc duyệt, quá hạn thì tự ẩn (HIDDEN, expiresAt đã qua).
+ * - Tin hiển thị StorePackage.displayDays ngày (theo gói Business) kể từ lúc bắt đầu hiển thị, quá hạn thì tự ẩn (HIDDEN, expiresAt đã qua).
  * - Kích hoạt lại tin hết hạn tính như đăng mới: còn suất miễn phí thì miễn phí, hết suất thì trả xu.
- * - Gia hạn tin đang hiển thị luôn tốn xu, thêm bao nhiêu ngày tuỳ chọn, miễn không quá thời gian tối đa của chuyên mục (display-pricing.ts).
+ * - Gia hạn tin đang hiển thị luôn tốn xu, cộng đúng 15 hoặc 30 ngày, không giới hạn số lần (display-pricing.ts).
  * - Đẩy tin lên đầu (Bump) và Spotlight: giá theo nhóm ngành (ServicePrice), gói Business giảm giá
- *   (StorePackage.boostDiscountPercent / spotlightDiscountPercent). Mỗi tin chỉ có một lượt Bump chạy cùng lúc.
+ *   (StorePackage.serviceDiscountPercent). Mỗi tin chỉ có một lượt Bump chạy cùng lúc, mua tiếp khi lượt đang chạy kết thúc.
  * - Không cho đăng tin trùng tiêu đề với tin đang hiển thị của chính mình; trùng tin đã ẩn / hết hạn thì gợi ý kích hoạt lại.
  */
 
@@ -36,10 +36,6 @@ export function approvalWindow(expiresAt: Date | null, startsAt: Date | null, no
   const start = scheduled ? startsAt! : now;
   return { expiresAt: addDays(start, days), startsAt: scheduled ? start : null, scheduled };
 }
-
-/** Số ngày còn thêm được trước khi chạm thời gian tối đa [maxDays] (tính từ hôm nay) */
-export const addableDays = (expiresAt: Date | null, now: Date, maxDays: number) =>
-  Math.max(0, maxDays - (expiresAt ? daysLeft(expiresAt, now) : 0));
 
 /** Hạn mới sau khi gia hạn thêm [days] ngày */
 export const extendedExpiry = (expiresAt: Date | null, now: Date, days: number) =>

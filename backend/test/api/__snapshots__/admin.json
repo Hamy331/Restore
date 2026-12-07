@@ -74,7 +74,6 @@
             "price": "1200000",
             "status": "AVAILABLE",
             "images": [],
-            "videoUrl": null,
             "reviewReason": null,
             "updatedAt": "<date>",
             "categoryId": "furniture",
@@ -131,15 +130,10 @@
           "monthlyPrice": "0",
           "yearlyPrice": "0",
           "quotaMultiplierPercent": 100,
-          "extraListingDiscountPercent": 0,
-          "spotlightDiscountPercent": 0,
+          "serviceDiscountPercent": 0,
           "active": true,
-          "dailyListingLimit": 3,
           "draftLimit": 3,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 0,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 0,
+          "displayDays": 60,
           "priorityLevel": 0
         },
         {
@@ -149,15 +143,10 @@
           "monthlyPrice": "49000",
           "yearlyPrice": "490000",
           "quotaMultiplierPercent": 150,
-          "extraListingDiscountPercent": 5,
-          "spotlightDiscountPercent": 5,
+          "serviceDiscountPercent": 5,
           "active": true,
-          "dailyListingLimit": 10,
           "draftLimit": 10,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 5,
-          "freeDaysPercent": 100,
-          "extendDiscountPercent": 5,
+          "displayDays": 60,
           "priorityLevel": 1
         },
         {
@@ -167,15 +156,10 @@
           "monthlyPrice": "99000",
           "yearlyPrice": "990000",
           "quotaMultiplierPercent": 200,
-          "extraListingDiscountPercent": 7,
-          "spotlightDiscountPercent": 7,
+          "serviceDiscountPercent": 7,
           "active": true,
-          "dailyListingLimit": 20,
           "draftLimit": 20,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 7,
-          "freeDaysPercent": 110,
-          "extendDiscountPercent": 7,
+          "displayDays": 66,
           "priorityLevel": 2
         },
         {
@@ -185,15 +169,10 @@
           "monthlyPrice": "179000",
           "yearlyPrice": "1790000",
           "quotaMultiplierPercent": 300,
-          "extraListingDiscountPercent": 8,
-          "spotlightDiscountPercent": 10,
+          "serviceDiscountPercent": 10,
           "active": true,
-          "dailyListingLimit": 30,
           "draftLimit": 30,
-          "monthlyPromotionQuota": 0,
-          "boostDiscountPercent": 8,
-          "freeDaysPercent": 120,
-          "extendDiscountPercent": 8,
+          "displayDays": 72,
           "priorityLevel": 3
         }
       ]
@@ -303,8 +282,6 @@
                 "vi": "Các món đồ chưa có danh mục phù hợp"
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -400,8 +377,6 @@
                 "vi": "Bàn ghế, đèn, đồ bếp, đồ trang trí..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -494,8 +469,6 @@
                 "vi": "Sách giáo khoa, truyện, giáo trình..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -644,8 +617,6 @@
               },
               "hasCondition": false
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -702,8 +673,6 @@
                 "vi": "Dụng cụ tập, xe đạp thể thao, đồ cắm trại..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -852,8 +821,6 @@
                 "vi": "Quần áo, giày dép, túi xách..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -993,8 +960,6 @@
                 "vi": "Xe máy, xe đạp, ô tô, phụ tùng..."
               }
             },
-            "displayDays": 30,
-            "maxDisplayDays": 180,
             "pricingGroupId": "vehicles"
           },
           {
@@ -1264,8 +1229,6 @@
                 "vi": "iPhone, Samsung, Xiaomi, OPPO..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 120,
             "pricingGroupId": "other"
           },
           {
@@ -1412,8 +1375,6 @@
                 "vi": "Tủ lạnh, máy giặt, điều hoà..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 180,
             "pricingGroupId": "electronics"
           },
           {
@@ -1570,8 +1531,6 @@
                 "vi": "Laptop, máy ảnh, tai nghe, máy tính bảng..."
               }
             },
-            "displayDays": 45,
-            "maxDisplayDays": 180,
             "pricingGroupId": "electronics"
           }
         ],
@@ -1631,8 +1590,6 @@
           "attributes": [],
           "description": "Đồ sưu tầm"
         },
-        "displayDays": 60,
-        "maxDisplayDays": 120,
         "pricingGroupId": null
       }
     }
@@ -1658,8 +1615,6 @@
           "attributes": [],
           "description": "Đồ sưu tầm"
         },
-        "displayDays": 60,
-        "maxDisplayDays": 120,
         "pricingGroupId": null
       }
     }
@@ -1683,19 +1638,14 @@
       "data": {
         "id": "basic",
         "tier": "BASIC",
-        "name": "Bán chuyên",
+        "name": "Basic",
         "monthlyPrice": "109000",
         "yearlyPrice": "490000",
         "quotaMultiplierPercent": 150,
-        "extraListingDiscountPercent": 5,
-        "spotlightDiscountPercent": 5,
+        "serviceDiscountPercent": 5,
         "active": true,
-        "dailyListingLimit": 10,
         "draftLimit": 10,
-        "monthlyPromotionQuota": 2,
-        "boostDiscountPercent": 5,
-        "freeDaysPercent": 100,
-        "extendDiscountPercent": 5,
+        "displayDays": 60,
         "priorityLevel": 1
       }
     }
@@ -1704,7 +1654,7 @@
     "status": 400,
     "body": {
       "success": false,
-      "error": "Gói Miễn phí phải giá 0, không có ưu tiên, không kèm lượt đẩy tin và luôn bật.",
+      "error": "Gói Miễn phí phải giá 0, không có ưu tiên và luôn bật.",
       "code": "INVALID_PERSONAL_PACKAGE"
     }
   },
@@ -1759,42 +1709,32 @@
             "action": "UPDATE",
             "targetType": "STORE_PACKAGE",
             "targetId": "basic",
-            "reason": "Bán chuyên",
+            "reason": "Basic",
             "before": {
               "id": "basic",
               "name": "Basic",
               "tier": "BASIC",
               "active": true,
               "draftLimit": 10,
+              "displayDays": 60,
               "yearlyPrice": "490000",
               "monthlyPrice": "49000",
               "priorityLevel": 1,
-              "freeDaysPercent": 100,
-              "dailyListingLimit": 10,
-              "boostDiscountPercent": 5,
-              "extendDiscountPercent": 5,
-              "monthlyPromotionQuota": 0,
               "quotaMultiplierPercent": 150,
-              "spotlightDiscountPercent": 5,
-              "extraListingDiscountPercent": 5
+              "serviceDiscountPercent": 5
             },
             "after": {
               "id": "basic",
-              "name": "Bán chuyên",
+              "name": "Basic",
               "tier": "BASIC",
               "active": true,
               "draftLimit": 10,
+              "displayDays": 60,
               "yearlyPrice": "490000",
               "monthlyPrice": "109000",
               "priorityLevel": 1,
-              "freeDaysPercent": 100,
-              "dailyListingLimit": 10,
-              "boostDiscountPercent": 5,
-              "extendDiscountPercent": 5,
-              "monthlyPromotionQuota": 2,
               "quotaMultiplierPercent": 150,
-              "spotlightDiscountPercent": 5,
-              "extraListingDiscountPercent": 5
+              "serviceDiscountPercent": 5
             },
             "createdAt": "<date>",
             "subjectId": null,
@@ -1837,8 +1777,6 @@
                 "attributes": [],
                 "description": "Đồ sưu tầm"
               },
-              "displayDays": 60,
-              "maxDisplayDays": 120,
               "pricingGroupId": null
             },
             "after": {
@@ -1850,8 +1788,6 @@
                 "attributes": [],
                 "description": "Đồ sưu tầm"
               },
-              "displayDays": 60,
-              "maxDisplayDays": 120,
               "pricingGroupId": null
             },
             "createdAt": "<date>",

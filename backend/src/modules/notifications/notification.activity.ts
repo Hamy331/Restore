@@ -176,6 +176,12 @@ export async function notifyActivityOnModeration(tx: Prisma.TransactionClient, e
 
 const snippet = (text: string) => clip(text.replace(/\s+/g, ' ').trim(), 80);
 
+/** Ảnh đầu tiên của bài viết (media [{ type, url }]) làm ảnh thông báo */
+function firstImage(media: Prisma.JsonValue) {
+  const items = (Array.isArray(media) ? media : []) as { type?: string; url?: string }[];
+  return items.find((item) => item?.type === 'IMAGE')?.url ?? null;
+}
+
 export async function notifyPostLiked(event: DomainEvents['feed.postLiked']) {
   const [user, post] = await Promise.all([repository.findActiveUser(event.userId), repository.findPost(event.postId)]);
   if (!user || !post || post.authorId === user.id) return;
@@ -184,7 +190,7 @@ export async function notifyPostLiked(event: DomainEvents['feed.postLiked']) {
     type: 'FEED_POST_LIKED',
     title: 'Bài viết của bạn được thích',
     body: (count) => `${user.fullName}${others(count)} đã thích bài viết của bạn.`,
-    imageUrl: post.imageUrl,
+    imageUrl: firstImage(post.media),
     link: postLink(post.id),
     data: { postId: post.id, postText: snippet(post.text), userId: user.id, userName: user.fullName },
     groupKey: `postlike:${post.id}`,

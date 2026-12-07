@@ -120,7 +120,6 @@
             "id": "furniture",
             "name": "Nội thất, trang trí"
           },
-          "videoUrl": null,
           "images": [],
           "createdAt": "2026-10-01T00:20:00.000Z",
           "viewCount": 0,
@@ -201,7 +200,6 @@
             "id": "furniture",
             "name": "Nội thất, trang trí"
           },
-          "videoUrl": null,
           "images": [],
           "createdAt": "2026-10-01T00:10:00.000Z",
           "viewCount": 0,
@@ -274,7 +272,6 @@
             "id": "furniture",
             "name": "Nội thất, trang trí"
           },
-          "videoUrl": null,
           "images": [],
           "createdAt": "2026-10-01T00:30:00.000Z",
           "viewCount": 0,
@@ -610,7 +607,6 @@
             "id": "other",
             "name": "Khác"
           },
-          "videoUrl": null,
           "images": [
             "/api/v1/listings/media/<uuid>.png"
           ],
@@ -619,7 +615,7 @@
           "publishedAt": "<date>",
           "expiresAt": "<date>",
           "startsAt": null,
-          "displayDays": 45,
+          "displayDays": 60,
           "owner": {
             "id": "user-seller",
             "fullName": "user-seller",
@@ -723,7 +719,6 @@
             "id": "other",
             "name": "Khác"
           },
-          "videoUrl": null,
           "images": [
             "/api/v1/listings/media/<uuid>.png"
           ],
@@ -732,7 +727,7 @@
           "publishedAt": "<date>",
           "expiresAt": "<date>",
           "startsAt": null,
-          "displayDays": 45,
+          "displayDays": 60,
           "owner": {
             "id": "user-seller",
             "fullName": "user-seller",

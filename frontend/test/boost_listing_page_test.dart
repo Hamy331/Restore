@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/professional/views/professional/professional_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,14 +11,10 @@ import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
 /// Đếm số lần gọi và cho chờ khi đẩy tin, để thử bấm liên tục
 class _CountingRepository extends MockPromotionRepository {
-  _CountingRepository({
-    super.freeLeft,
-    this.visible = true,
-    this.professional = true,
-  }) : super(latency: Duration.zero);
+  _CountingRepository({super.freeLeft, this.visible = true})
+    : super(latency: Duration.zero);
 
   final bool visible;
-  final bool professional;
   final List<int> boostDays = [];
   int boosts = 0;
   final List<String> features = [];
@@ -29,12 +24,11 @@ class _CountingRepository extends MockPromotionRepository {
   @override
   Future<ListingPromotion> overview(String listingId) async {
     final value = await super.overview(listingId);
-    if (visible && professional) return value;
+    if (visible) return value;
     return ListingPromotion(
       listingId: value.listingId,
       title: value.title,
       promotable: visible,
-      featureProfessional: professional,
       boostOptions: value.boostOptions,
       featureOptions: value.featureOptions,
       available: value.available,
@@ -71,11 +65,6 @@ Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
         path: '/',
         builder: (_, _) =>
             BoostListingView(listingId: 'l1', repository: repository),
-      ),
-      GoRoute(
-        path: ProfessionalView.path,
-        builder: (_, _) =>
-            const Scaffold(body: Text('professional-destination')),
       ),
     ],
   );
@@ -250,23 +239,6 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('Personal sees a Professional invitation and can still Bump', (
-    tester,
-  ) async {
-    final repository = _CountingRepository(professional: false);
-    await _pump(tester, repository);
-    expect(find.byKey(const ValueKey('promo-boost-button')), findsOneWidget);
-    expect(find.byKey(const ValueKey('promo-feature-button')), findsNothing);
-    expect(
-      find.textContaining('Spotlight dành cho tài khoản chuyên nghiệp còn hạn.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Tài khoản chuyên nghiệp'));
-    await tester.pumpAndSettle();
-    expect(find.text('professional-destination'), findsOneWidget);
-    expect(repository.features, isEmpty);
-  });
-
   testWidgets('paid boost: tapping confirm twice sends one request', (
     tester,
   ) async {
@@ -351,7 +323,6 @@ void main() {
     expect(value.price, 900000);
     expect(value.boostCost, 4);
     expect(value.boostOptions.map((o) => o.credits), [4, 17, 39]);
-    expect(value.featureProfessional, isTrue);
     expect(value.featureDiscountPercent, 7);
     expect(value.featureOptions.single.kind, 'START');
     expect(value.boostRunningUntil, isNotNull);

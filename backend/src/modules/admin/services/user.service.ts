@@ -25,7 +25,7 @@ export async function listMembers({ q, status, page, details, type }: UserListQu
     items: (items as Array<(typeof items)[number] & Partial<SellerBadgeRecord> & { storeSubscription?: unknown }>)
       .map(({ storeSubscription: subscription, professionalSubscription, partnerApplication, ...member }) => {
         const storeSubscription = subscription as { endsAt: Date; package: { tier: string } } | null | undefined;
-        const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication }, now);
+        const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication, storeSubscription: subscription as SellerBadgeRecord['storeSubscription'] }, now);
         const active = !!storeSubscription && storeSubscription.endsAt > now;
         return {
           ...member,

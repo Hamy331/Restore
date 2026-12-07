@@ -119,17 +119,31 @@ class MyAccountHeader extends StatelessWidget {
                     ],
                   ),
                   if (profile != null) ...[
-                    if (profile.username.isNotEmpty) ...[
+                    if (profile.username.isNotEmpty || profile.isPartner) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        '@${profile.username}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: profileFontFamily,
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                        ),
+                      // Dòng 2: chip Đối tác rồi đến @tên người dùng
+                      Row(
+                        children: [
+                          if (profile.isPartner) ...[
+                            const ListingPartnerBadge(
+                              key: ValueKey('partner-badge'),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          if (profile.username.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                '@${profile.username}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: profileFontFamily,
+                                  fontSize: 14,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                     const SizedBox(height: 6),

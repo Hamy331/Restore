@@ -272,7 +272,9 @@ GoRouter createAppRouter(
               path: ListingDraftsView.path,
               pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
                 state: state,
-                child: const ListingDraftsView(),
+                child: ListingDraftsView(
+                  openId: state.uri.queryParameters['open'],
+                ),
               ),
             ),
             // Sửa tin đã đăng: tải tin rồi vào bước Thông tin sản phẩm

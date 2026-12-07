@@ -3,6 +3,9 @@ import { AppError } from '../../common/errors/app-error.js';
 import type { Db } from './repositories/credit.repository.js';
 import { BONUS_TTL_MS, PAID_TTL_MS, summarizeWallet } from './credit.type.js';
 
+/** Số xu có dấu chấm ngăn cách nghìn: 20.000 */
+const xu = (amount: number) => amount.toLocaleString('vi-VN');
+
 /**
  * Giữ xu khi đăng tin vượt hạn mức. Xu bị trừ khỏi số dư ngay lúc gửi tin (bút toán SPEND),
  * admin duyệt thì tiêu hẳn (CAPTURED), từ chối thì hoàn đúng loại xu đã trừ (bút toán REFUND).
@@ -31,7 +34,7 @@ export async function holdForListing(tx: Db, { userId, listingId, amount, note, 
   { userId: string; listingId: string; amount: number; note: string; purpose?: string }) {
   const wallet = await balance(tx, userId);
   if (wallet.available < amount) {
-    throw new AppError(409, 'NOT_ENOUGH_CREDITS', `Cần ${amount} xu để ${purpose}, ví của bạn còn ${wallet.available} xu.`,
+    throw new AppError(409, 'NOT_ENOUGH_CREDITS', `Cần ${xu(amount)} xu để ${purpose}, ví của bạn còn ${xu(wallet.available)} xu.`,
       undefined, { required: amount, available: wallet.available, missing: amount - wallet.available });
   }
   const { bonusAmount, paidAmount } = splitSpend(amount, wallet.bonus);
@@ -56,7 +59,7 @@ export async function spendCredits(tx: Db, { userId, amount, note, held = false 
   if (amount <= 0) return null;
   const wallet = await balance(tx, userId);
   if (wallet.available < amount) {
-    throw new AppError(409, 'NOT_ENOUGH_CREDITS', `Cần ${amount} xu, ví của bạn còn ${wallet.available} xu.`,
+    throw new AppError(409, 'NOT_ENOUGH_CREDITS', `Cần ${xu(amount)} xu, ví của bạn còn ${xu(wallet.available)} xu.`,
       undefined, { required: amount, available: wallet.available, missing: amount - wallet.available });
   }
   const { bonusAmount, paidAmount } = splitSpend(amount, wallet.bonus);

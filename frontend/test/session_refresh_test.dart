@@ -37,12 +37,7 @@ class SocketExceptionLike implements Exception {
   const SocketExceptionLike();
 }
 
-const _user = {
-  'id': 'u1',
-  'email': 'a@b.c',
-  'fullName': 'A',
-  'username': 'a',
-};
+const _user = {'id': 'u1', 'email': 'a@b.c', 'fullName': 'A', 'username': 'a'};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -165,20 +160,23 @@ void main() {
     expect(expiredEvents, isEmpty);
   });
 
-  test('another tab rotating the token first does not sign this tab out', () async {
-    // Tab kia đổi token xong ngay trước khi máy chủ từ chối token cũ của tab này
-    refreshReplies(
-      401,
-      before: () {
-        stored['access_token'] = 'new-access';
-        stored['refresh_token'] = 'new-refresh';
-      },
-    );
-    expect(await client.refreshSession(), isTrue);
-    expect(stored['refresh_token'], 'new-refresh');
-    await pumpEventQueue();
-    expect(expiredEvents, isEmpty);
-  });
+  test(
+    'another tab rotating the token first does not sign this tab out',
+    () async {
+      // Tab kia đổi token xong ngay trước khi máy chủ từ chối token cũ của tab này
+      refreshReplies(
+        401,
+        before: () {
+          stored['access_token'] = 'new-access';
+          stored['refresh_token'] = 'new-refresh';
+        },
+      );
+      expect(await client.refreshSession(), isTrue);
+      expect(stored['refresh_token'], 'new-refresh');
+      await pumpEventQueue();
+      expect(expiredEvents, isEmpty);
+    },
+  );
 
   test('a rejected refresh token still signs out', () async {
     refreshReplies(401);
@@ -188,19 +186,24 @@ void main() {
     expect(expiredEvents, hasLength(1));
   });
 
-  test('opening the app offline with an expired access token keeps the user signed in', () async {
-    client.dio.httpClientAdapter = _FakeAdapter(
-      (options) => options.path == '/auth/me' ? (401, {'success': false}) : null,
-    );
-    refreshReplies(null);
-    final user = await ApiAuthRepository(apiClient: client).restoreSession();
-    expect(user?.id, 'u1');
-    expect(stored['refresh_token'], 'old-refresh');
-  });
+  test(
+    'opening the app offline with an expired access token keeps the user signed in',
+    () async {
+      client.dio.httpClientAdapter = _FakeAdapter(
+        (options) =>
+            options.path == '/auth/me' ? (401, {'success': false}) : null,
+      );
+      refreshReplies(null);
+      final user = await ApiAuthRepository(apiClient: client).restoreSession();
+      expect(user?.id, 'u1');
+      expect(stored['refresh_token'], 'old-refresh');
+    },
+  );
 
   test('opening the app with a revoked session signs out', () async {
     client.dio.httpClientAdapter = _FakeAdapter(
-      (options) => options.path == '/auth/me' ? (401, {'success': false}) : null,
+      (options) =>
+          options.path == '/auth/me' ? (401, {'success': false}) : null,
     );
     refreshReplies(401);
     expect(await ApiAuthRepository(apiClient: client).restoreSession(), isNull);

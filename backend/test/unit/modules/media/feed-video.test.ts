@@ -7,10 +7,10 @@ import http from 'node:http';
 import express from 'express';
 import { prisma } from '../../../../src/lib/prisma.js';
 import { mediaRouter } from '../../../../src/modules/media/routes/media.route.js';
-import { assertListingVideo, checkedVideoInfo, inspectVideo, isListingVideoUrl, uploadListingVideo, VIDEO_MAX_BYTES } from '../../../../src/modules/media/services/listing-video.service.js';
+import { assertFeedVideo, checkedVideoInfo, inspectVideo, isFeedVideoUrl, uploadFeedVideo, VIDEO_MAX_BYTES } from '../../../../src/modules/media/services/feed-video.service.js';
 import { videoRange } from '../../../../src/modules/media/video-range.js';
 
-const url = '/api/v1/media/listing-videos/seller_12345678-1234-1234-1234-123456789012.mp4';
+const url = '/api/v1/media/feed-videos/seller_12345678-1234-1234-1234-123456789012.mp4';
 test('actual media accepts exactly 60 seconds and rejects 61 seconds, invalid bytes and oversize files', async () => {
   const valid = await readFile(new URL('./fixtures/video-60s.mp4', import.meta.url));
   assert.equal((await inspectVideo(valid)).durationSeconds, 60);
@@ -55,21 +55,20 @@ test('packet timing handles nonzero start times and discarded audio priming', ()
   assert.equal(checkedVideoInfo(info).durationSeconds, 60);
 });
 
-test('attachment requires active Professional, verified metadata and the listing owner upload', async () => {
-  let ownerId = 'other', active = true;
-  const db = {
-    professionalSubscription: { findUnique: async () => active ? { paidUntil: new Date('2099-01-01') } : null },
-    listingVideoUpload: { findUnique: async () => ({ ownerId, bytes: 100, durationSeconds: 60 }) },
-  };
-  await assert.rejects(assertListingVideo(db as never, 'seller', url), { code: 'INVALID_VIDEO' });
-  ownerId = 'seller';
-  await assertListingVideo(db as never, 'seller', url);
-  active = false;
-  await assert.rejects(assertListingVideo(db as never, 'seller', url), { code: 'PROFESSIONAL_REQUIRED' });
-  await assertListingVideo(db as never, 'seller', null);
-  await assertListingVideo(db as never, 'seller', url, url);
-  assert.equal(isListingVideoUrl(url), true);
-  for (const value of [[url], 'https://other.example/video.mp4', '/api/v1/media/listing-videos/../secret', url + '?x=1']) assert.equal(isListingVideoUrl(value), false);
+test('a Feed post may only attach a verified video uploaded by the poster (any account)', async () => {
+  let upload: { ownerId: string; bytes: number; durationSeconds: number } | null = { ownerId: 'other', bytes: 100, durationSeconds: 60 };
+  const db = { feedVideoUpload: { findUnique: async () => upload } };
+  await assert.rejects(assertFeedVideo(db as never, 'seller', url), { code: 'INVALID_VIDEO' });
+  upload = { ownerId: 'seller', bytes: 100, durationSeconds: 60 };
+  await assertFeedVideo(db as never, 'seller', url);
+  upload = { ownerId: 'seller', bytes: 100, durationSeconds: 61 };
+  await assert.rejects(assertFeedVideo(db as never, 'seller', url), { code: 'INVALID_VIDEO' });
+  upload = null;
+  await assert.rejects(assertFeedVideo(db as never, 'seller', url), { code: 'INVALID_VIDEO' });
+  await assertFeedVideo(db as never, 'seller', null);
+  assert.equal(isFeedVideoUrl(url), true);
+  for (const value of [[url], 'https://other.example/video.mp4', '/api/v1/media/feed-videos/../secret', url + '?x=1',
+    '/api/v1/media/listing-videos/seller_12345678-1234-1234-1234-123456789012.mp4']) assert.equal(isFeedVideoUrl(value), false);
 });
 
 test('disk video supports bounded, suffix and open-ended byte ranges', () => {
@@ -80,19 +79,18 @@ test('disk video supports bounded, suffix and open-ended byte ranges', () => {
 });
 
 test('verified upload is stored with ownership metadata and served with HTTP byte ranges', async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'listing-video-http-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'feed-video-http-'));
   const storage = { driver: process.env.STORAGE_DRIVER, root: process.env.STORAGE_DISK_ROOT };
-  const saved = { subscription: prisma.professionalSubscription.findUnique, create: prisma.listingVideoUpload.create };
+  const saved = { create: prisma.feedVideoUpload.create };
   let metadata: any;
-  prisma.professionalSubscription.findUnique = (async () => ({ paidUntil: new Date('2099-01-01') })) as never;
-  prisma.listingVideoUpload.create = (async ({ data }: any) => { metadata = data; return data; }) as never;
+  prisma.feedVideoUpload.create = (async ({ data }: any) => { metadata = data; return data; }) as never;
   process.env.STORAGE_DRIVER = 'disk';
   process.env.STORAGE_DISK_ROOT = root;
   const app = express(); app.use('/api/v1/media', mediaRouter);
   const server = http.createServer(app);
   try {
     const bytes = await readFile(new URL('./fixtures/video-60s.mp4', import.meta.url));
-    const upload = await uploadListingVideo('seller', bytes);
+    const upload = await uploadFeedVideo('seller', bytes);
     assert.equal(metadata.ownerId, 'seller');
     assert.equal(metadata.url, upload.videoUrl);
     assert.equal(metadata.durationSeconds, 60);
@@ -113,8 +111,7 @@ test('verified upload is stored with ownership metadata and served with HTTP byt
   } finally {
     server.closeAllConnections();
     if (server.listening) await new Promise<void>(resolve => server.close(() => resolve()));
-    prisma.professionalSubscription.findUnique = saved.subscription;
-    prisma.listingVideoUpload.create = saved.create;
+    prisma.feedVideoUpload.create = saved.create;
     if (storage.driver === undefined) delete process.env.STORAGE_DRIVER; else process.env.STORAGE_DRIVER = storage.driver;
     if (storage.root === undefined) delete process.env.STORAGE_DISK_ROOT; else process.env.STORAGE_DISK_ROOT = storage.root;
     await rm(root, { recursive: true, force: true });

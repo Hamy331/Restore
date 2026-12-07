@@ -70,7 +70,7 @@ class _CheckoutCreditConflict extends MockPlansRepository {
   Future<void> subscribe(String packageId, {int periodMonths = 1}) async {
     throw const PlanActionException(
       PlanActionException.notEnoughCredits,
-      details: {'missing': 7, 'available': 42},
+      details: {'missing': 7000, 'available': 42000},
     );
   }
 }
@@ -82,16 +82,16 @@ void main() {
     expect(find.text('Basic'), findsOneWidget);
     expect(find.text('Growing'), findsOneWidget);
     expect(find.text('Pro'), findsOneWidget);
-    expect(find.text('49'), findsOneWidget);
+    expect(find.text('49.000'), findsOneWidget);
     expect(find.text('xu / tháng'), findsNWidgets(3));
     expect(find.text('Mua gói'), findsNWidgets(3));
 
     await tester.tap(find.text('Mua gói').first);
     await tester.pumpAndSettle();
-    expect(find.text('Thanh toán 49 xu'), findsOneWidget);
+    expect(find.text('Thanh toán 49.000 xu'), findsOneWidget);
     expect(find.byType(DropdownButtonFormField<String>), findsNothing);
 
-    await tester.tap(find.text('Thanh toán 49 xu'));
+    await tester.tap(find.text('Thanh toán 49.000 xu'));
     await tester.pumpAndSettle();
 
     expect((await repository.current()).package.id, 'basic');
@@ -144,14 +144,14 @@ void main() {
     await tester.tap(find.text('Năm'));
     await tester.pumpAndSettle();
     expect(find.text('Bằng giá 10 tháng'), findsOneWidget);
-    expect(find.text('490'), findsOneWidget);
-    expect(find.text('990'), findsOneWidget);
-    expect(find.text('1.790'), findsOneWidget);
+    expect(find.text('490.000'), findsOneWidget);
+    expect(find.text('990.000'), findsOneWidget);
+    expect(find.text('1.790.000'), findsOneWidget);
     await tester.tap(find.text('Mua gói').first);
     await tester.pumpAndSettle();
-    expect(find.text('Thanh toán 490 xu'), findsOneWidget);
+    expect(find.text('Thanh toán 490.000 xu'), findsOneWidget);
     expect(find.text('12 tháng · bằng giá 10 tháng'), findsOneWidget);
-    await tester.tap(find.text('Thanh toán 490 xu'));
+    await tester.tap(find.text('Thanh toán 490.000 xu'));
     await tester.pumpAndSettle();
     final current = await repository.current();
     expect(current.package.tier, 'BASIC');
@@ -177,7 +177,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Thanh toán 49 xu'), findsNothing);
+      expect(find.text('Thanh toán 49.000 xu'), findsNothing);
       await tester.pump(const Duration(seconds: 5));
       expect(tester.takeException(), isNull);
     },
@@ -189,13 +189,13 @@ void main() {
       final repository = await _pumpPlans(
         tester,
         const Size(1280, 1000),
-        repository: MockPlansRepository(available: 10),
+        repository: MockPlansRepository(available: 10000),
       );
       await tester.tap(find.text('Mua gói').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nạp xu'));
       await tester.pumpAndSettle();
-      expect(find.text('topup=39'), findsOneWidget);
+      expect(find.text('topup=39000'), findsOneWidget);
       expect((await repository.current()).package.isPersonal, isTrue);
       expect(tester.takeException(), isNull);
     },
@@ -211,9 +211,9 @@ void main() {
       );
       await tester.tap(find.text('Mua gói').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Thanh toán 49 xu'));
+      await tester.tap(find.text('Thanh toán 49.000 xu'));
       await tester.pumpAndSettle();
-      expect(find.text('topup=7'), findsOneWidget);
+      expect(find.text('topup=7000'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -238,11 +238,8 @@ void main() {
         priorityLevel: 1,
         quotaMultiplierPercent: 175,
         draftLimit: 14,
-        freeDaysPercent: 115,
-        extraListingDiscountPercent: 11,
-        boostDiscountPercent: 12,
-        spotlightDiscountPercent: 13,
-        extendDiscountPercent: 14,
+        displayDays: 63,
+        serviceDiscountPercent: 11,
       );
       await _pumpPlans(
         tester,
@@ -254,12 +251,8 @@ void main() {
       expect(find.text('8'), findsNothing);
       expect(find.text('14'), findsOneWidget);
       expect(find.text('×1,75'), findsOneWidget);
+      expect(find.text('63'), findsOneWidget);
       expect(find.text('11%'), findsOneWidget);
-      expect(find.text('12%'), findsOneWidget);
-      expect(find.text('13%'), findsOneWidget);
-      expect(find.text('Cần tài khoản chuyên nghiệp còn hạn'), findsOneWidget);
-      expect(find.text('+15%'), findsOneWidget);
-      expect(find.text('14%'), findsOneWidget);
       await tester.tap(find.text('Năm'));
       await tester.pumpAndSettle();
       expect(find.text('770'), findsOneWidget);
@@ -300,7 +293,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gia hạn'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Thanh toán 990 xu'));
+    await tester.tap(find.text('Thanh toán 990.000 xu'));
     await tester.pumpAndSettle();
     final current = await repository.current();
     expect(current.periodMonths, 12);

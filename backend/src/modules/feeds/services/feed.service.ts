@@ -4,7 +4,8 @@ import { id, input, page, searchQuery } from '../feed.validator.js';
 import { setPostLike } from '../repositories/feed.repository.js';
 import { serialize, slice } from '../feed.dto.js';
 import { emit } from '../../../common/events/domain-events.js';
-import { assertCanPost } from '../../partners/index.js';
+import { feedDailyLimitOf, vnDayStart } from '../../partners/index.js';
+import { assertFeedVideo } from '../../media/services/feed-video.service.js';
 export { slice } from '../feed.dto.js';
 export { followingFilter, setPostLike } from '../repositories/feed.repository.js';
 
@@ -36,14 +37,26 @@ export async function recordPostReach(userId: string, postId: string) {
   return { recorded: true };
 }
 
-/** Đăng bài: chỉ người bán Professional còn hạn và admin (403 FEED_POST_FORBIDDEN); ai cũng xem, thả tim, bình luận được */
+/**
+ * Đăng bài (chữ, kèm tối đa 10 ảnh / video): mỗi ngày theo giờ Việt Nam Cá nhân 1 bài, Professional / Đối tác 3 bài, admin không giới hạn.
+ * Hết lượt thì 429 FEED_DAILY_LIMIT (details: limit, resetsAt). Mỗi video phải do chính người đăng tải lên (400 INVALID_VIDEO).
+ */
 export async function createPost(userId: string, body: unknown) {
-  const data = input(body);
-  await assertCanPost(userId);
-  if (data.listingId && !await repository.findVisibleListing(data.listingId)) {
+  const rest = input(body);
+  if (rest.listingId && !await repository.findVisibleListing(rest.listingId)) {
     throw new AppError(404, 'LISTING_NOT_FOUND', 'Listing unavailable');
   }
-  return serialize(await repository.createPost(data, userId), userId);
+  const now = new Date();
+  const limit = await feedDailyLimitOf(userId, now);
+  const created = await repository.createPost(rest, userId, async (tx) => {
+    if (limit !== null && await repository.countPostsSince(tx, userId, vnDayStart(now)) >= limit) {
+      const resetsAt = new Date(vnDayStart(now).getTime() + 86_400_000);
+      throw new AppError(429, 'FEED_DAILY_LIMIT', `Bạn đã đăng đủ ${limit} bài hôm nay. Quay lại sau 0 giờ nhé.`, undefined,
+        { limit, resetsAt: resetsAt.toISOString() });
+    }
+    for (const item of rest.media) if (item.type === 'VIDEO') await assertFeedVideo(tx, userId, item.url);
+  });
+  return serialize(created, userId);
 }
 
 export async function deletePost(userId: string, postId: string) {

@@ -78,8 +78,8 @@ export async function searchUsers(viewerId: string | undefined, { words, handle,
     searchRepository.findFollowedUserIds(viewerId, ids),
   ]);
   const now = new Date();
-  const items: UserSearchItemDto[] = inOrder(ids, users).map(({ _count, professionalSubscription, partnerApplication, ...user }) => {
-    const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication }, now);
+  const items: UserSearchItemDto[] = inOrder(ids, users).map(({ _count, professionalSubscription, partnerApplication, storeSubscription, ...user }) => {
+    const { isProfessional, isPartner } = sellerBadges({ professionalSubscription, partnerApplication, storeSubscription }, now);
     return {
       ...user,
       followerCount: _count.followers,

@@ -37,15 +37,17 @@ test('partner tiers: Professional contract, partner application, badges, directo
   assert.ok(cover.startsWith('/api/v1/media/covers/user-seller_'), cover);
   assert.equal((await api.patch('/users/me', { token: seller, body: { coverUrl: cover } })).body.code, 'PROFESSIONAL_REQUIRED');
 
-  // Chuyển sang Professional: phải đồng ý hợp đồng hiện hành, trả 3 tháng = 297 xu, có hiệu lực ngay
-  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 1000 } });
+  // Chuyển sang Professional: phải đồng ý hợp đồng hiện hành, trả 3 tháng = 177.000 xu (59.000 xu / tháng), có hiệu lực ngay
+  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 1_000_000 } });
   const info = await api.get('/stores/professional', { token: seller });
   assert.equal(info.status, 200, JSON.stringify(info.body));
   assert.equal(info.body.data.config.trialDays, undefined, 'không còn dùng thử');
   const subscribe = (termsVersion: unknown) => api.post('/stores/professional/subscribe', { token: seller, body: { months: 3, termsVersion } });
   assert.equal((await subscribe('2026-11-professional')).body.code, 'TERMS_NOT_ACCEPTED');
   const paid = await subscribe(info.body.data.termsVersion);
-  assert.deepEqual([paid.status, paid.body.data.amount], [200, 297], JSON.stringify(paid.body));
+  assert.deepEqual([paid.status, paid.body.data.amount], [200, 177_000], JSON.stringify(paid.body));
+  assert.equal((await api.post('/stores/professional/subscribe', { token: seller, body: { months: 13, termsVersion: info.body.data.termsVersion } })).status, 400,
+    'trả trước tối đa 12 tháng');
   assert.equal((await api.post('/stores/professional/trial', { token: seller })).status, 404, 'không còn dùng thử');
   const terms = await prisma.professionalSubscription.findUniqueOrThrow({ where: { userId: 'user-seller' } });
   assert.deepEqual([terms.termsVersion, !!terms.termsAcceptedAt], [info.body.data.termsVersion, true]);
@@ -86,8 +88,12 @@ test('partner tiers: Professional contract, partner application, badges, directo
   const rejected = await me();
   assert.deepEqual([rejected.state, rejected.application.rejectNote, rejected.canApply], ['REJECTED', 'Ảnh giấy phép bị mờ', true]);
   assert.equal((await apply({ warrantyMonths: 6, returnDays: 15 })).body.data.state, 'PENDING', 'sửa rồi gửi lại');
+  // Duyệt khi chưa có gói Business trả phí: chưa hiện nhãn, có 14 ngày để mua gói
   const approved = await api.post(`/admin/partner-applications/${id}/approve`, { token: tokens.admin });
-  assert.deepEqual([approved.status, approved.body.data.state], [200, 'APPROVED']);
+  assert.deepEqual([approved.status, approved.body.data.state], [200, 'SUSPENDED']);
+  assert.deepEqual([(await me()).state, (await me()).business.active, (await listing()).isPartner], ['SUSPENDED', false, false]);
+  await prisma.storeSubscription.create({ data: { userId: 'user-seller', packageId: 'basic', startsAt: new Date(), endsAt: new Date(Date.now() + 60 * DAY) } });
+  assert.deepEqual([(await me()).state, (await me()).business.active], ['APPROVED', true]);
   assert.equal((await api.post(`/admin/partner-applications/${id}/approve`, { token: tokens.admin })).body.code, 'PARTNER_NOT_PENDING');
   assert.equal((await apply({})).body.code, 'PARTNER_ALREADY');
 
@@ -127,7 +133,7 @@ test('partner tiers: Professional contract, partner application, badges, directo
   assert.equal((await api.get('/users/user-buyer', { token: tokens.buyer })).body.data.followingPartnerCount, 1);
   assert.deepEqual((await api.get('/partners/following/suggestions', { token: tokens.buyer })).body.data, [], 'đã theo dõi hết');
 
-  // Professional hết hạn: ẩn mọi nhãn và ảnh bìa; còn trong 7 ngày thì SUSPENDED, gia hạn là hiện lại
+  // Professional hết hạn: ẩn mọi nhãn và ảnh bìa; còn trong 14 ngày thì SUSPENDED, gia hạn là hiện lại
   await prisma.professionalSubscription.update({ where: { userId: 'user-seller' }, data: { paidUntil: new Date(Date.now() - 2 * DAY) } });
   assert.deepEqual([(await listing()).isProfessional, (await listing()).isPartner, (await listing()).partnerPolicy], [false, false, null]);
   assert.equal((await profile()).storefront.coverUrl, null);
@@ -135,10 +141,16 @@ test('partner tiers: Professional contract, partner application, badges, directo
   assert.ok((await me()).graceEndsAt);
   assert.equal((await api.get('/partners/overview')).body.data.stats.partnerCount, 0);
   assert.equal((await subscribe(info.body.data.termsVersion)).status, 200);
-  assert.deepEqual([(await me()).state, (await listing()).isPartner], ['APPROVED', true], 'gia hạn trong 7 ngày giữ tư cách Đối tác');
+  assert.deepEqual([(await me()).state, (await listing()).isPartner], ['APPROVED', true], 'gia hạn trong 14 ngày giữ tư cách Đối tác');
 
-  // Quá 7 ngày: hồ sơ hết hạn, phải gửi lại giấy phép
-  await prisma.professionalSubscription.update({ where: { userId: 'user-seller' }, data: { paidUntil: new Date(Date.now() - 8 * DAY) } });
+  // Gói Business hết hạn cũng tạm ẩn nhãn Đối tác (Professional vẫn còn)
+  await prisma.storeSubscription.update({ where: { userId: 'user-seller' }, data: { endsAt: new Date(Date.now() - DAY) } });
+  assert.deepEqual([(await me()).state, (await listing()).isProfessional, (await listing()).isPartner], ['SUSPENDED', true, false]);
+  await prisma.storeSubscription.update({ where: { userId: 'user-seller' }, data: { endsAt: new Date(Date.now() + 60 * DAY) } });
+
+  // Quá 14 ngày: hồ sơ hết hạn, phải gửi lại giấy phép (ân hạn không tính trước ngày duyệt nên lùi cả ngày duyệt)
+  await prisma.partnerApplication.update({ where: { userId: 'user-seller' }, data: { approvedAt: new Date(Date.now() - 30 * DAY) } });
+  await prisma.professionalSubscription.update({ where: { userId: 'user-seller' }, data: { paidUntil: new Date(Date.now() - 15 * DAY) } });
   assert.equal((await me()).state, 'EXPIRED');
   const tab = async (status: string) => (await api.get('/admin/partner-applications?status=' + status, { token: tokens.admin }))
     .body.data.items.map((item: { id: string }) => item.id);

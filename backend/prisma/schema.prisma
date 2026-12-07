@@ -93,7 +93,7 @@ model User {
   searchHistory  SearchHistory[]
   searchKeywordDays SearchKeywordDaily[]
   feedReach FeedPostReach[]
-  listingVideos ListingVideoUpload[]
+  feedVideos FeedVideoUpload[]
   notifications  Notification[]
   pushDevices    PushDevice[]
   savedAddresses SavedAddress[]
@@ -521,7 +521,6 @@ model ListingRevision {
   exchangeWish  String
   attributes    Json                  @default("{}")
   location      Json?
-  videoUrl      String?
   images        String[]
   reviewReason  String?
   /// Nội dung bị gắn cờ (SĐT, link, hàng cấm) lúc gửi duyệt: người đăng đã được cảnh báo và vẫn gửi
@@ -586,7 +585,6 @@ model Listing {
   attributes    Json             @default("{}")
   location      Json?
   reviewReason  String?
-  videoUrl      String?
   images        String[]         
   viewCount     Int              @default(0)
   createdAt     DateTime         @default(now())
@@ -597,12 +595,10 @@ model Listing {
   expiresAt     DateTime?
   /// Ngày hẹn bắt đầu hiển thị (null = hiện ngay khi duyệt). Tin đã duyệt mà chưa tới ngày: HIDDEN + startsAt
   startsAt      DateTime?
-  /// Số ngày hiển thị người bán chọn lúc đăng, tính khi duyệt (null = số ngày miễn phí)
+  /// Số ngày hiển thị ban đầu theo gói Business lúc đăng, tính khi duyệt (null = theo gói lúc duyệt)
   displayDays   Int?
-  /// Số ngày hiển thị đã trả xu lúc đăng
+  /// Số ngày hiển thị đã trả xu lúc đăng (chỉ tin cũ; chính sách hiện tại không bán ngày lúc đăng)
   paidDays      Int              @default(0)
-  /// Tự gia hạn 30 ngày khi sắp hết hạn (gói có StorePackage.autoExtend)
-  autoExtend    Boolean          @default(false)
   /// Nội dung bị gắn cờ (SĐT, link, hàng cấm) lúc gửi duyệt: người đăng đã được cảnh báo và vẫn gửi
   flagged       Boolean          @default(false)
   /// Kết quả AI xem ảnh và nội dung lúc chờ duyệt: { hash, verdict OK | SUSPECT | UNKNOWN, reason, checkedAt }; hash khác nội dung hiện tại thì xem lại
@@ -679,10 +675,6 @@ model Category {
   id             String              @id
   name           String
   metadata       Json                @default("{}")
-  /// Số ngày hiển thị miễn phí của gói Cá nhân (gói cao nhân theo StorePackage.freeDaysPercent)
-  displayDays         Int            @default(60)
-  /// Thời gian hiển thị tối đa (ngày, tính từ hôm nay) khi chọn ngày đăng hoặc gia hạn
-  maxDisplayDays      Int            @default(120)
   /// Nhóm ngành tính giá dịch vụ (đăng thêm, Bump, Spotlight, gia hạn hiển thị)
   pricingGroupId String?
   pricingGroup   PricingGroup?       @relation(fields: [pricingGroupId], references: [id])
@@ -703,26 +695,19 @@ model StorePackage {
   id                    String              @id
   tier                  StoreTier           @unique
   name                  String
+  /// Giá tháng, VND (1 xu = 1 đ)
   monthlyPrice          Decimal
   /// Giá gói năm (12 tháng), VND
   yearlyPrice           Decimal             @default(0)
   /// Hệ số lượt đăng theo phần trăm: 100 = ×1, 150 = ×1,5
   quotaMultiplierPercent Int                @default(100)
-  /// Giảm giá (%) khi đăng thêm 1 tin lúc hết lượt
-  extraListingDiscountPercent Int           @default(0)
-  /// Giảm giá (%) Spotlight lẻ, chỉ áp dụng khi người bán Professional có hiệu lực
-  spotlightDiscountPercent Int              @default(0)
+  /// Giảm giá (%) cho mua thêm lượt đăng, đẩy tin, mua 15 / 30 ngày hiển thị, mua / gia hạn Spotlight
+  serviceDiscountPercent Int                @default(0)
   active                Boolean             @default(true)
-  dailyListingLimit     Int
   /// Số tin nháp được giữ cùng lúc
   draftLimit            Int                 @default(3)
-  monthlyPromotionQuota Int
-  /// Phần trăm giảm giá đẩy tin bằng xu của gói
-  boostDiscountPercent  Int                 @default(0)
-  /// Số ngày hiển thị miễn phí theo % của Category.displayDays (Cá nhân 100, Bán chuyên 150, Cửa hàng 200)
-  freeDaysPercent       Int                 @default(100)
-  /// Giảm giá (%) khi mua thêm ngày hiển thị
-  extendDiscountPercent Int                 @default(0)
+  /// Thời hạn hiển thị ban đầu (ngày) của tin, mọi chuyên mục
+  displayDays           Int                 @default(60)
   priorityLevel         Int
   subscriptions         StoreSubscription[]
   orders                StoreOrder[]
@@ -755,7 +740,7 @@ model StoreOrder {
   package    StorePackage     @relation(fields: [packageId], references: [id])
   /// Kỳ mua: 1 = tháng, 12 = năm
   periodMonths Int            @default(1)
-  /// Giảm giá (%) đã áp dụng lúc mua (VD 3% cho người bán Professional)
+  /// Giảm giá (%) đã áp dụng lúc mua theo hạng người bán (Professional 7%, Đối tác 10%)
   discountPercent Int         @default(0)
   amount     Decimal
   status     PurchaseStatus @default(PENDING)
@@ -795,7 +780,7 @@ model Promotion {
   packageId String
   package   PromotionPackage @relation(fields: [packageId], references: [id])
   source    PromotionSource  @default(INCLUDED)
-  /// Số xu đã trả cho lượt này (0 = lượt tặng của gói); 1 xu = 1.000 đ, dùng tính doanh thu đẩy tin
+  /// Số xu đã trả cho lượt này (0 = lượt tặng cũ); 1 xu = 1 đ, dùng tính doanh thu đẩy tin
   credits   Int              @default(0)
   startsAt  DateTime         @default(now())
   endsAt    DateTime
@@ -920,7 +905,9 @@ model FeedPost {
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   text String @db.VarChar(2000)
-  imageUrl String?
+  /// Ảnh / video của bài theo thứ tự hiển thị (tối đa 10): [{ type: IMAGE | VIDEO, url }]. Ảnh tải qua POST /media/images,
+  /// video (tối đa 60 giây) qua POST /media/videos
+  media Json @default("[]")
   listingId String?
   listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
@@ -1035,7 +1022,7 @@ model WantedAlertMatch {
   @@index([listingId])
 }
 
-/// Xu ReStore (credit). 1 xu = 1.000 đ. Số dư = tổng CreditTransaction.amount
+/// Xu ReStore (credit). 1 xu = 1 đ. Số dư = tổng CreditTransaction.amount
 enum CreditPayMethod {
   VNPAY
   VIETQR
@@ -1222,14 +1209,14 @@ enum ServiceCode {
   BUMP_1D
   BUMP_3D
   BUMP_7D
-  /// Đăng vào Spotlight 24 giờ (chỉ người bán Professional)
+  /// Đăng vào Spotlight 24 giờ
   SPOTLIGHT_1D
   SPOTLIGHT_EXTEND_1D
   SPOTLIGHT_EXTEND_3D
   SPOTLIGHT_EXTEND_7D
-  /// Gia hạn hiển thị tin
+  /// Thêm 15 / 30 ngày hiển thị cho tin
+  DISPLAY_15D
   DISPLAY_30D
-  DISPLAY_60D
 }
 
 /// Giá niêm yết (VND) của một dịch vụ theo nhóm ngành, trước ưu đãi Business. Admin sửa được
@@ -1274,20 +1261,22 @@ model ProfessionalConfig {
   id                      String   @id @default("default")
   /// Phí mỗi tháng, VND
   monthlyPrice            Decimal
-  /// Số tháng trả trước tối thiểu mỗi lần
-  minMonths               Int      @default(3)
+  /// Số tháng trả trước tối thiểu mỗi lần (tối đa 12)
+  minMonths               Int      @default(1)
   /// Giảm giá (%) khi người bán Professional mua gói Business
-  businessDiscountPercent Int      @default(0)
+  businessDiscountPercent Int      @default(7)
+  /// Giảm giá (%) khi Đối tác (hồ sơ đã duyệt) mua gói Business
+  partnerBusinessDiscountPercent Int @default(10)
   /// Poster chạy hoặc chờ duyệt cùng lúc cho mỗi Đối tác
   posterActiveLimit       Int      @default(2)
   /// Poster gửi duyệt mỗi tháng cho mỗi Đối tác
   posterMonthlyLimit      Int      @default(4)
   /// Số poster Đối tác chạy cùng lúc ở banner trang chủ (slot mỗi ngày); 0 = tắt nhận poster mới
   posterHomeSlots         Int      @default(5)
-  /// Giá poster (xu) theo gói 3 / 7 / 14 ngày
-  posterPrice3d           Int      @default(150)
-  posterPrice7d           Int      @default(315)
-  posterPrice14d          Int      @default(560)
+  /// Giá poster (xu, 1 xu = 1 đ) theo gói 3 / 7 / 14 ngày
+  posterPrice3d           Int      @default(150000)
+  posterPrice7d           Int      @default(315000)
+  posterPrice14d          Int      @default(560000)
   updatedAt               DateTime @updatedAt
 }
 
@@ -1326,7 +1315,7 @@ model ProfessionalOrder {
 }
 
 /// Hồ sơ Đối tác RoundStore: PENDING chờ duyệt, APPROVED đã duyệt, REJECTED bị từ chối (sửa rồi gửi lại),
-/// EXPIRED mất tư cách vì Professional hết hạn quá 7 ngày (phải gửi lại giấy phép)
+/// EXPIRED mất tư cách vì Professional hoặc gói Business hết hạn quá 14 ngày (phải gửi lại giấy phép)
 enum PartnerStatus {
   PENDING
   APPROVED
@@ -1485,7 +1474,8 @@ model SellerInsightCoverage {
 }
 
 /// Chỉ lưu metadata sau khi backend đọc và kiểm tra file video.
-model ListingVideoUpload {
+/// Video bài Feed đã tải lên (chưa gắn hoặc đã gắn vào bài)
+model FeedVideoUpload {
   url String @id
   ownerId String
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)

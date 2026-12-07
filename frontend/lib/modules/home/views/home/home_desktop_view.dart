@@ -422,9 +422,9 @@ class _HeroState extends State<_Hero> {
               children: [
                 // Không có nút mũi tên: kéo chuột / vuốt hoặc bấm chấm để chuyển
                 ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    dragDevices: PointerDeviceKind.values.toSet(),
-                  ),
+                  behavior: ScrollConfiguration.of(
+                    context,
+                  ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
                   child: PageView.builder(
                     controller: _controller,
                     itemCount: main.length,

@@ -103,7 +103,7 @@ export async function respondOffer(userId: string, offerId: string, action: unkn
       });
       text = `Đã chấp nhận đề nghị ${price}. Hai bên có thể đánh giá nhau trong 30 ngày.`;
     } else {
-      text = act === 'reject' ? `Đã từ chối đề nghị ${price}.` : `Đã thu hồi đề nghị ${price}.`;
+      text = act === 'reject' ? `Đã từ chối đề nghị ${price}.` : `Đã hủy đề nghị ${price}.`;
     }
     const status = act === 'accept' ? 'ACCEPTED' : act === 'reject' ? 'REJECTED' : 'CANCELLED';
     await tx.offer.update({ where: { id: offer.id }, data: { status, respondedAt: now } });

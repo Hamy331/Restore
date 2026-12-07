@@ -59,25 +59,12 @@ class PlanCompareTable extends StatelessWidget {
         (p) => '×${multiplier.format(p.quotaMultiplierPercent / 100)}',
       ),
       (l10n.plansRowDrafts, null, (p) => '${p.draftLimit}'),
+      (l10n.plansRowDisplayDays, null, (p) => '${p.displayDays}'),
       (
-        l10n.plansRowExtraListing,
+        l10n.plansRowServiceDiscount,
         null,
-        (p) => percent(p.extraListingDiscountPercent),
+        (p) => percent(p.serviceDiscountPercent),
       ),
-      (l10n.plansRowBump, null, (p) => percent(p.boostDiscountPercent)),
-      (
-        l10n.plansRowSpotlight,
-        l10n.plansRowSpotlightNote,
-        (p) => percent(p.spotlightDiscountPercent),
-      ),
-      (
-        l10n.plansRowDisplayDays,
-        null,
-        (p) => p.freeDaysPercent > 100
-            ? '+${p.freeDaysPercent - 100}%'
-            : l10n.plansDisplayStandard,
-      ),
-      (l10n.plansRowExtend, null, (p) => percent(p.extendDiscountPercent)),
     ];
 
     final table = Table(

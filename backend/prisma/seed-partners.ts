@@ -49,8 +49,7 @@ async function removeAll() {
   console.log('Đã xóa Đối tác và người bán Professional:', { users: users.count, listings: listings.count });
 }
 
-async function upsertListings(ownerName: string, ward: string, listings: SeedListing[], now: number,
-  displayDays: (categoryId: string) => number) {
+async function upsertListings(ownerName: string, ward: string, listings: SeedListing[], now: number, displayDays: number) {
   const ownerId = seedUuid(ownerName);
   const location = areaOf(ward);
   for (const [index, item] of listings.entries()) {
@@ -65,7 +64,7 @@ async function upsertListings(ownerName: string, ward: string, listings: SeedLis
       sellerType: 'BUSINESS' as const, attributes: mapped.attributes as Prisma.InputJsonObject, location: location as Prisma.InputJsonObject,
       images: listingImages(item.title),
       createdAt: publishedAt, publishedAt,
-      expiresAt: new Date(publishedAt.getTime() + displayDays(mapped.categoryId) * DAY),
+      expiresAt: new Date(publishedAt.getTime() + displayDays * DAY),
       startsAt: null, displayDays: null, paidDays: 0, paidCredits: 0,
     };
     await prisma.listing.upsert({ where: { id }, create: { id, ...data }, update: data });
@@ -73,7 +72,7 @@ async function upsertListings(ownerName: string, ward: string, listings: SeedLis
 }
 
 async function seedAll() {
-  const categories = await prisma.category.findMany({ select: { id: true, displayDays: true, maxDisplayDays: true } });
+  const categories = await prisma.category.findMany({ select: { id: true } });
   const packages = new Map((await prisma.storePackage.findMany()).map((item) => [item.id, item]));
   const config = await prisma.professionalConfig.findUnique({ where: { id: 'default' } });
   const pro = packages.get('pro');
@@ -81,15 +80,10 @@ async function seedAll() {
   if (!categories.length || !pro || !basic || !config) {
     throw new Error('Chưa có danh mục / gói cửa hàng / cấu hình Professional. Chạy `npm run db:seed` trước.');
   }
-  const rules = new Map(categories.map((category) => [category.id, category]));
+  const rules = new Set(categories.map((category) => category.id));
   for (const item of [...PARTNERS.flatMap((partner) => partner.listings), ...PRO_SELLERS.flatMap((seller) => seller.listings)]) {
     if (!rules.has(mapLegacyListing(item).categoryId)) throw new Error(`Không có danh mục ${item.categoryId}`);
   }
-  // Số ngày hiển thị miễn phí theo gói, không quá tối đa của danh mục
-  const daysFor = (percent: number) => (categoryId: string) => {
-    const rule = rules.get(categoryId)!;
-    return Math.min(rule.maxDisplayDays, Math.round(rule.displayDays * percent / 100));
-  };
 
   const password = await bcrypt.hash(DEMO_PASSWORD, 12);
   const now = Date.now();
@@ -123,7 +117,7 @@ async function seedAll() {
       submittedAt: new Date(approvedAt.getTime() - 2 * DAY), reviewedAt: approvedAt, approvedAt, rejectNote: null,
     };
     await prisma.partnerApplication.upsert({ where: { userId: id }, create: { userId: id, ...application }, update: application });
-    await upsertListings(`shop-${partner.key}`, partner.ward, partner.listings, now, daysFor(pro.freeDaysPercent));
+    await upsertListings(`shop-${partner.key}`, partner.ward, partner.listings, now, pro.displayDays);
 
     const posterId = seedUuid(`shop-${partner.key}-banner`);
     if (partner.poster && homeSlots > 0) {
@@ -151,7 +145,7 @@ async function seedAll() {
     await prisma.user.upsert({ where: { id }, create: { id, ...user }, update: user });
     await subscription(id, basic.id);
     await professional(id, 60);
-    await upsertListings(`pro-seller-${seller.key}`, seller.ward, seller.listings, now, daysFor(basic.freeDaysPercent));
+    await upsertListings(`pro-seller-${seller.key}`, seller.ward, seller.listings, now, basic.displayDays);
   }
 
   // Người theo dõi: các người bán Professional rồi các Đối tác khác, theo số followers của từng Đối tác

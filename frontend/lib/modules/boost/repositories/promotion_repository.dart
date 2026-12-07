@@ -166,7 +166,6 @@ class MockPromotionRepository implements PromotionRepository {
   Future<PromotionHub> hub() async {
     await Future<void>.delayed(latency);
     return PromotionHub(
-      professional: true,
       available: _available,
       freeLeft: _freeLeft,
       freePerMonth: 1,
@@ -250,7 +249,6 @@ class MockPromotionRepository implements PromotionRepository {
       boostFreePerMonth: 1,
       boostRunningUntil: _running(PromotionKind.bump),
       featureRunningUntil: _running(PromotionKind.featured),
-      featureProfessional: true,
       featureOptions: [
         for (final option
             in (_running(PromotionKind.featured) == null

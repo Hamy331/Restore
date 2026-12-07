@@ -2,7 +2,7 @@ import { Prisma, PrismaClient, type ServiceCode } from '@prisma/client';
 import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
 import { CATEGORIES } from './seed/categories.js';
 import {
-  CONDITION_POLICIES, CREDIT_PACKAGES, POSTING_LIMITS, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,
+  CONDITION_POLICIES, CREDIT_PACKAGES, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,
   QUOTA_GROUPS, SERVICE_PRICES, STORE_PACKAGES,
 } from './seed/reference.js';
 
@@ -31,7 +31,7 @@ async function main() {
   const pricingGroupOf = (categoryId: string) => PRICING_GROUPS.find((group) => group.categoryIds.includes(categoryId))?.id ?? 'other';
   for (const category of CATEGORIES) {
     const data = {
-      name: category.name.vi, metadata: category as Prisma.InputJsonObject, ...POSTING_LIMITS[category.id],
+      name: category.name.vi, metadata: category as Prisma.InputJsonObject,
       pricingGroupId: pricingGroupOf(category.id),
     };
     const existing = await prisma.category.findUnique({ where: { id: category.id }, select: { id: true } });

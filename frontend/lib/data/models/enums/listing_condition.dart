@@ -46,8 +46,7 @@ enum ListingCondition {
       categoryId == 'vehicles' && subcategoryId != 'phu-tung-xe';
 
   /// Nhãn theo danh mục của tin ([vehicle] = [usesVehicleScale])
-  String labelFor(AppLocalizations l10n, {required bool vehicle}) =>
-      !vehicle
+  String labelFor(AppLocalizations l10n, {required bool vehicle}) => !vehicle
       ? label(l10n)
       : switch (this) {
           newItem => l10n.vehicleConditionNew,

@@ -65,10 +65,7 @@ class CategoryDetailView extends StatefulWidget {
   }) {
     final query = {
       'sub': ?subcategoryId,
-      if (fromSearch)
-        'from': 'search'
-      else if (fromAll)
-        'from': 'all',
+      if (fromSearch) 'from': 'search' else if (fromAll) 'from': 'all',
     };
     return Uri(
       path: '/categories/$categoryId',

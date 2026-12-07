@@ -73,8 +73,8 @@ test('admin: catalog, packages, listing decisions, audit', async () => {
   expect('create category duplicate', await api.post('/admin/catalog/categories', { token: tokens.admin, body: { id: 'antiques-2', name: 'Đồ cổ', description: '', active: true } }));
   expect('update category', await api.put('/admin/catalog/categories/antiques', { token: tokens.admin, body: { name: 'Đồ cổ sưu tầm', description: 'Đồ sưu tầm', active: false } }));
   expect('update condition', await api.put('/admin/catalog/conditions/FOR_PARTS', { token: tokens.admin, body: { name: 'Bán xác', active: true } }));
-  expect('update store package', await api.put('/admin/store-packages/basic', { token: tokens.admin, body: { name: 'Bán chuyên', monthlyPrice: '109000', dailyListingLimit: 10, monthlyPromotionQuota: 2, priorityLevel: 1 } }));
-  expect('update personal package invalid', await api.put('/admin/store-packages/personal', { token: tokens.admin, body: { name: 'Cá nhân', monthlyPrice: '1000', dailyListingLimit: 3, monthlyPromotionQuota: 0, priorityLevel: 0 } }));
+  expect('update store package', await api.put('/admin/store-packages/basic', { token: tokens.admin, body: { name: 'Basic', monthlyPrice: '109000', serviceDiscountPercent: 5, displayDays: 60, priorityLevel: 1 } }));
+  expect('update personal package invalid', await api.put('/admin/store-packages/personal', { token: tokens.admin, body: { name: 'Cá nhân', monthlyPrice: '1000', serviceDiscountPercent: 0, displayDays: 60, priorityLevel: 0 } }));
 
   const listing = (await api.get('/admin/listings?q=B%C3%A0n', { token: tokens.admin })).body.data.items[0];
   expect('remove listing', await api.post(`/admin/listings/${listing.id}/decision`, { token: tokens.admin, body: { action: 'REMOVE', reason: 'Vi phạm chính sách', updatedAt: listing.updatedAt } }));
@@ -85,7 +85,7 @@ test('admin: catalog, packages, listing decisions, audit', async () => {
 test('admin dashboard groups paid promotions by Vietnam date and audit filters before paging', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  // 18:30 UTC là 01:30 hôm sau giờ Việt Nam; lượt tặng (0 xu) không tính doanh thu
+  // 18:30 UTC là 01:30 hôm sau giờ Việt Nam; lượt tặng (0 xu) không tính doanh thu; 1 xu = 1 đ
   const createdAt = new Date();
   createdAt.setUTCDate(createdAt.getUTCDate() - 1);
   createdAt.setUTCHours(18, 30, 0, 0);
@@ -93,7 +93,7 @@ test('admin dashboard groups paid promotions by Vietnam date and audit filters b
   const promotion = { userId: 'user-seller', listingId: 'listing-1', packageId: 'bump-1', createdAt, startsAt: createdAt,
     endsAt: new Date(+createdAt + 86400000) };
   await prisma.promotion.createMany({ data: [
-    { ...promotion, source: 'PURCHASED', credits: 27 }, { ...promotion, source: 'INCLUDED', credits: 0 },
+    { ...promotion, source: 'PURCHASED', credits: 27_000 }, { ...promotion, source: 'INCLUDED', credits: 0 },
   ] });
   const options = { token: tokens.admin };
   const result = await api.get('/admin/dashboard/insights', options);

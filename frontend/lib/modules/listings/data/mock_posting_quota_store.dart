@@ -38,13 +38,13 @@ class MockPostingQuotaStore {
       SubscriptionPlan.personal => 0,
       SubscriptionPlan.basic => 5,
       SubscriptionPlan.growing => 7,
-      SubscriptionPlan.shop => 8,
+      SubscriptionPlan.shop => 10,
     };
     final display = DisplayPricing(
-      freeDaysPercent: switch (plan) {
-        SubscriptionPlan.growing => 110,
-        SubscriptionPlan.shop => 120,
-        _ => 100,
+      displayDays: switch (plan) {
+        SubscriptionPlan.growing => 66,
+        SubscriptionPlan.shop => 72,
+        _ => 60,
       },
       extendDiscountPercent: discount,
     );
@@ -90,7 +90,8 @@ class MockPostingQuotaStore {
       'boost': {'freePerMonth': 0, 'freeLeft': 0, 'discountPercent': discount},
       'display': {
         ...Map<String, dynamic>.from(seed['display'] as Map),
-        'freeDaysPercent': display.freeDaysPercent,
+        'displayDays': display.displayDays,
+        'packs': _packs((seed['display'] as Map)['packs'] as List, discount),
         'extendDiscountPercent': display.extendDiscountPercent,
       },
       'categories': [
@@ -127,15 +128,23 @@ class MockPostingQuotaStore {
         (sum, group) => sum + (group['limit'] as int),
       ),
       'freeAvailable': selected.any((group) => group['freeAvailable'] == true),
-      'displayDays': display.freeDaysFor(
-        category['displayDays'] as int,
-        maxDisplayDays: category['maxDisplayDays'] as int,
-      ),
+      'displayDays': display.displayDays,
+      'dayPacks': _packs(category['dayPacks'] as List, discount),
       'extraCredits': _discount(category['extraCredits'] as int, discount),
       'boostCredits': _discount(category['boostCredits'] as int, discount),
       'extendCredits': _discount(category['extendCredits'] as int, discount),
     };
   }
+
+  /// Mốc gia hạn 15 / 30 ngày, giá xu giảm theo gói
+  static List<Map<String, dynamic>> _packs(List packs, int discount) => [
+    for (final raw in packs)
+      {
+        ...Map<String, dynamic>.from(raw as Map),
+        'discountPercent': discount,
+        'credits': _discount(raw['vnd'] as int, discount),
+      },
+  ];
 
   static void recordPublished(
     String categoryId, {

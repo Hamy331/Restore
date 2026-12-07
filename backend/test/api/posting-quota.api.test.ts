@@ -8,9 +8,9 @@ const { ctx, expect } = useApi('posting-quota');
 const DAY = 86_400_000;
 
 /**
- * Hạn mức theo nhóm mặt hàng cho tài khoản Personal (nhóm thử "Đồ cổ": 2 lượt / tháng; nhóm giá "khác":
- * đăng thêm 9 xu, Bump 9 / 24 / 54 xu, gia hạn 30 ngày 6 xu, Spotlight 24 giờ 20 xu), trả xu khi vượt lượt,
- * hết hạn / kích hoạt lại / gia hạn, Bump, Spotlight chỉ cho người bán Professional, chặn tin trùng.
+ * Hạn mức theo nhóm mặt hàng cho tài khoản Personal (nhóm thử "Đồ cổ": 2 lượt / tháng; nhóm giá "khác", 1 xu = 1 đ:
+ * đăng thêm 9.000 xu, Bump 9.000 / 24.000 / 54.000 xu, thêm 15 / 30 ngày 4.000 / 6.000 xu, Spotlight 24 giờ 20.000 xu),
+ * trả xu khi vượt lượt, hết hạn / kích hoạt lại / gia hạn, Bump, Spotlight cho mọi người bán, chặn tin trùng.
  */
 test('posting quota: pay with points, expiry, reactivate, extend, duplicates', async () => {
   const { api, tokens } = ctx;
@@ -35,23 +35,24 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
 
   const quota = expect('quota', await api.get('/listings/posting-quota', { token })).body.data;
   const group = quota.groups.find((item: { groupId: string }) => item.groupId === 'test-antiques');
-  assert.deepEqual([group.limit, group.used, group.extraCredits, group.freeAvailable], [2, 0, 9, true]);
+  assert.deepEqual([group.limit, group.used, group.extraCredits, group.freeAvailable], [2, 0, 9000, true]);
   const other = quota.categories.find((item: { categoryId: string }) => item.categoryId === 'other');
-  assert.deepEqual([other.displayDays, other.maxDisplayDays, other.extendCredits], [45, 120, 6]);
+  assert.deepEqual([other.displayDays, other.extendCredits], [60, 6000]);
+  assert.deepEqual(other.dayPacks.map((p: { days: number; credits: number }) => [p.days, p.credits]), [[15, 4000], [30, 6000]]);
 
   const a = expect('create free 1', await api.post('/listings', { token, body: body('Đồng hồ treo tường cũ') })).body.data.id;
   expect('create free 2', await api.post('/listings', { token, body: body('Quạt bàn mini') }));
   const over = expect('create over limit', await api.post('/listings', { token, body: body('Máy may cổ') }));
   assert.equal(over.body.code, 'POSTING_LIMIT_REACHED');
   assert.deepEqual([over.body.details.groupId, over.body.details.used, over.body.details.limit, over.body.details.extraCredits],
-    ['test-antiques', 2, 2, 9]);
+    ['test-antiques', 2, 2, 9000]);
   const poor = expect('pay without points', await api.post('/listings', { token, body: { ...body('Máy may cổ'), payWithCredits: true } }));
   assert.equal(poor.body.code, 'NOT_ENOUGH_CREDITS');
 
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 50, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 50_000, note: 'test' } });
   const paid = expect('pay with points', await api.post('/listings', { token, body: { ...body('Máy may cổ'), payWithCredits: true } }));
   assert.equal(paid.status, 201);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [41, 9]);
+  assert.deepEqual([(await wallet()).available, (await wallet()).held], [41_000, 9000]);
 
   const duplicate = expect('duplicate of active', await api.post('/listings', { token, body: body('đồng hồ TREO tường cũ!!') }));
   assert.equal(duplicate.body.code, 'DUPLICATE_LISTING');
@@ -60,7 +61,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const approved = await api.get(`/listings/mine/${a}`, { token });
   assert.ok(approved.body.data.expiresAt, 'duyệt xong phải có hạn hiển thị');
   assert.equal((await decide(paid.body.data.id, 'REJECTED')).status, 200);
-  assert.equal((await wallet()).available, 50, 'từ chối thì hoàn xu');
+  assert.equal((await wallet()).available, 50_000, 'từ chối thì hoàn xu');
 
   await prisma.listing.update({ where: { id: a }, data: { expiresAt: new Date(Date.now() - 1000) } });
   assert.equal(await expireDueListings(), 1);
@@ -72,7 +73,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   // Tin đã tính lượt trong kỳ này: kích hoạt lại không tính thêm
   const free = expect('reactivate same cycle', await api.patch(`/listings/${a}/status`, { token, body: { status: 'AVAILABLE' } }));
   assert.deepEqual([free.body.data.status, free.body.data.paidCredits], ['AVAILABLE', 0]);
-  assert.equal((await wallet()).available, 50);
+  assert.equal((await wallet()).available, 50_000);
 
   // Tin đăng từ kỳ trước, hết hạn khi nhóm đã đủ lượt: kích hoạt lại tính như đăng mới, phải trả xu
   await prisma.listing.update({ where: { id: a }, data: { publishedAt: new Date(Date.now() - 40 * DAY), expiresAt: new Date(Date.now() - 1000) } });
@@ -84,60 +85,56 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const full = expect('reactivate over limit', await api.patch(`/listings/${a}/status`, { token, body: { status: 'AVAILABLE' } }));
   assert.equal(full.body.code, 'POSTING_LIMIT_REACHED');
   const bought = expect('reactivate with points', await api.patch(`/listings/${a}/status`, { token, body: { status: 'AVAILABLE', payWithCredits: true } }));
-  assert.deepEqual([bought.body.data.status, bought.body.data.paidCredits], ['AVAILABLE', 9]);
-  assert.deepEqual([(await wallet()).available, (await wallet()).held], [41, 0]);
+  assert.deepEqual([bought.body.data.status, bought.body.data.paidCredits], ['AVAILABLE', 9000]);
+  assert.deepEqual([(await wallet()).available, (await wallet()).held], [41_000, 0]);
 
-  // "Khác": miễn phí 45 ngày, tối đa 120 ngày, gia hạn 30 ngày 6 xu; ngày lẻ tính theo mốc 30 ngày, làm tròn lên
+  // Gói Miễn phí: hiển thị 60 ngày; gia hạn đúng +30 (6.000 xu) hoặc +15 ngày (4.000 xu), không giới hạn tổng
   const before = new Date(bought.body.data.expiresAt).getTime();
-  assert.equal(Math.round((before - Date.now()) / DAY), 45);
+  assert.equal(Math.round((before - Date.now()) / DAY), 60);
   const extended = expect('extend', await api.post(`/listings/${a}/extend`, { token, body: { days: 30 } }));
   assert.equal(new Date(extended.body.data.expiresAt).getTime() - before, 30 * DAY);
-  assert.equal((await wallet()).available, 35);
-  const tooLong = expect('extend too long', await api.post(`/listings/${a}/extend`, { token, body: { days: 50 } }));
-  assert.deepEqual([tooLong.body.code, tooLong.body.details.addableDays], ['EXTEND_TOO_LONG', 45]);
-  expect('extend bad body', await api.post(`/listings/${a}/extend`, { token, body: {} }));
-  expect('extend hidden', await api.post('/listings/listing-1/extend', { token, body: { days: 7 } }));
+  assert.equal((await wallet()).available, 35_000);
   const odd = expect('extend 7 days', await api.post(`/listings/${a}/extend`, { token, body: { days: 7 } }));
-  assert.equal(new Date(odd.body.data.expiresAt).getTime() - before, 37 * DAY);
-  assert.equal((await wallet()).available, 33, '7 ngày x 6.000đ / 30 ngày = 1.400đ, làm tròn lên 2 xu');
+  assert.deepEqual([odd.status, odd.body.code, odd.body.details.options], [400, 'INVALID_EXTEND_DAYS', [15, 30]]);
+  expect('extend bad body', await api.post(`/listings/${a}/extend`, { token, body: {} }));
+  expect('extend hidden', await api.post('/listings/listing-1/extend', { token, body: { days: 15 } }));
+  const half = expect('extend 15 days', await api.post(`/listings/${a}/extend`, { token, body: { days: 15 } }));
+  assert.equal(new Date(half.body.data.expiresAt).getTime() - before, 45 * DAY);
+  assert.equal((await wallet()).available, 31_000);
 
   // Bump 24 giờ theo giá nhóm "khác"; tài khoản Personal không có lượt tặng
   const boosted = expect('boost with points', await api.post(`/listings/${a}/boost`, { token }));
-  assert.deepEqual([boosted.body.data.free, boosted.body.data.credits, boosted.body.data.days], [false, 9, 1]);
+  assert.deepEqual([boosted.body.data.free, boosted.body.data.credits, boosted.body.data.days], [false, 9000, 1]);
   // Số xu đã trả lưu trên lượt quảng bá (nguồn doanh thu đẩy tin của dashboard)
   const promotionCredits = () => prisma.promotion.findMany({ where: { listingId: a }, orderBy: { createdAt: 'asc' }, select: { credits: true } });
-  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9]);
-  assert.equal((await wallet()).available, 24);
+  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9000]);
+  assert.equal((await wallet()).available, 22_000);
   assert.equal(expect('boost too soon', await api.post(`/listings/${a}/boost`, { token })).body.code, 'BOOST_TOO_SOON');
   expect('boost hidden', await api.post('/listings/listing-1/boost', { token }));
 
-  // Spotlight: chỉ người bán Professional; Personal xem được giá 24 giờ nhưng không mua được
+  // Spotlight cho mọi người bán: bắt đầu bằng 24 giờ, sau đó chỉ còn gói gia hạn
   const quote = expect('feature quote', await api.get(`/listings/${a}/feature`, { token })).body.data;
-  assert.deepEqual([quote.professional, quote.runningUntil, quote.available], [false, null, 24]);
+  assert.deepEqual([quote.professional, quote.runningUntil, quote.available], [true, null, 22_000]);
   assert.deepEqual(quote.options.map((o: { packageId: string; credits: number; kind: string }) => [o.packageId, o.credits, o.kind]),
-    [['featured-1', 20, 'START']]);
-  assert.equal(expect('feature without Professional', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-1' } })).body.code,
-    'PROFESSIONAL_REQUIRED');
-  assert.equal((await wallet()).available, 24);
-
-  // Lên người bán Professional (còn hạn): mua Spotlight 24 giờ, sau đó chỉ còn gói gia hạn
-  await prisma.professionalSubscription.create({ data: { userId: 'user-buyer', paidUntil: new Date(Date.now() + 30 * DAY) } });
+    [['featured-1', 20_000, 'START']]);
   assert.equal(expect('feature extend before start', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-3' } })).body.code,
     'SPOTLIGHT_START_REQUIRED');
   const featured = expect('feature start', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-1' } })).body.data;
-  assert.deepEqual([featured.kind, featured.credits], ['START', 20]);
-  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9, 20]);
-  assert.equal((await wallet()).available, 4);
+  assert.deepEqual([featured.kind, featured.credits], ['START', 20_000]);
+  assert.deepEqual((await promotionCredits()).map((row) => row.credits), [9000, 20_000]);
+  assert.equal((await wallet()).available, 2000);
   const extendQuote = expect('feature extend quote', await api.get(`/listings/${a}/feature`, { token })).body.data;
   assert.deepEqual(extendQuote.options.map((o: { durationDays: number; credits: number; kind: string }) => [o.durationDays, o.credits, o.kind]),
-    [[1, 15, 'EXTEND'], [3, 40, 'EXTEND'], [7, 90, 'EXTEND']]);
+    [[1, 15_000, 'EXTEND'], [3, 40_000, 'EXTEND'], [7, 90_000, 'EXTEND']]);
   assert.equal(expect('feature extend not enough', await api.post(`/listings/${a}/feature`, { token, body: { packageId: 'featured-1' } })).body.code,
     'NOT_ENOUGH_CREDITS');
 
+  // Người bán Professional (còn hạn) có thêm thống kê
+  await prisma.professionalSubscription.create({ data: { userId: 'user-buyer', paidUntil: new Date(Date.now() + 30 * DAY) } });
   const overview = (await api.get(`/listings/${a}/promotion`, { token })).body.data;
   assert.deepEqual([overview.promotable, overview.available, overview.boost.credits, overview.boost.free, overview.feature.professional],
-    [true, 4, 9, false, true]);
-  assert.deepEqual(overview.boost.options.map((o: { days: number; credits: number }) => [o.days, o.credits]), [[1, 9], [3, 24], [7, 54]]);
+    [true, 2000, 9000, false, true]);
+  assert.deepEqual(overview.boost.options.map((o: { days: number; credits: number }) => [o.days, o.credits]), [[1, 9000], [3, 24_000], [7, 54_000]]);
   assert.ok(overview.boost.runningUntil && overview.feature.runningUntil);
   assert.deepEqual(overview.history.map((h: { kind: string }) => h.kind), ['FEATURED', 'BUMP']);
   // Đang Spotlight nên đứng trang 1 của danh mục
@@ -152,8 +149,8 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const hub = (await api.get('/listings/promotions', { token })).body.data;
   const row = hub.items.find((item: { id: string }) => item.id === a);
   assert.ok(row?.bumpUntil && row.featuredUntil, 'tin đang đẩy và đang Spotlight');
-  assert.equal(row.boostCredits, 9);
-  assert.deepEqual([hub.available, hub.professional, hub.thisMonth.boosts, hub.thisMonth.features], [4, true, 1, 1]);
+  assert.equal(row.boostCredits, 9000);
+  assert.deepEqual([hub.available, hub.professional, hub.thisMonth.boosts, hub.thisMonth.features], [2000, true, 1, 1]);
   assert.ok(hub.items.every((item: { id: string }) => item.id !== 'listing-1'), 'chỉ tin của mình');
 
   // Chủ tin xem không tính lượt mở; Professional nhận thêm thống kê theo kỳ 7 ngày
@@ -173,11 +170,11 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const otherHot = await api.get('/listings/recommended?categoryId=phones');
   assert.ok(!otherHot.body.data.some((item: { id: string }) => item.id === a));
 
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 20, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 20_000, note: 'test' } });
   const past = new Date(Date.now() - 1000);
   await prisma.promotion.updateMany({ where: { listingId: a, package: { kind: 'BUMP' } }, data: { endsAt: past } });
   const racing = await Promise.all([api.post(`/listings/${a}/boost`, { token }), api.post(`/listings/${a}/boost`, { token })]);
   assert.deepEqual(racing.map((res) => res.status).sort(), [200, 409]);
-  assert.equal((await wallet()).available, 15);
+  assert.equal((await wallet()).available, 13_000);
   expect('quota after', await api.get('/listings/posting-quota', { token }));
 });

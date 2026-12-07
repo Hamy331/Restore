@@ -10,6 +10,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/app_local_image.dart';
 import '../../../../feeds/widgets/feed_shared.dart';
 import '../../../../listings/models/create_listing_step.dart';
+import '../../../../listings/views/listing_drafts/listing_drafts_view.dart';
 import '../../../bloc/account_listings/account_listings_cubit.dart';
 import '../../../bloc/account_listings/account_listings_state.dart';
 import '../../../models/account_listing.dart';
@@ -65,6 +66,9 @@ List<Widget> accountListingSlivers(
     ),
 ];
 
+/// Hàng tab trạng thái tin: mỗi tab rộng theo nhãn; màn rộng thì phần thừa
+/// chia đều giữa các tab, màn hẹp không đủ chỗ thì cuộn ngang (giữ cỡ chữ),
+/// tab đang chọn tự cuộn vào tầm nhìn.
 class _ListingTabs extends StatelessWidget {
   const _ListingTabs();
 
@@ -72,61 +76,97 @@ class _ListingTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return BlocBuilder<AccountListingsCubit, AccountListingsState>(
-      builder: (context, state) => Row(
-        children: [
-          for (final status in AccountListingStatus.values)
-            _Tab(
-              status: status,
-              active: state.selected == status,
-              label: switch (status) {
-                AccountListingStatus.visible => l.accTabVisible,
-                AccountListingStatus.pending => l.accTabPending,
-                AccountListingStatus.hidden => l.accTabHidden,
-                AccountListingStatus.sold => l.accTabSold,
-              }(state.count(status)),
+      builder: (context, state) => LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          key: const ValueKey('account-listing-tabs'),
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            // IntrinsicWidth cho Row bề ngang hữu hạn: tổng độ rộng các nhãn,
+            // tối thiểu bằng bề ngang màn (khi đó dàn đều khoảng trống)
+            child: IntrinsicWidth(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (final status in AccountListingStatus.values)
+                    _Tab(
+                      status: status,
+                      active: state.selected == status,
+                      label: switch (status) {
+                        AccountListingStatus.visible => l.accTabVisible,
+                        AccountListingStatus.pending => l.accTabPending,
+                        AccountListingStatus.hidden => l.accTabHidden,
+                        AccountListingStatus.expired => l.accTabExpired,
+                        AccountListingStatus.draft => l.accTabDraft,
+                        AccountListingStatus.sold => l.accTabSold,
+                      }(state.count(status)),
+                    ),
+                ],
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Tab extends StatelessWidget {
+class _Tab extends StatefulWidget {
   const _Tab({required this.status, required this.active, required this.label});
   final AccountListingStatus status;
   final bool active;
   final String label;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Semantics(
-      selected: active,
-      child: InkWell(
-        onTap: () => context.read<AccountListingsCubit>().select(status),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              child: FittedBox(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: profileFontFamily,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: active
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                  ),
-                ),
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  @override
+  void didUpdateWidget(_Tab old) {
+    super.didUpdateWidget(old);
+    // Chọn tab (kể cả từ nơi khác) thì cuộn tab đó vào giữa tầm nhìn
+    if (widget.active && !old.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 200),
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: widget.active,
+    child: InkWell(
+      onTap: () => context.read<AccountListingsCubit>().select(widget.status),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: profileFontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: widget.active
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
               ),
             ),
-            Container(
-              height: 3,
-              color: active ? AppColors.primary : Colors.transparent,
-            ),
-          ],
-        ),
+          ),
+          Container(
+            height: 3,
+            color: widget.active ? AppColors.primary : Colors.transparent,
+          ),
+        ],
       ),
     ),
   );
@@ -148,6 +188,8 @@ class _EmptyListings extends StatelessWidget {
               AccountListingStatus.visible => l.accEmptyVisible,
               AccountListingStatus.pending => l.accEmptyPending,
               AccountListingStatus.hidden => l.accEmptyHidden,
+              AccountListingStatus.expired => l.accEmptyExpired,
+              AccountListingStatus.draft => l.accEmptyDraft,
               AccountListingStatus.sold => l.accEmptySold,
             },
             textAlign: TextAlign.center,
@@ -176,7 +218,12 @@ class _ListingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final isHidden = item.status == AccountListingStatus.hidden;
+    if (item.status == AccountListingStatus.draft) {
+      return _DraftRow(item: item);
+    }
+    final isHidden =
+        item.status == AccountListingStatus.hidden ||
+        item.status == AccountListingStatus.expired;
     final now = DateTime.now();
     final expired = item.isExpiredAt(now);
     final daysLeft = item.daysLeftAt(now);
@@ -361,6 +408,102 @@ class _ListingRow extends StatelessWidget {
               ],
             ),
           ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+}
+
+/// Tin nháp: bấm để soạn tiếp ở luồng đăng tin
+class _DraftRow extends StatelessWidget {
+  const _DraftRow({required this.item});
+  final AccountListing item;
+
+  Future<void> _open(BuildContext context) async {
+    final cubit = context.read<AccountListingsCubit>();
+    await context.push(ListingDraftsView.location(open: item.id));
+    if (!cubit.isClosed) await cubit.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final title = item.title.trim();
+    return Column(
+      children: [
+        const Divider(height: 1, color: AppColors.border),
+        const SizedBox(height: 14),
+        InkWell(
+          key: ValueKey('account-draft-${item.id}'),
+          onTap: () => _open(context),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: AppLocalImage(
+                  path: item.image,
+                  width: 78,
+                  height: 79,
+                  cacheWidth: 160,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isEmpty ? l.draftUntitled : title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: profileFontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    if (item.price > 0) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        CurrencyFormatter.formatVnd(
+                          item.price,
+                          locale: l.localeName,
+                        ),
+                        style: const TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                    if (item.category.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        item.category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: profileFontFamily,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _RowAction(
+          l.accContinueDraft,
+          icon: AppIcons.edit,
+          filled: true,
+          onTap: () => _open(context),
+        ),
         const SizedBox(height: 12),
       ],
     );

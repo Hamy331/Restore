@@ -164,7 +164,7 @@ void main() {
   test('purchase starts immediately and renewal extends paid access', () async {
     final repo = MockProfessionalRepository(
       config: _config,
-      available: 100,
+      available: 100000,
       now: () => _now,
     );
     await expectLater(
@@ -173,11 +173,11 @@ void main() {
     );
     final first = await repo.subscribe(2, professionalTermsVersion);
     expect(first.startsAt, _now);
-    expect(first.amount, 25);
+    expect(first.amount, 24690);
     final next = await repo.subscribe(2, professionalTermsVersion);
     expect(next.startsAt, first.endsAt);
     final current = await repo.load();
     expect(current.status, ProfessionalStatus.active);
-    expect(current.available, 50);
+    expect(current.available, 50620);
   });
 }

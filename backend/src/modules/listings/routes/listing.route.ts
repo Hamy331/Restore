@@ -21,7 +21,7 @@ const manageOwn = requirePermission(PERMISSION.LISTING_MANAGE_OWN);
  *
  * Trả về: 201 Listing (đủ địa chỉ)
  * Lỗi: 409 POSTING_LIMIT_REACHED { details: { categoryId, blockedBy, extraCredits, available, ... } },
- *      409 NOT_ENOUGH_CREDITS { details: { required, available, missing } }, 409 DAILY_LISTING_LIMIT,
+ *      409 NOT_ENOUGH_CREDITS { details: { required, available, missing } },
  *      409 DUPLICATE_LISTING { details: { listingId } } (trùng tin đang hiển thị / chờ duyệt),
  *      409 DUPLICATE_INACTIVE { details: { listingId, expired } } (trùng tin đã ẩn / hết hạn),
  *      409 CONTENT_FLAGGED { details: { flags: [{ code: CONTACT | LINK | BANNED, match }] } } (có SĐT, link, từ ngữ hàng cấm;
@@ -34,10 +34,12 @@ listingRouter.post('/', manageOwn, validate({ body: createListingBody }), listin
  * giờ Việt Nam); hết lượt thì đăng thêm bằng xu theo giá nhóm ngành
  *
  * Trả về: { accountType: personal | business, tier, quotaMultiplierPercent, displayDays, recentWindowDays, defaultLimit,
- *   businessLimit, total: { used, limit }, daily: { used, limit }, wallet: { available },
- *   boost: { freePerMonth, freeLeft, discountPercent }, display: { packs, freeDaysPercent, extendDiscountPercent, ... },
- *   categories: [{ categoryId, used, limit, groupIds, extraCredits, extendCredits, displayDays, maxDisplayDays,
- *     dayPackCredits, dayPacks, boostCredits, freeAvailable, blockedBy }] (tổng các nhóm của chuyên mục, dạng cũ),
+ *   businessLimit, total: { used, limit }, daily: { used, limit: null (không giới hạn tin mỗi ngày) }, wallet: { available },
+ *   boost: { freePerMonth: 0, freeLeft: 0, discountPercent },
+ *   display: { displayDays (thời hạn ban đầu theo gói), packs [{ days: 15 | 30, vnd, credits, discountPercent }], extendDiscountPercent, ... },
+ *   categories: [{ categoryId, used, limit, groupIds, extraCredits, extendCredits (30 ngày), displayDays, maxDisplayDays (= displayDays),
+ *     dayPackCredits, dayPacks [{ days: 15 | 30, vnd, credits, discountPercent }], boostCredits, freeAvailable, blockedBy }]
+ *     (tổng các nhóm của chuyên mục, dạng cũ),
  *   groups: [{ groupId, name, cycleMonths, used, limit, cycleStartsAt, cycleEndsAt, freeAvailable, categoryId,
  *     extraCredits, members: [{ subcategoryId, attributeKey, attributeValue }] }] }
  */
@@ -47,7 +49,7 @@ listingRouter.get('/posting-quota', manageOwn, listingController.postingQuota);
  * Trang Boost của tôi: tin đang hiển thị (sắp hết hạn trước, tối đa 100) kèm quảng bá đang chạy
  *
  * Trả về: { available, discountPercent, boost: { freeLeft, freePerMonth }, thisMonth: { boosts, features },
- *   items: [{ id, title, price, image, categoryId, viewCount, expiresAt, autoExtend, boostCredits,
+ *   items: [{ id, title, price, image, categoryId, viewCount, expiresAt, boostCredits,
  *     bumpUntil, featuredUntil }] }
  */
 listingRouter.get('/promotions', manageOwn, listingController.promotionHub);
@@ -127,32 +129,32 @@ listingRouter.delete('/:id/edit', manageOwn, validate({ params: listingIdParams 
 listingRouter.patch('/:id/status', manageOwn, validate({ params: listingIdParams, body: statusBody }), notifyViewers, listingController.changeStatus);
 
 /**
- * Gia hạn tin đang hiển thị (hoặc đang chờ ngày hẹn) thêm số ngày tuỳ chọn, trả xu theo giá ngày của chuyên mục
- * (mua đúng mốc 30 / 60 / 90 ngày rẻ hơn, gói cao được giảm; xem posting-quota.display)
+ * Gia hạn tin đang hiển thị (hoặc đang chờ ngày hẹn): cộng đúng 15 hoặc 30 ngày, trả xu theo giá DISPLAY_15D / DISPLAY_30D
+ * của nhóm ngành, giảm theo gói Business (xem posting-quota.categories[].dayPacks). Không giới hạn số lần.
  *
  * Path params:
  *  - id: string - mã tin
  *
  * Body:
- *  - days: number - số ngày thêm, hạn mới không quá Category.maxDisplayDays ngày tính từ hôm nay
+ *  - days: 15 | 30
  *
- * Lỗi 409: EXTEND_TOO_LONG (details.addableDays), LISTING_NOT_EXTENDABLE, NOT_ENOUGH_CREDITS
+ * Lỗi 400 INVALID_EXTEND_DAYS (details.options); 409 LISTING_NOT_EXTENDABLE, NOT_ENOUGH_CREDITS
  */
 listingRouter.post('/:id/extend', manageOwn, validate({ params: listingIdParams, body: extendBody }), notifyViewers, listingController.extend);
 
 /**
- * Bật / tắt tự gia hạn 30 ngày khi tin sắp hết hạn (đủ xu thì trừ, thiếu xu thì để tin hết hạn)
+ * Tự gia hạn đã bỏ (chỉ gia hạn thủ công); giữ cho app cũ: enabled false trả tin hiện tại, không đổi gì
  *
  * Body:
  *  - enabled: boolean
  *
- * Lỗi 403: AUTO_EXTEND_NOT_AVAILABLE (gói không có tự gia hạn)
+ * Lỗi 403: AUTO_EXTEND_NOT_AVAILABLE (khi enabled true)
  */
 listingRouter.patch('/:id/auto-extend', manageOwn, validate({ params: listingIdParams, body: autoExtendBody }), listingController.autoExtend);
 
 /**
- * Đẩy tin (Bump) đang hiển thị lên đầu 1 / 3 / 7 ngày: dùng lượt tặng của gói trong tháng (nếu có), không thì trả xu
- * theo giá BUMP_1D / BUMP_3D / BUMP_7D của nhóm ngành, giảm theo StorePackage.boostDiscountPercent
+ * Đẩy tin (Bump) đang hiển thị lên đầu 1 / 3 / 7 ngày, trả xu theo giá BUMP_1D / BUMP_3D / BUMP_7D của nhóm ngành,
+ * giảm theo StorePackage.serviceDiscountPercent. Mua tiếp khi lượt đẩy đang chạy kết thúc.
  *
  * Path params:
  *  - id: string - mã tin
@@ -164,7 +166,7 @@ listingRouter.patch('/:id/auto-extend', manageOwn, validate({ params: listingIdP
 listingRouter.post('/:id/boost', manageOwn, validate({ params: listingIdParams, body: boostBody }), listingController.boost);
 
 /**
- * Trang quảng bá một tin của tôi: giá Bump, Spotlight, lượt đẩy tặng, số xu, hạn đang chạy, lịch sử
+ * Trang quảng bá một tin của tôi: giá Bump, Spotlight, số xu, hạn đang chạy, lịch sử
  *
  * Trả về: { listingId, title, price, image, status, promotable, placement, available, discountPercent,
  *   boost: { credits, options: [{ days, credits }], free, freeLeft, freePerMonth, runningUntil },
@@ -193,12 +195,12 @@ listingRouter.get('/:id/placement', manageOwn, validate({ params: listingIdParam
 listingRouter.get('/:id/feature', manageOwn, validate({ params: listingIdParams }), listingController.featureQuote);
 
 /**
- * Mua Spotlight bằng xu (chỉ người bán Professional đang dùng thử hoặc còn hạn): giá SPOTLIGHT_1D khi bắt đầu,
- * SPOTLIGHT_EXTEND_* khi gia hạn, theo nhóm ngành, giảm theo StorePackage.spotlightDiscountPercent
+ * Mua Spotlight bằng xu (mọi hạng người bán): giá SPOTLIGHT_1D khi bắt đầu, SPOTLIGHT_EXTEND_* khi gia hạn,
+ * theo nhóm ngành, giảm theo StorePackage.serviceDiscountPercent
  *
  * Body: { packageId: string } - gói FEATURED 1 / 3 / 7 ngày
  * Trả về: { listingId, packageId, kind, credits, startsAt, endsAt }
- * Lỗi 403: PROFESSIONAL_REQUIRED. Lỗi 409: SPOTLIGHT_START_REQUIRED, LISTING_NOT_FEATURABLE, NOT_ENOUGH_CREDITS
+ * Lỗi 409: SPOTLIGHT_START_REQUIRED, LISTING_NOT_FEATURABLE, NOT_ENOUGH_CREDITS
  */
 listingRouter.post('/:id/feature', manageOwn, validate({ params: listingIdParams, body: featureBody }),
   listingController.feature);

@@ -8,30 +8,24 @@ import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 import '../models/display_pricing.dart';
 import '../models/posting_quota.dart';
 
-/// Chọn ngày lúc đăng tin ([posting]: tổng số ngày + ngày bắt đầu) hay gia hạn
-/// tin đang hiển thị ([extend]: số ngày thêm sau hạn hiện tại)
+/// Chọn ngày bắt đầu lúc đăng tin ([posting]) hay mua thêm ngày cho tin đang hiển thị ([extend])
 enum DisplayDaysMode { posting, extend }
 
-/// Kết quả chọn: [days] là tổng số ngày (đăng tin) hoặc số ngày thêm (gia hạn)
+/// Kết quả chọn: [days] là số ngày hiển thị theo gói (đăng tin) hoặc số ngày thêm 15 / 30 (gia hạn)
 class DisplayDaysChoice {
   final int days;
   final DateTime? startsAt;
   const DisplayDaysChoice({required this.days, this.startsAt});
 }
 
-/// Các mốc chọn nhanh (ngày thêm)
-const List<int> _quickDays = [7, 15, 30, 60];
-
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
 
-/// Sheet chọn thời gian hiển thị. Giá tính ngay theo chuyên mục và gói
-/// ([pricing]); backend tính lại khi đăng / gia hạn.
+/// Sheet thời gian hiển thị.
 ///
-/// - Đăng tin: chip "Miễn phí N ngày" và "+7 … +60 ngày", nút −/+ từng ngày,
-///   chọn ngày bắt đầu (hôm nay tới [DisplayPricing.maxStartDelayDays] ngày
-///   tới) và ngày kết thúc trên lịch.
-/// - Gia hạn: chọn số ngày thêm hoặc ngày hết hạn mới, không quá thời gian
-///   tối đa của chuyên mục tính từ hôm nay. [footer] để thêm công tắc tự gia hạn.
+/// - Đăng tin: thời hạn ban đầu theo gói Business (không mua thêm lúc đăng), chỉ chọn ngày bắt đầu
+///   (hôm nay tới [DisplayPricing.maxStartDelayDays] ngày tới).
+/// - Gia hạn: thêm đúng 15 hoặc 30 ngày sau hạn hiện tại, giá theo chuyên mục và ưu đãi gói;
+///   không giới hạn số lần. Backend tính lại giá khi gia hạn.
 Future<DisplayDaysChoice?> showDisplayDaysSheet(
   BuildContext context, {
   required DisplayDaysMode mode,
@@ -100,37 +94,26 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
   DateTime? _start;
 
   bool get _posting => widget.mode == DisplayDaysMode.posting;
-  int get _free => _posting ? widget.rule.displayDays : 0;
 
-  /// Hạn hiện tại còn hiệu lực (gia hạn cộng tiếp từ đây)
+  /// Mốc gia hạn có giá của chuyên mục (15 / 30 ngày)
+  List<DisplayDayPack> get _packs =>
+      widget.pricing.packsFor(widget.rule.dayPacks);
+
+  /// Hạn hiện tại còn hiệu lực (gia hạn cộng tiếp từ đây), theo giờ máy để
+  /// ngày hiện ra khớp với dòng tin (API trả giờ UTC)
   DateTime? get _activeEnd {
-    final end = widget.currentEnd;
+    final end = widget.currentEnd?.toLocal();
     return end != null && end.isAfter(_now) ? end : null;
   }
 
-  int get _daysLeft {
-    final end = _activeEnd;
-    if (end == null) return 0;
-    return (end.difference(_now).inMinutes / (24 * 60)).ceil();
-  }
-
-  /// Số ngày chọn được nhiều nhất: đăng tin = tối đa của chuyên mục,
-  /// gia hạn = phần còn lại trước khi chạm tối đa
-  int get _maxDays => _posting
-      ? widget.rule.maxDisplayDays
-      : (widget.rule.maxDisplayDays - _daysLeft).clamp(0, 365);
-
-  int get _extraDays => _posting ? (_days - _free).clamp(0, 365) : _days;
-
-  int get _credits => widget.pricing.extraDaysCredits(
-    _extraDays,
-    widget.rule.dayPackCredits,
-    categoryPacks: widget.rule.dayPacks,
-  );
+  int get _credits => _posting
+      ? 0
+      : widget.pricing.creditsFor(_days, categoryPacks: widget.rule.dayPacks) ??
+            0;
 
   DateTime get _startDay => _start ?? _now;
   DateTime get _endDate => _posting
-      ? _startDay.add(Duration(days: _days))
+      ? _startDay.add(Duration(days: widget.rule.displayDays))
       : (_activeEnd ?? _now).add(Duration(days: _days));
 
   @override
@@ -139,14 +122,14 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
     _start = widget.initialStart != null && widget.initialStart!.isAfter(_now)
         ? widget.initialStart
         : null;
-    final fallback = _posting ? _free : 30;
-    final max = _maxDays;
-    _days = (widget.initialDays ?? fallback).clamp(max > 0 ? 1 : 0, max);
-  }
-
-  void _setDays(int value) {
-    final max = _maxDays;
-    setState(() => _days = value.clamp(max > 0 ? 1 : 0, max));
+    final packs = _packs;
+    _days = _posting
+        ? widget.rule.displayDays
+        : packs.any((pack) => pack.days == widget.initialDays)
+        ? widget.initialDays!
+        : packs.isEmpty
+        ? 0
+        : packs.last.days;
   }
 
   Future<void> _pickStart() async {
@@ -161,58 +144,16 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
     setState(() => _start = picked == today ? null : picked);
   }
 
-  Future<void> _pickEnd() async {
-    final from = _day(_posting ? _startDay : (_activeEnd ?? _now));
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day(_endDate),
-      firstDate: from.add(const Duration(days: 1)),
-      lastDate: from.add(Duration(days: _maxDays)),
-    );
-    if (picked == null || !mounted) return;
-    _setDays(picked.difference(from).inDays);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final date = DateFormat('dd/MM/yyyy');
-    final max = _maxDays;
-    final pricing = widget.pricing;
-    final saving = pricing.packSaving(
-      _extraDays,
-      widget.rule.dayPackCredits,
-      categoryPacks: widget.rule.dayPacks,
-    );
-    final suggestion = pricing.suggestedPack(
-      _extraDays,
-      _posting ? max - _free : max,
-      widget.rule.dayPackCredits,
-      categoryPacks: widget.rule.dayPacks,
-    );
     final credits = _credits;
     final missing = credits - widget.walletAvailable;
 
-    if (!_posting && max <= 0) {
+    if (_posting) {
       return _Padded(
         children: [
-          _Note(l.extendLimitReached(widget.rule.maxDisplayDays)),
-          if (widget.footer != null) ...[
-            const SizedBox(height: 12),
-            widget.footer!,
-          ],
-          const SizedBox(height: 16),
-          AppSecondaryActionButton(
-            label: l.postingLater,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      );
-    }
-
-    return _Padded(
-      children: [
-        if (_posting)
           Row(
             children: [
               Expanded(
@@ -229,108 +170,94 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
                 child: _DateTile(
                   label: l.displayDaysEnd,
                   value: date.format(_endDate),
-                  onTap: _pickEnd,
                 ),
               ),
             ],
-          )
-        else ...[
-          if (_activeEnd != null)
-            _Note(l.extendCurrentEnd(date.format(_activeEnd!))),
-          const SizedBox(height: 10),
-          _DateTile(
-            label: l.extendNewEnd(''),
-            value: date.format(_endDate),
-            onTap: _pickEnd,
+          ),
+          const SizedBox(height: 14),
+          _PriceBox(
+            headline: l.displayDaysNoCharge,
+            lines: [
+              l.displayDaysIncluded(widget.rule.displayDays),
+              l.displayDaysExtendLater,
+            ],
+            warn: false,
+          ),
+          const SizedBox(height: 16),
+          AppPrimaryActionButton(
+            label: l.displayDaysDone,
+            icon: AppIcons.check,
+            onPressed: () => Navigator.of(context).pop(
+              DisplayDaysChoice(
+                days: widget.rule.displayDays,
+                startsAt: _start,
+              ),
+            ),
           ),
         ],
-        const SizedBox(height: 14),
+      );
+    }
+
+    if (_packs.isEmpty) {
+      return _Padded(
+        children: [
+          _Note(l.extendUnavailable),
+          const SizedBox(height: 16),
+          AppSecondaryActionButton(
+            label: l.postingLater,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    }
+
+    return _Padded(
+      children: [
+        if (_activeEnd != null) ...[
+          _Note(l.extendCurrentEnd(date.format(_activeEnd!))),
+          const SizedBox(height: 10),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (_posting)
+            for (final pack in _packs)
               _DayChip(
-                label: l.displayDaysFree(_free),
-                selected: _days == _free,
-                onTap: () => _setDays(_free),
+                label: l.displayDaysPlus(pack.days),
+                selected: _days == pack.days,
+                onTap: () => setState(() => _days = pack.days),
               ),
-            for (final extra in _quickDays)
-              if (_free + extra <= max)
-                _DayChip(
-                  label: l.displayDaysPlus(extra),
-                  selected: _extraDays == extra,
-                  highlighted:
-                      pricing.packFor(
-                        extra,
-                        categoryPacks: widget.rule.dayPacks,
-                      ) !=
-                      null,
-                  onTap: () => _setDays(_free + extra),
-                ),
           ],
-        ),
-        const SizedBox(height: 14),
-        _Stepper(
-          label: _posting ? l.displayDaysCount : l.displayDaysExtraCount,
-          value: _days,
-          canDecrease: _days > 1,
-          canIncrease: _days < max,
-          onChanged: _setDays,
         ),
         const SizedBox(height: 14),
         _PriceBox(
-          headline: credits == 0
-              ? l.displayDaysNoCharge
-              : l.displayDaysExtraPrice(_extraDays, credits),
+          headline: l.displayDaysExtraPrice(_days, credits),
           lines: [
-            if (_posting) l.displayDaysIncluded(_free),
-            if (saving > 0) l.displayDaysPackSave(_extraDays, saving),
-            l.displayDaysMax(widget.rule.maxDisplayDays),
-            if (credits > 0)
-              missing > 0
-                  ? '${l.postingPayBalance(widget.walletAvailable)} · '
-                        '${l.postingPayMissing(missing)}'
-                  : l.postingPayBalance(widget.walletAvailable),
+            l.extendNewEnd(date.format(_endDate)),
+            if (widget.pricing.extendDiscountPercent > 0)
+              l.displayDaysPlanDiscount(widget.pricing.extendDiscountPercent),
+            missing > 0
+                ? '${l.postingPayBalance(widget.walletAvailable)} · '
+                      '${l.postingPayMissing(missing)}'
+                : l.postingPayBalance(widget.walletAvailable),
           ],
           warn: missing > 0,
         ),
-        if (suggestion != null) ...[
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => _setDays(_free + suggestion.days),
-              icon: const Icon(AppIcons.sparkle, size: 16),
-              label: Text(
-                l.displayDaysSuggest(suggestion.days, suggestion.credits),
-              ),
-            ),
-          ),
-        ],
-        if (credits > 0) ...[
-          const SizedBox(height: 6),
-          Text(
-            _posting ? l.displayDaysPayNote : l.extendChargeNote,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
+        const SizedBox(height: 6),
+        Text(
+          l.extendChargeNote,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
         if (widget.footer != null) ...[
           const SizedBox(height: 12),
           widget.footer!,
         ],
         const SizedBox(height: 16),
         AppPrimaryActionButton(
-          label: _posting
-              ? l.displayDaysDone
-              : (missing > 0 ? l.postingTopUp : l.accExtendPay(credits)),
-          icon: _posting ? AppIcons.check : AppIcons.coin,
-          onPressed: () => Navigator.of(
-            context,
-          ).pop(DisplayDaysChoice(days: _days, startsAt: _start)),
+          label: missing > 0 ? l.postingTopUp : l.accExtendPay(credits),
+          icon: AppIcons.coin,
+          onPressed: () =>
+              Navigator.of(context).pop(DisplayDaysChoice(days: _days)),
         ),
       ],
     );
@@ -370,14 +297,12 @@ class _Note extends StatelessWidget {
 }
 
 class _DateTile extends StatelessWidget {
-  const _DateTile({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
+  const _DateTile({required this.label, required this.value, this.onTap});
   final String label;
   final String value;
-  final VoidCallback onTap;
+
+  /// null = chỉ hiển thị (ngày kết thúc tính theo gói)
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -420,11 +345,12 @@ class _DateTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                AppIcons.calendar,
-                size: 18,
-                color: AppColors.primaryDark,
-              ),
+              if (onTap != null)
+                const Icon(
+                  AppIcons.calendar,
+                  size: 18,
+                  color: AppColors.primaryDark,
+                ),
             ],
           ),
         ),
@@ -438,11 +364,9 @@ class _DayChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.highlighted = false,
   });
   final String label;
   final bool selected;
-  final bool highlighted;
   final VoidCallback onTap;
 
   @override
@@ -460,11 +384,7 @@ class _DayChip extends StatelessWidget {
             color: selected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected
-                  ? AppColors.primary
-                  : highlighted
-                  ? AppColors.primary.withValues(alpha: 0.5)
-                  : AppColors.border,
+              color: selected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Text(
@@ -474,87 +394,6 @@ class _DayChip extends StatelessWidget {
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: selected ? Colors.white : AppColors.textPrimary,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({
-    required this.label,
-    required this.value,
-    required this.canDecrease,
-    required this.canIncrease,
-    required this.onChanged,
-  });
-  final String label;
-  final int value;
-  final bool canDecrease;
-  final bool canIncrease;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        _RoundButton(
-          icon: AppIcons.minus,
-          onTap: canDecrease ? () => onChanged(value - 1) : null,
-        ),
-        SizedBox(
-          width: 52,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-        _RoundButton(
-          icon: AppIcons.add,
-          onTap: canIncrease ? () => onChanged(value + 1) : null,
-        ),
-      ],
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, this.onTap});
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return Material(
-      color: enabled ? AppColors.primarySoft : AppColors.fill,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(
-            icon,
-            size: 18,
-            color: enabled ? AppColors.primaryDark : AppColors.textSecondary,
           ),
         ),
       ),

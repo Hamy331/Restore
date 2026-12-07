@@ -84,13 +84,6 @@ class FakeAccountListingsRepository implements AccountListingsRepository {
   /// Các lần gia hạn: (id, số ngày thêm)
   final extended = <(String, int)>[];
 
-  @override
-  Future<void> setAutoExtend(String id, bool enabled) async =>
-      autoExtended.add((id, enabled));
-
-  /// Các lần bật/tắt tự gia hạn: (id, bật)
-  final autoExtended = <(String, bool)>[];
-
   /// Hạn mức trả về cho màn quản lý tin (đẩy tin, gia hạn)
   PostingQuota quota = const PostingQuota(
     accountType: SellerType.personal,

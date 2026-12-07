@@ -272,7 +272,10 @@ void main() {
       ),
     );
     final repository = ApiListingsRepository(dio: dio);
-    const draft = ListingDraft(title: 'Ghế gỗ', description: 'Gọi 0912 345 678');
+    const draft = ListingDraft(
+      title: 'Ghế gỗ',
+      description: 'Gọi 0912 345 678',
+    );
     try {
       await repository.publish(draft, null);
       fail('Expected CONTENT_FLAGGED');

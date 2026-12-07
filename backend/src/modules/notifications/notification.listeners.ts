@@ -41,7 +41,7 @@ export async function notifyListingModerated(tx: Prisma.TransactionClient, event
   const refunded = event.refunded ?? 0;
   await notify({
     ...notice,
-    body: refunded > 0 ? `${notice.body} Đã hoàn ${refunded} Xu vào ví.` : notice.body,
+    body: refunded > 0 ? `${notice.body} Đã hoàn ${xu(refunded)} Xu vào ví.` : notice.body,
     userId: event.ownerId,
     imageUrl: event.image,
     data: { listingId: event.listingId, listingTitle: event.title, reason: event.reason || null, scheduled: event.scheduled,
@@ -51,6 +51,8 @@ export async function notifyListingModerated(tx: Prisma.TransactionClient, event
 
 /** data chung của thông báo về một tin */
 const listingData = ({ listingId, title }: ListingRef) => ({ listingId, listingTitle: title });
+/** Số xu có dấu chấm ngăn cách nghìn (1 xu = 1 đ nên số thường lớn): 20.000 */
+const xu = (amount: number) => amount.toLocaleString('vi-VN');
 
 /** 1.7 Tin hẹn ngày đăng tới ngày, đã tự hiển thị → báo người bán */
 export async function notifyListingPublished(event: DomainEvents['listing.published']) {
@@ -97,12 +99,12 @@ export async function notifyListingExpired(event: DomainEvents['listing.expired'
 
 /** 2.1 Nạp Xu thành công → báo số xu đã nhận (kèm xu tặng) */
 export async function notifyTopupPaid(event: DomainEvents['credit.topupPaid']) {
-  const bonus = event.bonus > 0 ? ` (tặng thêm ${event.bonus} Xu)` : '';
+  const bonus = event.bonus > 0 ? ` (tặng thêm ${xu(event.bonus)} Xu)` : '';
   await notify({
     userId: event.userId,
     type: 'CREDIT_TOPUP_SUCCESS',
     title: 'Nạp Xu thành công',
-    body: `Bạn đã nhận ${event.credits} Xu${bonus}.`,
+    body: `Bạn đã nhận ${xu(event.credits)} Xu${bonus}.`,
     link: '/credits/history',
     data: { amount: event.credits, bonus: event.bonus, topupCode: event.code },
     dedupeKey: `topup-paid:${event.orderId}`,
@@ -128,7 +130,7 @@ export async function notifyBonusExpiring(event: DomainEvents['credit.bonusExpir
     userId: event.userId,
     type: 'CREDIT_BONUS_EXPIRING',
     title: 'Xu tặng sắp hết hạn',
-    body: `${event.amount} Xu tặng sẽ hết hạn sau ${event.daysLeft} ngày.`,
+    body: `${xu(event.amount)} Xu tặng sẽ hết hạn sau ${event.daysLeft} ngày.`,
     link: '/credits',
     data: { amount: event.amount, days: event.daysLeft, expiresAt: event.expiresAt.toISOString() },
     dedupeKey: `bonus-expiring:${event.expiresAt.toISOString()}`,
@@ -238,7 +240,7 @@ const POSTER_REASONS: Record<string, string> = {
 /** Admin duyệt / từ chối hồ sơ Đối tác, hoặc thu hồi tư cách Đối tác; bấm vào mở trang Đối tác RoundStore của tôi */
 export async function notifyPartnerReviewed(event: DomainEvents['partner.reviewed']) {
   const reason = (event.note ?? '').replace(/[.\s]+$/, '');
-  const refund = event.refunded ? `, hoàn ${event.refunded} xu cho poster chưa chạy` : '';
+  const refund = event.refunded ? `, hoàn ${xu(event.refunded)} xu cho poster chưa chạy` : '';
   await notify({
     userId: event.userId,
     type: event.approved ? 'PARTNER_APPROVED' : 'PARTNER_REJECTED',
@@ -263,7 +265,7 @@ export async function notifyPosterReviewed(event: DomainEvents['poster.reviewed'
     title: event.approved ? 'Poster đã được duyệt' : 'Poster bị từ chối',
     body: event.approved
       ? `Poster "${event.title}" đã được duyệt và sẽ lên trang chủ theo lịch chạy.`
-      : `Poster "${event.title}" không được duyệt.${reason ? ` Lý do: ${reason}.` : ''}${event.refunded ? ` Đã hoàn ${event.refunded} xu vào ví.` : ''}`,
+      : `Poster "${event.title}" không được duyệt.${reason ? ` Lý do: ${reason}.` : ''}${event.refunded ? ` Đã hoàn ${xu(event.refunded)} xu vào ví.` : ''}`,
     imageUrl: event.imageUrl,
     link: '/partner-posters',
     data: { posterId: event.posterId, posterTitle: event.title, reasonCode: event.reason, note: event.note, refunded: event.refunded },

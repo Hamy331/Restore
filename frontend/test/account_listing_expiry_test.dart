@@ -9,6 +9,7 @@ import 'package:restore/modules/account/views/account/account_view.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'support/fake_account_listings_repository.dart';
+import 'support/page_scroll.dart';
 import 'support/fake_profile_repository.dart';
 
 void main() {
@@ -76,17 +77,26 @@ void main() {
           DateFormat('dd/MM/yyyy').format(now.add(offset));
       final expiresSoon =
           'Hết hạn ${day(const Duration(days: 2))} · còn 2 ngày';
-      await tester.scrollUntilVisible(find.text(expiresSoon), 200);
+      await tester.scrollUntilVisible(
+        find.text(expiresSoon),
+        200,
+        scrollable: pageScroll,
+      );
       expect(find.text(expiresSoon), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('ĐÃ ẨN (1)'), -200);
+      await tester.ensureVisible(find.text('ĐÃ ẨN (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('ĐÃ ẨN (1)'));
       await tester.pumpAndSettle();
       expect(
         find.text('Đã hết hạn ${day(const Duration(days: -1))}'),
         findsOneWidget,
       );
-      await tester.scrollUntilVisible(find.text('Kích hoạt lại'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Kích hoạt lại'),
+        200,
+        scrollable: pageScroll,
+      );
       await tester.tap(find.text('Kích hoạt lại'));
       await tester.pumpAndSettle();
       expect(find.text('Đã kích hoạt lại tin'), findsOneWidget);

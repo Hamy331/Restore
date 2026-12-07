@@ -88,19 +88,19 @@ class ProductDetail extends Equatable {
 
   ProductDetail copyWith({bool? isFavorite, ListingStatus? goneStatus}) =>
       ProductDetail(
-    listing: listing,
-    seller: seller,
-    category: category,
-    areaLabel: areaLabel,
-    exchangeWish: exchangeWish,
-    sellerActiveListings: sellerActiveListings,
-    sellerSoldCount: sellerSoldCount,
-    sellerLastActive: sellerLastActive,
-    sellerPlanTier: sellerPlanTier,
-    isFavorite: isFavorite ?? this.isFavorite,
-    isOwner: isOwner,
-    goneStatus: goneStatus ?? this.goneStatus,
-  );
+        listing: listing,
+        seller: seller,
+        category: category,
+        areaLabel: areaLabel,
+        exchangeWish: exchangeWish,
+        sellerActiveListings: sellerActiveListings,
+        sellerSoldCount: sellerSoldCount,
+        sellerLastActive: sellerLastActive,
+        sellerPlanTier: sellerPlanTier,
+        isFavorite: isFavorite ?? this.isFavorite,
+        isOwner: isOwner,
+        goneStatus: goneStatus ?? this.goneStatus,
+      );
 
   @override
   List<Object?> get props => [

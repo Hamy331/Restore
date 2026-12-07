@@ -8,12 +8,17 @@ import { Panel } from '../../shared/ui/Panel';
 import { UploadedImage } from '../../shared/ui/UploadedImage';
 
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
-/** Trạng thái thực tế: hồ sơ đã duyệt mà Professional hết hạn thì SUSPENDED (còn 7 ngày gia hạn) hoặc EXPIRED */
+/**
+ * Trạng thái thực tế: hồ sơ đã duyệt mà thiếu Professional hoặc gói Business trả phí còn hạn thì SUSPENDED (còn hạn bổ sung tới
+ * graceEndsAt) hoặc EXPIRED khi quá hạn
+ */
 type State = Status | 'SUSPENDED';
 export type PartnerApplication = {
   id: string;
   status: Status;
   state: State;
+  /** Hạn chót bổ sung Professional / gói Business để giữ tư cách Đối tác (chỉ khi SUSPENDED) */
+  graceEndsAt: string | null;
   businessName: string;
   taxCode: string;
   documentUrls: string[];
@@ -33,6 +38,9 @@ export type PartnerApplication = {
     phoneVerified: boolean;
     status: string;
     professionalUntil: string | null;
+    /** Gói Business trả phí đang dùng (null = gói Miễn phí) */
+    businessTier: 'BASIC' | 'GROWING' | 'PRO' | null;
+    businessUntil: string | null;
   };
 };
 type Overview = { pendingCount: number; items: PartnerApplication[] };
@@ -41,10 +49,11 @@ type Decision = { item: PartnerApplication; action: 'reject' | 'revoke' };
 const stateTags: Record<State, { label: string; color: string }> = {
   PENDING: { label: 'Chờ duyệt', color: 'gold' },
   APPROVED: { label: 'Đối tác', color: 'green' },
-  SUSPENDED: { label: 'Tạm ẩn (Professional hết hạn)', color: 'orange' },
+  SUSPENDED: { label: 'Tạm ẩn (thiếu Professional hoặc gói Business)', color: 'orange' },
   REJECTED: { label: 'Đã từ chối', color: 'red' },
   EXPIRED: { label: 'Hết hạn', color: 'default' },
 };
+const tierNames = { BASIC: 'Basic', GROWING: 'Growing', PRO: 'Pro' } as const;
 const presetReasons = [
   'Ảnh giấy phép kinh doanh bị mờ, mất góc hoặc không đọc được.',
   'Tên doanh nghiệp / hộ kinh doanh không khớp với giấy phép.',
@@ -172,6 +181,13 @@ export function PartnerApplications({ session }: { session: Session }) {
                     ) : (
                       <small className="muted">Chưa là Professional</small>
                     )}
+                    {item.user.businessTier && item.user.businessUntil ? (
+                      <small>
+                        Business {tierNames[item.user.businessTier]} tới {dateTime(item.user.businessUntil)}
+                      </small>
+                    ) : (
+                      <small className="muted">Chưa có gói Business trả phí</small>
+                    )}
                     {item.user.status !== 'ACTIVE' && <Tag color="red">Tài khoản {item.user.status}</Tag>}
                   </Space>
                 ),
@@ -182,6 +198,9 @@ export function PartnerApplications({ session }: { session: Session }) {
                 render: (_, item) => (
                   <Space orientation="vertical" size={2}>
                     <Tag color={stateTags[item.state].color}>{stateTags[item.state].label}</Tag>
+                    {item.state === 'SUSPENDED' && item.graceEndsAt && (
+                      <small>Hạn bổ sung tới {dateTime(item.graceEndsAt)}</small>
+                    )}
                     <small className="muted">Gửi lúc {dateTime(item.submittedAt)}</small>
                     {item.approvedAt && item.status === 'APPROVED' && <small>Duyệt {dateTime(item.approvedAt)}</small>}
                     {item.rejectNote && <small>{item.rejectNote}</small>}

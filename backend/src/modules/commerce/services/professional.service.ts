@@ -1,14 +1,12 @@
 import { AppError } from '../../../common/errors/app-error.js';
 import { emit } from '../../../common/events/domain-events.js';
 import { availableCredits, spendCredits } from '../../credits/credit.hold.js';
-import { PARTNER_GRACE_DAYS } from '../../partners/seller-badges.js';
+import { businessPaidUntil, partnerStatus } from '../../partners/seller-badges.js';
 import {
   PROFESSIONAL_MAX_MONTHS, PROFESSIONAL_TERMS_VERSION, professionalAmount, professionalPeriod, professionalStatus,
 } from '../professional.js';
 import { transaction, type Db } from '../repositories/quota.repository.js';
 import { withQuotaTransaction } from './quota.service.js';
-
-const DAY = 86_400_000;
 
 /** Cấu hình người bán Professional; chưa có thì 503 (migration chưa chạy) */
 export async function professionalConfig(tx: Db) {
@@ -65,6 +63,7 @@ export function getMyProfessional(userId: string) {
       config: {
         monthlyPrice: config.monthlyPrice, minMonths: config.minMonths, maxMonths: PROFESSIONAL_MAX_MONTHS,
         businessDiscountPercent: config.businessDiscountPercent,
+        partnerBusinessDiscountPercent: config.partnerBusinessDiscountPercent,
       },
       quote: { months: config.minMonths, amount, startsAt, endsAt },
       available: wallet,
@@ -82,11 +81,23 @@ export function getProfessionalQuote(userId: string, months: number) {
 }
 
 /**
- * Hồ sơ Đối tác đã duyệt mà Professional hết hạn quá PARTNER_GRACE_DAYS ngày thì mất tư cách Đối tác (EXPIRED):
- * gia hạn Professional xong phải gửi lại giấy phép. Gọi trước khi gia hạn.
+ * Trạng thái Đối tác của người dùng (seller-badges.partnerStatus): hồ sơ, hạn Professional và hạn gói Business trả phí.
  */
-async function expireLapsedPartner(tx: Db, userId: string, paidUntil: Date | null, now: Date) {
-  if (!paidUntil || now.getTime() - paidUntil.getTime() <= PARTNER_GRACE_DAYS * DAY) return;
+export async function partnerStateOf(tx: Db, userId: string, now: Date) {
+  const user = await tx.user.findUnique({ where: { id: userId }, select: {
+    professionalSubscription: { select: { paidUntil: true } },
+    storeSubscription: { select: { endsAt: true, package: { select: { tier: true } } } },
+    partnerApplication: { select: { status: true, approvedAt: true } },
+  } });
+  return partnerStatus(user?.partnerApplication, user?.professionalSubscription?.paidUntil, businessPaidUntil(user?.storeSubscription), now);
+}
+
+/**
+ * Hồ sơ Đối tác đã duyệt mà thiếu Professional hoặc gói Business quá PARTNER_GRACE_DAYS ngày thì mất tư cách Đối tác (EXPIRED):
+ * mua lại xong phải gửi lại giấy phép. Gọi trước khi trả phí Professional / gói Business.
+ */
+export async function expireLapsedPartner(tx: Db, userId: string, now: Date) {
+  if ((await partnerStateOf(tx, userId, now)).state !== 'EXPIRED') return;
   await tx.partnerApplication.updateMany({ where: { userId, status: 'APPROVED' }, data: { status: 'EXPIRED' } });
 }
 
@@ -98,7 +109,7 @@ export async function subscribeProfessional(userId: string, months: number, term
   const result = await withQuotaTransaction(async (tx) => {
     const now = new Date();
     const { config, state, amount, startsAt, endsAt } = await quote(tx, userId, months, now);
-    await expireLapsedPartner(tx, userId, state?.paidUntil ?? null, now);
+    await expireLapsedPartner(tx, userId, now);
     await spendCredits(tx, { userId, amount, note: `Professional ${months} tháng` });
     const terms = { termsVersion, termsAcceptedAt: now };
     await tx.professionalSubscription.upsert({
@@ -109,6 +120,6 @@ export async function subscribeProfessional(userId: string, months: number, term
     });
     return { orderId: order.id, months, amount, startsAt, endsAt };
   });
-  await emit('plan.activated', { userId, packageId: 'professional', planName: 'Người bán chuyên nghiệp', endsAt: result.endsAt, mode: 'ORDER' });
+  await emit('plan.activated', { userId, packageId: 'professional', planName: 'Professional', endsAt: result.endsAt, mode: 'ORDER' });
   return result;
 }

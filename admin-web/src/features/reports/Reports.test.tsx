@@ -23,9 +23,11 @@ const report = (targetType: Report['targetType']): Report => ({
 
 function open(targetType: Report['targetType'], target: unknown) {
   const call = vi.fn().mockResolvedValue(target);
+  // Ảnh bài viết tải qua phiên: trả byte rỗng để không gọi mạng
+  const feedImage = vi.fn().mockResolvedValue({ blob: new Blob() });
   render(
     <WorkspaceContext.Provider value={{ canOpen: () => true, can: () => true, openSection: () => {}, filter: '' }}>
-      <Review report={report(targetType)} session={{ call } as unknown as Session} close={() => {}} reload={() => {}} />
+      <Review report={report(targetType)} session={{ call, feedImage } as unknown as Session} close={() => {}} reload={() => {}} />
     </WorkspaceContext.Provider>,
   );
 }
@@ -40,7 +42,10 @@ it('tác giả bài viết bị báo cáo: bấm được và không hiện mã 
   open('FEED_POST', {
     id: 'p1',
     text: 'Bán hàng giả',
-    imageUrl: null,
+    media: [
+      { type: 'IMAGE', url: '/api/v1/media/feeds/u3_12345678-1234-1234-1234-123456789012.jpg' },
+      { type: 'VIDEO', url: '/api/v1/media/feed-videos/u3_12345678-1234-1234-1234-123456789012.mp4' },
+    ],
     createdAt: '2026-11-22T00:00:00Z',
     updatedAt: '2026-11-22T00:00:00Z',
     author: { id: 'u3', fullName: 'Tác Giả', email: 'tacgia@example.com', status: 'ACTIVE' },
@@ -48,4 +53,7 @@ it('tác giả bài viết bị báo cáo: bấm được và không hiện mã 
   expect(await screen.findByRole('button', { name: 'Tác Giả · tacgia@example.com' })).toBeTruthy();
   expect(screen.queryByText(/ACTIVE/)).toBeNull();
   expect(screen.getByText(/Hoạt động/)).toBeTruthy();
+  const video = screen.getByLabelText('Video 2 trong bài viết bị báo cáo') as HTMLVideoElement;
+  expect(video.src).toMatch(/\/api\/v1\/media\/feed-videos\/u3_/);
+  expect(video.controls).toBe(true);
 });

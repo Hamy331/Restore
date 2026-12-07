@@ -9,15 +9,15 @@
         "packages": [
           {
             "days": 3,
-            "price": 150
+            "price": 150000
           },
           {
             "days": 7,
-            "price": 315
+            "price": 315000
           },
           {
             "days": 14,
-            "price": 560
+            "price": 560000
           }
         ],
         "limits": {

@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:restore/modules/feeds/services/feed_video_service.dart';
 import 'package:restore/modules/feeds/repositories/feeds_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -31,7 +34,7 @@ void main() {
       final cubit = FeedsCubit(repository: repository);
       await cubit.loadMe();
       repository.canPost = false;
-      expect(await cubit.publish('Bài mới', null), isFalse);
+      expect(await cubit.publish('Bài mới'), isFalse);
       expect(cubit.state.me?.canPost, isFalse);
       expect(repository.rows.length, 2);
       await cubit.close();
@@ -230,7 +233,7 @@ void main() {
     final cubit = FeedsCubit(repository: FakeFeedsRepository());
     await cubit.load();
     final post = cubit.state.posts.first;
-    expect(await cubit.publish(' ', null), false);
+    expect(await cubit.publish(' '), false);
     expect(await cubit.comment(post, ' '), false);
     await cubit.toggleLike(post);
     expect(cubit.find(post.id)!.likes, 25);
@@ -243,12 +246,68 @@ void main() {
     await cubit.load(following: true);
     expect(cubit.state.posts.length, 1);
     await cubit.load(following: false);
-    expect(await cubit.publish('New post', null), true);
+    expect(await cubit.publish('New post'), true);
     expect(cubit.state.posts.first.text, 'New post');
     await cubit.load();
     expect(cubit.state.posts.first.text, 'New post');
     await cubit.close();
   });
+
+  test('publishing uploads photos and videos in order, at most 10', () async {
+    final repository = FakeFeedsRepository();
+    final cubit = FeedsCubit(
+      repository: repository,
+      videoService: _FakeVideoService(),
+    );
+    await cubit.load();
+    final attachments = [
+      const FeedAttachment.image('a.jpg'),
+      FeedAttachment.video(XFile('clip.mp4')),
+      const FeedAttachment.image('b.jpg'),
+    ];
+    expect(await cubit.publish('', attachments: attachments), true);
+    expect(repository.published.single, [
+      const FeedMedia.image('https://example.test/a.jpg'),
+      const FeedMedia.video('/api/v1/media/feed-videos/clip.mp4'),
+      const FeedMedia.image('https://example.test/b.jpg'),
+    ]);
+    expect(cubit.state.posts.first.media, hasLength(3));
+
+    final eleven = [
+      for (var i = 0; i < 11; i++) FeedAttachment.image('$i.jpg'),
+    ];
+    expect(await cubit.publish('Quá nhiều', attachments: eleven), false);
+    expect(repository.published, hasLength(1));
+    await cubit.close();
+  });
+
+  test(
+    'publishing uploads up to 3 files at once and keeps their order',
+    () async {
+      final repository = FakeFeedsRepository()
+        // Ảnh đầu tải chậm nhất: vẫn phải đứng đầu bài
+        ..uploadDelay = (path) =>
+            Duration(milliseconds: path == '0.jpg' ? 60 : 10);
+      final cubit = FeedsCubit(repository: repository);
+      await cubit.load();
+      final six = [for (var i = 0; i < 6; i++) FeedAttachment.image('$i.jpg')];
+      expect(await cubit.publish('Sáu ảnh', attachments: six), true);
+      expect(repository.mostAtOnce, 3);
+      expect(repository.published.single, [
+        for (var i = 0; i < 6; i++)
+          FeedMedia.image('https://example.test/$i.jpg'),
+      ]);
+
+      // Một ảnh lỗi thì không đăng bài
+      final broken = [
+        const FeedAttachment.image('a.jpg'),
+        const FeedAttachment.image('broken.jpg'),
+      ];
+      expect(await cubit.publish('Lỗi', attachments: broken), false);
+      expect(repository.published, hasLength(1));
+      await cubit.close();
+    },
+  );
 
   test('like is optimistic and reverts when the request fails', () async {
     final repository = FakeFeedsRepository()..failLike = true;
@@ -286,7 +345,7 @@ void main() {
     await cubit.loadMe();
     expect(cubit.state.me?.name, 'Me');
     await cubit.load(following: true);
-    expect(await cubit.publish('Hello', null), true);
+    expect(await cubit.publish('Hello'), true);
     expect(cubit.state.onlyFollowing, isTrue);
     expect(cubit.state.posts.where((p) => p.text == 'Hello'), isEmpty);
     await cubit.close();
@@ -297,7 +356,7 @@ void main() {
     final cubit = FeedsCubit(repository: repository, authorId: 'me');
     await cubit.load();
     expect(cubit.state.posts, isEmpty);
-    expect(await cubit.publish('Mine', null), true);
+    expect(await cubit.publish('Mine'), true);
     final mine = cubit.state.posts.single;
     expect(mine.isMine, isTrue);
     expect(await cubit.delete(mine), isTrue);
@@ -470,7 +529,7 @@ void main() {
     expect(find.text('Hoàng Huy'), findsNothing);
   });
 
-  testWidgets('seller badges sit beside author names in the feed', (
+  testWidgets('feed posts show no seller badges beside author names', (
     tester,
   ) async {
     final cubit = FeedsCubit(repository: FakeFeedsRepository());
@@ -506,15 +565,10 @@ void main() {
         ),
       ),
     );
-    for (final (name, badgeKey) in [
-      ('Minh Anh', 'professional-badge'),
-      ('Hoàng Huy', 'partner-badge'),
-    ]) {
-      final nameCenter = tester.getCenter(find.text(name));
-      final badgeCenter = tester.getCenter(find.byKey(ValueKey(badgeKey)));
-      expect(badgeCenter.dx, greaterThan(nameCenter.dx));
-      expect(badgeCenter.dy, closeTo(nameCenter.dy, 1));
-    }
+    // Bảng tin không gắn nhãn Professional / Đối tác cạnh tên người đăng
+    expect(find.byKey(const ValueKey('professional-badge')), findsNothing);
+    expect(find.byKey(const ValueKey('partner-badge')), findsNothing);
+    expect(find.text('Hoàng Huy'), findsOneWidget);
   });
 
   testWidgets('own post menu deletes after confirmation', (tester) async {
@@ -579,6 +633,16 @@ Map<String, dynamic> fakePost(String name) => {
   'isFollowingAuthor': false,
 };
 
+class _FakeVideoService extends FeedVideoService {
+  _FakeVideoService() : super(dio: Dio());
+  @override
+  Future<String> upload(
+    XFile file, {
+    CancelToken? cancelToken,
+    ProgressCallback? onProgress,
+  }) async => '/api/v1/media/feed-videos/${file.name}';
+}
+
 class FakeFeedsRepository implements FeedsRepository {
   final List<String> reached = [];
   @override
@@ -586,6 +650,9 @@ class FakeFeedsRepository implements FeedsRepository {
   final rows = [fakePost('Minh Anh'), fakePost('Hoàng Huy')];
   final Map<String, List<FeedComment>> replies = {};
   final List<String> reports = [];
+
+  /// media của từng lần đăng bài
+  final List<List<FeedMedia>> published = [];
   bool failLike = false, failNextPage = false;
 
   /// Mặc định "me" là cửa hàng Đối tác (được đăng bài)
@@ -631,11 +698,16 @@ class FakeFeedsRepository implements FeedsRepository {
       FeedPost.fromJson(rows.firstWhere((r) => r['id'] == id));
 
   @override
-  Future<FeedPost> publish(String text, String? imageUrl) async {
+  Future<FeedPost> publish(
+    String text, {
+    List<FeedMedia> media = const [],
+  }) async {
+    published.add(media);
     final row = {
       ...fakePost('me'),
       'id': 'new-${_created++}',
       'text': text,
+      'media': [for (final item in media) item.toJson()],
       'isMine': true,
       'likeCount': 0,
     };
@@ -693,6 +765,21 @@ class FakeFeedsRepository implements FeedsRepository {
   Future<void> report(FeedPost post, String reason) async =>
       reports.add('${post.authorId}:$reason');
 
+  /// Thời gian giả lập tải từng ảnh; đếm số ảnh đang tải cùng lúc
+  Duration Function(String path)? uploadDelay;
+  int uploading = 0, mostAtOnce = 0;
+
   @override
-  Future<String> upload(String path) async => 'https://example.test/$path';
+  Future<String> upload(String path) async {
+    uploading++;
+    if (uploading > mostAtOnce) mostAtOnce = uploading;
+    try {
+      final delay = uploadDelay?.call(path);
+      if (delay != null) await Future<void>.delayed(delay);
+      if (path == 'broken.jpg') throw Exception('upload failed');
+      return 'https://example.test/$path';
+    } finally {
+      uploading--;
+    }
+  }
 }
