@@ -6,7 +6,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/app_switch_tile.dart';
 import 'package:restore/modules/credits/utils/credit_format.dart';
-import 'package:restore/modules/credits/views/credit_topup/widgets/topup_option_card.dart';
+import 'package:restore/modules/credits/widgets/topup_option_card.dart';
 import 'package:restore/shared/widgets/glass/app_glass_sheet.dart';
 
 import '../../../models/plan_package.dart';
