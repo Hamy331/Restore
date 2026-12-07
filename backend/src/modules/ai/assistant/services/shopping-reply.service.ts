@@ -1,5 +1,6 @@
 import type { ListingCard } from '../assistant.type.js';
 import type { ConversationState } from './conversation-state.js';
+import { provinceNameOf } from './listing-area.service.js';
 
 type Slots = ConversationState['slots'];
 type Details = ListingCard & { description?: string; condition?: string | null; specs?: string[] };
@@ -35,7 +36,8 @@ function subject(slots: Slots) {
  */
 export function searchReply(slots: Slots, cards: ListingCard[]): { text: string; suggestions?: string[] } {
   const exact = cards.filter((card) => card.match !== 'related').length, related = cards.length - exact;
-  const what = `${subject(slots)}${budget(slots)}`;
+  const province = provinceNameOf(slots.area);
+  const what = `${subject(slots)}${budget(slots)}${province ? ` ở ${province}` : ''}`;
   if (!cards.length) {
     return {
       text: `Hiện chưa có tin ${what} nào đang bán trên RoundStore.${slots.minPrice || slots.maxPrice ? ' Bạn thử nới ngân sách hoặc đổi sản phẩm khác nhé.' : ' Bạn thử đổi tên sản phẩm hoặc quay lại sau nhé.'}`,

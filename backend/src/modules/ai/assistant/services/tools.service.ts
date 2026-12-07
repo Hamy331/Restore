@@ -18,7 +18,7 @@ import { categoryMetadata } from '../repositories/dialogue.repository.js';
 import { attributeLines, toCard } from './listing-card.service.js';
 
 const definitions = [
-  { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId and VND price filters, including constraints from prior turns.', schema: searchArgs },
+  { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId, area (city/province the user named) and VND price filters, including constraints from prior turns.', schema: searchArgs },
   { name: 'listing_details', description: 'Read up to three public listings by IDs returned by search, to compare current details.', schema: detailsArgs },
   { name: 'my_quota', description: 'Read the signed-in user current plan, usage and remaining listing/draft quotas.', schema: noArgs },
   { name: 'my_seller_insights', description: 'Read the signed-in Professional seller analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },

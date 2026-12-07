@@ -75,7 +75,7 @@ export function decide(previous: ConversationState, change: Extraction): Decisio
   const terms = [query, ...Object.values(attributes ?? {})].filter(Boolean);
   const context = [preferences, condition, area].filter(Boolean).join(', ').slice(0, 200);
   const args = searchArgs.parse({ q: terms.join(' ').slice(0, 100), ...(context ? { context } : {}),
-    ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
+    ...(area ? { area } : {}), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
   return { state, search: args };
 }
 
