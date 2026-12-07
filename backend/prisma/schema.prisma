@@ -248,6 +248,10 @@ model AiCall {
   outcome       String?
   /// Chỉ cho AI soạn tin: số trường thông tin chi tiết AI điền được
   filledFields  Int?
+  /// Prompt đã gửi, dạng "<id>@v<version>" (file trong backend/prompts); embedding thì null
+  promptVersion String?
+  /// Tool AI yêu cầu gọi trong câu trả lời (trợ lý), VD ["search_listings"]
+  tools         String[] @default([])
 
   @@index([createdAt])
   @@index([feature, createdAt])

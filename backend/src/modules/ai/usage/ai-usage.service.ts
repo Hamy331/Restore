@@ -12,6 +12,10 @@ export type TokenUsage = { inputTokens: number; outputTokens: number; thoughtTok
 
 export type AiCallEntry = TokenUsage & {
   operation: AiOperation; model: string; images: number; latencyMs: number; status: AiCallStatus;
+  /** "<id>@v<version>" của prompt đã gửi (backend/prompts); embedding không có prompt thì null */
+  promptVersion?: string | null;
+  /** Tên các tool AI yêu cầu gọi trong câu trả lời (chỉ trợ lý) */
+  tools?: string[];
   /** Không truyền thì lấy theo ngữ cảnh (withAiContext) */
   feature?: AiFeature; userId?: string | null;
 };
@@ -49,6 +53,16 @@ export function estimatedInput(body: unknown): TokenUsage {
   let chars = 0;
   walk(body, (key, value) => { if (key === 'text' && typeof value === 'string') chars += value.length; });
   return { ...NO_USAGE, inputTokens: Math.ceil(chars / 4), estimated: true };
+}
+
+/** Tên tool trong các phần functionCall của câu trả lời, theo thứ tự, không trùng */
+export function toolNames(data: unknown): string[] {
+  const names = new Set<string>();
+  walk(data, (key, value) => {
+    const name = key === 'functionCall' ? (value as { name?: unknown } | null)?.name : undefined;
+    if (typeof name === 'string' && name) names.add(name.slice(0, 64));
+  });
+  return [...names].slice(0, 10);
 }
 
 /** Số ảnh gửi kèm (phần inlineData) */
@@ -89,7 +103,8 @@ export const recordAiCall: AiCallRecorder = (entry) => {
       id, feature, operation: entry.operation, model: entry.model.slice(0, 100), userId,
       inputTokens: entry.inputTokens, outputTokens: entry.outputTokens, thoughtTokens: entry.thoughtTokens,
       estimated: entry.estimated, images: entry.images, latencyMs: Math.max(0, Math.round(entry.latencyMs)),
-      status: entry.status, costUsd: costUsd(prices, entry.model, entry), applied: feature === 'compose' && entry.status === 'OK' ? false : null,
+      status: entry.status, costUsd: costUsd(prices, entry.model, entry),
+      promptVersion: entry.promptVersion?.slice(0, 80) ?? null, tools: entry.tools ?? [], applied: feature === 'compose' && entry.status === 'OK' ? false : null,
     } });
     return true;
   })().catch(() => {
