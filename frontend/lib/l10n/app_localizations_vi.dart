@@ -4066,7 +4066,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offerReject => 'Từ chối';
 
   @override
-  String get offerWithdraw => 'Thu hồi';
+  String get offerWithdraw => 'Hủy';
 
   @override
   String offerAcceptTitle(String price) {
@@ -4084,7 +4084,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String offerWithdrawTitle(String price) {
-    return 'Thu hồi đề nghị $price?';
+    return 'Hủy đề nghị $price?';
   }
 
   @override
@@ -4094,7 +4094,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String offerStatusCancelled(String price) {
-    return 'Đã thu hồi đề nghị $price.';
+    return 'Đã hủy đề nghị $price.';
   }
 
   @override
@@ -4225,7 +4225,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errOfferPending =>
-      'Bạn đã có đề nghị đang chờ. Thu hồi đề nghị đó trước khi gửi giá mới.';
+      'Bạn đã có đề nghị đang chờ. Hủy đề nghị đó trước khi gửi giá mới.';
 
   @override
   String get errOfferLimit =>
@@ -5019,7 +5019,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offerResultRejected => 'Đã từ chối đề nghị';
 
   @override
-  String get offerResultCancelled => 'Đã thu hồi đề nghị';
+  String get offerResultCancelled => 'Đã hủy đề nghị';
 
   @override
   String offerResultReviewUntil(String date) {
@@ -5100,7 +5100,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalBenefitBadge =>
-      'Nhãn \"Người bán chuyên nghiệp\" trên tin và trang cá nhân';
+      'Huy hiệu cửa hàng cạnh tên trên tin và trang cá nhân';
 
   @override
   String get professionalBenefitCover => 'Ảnh bìa trên trang cá nhân';
@@ -5415,8 +5415,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sellerBadgeVerifiedTitle => 'Đã xác minh';
 
   @override
-  String get sellerBadgeVerifiedBody =>
-      'Người bán đã xác minh số điện thoại bằng mã OTP.';
+  String get sellerBadgeVerifiedBody => 'Người bán đã xác nhận thông tin.';
 
   @override
   String get sellerBadgeProfessionalBody =>
@@ -7218,6 +7217,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedVideoPause => 'Tạm dừng video';
 
   @override
+  String get feedVideoMute => 'Tắt tiếng';
+
+  @override
+  String get feedVideoUnmute => 'Bật tiếng';
+
+  @override
+  String feedMediaLimit(int count) {
+    return 'Mỗi bài tối đa $count ảnh hoặc video.';
+  }
+
+  @override
   String get feedVideoUnavailable => 'Không phát được video. Thử lại';
 
   @override
@@ -7242,11 +7252,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedVideoLimits => 'Tối đa 60 giây, 100 MB · MP4, MOV, WebM';
-
-  @override
-  String feedDailyQuota(int count) {
-    return 'Đăng tối đa $count bài mỗi ngày (ảnh hoặc video).';
-  }
 
   @override
   String feedDailyLimit(int count) {

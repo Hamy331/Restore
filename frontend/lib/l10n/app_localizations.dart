@@ -5297,7 +5297,7 @@ abstract class AppLocalizations {
   /// No description provided for @spConfirmCancel.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw'**
+  /// **'Cancel poster'**
   String get spConfirmCancel;
 
   /// No description provided for @spKeep.
@@ -6881,7 +6881,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerWithdraw.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw'**
+  /// **'Cancel'**
   String get offerWithdraw;
 
   /// No description provided for @offerAcceptTitle.
@@ -6905,7 +6905,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerWithdrawTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw your {price} offer?'**
+  /// **'Cancel your {price} offer?'**
   String offerWithdrawTitle(String price);
 
   /// No description provided for @offerStatusRejected.
@@ -6917,7 +6917,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerStatusCancelled.
   ///
   /// In en, this message translates to:
-  /// **'The {price} offer was withdrawn.'**
+  /// **'The {price} offer was cancelled.'**
   String offerStatusCancelled(String price);
 
   /// No description provided for @offerStatusExpired.
@@ -7157,7 +7157,7 @@ abstract class AppLocalizations {
   /// No description provided for @errOfferPending.
   ///
   /// In en, this message translates to:
-  /// **'You already have a pending offer. Withdraw it before sending a new price.'**
+  /// **'You already have a pending offer. Cancel it before sending a new price.'**
   String get errOfferPending;
 
   /// No description provided for @errOfferLimit.
@@ -8494,7 +8494,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerResultCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Offer withdrawn'**
+  /// **'Offer cancelled'**
   String get offerResultCancelled;
 
   /// No description provided for @offerResultReviewUntil.
@@ -8620,7 +8620,7 @@ abstract class AppLocalizations {
   /// No description provided for @professionalBenefitBadge.
   ///
   /// In en, this message translates to:
-  /// **'\"Professional seller\" badge on listings and your profile'**
+  /// **'Store badge next to your name on listings and your profile'**
   String get professionalBenefitBadge;
 
   /// No description provided for @professionalBenefitCover.
@@ -9124,7 +9124,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerBadgeVerifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'The seller confirmed their phone number with a one-time code.'**
+  /// **'The seller confirmed their information.'**
   String get sellerBadgeVerifiedBody;
 
   /// No description provided for @sellerBadgeProfessionalBody.
@@ -12271,6 +12271,24 @@ abstract class AppLocalizations {
   /// **'Pause video'**
   String get feedVideoPause;
 
+  /// No description provided for @feedVideoMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get feedVideoMute;
+
+  /// No description provided for @feedVideoUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get feedVideoUnmute;
+
+  /// No description provided for @feedMediaLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} photos or videos per post.'**
+  String feedMediaLimit(int count);
+
   /// No description provided for @feedVideoUnavailable.
   ///
   /// In en, this message translates to:
@@ -12318,12 +12336,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to 60 seconds, 100 MB · MP4, MOV, WebM'**
   String get feedVideoLimits;
-
-  /// No description provided for @feedDailyQuota.
-  ///
-  /// In en, this message translates to:
-  /// **'Post up to {count} posts a day (photo or video).'**
-  String feedDailyQuota(int count);
 
   /// No description provided for @feedDailyLimit.
   ///

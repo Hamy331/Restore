@@ -1930,7 +1930,7 @@
   "spCancelBody": "The poster hasn't started, so you get all {price} credits back and the slot is released.",
   "@spCancelBody": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
   "spConfirmStop": "Stop poster",
-  "spConfirmCancel": "Withdraw",
+  "spConfirmCancel": "Cancel poster",
   "spKeep": "Keep",
   "spStopped": "Poster stopped",
   "spNewTitle": "Book a poster",
@@ -2471,17 +2471,17 @@
   "@offerExpiresAt": {"placeholders": {"time": {"type": "String"}}},
   "offerAccept": "Accept",
   "offerReject": "Decline",
-  "offerWithdraw": "Withdraw",
+  "offerWithdraw": "Cancel",
   "offerAcceptTitle": "Accept the {price} offer?",
   "@offerAcceptTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerAcceptBody": "RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.",
   "offerRejectTitle": "Decline the {price} offer?",
   "@offerRejectTitle": {"placeholders": {"price": {"type": "String"}}},
-  "offerWithdrawTitle": "Withdraw your {price} offer?",
+  "offerWithdrawTitle": "Cancel your {price} offer?",
   "@offerWithdrawTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerStatusRejected": "The seller declined {price}. You can offer another price.",
   "@offerStatusRejected": {"placeholders": {"price": {"type": "String"}}},
-  "offerStatusCancelled": "The {price} offer was withdrawn.",
+  "offerStatusCancelled": "The {price} offer was cancelled.",
   "@offerStatusCancelled": {"placeholders": {"price": {"type": "String"}}},
   "offerStatusExpired": "The {price} offer expired.",
   "@offerStatusExpired": {"placeholders": {"price": {"type": "String"}}},
@@ -2525,7 +2525,7 @@
   "errOfferNotFound": "Offer not found.",
   "errOfferExpired": "This offer has expired.",
   "errOfferAgreed": "A price has already been agreed for this listing.",
-  "errOfferPending": "You already have a pending offer. Withdraw it before sending a new price.",
+  "errOfferPending": "You already have a pending offer. Cancel it before sending a new price.",
   "errOfferLimit": "You've sent too many offers for this listing. Try again in 24 hours.",
   "errInvalidOffer": "Invalid offer price.",
   "errOfferOwnListing": "You can't make an offer on your own listing.",
@@ -2970,7 +2970,7 @@
   "postingQuotaFreeTitle": "Free submissions this period",
   "offerResultAccepted": "Offer accepted",
   "offerResultRejected": "Offer declined",
-  "offerResultCancelled": "Offer withdrawn",
+  "offerResultCancelled": "Offer cancelled",
   "offerResultReviewUntil": "You can review each other until {date}",
   "@offerResultReviewUntil": {"placeholders": {"date": {"type": "String"}}},
   "productBuy": "Buy",
@@ -2997,7 +2997,7 @@
   "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
   "professionalInvite": "Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.",
   "professionalPrepayHint": "Active right after payment, no review needed. Renewing early adds the new period after the current one.",
-  "professionalBenefitBadge": "\"Professional seller\" badge on listings and your profile",
+  "professionalBenefitBadge": "Store badge next to your name on listings and your profile",
   "professionalBenefitCover": "Cover photo on your profile",
   "professionalBenefitFeeds": "Post to Feeds",
   "professionalBenefitInsights": "Sales Insights",
@@ -3104,7 +3104,7 @@
   "sellerBadgesTitle": "Seller badges",
   "sellerBadgesSubtitle": "What the badges on listings and profiles mean",
   "sellerBadgeVerifiedTitle": "Verified",
-  "sellerBadgeVerifiedBody": "The seller confirmed their phone number with a one-time code.",
+  "sellerBadgeVerifiedBody": "The seller confirmed their information.",
   "sellerBadgeProfessionalBody": "The seller accepted the Professional contract and pays monthly: profile cover, Feeds posts and listing insights.",
   "sellerBadgePartnerBody": "A Professional seller whose business licence and tax code RoundStore approved. Their warranty and return policy shows on every listing.",
   "sellerBadgesNote": "When Professional lapses the badges are hidden until the seller renews. RoundStore revokes the Partner badge if the seller breaks their commitments.",
@@ -3706,6 +3706,16 @@
   "feedVideoRemove": "Remove video",
   "feedVideoPlay": "Play video",
   "feedVideoPause": "Pause video",
+  "feedVideoMute": "Mute",
+  "feedVideoUnmute": "Unmute",
+  "feedMediaLimit": "Up to {count} photos or videos per post.",
+  "@feedMediaLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "feedVideoUnavailable": "Could not play video. Retry",
   "feedVideoTooLarge": "Video must be 100 MB or smaller.",
   "feedVideoTooLong": "Video must be no longer than 60 seconds.",
@@ -3714,14 +3724,6 @@
   "feedVideoPickError": "Could not pick the video. Please try again.",
   "feedVideoSelected": "Selected video",
   "feedVideoLimits": "Up to 60 seconds, 100 MB · MP4, MOV, WebM",
-  "feedDailyQuota": "Post up to {count} posts a day (photo or video).",
-  "@feedDailyQuota": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "feedDailyLimit": "You've posted {count} posts today. Come back tomorrow.",
   "@feedDailyLimit": {
     "placeholders": {

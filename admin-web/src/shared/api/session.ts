@@ -1,5 +1,10 @@
 const base = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
+/** Video bài Bảng tin do backend lưu (xem công khai); giữ origin của API khi admin chạy ở tên miền riêng. */
+export function feedVideoUrl(path: string) {
+  if (!/^\/api\/v1\/media\/feed-videos\/[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(path)) return undefined;
+  return new URL(base, window.location.href).origin + path;
+}
 /** Ảnh khu riêng tải qua phiên: URL CDN có chữ ký (lưu trên Cloudinary) hoặc byte ảnh (lưu trên đĩa) */
 type MediaImage = { url: string } | { blob: Blob };
 /** Khu ảnh tải lên qua /media/images mà trang quản trị xem được */

@@ -3165,7 +3165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spConfirmStop => 'Stop poster';
 
   @override
-  String get spConfirmCancel => 'Withdraw';
+  String get spConfirmCancel => 'Cancel poster';
 
   @override
   String get spKeep => 'Keep';
@@ -4162,7 +4162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerReject => 'Decline';
 
   @override
-  String get offerWithdraw => 'Withdraw';
+  String get offerWithdraw => 'Cancel';
 
   @override
   String offerAcceptTitle(String price) {
@@ -4180,7 +4180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offerWithdrawTitle(String price) {
-    return 'Withdraw your $price offer?';
+    return 'Cancel your $price offer?';
   }
 
   @override
@@ -4190,7 +4190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offerStatusCancelled(String price) {
-    return 'The $price offer was withdrawn.';
+    return 'The $price offer was cancelled.';
   }
 
   @override
@@ -4323,7 +4323,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errOfferPending =>
-      'You already have a pending offer. Withdraw it before sending a new price.';
+      'You already have a pending offer. Cancel it before sending a new price.';
 
   @override
   String get errOfferLimit =>
@@ -5164,7 +5164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerResultRejected => 'Offer declined';
 
   @override
-  String get offerResultCancelled => 'Offer withdrawn';
+  String get offerResultCancelled => 'Offer cancelled';
 
   @override
   String offerResultReviewUntil(String date) {
@@ -5246,7 +5246,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalBenefitBadge =>
-      '\"Professional seller\" badge on listings and your profile';
+      'Store badge next to your name on listings and your profile';
 
   @override
   String get professionalBenefitCover => 'Cover photo on your profile';
@@ -5563,7 +5563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerBadgeVerifiedBody =>
-      'The seller confirmed their phone number with a one-time code.';
+      'The seller confirmed their information.';
 
   @override
   String get sellerBadgeProfessionalBody =>
@@ -7401,6 +7401,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedVideoPause => 'Pause video';
 
   @override
+  String get feedVideoMute => 'Mute';
+
+  @override
+  String get feedVideoUnmute => 'Unmute';
+
+  @override
+  String feedMediaLimit(int count) {
+    return 'Up to $count photos or videos per post.';
+  }
+
+  @override
   String get feedVideoUnavailable => 'Could not play video. Retry';
 
   @override
@@ -7426,11 +7437,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedVideoLimits => 'Up to 60 seconds, 100 MB · MP4, MOV, WebM';
-
-  @override
-  String feedDailyQuota(int count) {
-    return 'Post up to $count posts a day (photo or video).';
-  }
 
   @override
   String feedDailyLimit(int count) {

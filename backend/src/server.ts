@@ -13,6 +13,7 @@ import { startRagCleanupJob } from './jobs/rag-cleanup.job.js';
 import { startListingAiIndexJob } from './jobs/listing-ai-index.job.js';
 import { startListingAiReviewJob } from './jobs/listing-ai-review.job.js';
 import { startAiUsageCleanupJob } from './jobs/ai-usage-cleanup.job.js';
+import { startFeedVideoCleanupJob } from './jobs/feed-video-cleanup.job.js';
 import { startBannedTermsJob } from './modules/listings/index.js';
 
 validateEnvironment();
@@ -25,6 +26,7 @@ startRagCleanupJob();
 startListingAiIndexJob();
 startListingAiReviewJob();
 startAiUsageCleanupJob();
+startFeedVideoCleanupJob();
 startBannedTermsJob();
 
 const PORT = process.env.PORT || 3000;

@@ -19,7 +19,7 @@ export async function removeFeedPostForAdmin(
     select: {
       id: true,
       text: true,
-      imageUrl: true,
+      media: true,
       createdAt: true,
       updatedAt: true,
       author: { select: { id: true, fullName: true, status: true } },

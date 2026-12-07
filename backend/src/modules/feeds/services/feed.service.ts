@@ -38,23 +38,23 @@ export async function recordPostReach(userId: string, postId: string) {
 }
 
 /**
- * Đăng bài (chữ, kèm ảnh hoặc video): mỗi ngày theo giờ Việt Nam Cá nhân 1 bài, Professional / Đối tác 3 bài, admin không giới hạn.
- * Hết lượt thì 429 FEED_DAILY_LIMIT (details: limit, resetsAt). Video phải do chính người đăng tải lên (400 INVALID_VIDEO).
+ * Đăng bài (chữ, kèm tối đa 10 ảnh / video): mỗi ngày theo giờ Việt Nam Cá nhân 1 bài, Professional / Đối tác 3 bài, admin không giới hạn.
+ * Hết lượt thì 429 FEED_DAILY_LIMIT (details: limit, resetsAt). Mỗi video phải do chính người đăng tải lên (400 INVALID_VIDEO).
  */
 export async function createPost(userId: string, body: unknown) {
-  const { videoUrl, ...rest } = input(body);
+  const rest = input(body);
   if (rest.listingId && !await repository.findVisibleListing(rest.listingId)) {
     throw new AppError(404, 'LISTING_NOT_FOUND', 'Listing unavailable');
   }
   const now = new Date();
   const limit = await feedDailyLimitOf(userId, now);
-  const created = await repository.createPost({ ...rest, videoUrl }, userId, async (tx) => {
+  const created = await repository.createPost(rest, userId, async (tx) => {
     if (limit !== null && await repository.countPostsSince(tx, userId, vnDayStart(now)) >= limit) {
       const resetsAt = new Date(vnDayStart(now).getTime() + 86_400_000);
       throw new AppError(429, 'FEED_DAILY_LIMIT', `Bạn đã đăng đủ ${limit} bài hôm nay. Quay lại sau 0 giờ nhé.`, undefined,
         { limit, resetsAt: resetsAt.toISOString() });
     }
-    await assertFeedVideo(tx, userId, videoUrl);
+    for (const item of rest.media) if (item.type === 'VIDEO') await assertFeedVideo(tx, userId, item.url);
   });
   return serialize(created, userId);
 }

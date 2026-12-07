@@ -6,6 +6,18 @@ import '../../repositories/feeds_repository.dart';
 import '../../services/feed_video_service.dart';
 import 'feeds_state.dart';
 
+/// Ảnh / video chọn trong trình soạn bài, chưa tải lên
+class FeedAttachment {
+  const FeedAttachment.image(this.path) : video = null;
+  FeedAttachment.video(XFile this.video) : path = video.path;
+
+  /// Đường dẫn file trên máy (ảnh, hoặc file của [video])
+  final String path;
+  final XFile? video;
+
+  bool get isVideo => video != null;
+}
+
 class FeedsCubit extends Cubit<FeedsState> {
   /// [authorId] khác null: danh sách bài của một người (trang hồ sơ), không
   /// có tab "Đang theo dõi".
@@ -351,12 +363,16 @@ class FeedsCubit extends Cubit<FeedsState> {
   }
 
   /// Lỗi đăng bài không phát qua [FeedsState.error]; composer đọc [publishError] để báo lỗi.
-  /// Bài có ảnh hoặc video, không cả hai.
-  Future<bool> publish(String text, String? image, {XFile? video}) async {
+  /// Bài có chữ và / hoặc tối đa [FeedPost.maxMedia] ảnh / video, tải lên cùng
+  /// lúc (tối đa [_uploadsAtOnce] file) rồi đăng một lần, giữ thứ tự đã chọn.
+  Future<bool> publish(
+    String text, {
+    List<FeedAttachment> attachments = const [],
+  }) async {
     const key = 'publish';
     publishError = null;
-    if ((text.trim().isEmpty && image == null && video == null) ||
-        (image != null && video != null) ||
+    if ((text.trim().isEmpty && attachments.isEmpty) ||
+        attachments.length > FeedPost.maxMedia ||
         text.length > 2000 ||
         !_begin(key)) {
       return false;
@@ -366,15 +382,14 @@ class FeedsCubit extends Cubit<FeedsState> {
       final me = await repository.me();
       _emit(state.copyWith(me: me));
       if (!me.canPost) return false;
-      final url = image == null ? null : await repository.upload(image);
-      final videoUrl = video == null
-          ? null
-          : await (_videoService ?? FeedVideoService()).upload(video);
-      final post = await repository.publish(
-        text.trim(),
-        url,
-        videoUrl: videoUrl,
-      );
+      final videos = _videoService ?? FeedVideoService();
+      final media = await _inParallel(attachments, (item) async {
+        if (item.video case final video?) {
+          return FeedMedia.video(await videos.upload(video));
+        }
+        return FeedMedia.image(await repository.upload(item.path));
+      });
+      final post = await repository.publish(text.trim(), media: media);
       // Bài của mình không thuộc tab "Đang theo dõi" nên chỉ chèn vào
       // "Dành cho bạn" hoặc trang hồ sơ của chính mình.
       if (!state.onlyFollowing &&
@@ -400,4 +415,35 @@ class FeedsCubit extends Cubit<FeedsState> {
       _end(key);
     }
   }
+}
+
+/// Số ảnh / video tải lên cùng lúc khi đăng bài: nhanh hơn tải lần lượt mà
+/// không giữ quá nhiều video trong bộ nhớ một lúc
+const _uploadsAtOnce = 3;
+
+/// Chạy [task] cho từng phần tử, tối đa [_uploadsAtOnce] việc cùng lúc; kết quả
+/// đúng thứ tự [items]. Một việc lỗi thì không bắt đầu việc mới và báo lỗi đó.
+Future<List<R>> _inParallel<T, R>(
+  List<T> items,
+  Future<R> Function(T) task,
+) async {
+  final results = List<R?>.filled(items.length, null);
+  var next = 0;
+  var failed = false;
+  Future<void> worker() async {
+    while (!failed && next < items.length) {
+      final index = next++;
+      try {
+        results[index] = await task(items[index]);
+      } catch (_) {
+        failed = true;
+        rethrow;
+      }
+    }
+  }
+
+  await Future.wait([
+    for (var i = 0; i < _uploadsAtOnce && i < items.length; i++) worker(),
+  ], eagerError: true);
+  return results.cast<R>();
 }

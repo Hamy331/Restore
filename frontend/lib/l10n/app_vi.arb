@@ -2313,13 +2313,13 @@
   "offerExpiresAt": "Hết hiệu lực lúc {time}",
   "offerAccept": "Chấp nhận",
   "offerReject": "Từ chối",
-  "offerWithdraw": "Thu hồi",
+  "offerWithdraw": "Hủy",
   "offerAcceptTitle": "Chấp nhận đề nghị {price}?",
   "offerAcceptBody": "RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.",
   "offerRejectTitle": "Từ chối đề nghị {price}?",
-  "offerWithdrawTitle": "Thu hồi đề nghị {price}?",
+  "offerWithdrawTitle": "Hủy đề nghị {price}?",
   "offerStatusRejected": "Người bán đã từ chối {price}. Bạn có thể gửi giá khác.",
-  "offerStatusCancelled": "Đã thu hồi đề nghị {price}.",
+  "offerStatusCancelled": "Đã hủy đề nghị {price}.",
   "offerStatusExpired": "Đề nghị {price} đã hết hiệu lực.",
   "offerAcceptedStatus": "Đã thống nhất giá",
   "reviewAfterDealHint": "Hãy đánh giá sau khi giao dịch.",
@@ -2359,7 +2359,7 @@
   "errOfferNotFound": "Không tìm thấy đề nghị.",
   "errOfferExpired": "Đề nghị đã hết hiệu lực.",
   "errOfferAgreed": "Hai bên đã thống nhất giá cho tin này.",
-  "errOfferPending": "Bạn đã có đề nghị đang chờ. Thu hồi đề nghị đó trước khi gửi giá mới.",
+  "errOfferPending": "Bạn đã có đề nghị đang chờ. Hủy đề nghị đó trước khi gửi giá mới.",
   "errOfferLimit": "Bạn đã gửi quá nhiều đề nghị cho tin này. Thử lại sau 24 giờ.",
   "errInvalidOffer": "Giá đề nghị không hợp lệ.",
   "errOfferOwnListing": "Bạn không thể trả giá tin của chính mình.",
@@ -2748,7 +2748,7 @@
   "postingQuotaFreeTitle": "Lượt đăng miễn phí kỳ này",
   "offerResultAccepted": "Đã chấp nhận đề nghị",
   "offerResultRejected": "Đã từ chối đề nghị",
-  "offerResultCancelled": "Đã thu hồi đề nghị",
+  "offerResultCancelled": "Đã hủy đề nghị",
   "offerResultReviewUntil": "Hai bên có thể đánh giá nhau đến {date}",
   "productBuy": "Mua",
   "buyRequestTitle": "Gửi yêu cầu mua?",
@@ -2771,7 +2771,7 @@
   "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
   "professionalInvite": "Chuyển sang tài khoản chuyên nghiệp để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.",
   "professionalPrepayHint": "Có hiệu lực ngay sau khi thanh toán, không cần chờ duyệt. Gia hạn khi còn hạn thì kỳ mới nối tiếp kỳ cũ.",
-  "professionalBenefitBadge": "Nhãn \"Người bán chuyên nghiệp\" trên tin và trang cá nhân",
+  "professionalBenefitBadge": "Huy hiệu cửa hàng cạnh tên trên tin và trang cá nhân",
   "professionalBenefitCover": "Ảnh bìa trên trang cá nhân",
   "professionalBenefitFeeds": "Đăng bài lên Bảng tin",
   "professionalBenefitInsights": "Xem Thống kê bán hàng",
@@ -2878,7 +2878,7 @@
   "sellerBadgesTitle": "Nhãn người bán",
   "sellerBadgesSubtitle": "Ý nghĩa các nhãn trên tin và trang cá nhân",
   "sellerBadgeVerifiedTitle": "Đã xác minh",
-  "sellerBadgeVerifiedBody": "Người bán đã xác minh số điện thoại bằng mã OTP.",
+  "sellerBadgeVerifiedBody": "Người bán đã xác nhận thông tin.",
   "sellerBadgeProfessionalBody": "Người bán đồng ý hợp đồng tài khoản chuyên nghiệp và trả phí hằng tháng: có ảnh bìa, đăng Feeds và xem số liệu tin đăng.",
   "sellerBadgePartnerBody": "Tài khoản chuyên nghiệp đã gửi giấy phép kinh doanh, mã số thuế và được RoundStore duyệt. Cam kết bảo hành, đổi trả hiện trên mọi tin.",
   "sellerBadgesNote": "Khi tài khoản chuyên nghiệp hết hạn, nhãn tạm ẩn cho tới khi người bán gia hạn. RoundStore thu hồi nhãn Đối tác nếu người bán không giữ cam kết.",
@@ -3475,6 +3475,9 @@
   "feedVideoRemove": "Bỏ video",
   "feedVideoPlay": "Phát video",
   "feedVideoPause": "Tạm dừng video",
+  "feedVideoMute": "Tắt tiếng",
+  "feedVideoUnmute": "Bật tiếng",
+  "feedMediaLimit": "Mỗi bài tối đa {count} ảnh hoặc video.",
   "feedVideoUnavailable": "Không phát được video. Thử lại",
   "feedVideoTooLarge": "Video tối đa 100 MB.",
   "feedVideoTooLong": "Video phải có thời lượng tối đa 60 giây.",
@@ -3483,14 +3486,6 @@
   "feedVideoPickError": "Không chọn được video. Vui lòng thử lại.",
   "feedVideoSelected": "Video đã chọn",
   "feedVideoLimits": "Tối đa 60 giây, 100 MB · MP4, MOV, WebM",
-  "feedDailyQuota": "Đăng tối đa {count} bài mỗi ngày (ảnh hoặc video).",
-  "@feedDailyQuota": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "feedDailyLimit": "Hôm nay bạn đã đăng đủ {count} bài. Quay lại vào ngày mai nhé.",
   "@feedDailyLimit": {
     "placeholders": {

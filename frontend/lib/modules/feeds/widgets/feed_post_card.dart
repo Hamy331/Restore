@@ -3,14 +3,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_icons.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/app_local_image.dart';
-import '../../../shared/widgets/listing/listing_partner_badge.dart';
 import '../bloc/feeds/feeds_cubit.dart';
 import '../models/feed_models.dart';
 import 'feed_comments_sheet.dart';
-import 'feed_image_viewer.dart';
-import 'feed_video_player.dart';
-import '../../../shared/widgets/gallery/app_photo_viewer.dart';
+import 'feed_media_grid.dart';
 import 'feed_shared.dart';
 
 /// Mở trang hồ sơ của tác giả; bài của mình thì về tab Tài khoản.
@@ -152,14 +148,9 @@ class FeedPostCard extends StatelessWidget {
     final name = author.name.isEmpty && post.isMine
         ? l.feedYourName
         : author.name;
-    final badge = author.isAdmin
-        ? const _AdminTag()
-        : author.isPartner || author.isProfessional
-        ? SellerBadge(
-            isProfessional: author.isProfessional,
-            isPartner: author.isPartner,
-          )
-        : null;
+    // Bảng tin không gắn nhãn người bán (Professional / Đối tác), chỉ nhãn
+    // tài khoản quản trị
+    final badge = author.isAdmin ? const _AdminTag() : null;
     // Trên trang hồ sơ, bài nào cũng là của người đang xem nên không mở lại.
     final onAuthorTap = cubit.authorId == null
         ? () => openFeedAuthor(context, post)
@@ -255,38 +246,10 @@ class FeedPostCard extends StatelessWidget {
                         style: const TextStyle(fontSize: 13, height: 1.35),
                       ),
                     ),
-                  if (post.image != null)
-                    GestureDetector(
-                      onTap: () => showFeedImage(
-                        context,
-                        post.image!,
-                        heroTag: 'feed-image-${post.id}',
-                      ),
-                      child: Hero(
-                        tag: appGalleryHeroTag('feed-image-${post.id}', 0),
-                        flightShuttleBuilder: (_, animation, _, _, _) =>
-                            appGalleryHeroShuttle(post.image!, animation),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxHeight: 360),
-                            child: AppLocalImage(
-                              path: post.image!,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              cacheWidth: 900,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (post.video case final video?)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: ColoredBox(
-                        color: AppColors.fill,
-                        child: FeedVideoPlayer(url: video),
-                      ),
+                  if (post.media.isNotEmpty)
+                    FeedMediaGrid(
+                      key: ValueKey('feed-media-${post.id}'),
+                      media: post.media,
                     ),
                   const SizedBox(height: 8),
                   Row(

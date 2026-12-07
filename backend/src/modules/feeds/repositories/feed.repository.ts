@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { vietnamDay } from '../../listings/insight-period.js';
 import { sellerBadgeSelect } from '../../partners/seller-badges.js';
+import type { FeedMedia } from '../feed.validator.js';
 
 /** Ghi nhận theo tài khoản và ngày; gửi lặp không tăng số tiếp cận. */
 export const recordReach = (postId: string, userId: string, now = new Date()) =>
@@ -52,7 +53,7 @@ export const findAdminReportTarget = (postId: string) =>
     select: {
       id: true,
       text: true,
-      imageUrl: true,
+      media: true,
       createdAt: true,
       updatedAt: true,
       author: { select: { id: true, fullName: true, email: true, status: true } },
@@ -78,7 +79,7 @@ export const findVisibleListing = (listingId: string) =>
  * Đăng bài trong transaction, khoá theo người đăng để đếm số bài trong ngày đúng khi gửi đồng thời.
  * [check] chạy sau khi khoá (kiểm số bài trong ngày, video tải lên).
  */
-export const createPost = (data: Pick<Prisma.FeedPostUncheckedCreateInput, 'text' | 'imageUrl' | 'videoUrl' | 'listingId'>, userId: string,
+export const createPost = (data: { text: string; media: FeedMedia[]; listingId: string | null }, userId: string,
   check: (tx: Prisma.TransactionClient) => Promise<void>) =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`feed-post:${userId}`}))`;

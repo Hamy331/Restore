@@ -1,9 +1,9 @@
 import { GroupedReports } from './GroupedReports';
 import type { ReasonConfig } from './reportTypes';
 import { History } from '../audit/History';
-import { Alert, Image, Modal, Spin } from 'antd';
+import { Alert, Image, Modal, Space, Spin } from 'antd';
 import { useEffect, useState } from 'react';
-import { Session, mediaSrc } from '../../shared/api/session';
+import { Session, feedVideoUrl, mediaSrc } from '../../shared/api/session';
 import { useResource } from '../../shared/api/useResource';
 import { Failure } from '../../shared/ui/Failure';
 import { DecisionForm, type Action } from '../moderation/DecisionForm';
@@ -29,7 +29,8 @@ type ReportedUser = { fullName: string; email: string; status: string; updatedAt
 type ReportedFeedPost = {
   id: string;
   text: string;
-  imageUrl: string | null;
+  /** Ảnh / video của bài theo thứ tự đăng */
+  media: { type: 'IMAGE' | 'VIDEO'; url: string }[];
   createdAt: string;
   updatedAt: string;
   author: { id: string; fullName: string; email?: string; status: string };
@@ -51,6 +52,13 @@ type ReportedReview = {
   trade: { title: string; price: string };
 };
 type Target = Listing | ReportedUser | ReportedFeedPost | ReportedReview;
+
+function FeedPostVideo({ url, index }: { url: string; index: number }) {
+  const src = feedVideoUrl(url);
+  return src ? (
+    <video aria-label={`Video ${index + 1} trong bài viết bị báo cáo`} src={src} controls preload="metadata" width={240} />
+  ) : null;
+}
 
 function FeedPostImage({ session, url }: { session: Session; url: string }) {
   const [src, setSrc] = useState('');
@@ -183,8 +191,18 @@ export function Review({
               <p>
                 <strong>Đăng lúc</strong> · {new Date(target.data.createdAt).toLocaleString('vi-VN')}
               </p>
-              <p className="post-preview">{target.data.text || 'Bài viết chỉ có hình ảnh.'}</p>
-              {target.data.imageUrl && <FeedPostImage session={session} url={target.data.imageUrl} />}
+              <p className="post-preview">{target.data.text || 'Bài viết chỉ có ảnh / video.'}</p>
+              {!!target.data.media?.length && (
+                <Space wrap align="start">
+                  {target.data.media.map((item, index) =>
+                    item.type === 'VIDEO' ? (
+                      <FeedPostVideo key={item.url} url={item.url} index={index} />
+                    ) : (
+                      <FeedPostImage key={item.url} session={session} url={item.url} />
+                    ),
+                  )}
+                </Space>
+              )}
             </>
           ) : (
             <p>

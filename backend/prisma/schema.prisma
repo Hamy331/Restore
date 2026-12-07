@@ -907,9 +907,9 @@ model FeedPost {
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   text String @db.VarChar(2000)
-  imageUrl String?
-  /// Video của bài (tối đa 60 giây), tải lên qua POST /media/videos; bài có ảnh hoặc video, không cả hai
-  videoUrl String?
+  /// Ảnh / video của bài theo thứ tự hiển thị (tối đa 10): [{ type: IMAGE | VIDEO, url }]. Ảnh tải qua POST /media/images,
+  /// video (tối đa 60 giây) qua POST /media/videos
+  media Json @default("[]")
   listingId String?
   listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
