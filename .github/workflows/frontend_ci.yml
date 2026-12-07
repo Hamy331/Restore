@@ -84,9 +84,14 @@ jobs:
               "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
           fi
 
+      # APK cài trên điện thoại thật nên phải trỏ vào server production.
+      # Không truyền API_BASE_URL thì app dùng 10.0.2.2 (chỉ máy ảo Android hiểu).
       - name: Build Android APK (Release)
         if: steps.changes.outputs.frontend == 'true'
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release \
+            --dart-define=APP_ENV=prod \
+            --dart-define=API_BASE_URL=https://api.roundstore.app/api/v1
 
       - name: Upload Artifact
         if: steps.changes.outputs.frontend == 'true'
