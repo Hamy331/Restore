@@ -107,10 +107,12 @@ void main() {
         find.byKey(const ValueKey('partner-badge')),
         partner ? findsOneWidget : findsNothing,
       );
+      // Đối tác mang dấu cửa hàng cạnh tên thay cho dấu tích xanh
       expect(
-        find.byKey(const ValueKey('profile-verified')),
+        find.byKey(const ValueKey('professional-badge')),
         partner ? findsOneWidget : findsNothing,
       );
+      expect(find.byKey(const ValueKey('profile-verified')), findsNothing);
       expect(find.byKey(const ValueKey('profile-cover-plain')), findsOneWidget);
       expect(find.text('@lan'), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-tenure')), findsOneWidget);

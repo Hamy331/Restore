@@ -224,6 +224,9 @@ class _ProfileName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seller = profile.storefront;
+    // Professional / Đối tác chỉ mang dấu cửa hàng, dấu tích xanh dành cho
+    // người bán chưa có gói
+    final store = seller.isProfessional || seller.isPartner;
     return Wrap(
       spacing: 8,
       runSpacing: 4,
@@ -233,7 +236,7 @@ class _ProfileName extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: name),
-              if (profile.phoneVerified)
+              if (profile.phoneVerified && !store)
                 const WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
                   child: Padding(
@@ -252,24 +255,21 @@ class _ProfileName extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: style,
         ),
-        if (seller.isProfessional || seller.isPartner)
-          GestureDetector(
-            onTap: onBadges,
-            child: SellerBadge(
-              isProfessional: seller.isProfessional,
-              isPartner: seller.isPartner,
-            ),
-          ),
+        // Đối tác: chip nằm thêm ở dòng @tên người dùng (xem [_Username])
+        if (store)
+          GestureDetector(onTap: onBadges, child: const ProfessionalBadge()),
       ],
     );
   }
 }
 
-/// `@tên người dùng` dưới tên hiển thị; [trailing] nằm cùng hàng
+/// Dòng dưới tên hiển thị: nhãn Đối tác rồi `@tên người dùng`; [trailing] nằm
+/// cùng hàng
 class _Username extends StatelessWidget {
-  const _Username(this.profile, {this.trailing});
+  const _Username(this.profile, {this.trailing, this.onBadges});
   final ProfileData profile;
   final Widget? trailing;
+  final VoidCallback? onBadges;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -277,6 +277,11 @@ class _Username extends StatelessWidget {
     runSpacing: 4,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
+      if (profile.storefront.isPartner)
+        GestureDetector(
+          onTap: onBadges,
+          child: const ListingPartnerBadge(key: ValueKey('partner-badge')),
+        ),
       if (profile.username.isNotEmpty)
         Text(
           '@${profile.username}',
@@ -332,7 +337,7 @@ class _Card extends StatelessWidget {
                               ),
                         ),
                         const SizedBox(height: 6),
-                        _Username(p),
+                        _Username(p, onBadges: summary.onBadges),
                       ],
                     ),
                   ),
@@ -469,6 +474,7 @@ class _WideCard extends StatelessWidget {
                           const SizedBox(height: 6),
                           _Username(
                             p,
+                            onBadges: summary.onBadges,
                             trailing: summary.onAbout == null
                                 ? null
                                 : const Icon(

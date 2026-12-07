@@ -4,6 +4,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
 import 'package:restore/modules/account/models/profile_models.dart';
 
 /// Tab Giới thiệu: bio, nhãn (đã xác minh, Professional, Đối tác
@@ -72,7 +73,10 @@ class _ProfileAboutState extends State<ProfileAbout>
           _Row(
             key: const ValueKey('about-professional'),
             icon: AppIcons.pro,
-            color: AppColors.primaryDark,
+            leading: const Align(
+              alignment: Alignment.centerLeft,
+              child: ProfessionalMark(size: 22),
+            ),
             title: l.sellerProfessionalBadge,
             subtitle: l.sellerBadgeProfessionalBody,
           ),
@@ -120,8 +124,11 @@ class _Row extends StatelessWidget {
     this.color = AppColors.textSecondary,
     this.iconSize = 22,
     this.onTap,
+    this.leading,
   });
 
+  /// Hình tự vẽ thay cho [icon] (VD dấu Professional)
+  final Widget? leading;
   final IconData icon;
   final String title;
   final String? subtitle;
@@ -140,7 +147,7 @@ class _Row extends StatelessWidget {
           SizedBox(
             width: 28,
             height: 22,
-            child: Icon(icon, size: iconSize, color: color),
+            child: leading ?? Icon(icon, size: iconSize, color: color),
           ),
           const SizedBox(width: 12),
           Expanded(

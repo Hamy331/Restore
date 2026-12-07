@@ -3,56 +3,84 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Nhãn "Người bán chuyên nghiệp": người bán Professional còn hạn
+/// Dấu "Người bán chuyên nghiệp" (Professional còn hạn): huy hiệu nét viền có
+/// hình cửa hàng bên trong, đặt cạnh tên người bán; giữ / rê chuột để xem nghĩa.
+///
+/// [compact]: cỡ nhỏ trên thẻ tin. [labeled]: kèm chữ bên cạnh (trang gói
+/// Professional, nơi dấu đứng một mình làm dòng trạng thái).
 class ProfessionalBadge extends StatelessWidget {
-  const ProfessionalBadge({super.key, this.compact = false});
+  const ProfessionalBadge({
+    super.key,
+    this.compact = false,
+    this.labeled = false,
+    this.size,
+  });
 
-  /// Bản gọn trên thẻ tin: chỉ chữ "Pro"
-  final bool compact;
+  final bool compact, labeled;
+
+  /// Cỡ dấu tự chọn (VD hình lớn đầu trang gói Professional)
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Container(
+    final mark = ProfessionalMark(size: size ?? (compact ? 16 : 20));
+    if (!labeled) {
+      return Tooltip(
+        key: const ValueKey('professional-badge'),
+        message: l.sellerProfessionalBadge,
+        child: Semantics(label: l.sellerProfessionalBadge, child: mark),
+      );
+    }
+    return Row(
       key: const ValueKey('professional-badge'),
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 4 : 8,
-        vertical: compact ? 1 : 3,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(compact ? 4 : 999),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            AppIcons.pro,
-            size: compact ? 11 : 14,
-            color: AppColors.primaryDark,
-          ),
-          const SizedBox(width: 3),
-          Flexible(
-            child: Text(
-              compact ? 'Pro' : l.sellerProfessionalBadge,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.primaryDark,
-                fontSize: compact ? 10 : 12,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            l.sellerProfessionalBadge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.actionPrimaryDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Nhãn của người bán: Đối tác RoundStore thì hiện nhãn Đối tác, còn lại Professional
+/// Hình dấu Professional: huy hiệu răng cưa nét viền, cửa hàng ở giữa
+class ProfessionalMark extends StatelessWidget {
+  const ProfessionalMark({super.key, this.size = 20});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(AppIcons.proBadge, size: size, color: AppColors.actionPrimary),
+          Icon(
+            AppIcons.store,
+            size: size * 0.46,
+            color: AppColors.actionPrimary,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Dấu cạnh tên người bán: Professional và Đối tác đều mang dấu cửa hàng
+/// (Đối tác cũng là Professional); chip Đối tác đặt riêng ở dòng dưới tên.
 class SellerBadge extends StatelessWidget {
   const SellerBadge({
     super.key,
@@ -64,9 +92,7 @@ class SellerBadge extends StatelessWidget {
   final bool isPartner;
 
   @override
-  Widget build(BuildContext context) => isPartner
-      ? const ListingPartnerBadge(key: ValueKey('partner-badge'))
-      : isProfessional
+  Widget build(BuildContext context) => isProfessional || isPartner
       ? const ProfessionalBadge()
       : const SizedBox.shrink();
 }
@@ -116,6 +142,30 @@ class ListingPartnerBadge extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Dấu Đối tác gọn (khiên cam đặc) cạnh tên người bán trên thẻ tin; chip
+/// [ListingPartnerBadge] có chữ vẫn nằm trước tiêu đề tin
+class PartnerMark extends StatelessWidget {
+  const PartnerMark({super.key, this.size = 16});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context)!.sellerPartnerBadge;
+    return Tooltip(
+      key: const ValueKey('partner-mark'),
+      message: label,
+      child: Semantics(
+        label: label,
+        child: Icon(
+          AppIcons.partnerMark,
+          size: size,
+          color: ListingPartnerBadge.color,
+        ),
+      ),
+    );
+  }
 }
 
 class ListingCardTitle extends StatelessWidget {

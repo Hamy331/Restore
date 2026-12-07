@@ -98,6 +98,9 @@ class AppIcons {
   static const IconData pro = LucideIcons.crown300;
   static const IconData store = LucideIcons.store300;
 
+  /// Viền huy hiệu của dấu Người bán chuyên nghiệp (ghép với [store])
+  static const IconData proBadge = LucideIcons.badge300;
+
   // Ảnh
   static const IconData addPhoto = LucideIcons.imagePlus300;
   static const IconData camera = LucideIcons.camera300;
@@ -137,6 +140,9 @@ class AppIcons {
   static const IconData offline = LucideIcons.cloudOff300;
   static const IconData clock = LucideIcons.clock300;
   static const IconData shield = LucideIcons.shieldCheck300;
+
+  /// Khiên đặc có dấu tích: dấu Đối tác cạnh tên người bán trên thẻ tin
+  static const IconData partnerMark = Icons.verified_user;
   static const IconData verified = LucideIcons.badgeCheck300;
   static const IconData wantedAlert = LucideIcons.bellPlus300;
   static const IconData following = LucideIcons.userRoundCheck300;

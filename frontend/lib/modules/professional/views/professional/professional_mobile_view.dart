@@ -410,7 +410,7 @@ class _ProfessionalMobileViewState extends State<ProfessionalMobileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ProfessionalBadge(),
+                const ProfessionalBadge(labeled: true),
                 const SizedBox(height: 8),
                 Text(
                   statusNow == ProfessionalStatus.active
@@ -563,7 +563,7 @@ class _ProfessionalMobileViewState extends State<ProfessionalMobileView> {
             style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
           ),
         const SizedBox(height: 12),
-        const Center(child: ProfessionalBadge()),
+        const Center(child: ProfessionalBadge(labeled: true)),
         const SizedBox(height: 20),
         Text(
           l10n.professionalStartWith,
@@ -644,9 +644,9 @@ class _Illustration extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(AppIcons.pro, size: 40, color: AppColors.actionPrimary),
+        const ProfessionalMark(size: 44),
         const SizedBox(height: 10),
-        const ProfessionalBadge(),
+        const ProfessionalBadge(labeled: true),
       ],
     ),
   );
