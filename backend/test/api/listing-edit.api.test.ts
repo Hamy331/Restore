@@ -143,3 +143,34 @@ test('pending (not yet approved) listing is still edited in place', async () => 
   assert.deepEqual([edited.status, edited.body.data.status, edited.body.data.title, edited.body.data.pendingEdit],
     [200, 'PENDING', 'Ấm siêu tốc Philips 1.7L', undefined]);
 });
+
+test('owner deletes a listing: gone from My listings and the public page; pending ones cannot be deleted', async () => {
+  const { api, tokens } = ctx;
+  const { prisma } = await import('../../src/lib/prisma.js');
+  const { id } = await approvedListing('Nồi cơm điện Sharp cũ');
+  await api.put(`/listings/${id}`, { token: tokens.buyer, body: listingBody('Nồi cơm điện Sharp 1.8L') });
+
+  assert.equal((await api.delete(`/listings/${id}`, { token: tokens.seller })).status, 404, 'người khác không xóa được');
+  const removed = await api.delete(`/listings/${id}`, { token: tokens.buyer });
+  assert.equal(removed.status, 204, JSON.stringify(removed.body));
+
+  const row = await prisma.listing.findUniqueOrThrow({ where: { id }, include: { revision: true } });
+  assert.deepEqual([row.status, row.revision], ['DELETED', null], 'giữ bản ghi, bỏ bản sửa chờ duyệt');
+  assert.equal((await api.get(`/listings/mine/${id}`, { token: tokens.buyer })).status, 404);
+  const mine = await api.get('/listings/mine?pageSize=100', { token: tokens.buyer });
+  assert.ok(!mine.body.data.some((item: { id: string }) => item.id === id), 'không còn ở Quản lý tin');
+  assert.equal((await api.get('/listings/mine?status=DELETED', { token: tokens.buyer })).status, 400);
+  const detail = await api.get(`/listings/${id}`);
+  assert.deepEqual([detail.status, detail.body.details?.status], [404, 'HIDDEN']);
+  assert.equal((await api.delete(`/listings/${id}`, { token: tokens.buyer })).status, 404, 'xóa lần hai');
+  assert.equal((await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'AVAILABLE' } })).status, 404);
+
+  const pending = await api.post('/listings', { token: tokens.buyer, body: listingBody('Máy xay sinh tố Panasonic') });
+  assert.equal(pending.status, 201, JSON.stringify(pending.body));
+  const blocked = await api.delete(`/listings/${pending.body.data.id}`, { token: tokens.buyer });
+  assert.deepEqual([blocked.status, blocked.body.code], [409, 'LISTING_NOT_DELETABLE']);
+
+  const sold = await approvedListing('Máy hút bụi cầm tay Xiaomi');
+  await api.patch(`/listings/${sold.id}/status`, { token: tokens.buyer, body: { status: 'SOLD' } });
+  assert.equal((await api.delete(`/listings/${sold.id}`, { token: tokens.buyer })).status, 204, 'tin đã bán xóa được');
+});

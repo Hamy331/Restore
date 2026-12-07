@@ -30,10 +30,10 @@ export const createListing = (data: Prisma.ListingUncheckedCreateInput, db: Db =
   db.listing.create({ data, select: ownerListingSelect });
 
 export const findOwned = (id: string, ownerId: string, db: Db = prisma) =>
-  db.listing.findFirst({ where: { id, ownerId }, include: { revision: true } });
+  db.listing.findFirst({ where: { id, ownerId, status: { not: ListingStatus.DELETED } }, include: { revision: true } });
 
 export const findOwnedDetail = (id: string, ownerId: string) =>
-  prisma.listing.findFirst({ where: { id, ownerId }, select: ownerListingSelect });
+  prisma.listing.findFirst({ where: { id, ownerId, status: { not: ListingStatus.DELETED } }, select: ownerListingSelect });
 
 export const findSelected = (db: Db, id: string) => db.listing.findUniqueOrThrow({ where: { id }, select: ownerListingSelect });
 
@@ -84,7 +84,7 @@ export const findMine = (ownerId: string, status: MineStatus | undefined, skip: 
     ? { ownerId, status: ListingStatus.HIDDEN, expiresAt: { lte: now } }
     : status === ListingStatus.HIDDEN
       ? { ownerId, status, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }
-      : { ownerId, ...(status ? { status } : {}) };
+      : { ownerId, status: status ?? { not: ListingStatus.DELETED } };
   // Tin nháp: cái vừa sửa lên đầu để soạn tiếp
   const orderBy = status === ListingStatus.DRAFT
     ? [{ updatedAt: 'desc' as const }, { id: 'desc' as const }]

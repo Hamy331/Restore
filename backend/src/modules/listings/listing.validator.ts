@@ -364,7 +364,7 @@ export const mineQuery = z.record(z.string(), z.unknown()).transform((query) => 
   const pageSize = positiveInteger(query.pageSize, 20, 100);
   // EXPIRED: tin đã hết hạn hiển thị (HIDDEN, expiresAt đã qua), tab "Hết hạn" của Quản lý tin
   const status = query.status;
-  if (status !== undefined && (typeof status !== 'string' || ![...Object.values(ListingStatus), 'EXPIRED'].includes(status))) {
+  if (status !== undefined && (typeof status !== 'string' || ![...Object.values(ListingStatus), 'EXPIRED'].includes(status) || status === ListingStatus.DELETED)) {
     throw new AppError(400, 'INVALID_STATUS', 'Bộ lọc trạng thái không hợp lệ.');
   }
   return { page, pageSize, status: status as MineStatus | undefined };

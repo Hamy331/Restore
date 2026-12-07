@@ -550,6 +550,8 @@ enum ListingStatus {
   RESERVED
   SOLD
   EXCHANGED
+  /// Chủ tin đã xóa: ẩn với mọi người (kể cả chủ tin), giữ lại cho chat, giao dịch và lịch sử xu
+  DELETED
 }
 
 model Listing {

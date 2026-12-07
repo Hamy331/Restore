@@ -15,6 +15,11 @@ export const OWNER_STATUS_TARGETS: readonly ListingStatus[] = [
   ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD, ListingStatus.EXCHANGED,
 ];
 
+/** Trạng thái chủ tin được xóa (nháp xóa hẳn qua DELETE /drafts/:id; tin chờ duyệt / đang giữ chỗ thì không) */
+export const OWNER_DELETABLE: readonly ListingStatus[] = [
+  ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD, ListingStatus.EXCHANGED, ListingStatus.REJECTED,
+];
+
 /** Trạng thái còn sửa được nội dung nháp */
 export const DRAFT_EDITABLE: readonly ListingStatus[] = [
   ListingStatus.DRAFT, ListingStatus.PENDING, ListingStatus.REJECTED, ListingStatus.AVAILABLE, ListingStatus.HIDDEN,

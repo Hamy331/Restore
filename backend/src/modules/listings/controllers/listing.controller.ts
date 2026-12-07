@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { created, ok } from '../../../common/http/response.js';
+import { created, noContent, ok } from '../../../common/http/response.js';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
 import type { AutoExtendInput, ExtendInput, FeatureInput, ListingIdParams, ListingInput, ListingShortIdParams, ListingViewQuery, MineQuery, StatusInput } from '../listing.dto.js';
@@ -44,6 +44,12 @@ export async function discardEdit(req: AuthRequest, res: Response) {
 export async function changeStatus(req: AuthRequest, res: Response) {
   const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, StatusInput>>(res);
   ok(res, await listingService.changeStatus(req.user!.userId, params.id, body.status, body.payWithCredits));
+}
+
+export async function remove(req: AuthRequest, res: Response) {
+  const { params } = getInput<ValidatedInput<undefined, ListingIdParams>>(res);
+  await listingService.deleteListing(req.user!.userId, params.id);
+  noContent(res);
 }
 
 export async function extend(req: AuthRequest, res: Response) {

@@ -7,7 +7,7 @@ import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { toCategoryDto } from '../../catalog/catalog.dto.js';
 import { resolveSubcategory } from '../../catalog/category-tree.js';
 import { ListingInput, MineQuery, toListingDto, toOwnerListingDto } from '../listing.dto.js';
-import { LISTING_EDITABLE } from '../listing.type.js';
+import { LISTING_EDITABLE, OWNER_DELETABLE } from '../listing.type.js';
 import { validateAttributes } from '../listing.validator.js';
 import * as listingRepository from '../repositories/listing.repository.js';
 import type { Db } from '../repositories/listing.repository.js';
@@ -256,6 +256,24 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
   const soldInfo = sold as { title: string; image: string | null } | null;
   if (soldInfo) await emit('listing.sold', { listingId: id, ownerId, ...soldInfo, exchanged: target === ListingStatus.EXCHANGED });
   return toOwnerListingDto(listing);
+}
+
+/**
+ * Chủ tin xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán / trao đổi, bị từ chối): tin chuyển sang DELETED,
+ * không ai thấy nữa kể cả chủ tin; bản ghi giữ lại cho chat, giao dịch và lịch sử xu. Lượt đăng đã dùng không trả lại.
+ * Tin chờ duyệt / đang giữ chỗ: 409 LISTING_NOT_DELETABLE. Nháp xóa qua DELETE /drafts/:id.
+ */
+export async function deleteListing(ownerId: string, id: string) {
+  const { dropped } = await listingRepository.transaction(async (tx) => {
+    const current = await requireOwnedListing(tx, id, ownerId);
+    if (!OWNER_DELETABLE.includes(current.status)) {
+      throw new AppError(409, 'LISTING_NOT_DELETABLE', 'Không thể xóa tin đang chờ duyệt hoặc đang có người giữ.');
+    }
+    await updateOwnedListing(tx, id, ownerId, current.status, { status: ListingStatus.DELETED });
+    const revision = await listingRepository.deleteRevision(tx, id);
+    return { dropped: revisionOnlyImages(revision?.images ?? [], current.images) };
+  });
+  await removeStoredImages(dropped);
 }
 
 /**

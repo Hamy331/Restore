@@ -108,6 +108,7 @@ export const listingStatus: Record<string, string> = {
   RESERVED: 'Đã đặt trước',
   SOLD: 'Đã bán',
   EXCHANGED: 'Đã trao đổi',
+  DELETED: 'Chủ tin đã xóa',
 };
 
 export function ListingPhoto({ session, path, index }: { session: Session; path: string; index: number }) {
