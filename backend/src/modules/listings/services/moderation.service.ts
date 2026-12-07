@@ -86,7 +86,7 @@ export async function moderate(tx: Prisma.TransactionClient, actorId: string, id
 }
 
 /**
- * Kết luận của AI (OK | SUSPECT | UNKNOWN, null khi AI chưa xem bản hiện tại) và lý do lúc admin quyết định, ghi vào
+ * Kết luận của AI (OK | SUSPECT | MISMATCH | UNKNOWN, null khi AI chưa xem bản hiện tại) và lý do lúc admin quyết định, ghi vào
  * before của AdminAudit để trang AI đếm số lần admin đảo kết quả AI. Hệ thống tự duyệt thì không ghi.
  */
 function aiVerdictOf(actorId: string, row: Parameters<typeof aiReviewFor>[0]) {
@@ -217,8 +217,8 @@ export async function listPending() {
  * Query flagged: chỉ tin có flagged, tính cả bản sửa đang chờ duyệt. owner.history { rejected, changesRequested, removed, recentStrikes }: số lần tin của
  * người đăng bị từ chối / yêu cầu sửa / gỡ, và số lần bị từ chối / gỡ trong 30 ngày (từ 3 là tái phạm).
  * Query offender: chỉ tin của người đăng tái phạm.
- * aiReview (và pendingEdit.aiReview): null (chưa xem / đang xem lại) hoặc { verdict: OK | SUSPECT | UNKNOWN, reason, checkedAt }:
- * AI xem ảnh và nội dung lúc chờ duyệt (khi bật AI). Query ai: chỉ tin AI nghi là hàng cấm.
+ * aiReview (và pendingEdit.aiReview): null (chưa xem / đang xem lại) hoặc { verdict: OK | SUSPECT | MISMATCH | UNKNOWN, reason, checkedAt }:
+ * AI xem ảnh và nội dung lúc chờ duyệt (khi bật AI). Query ai: chỉ tin AI nghi là hàng cấm hoặc ảnh không khớp.
  * priceWarning (và pendingEdit.priceWarning): null hoặc { reason: TOO_LOW } (dưới 10.000đ) | { reason: BELOW_TYPICAL,
  * typical } (dưới 1/10 giá thường gặp của chuyên mục, cần từ 20 tin có giá).
  */

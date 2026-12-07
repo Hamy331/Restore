@@ -32,6 +32,7 @@ export const callStatus: Record<string, string> = {
 export const verdictLabel: Record<string, { label: string; color: string }> = {
   OK: { label: 'AI thấy bình thường', color: 'green' },
   SUSPECT: { label: 'AI nghi hàng cấm', color: 'magenta' },
+  MISMATCH: { label: 'Ảnh không khớp', color: 'orange' },
   UNKNOWN: { label: 'AI không kết luận', color: 'default' },
 };
 
@@ -65,7 +66,7 @@ export type AiSummary = {
     avgFilledFields: number;
   };
   review: {
-    verdicts: { OK: number; SUSPECT: number; UNKNOWN: number };
+    verdicts: { OK: number; SUSPECT: number; MISMATCH?: number; UNKNOWN: number };
     autoApproved: number;
     checked: number;
     overrides: number;

@@ -16,7 +16,7 @@ const manageAi = authorizePermission(PERMISSION.AI_MANAGE);
  *   totals { calls, tokens, costVnd, errors, errorRate, errorsByStatus [{ status, count }] },
  *   series [{ at, feature, calls, costVnd }], features [{ feature, calls, tokens, costVnd, errors, latencyMs }],
  *   compose { suggestions, matched, applied, appliedRate, mismatch, mismatchRate, prohibited, prohibitedRate, avgFilledFields },
- *   review { verdicts { OK, SUSPECT, UNKNOWN }, autoApproved, checked, overrides, overrideRate },
+ *   review { verdicts { OK, SUSPECT, MISMATCH, UNKNOWN }, autoApproved, checked, overrides, overrideRate },
  *   assisted { listings, totalListings, withAi { approved, decided, approvalRate }, withoutAi { ... } },
  *   topUsers [{ id, fullName, email, calls, tokens, costVnd, limited }], unpricedModels [] }
  * Tỉ lệ (%) là null khi chưa có mẫu.
