@@ -34,7 +34,7 @@ export const EXPIRY_REMINDER_DAYS = 2;
  */
 export async function remindExpiringListings(now = new Date()) {
   const due = await prisma.listing.findMany({
-    where: { status: ListingStatus.AVAILABLE, autoExtend: false, expiresAt: { gt: now, lte: addDays(now, EXPIRY_REMINDER_DAYS) } },
+    where: { status: ListingStatus.AVAILABLE, expiresAt: { gt: now, lte: addDays(now, EXPIRY_REMINDER_DAYS) } },
     select: { id: true, ownerId: true, title: true, images: true, expiresAt: true },
   });
   for (const listing of due) {
@@ -63,12 +63,6 @@ export async function publishScheduledListings(now = new Date()) {
     await emit('listing.published', { listingId: listing.id, ownerId: listing.ownerId, title: listing.title, image: listing.images[0] ?? null });
   }
   return published;
-}
-
-/** Tắt cờ tự gia hạn còn sót từ app cũ; không tự động trừ xu theo chính sách mới. */
-export async function autoExtendDueListings() {
-  await prisma.listing.updateMany({ where: { autoExtend: true }, data: { autoExtend: false } });
-  return 0;
 }
 
 /**

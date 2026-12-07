@@ -66,6 +66,9 @@ List<Widget> accountListingSlivers(
     ),
 ];
 
+/// Hàng tab trạng thái tin: mỗi tab rộng theo nhãn; màn rộng thì phần thừa
+/// chia đều giữa các tab, màn hẹp không đủ chỗ thì cuộn ngang (giữ cỡ chữ),
+/// tab đang chọn tự cuộn vào tầm nhìn.
 class _ListingTabs extends StatelessWidget {
   const _ListingTabs();
 
@@ -73,63 +76,97 @@ class _ListingTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return BlocBuilder<AccountListingsCubit, AccountListingsState>(
-      builder: (context, state) => Row(
-        children: [
-          for (final status in AccountListingStatus.values)
-            _Tab(
-              status: status,
-              active: state.selected == status,
-              label: switch (status) {
-                AccountListingStatus.visible => l.accTabVisible,
-                AccountListingStatus.pending => l.accTabPending,
-                AccountListingStatus.hidden => l.accTabHidden,
-                AccountListingStatus.expired => l.accTabExpired,
-                AccountListingStatus.draft => l.accTabDraft,
-                AccountListingStatus.sold => l.accTabSold,
-              }(state.count(status)),
+      builder: (context, state) => LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          key: const ValueKey('account-listing-tabs'),
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            // IntrinsicWidth cho Row bề ngang hữu hạn: tổng độ rộng các nhãn,
+            // tối thiểu bằng bề ngang màn (khi đó dàn đều khoảng trống)
+            child: IntrinsicWidth(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  for (final status in AccountListingStatus.values)
+                    _Tab(
+                      status: status,
+                      active: state.selected == status,
+                      label: switch (status) {
+                        AccountListingStatus.visible => l.accTabVisible,
+                        AccountListingStatus.pending => l.accTabPending,
+                        AccountListingStatus.hidden => l.accTabHidden,
+                        AccountListingStatus.expired => l.accTabExpired,
+                        AccountListingStatus.draft => l.accTabDraft,
+                        AccountListingStatus.sold => l.accTabSold,
+                      }(state.count(status)),
+                    ),
+                ],
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Tab extends StatelessWidget {
+class _Tab extends StatefulWidget {
   const _Tab({required this.status, required this.active, required this.label});
   final AccountListingStatus status;
   final bool active;
   final String label;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Semantics(
-      selected: active,
-      child: InkWell(
-        onTap: () => context.read<AccountListingsCubit>().select(status),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 2),
-              child: FittedBox(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: profileFontFamily,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: active
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                  ),
-                ),
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  @override
+  void didUpdateWidget(_Tab old) {
+    super.didUpdateWidget(old);
+    // Chọn tab (kể cả từ nơi khác) thì cuộn tab đó vào giữa tầm nhìn
+    if (widget.active && !old.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 200),
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: widget.active,
+    child: InkWell(
+      onTap: () => context.read<AccountListingsCubit>().select(widget.status),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: profileFontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: widget.active
+                    ? AppColors.textPrimary
+                    : AppColors.textSecondary,
               ),
             ),
-            Container(
-              height: 3,
-              color: active ? AppColors.primary : Colors.transparent,
-            ),
-          ],
-        ),
+          ),
+          Container(
+            height: 3,
+            color: widget.active ? AppColors.primary : Colors.transparent,
+          ),
+        ],
       ),
     ),
   );

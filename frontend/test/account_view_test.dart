@@ -198,9 +198,13 @@ void main() {
     await tester.tap(find.text('Ẩn tin').first);
     await tester.pumpAndSettle();
     expect(find.text('ĐANG HIỂN THỊ (2)'), findsOneWidget);
+    await tester.ensureVisible(find.text('ĐÃ ẨN (1)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ĐÃ ẨN (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Máy ảnh Fujifilm X-T20 kèm kit'), findsOneWidget);
+    await tester.ensureVisible(find.text('CHỜ DUYỆT (0)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('CHỜ DUYỆT (0)'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa có tin chờ duyệt'), findsOneWidget);

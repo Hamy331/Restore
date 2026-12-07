@@ -12,6 +12,7 @@ import 'package:restore/modules/auth/repositories/auth_repository.dart';
 import 'package:restore/modules/listings/models/listing_enums.dart';
 import 'package:restore/modules/listings/models/posting_quota.dart';
 import 'support/fake_account_listings_repository.dart';
+import 'support/page_scroll.dart';
 import 'support/fake_profile_repository.dart';
 
 void main() {
@@ -145,7 +146,7 @@ _pumpEdited(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
   final title = find.text('Tủ gỗ hai cánh');
-  await tester.scrollUntilVisible(title, 200);
+  await tester.scrollUntilVisible(title, 200, scrollable: pageScroll);
   final rows = find.ancestor(of: title, matching: find.byType(Column));
   final row = rows.evaluate().firstWhere(
     (element) => find

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/bloc/account_listings/account_listings_cubit.dart';
 import 'package:restore/modules/listings/models/display_pricing.dart';
@@ -143,6 +144,45 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(result?.days, 30);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('gia hạn: hạn hiện tại từ API (UTC) hiện theo giờ máy', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 11, 11, 9);
+    // Giờ UTC sát nửa đêm: ngày theo giờ máy có thể khác ngày UTC
+    final end = DateTime.utc(2026, 12, 4, 21, 5);
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push<DisplayDaysChoice>(
+              MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  body: SingleChildScrollView(
+                    child: DisplayDaysPicker(
+                      mode: DisplayDaysMode.extend,
+                      rule: _phones,
+                      pricing: const DisplayPricing(),
+                      walletAvailable: 50000,
+                      currentEnd: end,
+                      now: now,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final day = DateFormat('dd/MM/yyyy').format(end.toLocal());
+    expect(find.text('Đang hiển thị đến $day'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

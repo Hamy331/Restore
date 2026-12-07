@@ -71,9 +71,6 @@ class ListingModel extends Equatable {
   /// Số ngày hiển thị người bán chọn lúc đăng (null = số ngày miễn phí)
   final int? displayDays;
 
-  /// Tự gia hạn khi sắp hết hạn (chỉ chủ tin thấy, gói Cửa hàng)
-  final bool autoExtend;
-
   /// Người bán có dùng gợi ý của AI soạn tin (chỉ chủ tin thấy)
   final bool aiAssisted;
 
@@ -128,7 +125,6 @@ class ListingModel extends Equatable {
     this.paidCredits = 0,
     this.startsAt,
     this.displayDays,
-    this.autoExtend = false,
     this.aiAssisted = false,
     this.categoryId,
     this.subcategoryId,
@@ -193,7 +189,6 @@ class ListingModel extends Equatable {
       paidCredits: (json['paidCredits'] as num?)?.toInt() ?? 0,
       startsAt: DateTime.tryParse('${json['startsAt']}'),
       displayDays: (json['displayDays'] as num?)?.toInt(),
-      autoExtend: json['autoExtend'] == true,
       aiAssisted: json['aiAssisted'] == true,
       categoryId: json['categoryId'] as String?,
       subcategoryId: json['subcategoryId'] as String?,
@@ -269,7 +264,6 @@ class ListingModel extends Equatable {
     paidCredits,
     startsAt,
     displayDays,
-    autoExtend,
     aiAssisted,
     categoryId,
     subcategoryId,

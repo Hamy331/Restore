@@ -599,8 +599,6 @@ model Listing {
   displayDays   Int?
   /// Số ngày hiển thị đã trả xu lúc đăng (chỉ tin cũ; chính sách hiện tại không bán ngày lúc đăng)
   paidDays      Int              @default(0)
-  /// Tự gia hạn 30 ngày khi sắp hết hạn (gói có StorePackage.autoExtend)
-  autoExtend    Boolean          @default(false)
   /// Nội dung bị gắn cờ (SĐT, link, hàng cấm) lúc gửi duyệt: người đăng đã được cảnh báo và vẫn gửi
   flagged       Boolean          @default(false)
   /// Kết quả AI xem ảnh và nội dung lúc chờ duyệt: { hash, verdict OK | SUSPECT | UNKNOWN, reason, checkedAt }; hash khác nội dung hiện tại thì xem lại

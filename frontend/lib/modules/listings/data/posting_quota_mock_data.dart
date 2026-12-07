@@ -162,7 +162,6 @@ class PostingQuotaMockData {
         {'days': 30, 'vnd': 6000, 'credits': 6000, 'discountPercent': 0},
       ],
       'extendDiscountPercent': 0,
-      'autoExtend': false,
       'maxStartDelayDays': 14,
     },
     'categories': [

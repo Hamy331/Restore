@@ -53,7 +53,6 @@ export const listingSelect = {
   displayDays: true,
   paidCredits: true,
   paidDays: true,
-  autoExtend: true,
   aiAssisted: true,
   owner: { select: {
     id: true, fullName: true, avatarUrl: true, ratingAverage: true, ratingCount: true,
@@ -91,19 +90,19 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
  *   isProfessional (người bán Professional còn hạn), isPartner (Đối tác RoundStore),
  *   partnerPolicy { warrantyMonths, returnDays } | null (chính sách cam kết của Đối tác: "Bảo hành 3 tháng · Đổi trả 7 ngày"),
  *   viewCount, createdAt, updatedAt, publishedAt, expiresAt, startsAt, displayDays, areaLabel }
- *   (+ paidCredits, paidDays, autoExtend, aiAssisted (đã dùng gợi ý AI soạn tin) cho chủ tin)
+ *   (+ paidCredits, paidDays, aiAssisted (đã dùng gợi ý AI soạn tin) cho chủ tin)
  *
  * Người xem không phải chủ tin chỉ thấy vị trí tới mức phường (không lộ số nhà).
  * areaLabel: "Phường, Tỉnh" để hiện trên thẻ tin.
  */
 export function toListingDto(listing: ListingRecord, owner = false) {
-  const { paidCredits, paidDays, autoExtend, aiAssisted,
+  const { paidCredits, paidDays, aiAssisted,
     owner: { storeSubscription, professionalSubscription, partnerApplication, _count, ...publicOwner }, ...rest } = listing;
   // Nhãn người bán: Professional còn hạn, Đối tác = Professional và gói Business còn hạn, hồ sơ giấy phép đã duyệt
   const { isProfessional, isPartner, partnerPolicy } = sellerBadges({ professionalSubscription, partnerApplication, storeSubscription });
   const location = owner ? listing.location : publicLocation(listing.location);
   const address = listing.location as { province?: { name?: string }; ward?: { name?: string } } | null;
-  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isProfessional, isPartner, partnerPolicy, ...(owner && { paidCredits, paidDays, autoExtend, aiAssisted }), price: listing.price.toString(),
+  return { ...rest, owner: { ...publicOwner, soldCount: _count.listings }, isProfessional, isPartner, partnerPolicy, ...(owner && { paidCredits, paidDays, aiAssisted }), price: listing.price.toString(),
     location,
     areaLabel: address ? [address.ward?.name, address.province?.name].filter(Boolean).join(', ') : '' };
 }

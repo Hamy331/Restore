@@ -79,7 +79,6 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
             expiresAt: item.expiresAt,
             paidCredits: item.paidCredits,
             startsAt: item.startsAt,
-            autoExtend: item.autoExtend,
             editStatus: item.pendingEdit?.status,
             editReason: item.pendingEdit?.reviewReason,
           ),

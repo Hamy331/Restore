@@ -6,11 +6,10 @@ import { listingBody, PNG } from './support/fixtures.js';
 const { ctx } = useApi('display-days');
 const DAY = 86_400_000;
 
-/** Thời hạn hiển thị theo gói Business (không mua thêm ngày lúc đăng), ngày hẹn bắt đầu; tắt tự gia hạn cũ */
-test('display days: plan days only, scheduled start, auto-extend', async () => {
+/** Thời hạn hiển thị theo gói Business (không mua thêm ngày lúc đăng), ngày hẹn bắt đầu; API tự gia hạn cũ */
+test('display days: plan days only, scheduled start, legacy auto-extend API', async () => {
   const { api, tokens } = ctx;
-  const { prisma } = await import('../../src/lib/prisma.js');
-  const { autoExtendDueListings, publishScheduledListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const { publishScheduledListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
   const token = tokens.buyer;
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data;
   const approve = async (id: string) => {
@@ -23,7 +22,8 @@ test('display days: plan days only, scheduled start, auto-extend', async () => {
   const quota = (await api.get('/listings/posting-quota', { token })).body.data;
   const other = quota.categories.find((item: { categoryId: string }) => item.categoryId === 'other');
   assert.deepEqual([other.displayDays, other.extendCredits], [60, 6000]);
-  assert.deepEqual([quota.display.displayDays, quota.display.autoExtend], [60, false]);
+  assert.equal(quota.display.displayDays, 60);
+  assert.equal('autoExtend' in quota.display, false);
   assert.deepEqual(quota.display.packs.map((p: { days: number }) => p.days), [15, 30]);
 
   const tooFar = await api.post('/listings', { token, body: { ...listingBody('Đèn ngủ gốm'), startsAt: new Date(Date.now() + 15 * DAY).toISOString() } });
@@ -45,16 +45,14 @@ test('display days: plan days only, scheduled start, auto-extend', async () => {
   const shown = (await api.get(`/listings/mine/${created.body.data.id}`, { token })).body.data;
   assert.deepEqual([shown.status, shown.startsAt], ['AVAILABLE', null]);
 
-  // Chính sách mới từ chối bật; dọn cờ app cũ mà không gia hạn hay trừ xu.
+  // App cũ: bật tự gia hạn bị từ chối; tắt thì trả tin, không đổi hạn hay trừ xu
   const id = created.body.data.id;
   const denied = await api.patch(`/listings/${id}/auto-extend`, { token, body: { enabled: true } });
   assert.equal(denied.body.code, 'AUTO_EXTEND_NOT_AVAILABLE');
-  const soon = new Date(Date.now() + 12 * 3_600_000);
   const before = (await wallet()).available;
-  await prisma.listing.update({ where: { id }, data: { autoExtend: true, expiresAt: soon } });
-  assert.equal(await autoExtendDueListings(), 0);
-  const after = (await api.get(`/listings/mine/${id}`, { token })).body.data;
-  assert.equal(after.autoExtend, false);
-  assert.equal(new Date(after.expiresAt).getTime(), soon.getTime());
+  const off = await api.patch(`/listings/${id}/auto-extend`, { token, body: { enabled: false } });
+  assert.equal(off.status, 200, JSON.stringify(off.body));
+  assert.equal('autoExtend' in off.body.data, false);
+  assert.equal(new Date(off.body.data.expiresAt).getTime(), new Date(shown.expiresAt).getTime());
   assert.equal((await wallet()).available, before);
 });

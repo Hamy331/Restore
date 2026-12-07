@@ -168,7 +168,7 @@ export async function getPromotionHub(ownerId: string) {
     const listings = await tx.listing.findMany({
       where: { ownerId, status: ListingStatus.AVAILABLE },
       select: { id: true, title: true, price: true, images: true, categoryId: true, viewCount: true,
-        expiresAt: true, autoExtend: true, createdAt: true },
+        expiresAt: true, createdAt: true },
       orderBy: [{ expiresAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
       take: PROMOTION_HUB_LIMIT,
     });
@@ -191,7 +191,7 @@ export async function getPromotionHub(ownerId: string) {
         features: usedKinds.filter((p) => p.package.kind === 'FEATURED').length },
       items: listings.map((l) => ({
         id: l.id, title: l.title, price: l.price.toString(), image: l.images[0] ?? null, categoryId: l.categoryId,
-        viewCount: l.viewCount, expiresAt: l.expiresAt, autoExtend: l.autoExtend,
+        viewCount: l.viewCount, expiresAt: l.expiresAt,
         boostCredits: price(l.categoryId),
         bumpUntil: until(l.id, 'BUMP'), featuredUntil: until(l.id, 'FEATURED'),
       })),

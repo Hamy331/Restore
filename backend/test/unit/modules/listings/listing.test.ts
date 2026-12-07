@@ -220,7 +220,7 @@ test('listings show Professional / Đối tác badges and the partner policy, Đ
   const approved = { status: 'APPROVED', warrantyMonths: 6, returnDays: 15, approvedAt: new Date(Date.now() - 30 * day) };
   const listing = (storeSubscription: unknown, professionalSubscription: unknown, partnerApplication: unknown) => toListingDto({
     id: 'l', price: { toString: () => '1' }, allowSale: true, location: null,
-    paidCredits: 0, paidDays: 0, autoExtend: false,
+    paidCredits: 0, paidDays: 0,
     owner: { id: 'u', fullName: 'A', ratingAverage: 0, ratingCount: 0, _count: { listings: 0 }, storeSubscription,
       professionalSubscription, partnerApplication },
   } as unknown as Parameters<typeof toListingDto>[0]);

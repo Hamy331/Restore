@@ -49,7 +49,7 @@ listingRouter.get('/posting-quota', manageOwn, listingController.postingQuota);
  * Trang Boost của tôi: tin đang hiển thị (sắp hết hạn trước, tối đa 100) kèm quảng bá đang chạy
  *
  * Trả về: { available, discountPercent, boost: { freeLeft, freePerMonth }, thisMonth: { boosts, features },
- *   items: [{ id, title, price, image, categoryId, viewCount, expiresAt, autoExtend, boostCredits,
+ *   items: [{ id, title, price, image, categoryId, viewCount, expiresAt, boostCredits,
  *     bumpUntil, featuredUntil }] }
  */
 listingRouter.get('/promotions', manageOwn, listingController.promotionHub);
@@ -143,12 +143,12 @@ listingRouter.patch('/:id/status', manageOwn, validate({ params: listingIdParams
 listingRouter.post('/:id/extend', manageOwn, validate({ params: listingIdParams, body: extendBody }), notifyViewers, listingController.extend);
 
 /**
- * Tự gia hạn đã bỏ (chỉ gia hạn thủ công); giữ cho app cũ tắt tự gia hạn
+ * Tự gia hạn đã bỏ (chỉ gia hạn thủ công); giữ cho app cũ: enabled false trả tin hiện tại, không đổi gì
  *
  * Body:
  *  - enabled: boolean
  *
- * Lỗi 403: AUTO_EXTEND_NOT_AVAILABLE (gói không có tự gia hạn)
+ * Lỗi 403: AUTO_EXTEND_NOT_AVAILABLE (khi enabled true)
  */
 listingRouter.patch('/:id/auto-extend', manageOwn, validate({ params: listingIdParams, body: autoExtendBody }), listingController.autoExtend);
 

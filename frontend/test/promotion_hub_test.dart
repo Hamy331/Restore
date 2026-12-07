@@ -98,8 +98,7 @@ void main() {
           PromotionHubItem(
             id: 'c',
             title: 'C',
-            expiresAt: now.add(const Duration(days: 3)),
-            autoExtend: true,
+            expiresAt: now.add(const Duration(days: 30)),
             featuredUntil: now.subtract(const Duration(hours: 1)),
           ),
         ],
@@ -127,7 +126,6 @@ void main() {
           'categoryId': 'furniture',
           'viewCount': 5,
           'expiresAt': '2026-11-20T00:00:00.000Z',
-          'autoExtend': false,
           'boostCredits': 4,
           'bumpUntil': null,
           'featuredUntil': '2026-11-13T00:00:00.000Z',

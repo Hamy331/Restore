@@ -40,7 +40,6 @@
           ],
           "freeDaysPercent": 100,
           "extendDiscountPercent": 0,
-          "autoExtend": false,
           "maxStartDelayDays": 14
         },
         "defaultLimit": 2,
@@ -909,7 +908,6 @@
         "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -990,7 +988,6 @@
         "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1105,7 +1102,6 @@
         "partnerPolicy": null,
         "paidCredits": 9000,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1200,7 +1196,6 @@
         "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1296,7 +1291,6 @@
         "partnerPolicy": null,
         "paidCredits": 0,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1400,7 +1394,6 @@
         "partnerPolicy": null,
         "paidCredits": 9000,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1483,7 +1476,6 @@
         "partnerPolicy": null,
         "paidCredits": 9000,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1604,7 +1596,6 @@
         "partnerPolicy": null,
         "paidCredits": 9000,
         "paidDays": 0,
-        "autoExtend": false,
         "aiAssisted": false,
         "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
       }
@@ -1774,7 +1765,6 @@
           ],
           "freeDaysPercent": 100,
           "extendDiscountPercent": 0,
-          "autoExtend": false,
           "maxStartDelayDays": 14
         },
         "defaultLimit": 2,

@@ -99,9 +99,10 @@ class _DisplayDaysPickerState extends State<DisplayDaysPicker> {
   List<DisplayDayPack> get _packs =>
       widget.pricing.packsFor(widget.rule.dayPacks);
 
-  /// Hạn hiện tại còn hiệu lực (gia hạn cộng tiếp từ đây)
+  /// Hạn hiện tại còn hiệu lực (gia hạn cộng tiếp từ đây), theo giờ máy để
+  /// ngày hiện ra khớp với dòng tin (API trả giờ UTC)
   DateTime? get _activeEnd {
-    final end = widget.currentEnd;
+    final end = widget.currentEnd?.toLocal();
     return end != null && end.isAfter(_now) ? end : null;
   }
 

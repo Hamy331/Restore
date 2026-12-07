@@ -352,7 +352,6 @@
           ],
           "freeDaysPercent": 100,
           "extendDiscountPercent": 10,
-          "autoExtend": false,
           "maxStartDelayDays": 14
         },
         "defaultLimit": 3,
