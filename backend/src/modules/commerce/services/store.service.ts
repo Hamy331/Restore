@@ -5,6 +5,7 @@ import { emit } from '../../../common/events/domain-events.js';
 import { ADMIN_PAGE_SIZE } from '../../../common/validation/admin-input.js';
 import type { AdminOrderQuery, StoreOrderInput, StorePackageInput } from '../commerce.dto.js';
 import { availableCredits, spendCredits } from '../../credits/credit.hold.js';
+import { createPlanTopup } from '../../credits/services/credit.service.js';
 import { DAY_MS, PURCHASABLE_STORE_TIERS } from '../commerce.type.js';
 import { periodMs, planPriceCredits, quotePlan, VND_PER_CREDIT } from '../plan-pricing.js';
 import * as storeRepository from '../repositories/store.repository.js';
@@ -130,6 +131,30 @@ export async function subscribeWithCredits(userId: string,
   // Sau khi commit: báo gói đã kích hoạt (2.8)
   await emit('plan.activated', { userId, packageId: result.packageId, planName, endsAt: result.subscription.endsAt, mode: result.mode });
   return result;
+}
+
+/**
+ * Trả gói Business bằng VietQR: tạo đơn nạp đúng số xu cần trả (1 xu = 1 đ), trả về đơn kèm mã QR như nạp xu.
+ * SePay xác nhận thì xu được cộng rồi gói kích hoạt ngay bằng số xu đó (activatePaidPlan).
+ */
+export async function subscribeWithQr(userId: string,
+  { packageId, periodMonths, autoRenew = true }: { packageId: string; periodMonths: number; autoRenew?: boolean }) {
+  const quote = await getPlanQuote(userId, { packageId, periodMonths });
+  if (quote.amount <= 0) throw new AppError(409, 'PLAN_NOTHING_TO_PAY', 'Gói này không cần trả thêm, bạn chọn trả bằng xu nhé.');
+  return createPlanTopup(userId, { credits: quote.amount, plan: { packageId, periodMonths, autoRenew } });
+}
+
+/**
+ * Sau khi đơn QR trả gói đã được cộng xu: kích hoạt gói bằng số xu đó. Không kích hoạt được (gói vừa ngừng bán,
+ * giá đổi...) thì xu vẫn nằm trong ví để người dùng mua lại bằng xu; chỉ ghi log.
+ */
+export async function activatePaidPlan({ userId, orderId, plan }: { userId: string; orderId: string; plan?: { packageId: string; periodMonths: number; autoRenew: boolean } }) {
+  if (!plan) return;
+  try {
+    await subscribeWithCredits(userId, plan);
+  } catch (error) {
+    console.error('[plans] QR payment credited but plan not activated', userId, orderId, plan.packageId, (error as { code?: string }).code ?? error);
+  }
 }
 
 /**

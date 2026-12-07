@@ -1,3 +1,9 @@
+import { on } from '../../common/events/domain-events.js';
+import { activatePaidPlan } from './services/store.service.js';
+
+// Đơn QR trả gói Business: xu vừa cộng được dùng để kích hoạt gói
+on('credit.topupPaid', activatePaidPlan);
+
 export { default as commerceAdminRouter } from './routes/commerce-admin.route.js';
 export { default as promotionRouter } from './routes/promotion.route.js';
 export { default as storeRouter } from './routes/store.route.js';

@@ -15,7 +15,8 @@ export type DomainEvents = {
   /** Job ẩn tin hết thời gian hiển thị (1.9) */
   'listing.expired': ListingRef & { expiresAt: Date };
   /** Đơn nạp đã trả, đã cộng [credits] xu nạp + [bonus] xu tặng (2.1) */
-  'credit.topupPaid': TopupRef & { credits: number; bonus: number };
+  /** plan: đơn trả gói Business bằng QR, gói được kích hoạt bằng số xu vừa cộng */
+  'credit.topupPaid': TopupRef & { credits: number; bonus: number; plan?: { packageId: string; periodMonths: number; autoRenew: boolean } };
   /** Đơn nạp thất bại trên cổng hoặc quá 15 phút chưa trả (2.2) */
   'credit.topupFailed': TopupRef & { status: 'FAILED' | 'EXPIRED' };
   /** Job nhắc xu tặng sắp hết hạn: [amount] xu hết hạn sớm nhất lúc [expiresAt] (2.4) */

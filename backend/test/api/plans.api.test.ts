@@ -114,3 +114,32 @@ test('plans: auto-renew, scheduled downgrade and the renewal job', async () => {
   assert.equal(expect('invalid renewal body', await api.put('/stores/me/renewal', { token, body: { autoRenew: 'yes' } })).body.code,
     'INVALID_AUTO_RENEW');
 });
+
+/** Trả gói bằng VietQR: đơn đúng số xu cần trả; trả xong xu được cộng rồi dùng ngay để gia hạn gói, ví không đổi */
+test('plans: pay a plan by VietQR renews it once the transfer is confirmed', async () => {
+  const { api, tokens } = ctx;
+  const token = tokens.buyer;
+  const wallet = async () => (await api.get('/credits/wallet', { token })).body.data.available;
+  const before = await wallet();
+  const current = (await api.get('/stores/me', { token })).body.data;
+  assert.equal(current.package.tier, 'PRO');
+
+  const quote = (await api.get('/stores/quote?packageId=pro', { token })).body.data;
+  assert.equal(quote.mode, 'RENEW');
+  const created = await api.post('/stores/subscribe/qr', { token, body: { packageId: 'pro', autoRenew: false } });
+  assert.equal(created.status, 200, JSON.stringify(created.body));
+  const order = created.body.data;
+  assert.deepEqual([order.status, order.amountVnd, order.credits, order.planPackageId, order.planPeriodMonths, order.planAutoRenew],
+    ['PENDING', quote.amount, quote.amount, 'pro', 1, false]);
+  // Chưa trả thì gói chưa được gia hạn
+  assert.equal((await api.get('/stores/me', { token })).body.data.endsAt, current.endsAt);
+
+  const paid = await api.post(`/credits/topups/${order.id}/sandbox`, { token, body: { result: 'success' } });
+  assert.equal(paid.body.data.status, 'PAID');
+  const me = (await api.get('/stores/me', { token })).body.data;
+  assert.deepEqual([me.package.tier, me.endsAt, me.renewal.autoRenew], ['PRO', quote.endsAt, false]);
+  assert.equal(await wallet(), before);
+
+  const invalid = await api.post('/stores/subscribe/qr', { token, body: { packageId: 'pro', periodMonths: 5 } });
+  assert.equal(invalid.status, 400);
+});

@@ -1076,8 +1076,13 @@ model CreditTopupOrder {
   code          String              @unique
   userId        String
   user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  packageId     String
-  package       CreditPackage       @relation(fields: [packageId], references: [id])
+  /// Gói nạp xu; null khi đơn trả tiền một gói Business bằng QR (planPackageId)
+  packageId     String?
+  package       CreditPackage?      @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  /// Trả gói Business bằng QR: trả xong cộng xu rồi kích hoạt gói này ngay
+  planPackageId    String?
+  planPeriodMonths Int?
+  planAutoRenew    Boolean @default(false)
   method        CreditPayMethod
   amountVnd     Int
   credits       Int
