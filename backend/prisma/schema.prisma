@@ -723,6 +723,12 @@ model StoreSubscription {
   periodMonths Int        @default(1)
   startsAt  DateTime     @default(now())
   endsAt    DateTime
+  /// Hết hạn thì tự trừ xu cho kỳ sau (job gia hạn); tắt thì về gói Miễn phí
+  autoRenew Boolean      @default(true)
+  /// Gói kỳ sau khi đã hẹn hạ / đổi gói lúc hết hạn; null = gói đang dùng
+  nextPackageId String?
+  /// Kỳ sau 1 | 12 tháng; null = kỳ đang dùng
+  nextPeriodMonths Int?
   updatedAt DateTime     @updatedAt
 }
 

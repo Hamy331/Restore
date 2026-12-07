@@ -4,6 +4,7 @@ import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
 import type {
   AdminOrderQuery, IdParams, ProfessionalInput, ProfessionalQuery, QuoteQuery, StoreOrderInput, StorePackageInput, SubscribeInput,
+  RenewalInput,
 } from '../commerce.dto.js';
 import * as professionalService from '../services/professional.service.js';
 import * as storeService from '../services/store.service.js';
@@ -42,6 +43,11 @@ export async function subscribeProfessional(req: AuthRequest, res: Response) {
 export async function subscribe(req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, SubscribeInput>>(res);
   ok(res, await storeService.subscribeWithCredits(req.user!.userId, body));
+}
+
+export async function setRenewal(req: AuthRequest, res: Response) {
+  const { body } = getInput<ValidatedInput<undefined, undefined, RenewalInput>>(res);
+  ok(res, await storeService.setRenewal(req.user!.userId, body));
 }
 
 export async function createOrder(req: AuthRequest, res: Response) {

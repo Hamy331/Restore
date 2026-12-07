@@ -22,6 +22,7 @@
         "endsAt": null,
         "periodMonths": 1,
         "businessDiscountPercent": 0,
+        "renewal": null,
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -150,6 +151,9 @@
           "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
+          "autoRenew": false,
+          "nextPackageId": null,
+          "nextPeriodMonths": null,
           "updatedAt": "<date>",
           "package": {
             "id": "basic",
@@ -199,6 +203,16 @@
         "endsAt": "<date>",
         "periodMonths": 1,
         "businessDiscountPercent": 0,
+        "renewal": {
+          "autoRenew": false,
+          "renewsAt": "<date>",
+          "packageId": "basic",
+          "planName": "Basic",
+          "tier": "BASIC",
+          "periodMonths": 1,
+          "priceCredits": 49000,
+          "changed": false
+        },
         "pendingOrder": null,
         "usage": {
           "today": 0,

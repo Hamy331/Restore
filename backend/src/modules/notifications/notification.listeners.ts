@@ -194,8 +194,10 @@ export async function notifyPlanActivated(event: DomainEvents['plan.activated'])
   await notify({
     userId: event.userId,
     type: 'STORE_PLAN_ACTIVATED',
-    title: 'Gói đã kích hoạt',
-    body: `Gói ${event.planName} đã kích hoạt, dùng đến ngày ${viDate(event.endsAt)}.`,
+    title: event.mode === 'AUTO_RENEW' ? 'Gói đã tự gia hạn' : 'Gói đã kích hoạt',
+    body: event.mode === 'AUTO_RENEW'
+      ? `Gói ${event.planName} đã tự gia hạn, dùng đến ngày ${viDate(event.endsAt)}.`
+      : `Gói ${event.planName} đã kích hoạt, dùng đến ngày ${viDate(event.endsAt)}.`,
     link: '/plans',
     data: { ...planData(event), mode: event.mode },
   });
@@ -207,9 +209,11 @@ export async function notifyPlanExpiring(event: DomainEvents['plan.expiring']) {
     userId: event.userId,
     type: 'STORE_PLAN_EXPIRING',
     title: 'Gói sắp hết hạn',
-    body: `Gói ${event.planName} hết hạn ngày ${viDate(event.endsAt)}. Gia hạn để giữ hạn mức đăng tin.`,
+    body: event.autoRenew
+      ? `Gói ${event.planName} sẽ tự gia hạn ngày ${viDate(event.endsAt)}. Giữ đủ xu trong ví để gia hạn.`
+      : `Gói ${event.planName} hết hạn ngày ${viDate(event.endsAt)}. Gia hạn để giữ hạn mức đăng tin.`,
     link: '/plans',
-    data: { ...planData(event), days: event.daysLeft },
+    data: { ...planData(event), days: event.daysLeft, autoRenew: event.autoRenew === true },
     dedupeKey: `plan-expiring:${event.endsAt.toISOString()}`,
   });
 }
@@ -223,6 +227,24 @@ export async function notifyPlanExpired(event: DomainEvents['plan.expired']) {
     body: `Gói ${event.planName} đã hết hạn, tài khoản chuyển về gói Cá nhân. Gia hạn để dùng lại hạn mức của gói.`,
     link: '/plans',
     data: planData(event),
+    dedupeKey: `plan-expired:${event.endsAt.toISOString()}`,
+  });
+}
+
+/**
+ * Job không tự gia hạn được → tài khoản về Miễn phí. Cùng dedupeKey với "Gói đã hết hạn" để chỉ báo một lần
+ * (job gia hạn chạy trước job nhắc gói)
+ */
+export async function notifyPlanRenewFailed(event: DomainEvents['plan.renewFailed']) {
+  await notify({
+    userId: event.userId,
+    type: 'STORE_PLAN_RENEW_FAILED',
+    title: 'Chưa tự gia hạn được gói',
+    body: event.reason === 'NOT_ENOUGH_CREDITS'
+      ? `Ví thiếu ${event.missing.toLocaleString('vi-VN')} xu để tự gia hạn gói ${event.planName}. Tài khoản đã về gói Miễn phí, nạp xu rồi mua lại để dùng tiếp.`
+      : `Gói ${event.planName} đã ngừng bán nên không tự gia hạn được. Tài khoản đã về gói Miễn phí.`,
+    link: '/plans',
+    data: { ...planData(event), reason: event.reason, required: event.required, missing: event.missing },
     dedupeKey: `plan-expired:${event.endsAt.toISOString()}`,
   });
 }

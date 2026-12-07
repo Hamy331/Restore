@@ -7,6 +7,6 @@ export { createPromotion, findActivePackage, findActivePackagesOfKind, findListi
   findRunningPromotionsOf } from './repositories/promotion.repository.js';
 export { promotionEvent } from './services/promotion-events.js';
 export { notifyEndedPromotions } from './services/promotion.service.js';
-export { remindStorePlans } from './services/store.service.js';
+export { remindStorePlans, renewStorePlans } from './services/store.service.js';
 export { loadPriceBook, type PriceBook } from './services/price-book.service.js';
 export { assertProfessional, professionalConfig, professionalOf } from './services/professional.service.js';

@@ -29,8 +29,24 @@ function planBody(body: unknown) {
 /** Body POST /stores/orders: { packageId, periodMonths? } */
 export const storeOrderBody = z.unknown().transform(planBody);
 
-/** Body POST /stores/subscribe: { packageId, periodMonths? } */
-export const subscribeBody = z.unknown().transform(planBody);
+/** Body POST /stores/subscribe: { packageId, periodMonths?, autoRenew? } (autoRenew mặc định bật) */
+export const subscribeBody = z.unknown().transform((body) => {
+  const { autoRenew } = (body ?? {}) as Record<string, unknown>;
+  if (autoRenew !== undefined && typeof autoRenew !== 'boolean') {
+    throw new AppError(400, 'INVALID_AUTO_RENEW', 'Tự gia hạn không hợp lệ.', 'autoRenew');
+  }
+  return { ...planBody(body), autoRenew: autoRenew ?? true };
+});
+
+/** Body PUT /stores/me/renewal: { autoRenew, packageId?, periodMonths? } */
+export const renewalBody = z.unknown().transform((body) => {
+  const { autoRenew, packageId, periodMonths: period } = (body ?? {}) as Record<string, unknown>;
+  if (typeof autoRenew !== 'boolean') throw new AppError(400, 'INVALID_AUTO_RENEW', 'Tự gia hạn không hợp lệ.', 'autoRenew');
+  if (packageId !== undefined && (typeof packageId !== 'string' || !packageId || packageId.length > 100)) {
+    throw new AppError(400, 'INVALID_STORE_ORDER', 'Gói không hợp lệ.', 'packageId');
+  }
+  return { autoRenew, packageId: packageId as string | undefined, periodMonths: period === undefined ? undefined : periodMonths(period) };
+});
 
 /** Query GET /stores/quote: { packageId, periodMonths? } */
 export const quoteQuery = z.record(z.string(), z.unknown()).transform(planBody);

@@ -119,6 +119,9 @@
           "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
+          "autoRenew": true,
+          "nextPackageId": null,
+          "nextPeriodMonths": null,
           "updatedAt": "<date>",
           "package": {
             "id": "basic",
@@ -160,6 +163,16 @@
         "endsAt": "<date>",
         "periodMonths": 1,
         "businessDiscountPercent": 0,
+        "renewal": {
+          "autoRenew": true,
+          "renewsAt": "<date>",
+          "packageId": "basic",
+          "planName": "Basic",
+          "tier": "BASIC",
+          "periodMonths": 1,
+          "priceCredits": 49000,
+          "changed": false
+        },
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -199,6 +212,16 @@
         "endsAt": "<date>",
         "periodMonths": 1,
         "businessDiscountPercent": 0,
+        "renewal": {
+          "autoRenew": true,
+          "renewsAt": "<date>",
+          "packageId": "pro",
+          "planName": "Pro",
+          "tier": "PRO",
+          "periodMonths": 1,
+          "priceCredits": 179000,
+          "changed": false
+        },
         "pendingOrder": null,
         "usage": {
           "today": 0,
@@ -263,6 +286,9 @@
           "periodMonths": 1,
           "startsAt": "<date>",
           "endsAt": "<date>",
+          "autoRenew": true,
+          "nextPackageId": null,
+          "nextPeriodMonths": null,
           "updatedAt": "<date>",
           "package": {
             "id": "pro",
@@ -1118,6 +1144,153 @@
           }
         ]
       }
+    }
+  },
+  "renewal without plan": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "error": "Bạn chưa có gói trả phí còn hạn.",
+      "code": "STORE_PLAN_NOT_ACTIVE"
+    }
+  },
+  "buy pro auto-renew": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "mode": "NEW",
+        "price": 179000,
+        "periodMonths": 1,
+        "credit": 0,
+        "amount": 179000,
+        "endsAt": "<date>",
+        "discountPercent": 0,
+        "packageId": "pro",
+        "subscription": {
+          "id": "<uuid>",
+          "userId": "user-seller",
+          "packageId": "pro",
+          "periodMonths": 1,
+          "startsAt": "<date>",
+          "endsAt": "<date>",
+          "autoRenew": true,
+          "nextPackageId": null,
+          "nextPeriodMonths": null,
+          "updatedAt": "<date>",
+          "package": {
+            "id": "pro",
+            "tier": "PRO",
+            "name": "Pro",
+            "monthlyPrice": "179000",
+            "yearlyPrice": "1790000",
+            "quotaMultiplierPercent": 300,
+            "serviceDiscountPercent": 10,
+            "active": true,
+            "draftLimit": 30,
+            "displayDays": 72,
+            "priorityLevel": 3
+          }
+        }
+      }
+    }
+  },
+  "schedule pro yearly": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoRenew": true,
+        "renewsAt": "<date>",
+        "packageId": "pro",
+        "planName": "Pro",
+        "tier": "PRO",
+        "periodMonths": 12,
+        "priceCredits": 1790000,
+        "changed": true
+      }
+    }
+  },
+  "schedule basic": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoRenew": true,
+        "renewsAt": "<date>",
+        "packageId": "basic",
+        "planName": "Basic",
+        "tier": "BASIC",
+        "periodMonths": 1,
+        "priceCredits": 49000,
+        "changed": true
+      }
+    }
+  },
+  "buy basic again": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "mode": "NEW",
+        "price": 49000,
+        "periodMonths": 1,
+        "credit": 0,
+        "amount": 49000,
+        "endsAt": "<date>",
+        "discountPercent": 0,
+        "packageId": "basic",
+        "subscription": {
+          "id": "<uuid>",
+          "userId": "user-seller",
+          "packageId": "basic",
+          "periodMonths": 1,
+          "startsAt": "<date>",
+          "endsAt": "<date>",
+          "autoRenew": false,
+          "nextPackageId": null,
+          "nextPeriodMonths": null,
+          "updatedAt": "<date>",
+          "package": {
+            "id": "basic",
+            "tier": "BASIC",
+            "name": "Basic",
+            "monthlyPrice": "49000",
+            "yearlyPrice": "490000",
+            "quotaMultiplierPercent": 150,
+            "serviceDiscountPercent": 5,
+            "active": true,
+            "draftLimit": 10,
+            "displayDays": 60,
+            "priorityLevel": 1
+          }
+        }
+      }
+    }
+  },
+  "turn auto-renew on": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "autoRenew": true,
+        "renewsAt": "<date>",
+        "packageId": "basic",
+        "planName": "Basic",
+        "tier": "BASIC",
+        "periodMonths": 1,
+        "priceCredits": 49000,
+        "changed": false
+      }
+    }
+  },
+  "invalid renewal body": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Tự gia hạn không hợp lệ.",
+      "code": "INVALID_AUTO_RENEW",
+      "field": "autoRenew"
     }
   }
 }
