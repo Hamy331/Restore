@@ -7611,4 +7611,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accDeleteListingFailed =>
       'Couldn\'t delete the listing, please try again';
+
+  @override
+  String get promoBoostLead =>
+      'Moves your listing back to the top of its category like a new post, so more people see it.';
+
+  @override
+  String get promoSpotlightLead =>
+      'Keeps your listing in a featured spot on the home page and at the top of its category.';
+
+  @override
+  String get promoBoostDesc =>
+      'Your listing goes to the top of its category for the time you pick.';
+
+  @override
+  String promoFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get promoTotal => 'Total';
+
+  @override
+  String promoWalletLeft(String left) {
+    return '$left left in your wallet';
+  }
 }

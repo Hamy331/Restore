@@ -7426,4 +7426,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accDeleteListingFailed => 'Chưa xóa được tin, bạn thử lại nhé';
+
+  @override
+  String get promoBoostLead =>
+      'Đưa tin lên lại đầu danh mục như một tin mới đăng, để nhiều người thấy hơn.';
+
+  @override
+  String get promoSpotlightLead =>
+      'Giữ tin ở vị trí nổi bật trên trang chủ và đầu danh mục.';
+
+  @override
+  String get promoBoostDesc => 'Tin lên đầu danh mục trong thời gian bạn chọn.';
+
+  @override
+  String promoFromPrice(String price) {
+    return 'Từ $price';
+  }
+
+  @override
+  String get promoTotal => 'Tổng tiền';
+
+  @override
+  String promoWalletLeft(String left) {
+    return 'Ví còn $left';
+  }
 }

@@ -3870,5 +3870,25 @@
   "accDeleteListingTitle": "Delete this listing?",
   "accDeleteListingBody": "The listing disappears from your listings and from search. Chats about it stay. This can't be undone.",
   "accListingDeleted": "Listing deleted",
-  "accDeleteListingFailed": "Couldn't delete the listing, please try again"
+  "accDeleteListingFailed": "Couldn't delete the listing, please try again",
+  "promoBoostLead": "Moves your listing back to the top of its category like a new post, so more people see it.",
+  "promoSpotlightLead": "Keeps your listing in a featured spot on the home page and at the top of its category.",
+  "promoBoostDesc": "Your listing goes to the top of its category for the time you pick.",
+  "promoFromPrice": "From {price}",
+  "@promoFromPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "promoTotal": "Total",
+  "promoWalletLeft": "{left} left in your wallet",
+  "@promoWalletLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  }
 }

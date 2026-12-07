@@ -29,11 +29,31 @@ class BoostListingCubit extends Cubit<BoostListingState>
   /// Tải lại sau khi nạp xu hoặc kéo để làm mới, giữ dữ liệu cũ khi lỗi
   Future<void> refresh() => _reload();
 
-  void selectPackage(String packageId) =>
-      emit(state.copyWith(selectedPackageId: packageId));
+  void selectPackage(String packageId) {
+    if (!state.busy) {
+      emit(
+        state.copyWith(
+          selectedPackageId: packageId,
+          selectedKind: PromotionKind.featured,
+        ),
+      );
+    }
+  }
 
   void selectBoost(int days) {
-    if (!state.busy) emit(state.copyWith(selectedBoostDays: days));
+    if (!state.busy) {
+      emit(
+        state.copyWith(
+          selectedBoostDays: days,
+          selectedKind: PromotionKind.bump,
+        ),
+      );
+    }
+  }
+
+  /// Chọn đẩy tin hoặc Spotlight để thanh toán ở thanh dưới
+  void selectKind(PromotionKind kind) {
+    if (!state.busy) emit(state.copyWith(selectedKind: kind));
   }
 
   BoostOption? get selectedBoost =>

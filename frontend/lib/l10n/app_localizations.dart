@@ -12593,6 +12593,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the listing, please try again'**
   String get accDeleteListingFailed;
+
+  /// No description provided for @promoBoostLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves your listing back to the top of its category like a new post, so more people see it.'**
+  String get promoBoostLead;
+
+  /// No description provided for @promoSpotlightLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your listing in a featured spot on the home page and at the top of its category.'**
+  String get promoSpotlightLead;
+
+  /// No description provided for @promoBoostDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing goes to the top of its category for the time you pick.'**
+  String get promoBoostDesc;
+
+  /// No description provided for @promoFromPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String promoFromPrice(String price);
+
+  /// No description provided for @promoTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get promoTotal;
+
+  /// No description provided for @promoWalletLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left in your wallet'**
+  String promoWalletLeft(String left);
 }
 
 class _AppLocalizationsDelegate

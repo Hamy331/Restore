@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
-/// Khung một mục của trang quảng bá: icon, tiêu đề, nội dung
+/// Một mục phẳng của trang quảng bá: icon và tiêu đề, rồi nội dung
 class PromotionSection extends StatelessWidget {
   const PromotionSection({
     super.key,
@@ -19,30 +18,21 @@ class PromotionSection extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => AppGlassContainer(
-    padding: const EdgeInsets.all(16),
-    borderRadius: BorderRadius.circular(20),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 22),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.actionSoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 20, color: AppColors.actionPrimary),
-            ),
-            const SizedBox(width: 10),
+            Icon(icon, size: 18, color: AppColors.textPrimary),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),

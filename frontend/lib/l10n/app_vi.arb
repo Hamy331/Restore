@@ -3562,5 +3562,11 @@
   "accDeleteListingTitle": "Xóa tin này?",
   "accDeleteListingBody": "Tin sẽ biến khỏi danh sách tin của bạn và kết quả tìm kiếm. Các cuộc trò chuyện về tin vẫn giữ. Không khôi phục được.",
   "accListingDeleted": "Đã xóa tin",
-  "accDeleteListingFailed": "Chưa xóa được tin, bạn thử lại nhé"
+  "accDeleteListingFailed": "Chưa xóa được tin, bạn thử lại nhé",
+  "promoBoostLead": "Đưa tin lên lại đầu danh mục như một tin mới đăng, để nhiều người thấy hơn.",
+  "promoSpotlightLead": "Giữ tin ở vị trí nổi bật trên trang chủ và đầu danh mục.",
+  "promoBoostDesc": "Tin lên đầu danh mục trong thời gian bạn chọn.",
+  "promoFromPrice": "Từ {price}",
+  "promoTotal": "Tổng tiền",
+  "promoWalletLeft": "Ví còn {left}"
 }

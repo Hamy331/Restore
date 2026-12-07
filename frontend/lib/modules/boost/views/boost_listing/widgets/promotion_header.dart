@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
 import '../../../../credits/utils/credit_format.dart';
 import '../../../models/listing_promotion.dart';
@@ -25,15 +24,17 @@ class PromotionHeader extends StatelessWidget {
     final price = promotion.price;
     final boosted = promotion.boostRunningUntil?.isAfter(now) ?? false;
     final featured = promotion.featureRunningUntil?.isAfter(now) ?? false;
-    return AppGlassContainer(
-      padding: const EdgeInsets.all(14),
-      borderRadius: BorderRadius.circular(20),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              PromotionThumb(image: promotion.image, size: 64, radius: 14),
+              PromotionThumb(image: promotion.image, size: 72, radius: 8),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

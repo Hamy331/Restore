@@ -85,6 +85,14 @@ Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
   await tester.pumpAndSettle();
 }
 
+/// Chọn thẻ Spotlight để thanh dưới trả cho Spotlight
+Future<void> _pickSpotlight(WidgetTester tester) async {
+  final pick = find.byKey(const ValueKey('promo-pick-featured'));
+  await tester.ensureVisible(pick);
+  await tester.tap(pick);
+  await tester.pumpAndSettle();
+}
+
 String _balance(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const ValueKey('promo-balance'))).data!;
 
@@ -120,9 +128,14 @@ void main() {
     // Đã đẩy: tin lên trang đầu
     expect(find.text('Trang 1'), findsOneWidget);
 
-    // Đang chạy: nút bị khoá
-    await tester.tap(find.byKey(const ValueKey('promo-boost-button')));
+    // Đang chạy: thẻ đẩy tin khoá, thanh dưới chuyển sang Spotlight
+    expect(find.byKey(const ValueKey('promo-boost-button')), findsNothing);
+    expect(find.byKey(const ValueKey('promo-feature-button')), findsOneWidget);
+    final pickBoost = find.byKey(const ValueKey('promo-pick-bump'));
+    await tester.ensureVisible(pickBoost);
+    await tester.tap(pickBoost, warnIfMissed: false);
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('promo-boost-button')), findsNothing);
     expect(find.byKey(const ValueKey('promo-confirm')), findsNothing);
     expect(tester.takeException(), isNull);
     // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
@@ -134,6 +147,12 @@ void main() {
     (tester) async {
       final repository = _CountingRepository();
       await _pump(tester, repository);
+      // Các gói Spotlight chỉ hiện khi chọn thẻ Spotlight
+      expect(
+        find.byKey(const ValueKey('promo-option-featured-1')),
+        findsNothing,
+      );
+      await _pickSpotlight(tester);
       expect(
         find.byKey(const ValueKey('promo-option-featured-1')),
         findsOneWidget,
@@ -181,6 +200,7 @@ void main() {
     final repository = _CountingRepository()
       ..featureDelay = const Duration(seconds: 1);
     await _pump(tester, repository);
+    await _pickSpotlight(tester);
     final featureButton = find.byKey(const ValueKey('promo-feature-button'));
     await tester.ensureVisible(featureButton);
     await tester.tap(featureButton);
