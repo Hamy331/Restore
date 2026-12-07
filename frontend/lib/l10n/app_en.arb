@@ -3863,5 +3863,12 @@
     }
   },
   "plansQrSuccessTitle": "Plan activated",
-  "plansQrSuccessBody": "Payment received, your plan is now active."
+  "plansQrSuccessBody": "Payment received, your plan is now active.",
+  "accMarkedSold": "Moved to the Sold tab",
+  "accMarkSoldFailed": "Couldn't mark it as sold, please try again",
+  "accDeleteListing": "Delete",
+  "accDeleteListingTitle": "Delete this listing?",
+  "accDeleteListingBody": "The listing disappears from your listings and from search. Chats about it stay. This can't be undone.",
+  "accListingDeleted": "Listing deleted",
+  "accDeleteListingFailed": "Couldn't delete the listing, please try again"
 }

@@ -12551,6 +12551,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment received, your plan is now active.'**
   String get plansQrSuccessBody;
+
+  /// No description provided for @accMarkedSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to the Sold tab'**
+  String get accMarkedSold;
+
+  /// No description provided for @accMarkSoldFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t mark it as sold, please try again'**
+  String get accMarkSoldFailed;
+
+  /// No description provided for @accDeleteListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accDeleteListing;
+
+  /// No description provided for @accDeleteListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this listing?'**
+  String get accDeleteListingTitle;
+
+  /// No description provided for @accDeleteListingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing disappears from your listings and from search. Chats about it stay. This can\'t be undone.'**
+  String get accDeleteListingBody;
+
+  /// No description provided for @accListingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing deleted'**
+  String get accListingDeleted;
+
+  /// No description provided for @accDeleteListingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the listing, please try again'**
+  String get accDeleteListingFailed;
 }
 
 class _AppLocalizationsDelegate

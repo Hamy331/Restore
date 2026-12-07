@@ -90,6 +90,39 @@ class AccountListingsCubit extends Cubit<AccountListingsState> {
     return true;
   }
 
+  /// Xóa tin rồi bỏ nó khỏi tab đang chứa; true khi thành công. Backend từ
+  /// chối có mã thì ném lại [AccountListingActionException].
+  Future<bool> delete(String id) async {
+    try {
+      await _repository.delete(id);
+    } on AccountListingActionException {
+      rethrow;
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(error: AccountListingsError.update));
+      return false;
+    }
+    if (isClosed) return true;
+    emit(
+      state.copyWith(
+        tabs: {
+          for (final MapEntry(:key, :value) in state.tabs.entries)
+            key: value.items.any((item) => item.id == id)
+                ? AccountListingsTab(
+                    items: [
+                      for (final item in value.items)
+                        if (item.id != id) item,
+                    ],
+                    page: value.page,
+                    hasMore: value.hasMore,
+                    total: value.total > 0 ? value.total - 1 : 0,
+                  )
+                : value,
+        },
+      ),
+    );
+    return true;
+  }
+
   /// Báo lỗi cập nhật tin (VD không tải được hạn mức trước khi gia hạn)
   void reportUpdateError() {
     if (!isClosed) emit(state.copyWith(error: AccountListingsError.update));

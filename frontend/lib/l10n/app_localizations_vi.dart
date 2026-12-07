@@ -7404,4 +7404,26 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get plansQrSuccessBody =>
       'Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động.';
+
+  @override
+  String get accMarkedSold => 'Đã chuyển tin sang tab Đã bán';
+
+  @override
+  String get accMarkSoldFailed => 'Chưa đánh dấu đã bán được, bạn thử lại nhé';
+
+  @override
+  String get accDeleteListing => 'Xóa tin';
+
+  @override
+  String get accDeleteListingTitle => 'Xóa tin này?';
+
+  @override
+  String get accDeleteListingBody =>
+      'Tin sẽ biến khỏi danh sách tin của bạn và kết quả tìm kiếm. Các cuộc trò chuyện về tin vẫn giữ. Không khôi phục được.';
+
+  @override
+  String get accListingDeleted => 'Đã xóa tin';
+
+  @override
+  String get accDeleteListingFailed => 'Chưa xóa được tin, bạn thử lại nhé';
 }

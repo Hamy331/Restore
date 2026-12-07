@@ -2,6 +2,7 @@ import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../boost/views/boost_listing/boost_listing_view.dart';
 import '../../../../credits/views/credit_topup/credit_topup_view.dart';
@@ -199,4 +200,80 @@ Future<void> discardAccountListingEdit(
   done
       ? toast.success(l.accEditDiscarded)
       : toast.error(l.accDiscardEditFailed);
+}
+
+/// Đánh dấu tin đã bán (từ tin đang hiển thị hoặc đang ẩn): hỏi lại vì
+/// không mở bán lại được, xong thì tin sang tab Đã bán và người đã lưu tin
+/// được báo
+Future<void> markAccountListingSold(
+  BuildContext context,
+  AccountListing item,
+) async {
+  final l = AppLocalizations.of(context)!;
+  final cubit = context.read<AccountListingsCubit>();
+  final toast = TSnackBarHelper.capture(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(l.markSoldTitle),
+      content: Text(l.soldStatusNote),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('account-mark-sold-confirm'),
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(l.markAsSold),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || cubit.isClosed) return;
+  try {
+    await cubit.setStatus(item.id, AccountListingStatus.sold);
+  } on AccountListingActionException catch (error) {
+    toast.error(error.message ?? l.accMarkSoldFailed);
+    return;
+  }
+  if (cubit.state.error == null) toast.success(l.accMarkedSold);
+}
+
+/// Xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán): hỏi lại vì không khôi
+/// phục được, xong thì tin biến khỏi tab đang xem
+Future<void> deleteAccountListing(
+  BuildContext context,
+  AccountListing item,
+) async {
+  final l = AppLocalizations.of(context)!;
+  final cubit = context.read<AccountListingsCubit>();
+  final toast = TSnackBarHelper.capture(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(l.accDeleteListingTitle),
+      content: Text(l.accDeleteListingBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('account-delete-confirm'),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(l.accDeleteListing),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || cubit.isClosed) return;
+  try {
+    (await cubit.delete(item.id))
+        ? toast.success(l.accListingDeleted)
+        : toast.error(l.accDeleteListingFailed);
+  } on AccountListingActionException catch (error) {
+    toast.error(error.message ?? l.accDeleteListingFailed);
+  }
 }

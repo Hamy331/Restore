@@ -3555,5 +3555,12 @@
     }
   },
   "plansQrSuccessTitle": "Gói đã kích hoạt",
-  "plansQrSuccessBody": "Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động."
+  "plansQrSuccessBody": "Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động.",
+  "accMarkedSold": "Đã chuyển tin sang tab Đã bán",
+  "accMarkSoldFailed": "Chưa đánh dấu đã bán được, bạn thử lại nhé",
+  "accDeleteListing": "Xóa tin",
+  "accDeleteListingTitle": "Xóa tin này?",
+  "accDeleteListingBody": "Tin sẽ biến khỏi danh sách tin của bạn và kết quả tìm kiếm. Các cuộc trò chuyện về tin vẫn giữ. Không khôi phục được.",
+  "accListingDeleted": "Đã xóa tin",
+  "accDeleteListingFailed": "Chưa xóa được tin, bạn thử lại nhé"
 }

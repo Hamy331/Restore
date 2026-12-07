@@ -49,6 +49,99 @@ void main() {
     // Chờ toast tự đóng để không còn Timer treo khi test kết thúc
     await tester.pump(const Duration(seconds: 4));
   });
+
+  testWidgets(
+    'Đánh dấu đã bán in the more menu asks first, then moves it to Sold',
+    (tester) async {
+      final (repository, rowAction, _) = await _pumpEdited(tester);
+      Future<void> openMenu() async {
+        final more = rowAction(null);
+        await tester.ensureVisible(more);
+        await tester.pumpAndSettle();
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+      }
+
+      // Huỷ ở hộp hỏi lại thì tin vẫn đang bán
+      await openMenu();
+      await tester.tap(find.text('Đánh dấu đã bán'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đánh dấu tin đã bán?'), findsOneWidget);
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
+      expect(
+        (await repository.mine(
+          AccountListingStatus.visible,
+        )).items.map((item) => item.id),
+        contains('301'),
+      );
+
+      await openMenu();
+      await tester.tap(find.text('Đánh dấu đã bán'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('account-mark-sold-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã chuyển tin sang tab Đã bán'), findsOneWidget);
+      expect(
+        (await repository.mine(
+          AccountListingStatus.sold,
+        )).items.map((item) => item.id),
+        contains('301'),
+      );
+      expect(find.text('Tủ gỗ hai cánh'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
+
+  testWidgets(
+    'the more menu reads Gia hạn, Đánh dấu đã bán, Xóa tin; deleting asks first',
+    (tester) async {
+      final (repository, rowAction, _) = await _pumpEdited(tester);
+      final more = rowAction(null);
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      final labels = tester
+          .widgetList<PopupMenuItem<VoidCallback>>(
+            find.byType(PopupMenuItem<VoidCallback>),
+          )
+          .map(
+            (item) => tester
+                .widget<Text>(
+                  find.descendant(
+                    of: find.byWidget(item),
+                    matching: find.byType(Text),
+                  ),
+                )
+                .data,
+          )
+          .toList();
+      expect(labels, [
+        'Gia hạn tin',
+        'Đánh dấu đã bán',
+        'Bỏ bản sửa',
+        'Xóa tin',
+      ]);
+
+      await tester.tap(find.text('Xóa tin'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xóa tin này?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('account-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã xóa tin'), findsOneWidget);
+      expect(find.text('Tủ gỗ hai cánh'), findsNothing);
+      expect(
+        (await repository.mine(
+          AccountListingStatus.visible,
+        )).items.map((item) => item.id),
+        isNot(contains('301')),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
 }
 
 /// Mở trang Tài khoản với tin '301' đang hiển thị. Trả về repository và hàm

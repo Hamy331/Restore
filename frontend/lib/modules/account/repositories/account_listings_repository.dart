@@ -29,6 +29,10 @@ abstract class AccountListingsRepository {
   /// Bỏ bản sửa đang chờ duyệt / bị từ chối, tin giữ bản đang hiển thị
   Future<void> discardEdit(String id);
 
+  /// Xóa tin đã đăng ([AccountListingActionException] khi backend từ chối,
+  /// VD tin đang chờ duyệt)
+  Future<void> delete(String id);
+
   /// Hạn mức đăng tin (giá xu, số ngày hiển thị, số xu trong ví)
   Future<PostingQuota> postingQuota();
 
@@ -105,6 +109,10 @@ class ApiAccountListingsRepository implements AccountListingsRepository {
 
   @override
   Future<void> discardEdit(String id) => _repository.discardEdit(id);
+
+  @override
+  Future<void> delete(String id) =>
+      _conflicts(() => _repository.deleteListing(id));
 
   @override
   Future<PostingQuota> postingQuota() => _quotaRepository.getQuota();

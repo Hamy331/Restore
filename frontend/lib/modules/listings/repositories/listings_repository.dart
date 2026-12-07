@@ -64,6 +64,10 @@ abstract class ListingsRepository {
   Future<DateTime?> feature(String id, String packageId);
   Future<void> deleteDraft(String id);
 
+  /// Xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán): tin biến khỏi Quản lý
+  /// tin và trang công khai. Tin chờ duyệt: 409 LISTING_NOT_DELETABLE.
+  Future<void> deleteListing(String id);
+
   /// Số tin nháp đang giữ và giới hạn của gói
   Future<DraftQuota> draftQuota();
   Future<PagedResult<ListingModel>> browse({
@@ -232,6 +236,13 @@ class MockListingsRepository implements ListingsRepository {
   @override
   Future<void> discardEdit(String id) async {
     await Future<void>.delayed(latency);
+    _edits.remove(id);
+  }
+
+  @override
+  Future<void> deleteListing(String id) async {
+    await Future<void>.delayed(latency);
+    _store.remove(id);
     _edits.remove(id);
   }
 
@@ -813,6 +824,10 @@ class ApiListingsRepository implements ListingsRepository {
   @override
   Future<void> discardEdit(String id) =>
       _dio.delete<void>('/listings/${Uri.encodeComponent(id)}/edit');
+
+  @override
+  Future<void> deleteListing(String id) =>
+      _dio.delete<void>('/listings/${Uri.encodeComponent(id)}');
 
   ListingModel _listing(Map<String, dynamic> data) =>
       ListingModel.fromJson(data, apiBaseUrl: _dio.options.baseUrl);

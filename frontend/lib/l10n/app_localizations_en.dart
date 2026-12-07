@@ -7588,4 +7588,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plansQrSuccessBody => 'Payment received, your plan is now active.';
+
+  @override
+  String get accMarkedSold => 'Moved to the Sold tab';
+
+  @override
+  String get accMarkSoldFailed => 'Couldn\'t mark it as sold, please try again';
+
+  @override
+  String get accDeleteListing => 'Delete';
+
+  @override
+  String get accDeleteListingTitle => 'Delete this listing?';
+
+  @override
+  String get accDeleteListingBody =>
+      'The listing disappears from your listings and from search. Chats about it stay. This can\'t be undone.';
+
+  @override
+  String get accListingDeleted => 'Listing deleted';
+
+  @override
+  String get accDeleteListingFailed =>
+      'Couldn\'t delete the listing, please try again';
 }
