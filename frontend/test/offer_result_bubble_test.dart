@@ -62,6 +62,7 @@ void main() {
         ChatMessage.fromJson(_message('x', text)).offerResult;
     expect(legacy('Đã từ chối đề nghị 450.000 đ')!.rejected, isTrue);
     expect(legacy('Đã thu hồi đề nghị 450.000 đ')!.status, 'CANCELLED');
+    expect(legacy('Đã hủy đề nghị 450.000 đ')!.status, 'CANCELLED');
     expect(
       legacy('Đã chấp nhận đề nghị 16.000.000 đ.')!.reviewDeadline,
       isNotNull,

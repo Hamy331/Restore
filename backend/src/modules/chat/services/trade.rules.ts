@@ -72,7 +72,7 @@ export async function openOffer(
     data: { status: 'EXPIRED' },
   });
   if (await tx.offer.findFirst({ where: { conversationId: contextId, status: 'PENDING' }, select: { id: true } })) {
-    throw new AppError(409, 'OFFER_PENDING', 'Bạn đã có đề nghị đang chờ. Thu hồi đề nghị đó trước khi gửi giá mới.');
+    throw new AppError(409, 'OFFER_PENDING', 'Bạn đã có đề nghị đang chờ. Hủy đề nghị đó trước khi gửi giá mới.');
   }
   const recent = await tx.offer.count({
     where: { conversationId: contextId, createdAt: { gt: new Date(now.getTime() - 24 * 3_600_000) } },

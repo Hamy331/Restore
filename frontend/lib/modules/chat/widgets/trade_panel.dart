@@ -12,8 +12,8 @@ import '../utils/chat_error_text.dart';
 import 'review_stars.dart';
 
 /// Trạng thái và thao tác giao dịch, nhúng trong thẻ đề nghị ở dòng chat:
-/// - Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Thu hồi.
-/// - Đề nghị vừa bị từ chối / thu hồi / hết hạn: dòng trạng thái.
+/// - Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Hủy.
+/// - Đề nghị vừa bị từ chối / hủy / hết hạn: dòng trạng thái.
 /// - Đã thống nhất: giá đã chốt và trạng thái đánh giá hai chiều (giữ kín
 ///   tới khi cả hai gửi hoặc đủ 7 ngày), nút Đánh giá / Sửa đánh giá.
 class TradePanel extends StatefulWidget {
@@ -255,7 +255,7 @@ class _TradePanelState extends State<TradePanel> {
     );
   }
 
-  /// Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Thu hồi
+  /// Đề nghị đang chờ: người bán Chấp nhận / Từ chối, người mua Hủy
   Widget _pendingOfferBody(ChatOffer offer) {
     final expires = offer.expiresAt == null
         ? null
@@ -311,7 +311,7 @@ class _TradePanelState extends State<TradePanel> {
     );
   }
 
-  /// Đề nghị đã bị từ chối / thu hồi / hết hạn
+  /// Đề nghị đã bị từ chối / hủy / hết hạn
   Widget? _closedOfferBody(ChatOffer offer) {
     final price = _money(offer.amount);
     final text = switch (offer.status) {

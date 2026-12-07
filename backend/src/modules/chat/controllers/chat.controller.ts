@@ -30,7 +30,7 @@ export const preferences = handle(async (req) => {
   return data;
 });
 
-/** Người bán chấp nhận / từ chối, người mua thu hồi một đề nghị: { action: accept | reject | cancel } */
+/** Người bán chấp nhận / từ chối, người mua hủy một đề nghị: { action: accept | reject | cancel } */
 export const offerAction = handle((req) =>
   respondOffer(req.user!.userId, parseId(req.params.offerId, 'offerId'), req.body?.action),
 );
