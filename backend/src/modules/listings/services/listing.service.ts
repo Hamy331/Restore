@@ -304,21 +304,6 @@ export async function extendListing(ownerId: string, id: string, days: number) {
   return toOwnerListingDto(listing);
 }
 
-/**
- * Giữ API cho app cũ: tự gia hạn đã bỏ, tắt thì không cần làm gì (trả tin hiện tại), bật thì báo lỗi.
- * Lỗi 403 AUTO_EXTEND_NOT_AVAILABLE
- */
-export async function setAutoExtend(ownerId: string, id: string, enabled: boolean) {
-  if (enabled) {
-    throw new AppError(403, 'AUTO_EXTEND_NOT_AVAILABLE', 'Chính sách hiện tại chỉ hỗ trợ gia hạn thủ công.');
-  }
-  const listing = await withQuotaTransaction(async (tx) => {
-    await requireOwnedListing(tx, id, ownerId);
-    return listingRepository.findSelected(tx, id);
-  });
-  return toOwnerListingDto(listing);
-}
-
 /** Hạn mức đăng tin cho màn đăng tin */
 export const getPostingQuota = (ownerId: string) =>
   listingRepository.transaction((tx) => postingQuota(tx, ownerId, new Date()));

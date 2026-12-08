@@ -97,7 +97,6 @@ model User {
   notifications  Notification[]
   pushDevices    PushDevice[]
   savedAddresses SavedAddress[]
-  recentAreas    RecentArea[]
   recentViews    ListingRecentView[]
   offersMade     Offer[]          @relation("OfferBuyer")
   offersReceived Offer[]          @relation("OfferSeller")
@@ -561,7 +560,6 @@ enum ListingStatus {
 model Listing {
   conversations Conversation[]
   aiIndex AiListingIndex?
-  feedPosts FeedPost[]
   id            String           @id @default(uuid())
   /// Mã số ngắn tự tăng dùng trong URL đẹp (/listings/<tên>-<shortId>)
   shortId       Int              @unique @default(autoincrement())
@@ -920,8 +918,6 @@ model FeedPost {
   /// Ảnh / video của bài theo thứ tự hiển thị (tối đa 10): [{ type: IMAGE | VIDEO, url }]. Ảnh tải qua POST /media/images,
   /// video (tối đa 60 giây) qua POST /media/videos
   media Json @default("[]")
-  listingId String?
-  listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   reach FeedPostReach[]
@@ -1428,18 +1424,6 @@ model PartnerPoster {
 }
 
 /// Địa chỉ đã lưu để chọn lại khi đăng tin (tối đa 5 mỗi người, tự lưu khi đăng / sửa tin)
-/// Khu vực (tỉnh/thành hoặc phường/xã) người dùng chọn gần đây ở trang chọn khu vực, tối đa 8 mỗi người
-model RecentArea {
-  userId String
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Mã tỉnh/thành hoặc phường/xã (catalog locations)
-  code   String   @db.VarChar(10)
-  usedAt DateTime @default(now())
-
-  @@id([userId, code])
-  @@index([userId, usedAt])
-}
-
 model SavedAddress {
   id            String   @id @default(uuid())
   userId        String

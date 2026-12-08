@@ -28,14 +28,6 @@ export const findPackage = (tx: Db, id: string) => tx.promotionPackage.findUniqu
 
 /* ---------- Đẩy tin ---------- */
 
-export const findMyPromotions = (userId: string) =>
-  prisma.promotion.findMany({
-    where: { userId },
-    include: { package: true, listing: { select: { id: true, title: true, status: true } } },
-    orderBy: { createdAt: 'desc' },
-    take: 50,
-  });
-
 /** Quảng cáo cùng loại còn hiệu lực trên tin, hết hạn muộn nhất trước */
 export const findRunningPromotion = (tx: Db, listingId: string, kind: PromotionKind, now: Date) =>
   tx.promotion.findFirst({

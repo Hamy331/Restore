@@ -108,6 +108,59 @@ void main() {
     },
   );
 
+  testWidgets('accepting a fixed-price buy request explains what happens', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _FakeChatRepository();
+    const product = {'id': 'p1', 'title': 'Điện thoại', 'price': 2000000};
+    repo.trade = ChatTrade.fromJson({
+      'title': 'Điện thoại',
+      'stage': 'offer',
+      'seller': true,
+      'fixedPrice': true,
+      'contextId': 'product-context',
+      'listingStatus': 'AVAILABLE',
+      'product': product,
+      'offer': {'id': 'offer-buy', 'amount': 2000000, 'status': 'PENDING'},
+    });
+    repo.messages.add(
+      ChatMessage.fromJson({
+        'id': 'offer-buy',
+        'senderId': 'buyer',
+        'text': 'Tôi muốn mua',
+        'createdAt': '2026-11-20T08:00:00Z',
+        'listingPreview': {
+          ...product,
+          'offerId': 'offer-buy',
+          'offerPrice': 2000000,
+        },
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: LiveChatConversationView(conversationId: 'c1', repository: repo),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(TradePanel)))!;
+    await tester.tap(find.widgetWithText(FilledButton, l.offerAccept).first);
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('2.000.000')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text(l.offerAcceptBody)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('seller accepts from the offer card inside the message list', (
     tester,
   ) async {
@@ -210,7 +263,7 @@ void main() {
     final l = AppLocalizations.of(tester.element(find.byType(TradePanel)))!;
     await tester.tap(find.widgetWithText(FilledButton, l.offerAccept));
     await tester.pumpAndSettle();
-    // Chấp nhận là chốt giá: chỉ hỏi lại kèm giá, chưa gửi gì
+    // Chấp nhận là chốt giá: hỏi lại kèm giá và giải thích, chưa gửi gì
     final dialog = find.byType(AlertDialog);
     expect(dialog, findsOneWidget);
     expect(
@@ -219,7 +272,7 @@ void main() {
     );
     expect(
       find.descendant(of: dialog, matching: find.text(l.offerAcceptBody)),
-      findsNothing,
+      findsOneWidget,
     );
     expect(calls, isEmpty);
     await tester.tap(

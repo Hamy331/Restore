@@ -93,51 +93,6 @@
       "code": "STORE_ORDER_PENDING"
     }
   },
-  "admin orders as user": {
-    "status": 403,
-    "body": {
-      "success": false,
-      "error": "Bạn không có quyền thực hiện thao tác này.",
-      "code": "FORBIDDEN"
-    }
-  },
-  "admin orders": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "<uuid>",
-          "userId": "user-seller",
-          "packageId": "basic",
-          "periodMonths": 1,
-          "discountPercent": 0,
-          "amount": "49000",
-          "status": "PENDING",
-          "createdAt": "<date>",
-          "decidedAt": null,
-          "user": {
-            "id": "user-seller",
-            "email": "user-seller@restore.test",
-            "fullName": "user-seller"
-          },
-          "package": {
-            "id": "basic",
-            "tier": "BASIC",
-            "name": "Basic",
-            "monthlyPrice": "49000",
-            "yearlyPrice": "490000",
-            "quotaMultiplierPercent": 150,
-            "serviceDiscountPercent": 5,
-            "active": true,
-            "draftLimit": 10,
-            "displayDays": 60,
-            "priorityLevel": 1
-          }
-        }
-      ]
-    }
-  },
   "confirm order": {
     "status": 200,
     "body": {

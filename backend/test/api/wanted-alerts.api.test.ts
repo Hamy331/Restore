@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { listingBody, PNG } from './support/fixtures.js';
+import { PNG, decideListing, listingBody } from './support/fixtures.js';
 
 const { ctx, expect } = useApi('wanted-alerts');
 
@@ -37,9 +37,7 @@ test('wanted alerts: preview, create, match on approval, seen, delete', async ()
   const listing = await api.post('/listings', { token: tokens.seller, body: listingBody('Ghế công thái học Ergohuman') });
   const listingId = listing.body.data.id;
   await api.post(`/listings/${listingId}/images`, { token: tokens.seller, raw: PNG, contentType: 'image/png' });
-  const pending = await api.get('/listings/admin/pending', { token: tokens.admin });
-  const updatedAt = pending.body.data.find((item: { id: string }) => item.id === listingId).updatedAt;
-  expect('approve listing', await api.post(`/listings/admin/${listingId}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt } }));
+  expect('approve listing', await decideListing(api, tokens.admin, listingId, 'APPROVE'));
 
   expect('list after match', await api.get('/wanted-alerts', { token: tokens.buyer }));
   expect('seller alerts ignore own listing', await api.get('/wanted-alerts', { token: tokens.seller }));

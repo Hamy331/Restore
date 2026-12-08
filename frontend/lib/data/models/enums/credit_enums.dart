@@ -5,9 +5,6 @@ enum CreditPayMethod {
   /// Đơn cũ; không còn cho chọn
   vnpay('VNPAY');
 
-  /// Cách trả được hỗ trợ khi nạp xu
-  static const selectable = [vietQr];
-
   const CreditPayMethod(this.apiValue);
 
   final String apiValue;

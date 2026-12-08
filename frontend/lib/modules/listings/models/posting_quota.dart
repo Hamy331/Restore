@@ -212,10 +212,6 @@ class GroupPostingQuota extends Equatable {
   int get remaining => (limit - used).clamp(0, limit);
   bool get isFull => !freeAvailable;
 
-  /// Ngày cấp lại theo giờ Việt Nam, không phụ thuộc múi giờ của thiết bị.
-  DateTime? get renewalDate =>
-      cycleEndsAt?.toUtc().add(const Duration(hours: 7));
-
   factory GroupPostingQuota.fromJson(Map<String, dynamic> json) {
     final used = (json['used'] as num?)?.toInt() ?? 0;
     final limit = (json['limit'] as num?)?.toInt() ?? 0;

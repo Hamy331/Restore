@@ -3,8 +3,6 @@ import * as repository from '../repositories/profile.repository.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { fullName as parseFullName, username as parseUsername } from '../../auth/auth.validator.js';
 import { USERNAME_CHANGE_COOLDOWN_DAYS } from '../../auth/auth.type.js';
-import { publish } from '../../chat/services/chat.events.js';
-import { heartbeat as chatHeartbeat } from '../../chat/services/chat.service.js';
 import { isMediaUrl } from '../../media/services/media.service.js';
 import { assertProfessional } from '../../commerce/index.js';
 import { prisma } from '../../../lib/prisma.js';
@@ -242,14 +240,6 @@ export const verifyPhone = async (id: string, body: unknown) => {
   }
   const user = await repository.markPhoneVerified(id, phone);
   return { phone: user.phone, phoneVerified: true, phoneVerifiedAt: user.phoneVerifiedAt };
-};
-
-export const heartbeat = async (id: string) => {
-  const user = await chatHeartbeat(id);
-  publish(user.peers, 'presence', {
-    userId: id, isOnline: true, lastActiveAt: user.lastActiveAt,
-  });
-  return { isOnline: true, lastActiveAt: user.lastActiveAt };
 };
 
 export const follow = async (selfId: string, targetId: string) => {

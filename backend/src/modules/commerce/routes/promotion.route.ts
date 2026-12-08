@@ -7,7 +7,6 @@ import * as promotionController from '../controllers/promotion.controller.js';
 
 /** Gói đẩy tin và lịch sử quảng bá, gắn tại /api/v1/promotions */
 const promotionRouter = Router();
-const purchase = requirePermission(PERMISSION.PROMOTION_PURCHASE);
 const manage = requirePermission(PERMISSION.PROMOTION_MANAGE);
 
 /**
@@ -37,10 +36,5 @@ promotionRouter.post('/packages', manage, validate({ body: promotionPackageBody 
  * Body: như khi tạo
  */
 promotionRouter.put('/packages/:id', manage, validate({ params: idParams, body: promotionPackageBody }), promotionController.updatePackage);
-
-/**
- * 50 lượt đẩy tin gần nhất của tôi
- */
-promotionRouter.get('/my', purchase, promotionController.listMine);
 
 export default promotionRouter;

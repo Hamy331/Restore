@@ -71,14 +71,6 @@ export const findFollows = (id: string, viewerId: string, kind: 'followers' | 'f
 export const updateProfile = (id: string, data: Prisma.UserUpdateInput) =>
   prisma.user.update({ where: { id }, data, select: { ...profileSelect, email: true, phone: true, ...profileAddressSelect } });
 
-export const touchPresence = (id: string) =>
-  prisma.user.update({ where: { id }, data: { lastActiveAt: new Date() }, select: { lastActiveAt: true } });
-
-export const findPeers = (id: string) =>
-  prisma.conversationMember.findMany({
-    where: { conversation: { members: { some: { userId: id } } }, userId: { not: id } },
-    select: { userId: true }, distinct: ['userId'],
-  });
 
 export const findEditState = (id: string) =>
   prisma.user.findUnique({ where: { id }, select: { username: true, usernameChangedAt: true, phone: true } });

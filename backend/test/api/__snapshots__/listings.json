@@ -1984,103 +1984,21 @@
       "code": "FORBIDDEN"
     }
   },
-  "admin pending": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "<uuid>",
-          "shortId": 4,
-          "title": "Tin đã sửa qua API",
-          "description": "Mô tả đủ dài cho tin đăng thử nghiệm.",
-          "price": "250000",
-          "isNegotiable": true,
-          "isFree": false,
-          "multipleUnits": false,
-          "meetUp": true,
-          "ownerId": "user-buyer",
-          "categoryId": "other",
-          "subcategoryId": null,
-          "status": "PENDING",
-          "updatedAt": "<date>",
-          "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
-          "sellerType": "PERSONAL",
-          "attributes": {},
-          "location": {
-            "ward": {
-              "code": "26740",
-              "name": "Phường Sài Gòn",
-              "level": "ward",
-              "center": {
-                "latitude": 10.780926,
-                "longitude": 106.70418
-              },
-              "shortName": "Sài Gòn",
-              "parentCode": "79"
-            },
-            "latitude": 10.780926,
-            "province": {
-              "code": "79",
-              "name": "Thành phố Hồ Chí Minh",
-              "level": "province",
-              "shortName": "Hồ Chí Minh"
-            },
-            "wardCode": "26740",
-            "geoSource": "ward_center",
-            "longitude": 106.70418,
-            "provinceCode": "79",
-            "streetAddress": "1 Đường Thử"
-          },
-          "reviewReason": null,
-          "condition": "USED_GOOD",
-          "category": {
-            "id": "other",
-            "name": "Khác"
-          },
-          "images": [
-            "/api/v1/listings/media/<uuid>.png",
-            "/api/v1/listings/media/<uuid>.png"
-          ],
-          "createdAt": "<date>",
-          "viewCount": 0,
-          "publishedAt": "<date>",
-          "expiresAt": null,
-          "startsAt": null,
-          "displayDays": 60,
-          "owner": {
-            "id": "user-buyer",
-            "fullName": "user-buyer",
-            "avatarUrl": null,
-            "ratingAverage": 0,
-            "ratingCount": 0,
-            "soldCount": 0
-          },
-          "isProfessional": false,
-          "isPartner": false,
-          "partnerPolicy": null,
-          "paidCredits": 0,
-          "paidDays": 0,
-          "aiAssisted": false,
-          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh"
-        }
-      ]
-    }
-  },
   "decision invalid": {
     "status": 400,
     "body": {
       "success": false,
-      "error": "Quyết định không hợp lệ.",
-      "code": "INVALID_DECISION"
+      "error": "Lựa chọn không hợp lệ.",
+      "code": "INVALID_ADMIN_INPUT"
     }
   },
   "decision approve": {
     "status": 200,
     "body": {
-      "success": true
+      "success": true,
+      "data": {
+        "updated": true
+      }
     }
   },
   "detail after approve": {

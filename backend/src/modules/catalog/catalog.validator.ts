@@ -67,12 +67,6 @@ export const addressSuggestQuery = z.record(z.string(), z.unknown()).transform((
   limit: parse(int('limit', { min: 1, max: 10, fallback: 6 }), query.limit),
 }));
 
-/** Query GET /catalog/locations/search: q 1–100 ký tự, limit 1–50 (mặc định 20) */
-export const areaSearchQuery = z.record(z.string(), z.unknown()).transform((query) => ({
-  q: parse(str('q', { min: 1, max: 100 }), query.q),
-  limit: parse(int('limit', { min: 1, max: 50, fallback: 20 }), query.limit),
-}));
-
 /* ---------- Quản trị ---------- */
 
 /* Lỗi INVALID_ADMIN_INPUT như API cũ */
@@ -109,5 +103,4 @@ export type UpdateCategoryInput = z.output<typeof updateCategoryBody>;
 export type ConditionParams = z.output<typeof conditionParams>;
 export type ConditionInput = z.output<typeof conditionBody>;
 export type ProvinceParams = z.output<typeof provinceParams>;
-export type AreaSearchQuery = z.output<typeof areaSearchQuery>;
 export type AddressSuggestQuery = z.output<typeof addressSuggestQuery>;

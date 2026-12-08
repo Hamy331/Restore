@@ -470,9 +470,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accFollowListEmpty => 'No one here yet';
 
   @override
-  String get accComingSoon => 'This feature is under development';
-
-  @override
   String get accActivity => 'Activity';
 
   @override
@@ -535,6 +532,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accMoreOptions => 'More options';
+
+  @override
+  String get accPagePrev => 'Previous page';
+
+  @override
+  String get accPageNext => 'Next page';
 
   @override
   String get email => 'Email';
@@ -861,9 +864,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeMore => 'See more ›';
-
-  @override
-  String get makeOffer => 'Make offer';
 
   @override
   String get chooseCategoryTitle => 'Choose category';
@@ -2827,11 +2827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayDaysTitle => 'Display time';
 
   @override
-  String displayDaysFree(int days) {
-    return 'Free · $days days';
-  }
-
-  @override
   String displayDaysPlus(int days) {
     return '+$days days';
   }
@@ -2866,10 +2861,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displayDaysNoCharge => 'Free';
-
-  @override
-  String get displayDaysPayNote =>
-      'Points are held when you post, charged on approval and refunded if rejected.';
 
   @override
   String get displayDaysDone => 'Done';
@@ -2927,11 +2918,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get promoNotPromotable =>
       'This listing isn\'t visible, so it can\'t be promoted. Show it again in Manage listings, then come back.';
-
-  @override
-  String promoBoostRunning(String date) {
-    return 'At the top of the list until $date';
-  }
 
   @override
   String promoBoostAgainAt(String date) {
@@ -4975,23 +4961,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get professionalManage => 'Manage Professional';
 
   @override
-  String get professionalPersonalAccount => 'You are selling as an individual';
-
-  @override
   String get professionalPrepayTitle => 'Go Professional';
 
   @override
-  String professionalMonthlyPrice(String price) {
-    return '$price/month';
-  }
-
-  @override
   String get professionalMonthsLabel => 'Prepaid months';
-
-  @override
-  String professionalMonthsRange(int min, int max) {
-    return 'Choose $min to $max months';
-  }
 
   @override
   String get professionalStartsAt => 'Starts';
@@ -5016,10 +4989,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get professionalPaymentDone => 'You are now a Professional seller.';
-
-  @override
-  String get professionalBusinessSeparate =>
-      'Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.';
 
   @override
   String get professionalQuoteRetry => 'Reload quote';
@@ -5333,36 +5302,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.';
 
   @override
-  String get professionalPrepayHint =>
-      'Active right after payment, no review needed. Renewing early adds the new period after the current one.';
-
-  @override
-  String get professionalBenefitBadge =>
-      'Store badge next to your name on listings and your profile';
-
-  @override
-  String get professionalBenefitCover => 'Cover photo on your profile';
-
-  @override
-  String get professionalBenefitFeeds => 'Post to Feeds';
-
-  @override
-  String get professionalBenefitInsights => 'Sales Insights';
-
-  @override
-  String get professionalBenefitPartner =>
-      'Apply to become a RoundStore Partner';
-
-  @override
   String get professionalContractTitle => 'Professional seller agreement';
 
   @override
   String get professionalContractTerms =>
       '• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in points and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.';
-
-  @override
-  String get professionalAgree =>
-      'I have read and agree to the Professional seller agreement';
 
   @override
   String get professionalTermsRequired =>
@@ -5470,20 +5414,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.';
 
   @override
-  String get partnerBenefitBadge =>
-      '\"Partner\" badge on listings and your profile';
-
-  @override
-  String get partnerBenefitPolicy =>
-      'Your warranty and return policy shown on every listing';
-
-  @override
-  String get partnerBenefitDirectory => 'Featured in RoundStore Partners';
-
-  @override
-  String get partnerBenefitPosters => 'Book posters on the home banner';
-
-  @override
   String get partnerLoadError => 'Couldn\'t load your Partner status.';
 
   @override
@@ -5497,9 +5427,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerStateRejected => 'Application not approved';
-
-  @override
-  String get partnerStateExpired => 'Partner status expired';
 
   @override
   String partnerApprovedBody(String date) {
@@ -5527,13 +5454,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get partnerExpiredBody =>
       'Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.';
-
-  @override
-  String get partnerNeedsProfessionalTitle => 'Professional required';
-
-  @override
-  String get partnerNeedsProfessionalBody =>
-      'Only active Professional sellers can apply to become RoundStore Partners.';
 
   @override
   String get partnerApplicationTitle => 'Partner application';
@@ -5615,10 +5535,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerSubmit => 'Send application';
-
-  @override
-  String get partnerSubmitted =>
-      'Application sent; RoundStore will review it within 1-2 business days.';
 
   @override
   String get partnerErrProfessional =>
@@ -6267,16 +6183,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get footerCoins => 'Points';
-
-  @override
-  String get footerFollowUs => 'Follow us';
-
-  @override
-  String get footerGetApp => 'Get the app';
-
-  @override
-  String get footerCopyright =>
-      '© 2026 RoundStore. Buy, sell and swap pre-loved items.';
 
   @override
   String get headerSearch => 'Search';
@@ -7176,42 +7082,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoMedia => 'No photos or videos yet.';
 
   @override
-  String get supportTitle => 'Help & FAQ';
-
-  @override
-  String get supportSearchLabel => 'Search the help docs for an answer';
-
-  @override
-  String get supportSendRequest => 'Send a support request';
-
-  @override
-  String get supportNewRequest => 'Support request';
-
-  @override
-  String get supportAdmin => 'Admin';
-
-  @override
-  String get supportYou => 'You';
-
-  @override
-  String get supportSubjectLabel => 'Subject (5–160 characters)';
-
-  @override
-  String get supportContentLabel => 'Message';
-
-  @override
-  String get supportSend => 'Send';
-
-  @override
-  String get supportServerUnreachable => 'Couldn\'t reach the server.';
-
-  @override
-  String get supportLoadFailed => 'Couldn\'t load data. Sign in or try again.';
-
-  @override
-  String get supportEmpty => 'No data yet.';
-
-  @override
   String get pwChangeTitle => 'Change password';
 
   @override
@@ -7437,12 +7307,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifCatSystemHint => 'Support replies and announcements';
 
   @override
-  String get settingsOn => 'On';
-
-  @override
-  String get settingsOff => 'Off';
-
-  @override
   String get accGroupAccount => 'Account';
 
   @override
@@ -7523,9 +7387,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get feedVideoPickError =>
       'Could not pick the video. Please try again.';
-
-  @override
-  String get feedVideoSelected => 'Selected video';
 
   @override
   String get feedVideoLimits => 'Up to 60 seconds, 100 MB · MP4, MOV, WebM';

@@ -3,7 +3,7 @@ import { ok } from '../../../common/http/response.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
 import * as catalogService from '../services/catalog.service.js';
 import { Coordinates, LOCATION_COVERAGE } from '../catalog.type.js';
-import type { AddressSuggestQuery, AreaSearchQuery, ProvinceParams } from '../catalog.validator.js';
+import type { AddressSuggestQuery, ProvinceParams } from '../catalog.validator.js';
 import { suggestAddresses } from '../services/address-suggest.service.js';
 
 /** API địa chỉ trả thêm coverage ('full': toàn quốc) ngoài data, như API cũ */
@@ -23,11 +23,6 @@ export function listProvinces(_req: Request, res: Response) {
 
 export function listWards(_req: Request, res: Response) {
   withCoverage(res, catalogService.listWards(getInput<ValidatedInput<undefined, ProvinceParams>>(res).params.code));
-}
-
-export function searchAreas(_req: Request, res: Response) {
-  const { q, limit } = getInput<ValidatedInput<AreaSearchQuery>>(res).query;
-  withCoverage(res, catalogService.searchAreas(q, limit));
 }
 
 export async function suggestAddress(_req: Request, res: Response) {

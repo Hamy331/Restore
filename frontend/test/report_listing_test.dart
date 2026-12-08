@@ -120,7 +120,6 @@ void main() {
                         'labelVi': 'Từ database',
                         'labelEn': 'From database',
                         'requiresDescription': true,
-                        'guidanceVi': 'Gợi ý mới',
                       },
                     ],
                   },
@@ -134,7 +133,6 @@ void main() {
       expect(reasons.single.code, 'ADDED_BY_ADMIN');
       expect(reasons.single.requiresDescription, isTrue);
       expect(reasons.single.label('vi'), 'Từ database');
-      expect(reasons.single.guidance('vi'), 'Gợi ý mới');
     },
   );
 

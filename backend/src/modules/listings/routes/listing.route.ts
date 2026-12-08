@@ -4,7 +4,7 @@ import { optionalAuth, requirePermission } from '../../../middlewares/auth.middl
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as listingController from '../controllers/listing.controller.js';
 import { notifyViewers, watchListing } from '../services/listing.events.js';
-import { autoExtendBody, boostBody, createListingBody, extendBody, featureBody, insightsQuery, listingIdParams, listingShortIdParams, listingViewQuery, mineQuery, statusBody } from '../listing.validator.js';
+import { boostBody, createListingBody, extendBody, featureBody, insightsQuery, listingIdParams, listingShortIdParams, listingViewQuery, mineQuery, statusBody } from '../listing.validator.js';
 
 /** Tin đăng của chủ tin và chi tiết tin công khai, gắn tại /api/v1/listings (mount sau cùng vì có GET /:id) */
 const listingRouter = Router();
@@ -153,16 +153,6 @@ listingRouter.patch('/:id/status', manageOwn, validate({ params: listingIdParams
  * Lỗi 400 INVALID_EXTEND_DAYS (details.options); 409 LISTING_NOT_EXTENDABLE, NOT_ENOUGH_CREDITS
  */
 listingRouter.post('/:id/extend', manageOwn, validate({ params: listingIdParams, body: extendBody }), notifyViewers, listingController.extend);
-
-/**
- * Tự gia hạn đã bỏ (chỉ gia hạn thủ công); giữ cho app cũ: enabled false trả tin hiện tại, không đổi gì
- *
- * Body:
- *  - enabled: boolean
- *
- * Lỗi 403: AUTO_EXTEND_NOT_AVAILABLE (khi enabled true)
- */
-listingRouter.patch('/:id/auto-extend', manageOwn, validate({ params: listingIdParams, body: autoExtendBody }), listingController.autoExtend);
 
 /**
  * Đẩy tin (Bump) đang hiển thị lên đầu 1 / 3 / 7 ngày, trả xu theo giá BUMP_1D / BUMP_3D / BUMP_7D của nhóm ngành,

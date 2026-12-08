@@ -219,7 +219,6 @@
   "accAvatarUploadError": "Không tải được ảnh lên. Vui lòng thử lại.",
   "accUserNotFound": "Không tìm thấy người dùng.",
   "accFollowListEmpty": "Chưa có ai",
-  "accComingSoon": "Tính năng này đang được phát triển",
   "accActivity": "Hoạt động",
   "accProPlan": "Gói tài khoản",
   "accCoins": "Xu RoundStore",
@@ -241,6 +240,8 @@
   "accFeedback": "Đóng góp ý kiến",
   "accEdit": "Chỉnh sửa",
   "accMoreOptions": "Thêm tùy chọn",
+  "accPagePrev": "Trang trước",
+  "accPageNext": "Trang sau",
   "email": "Email",
   "password": "Mật khẩu",
   "signIn": "Đăng nhập",
@@ -384,7 +385,6 @@
   "productDescription": "Mô tả sản phẩm",
   "similarListings": "Tin tương tự",
   "seeMore": "Xem thêm ›",
-  "makeOffer": "Trả giá",
   "chooseCategoryTitle": "Chọn danh mục",
   "coverImageHint": "Ảnh đầu là ảnh bìa · Chạm vào ảnh để đặt làm bìa",
   "conditionLabel": "Tình trạng",
@@ -1470,14 +1470,6 @@
   "hotSaleEmptyBody": "Các tin được người bán đưa lên Spotlight sẽ hiện ở đây.",
   "hotSaleEnd": "Đã xem hết tin Spotlight",
   "displayDaysTitle": "Thời gian hiển thị",
-  "displayDaysFree": "Miễn phí {days} ngày",
-  "@displayDaysFree": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "displayDaysPlus": "+{days} ngày",
   "@displayDaysPlus": {
     "placeholders": {
@@ -1517,7 +1509,6 @@
     }
   },
   "displayDaysNoCharge": "Miễn phí",
-  "displayDaysPayNote": "Xu được giữ khi gửi tin, trừ khi tin được duyệt, hoàn lại nếu bị từ chối.",
   "displayDaysDone": "Xong",
   "displayDaysCardHint": "Chạm để hẹn ngày bắt đầu",
   "displayDaysScheduled": "Hẹn hiện từ {date}",
@@ -1574,14 +1565,6 @@
   },
   "promoTitle": "Quảng bá tin",
   "promoNotPromotable": "Tin chưa hiển thị nên chưa quảng bá được. Hiện lại tin trong Quản lý tin rồi quay lại đây.",
-  "promoBoostRunning": "Đang ở đầu danh sách đến {date}",
-  "@promoBoostRunning": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "promoBoostAgainAt": "Đẩy lại sau {date}",
   "@promoBoostAgainAt": {
     "placeholders": {
@@ -2604,28 +2587,8 @@
   "professionalActivate": "Chuyển sang tài khoản chuyên nghiệp",
   "professionalRenew": "Gia hạn tài khoản chuyên nghiệp",
   "professionalManage": "Quản lý tài khoản chuyên nghiệp",
-  "professionalPersonalAccount": "Bạn đang dùng tài khoản cá nhân",
   "professionalPrepayTitle": "Thanh toán",
-  "professionalMonthlyPrice": "{price}/tháng",
-  "@professionalMonthlyPrice": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "professionalMonthsLabel": "Số tháng trả trước",
-  "professionalMonthsRange": "Chọn từ {min} đến {max} tháng",
-  "@professionalMonthsRange": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "professionalStartsAt": "Bắt đầu",
   "professionalEndsAt": "Hết hạn",
   "professionalLoadError": "Không tải được thông tin tài khoản chuyên nghiệp.",
@@ -2633,7 +2596,6 @@
   "professionalPaymentError": "Chưa thanh toán được. Vui lòng thử lại.",
   "professionalInvalidMonths": "Số tháng không còn phù hợp với cấu hình. Vui lòng tải lại.",
   "professionalPaymentDone": "Bạn đã có tài khoản chuyên nghiệp",
-  "professionalBusinessSeparate": "Gói Business có thời hạn riêng với tài khoản chuyên nghiệp. Người bán chuyên nghiệp được giảm 7% khi mua gói Business, Đối tác được giảm 10%.",
   "professionalQuoteRetry": "Tải lại báo giá",
   "bumpDuration": "Bump {hours} giờ",
   "spotlightExtendDays": "Gia hạn thêm {days} ngày",
@@ -2790,15 +2752,8 @@
   "phoneRequiredDone": "Đã xác minh số {phone}",
   "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
   "professionalInvite": "Chuyển sang tài khoản chuyên nghiệp để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.",
-  "professionalPrepayHint": "Có hiệu lực ngay sau khi thanh toán, không cần chờ duyệt. Gia hạn khi còn hạn thì kỳ mới nối tiếp kỳ cũ.",
-  "professionalBenefitBadge": "Huy hiệu cửa hàng cạnh tên trên tin và trang cá nhân",
-  "professionalBenefitCover": "Ảnh bìa trên trang cá nhân",
-  "professionalBenefitFeeds": "Đăng bài lên Bảng tin",
-  "professionalBenefitInsights": "Xem Thống kê bán hàng",
-  "professionalBenefitPartner": "Được đăng ký Đối tác RoundStore",
   "professionalContractTitle": "Hợp đồng tài khoản chuyên nghiệp",
   "professionalContractTerms": "• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi tài khoản chuyên nghiệp nếu vi phạm.",
-  "professionalAgree": "Tôi đã đọc và đồng ý hợp đồng tài khoản chuyên nghiệp",
   "professionalTermsRequired": "Hãy đồng ý hợp đồng trước khi thanh toán.",
   "sellerProfessionalBadge": "Người bán chuyên nghiệp",
   "sellerPartnerBadge": "Đối tác",
@@ -2840,16 +2795,11 @@
   "sponsoredLabel": "Tài trợ",
   "partnerProgramTitle": "Đối tác RoundStore",
   "partnerIntro": "Đối tác RoundStore là tài khoản chuyên nghiệp có gói Business (Basic trở lên), đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.",
-  "partnerBenefitBadge": "Nhãn \"Đối tác\" trên tin và trang cá nhân",
-  "partnerBenefitPolicy": "Chính sách bảo hành, đổi trả hiện trên mọi tin",
-  "partnerBenefitDirectory": "Có mặt trong mục Đối Tác RoundStore",
-  "partnerBenefitPosters": "Thuê poster quảng cáo trên banner trang chủ",
   "partnerLoadError": "Không tải được thông tin Đối tác.",
   "partnerStateApproved": "Bạn là Đối tác RoundStore",
   "partnerStatePending": "Hồ sơ đang chờ duyệt",
   "partnerStateSuspended": "Nhãn Đối tác đang tạm ẩn",
   "partnerStateRejected": "Hồ sơ chưa được duyệt",
-  "partnerStateExpired": "Tư cách Đối tác đã hết hạn",
   "partnerApprovedBody": "Được duyệt ngày {date}. Giữ đúng cam kết bảo hành, đổi trả để không bị thu hồi.",
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Đã gửi ngày {date}. Bạn vẫn sửa được chính sách trong lúc chờ.",
@@ -2859,8 +2809,6 @@
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Hãy sửa lại thông tin rồi gửi lại hồ sơ.",
   "partnerExpiredBody": "Tài khoản chuyên nghiệp hoặc gói Business hết hạn quá 14 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.",
-  "partnerNeedsProfessionalTitle": "Cần tài khoản chuyên nghiệp",
-  "partnerNeedsProfessionalBody": "Chỉ tài khoản chuyên nghiệp còn hạn mới đăng ký được Đối tác RoundStore.",
   "partnerApplicationTitle": "Hồ sơ Đối tác",
   "partnerBusinessName": "Tên doanh nghiệp / hộ kinh doanh",
   "partnerBusinessNameHint": "Đúng như trên giấy phép kinh doanh",
@@ -2887,7 +2835,6 @@
   "partnerAgree": "Tôi đồng ý các cam kết Đối tác RoundStore",
   "partnerTermsRequired": "Hãy đồng ý cam kết trước khi gửi.",
   "partnerSubmit": "Gửi hồ sơ",
-  "partnerSubmitted": "Đã gửi hồ sơ, RoundStore sẽ duyệt trong 1-2 ngày làm việc.",
   "partnerErrProfessional": "Bạn cần có tài khoản chuyên nghiệp còn hạn.",
   "partnerErrPending": "Hồ sơ của bạn đang chờ duyệt.",
   "partnerErrAlready": "Bạn đã là Đối tác RoundStore.",
@@ -3090,9 +3037,6 @@
   "footerMembership": "Gói thành viên",
   "footerPayment": "Thanh toán",
   "footerCoins": "Xu",
-  "footerFollowUs": "Theo dõi",
-  "footerGetApp": "Tải ứng dụng RoundStore",
-  "footerCopyright": "© 2026 RoundStore. Mua bán, trao đổi đồ cũ.",
   "headerSearch": "Tìm",
   "areaFilterLoadError": "Chưa tải được vị trí của khu vực này, thử lại sau.",
   "areaFilterChooseProvince": "Chọn tỉnh thành",
@@ -3399,18 +3343,6 @@
   "chatSendReport": "Gửi báo cáo",
   "chatSeeMore": "Xem thêm",
   "chatNoMedia": "Chưa có hình hoặc video.",
-  "supportTitle": "Hỗ trợ & câu hỏi thường gặp",
-  "supportSearchLabel": "Tìm câu trả lời từ tài liệu hệ thống",
-  "supportSendRequest": "Gửi yêu cầu hỗ trợ",
-  "supportNewRequest": "Yêu cầu hỗ trợ",
-  "supportAdmin": "Quản trị viên",
-  "supportYou": "Bạn",
-  "supportSubjectLabel": "Tiêu đề (5–160 ký tự)",
-  "supportContentLabel": "Nội dung",
-  "supportSend": "Gửi",
-  "supportServerUnreachable": "Không kết nối được máy chủ.",
-  "supportLoadFailed": "Không tải được dữ liệu. Đăng nhập hoặc thử lại.",
-  "supportEmpty": "Chưa có dữ liệu.",
   "pwChangeTitle": "Đổi mật khẩu",
   "pwSetTitle": "Đặt mật khẩu",
   "pwChangeIntro": "Sau khi đổi, các thiết bị khác đang đăng nhập tài khoản của bạn sẽ bị đăng xuất.",
@@ -3477,8 +3409,6 @@
   "notifCatWalletHint": "Nạp xu, đẩy tin, gói tài khoản và Đối tác",
   "notifCatSystem": "Từ RoundStore",
   "notifCatSystemHint": "Phản hồi hỗ trợ và thông báo chung",
-  "settingsOn": "Bật",
-  "settingsOff": "Tắt",
   "accGroupAccount": "Tài khoản",
   "accGroupSaved": "Đã lưu và đánh giá",
   "accGroupPlan": "Gói và đối tác",
@@ -3504,7 +3434,6 @@
   "feedVideoUploadError": "Không tải được video. Kiểm tra file MP4, MOV hoặc WebM và thử lại.",
   "feedVideoNetworkError": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
   "feedVideoPickError": "Không chọn được video. Vui lòng thử lại.",
-  "feedVideoSelected": "Video đã chọn",
   "feedVideoLimits": "Tối đa 60 giây, 100 MB · MP4, MOV, WebM",
   "feedDailyLimit": "Hôm nay bạn đã đăng đủ {count} bài. Quay lại vào ngày mai nhé.",
   "@feedDailyLimit": {

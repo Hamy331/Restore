@@ -1,10 +1,10 @@
 import { ListingStatus, Prisma } from '@prisma/client';
 import { audit } from '../../../common/audit/admin-audit.js';
 import { AppError } from '../../../common/errors/app-error.js';
-import { ADMIN_PAGE_SIZE, changed, text } from '../../../common/validation/admin-input.js';
+import { ADMIN_PAGE_SIZE, changed } from '../../../common/validation/admin-input.js';
 import { storePackageForUser, withQuotaTransaction } from '../../commerce/index.js';
 import { captureListingHold, releaseListingHold } from '../../credits/index.js';
-import { AdminDecisionInput, AdminListingQuery, DecisionInput, toAdminListing, toOwnerListingDto, toRevisionDto } from '../listing.dto.js';
+import { AdminDecisionInput, AdminListingQuery, toAdminListing, toRevisionDto } from '../listing.dto.js';
 import { contentFlags, isFlagged } from '../content-flags.js';
 import { MIN_SAMPLES, priceWarning } from '../price-check.js';
 import { removeStoredImages, revisionOnlyImages } from './image.service.js';
@@ -26,7 +26,7 @@ import { runApprovalHooks, runModeratedHooks } from './approval-hooks.js';
  * - PENDING: APPROVE (cần ảnh, danh mục và tình trạng còn dùng), REJECT, REQUEST_CHANGES
  * - AVAILABLE: REMOVE
  * updatedAt phải khớp [expected] lúc admin mở tin (409 ADMIN_STALE nếu không).
- * Dùng ở /listings/admin, /admin/listings và khi xử lý báo cáo vi phạm.
+ * Dùng ở /admin/listings và khi xử lý báo cáo vi phạm.
  * Duyệt xong thì chạy các hook onListingApproved (VD chấm điểm thông báo "Báo khi có hàng").
  * Mọi quyết định chạy các hook onListingModerated (VD gửi thông báo cho người bán).
  * Tin đã duyệt có bản sửa chờ duyệt: APPROVE / REJECT / REQUEST_CHANGES áp lên bản sửa (xem moderateRevision).
@@ -173,37 +173,6 @@ export async function autoApprove(item: AutoApproveCandidate) {
     console.warn('[listings:auto-approve]', error instanceof AppError ? error.code : 'AUTO_APPROVE_FAILED');
     return false;
   }
-}
-
-/* ---------- /listings/admin ---------- */
-
-/** Duyệt hoặc từ chối tin đang chờ; updatedAt phải khớp lúc admin mở tin */
-export async function decide(actorId: string, id: string, { decision, reason, expectedUpdatedAt }: DecisionInput) {
-  const removed = await withQuotaTransaction((tx) => moderate(tx, actorId, id, decision === 'APPROVED' ? 'APPROVE' : 'REJECT',
-    text(reason, 'reason', decision === 'APPROVED' ? 0 : 5, 300), expectedUpdatedAt));
-  await removeStoredImages(removed);
-}
-
-/**
- * Tối đa 100 tin chờ duyệt, gửi sớm trước, rồi tối đa 100 bản sửa của tin đã duyệt.
- * Bản sửa: nội dung là bản sửa, edit = true (tin mới không có trường này), current = nội dung đang hiển thị để so sánh,
- * updatedAt = updatedAt của bản sửa (gửi lại khi ra quyết định).
- */
-export async function listPending() {
-  const [listings, edits] = await Promise.all([listingRepository.findPending(), listingRepository.findPendingRevisions()]);
-  return [
-    ...listings.map(toOwnerListingDto),
-    ...edits.map(({ revision, ...listing }) => {
-      const current = toOwnerListingDto(listing);
-      const { status: _status, submittedAt, updatedAt, reviewReason: _reason, ...content } = toRevisionDto(revision!);
-      return { ...current, ...content, updatedAt, submittedAt, edit: true,
-        current: { title: current.title, description: current.description, price: current.price,
-          isNegotiable: current.isNegotiable, isFree: current.isFree, multipleUnits: current.multipleUnits, meetUp: current.meetUp,
-          condition: current.condition, allowSale: current.allowSale,
-          allowExchange: current.allowExchange, exchangeWish: current.exchangeWish, attributes: current.attributes,
-          location: current.location, images: current.images } };
-    }),
-  ];
 }
 
 /* ---------- /admin/listings ---------- */

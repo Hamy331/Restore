@@ -7,17 +7,12 @@ class ListingReportReason {
     required this.labelVi,
     required this.labelEn,
     required this.requiresDescription,
-    this.guidanceVi,
-    this.guidanceEn,
   });
   final String code;
   final String labelVi, labelEn;
   final bool requiresDescription;
-  final String? guidanceVi, guidanceEn;
 
   String label(String language) => language == 'vi' ? labelVi : labelEn;
-  String? guidance(String language) =>
-      language == 'vi' ? guidanceVi : guidanceEn;
 
   factory ListingReportReason.fromJson(Map<String, dynamic> json) =>
       ListingReportReason(
@@ -25,8 +20,6 @@ class ListingReportReason {
         labelVi: json['labelVi'] as String,
         labelEn: json['labelEn'] as String,
         requiresDescription: json['requiresDescription'] as bool,
-        guidanceVi: json['guidanceVi'] as String?,
-        guidanceEn: json['guidanceEn'] as String?,
       );
 }
 

@@ -5,9 +5,6 @@ import '../models/seller_insights.dart';
 
 /// Nguồn dữ liệu trang Thống kê
 abstract class InsightsRepository {
-  /// Các khoảng thời gian chọn được (ngày)
-  static const List<int> ranges = [7];
-
   factory InsightsRepository() => AppEnvironment.useMockData
       ? MockInsightsRepository()
       : ApiInsightsRepository();

@@ -32,7 +32,7 @@ Trong `admin-web`, chạy `npm ci` rồi `npm run dev`. Mở địa chỉ local 
 
 Admin: `/api/v1/admin/{me,dashboard,listings,users,reports,catalog,posts,tickets,knowledge,audit,store-packages,store-orders,promotion-orders}`; banner trang chủ được quản lý tại `/api/v1/home/admin/banners`. Mutation được bảo vệ theo quyền admin.
 
-Người dùng/public: `/api/v1/content/{posts,media,knowledge/search,reports,reports/mine,tickets}`. Báo cáo hỗ trợ tin đăng, thành viên và bài viết bảng tin; đọc blog và gửi hỗ trợ từ trang Tài khoản.
+Người dùng/public: `/api/v1/content/{posts,media,knowledge/search,reports,tickets}`. Báo cáo hỗ trợ tin đăng, thành viên và bài viết bảng tin; đọc blog và gửi hỗ trợ từ trang Tài khoản.
 
 ## Kiểm chứng local
 

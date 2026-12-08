@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LEGACY_WARD_CODES, PROVINCES, WARDS } from '../../../../src/modules/catalog/catalog.data.js';
 import { toCategoryDto } from '../../../../src/modules/catalog/catalog.dto.js';
-import { findArea, findWard, listWards, locatePoint, reverseGeocode, searchAreas } from '../../../../src/modules/catalog/services/catalog.service.js';
+import { findWard, listWards, locatePoint, reverseGeocode } from '../../../../src/modules/catalog/services/catalog.service.js';
 import { listingLocation } from '../../../../src/modules/catalog/catalog.validator.js';
 import { wardCodeAt } from '../../../../src/modules/catalog/location.geo.js';
 
@@ -45,16 +45,6 @@ test('reverseGeocode finds the ward containing GPS points across the country', (
   assert.throws(() => reverseGeocode({ latitude: 0, longitude: 0 }), { code: 'LOCATION_NOT_FOUND' });
 });
 
-test('searchAreas ignores accents, ranks name prefixes first, then wards of a matching province', () => {
-  assert.deepEqual(searchAreas('ho chi minh', 1).map((area) => area.code), ['79']);
-  assert.equal(searchAreas('Sài gòn', 5)[0]!.name, 'Phường Sài Gòn');
-  assert.equal(searchAreas('da lat', 5)[0]!.parentName, 'Tỉnh Lâm Đồng');
-  const hcmWards = searchAreas('thanh pho ho chi minh', 50);
-  assert.ok(hcmWards.length === 50 && hcmWards.slice(1).every((area) => area.parentName === 'Thành phố Hồ Chí Minh'));
-  assert.ok(searchAreas('ha', 5).every((area) => area.center.latitude > 0));
-  assert.deepEqual(searchAreas('   ', 5), []);
-});
-
 test('legacy sample ward codes still resolve', () => {
   for (const [legacy, code] of Object.entries(LEGACY_WARD_CODES)) assert.equal(findWard(legacy)?.code, code);
   const location = listingLocation({ provinceCode: '79', wardCode: '79-SG' });
@@ -72,11 +62,4 @@ test('listingLocation falls back to the ward center and rejects a ward of anothe
 test('toCategoryDto fills name, description, attributes for admin-created categories', () => {
   const dto = toCategoryDto({ id: 'x', name: 'X', active: true, metadata: {} });
   assert.deepEqual(dto, { id: 'x', name: 'X', description: '', attributes: [], subcategories: [] });
-});
-
-test('findArea looks up provinces and wards by code, same shape as search results', () => {
-  assert.deepEqual(findArea('79'), searchAreas('ho chi minh', 1)[0]);
-  const ward = searchAreas('ho chi minh', 5).find((area) => area.level !== findArea('79')?.level)!;
-  assert.deepEqual(findArea(ward.code), ward);
-  assert.equal(findArea('nope'), undefined);
 });

@@ -75,25 +75,23 @@ function media(b: Record<string, unknown>): FeedMedia[] {
   return items;
 }
 
-const listing = (b: Record<string, unknown>) => (b.listingId == null ? null : id(b.listingId));
-
-/** Body đăng bài: { text?, media? [{ type, url }] | imageUrl? | videoUrl? (app cũ), listingId? }; cần chữ hoặc media */
-export function input(body: unknown): { text: string; media: FeedMedia[]; listingId: string | null };
+/** Body đăng bài: { text?, media? [{ type, url }] | imageUrl? | videoUrl? (app cũ) }; cần chữ hoặc media */
+export function input(body: unknown): { text: string; media: FeedMedia[] };
 /** Body bình luận: { text?, imageUrl?, parentId? }; cần chữ hoặc ảnh */
-export function input(body: unknown, comment: true): { text: string; imageUrl: string | null; listingId: null; parentId: string | null };
+export function input(body: unknown, comment: true): { text: string; imageUrl: string | null; parentId: string | null };
 export function input(body: unknown, comment = false) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AppError(422, 'INVALID_BODY', 'Invalid body');
   const b = body as Record<string, unknown>;
-  const keys = comment ? ['text', 'imageUrl', 'parentId'] : ['text', 'media', 'imageUrl', 'videoUrl', 'listingId'];
+  const keys = comment ? ['text', 'imageUrl', 'parentId'] : ['text', 'media', 'imageUrl', 'videoUrl'];
   if (Object.keys(b).some(k => !keys.includes(k))) throw new AppError(422, 'INVALID_FIELDS', 'Unexpected fields');
   if (comment) {
     const imageUrl = b.imageUrl == null ? null : image(b.imageUrl);
     const value = text(b);
     if (!value && !imageUrl) throw new AppError(422, 'EMPTY_POST', 'Text or image required');
-    return { text: value, imageUrl, listingId: null, parentId: b.parentId == null ? null : id(b.parentId) };
+    return { text: value, imageUrl, parentId: b.parentId == null ? null : id(b.parentId) };
   }
   const value = text(b);
   const items = media(b);
   if (!value && !items.length) throw new AppError(422, 'EMPTY_POST', 'Text, image or video required');
-  return { text: value, media: items, listingId: listing(b) };
+  return { text: value, media: items };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { listingBody, PNG } from './support/fixtures.js';
+import { decideListing, listingBody, PNG } from './support/fixtures.js';
 
 const { ctx } = useApi('listing-edit');
 
@@ -20,12 +20,8 @@ async function approvedListing(title: string) {
 /** Admin duyệt / từ chối mục [id] trong hàng chờ (tin mới hoặc bản sửa) */
 async function decide(id: string, decision: 'APPROVED' | 'REJECTED', reason?: string) {
   const { api, tokens } = ctx;
-  const pending = await api.get('/listings/admin/pending', { token: tokens.admin });
-  const item = pending.body.data.find((row: { id: string }) => row.id === id);
-  assert.ok(item, `không thấy ${id} trong hàng chờ`);
-  const res = await api.post(`/listings/admin/${id}/decision`, { token: tokens.admin, body: { decision, reason, updatedAt: item.updatedAt } });
+  const res = await decideListing(api, tokens.admin, id, decision === 'APPROVED' ? 'APPROVE' : 'REJECT', reason);
   assert.equal(res.status, 200, JSON.stringify(res.body));
-  return item;
 }
 
 test('edit approved listing: old version stays live until the edit is approved', async () => {
@@ -77,8 +73,7 @@ test('edit approved listing: old version stays live until the edit is approved',
   assert.equal((await api.get('/admin/listings?edit=REJECTED', { token: tokens.admin })).status, 400);
   assert.equal((await api.get('/admin/dashboard', { token: tokens.admin })).body.data.pendingEdits >= 1, true);
 
-  const queued = await decide(id, 'APPROVED');
-  assert.deepEqual([queued.edit, queued.title, queued.current.title], [true, 'Đèn bàn gỗ sồi', 'Đèn bàn gỗ cũ']);
+  await decide(id, 'APPROVED');
 
   const after = await prisma.listing.findUniqueOrThrow({ where: { id }, include: { revision: true, promotions: true } });
   assert.deepEqual([after.status, after.title, after.price.toString(), after.images], ['AVAILABLE', 'Đèn bàn gỗ sồi', '200000', [newImage]]);
@@ -94,16 +89,16 @@ test('rejected edit keeps the old version; owner can discard it', async () => {
   const { id } = await approvedListing('Quạt đứng Senko');
   const edited = await api.put(`/listings/${id}`, { token: tokens.buyer, body: listingBody('Quạt đứng Senko gần như mới') });
   assert.equal(edited.status, 200, JSON.stringify(edited.body));
-  const stale = await api.post(`/listings/admin/${id}/decision`, { token: tokens.admin,
-    body: { decision: 'REJECTED', reason: 'Ảnh không khớp', updatedAt: new Date(0).toISOString() } });
+  const stale = await api.post(`/admin/listings/${id}/decision`, { token: tokens.admin,
+    body: { action: 'REJECT', reason: 'Ảnh không khớp', updatedAt: new Date(0).toISOString() } });
   assert.equal(stale.status, 409);
 
   await decide(id, 'REJECTED', 'Tiêu đề phóng đại');
   const mine = await api.get(`/listings/mine/${id}`, { token: tokens.buyer });
   assert.deepEqual([mine.body.data.status, mine.body.data.title, mine.body.data.reviewReason], ['AVAILABLE', 'Quạt đứng Senko', null]);
   assert.deepEqual([mine.body.data.pendingEdit.status, mine.body.data.pendingEdit.reviewReason], ['REJECTED', 'Tiêu đề phóng đại']);
-  const queue = await api.get('/listings/admin/pending', { token: tokens.admin });
-  assert.ok(!queue.body.data.some((row: { id: string }) => row.id === id), 'bản sửa bị từ chối không còn trong hàng chờ');
+  const queue = await api.get('/admin/listings?edit=PENDING', { token: tokens.admin });
+  assert.ok(!queue.body.data.items.some((row: { id: string }) => row.id === id), 'bản sửa bị từ chối không còn trong hàng chờ');
 
   // Sửa lại thì chờ duyệt lần nữa
   const again = await api.put(`/listings/${id}`, { token: tokens.buyer, body: listingBody('Quạt đứng Senko 2024') });

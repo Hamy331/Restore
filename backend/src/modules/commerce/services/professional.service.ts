@@ -108,7 +108,7 @@ export async function expireLapsedPartner(tx: Db, userId: string, now: Date) {
 export async function subscribeProfessional(userId: string, months: number, termsVersion: string) {
   const result = await withQuotaTransaction(async (tx) => {
     const now = new Date();
-    const { config, state, amount, startsAt, endsAt } = await quote(tx, userId, months, now);
+    const { config, amount, startsAt, endsAt } = await quote(tx, userId, months, now);
     await expireLapsedPartner(tx, userId, now);
     await spendCredits(tx, { userId, amount, note: `Professional ${months} tháng` });
     const terms = { termsVersion, termsAcceptedAt: now };

@@ -896,12 +896,6 @@ abstract class AppLocalizations {
   /// **'No one here yet'**
   String get accFollowListEmpty;
 
-  /// No description provided for @accComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'This feature is under development'**
-  String get accComingSoon;
-
   /// No description provided for @accActivity.
   ///
   /// In en, this message translates to:
@@ -1027,6 +1021,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More options'**
   String get accMoreOptions;
+
+  /// No description provided for @accPagePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get accPagePrev;
+
+  /// No description provided for @accPageNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get accPageNext;
 
   /// No description provided for @email.
   ///
@@ -1645,12 +1651,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See more ›'**
   String get seeMore;
-
-  /// No description provided for @makeOffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Make offer'**
-  String get makeOffer;
 
   /// No description provided for @chooseCategoryTitle.
   ///
@@ -4801,12 +4801,6 @@ abstract class AppLocalizations {
   /// **'Display time'**
   String get displayDaysTitle;
 
-  /// No description provided for @displayDaysFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free · {days} days'**
-  String displayDaysFree(int days);
-
   /// No description provided for @displayDaysPlus.
   ///
   /// In en, this message translates to:
@@ -4854,12 +4848,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free'**
   String get displayDaysNoCharge;
-
-  /// No description provided for @displayDaysPayNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Points are held when you post, charged on approval and refunded if rejected.'**
-  String get displayDaysPayNote;
 
   /// No description provided for @displayDaysDone.
   ///
@@ -4938,12 +4926,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This listing isn\'t visible, so it can\'t be promoted. Show it again in Manage listings, then come back.'**
   String get promoNotPromotable;
-
-  /// No description provided for @promoBoostRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'At the top of the list until {date}'**
-  String promoBoostRunning(String date);
 
   /// No description provided for @promoBoostAgainAt.
   ///
@@ -8202,35 +8184,17 @@ abstract class AppLocalizations {
   /// **'Manage Professional'**
   String get professionalManage;
 
-  /// No description provided for @professionalPersonalAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'You are selling as an individual'**
-  String get professionalPersonalAccount;
-
   /// No description provided for @professionalPrepayTitle.
   ///
   /// In en, this message translates to:
   /// **'Go Professional'**
   String get professionalPrepayTitle;
 
-  /// No description provided for @professionalMonthlyPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'{price}/month'**
-  String professionalMonthlyPrice(String price);
-
   /// No description provided for @professionalMonthsLabel.
   ///
   /// In en, this message translates to:
   /// **'Prepaid months'**
   String get professionalMonthsLabel;
-
-  /// No description provided for @professionalMonthsRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose {min} to {max} months'**
-  String professionalMonthsRange(int min, int max);
 
   /// No description provided for @professionalStartsAt.
   ///
@@ -8273,12 +8237,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are now a Professional seller.'**
   String get professionalPaymentDone;
-
-  /// No description provided for @professionalBusinessSeparate.
-  ///
-  /// In en, this message translates to:
-  /// **'Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.'**
-  String get professionalBusinessSeparate;
 
   /// No description provided for @professionalQuoteRetry.
   ///
@@ -8736,42 +8694,6 @@ abstract class AppLocalizations {
   /// **'Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.'**
   String get professionalInvite;
 
-  /// No description provided for @professionalPrepayHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Active right after payment, no review needed. Renewing early adds the new period after the current one.'**
-  String get professionalPrepayHint;
-
-  /// No description provided for @professionalBenefitBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Store badge next to your name on listings and your profile'**
-  String get professionalBenefitBadge;
-
-  /// No description provided for @professionalBenefitCover.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover photo on your profile'**
-  String get professionalBenefitCover;
-
-  /// No description provided for @professionalBenefitFeeds.
-  ///
-  /// In en, this message translates to:
-  /// **'Post to Feeds'**
-  String get professionalBenefitFeeds;
-
-  /// No description provided for @professionalBenefitInsights.
-  ///
-  /// In en, this message translates to:
-  /// **'Sales Insights'**
-  String get professionalBenefitInsights;
-
-  /// No description provided for @professionalBenefitPartner.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to become a RoundStore Partner'**
-  String get professionalBenefitPartner;
-
   /// No description provided for @professionalContractTitle.
   ///
   /// In en, this message translates to:
@@ -8783,12 +8705,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in points and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.'**
   String get professionalContractTerms;
-
-  /// No description provided for @professionalAgree.
-  ///
-  /// In en, this message translates to:
-  /// **'I have read and agree to the Professional seller agreement'**
-  String get professionalAgree;
 
   /// No description provided for @professionalTermsRequired.
   ///
@@ -8928,30 +8844,6 @@ abstract class AppLocalizations {
   /// **'Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.'**
   String get partnerIntro;
 
-  /// No description provided for @partnerBenefitBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Partner\" badge on listings and your profile'**
-  String get partnerBenefitBadge;
-
-  /// No description provided for @partnerBenefitPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Your warranty and return policy shown on every listing'**
-  String get partnerBenefitPolicy;
-
-  /// No description provided for @partnerBenefitDirectory.
-  ///
-  /// In en, this message translates to:
-  /// **'Featured in RoundStore Partners'**
-  String get partnerBenefitDirectory;
-
-  /// No description provided for @partnerBenefitPosters.
-  ///
-  /// In en, this message translates to:
-  /// **'Book posters on the home banner'**
-  String get partnerBenefitPosters;
-
   /// No description provided for @partnerLoadError.
   ///
   /// In en, this message translates to:
@@ -8981,12 +8873,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Application not approved'**
   String get partnerStateRejected;
-
-  /// No description provided for @partnerStateExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Partner status expired'**
-  String get partnerStateExpired;
 
   /// No description provided for @partnerApprovedBody.
   ///
@@ -9023,18 +8909,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.'**
   String get partnerExpiredBody;
-
-  /// No description provided for @partnerNeedsProfessionalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Professional required'**
-  String get partnerNeedsProfessionalTitle;
-
-  /// No description provided for @partnerNeedsProfessionalBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Only active Professional sellers can apply to become RoundStore Partners.'**
-  String get partnerNeedsProfessionalBody;
 
   /// No description provided for @partnerApplicationTitle.
   ///
@@ -9179,12 +9053,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send application'**
   String get partnerSubmit;
-
-  /// No description provided for @partnerSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Application sent; RoundStore will review it within 1-2 business days.'**
-  String get partnerSubmitted;
 
   /// No description provided for @partnerErrProfessional.
   ///
@@ -10295,24 +10163,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Points'**
   String get footerCoins;
-
-  /// No description provided for @footerFollowUs.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow us'**
-  String get footerFollowUs;
-
-  /// No description provided for @footerGetApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Get the app'**
-  String get footerGetApp;
-
-  /// No description provided for @footerCopyright.
-  ///
-  /// In en, this message translates to:
-  /// **'© 2026 RoundStore. Buy, sell and swap pre-loved items.'**
-  String get footerCopyright;
 
   /// No description provided for @headerSearch.
   ///
@@ -11820,78 +11670,6 @@ abstract class AppLocalizations {
   /// **'No photos or videos yet.'**
   String get chatNoMedia;
 
-  /// No description provided for @supportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Help & FAQ'**
-  String get supportTitle;
-
-  /// No description provided for @supportSearchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search the help docs for an answer'**
-  String get supportSearchLabel;
-
-  /// No description provided for @supportSendRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Send a support request'**
-  String get supportSendRequest;
-
-  /// No description provided for @supportNewRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Support request'**
-  String get supportNewRequest;
-
-  /// No description provided for @supportAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get supportAdmin;
-
-  /// No description provided for @supportYou.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get supportYou;
-
-  /// No description provided for @supportSubjectLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Subject (5–160 characters)'**
-  String get supportSubjectLabel;
-
-  /// No description provided for @supportContentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get supportContentLabel;
-
-  /// No description provided for @supportSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get supportSend;
-
-  /// No description provided for @supportServerUnreachable.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t reach the server.'**
-  String get supportServerUnreachable;
-
-  /// No description provided for @supportLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load data. Sign in or try again.'**
-  String get supportLoadFailed;
-
-  /// No description provided for @supportEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No data yet.'**
-  String get supportEmpty;
-
   /// No description provided for @pwChangeTitle.
   ///
   /// In en, this message translates to:
@@ -12288,18 +12066,6 @@ abstract class AppLocalizations {
   /// **'Support replies and announcements'**
   String get notifCatSystemHint;
 
-  /// No description provided for @settingsOn.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get settingsOn;
-
-  /// No description provided for @settingsOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get settingsOff;
-
   /// No description provided for @accGroupAccount.
   ///
   /// In en, this message translates to:
@@ -12449,12 +12215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not pick the video. Please try again.'**
   String get feedVideoPickError;
-
-  /// No description provided for @feedVideoSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected video'**
-  String get feedVideoSelected;
 
   /// No description provided for @feedVideoLimits.
   ///

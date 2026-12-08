@@ -23,7 +23,6 @@ export const postInclude = (userId: string) => ({
       followers: { where: { followerId: userId }, select: { followerId: true } },
     },
   },
-  listing: { include: { owner: { select: { status: true } } } },
   likes: { where: { userId }, select: { userId: true } },
   _count: { select: { likes: true, comments: { where: available } } },
 }) satisfies Prisma.FeedPostInclude;
@@ -72,14 +71,11 @@ export const findPosts = (userId: string, limit: number, after: {createdAt: Date
 export const findPostDetail = (postId: string, userId: string) =>
   prisma.feedPost.findFirst({ where: { id: postId, ...available }, include: postInclude(userId) });
 
-export const findVisibleListing = (listingId: string) =>
-  prisma.listing.findFirst({ where: { id: listingId, status: 'AVAILABLE', owner: { status: 'ACTIVE' } } });
-
 /**
  * Đăng bài trong transaction, khoá theo người đăng để đếm số bài trong ngày đúng khi gửi đồng thời.
  * [check] chạy sau khi khoá (kiểm số bài trong ngày, video tải lên).
  */
-export const createPost = (data: { text: string; media: FeedMedia[]; listingId: string | null }, userId: string,
+export const createPost = (data: { text: string; media: FeedMedia[] }, userId: string,
   check: (tx: Prisma.TransactionClient) => Promise<void>) =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`feed-post:${userId}`}))`;

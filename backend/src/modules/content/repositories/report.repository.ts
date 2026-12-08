@@ -16,9 +16,6 @@ export const findOpenReport = (tx: Db, reporterId: string, targetType: ReportTar
 export const createReport = (tx: Db, data: { reporterId: string; targetType: ReportTarget; targetId: string; reason: string; evidence: string; reasonCode?: string; contactPhone?: string; contactEmail?: string }) =>
   tx.violationReport.create({ data });
 
-export const findMine = (reporterId: string, skip: number, take: number) =>
-  prisma.violationReport.findMany({ where: { reporterId }, skip, take, orderBy: { createdAt: 'desc' } });
-
 /* ---------- Quản trị ---------- */
 
 /** Báo cáo, mới trước, lọc trạng thái */

@@ -169,14 +169,6 @@ export const incrementViewCount = (id: string, skipCount: boolean, viewerId: str
 
 /* ---------- Duyệt tin ---------- */
 
-export const findPending = () =>
-  prisma.listing.findMany({ where: { status: 'PENDING' }, select: listingSelect, orderBy: { publishedAt: 'asc' }, take: 100 });
-
-/** Tin đã duyệt có bản sửa chờ duyệt, gửi sớm trước */
-export const findPendingRevisions = () =>
-  prisma.listing.findMany({ where: { revision: { status: 'PENDING' } }, select: ownerListingSelect,
-    orderBy: { revision: { submittedAt: 'asc' } }, take: 100 });
-
 /** Tin cần đọc khi admin ra quyết định */
 export const findForModeration = (tx: Db, id: string) =>
   tx.listing.findUnique({ where: { id }, select: { id: true, ownerId: true, status: true, images: true, updatedAt: true, categoryId: true, subcategoryId: true, condition: true, title: true,

@@ -106,7 +106,10 @@ class _TradePanelState extends State<TradePanel> {
       OfferAction.reject => (_l.offerRejectTitle(price), _l.offerReject),
       OfferAction.cancel => (_l.offerWithdrawTitle(price), _l.offerWithdraw),
     };
-    if (!await _confirm(title: title, action: label)) return;
+    final content = action == OfferAction.accept ? _l.offerAcceptBody : null;
+    if (!await _confirm(title: title, action: label, content: content)) {
+      return;
+    }
     await _run(() => _repository.respondToOffer(_contextId, offer.id, action));
   }
 

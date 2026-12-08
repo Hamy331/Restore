@@ -292,7 +292,6 @@ Ghi chú chi tiết (header, tham số, kết quả, mã lỗi) nằm ngay trên
 | Endpoint | Quyền (permission) | Mô tả | File |
 | -------- | ------------------ | ----- | ---- |
 | `GET /users/me` | `PROFILE_READ` | Hồ sơ người đang đăng nhập | `modules/users/users.route.ts` |
-| `GET /home/area?provinceCode=&latitude=&longitude=` | Công khai | Tên khu vực, mặc định `Toàn quốc` | `modules/home/home.route.ts` |
 | `GET /home/banners` | Công khai | Banner đang chạy `{ id, imageUrl, route }` | `modules/home/home.route.ts` |
 | `GET /home/admin/banners` | `BANNER_MANAGE` | Toàn bộ banner | `modules/home/home.route.ts` |
 | `POST /home/admin/banners` | `BANNER_MANAGE` | Tạo banner (ghi AdminAudit) | `modules/home/home.route.ts` |

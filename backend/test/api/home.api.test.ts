@@ -11,13 +11,8 @@ test('users: profile', async () => {
   expect('users/me bad token', await api.get('/users/me', { token: 'not-a-jwt' }));
 });
 
-test('home: area and banners', async () => {
-  const { api, tokens } = ctx;
-  expect('area default', await api.get('/home/area'));
-  expect('area by province', await api.get('/home/area?provinceCode=79'));
-  expect('area by gps', await api.get('/home/area?latitude=10.78&longitude=106.70', { token: tokens.buyer }));
-  expect('area unknown province', await api.get('/home/area?provinceCode=xx'));
-  expect('area half coordinates', await api.get('/home/area?latitude=10'));
+test('home: banners', async () => {
+  const { api } = ctx;
   expect('banners', await api.get('/home/banners'));
 });
 

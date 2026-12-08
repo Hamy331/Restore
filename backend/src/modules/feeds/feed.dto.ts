@@ -26,7 +26,7 @@ const withPoster = (item: FeedMedia) => {
 export function serialize(p: PostRow, userId: string) {
   const media = postMedia(p.media).map(withPoster);
   const first = (type: FeedMedia['type']) => media.find((item) => item.type === type)?.url ?? null;
-  return { id: p.id, text: p.text, media, imageUrl: first('IMAGE'), videoUrl: first('VIDEO'), createdAt: p.createdAt, author: toAuthor(p.author), isMine: p.authorId === userId, isFollowingAuthor: !!p.author.followers.length, likedByMe: !!p.likes.length, likeCount: p._count.likes, commentCount: p._count.comments, listing: p.listing?.status === 'AVAILABLE' && p.listing.owner.status === 'ACTIVE' ? { id: p.listing.id, title: p.listing.title, price: p.listing.price.toString(), imageUrl: p.listing.images[0] ?? null } : null };
+  return { id: p.id, text: p.text, media, imageUrl: first('IMAGE'), videoUrl: first('VIDEO'), createdAt: p.createdAt, author: toAuthor(p.author), isMine: p.authorId === userId, isFollowingAuthor: !!p.author.followers.length, likedByMe: !!p.likes.length, likeCount: p._count.likes, commentCount: p._count.comments };
 }
 export function slice<T extends { id: string; createdAt: Date }>(rows: T[], limit: number) {
   const items = rows.slice(0, limit), last = items.at(-1);

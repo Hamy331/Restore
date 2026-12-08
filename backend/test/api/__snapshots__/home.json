@@ -97,56 +97,6 @@
       "code": "INVALID_ACCESS_TOKEN"
     }
   },
-  "area default": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "code": null,
-        "name": "Toàn quốc"
-      }
-    }
-  },
-  "area by province": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "code": "79",
-        "name": "Thành phố Hồ Chí Minh",
-        "shortName": "Hồ Chí Minh"
-      }
-    }
-  },
-  "area by gps": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": {
-        "code": "79",
-        "name": "Thành phố Hồ Chí Minh",
-        "shortName": "Hồ Chí Minh"
-      }
-    }
-  },
-  "area unknown province": {
-    "status": 404,
-    "body": {
-      "success": false,
-      "error": "Không tìm thấy tỉnh/thành này.",
-      "code": "AREA_NOT_FOUND",
-      "field": "provinceCode"
-    }
-  },
-  "area half coordinates": {
-    "status": 400,
-    "body": {
-      "success": false,
-      "error": "Cần đủ latitude và longitude hợp lệ.",
-      "code": "INVALID_LOCATION",
-      "field": "location"
-    }
-  },
   "banners": {
     "status": 200,
     "body": {
