@@ -1187,11 +1187,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tin có thể đã bị gỡ hoặc kết nối mạng chưa ổn định. Vui lòng thử lại.';
 
   @override
-  String productViewCount(int count) {
-    return '$count lượt xem';
-  }
-
-  @override
   String get productUnavailableHint => 'Sản phẩm này hiện không thể đặt mua.';
 
   @override
@@ -4999,6 +4994,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String insPromotingValue(int boosts, int features) {
     return '$boosts Đẩy tin · $features Spotlight';
+  }
+
+  @override
+  String insSaveCount(int count) {
+    return '$count lượt lưu';
   }
 
   @override

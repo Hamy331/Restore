@@ -2270,12 +2270,6 @@ abstract class AppLocalizations {
   /// **'The listing may have been removed, or your connection is unstable. Please try again.'**
   String get productLoadErrorBody;
 
-  /// No description provided for @productViewCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} views'**
-  String productViewCount(int count);
-
   /// No description provided for @productUnavailableHint.
   ///
   /// In en, this message translates to:
@@ -8307,7 +8301,7 @@ abstract class AppLocalizations {
   /// No description provided for @insAbsoluteIncrease.
   ///
   /// In en, this message translates to:
-  /// **'Up {count, plural, =1{1 open} other{{count} opens}} from the previous period'**
+  /// **'Up {count} from the previous period'**
   String insAbsoluteIncrease(int count);
 
   /// No description provided for @insNotMeasured.
@@ -8459,6 +8453,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{boosts} Bump · {features} Spotlight'**
   String insPromotingValue(int boosts, int features);
+
+  /// No description provided for @insSaveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 save} other{{count} saves}}'**
+  String insSaveCount(int count);
 
   /// No description provided for @insOpenDay.
   ///

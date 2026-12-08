@@ -184,10 +184,12 @@ class _FixedInsights implements InsightsRepository {
 }
 
 void _englishPlurals() {
-  test('English open counts use the singular for one', () async {
+  test('English counts use the singular for one', () async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     expect(l.insOpenCount(1), '1 open');
     expect(l.insOpenCount(5), '5 opens');
-    expect(l.insAbsoluteIncrease(1), 'Up 1 open from the previous period');
+    expect(l.insAbsoluteIncrease(1), 'Up 1 from the previous period');
+    expect(l.insSaveCount(1), '1 save');
+    expect(l.insSaveCount(3), '3 saves');
   });
 }

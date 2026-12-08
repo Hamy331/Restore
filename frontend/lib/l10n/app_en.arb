@@ -581,14 +581,6 @@
   "homeBannerTooltip": "Promotion banner",
   "productLoadErrorTitle": "Couldn't load this listing",
   "productLoadErrorBody": "The listing may have been removed, or your connection is unstable. Please try again.",
-  "productViewCount": "{count} views",
-  "@productViewCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "productUnavailableHint": "This item can no longer be bought.",
   "listingStatusDraft": "Draft",
   "listingStatusPending": "Pending review",
@@ -2915,7 +2907,7 @@
       }
     }
   },
-  "insAbsoluteIncrease": "Up {count, plural, =1{1 open} other{{count} opens}} from the previous period",
+  "insAbsoluteIncrease": "Up {count} from the previous period",
   "@insAbsoluteIncrease": {
     "placeholders": {
       "count": {
@@ -2970,6 +2962,8 @@
   "insPromoting": "Promoting now",
   "insPromotingValue": "{boosts} Bump · {features} Spotlight",
   "@insPromotingValue": {"placeholders": {"boosts": {"type": "int"},"features": {"type": "int"}}},
+  "insSaveCount": "{count, plural, =1{1 save} other{{count} saves}}",
+  "@insSaveCount": {"placeholders": {"count": {"type": "int"}}},
   "insOpenDay": "{date}: {views, plural, =1{1 open} other{{views} opens}}",
   "@insOpenDay": {
     "placeholders": {
