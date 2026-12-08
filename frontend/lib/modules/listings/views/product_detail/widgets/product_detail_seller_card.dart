@@ -231,7 +231,7 @@ class _SellerState extends State<ProductDetailSellerCard> {
                           ),
                           const Icon(
                             Icons.star,
-                            color: AppColors.primary,
+                            color: AppColors.rating,
                             size: 16,
                           ),
                         ],

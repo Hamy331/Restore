@@ -23,7 +23,7 @@ class ListingSellerSummary extends StatelessWidget {
     // Chỉ hiện điểm / số đã bán khi có, không ghi "—" hay "0 đã bán"
     final stats = <Widget>[
       if (rating != null) ...[
-        const Icon(Icons.star_rounded, size: 14, color: AppColors.primary),
+        const Icon(Icons.star_rounded, size: 14, color: AppColors.rating),
         const SizedBox(width: 2),
         Text(
           NumberFormat(
