@@ -10,12 +10,11 @@ import {
   getAdminReportTarget,
   removeFeedPostForAdmin,
 } from '../../feeds/index.js';
-import type { AdminReportQuery, PageQuery, ReportInput, ResolveReportInput } from '../content.dto.js';
+import type { AdminReportQuery, ReportInput, ResolveReportInput } from '../content.dto.js';
 import { findReportableReview, getAdminReview, removeReviewForAdmin } from '../../chat/index.js';
 import {
   FEED_POST_REPORT_ACTIONS,
   LISTING_REPORT_ACTIONS,
-  PAGE_SIZE,
   REVIEW_REPORT_ACTIONS,
   USER_REPORT_ACTIONS,
 } from '../content.type.js';
@@ -48,9 +47,6 @@ export function create(reporterId: string, input: ReportInput) {
     return reportRepository.createReport(tx, { reporterId, ...applyReportReason(input, reason) });
   });
 }
-
-export const listMine = (reporterId: string, { page }: PageQuery) =>
-  reportRepository.findMine(reporterId, (page - 1) * PAGE_SIZE, PAGE_SIZE);
 
 /* ---------- Quản trị (/admin/reports) ---------- */
 

@@ -24,7 +24,7 @@ export const PERMISSION = {
   /** Ví Xu ReStore: /credits/wallet, /credits/transactions, /credits/topups */
   CREDIT_PURCHASE: 'credit:purchase',
 
-  /** Báo cáo vi phạm: POST /content/reports, GET /content/reports/mine */
+  /** Báo cáo vi phạm: POST /content/reports */
   REPORT_SUBMIT: 'report:submit',
   /** Gửi yêu cầu hỗ trợ: GET/POST /content/tickets, POST /content/tickets/:id/reply */
   SUPPORT_TICKET: 'support:ticket',

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { PERMISSION } from '../../../common/auth/permissions.js';
 import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
-import { pageOnlyQuery, reportBody } from '../content.validator.js';
+import { reportBody } from '../content.validator.js';
 import * as reportController from '../controllers/report.controller.js';
 
 /** Báo cáo vi phạm, gắn tại /api/v1/content */
@@ -23,13 +23,5 @@ reportRouter.get('/reports/reasons', submit, reportController.listReasons);
  * Trả về: ViolationReport
  */
 reportRouter.post('/reports', submit, validate({ body: reportBody }), reportController.create);
-
-/**
- * Báo cáo của tôi, mới trước, 20 mỗi trang
- *
- * Query params:
- *  - page?: number (mặc định 1)
- */
-reportRouter.get('/reports/mine', submit, validate({ query: pageOnlyQuery }), reportController.listMine);
 
 export default reportRouter;

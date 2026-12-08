@@ -41,7 +41,6 @@ test('content: reports and tickets', async () => {
   expect('report self', await api.post('/content/reports', { token: tokens.seller, body: { targetType: 'LISTING', targetId: 'listing-1', reason: 'Tin giả mạo', evidence: 'Ảnh lấy từ mạng.' } }));
   const report = expect('report listing', await api.post('/content/reports', { token: tokens.buyer, body: { targetType: 'LISTING', targetId: 'listing-1', reason: 'Tin giả mạo', evidence: 'Ảnh lấy từ mạng.' } }));
   expect('report duplicate', await api.post('/content/reports', { token: tokens.buyer, body: { targetType: 'LISTING', targetId: 'listing-1', reason: 'Tin giả mạo', evidence: 'Ảnh lấy từ mạng.' } }));
-  expect('reports mine', await api.get('/content/reports/mine', { token: tokens.buyer }));
   expect('admin reports', await api.get('/admin/reports?status=OPEN', { token: tokens.admin }));
   expect('admin report target', await api.get(`/admin/reports/${report.body.data.id}/target`, { token: tokens.admin }));
   expect('resolve report wrong action', await api.post(`/admin/reports/${report.body.data.id}/resolve`, { token: tokens.admin, body: { action: 'BAN', reason: 'Không phù hợp', updatedAt: report.body.data.updatedAt } }));
@@ -60,9 +59,6 @@ test('content: reports and tickets', async () => {
   const duplicate = await api.post('/content/reports', { token: tokens.buyer, body: structured });
   assert.equal(duplicate.status, 409);
   assert.equal(duplicate.body.code, 'REPORT_EXISTS');
-  const mine = await api.get('/content/reports/mine', { token: tokens.seller });
-  assert.equal(mine.status, 200);
-  assert.equal(mine.body.data.some((item: { id: string }) => item.id === submitted.body.data.id), false);
 
   const ticket = expect('create ticket', await api.post('/content/tickets', { token: tokens.buyer, body: { subject: 'Không đăng được tin', content: 'Ứng dụng báo lỗi khi đăng.' } }));
   expect('reply ticket', await api.post(`/content/tickets/${ticket.body.data.id}/reply`, { token: tokens.buyer, body: { content: 'Mình gửi thêm ảnh chụp.' } }));

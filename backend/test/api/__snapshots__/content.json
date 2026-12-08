@@ -214,30 +214,6 @@
       "code": "REPORT_EXISTS"
     }
   },
-  "reports mine": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "<uuid>",
-          "reporterId": "user-buyer",
-          "targetType": "LISTING",
-          "targetId": "listing-1",
-          "reason": "Tin giả mạo",
-          "evidence": "Ảnh lấy từ mạng.",
-          "reasonCode": null,
-          "contactPhone": null,
-          "contactEmail": null,
-          "status": "OPEN",
-          "decision": null,
-          "resolution": null,
-          "createdAt": "<date>",
-          "updatedAt": "<date>"
-        }
-      ]
-    }
-  },
   "admin reports": {
     "status": 200,
     "body": {
