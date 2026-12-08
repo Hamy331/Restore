@@ -1299,14 +1299,18 @@
   "creditAccountNo": "Account number",
   "creditAccountName": "Account name",
   "creditTransferContent": "Transfer note",
-  "creditQrExpires": "Code expires at {time}",
-  "@creditQrExpires": {
+  "creditQrCountdown": "Code expires in {time}",
+  "@creditQrCountdown": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
+  "creditQrExpired": "Code expired",
+  "creditQrExpiredNote": "This code has expired. Please don't transfer using it.",
+  "creditQrRenew": "Get a new code",
+  "creditQrReminder": "Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.",
   "creditWaitingTransfer": "Waiting for your transfer. Keep the transfer note as is so the points arrive automatically.",
   "creditVietQrUnavailable": "The receiving bank account isn't set up on the server yet.",
   "creditCopied": "Copied",

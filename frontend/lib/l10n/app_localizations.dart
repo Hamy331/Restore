@@ -4112,11 +4112,35 @@ abstract class AppLocalizations {
   /// **'Transfer note'**
   String get creditTransferContent;
 
-  /// No description provided for @creditQrExpires.
+  /// No description provided for @creditQrCountdown.
   ///
   /// In en, this message translates to:
-  /// **'Code expires at {time}'**
-  String creditQrExpires(String time);
+  /// **'Code expires in {time}'**
+  String creditQrCountdown(String time);
+
+  /// No description provided for @creditQrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired'**
+  String get creditQrExpired;
+
+  /// No description provided for @creditQrExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Please don\'t transfer using it.'**
+  String get creditQrExpiredNote;
+
+  /// No description provided for @creditQrRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get creditQrRenew;
+
+  /// No description provided for @creditQrReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.'**
+  String get creditQrReminder;
 
   /// No description provided for @creditWaitingTransfer.
   ///

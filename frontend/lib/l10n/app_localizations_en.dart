@@ -2341,9 +2341,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditTransferContent => 'Transfer note';
 
   @override
-  String creditQrExpires(String time) {
-    return 'Code expires at $time';
+  String creditQrCountdown(String time) {
+    return 'Code expires in $time';
   }
+
+  @override
+  String get creditQrExpired => 'Code expired';
+
+  @override
+  String get creditQrExpiredNote =>
+      'This code has expired. Please don\'t transfer using it.';
+
+  @override
+  String get creditQrRenew => 'Get a new code';
+
+  @override
+  String get creditQrReminder =>
+      'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.';
 
   @override
   String get creditWaitingTransfer =>

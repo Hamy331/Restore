@@ -167,12 +167,20 @@ class _PlansMobileViewState extends State<PlansMobileView> {
       return;
     }
     if (!mounted || cubit.isClosed) return;
-    final paid = orderId == null
+    final result = orderId == null
         ? true
-        : await context.push<bool>(CreditTopupView.location(orderId: orderId));
+        : await context.push<Object?>(
+            CreditTopupView.location(orderId: orderId),
+          );
     if (!mounted || cubit.isClosed) return;
+    // Mã hết hạn, người dùng bấm "Tạo mã mới": tạo đơn QR mới cho cùng gói, kỳ
+    // và tự gia hạn (giá tính lại lúc tạo)
+    if (result == CreditTopupView.renewResult) {
+      return _payByQr(cubit, package, periodMonths, autoRenew);
+    }
+    final paid = result == true;
     await cubit.load(showLoading: false);
-    if (paid == true && mounted && !cubit.isClosed) {
+    if (paid && mounted && !cubit.isClosed) {
       TSnackBarHelper.showSuccess(
         context,
         message: l10n.plansActivated(package.plan.label(l10n)),

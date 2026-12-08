@@ -2273,9 +2273,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditTransferContent => 'Nội dung';
 
   @override
-  String creditQrExpires(String time) {
-    return 'Mã hết hạn lúc $time';
+  String creditQrCountdown(String time) {
+    return 'Mã hết hạn sau $time';
   }
+
+  @override
+  String get creditQrExpired => 'Mã đã hết hạn';
+
+  @override
+  String get creditQrExpiredNote =>
+      'Mã đã hết hạn, vui lòng không chuyển khoản theo mã này.';
+
+  @override
+  String get creditQrRenew => 'Tạo mã mới';
+
+  @override
+  String get creditQrReminder =>
+      'Chuyển đúng số tiền và nội dung trước khi hết giờ. Nếu chuyển muộn, tiền được cộng thành xu trong ví.';
 
   @override
   String get creditWaitingTransfer =>

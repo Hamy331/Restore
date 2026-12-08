@@ -21,6 +21,11 @@ class CreditTopupView extends StatelessWidget {
 
   static const String path = '/credits/topup';
 
+  /// Kết quả trả về khi đóng trang đơn mở sẵn (trả gói) vì người dùng bấm
+  /// "Tạo mã mới" lúc mã hết hạn: trang gọi tạo lại đơn rồi mở lại trang này.
+  /// Còn lại trả true khi đã trả, false / null khi chưa.
+  static const String renewResult = 'renew';
+
   static String location({String? packageId, int? need, String? orderId}) {
     final query = {
       if (packageId != null) 'package': packageId,
