@@ -41,8 +41,8 @@ class FeedsDesktopView extends StatelessWidget {
               builder: (context, constraints) {
                 final width = constraints.crossAxisExtent;
                 final showLeft = width >= 680;
-                // Khung nội dung desktop rộng tối đa 1152 (1200 trừ lề 24 hai bên)
-                final showRight = width >= 1100;
+                // Khung nội dung desktop rộng tối đa 1072 (1120 trừ lề 24 hai bên)
+                final showRight = width >= 1060;
                 return SliverCrossAxisGroup(
                   slivers: [
                     if (showLeft) ...[

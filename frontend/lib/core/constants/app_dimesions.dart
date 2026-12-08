@@ -8,11 +8,11 @@ class AppDimesions {
   /// Dưới mốc này là điện thoại
   static const double mobileWidth = 600;
 
-  /// Từ mốc này dùng bố cục web desktop (header, footer, nội dung 1200px)
+  /// Từ mốc này dùng bố cục web desktop (header, footer, nội dung 1120px)
   static const double desktopWidth = 768;
 
   /// Bề rộng tối đa của nội dung trên desktop, hai bên để trống như Shopee
-  static const double desktopContentWidth = 1200;
+  static const double desktopContentWidth = 1120;
 
   /// Thiết bị Android hoặc iOS / iPadOS: app cài trên máy, hoặc bản web mở
   /// bằng trình duyệt trên điện thoại, máy tính bảng (Galaxy Tab, iPad).
