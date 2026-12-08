@@ -36,10 +36,24 @@ class ProfessionalStatusCard extends StatelessWidget {
       ProfessionalStatus.none => l.professionalInvite,
     };
     final color = expired ? AppColors.warning : AppColors.primaryDark;
+    // Desktop: một dòng, nút thao tác bên phải để không chiếm chỗ danh sách tin
+    final desktop = isDesktopLayout(context);
+    final action = TextButton.icon(
+      key: const ValueKey('professional-status-action'),
+      onPressed: onOpen,
+      icon: const Icon(AppIcons.chevronRight, size: 16),
+      label: Text(switch (status) {
+        ProfessionalStatus.active => l.professionalManage,
+        ProfessionalStatus.expired => l.professionalRenew,
+        ProfessionalStatus.none => l.professionalActivate,
+      }),
+    );
     return Container(
       key: const ValueKey('professional-status-card'),
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      padding: desktop
+          ? const EdgeInsets.fromLTRB(14, 8, 8, 8)
+          : const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: expired ? AppColors.warningBg : AppColors.primarySoft,
         borderRadius: isDesktopLayout(context)
@@ -48,7 +62,9 @@ class ProfessionalStatusCard extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: desktop
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Icon(AppIcons.pro, size: 20, color: color),
           const SizedBox(width: 10),
@@ -73,20 +89,11 @@ class ProfessionalStatusCard extends StatelessWidget {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  key: const ValueKey('professional-status-action'),
-                  onPressed: onOpen,
-                  icon: const Icon(AppIcons.chevronRight, size: 16),
-                  label: Text(switch (status) {
-                    ProfessionalStatus.active => l.professionalManage,
-                    ProfessionalStatus.expired => l.professionalRenew,
-                    ProfessionalStatus.none => l.professionalActivate,
-                  }),
-                ),
+                if (!desktop) ...[const SizedBox(height: 8), action],
               ],
             ),
           ),
+          if (desktop) ...[const SizedBox(width: 12), action],
         ],
       ),
     );

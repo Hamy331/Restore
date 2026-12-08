@@ -41,187 +41,195 @@ class MyAccountHeader extends StatelessWidget {
         : fullName;
     final desktop = isDesktopLayout(context);
     final rated = (profile?.ratingCount ?? 0) > 0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final identity = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            GestureDetector(
-              key: const ValueKey('account-view-profile'),
-              onTap: onViewProfile,
-              child: SizedBox(
-                width: _avatarRadius * 2 + 6,
-                height: _avatarRadius * 2 + 14,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.topCenter,
-                  children: [
-                    ProfileAvatar(
-                      radius: _avatarRadius,
-                      url: profile?.avatarUrl,
-                      initials: ProfileHeader.initials(name),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xe6222222),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          l.productSellerProfile,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontFamily: profileFontFamily,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+        GestureDetector(
+          key: const ValueKey('account-view-profile'),
+          onTap: onViewProfile,
+          child: SizedBox(
+            width: _avatarRadius * 2 + 6,
+            height: _avatarRadius * 2 + 14,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                ProfileAvatar(
+                  radius: _avatarRadius,
+                  url: profile?.avatarUrl,
+                  initials: ProfileHeader.initials(name),
                 ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: profileFontFamily,
-                          fontSize: desktop ? 18 : 20,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
+                Positioned(
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xe6222222),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      l.productSellerProfile,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontFamily: profileFontFamily,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
-                      if (profile != null &&
-                          (profile.isProfessional || profile.isPartner))
-                        SellerBadge(
-                          isProfessional: profile.isProfessional,
-                          isPartner: profile.isPartner,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: profileFontFamily,
+                      fontSize: desktop ? 18 : 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (profile != null &&
+                      (profile.isProfessional || profile.isPartner))
+                    SellerBadge(
+                      isProfessional: profile.isProfessional,
+                      isPartner: profile.isPartner,
+                    ),
+                ],
+              ),
+              if (profile != null) ...[
+                if (profile.username.isNotEmpty || profile.isPartner) ...[
+                  const SizedBox(height: 2),
+                  // Dòng 2: chip Đối tác rồi đến @tên người dùng
+                  Row(
+                    children: [
+                      if (profile.isPartner) ...[
+                        const ListingPartnerBadge(
+                          key: ValueKey('partner-badge'),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      if (profile.username.isNotEmpty)
+                        Flexible(
+                          child: Text(
+                            '@${profile.username}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: profileFontFamily,
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         ),
                     ],
                   ),
-                  if (profile != null) ...[
-                    if (profile.username.isNotEmpty || profile.isPartner) ...[
-                      const SizedBox(height: 2),
-                      // Dòng 2: chip Đối tác rồi đến @tên người dùng
-                      Row(
-                        children: [
-                          if (profile.isPartner) ...[
-                            const ListingPartnerBadge(
-                              key: ValueKey('partner-badge'),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          if (profile.username.isNotEmpty)
-                            Flexible(
-                              child: Text(
-                                '@${profile.username}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: profileFontFamily,
-                                  fontSize: 14,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                        ],
+                ],
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: onRatingTap,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        AppIcons.star,
+                        size: 16,
+                        color: rated
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: onRatingTap,
-                      borderRadius: BorderRadius.circular(6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            AppIcons.star,
-                            size: 16,
-                            color: rated
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              rated
-                                  ? l.accRating(
-                                      profile.ratingAverage.toStringAsFixed(1),
-                                      profile.ratingCount,
-                                    )
-                                  : l.accNoRating,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: profileFontFamily,
-                                fontSize: 14,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                          const Icon(
-                            AppIcons.chevronRight,
-                            size: 14,
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          rated
+                              ? l.accRating(
+                                  profile.ratingAverage.toStringAsFixed(1),
+                                  profile.ratingCount,
+                                )
+                              : l.accNoRating,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: profileFontFamily,
+                            fontSize: 14,
                             color: AppColors.textSecondary,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: desktop
-                ? desktopContentRadius
-                : BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: ProfileStat(
-                  value: '${profile?.followingCount ?? 0}',
-                  label: l.accFollowing,
-                  onTap: onFollowingTap,
+                      const Icon(
+                        AppIcons.chevronRight,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: ProfileStat(
-                  value: '${profile?.followerCount ?? 0}',
-                  label: l.accFollowers,
-                  onTap: onFollowersTap,
-                ),
-              ),
-              Expanded(child: extraStat),
+              ],
             ],
           ),
         ),
       ],
+    );
+    final stats = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.border),
+        borderRadius: desktop
+            ? desktopContentRadius
+            : BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: ProfileStat(
+              value: '${profile?.followingCount ?? 0}',
+              label: l.accFollowing,
+              onTap: onFollowingTap,
+            ),
+          ),
+          Expanded(
+            child: ProfileStat(
+              value: '${profile?.followerCount ?? 0}',
+              label: l.accFollowers,
+              onTap: onFollowersTap,
+            ),
+          ),
+          Expanded(child: extraStat),
+        ],
+      ),
+    );
+    // Desktop: số liệu nằm cùng hàng với avatar để danh sách tin hiện cao hơn
+    if (desktop) {
+      return Row(
+        children: [
+          Expanded(child: identity),
+          const SizedBox(width: 24),
+          SizedBox(width: 420, child: stats),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [identity, const SizedBox(height: 18), stats],
     );
   }
 }
