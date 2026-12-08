@@ -304,6 +304,14 @@ class _LiveChatConversationMobileViewState
                     product: product,
                     agreedPrice: trade!.agreement?.price,
                     agreedPanel: agreed ? agreedPanel(embedded: true) : null,
+                    // Mua / Trả giá nằm sẵn trên thẻ tin ghim, không chen vào
+                    // giữa các tin nhắn
+                    actionLabel: canTrade && !agreed && trade.canOffer
+                        ? (trade.fixedPrice
+                              ? _l.productBuy
+                              : _l.productMakeOffer)
+                        : null,
+                    onAction: _openingOffer ? null : () => _makeOffer(product),
                   ),
                 if (agreed && trade.product == null) agreedPanel(),
                 if (state.loading)
@@ -349,7 +357,8 @@ class _LiveChatConversationMobileViewState
   }
 
   /// Danh sách tin, mới nhất ở dưới cùng (ListView đảo ngược). Hàng đầu tiên
-  /// có thể là thẻ trả giá; hàng cuối là nút Xem tin cũ hơn.
+  /// có thể là trạng thái đề nghị chưa có tin riêng; hàng cuối là nút Xem tin
+  /// cũ hơn. Nút Mua / Trả giá nằm trên thẻ tin ghim ở đầu hội thoại.
   Widget _messageList(ConversationState state) {
     final chat = state.conversation;
     final trade = chat?.trade;
@@ -364,7 +373,8 @@ class _LiveChatConversationMobileViewState
     final showTradeRow =
         canTrade &&
         trade.agreement == null &&
-        ((!hasOfferRow && trade.offer != null) || trade.canOffer);
+        !hasOfferRow &&
+        trade.offer != null;
     final extraRows = showTradeRow ? 1 : 0;
     Widget tradePanel({bool offerContentShown = false}) => TradePanel(
       key: ValueKey('trade-${trade!.contextId}-${trade.offer?.id}'),
@@ -394,12 +404,7 @@ class _LiveChatConversationMobileViewState
           if (showTradeRow && offset == 0) {
             return _InlineTradeRow(
               key: const ValueKey('inline-trade'),
-              panel: hasOfferRow ? null : tradePanel(),
-              showOfferButton: trade.canOffer && trade.product != null,
-              fixedPrice: trade.fixedPrice,
-              onMakeOffer: _openingOffer
-                  ? null
-                  : () => _makeOffer(trade.product!),
+              panel: tradePanel(),
             );
           }
           final messageOffset = offset - extraRows;
@@ -532,17 +537,24 @@ class _PersonHeader extends StatelessWidget {
   );
 }
 
-/// Thẻ sản phẩm đang trao đổi ở đầu hội thoại; đã chốt giá thì kèm giá chốt
-/// và thao tác đánh giá
+/// Thẻ sản phẩm đang trao đổi ở đầu hội thoại: nút nhỏ Mua (giá cố định) hoặc
+/// Trả giá khi người mua còn đề nghị được; đã chốt giá thì kèm giá chốt và
+/// thao tác đánh giá
 class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.product,
     this.agreedPrice,
     this.agreedPanel,
+    this.actionLabel,
+    this.onAction,
   });
   final ChatProduct product;
   final num? agreedPrice;
   final Widget? agreedPanel;
+
+  /// Nhãn nút Mua / Trả giá; null thì không có nút
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -567,13 +579,41 @@ class _ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ChatProductPreview(
-            product: product,
-            priceLabel: price == null
-                ? null
-                : '${l.offerAcceptedStatus} · ${CurrencyFormatter.formatVnd(price, locale: Localizations.localeOf(context).toLanguageTag())}',
-            priceColor: price == null ? null : AppColors.success,
-            onTap: () => context.push(ProductDetailView.location(product.id)),
+          Row(
+            children: [
+              Expanded(
+                child: ChatProductPreview(
+                  product: product,
+                  priceLabel: price == null
+                      ? null
+                      : '${l.offerAcceptedStatus} · ${CurrencyFormatter.formatVnd(price, locale: Localizations.localeOf(context).toLanguageTag())}',
+                  priceColor: price == null ? null : AppColors.success,
+                  onTap: () =>
+                      context.push(ProductDetailView.location(product.id)),
+                ),
+              ),
+              if (actionLabel case final label?) ...[
+                const SizedBox(width: 10),
+                // Đánh giá chỉ mở sau khi người bán chấp nhận đề nghị
+                Tooltip(
+                  message: l.reviewNeedsDealHint,
+                  child: FilledButton(
+                    key: const ValueKey('chat-product-action'),
+                    onPressed: onAction,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: Text(label),
+                  ),
+                ),
+              ],
+            ],
           ),
           if (agreedPanel case final panel?) ...[
             const SizedBox(height: 8),
@@ -585,20 +625,10 @@ class _ProductCard extends StatelessWidget {
   }
 }
 
-/// Thẻ trả giá ở cuối hội thoại: trạng thái đề nghị chưa có tin riêng và nút
-/// Trả giá
+/// Trạng thái đề nghị chưa có tin riêng (VD vừa huỷ), ở cuối hội thoại
 class _InlineTradeRow extends StatelessWidget {
-  const _InlineTradeRow({
-    super.key,
-    required this.panel,
-    required this.showOfferButton,
-    required this.fixedPrice,
-    required this.onMakeOffer,
-  });
-  final Widget? panel;
-  final bool showOfferButton;
-  final bool fixedPrice;
-  final VoidCallback? onMakeOffer;
+  const _InlineTradeRow({super.key, required this.panel});
+  final Widget panel;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -611,28 +641,7 @@ class _InlineTradeRow extends StatelessWidget {
         color: AppColors.actionSoft,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?panel,
-          if (showOfferButton) ...[
-            FilledButton(
-              onPressed: onMakeOffer,
-              child: Text(
-                fixedPrice
-                    ? AppLocalizations.of(context)!.productBuy
-                    : AppLocalizations.of(context)!.productOfferTitle,
-              ),
-            ),
-            // Đánh giá chỉ mở sau khi người bán chấp nhận đề nghị
-            const SizedBox(height: 6),
-            Text(
-              AppLocalizations.of(context)!.reviewNeedsDealHint,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ],
-      ),
+      child: panel,
     ),
   );
 }
