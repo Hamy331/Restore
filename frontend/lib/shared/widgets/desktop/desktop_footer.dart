@@ -91,7 +91,7 @@ class DesktopFooter extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
-          top: BorderSide(color: AppHeaderPalette.desktopBar, width: 3),
+          top: BorderSide(color: AppHeaderPalette.desktopBar, width: 1),
         ),
       ),
       child: Center(
