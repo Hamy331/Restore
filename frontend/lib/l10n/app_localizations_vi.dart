@@ -4953,6 +4953,55 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insAskShop => 'Hỏi về hoạt động bán hàng';
 
   @override
+  String get insTabOverview => 'Tổng quan';
+
+  @override
+  String get insTabListings => 'Tin đăng';
+
+  @override
+  String get insTabBuyers => 'Người mua';
+
+  @override
+  String get insSaves => 'Lượt lưu';
+
+  @override
+  String get insChats => 'Cuộc chat mới';
+
+  @override
+  String insExpiringSoon(int count) {
+    return '$count tin hết hạn trong 7 ngày tới';
+  }
+
+  @override
+  String get insExpiringHint => 'Gia hạn hoặc đẩy tin để giữ lượt xem.';
+
+  @override
+  String get insPromote => 'Đẩy tin';
+
+  @override
+  String get insListingStatus => 'Tình trạng tin';
+
+  @override
+  String get insStatusActive => 'Đang hiển thị';
+
+  @override
+  String get insStatusPending => 'Chờ duyệt';
+
+  @override
+  String get insStatusHidden => 'Đã ẩn';
+
+  @override
+  String get insStatusSold => 'Đã bán';
+
+  @override
+  String get insPromoting => 'Đang quảng bá';
+
+  @override
+  String insPromotingValue(int boosts, int features) {
+    return '$boosts Đẩy tin · $features Spotlight';
+  }
+
+  @override
   String insOpenDay(String date, int views) {
     return '$date: $views lượt mở';
   }

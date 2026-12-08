@@ -46,20 +46,32 @@ void main() {
       expect(find.text('Thống kê'), findsOneWidget);
       expect(find.byKey(const ValueKey('ins-kpi-views')), findsOneWidget);
       expect(find.textContaining('Tăng'), findsWidgets);
+      expect(find.byKey(const ValueKey('ins-kpi-saves')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-kpi-chats')), findsOneWidget);
       expect(find.byKey(const ValueKey('ins-bar-6')), findsOneWidget);
       expect(find.byKey(const ValueKey('ins-bar-7')), findsNothing);
-      expect(find.byKey(const ValueKey('ins-top-l1')), findsOneWidget);
       expect(find.byKey(const ValueKey('ins-period')), findsOneWidget);
-      expect(find.text('Đang tăng'), findsOneWidget);
-      expect(find.byKey(const ValueKey('ins-feed-p1')), findsOneWidget);
+      // Tổng quan: tin sắp hết hạn và tình trạng tin
+      expect(find.text('1 tin hết hạn trong 7 ngày tới'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-status')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-top-l1')), findsNothing);
 
       expect(find.text('Chạm vào cột để xem từng ngày'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('ins-bar-0')));
       await tester.pump();
       expect(find.textContaining('lượt mở'), findsWidgets);
       expect(find.text('Chạm vào cột để xem từng ngày'), findsNothing);
-
       expect(find.text('30 ngày'), findsNothing);
+
+      await tester.tap(find.text('Tin đăng'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ins-top-l1')), findsOneWidget);
+
+      await tester.tap(find.text('Người mua'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đang tăng'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-feed-p1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ins-ask-shop')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -100,8 +112,13 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Đang tăng'), findsNothing);
       expect(find.text('Tăng 12 lượt so với kỳ trước'), findsOneWidget);
+      // Không có tin sắp hết hạn thì không hiện cảnh báo
+      expect(find.byKey(const ValueKey('ins-expiring')), findsNothing);
+      await tester.tap(find.text('Người mua'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ghế'), findsOneWidget);
+      expect(find.text('Đang tăng'), findsNothing);
       expect(find.textContaining('Chưa đo đủ'), findsWidgets);
     },
   );

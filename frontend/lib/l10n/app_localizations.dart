@@ -8370,6 +8370,96 @@ abstract class AppLocalizations {
   /// **'Ask about my sales'**
   String get insAskShop;
 
+  /// No description provided for @insTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get insTabOverview;
+
+  /// No description provided for @insTabListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listings'**
+  String get insTabListings;
+
+  /// No description provided for @insTabBuyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers'**
+  String get insTabBuyers;
+
+  /// No description provided for @insSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves'**
+  String get insSaves;
+
+  /// No description provided for @insChats.
+  ///
+  /// In en, this message translates to:
+  /// **'New chats'**
+  String get insChats;
+
+  /// No description provided for @insExpiringSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 listing expires} other{{count} listings expire}} in the next 7 days'**
+  String insExpiringSoon(int count);
+
+  /// No description provided for @insExpiringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew or boost them to keep getting views.'**
+  String get insExpiringHint;
+
+  /// No description provided for @insPromote.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost'**
+  String get insPromote;
+
+  /// No description provided for @insListingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing status'**
+  String get insListingStatus;
+
+  /// No description provided for @insStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get insStatusActive;
+
+  /// No description provided for @insStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get insStatusPending;
+
+  /// No description provided for @insStatusHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get insStatusHidden;
+
+  /// No description provided for @insStatusSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get insStatusSold;
+
+  /// No description provided for @insPromoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Promoting now'**
+  String get insPromoting;
+
+  /// No description provided for @insPromotingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{boosts} Bump · {features} Spotlight'**
+  String insPromotingValue(int boosts, int features);
+
   /// No description provided for @insOpenDay.
   ///
   /// In en, this message translates to:

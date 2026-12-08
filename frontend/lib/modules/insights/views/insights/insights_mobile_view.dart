@@ -12,6 +12,7 @@ import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
 import '../../../professional/views/professional/professional_view.dart';
 import '../../../listings/views/product_detail/product_detail_view.dart';
 import '../../../feeds/views/feeds/feeds_view.dart';
+import '../../../boost/views/promotion_hub/promotion_hub_view.dart';
 import '../../bloc/insights_cubit.dart';
 import '../../models/seller_insights.dart';
 import 'widgets/insight_card.dart';
@@ -50,15 +51,11 @@ class InsightsMobileView extends StatelessWidget {
             }
             return const Center(child: AppLoadingIndicator());
           }
-          return AppPullToRefresh(
-            onRefresh: cubit.refresh,
-            child: ListView(
-              key: const ValueKey('insights-list'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: data.professional
-                  ? _professional(context, state, data)
-                  : _personal(context, data),
-            ),
+          if (data.professional) return _professional(context, state, data);
+          return _list(
+            context,
+            const ValueKey('insights-list'),
+            _personal(context, data),
           );
         },
       ),
@@ -104,7 +101,76 @@ class InsightsMobileView extends StatelessWidget {
     ];
   }
 
-  List<Widget> _professional(
+  /// Một tab: danh sách cuộn, kéo xuống để làm mới
+  Widget _list(BuildContext context, Key key, List<Widget> children) =>
+      AppPullToRefresh(
+        onRefresh: context.read<InsightsCubit>().refresh,
+        child: ListView(
+          key: key,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          children: children,
+        ),
+      );
+
+  /// Tài khoản chuyên nghiệp: 3 tab Tổng quan · Tin đăng · Người mua, mỗi tab
+  /// gần vừa một màn hình điện thoại
+  Widget _professional(
+    BuildContext context,
+    InsightsState state,
+    SellerInsights data,
+  ) {
+    final l = AppLocalizations.of(context)!;
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        children: [
+          Material(
+            color: AppColors.surface,
+            child: TabBar(
+              key: const ValueKey('ins-tabs'),
+              labelColor: AppColors.textPrimary,
+              unselectedLabelColor: AppColors.textSecondary,
+              labelStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+              indicatorColor: AppColors.primary,
+              indicatorWeight: 3,
+              dividerColor: AppColors.border,
+              tabs: [
+                Tab(text: l.insTabOverview),
+                Tab(text: l.insTabListings),
+                Tab(text: l.insTabBuyers),
+              ],
+            ),
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _list(
+                  context,
+                  const ValueKey('insights-overview'),
+                  _overview(context, state, data),
+                ),
+                _list(
+                  context,
+                  const ValueKey('insights-listings'),
+                  _listings(context, data),
+                ),
+                _list(
+                  context,
+                  const ValueKey('insights-buyers'),
+                  _buyers(context, data),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _overview(
     BuildContext context,
     InsightsState state,
     SellerInsights data,
@@ -113,6 +179,26 @@ class InsightsMobileView extends StatelessWidget {
     final cubit = context.read<InsightsCubit>();
     String date(DateTime? d) =>
         d == null ? '—' : DateFormat('dd/MM/yyyy').format(d);
+    final views = InsightKpiTile(
+      key: const ValueKey('ins-kpi-views'),
+      icon: AppIcons.visible,
+      label: l.insViews,
+      metric: data.views,
+      comparisonAvailable: data.viewsComparisonAvailable,
+    );
+    final saves = InsightKpiTile(
+      key: const ValueKey('ins-kpi-saves'),
+      icon: AppIcons.favorite,
+      label: l.insSaves,
+      metric: data.saves,
+    );
+    final chats = InsightKpiTile(
+      key: const ValueKey('ins-kpi-chats'),
+      icon: AppIcons.chat,
+      label: l.insChats,
+      metric: data.chats,
+    );
+    const gap = SizedBox(width: 12);
     return [
       Text(
         l.insPeriod(date(data.periodStart), date(data.periodEnd)),
@@ -122,15 +208,44 @@ class InsightsMobileView extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         l.insPreviousPeriod(date(data.previousStart), date(data.previousEnd)),
+        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
       ),
       const SizedBox(height: 14),
-      InsightKpiTile(
-        key: const ValueKey('ins-kpi-views'),
-        icon: AppIcons.visible,
-        label: l.insViews,
-        metric: data.views,
-        comparisonAvailable: data.viewsComparisonAvailable,
-      ),
+      // Desktop: 3 ô một hàng; điện thoại: lượt xem chiếm cả hàng
+      if (isDesktopLayout(context))
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: views),
+              gap,
+              Expanded(child: saves),
+              gap,
+              Expanded(child: chats),
+            ],
+          ),
+        )
+      else ...[
+        views,
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: saves),
+              gap,
+              Expanded(child: chats),
+            ],
+          ),
+        ),
+      ],
+      if (data.expiringSoon > 0) ...[
+        const SizedBox(height: 14),
+        _ExpiringNotice(
+          count: data.expiringSoon,
+          onPromote: () => _push(context, PromotionHubView.path),
+        ),
+      ],
       const SizedBox(height: 14),
       InsightCard(
         title: l.insChartTitle,
@@ -144,6 +259,57 @@ class InsightsMobileView extends StatelessWidget {
       ),
       const SizedBox(height: 14),
       InsightCard(
+        key: const ValueKey('ins-status'),
+        title: l.insListingStatus,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                for (final (value, label) in [
+                  (data.active, l.insStatusActive),
+                  (data.pending, l.insStatusPending),
+                  (data.hidden, l.insStatusHidden),
+                  (data.sold, l.insStatusSold),
+                ]) ...[
+                  if (label != l.insStatusActive) const SizedBox(width: 8),
+                  Expanded(
+                    child: _StatusCell(value: value, label: label),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.insPromoting,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                Text(
+                  l.insPromotingValue(data.boosts, data.features),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _listings(BuildContext context, SellerInsights data) {
+    final l = AppLocalizations.of(context)!;
+    return [
+      InsightCard(
         title: l.insTopTitle,
         child: InsightTopListings(
           items: data.top,
@@ -151,7 +317,12 @@ class InsightsMobileView extends StatelessWidget {
           onOpen: (item) => _push(context, ProductDetailView.location(item.id)),
         ),
       ),
-      const SizedBox(height: 14),
+    ];
+  }
+
+  List<Widget> _buyers(BuildContext context, SellerInsights data) {
+    final l = AppLocalizations.of(context)!;
+    return [
       InsightCard(
         title: l.insSearchTrends,
         child: Column(
@@ -216,4 +387,97 @@ class InsightsMobileView extends StatelessWidget {
       ),
     ];
   }
+}
+
+/// Báo tin sắp hết hạn, kèm lối tắt sang trang Đẩy tin
+class _ExpiringNotice extends StatelessWidget {
+  const _ExpiringNotice({required this.count, required this.onPromote});
+
+  final int count;
+  final VoidCallback onPromote;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Container(
+      key: const ValueKey('ins-expiring'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.warningBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(AppIcons.clock, size: 22, color: AppColors.warning),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.insExpiringSoon(count),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.warning,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l.insExpiringHint,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton(
+            key: const ValueKey('ins-promote'),
+            onPressed: onPromote,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.actionPrimary,
+              minimumSize: const Size(0, 40),
+            ),
+            child: Text(l.insPromote),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một ô số tin theo trạng thái
+class _StatusCell extends StatelessWidget {
+  const _StatusCell({required this.value, required this.label});
+
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+    decoration: BoxDecoration(
+      color: AppColors.primarySoft,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      children: [
+        Text(
+          '$value',
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
+      ],
+    ),
+  );
 }

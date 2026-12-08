@@ -5090,6 +5090,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insAskShop => 'Ask about my sales';
 
   @override
+  String get insTabOverview => 'Overview';
+
+  @override
+  String get insTabListings => 'Listings';
+
+  @override
+  String get insTabBuyers => 'Buyers';
+
+  @override
+  String get insSaves => 'Saves';
+
+  @override
+  String get insChats => 'New chats';
+
+  @override
+  String insExpiringSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings expire',
+      one: '1 listing expires',
+    );
+    return '$_temp0 in the next 7 days';
+  }
+
+  @override
+  String get insExpiringHint => 'Renew or boost them to keep getting views.';
+
+  @override
+  String get insPromote => 'Boost';
+
+  @override
+  String get insListingStatus => 'Listing status';
+
+  @override
+  String get insStatusActive => 'Active';
+
+  @override
+  String get insStatusPending => 'Pending';
+
+  @override
+  String get insStatusHidden => 'Hidden';
+
+  @override
+  String get insStatusSold => 'Sold';
+
+  @override
+  String get insPromoting => 'Promoting now';
+
+  @override
+  String insPromotingValue(int boosts, int features) {
+    return '$boosts Bump · $features Spotlight';
+  }
+
+  @override
   String insOpenDay(String date, int views) {
     String _temp0 = intl.Intl.pluralLogic(
       views,
