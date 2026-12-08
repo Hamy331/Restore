@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
@@ -16,24 +15,18 @@ import 'conversation_tabs.dart';
 import 'online_dot.dart';
 
 /// Danh sách hội thoại cho web desktop (cửa sổ chat nổi và trang Tin nhắn):
-/// RoundStore AI ghim ở đầu, sau đó là các cuộc trò chuyện với người bán/mua.
+/// các cuộc trò chuyện với người bán/mua (RoundStore AI có cửa sổ riêng).
 /// Đọc [ConversationsCubit] từ cây widget.
 class DesktopConversationList extends StatefulWidget {
   const DesktopConversationList({
     super.key,
     required this.onSelect,
-    this.onAssistant,
     this.selectedId,
-    this.assistantSelected = false,
     this.compact = false,
   });
 
   final ValueChanged<ChatConversation> onSelect;
-
-  /// Mở RoundStore AI (dòng ghim đầu danh sách); null khi admin tắt trợ lý
-  final VoidCallback? onAssistant;
   final String? selectedId;
-  final bool assistantSelected;
 
   /// Cửa sổ nổi: chữ và ảnh nhỏ hơn
   final bool compact;
@@ -116,12 +109,6 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
               return ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  if (widget.onAssistant case final onAssistant?)
-                    _AssistantTile(
-                      selected: widget.assistantSelected,
-                      compact: compact,
-                      onTap: onAssistant,
-                    ),
                   if (state.loading)
                     const Padding(
                       padding: EdgeInsets.all(28),
@@ -157,124 +144,6 @@ class _DesktopConversationListState extends State<DesktopConversationList> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _AssistantTile extends StatelessWidget {
-  const _AssistantTile({
-    required this.selected,
-    required this.compact,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final bool compact;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final size = compact ? 38.0 : 46.0;
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          // Màu trơn: xanh nhạt theo logo, đậm hơn khi đang chọn
-          color: selected ? const Color(0xFFDDE4F7) : const Color(0xFFEEF2FC),
-          border: Border(
-            left: BorderSide(
-              color: selected
-                  ? AppHeaderPalette.desktopBar
-                  : Colors.transparent,
-              width: 3,
-            ),
-            bottom: const BorderSide(color: Color(0xFFF0F1F3)),
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 10 : 14,
-              vertical: compact ? 9 : 12,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: size,
-                  height: size,
-                  padding: EdgeInsets.all(size * 0.16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFC9D3F0)),
-                  ),
-                  child: Image.asset(AppImages.uiIcons.ai),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          // Cột hẹp: tên cắt bớt, nhãn AI vẫn nằm trong khung
-                          Flexible(
-                            child: Text(
-                              l10n.restoreAi,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: compact ? 13 : 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppHeaderPalette.desktopBar,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              'AI',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.aiBubbleTooltip,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: compact ? 12 : 12.5,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.push_pin_outlined,
-                  size: 15,
-                  color: AppHeaderPalette.desktopBar,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

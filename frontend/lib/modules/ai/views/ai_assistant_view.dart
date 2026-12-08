@@ -11,8 +11,11 @@ import '../bloc/ai_assistant_cubit.dart';
 import '../models/assistant_reply.dart';
 
 class AiAssistantView extends StatefulWidget {
-  const AiAssistantView({super.key, this.initialQuestion});
+  const AiAssistantView({super.key, this.initialQuestion, this.onClose});
   final String? initialQuestion;
+
+  /// Cửa sổ AI nổi trên desktop: nút thu nhỏ ở góc phải đầu cửa sổ
+  final VoidCallback? onClose;
   @override
   State<AiAssistantView> createState() => _AiAssistantViewState();
 }
@@ -117,6 +120,12 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                       FocusScope.of(context).unfocus();
                     },
             ),
+            if (widget.onClose case final onClose?)
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.keyboard_arrow_down),
+                onPressed: onClose,
+              ),
           ],
         ),
         body: SafeArea(

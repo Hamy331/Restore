@@ -17,10 +17,11 @@ import 'package:restore/modules/chat/widgets/desktop_conversation_list.dart';
 
 import 'desktop_chat_controller.dart';
 
-/// Cửa sổ chat nổi góc phải dưới (web desktop), kiểu Shopee:
-/// - Đóng: bong bóng RoundStore AI ở trên, tab "Tin nhắn" dính mép dưới.
-/// - Mở: một cửa sổ chia đôi, trái là danh sách (RoundStore AI ghim đầu),
-///   phải là cuộc trò chuyện đang chọn hoặc RoundStore AI.
+/// Cửa sổ nổi góc phải dưới (web desktop):
+/// - Tab "Tin nhắn" dính mép dưới; mở ra cửa sổ chia đôi, trái là danh sách,
+///   phải là cuộc trò chuyện đang chọn.
+/// - Bong bóng RoundStore AI ở trên; bấm mở cửa sổ AI riêng (cạnh cửa sổ Tin
+///   nhắn nếu đang mở), không gộp vào Tin nhắn.
 class DesktopChatDock extends StatelessWidget {
   const DesktopChatDock({
     super.key,
@@ -35,6 +36,7 @@ class DesktopChatDock extends StatelessWidget {
 
   static const double windowWidth = 720;
   static const double windowHeight = 580;
+  static const double assistantWidth = 400;
 
   DesktopChatController get _chat => controller;
 
@@ -51,104 +53,143 @@ class DesktopChatDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watchUser();
-    // Admin tắt trợ lý AI: không có bong bóng, dòng ghim và nút mở RoundStore AI
+    // Admin tắt trợ lý AI: không có bong bóng và cửa sổ RoundStore AI
     final assistant = AiFeatures.flags.value.assistant;
-    if (!_chat.isOpen) {
-      return Positioned(
-        right: 24,
-        bottom: 0,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (assistant) ...[
-              _AiLauncher(onTap: _chat.openAssistant),
-              const SizedBox(height: 14),
-            ],
-            _MessagesTab(unread: unread, onTap: () => _openMessages(context)),
-          ],
-        ),
-      );
-    }
-
-    final conversations = user == null ? null : _chat.inboxFor(user.id);
-    final height = (MediaQuery.sizeOf(context).height - 140).clamp(
-      360.0,
+    final screen = MediaQuery.sizeOf(context).height;
+    final messagesOpen = _chat.isOpen;
+    final height = (screen - 140).clamp(360.0, DesktopChatDock.windowHeight);
+    // Cửa sổ AI nằm trái cửa sổ Tin nhắn khi cả hai cùng mở, còn không thì
+    // nằm trên tab "Tin nhắn"
+    final aiRight = messagesOpen ? 24 + DesktopChatDock.windowWidth + 16 : 24.0;
+    final aiBottom = messagesOpen ? 0.0 : 62.0;
+    final aiHeight = (screen - 140 - aiBottom).clamp(
+      320.0,
       DesktopChatDock.windowHeight,
     );
-    return Positioned(
-      right: 24,
-      bottom: 0,
-      width: DesktopChatDock.windowWidth,
-      height: height,
-      child: Material(
-        color: AppColors.surface,
-        elevation: 18,
-        shadowColor: const Color(0x55291D0B),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-          side: BorderSide(color: AppColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            _WindowHeader(
-              unread: unread,
-              onExpand: () {
-                final id = _chat.conversationId;
-                _chat.close();
-                context.go(LiveMessagesView.location(conversationId: id));
-              },
-              onClose: _chat.close,
-            ),
-            const Divider(height: 1, color: AppColors.border),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 260,
-                    child: conversations == null
-                        ? const SizedBox.shrink()
-                        : BlocProvider.value(
-                            value: conversations,
-                            child: DesktopConversationList(
-                              compact: true,
-                              selectedId: _chat.conversationId,
-                              assistantSelected:
-                                  _chat.pane == DesktopChatPane.assistant,
-                              onSelect: (chat) =>
-                                  _chat.openConversation(chat.id),
-                              onAssistant: assistant
-                                  ? _chat.openAssistant
-                                  : null,
-                            ),
+    final conversations = user == null ? null : _chat.inboxFor(user.id);
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          if (messagesOpen)
+            Positioned(
+              right: 24,
+              bottom: 0,
+              width: DesktopChatDock.windowWidth,
+              height: height,
+              child: _Window(
+                child: Column(
+                  children: [
+                    _WindowHeader(
+                      unread: unread,
+                      onExpand: () {
+                        final id = _chat.conversationId;
+                        _chat.close();
+                        context.go(
+                          LiveMessagesView.location(conversationId: id),
+                        );
+                      },
+                      onClose: _chat.close,
+                    ),
+                    const Divider(height: 1, color: AppColors.border),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 260,
+                            child: conversations == null
+                                ? const SizedBox.shrink()
+                                : BlocProvider.value(
+                                    value: conversations,
+                                    child: DesktopConversationList(
+                                      compact: true,
+                                      selectedId: _chat.conversationId,
+                                      onSelect: (chat) =>
+                                          _chat.openConversation(chat.id),
+                                    ),
+                                  ),
                           ),
-                  ),
-                  const VerticalDivider(width: 1, color: AppColors.border),
-                  Expanded(child: _pane(assistant)),
-                ],
+                          const VerticalDivider(
+                            width: 1,
+                            color: AppColors.border,
+                          ),
+                          Expanded(child: _pane()),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Positioned(
+              right: 24,
+              bottom: 0,
+              child: _MessagesTab(
+                unread: unread,
+                onTap: () => _openMessages(context),
               ),
             ),
-          ],
-        ),
+          if (assistant && _chat.isAssistantOpen)
+            Positioned(
+              right: aiRight,
+              bottom: aiBottom,
+              width: DesktopChatDock.assistantWidth,
+              height: aiHeight,
+              child: _Window(
+                rounded: !messagesOpen,
+                child: BlocProvider.value(
+                  value: _assistant(),
+                  child: AiAssistantView(
+                    key: ValueKey(_chat.assistantAsks),
+                    initialQuestion: _chat.assistantQuestion,
+                    onClose: _chat.closeAssistant,
+                  ),
+                ),
+              ),
+            )
+          else if (assistant)
+            Positioned(
+              right: aiRight,
+              bottom: messagesOpen ? 16 : 62,
+              child: _AiLauncher(onTap: _chat.openAssistant),
+            ),
+        ],
       ),
     );
   }
 
-  Widget _pane(bool assistant) => switch (_chat.pane) {
+  Widget _pane() => switch (_chat.pane) {
     DesktopChatPane.conversation => LiveChatConversationView(
       key: ValueKey(_chat.conversationId),
       conversationId: _chat.conversationId!,
       onBack: _chat.clearSelection,
     ),
-    DesktopChatPane.assistant => BlocProvider.value(
-      value: _assistant(),
-      child: const AiAssistantView(),
-    ),
-    DesktopChatPane.none => _Welcome(
-      onAssistant: assistant ? _chat.openAssistant : null,
-    ),
+    DesktopChatPane.none => const _Welcome(),
   };
+}
+
+/// Khung cửa sổ nổi: nền trắng, bóng đổ, bo góc trên (bo cả bốn góc khi
+/// [rounded], tức cửa sổ không dính mép dưới)
+class _Window extends StatelessWidget {
+  const _Window({required this.child, this.rounded = false});
+  final Widget child;
+  final bool rounded;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    elevation: 18,
+    shadowColor: const Color(0x55291D0B),
+    shape: RoundedRectangleBorder(
+      borderRadius: rounded
+          ? BorderRadius.circular(14)
+          : const BorderRadius.vertical(top: Radius.circular(14)),
+      side: const BorderSide(color: AppColors.border),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
 }
 
 class _WindowHeader extends StatelessWidget {
@@ -207,8 +248,7 @@ class _WindowHeader extends StatelessWidget {
 }
 
 class _Welcome extends StatelessWidget {
-  const _Welcome({this.onAssistant});
-  final VoidCallback? onAssistant;
+  const _Welcome();
 
   @override
   Widget build(BuildContext context) {
@@ -245,37 +285,15 @@ class _Welcome extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                switch ((vi, onAssistant != null)) {
-                  (true, true) =>
-                    'Chọn một cuộc trò chuyện để nhắn với người bán, hoặc hỏi RoundStore AI để tìm món phù hợp.',
-                  (true, false) =>
-                    'Chọn một cuộc trò chuyện để nhắn với người bán.',
-                  (false, true) =>
-                    'Pick a conversation, or ask RoundStore AI to find something for you.',
-                  (false, false) => 'Pick a conversation to message a seller.',
-                },
+                vi
+                    ? 'Chọn một cuộc trò chuyện để nhắn với người bán.'
+                    : 'Pick a conversation to message a seller.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),
               ),
-              if (onAssistant case final onAssistant?) ...[
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: onAssistant,
-                  icon: Image.asset(
-                    AppImages.uiIcons.ai,
-                    width: 18,
-                    height: 18,
-                  ),
-                  label: Text(l10n.aiBubbleTooltip),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppHeaderPalette.desktopBar,
-                    side: const BorderSide(color: AppHeaderPalette.desktopBar),
-                  ),
-                ),
-              ],
             ],
           ),
         ),

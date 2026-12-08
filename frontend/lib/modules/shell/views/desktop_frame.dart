@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
@@ -155,6 +156,28 @@ class _DesktopFrameState extends State<DesktopFrame> {
     }
   }
 
+  bool _movingAssistant = false;
+
+  /// Desktop không dùng trang RoundStore AI: mở cửa sổ AI nổi (kèm câu hỏi
+  /// của link, VD "Hỏi AI về cửa hàng") rồi quay lại trang trước
+  void _assistantInWindow(BuildContext context) {
+    if (_movingAssistant) return;
+    _movingAssistant = true;
+    final router = GoRouter.of(context);
+    final question =
+        router.routeInformationProvider.value.uri.queryParameters['question'];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _movingAssistant = false;
+      if (!mounted) return;
+      _chat.openAssistant(question: question);
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/home');
+      }
+    });
+  }
+
   @override
   void dispose() {
     _lifecycle.dispose();
@@ -189,6 +212,7 @@ class _DesktopFrameState extends State<DesktopFrame> {
             _scheduleInboxUpdate();
             if (!_desktop) return widget.child;
             final location = widget.location;
+            if (location == '/ai-assistant') _assistantInWindow(context);
             final kind = desktopPageKindOf(location, userId: userId);
             final page = switch (kind) {
               DesktopPageKind.wide => widget.child,
