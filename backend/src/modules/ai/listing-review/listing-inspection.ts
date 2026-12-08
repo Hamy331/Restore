@@ -1,13 +1,13 @@
 import { ListingCondition } from '@prisma/client';
 import { z } from 'zod';
-import { redactValue } from '../../common/security/redaction.js';
-import type { GeminiProvider } from '../ai/assistant/services/gemini.provider.js';
-import { prompt, type Prompt } from '../ai/prompts/prompt.service.js';
+import { redactValue } from '../../../common/security/redaction.js';
+import type { GeminiProvider } from '../assistant/services/gemini.provider.js';
+import { prompt, type Prompt } from '../prompts/prompt.service.js';
 
 /*
  * AI xem ảnh tin đăng chờ duyệt (job duyệt tin) và đánh giá món có phải hàng cấm không, ảnh có khớp tiêu đề và
  * danh mục không.
- * Chỉ là gợi ý: admin tự quyết định duyệt; AI không bao giờ tự từ chối tin. AI soạn tin cho người bán nằm ở ai-compose.ts.
+ * Chỉ là gợi ý: admin tự quyết định duyệt; AI không bao giờ tự từ chối tin. AI soạn tin cho người bán nằm ở ai/listing-compose; quyết định duyệt nằm ở listings/services/ai-review.service.ts.
  */
 
 /** Gửi AI tối đa ngần này ảnh đầu (ảnh bìa trước) */

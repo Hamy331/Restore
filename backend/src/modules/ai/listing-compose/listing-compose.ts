@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { redact } from '../../common/security/redaction.js';
-import type { GeminiProvider } from '../ai/assistant/services/gemini.provider.js';
-import { prompt } from '../ai/prompts/prompt.service.js';
-import { containsInstruction } from '../ai/assistant/services/input-guard.service.js';
-import type { CategoryAttribute } from '../catalog/category-tree.js';
-import { contentFlags, INVISIBLE } from './content-flags.js';
+import { redact } from '../../../common/security/redaction.js';
+import type { GeminiProvider } from '../assistant/services/gemini.provider.js';
+import { prompt } from '../prompts/prompt.service.js';
+import { containsInstruction } from '../assistant/services/input-guard.service.js';
+import type { CategoryAttribute } from '../../catalog/category-tree.js';
+import { contentFlags, INVISIBLE } from '../../listings/content-flags.js';
 
 /*
  * AI soạn tin bản 2: từ tối đa 3 ảnh đầu và lời kể ngắn của người bán, AI gợi ý tiêu đề, mô tả và các trường

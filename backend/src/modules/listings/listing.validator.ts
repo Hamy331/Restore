@@ -5,7 +5,7 @@ import { choice, object, page, text, version } from '../../common/validation/adm
 import { idParam, int, oneOf, pageQuery, parse, str, strictBody } from '../../common/validation/schemas.js';
 import { coordinates, listingLocation } from '../catalog/index.js';
 import type { CategoryAttribute } from '../catalog/category-tree.js';
-import { AI_COMPOSE_MAX_IMAGES } from './ai-compose.js';
+import { AI_COMPOSE_MAX_IMAGES } from '../ai/listing-compose/listing-compose.js';
 import { normalizeTitle } from './listing-lifecycle.js';
 import { FEED_FILTERS, MAX_IMAGES, MODERATION_ACTIONS, OWNER_STATUS_TARGETS } from './listing.type.js';
 

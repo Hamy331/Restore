@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { GeminiProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
 import { parsePrompt } from '../src/modules/ai/prompts/prompt.service.js';
 import type { AiCallEntry } from '../src/modules/ai/usage/ai-usage.service.js';
-import { inspectListing } from '../src/modules/listings/ai-inspection.js';
+import { inspectListing } from '../src/modules/ai/listing-review/listing-inspection.js';
 import { verdictOf, type AiVerdict } from '../src/modules/listings/services/ai-review.service.js';
 
 type Case = {

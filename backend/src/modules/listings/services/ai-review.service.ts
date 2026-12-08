@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { contentTypeOf, getObject } from '../../../services/storage.service.js';
 import type { GeminiProvider } from '../../ai/assistant/services/gemini.provider.js';
-import { AI_MAX_IMAGES, inspectListing, type ListingInspection } from '../ai-inspection.js';
+import { AI_MAX_IMAGES, inspectListing, type ListingInspection } from '../../ai/listing-review/listing-inspection.js';
 import { IMAGE_NAME, IMAGE_PREFIX } from '../listing.type.js';
 import { autoApprove } from './moderation.service.js';
 

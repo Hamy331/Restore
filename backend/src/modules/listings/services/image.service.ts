@@ -9,7 +9,7 @@ import { configuredProvider } from '../../ai/assistant/services/gemini.provider.
 import { annotateCompose } from '../../ai/usage/ai-usage.service.js';
 import { withAiContext } from '../../ai/usage/ai-context.js';
 import { resolveSubcategory } from '../../catalog/category-tree.js';
-import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../ai-compose.js';
+import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../../ai/listing-compose/listing-compose.js';
 import { IMAGE_EDITABLE, IMAGE_NAME, IMAGE_PREFIX, MAX_IMAGE_BYTES, MAX_IMAGES } from '../listing.type.js';
 import { orderedImages, type AiComposeBody } from '../listing.validator.js';
 import * as listingRepository from '../repositories/listing.repository.js';

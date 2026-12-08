@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GeminiProvider } from '../../../../src/modules/ai/assistant/services/gemini.provider.js';
-import { inspectListing } from '../../../../src/modules/listings/ai-inspection.js';
-import { verdictOf } from '../../../../src/modules/listings/services/ai-review.service.js';
+import { GeminiProvider } from '../../../../../src/modules/ai/assistant/services/gemini.provider.js';
+import { inspectListing } from '../../../../../src/modules/ai/listing-review/listing-inspection.js';
+import { verdictOf } from '../../../../../src/modules/listings/services/ai-review.service.js';
 
 const JPEG = { mimeType: 'image/jpeg', data: Buffer.from([0xff, 0xd8, 0xff, 0xe0]) };
 const signal = () => AbortSignal.timeout(5000);
