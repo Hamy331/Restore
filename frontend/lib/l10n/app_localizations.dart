@@ -1028,6 +1028,18 @@ abstract class AppLocalizations {
   /// **'More options'**
   String get accMoreOptions;
 
+  /// No description provided for @accPagePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get accPagePrev;
+
+  /// No description provided for @accPageNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get accPageNext;
+
   /// No description provided for @email.
   ///
   /// In en, this message translates to:

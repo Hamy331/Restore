@@ -17,6 +17,7 @@ class AppIcons {
   static const IconData back = LucideIcons.arrowLeft300;
   static const IconData close = LucideIcons.x300;
   static const IconData closeStrong = LucideIcons.x500;
+  static const IconData chevronLeft = LucideIcons.chevronLeft300;
   static const IconData chevronRight = LucideIcons.chevronRight300;
   static const IconData chevronDown = LucideIcons.chevronDown300;
   static const IconData more = LucideIcons.ellipsisVertical300;

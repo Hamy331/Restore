@@ -42,6 +42,43 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
   _Section _section = _Section.listings;
   FeedsCubit? _posts;
 
+  /// Trang đang xem của từng tab tin (danh sách chia trang thay vì cuộn dài)
+  final Map<AccountListingStatus, int> _pages = {};
+  final _tabsKey = GlobalKey();
+
+  int _pageOf(AccountListingsState state) {
+    final count = _pageCount(state);
+    return (_pages[state.selected] ?? 1).clamp(1, count < 1 ? 1 : count);
+  }
+
+  int _pageCount(AccountListingsState state) =>
+      (state.count(state.selected) / accountListingsPageSize).ceil();
+
+  /// Sang trang [page]: tải thêm từ máy chủ tới khi đủ tin cho trang đó,
+  /// rồi cuộn lên đầu danh sách
+  Future<void> _goToPage(int page) async {
+    final cubit = context.read<AccountListingsCubit>();
+    final status = cubit.state.selected;
+    setState(() => _pages[status] = page);
+    final tabs = _tabsKey.currentContext;
+    if (tabs != null) {
+      Scrollable.ensureVisible(
+        tabs,
+        duration: const Duration(milliseconds: 200),
+      );
+    }
+    final need = page * accountListingsPageSize;
+    while (mounted &&
+        cubit.state.selected == status &&
+        cubit.state.displayed.length < need &&
+        (cubit.state.tabs[status]?.hasMore ?? false)) {
+      final before = cubit.state.displayed.length;
+      await cubit.loadMore();
+      // Lỗi mạng hoặc không có gì thêm: dừng, trang hiện phần đã có
+      if (cubit.state.displayed.length == before) break;
+    }
+  }
+
   @override
   void dispose() {
     _posts?.close();
@@ -96,11 +133,8 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
     if (n.metrics.axis != Axis.vertical || n.metrics.extentAfter > 400) {
       return false;
     }
-    if (_section == _Section.listings) {
-      context.read<AccountListingsCubit>().loadMore();
-    } else {
-      _posts?.loadMore();
-    }
+    // Tin đăng đã chia trang, chỉ bài viết còn cuộn để tải thêm
+    if (_section == _Section.posts) _posts?.loadMore();
     return false;
   }
 
@@ -225,9 +259,27 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
                 sliver: BlocBuilder<AccountListingsCubit, AccountListingsState>(
-                  builder: (context, state) => SliverMainAxisGroup(
-                    slivers: accountListingSlivers(state),
-                  ),
+                  builder: (context, state) {
+                    final page = _pageOf(state);
+                    return SliverMainAxisGroup(
+                      slivers: [
+                        ...accountListingSlivers(
+                          state,
+                          wide: true,
+                          page: page,
+                          tabsKey: _tabsKey,
+                        ),
+                        if (!state.loading)
+                          SliverToBoxAdapter(
+                            child: AccountListingsPager(
+                              page: page,
+                              pageCount: _pageCount(state),
+                              onPage: _goToPage,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               )
             else if (_posts != null)

@@ -537,6 +537,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accMoreOptions => 'More options';
 
   @override
+  String get accPagePrev => 'Previous page';
+
+  @override
+  String get accPageNext => 'Next page';
+
+  @override
   String get email => 'Email';
 
   @override

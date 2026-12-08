@@ -20,57 +20,210 @@ import '../../../widgets/profile_header.dart';
 
 /// Các sliver của mục "Tin đăng": tab trạng thái, danh sách và tải thêm.
 /// [columns] > 1 (tablet): tin đăng xếp thành lưới thay vì một cột kéo giãn.
+/// [wide] (web desktop): mỗi tin một hàng gọn, nút thao tác nằm bên phải;
+/// [page]/[pageSize] chỉ hiện một trang của danh sách (đánh số ở [AccountListingsPager]).
 List<Widget> accountListingSlivers(
   AccountListingsState state, {
   int columns = 1,
-}) => [
-  const SliverToBoxAdapter(child: _ListingTabs()),
-  const SliverToBoxAdapter(child: SizedBox(height: 10)),
-  if (state.loading)
-    const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: AppLoadingIndicator()),
-      ),
-    )
-  else if (state.displayed.isEmpty)
-    SliverToBoxAdapter(child: _EmptyListings(status: state.selected))
-  else if (columns > 1)
-    SliverList.builder(
-      itemCount: (state.displayed.length / columns).ceil(),
-      itemBuilder: (_, rowIndex) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var c = 0; c < columns; c++) ...[
-            if (c > 0) const SizedBox(width: 24),
-            Expanded(
-              child: rowIndex * columns + c < state.displayed.length
-                  ? _ListingRow(item: state.displayed[rowIndex * columns + c])
-                  : const SizedBox.shrink(),
-            ),
+  bool wide = false,
+  int? page,
+  int pageSize = accountListingsPageSize,
+  Key? tabsKey,
+}) {
+  final all = state.displayed;
+  final shown = page == null
+      ? all
+      : all.skip((page - 1) * pageSize).take(pageSize).toList();
+  // Trang chưa tải về (đang gọi trang tiếp từ máy chủ): hiện vòng chờ
+  final waitingPage =
+      page != null &&
+      shown.isEmpty &&
+      (state.loadingMore || (state.tabs[state.selected]?.hasMore ?? false));
+  return [
+    SliverToBoxAdapter(child: _ListingTabs(key: tabsKey)),
+    const SliverToBoxAdapter(child: SizedBox(height: 10)),
+    if (state.loading || waitingPage)
+      const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 40),
+          child: Center(child: AppLoadingIndicator()),
+        ),
+      )
+    else if (shown.isEmpty)
+      SliverToBoxAdapter(child: _EmptyListings(status: state.selected))
+    else if (columns > 1)
+      SliverList.builder(
+        itemCount: (shown.length / columns).ceil(),
+        itemBuilder: (_, rowIndex) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var c = 0; c < columns; c++) ...[
+              if (c > 0) const SizedBox(width: 24),
+              Expanded(
+                child: rowIndex * columns + c < shown.length
+                    ? _ListingRow(item: shown[rowIndex * columns + c])
+                    : const SizedBox.shrink(),
+              ),
+            ],
           ],
+        ),
+      )
+    else
+      SliverList.builder(
+        itemCount: shown.length,
+        itemBuilder: (_, index) => _ListingRow(item: shown[index], wide: wide),
+      ),
+    if (state.loadingMore && page == null)
+      const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: AppLoadingIndicator()),
+        ),
+      ),
+  ];
+}
+
+/// Số tin mỗi trang khi danh sách chia trang (web desktop)
+const accountListingsPageSize = 10;
+
+/// Thanh số trang dưới danh sách tin: ‹ 1 2 3 … 9 ›. Trang hiện tại tô
+/// màu; nhiều trang thì chỉ hiện trang đầu, cuối và hai trang quanh trang
+/// đang xem.
+class AccountListingsPager extends StatelessWidget {
+  const AccountListingsPager({
+    super.key,
+    required this.page,
+    required this.pageCount,
+    required this.onPage,
+  });
+
+  final int page;
+  final int pageCount;
+  final ValueChanged<int> onPage;
+
+  /// Các số trang cần hiện; null là dấu "…"
+  List<int?> _slots() {
+    if (pageCount <= 7) return [for (var i = 1; i <= pageCount; i++) i];
+    final from = (page - 1).clamp(2, pageCount - 3);
+    final to = (page + 1).clamp(4, pageCount - 1);
+    return [
+      1,
+      if (from > 2) null,
+      for (var i = from; i <= to; i++) i,
+      if (to < pageCount - 1) null,
+      pageCount,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (pageCount <= 1) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        key: const ValueKey('account-listings-pager'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _PageButton(
+            icon: AppIcons.chevronLeft,
+            tooltip: l.accPagePrev,
+            onTap: page > 1 ? () => onPage(page - 1) : null,
+          ),
+          for (final slot in _slots())
+            slot == null
+                ? const SizedBox(
+                    width: 30,
+                    child: Center(
+                      child: Text(
+                        '…',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  )
+                : _PageButton(
+                    key: ValueKey('account-listings-page-$slot'),
+                    label: '$slot',
+                    selected: slot == page,
+                    onTap: slot == page ? null : () => onPage(slot),
+                  ),
+          _PageButton(
+            icon: AppIcons.chevronRight,
+            tooltip: l.accPageNext,
+            onTap: page < pageCount ? () => onPage(page + 1) : null,
+          ),
         ],
       ),
-    )
-  else
-    SliverList.builder(
-      itemCount: state.displayed.length,
-      itemBuilder: (_, index) => _ListingRow(item: state.displayed[index]),
-    ),
-  if (state.loadingMore)
-    const SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(child: AppLoadingIndicator()),
+    );
+  }
+}
+
+class _PageButton extends StatelessWidget {
+  const _PageButton({
+    super.key,
+    this.label,
+    this.icon,
+    this.tooltip,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final String? label;
+  final IconData? icon;
+  final String? tooltip;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null || selected;
+    final color = selected
+        ? AppColors.onAction
+        : enabled
+        ? AppColors.textPrimary
+        : AppColors.textSecondary.withValues(alpha: 0.4);
+    final button = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: Material(
+        color: selected ? AppColors.actionPrimary : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: selected
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: SizedBox(
+            width: 36,
+            height: 36,
+            child: Center(
+              child: icon != null
+                  ? Icon(icon, size: 18, color: color)
+                  : Text(
+                      label!,
+                      style: TextStyle(
+                        fontFamily: profileFontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+            ),
+          ),
+        ),
       ),
-    ),
-];
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+  }
+}
 
 /// Hàng tab trạng thái tin: mỗi tab rộng theo nhãn; màn rộng thì phần thừa
 /// chia đều giữa các tab, màn hẹp không đủ chỗ thì cuộn ngang (giữ cỡ chữ),
 /// tab đang chọn tự cuộn vào tầm nhìn.
 class _ListingTabs extends StatelessWidget {
-  const _ListingTabs();
+  const _ListingTabs({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -212,14 +365,17 @@ class _EmptyListings extends StatelessWidget {
 }
 
 class _ListingRow extends StatelessWidget {
-  const _ListingRow({required this.item});
+  const _ListingRow({required this.item, this.wide = false});
   final AccountListing item;
+
+  /// Web desktop: nút thao tác nằm bên phải thông tin tin, cùng một hàng
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     if (item.status == AccountListingStatus.draft) {
-      return _DraftRow(item: item);
+      return _DraftRow(item: item, wide: wide);
     }
     final isHidden =
         item.status == AccountListingStatus.hidden ||
@@ -254,174 +410,88 @@ class _ListingRow extends StatelessWidget {
     final visible = item.status == AccountListingStatus.visible;
     // Tin đã bán chỉ để xem lại: không sửa, ẩn hay quảng bá
     final sold = item.status == AccountListingStatus.sold;
-    return Column(
-      children: [
-        const Divider(height: 1, color: AppColors.border),
-        const SizedBox(height: 14),
-        InkWell(
-          onTap: () => context.push('/listings/${item.id}'),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(7),
-                child: AppLocalImage(
-                  path: item.image,
-                  width: 78,
-                  height: 79,
-                  cacheWidth: 160,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: profileFontFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      CurrencyFormatter.formatVnd(
-                        item.price,
-                        locale: l.localeName,
-                      ),
-                      style: const TextStyle(
-                        fontFamily: profileFontFamily,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: profileFontFamily,
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    if (expiry != null) ...[
-                      const SizedBox(height: 6),
-                      _ExpiryChip(label: expiry, urgent: expiryUrgent),
-                    ],
-                    if (item.editStatus case final edit?) ...[
-                      const SizedBox(height: 6),
-                      _ExpiryChip(
-                        icon: edit == ListingRevisionStatus.pending
-                            ? AppIcons.edit
-                            : AppIcons.warning,
-                        label: edit == ListingRevisionStatus.pending
-                            ? l.accEditPending
-                            : l.accEditRejected(item.editReason ?? ''),
-                        urgent: edit == ListingRevisionStatus.rejected,
-                        maxLines: 2,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+    // Màn hẹp: nút giãn đều hết hàng; desktop: nút rộng cố định, dồn phải
+    Widget slot(Widget child) =>
+        wide ? SizedBox(width: 124, child: child) : Expanded(child: child);
+    final info = InkWell(
+      onTap: () => context.push('/listings/${item.id}'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(7),
+            child: AppLocalImage(
+              path: item.image,
+              width: 78,
+              height: 79,
+              cacheWidth: 160,
+            ),
           ),
-        ),
-        if (!sold) const SizedBox(height: 10),
-        // Hàng nút trải hết chiều ngang để nhãn không bị co chữ
-        if (!sold)
-          Padding(
-            padding: EdgeInsets.zero,
-            child: Row(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _RowAction(
-                    l.accEdit,
-                    icon: AppIcons.edit,
-                    onTap: () => editAccountListing(context, item),
+                Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: profileFontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: _RowAction(
-                    isHidden
-                        ? (expired ? l.accReactivate : l.accShow)
-                        : l.accHide,
-                    icon: isHidden
-                        ? (expired ? AppIcons.refresh : AppIcons.visible)
-                        : AppIcons.hidden,
-                    // Tin ẩn: hiện lại / kích hoạt lại là việc chính
-                    filled: isHidden,
-                    onTap: () => isHidden
-                        ? showAccountListing(context, item)
-                        : context.read<AccountListingsCubit>().setStatus(
-                            item.id,
-                            AccountListingStatus.hidden,
-                          ),
+                const SizedBox(height: 5),
+                Text(
+                  CurrencyFormatter.formatVnd(item.price, locale: l.localeName),
+                  style: const TextStyle(
+                    fontFamily: profileFontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                if (visible) ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _RowAction(
-                      l.productBoost,
-                      icon: AppIcons.boost,
-                      filled: true,
-                      onTap: () => promoteAccountListing(context, item),
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: profileFontFamily,
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
                   ),
+                ),
+                if (expiry != null) ...[
+                  const SizedBox(height: 6),
+                  _ExpiryChip(label: expiry, urgent: expiryUrgent),
                 ],
-                if (visible || isHidden || item.editStatus != null) ...[
-                  const SizedBox(width: 6),
-                  _MoreButton(
-                    tooltip: l.accMoreOptions,
-                    actions: [
-                      if (visible)
-                        (
-                          AppIcons.calendar,
-                          l.accExtend,
-                          () => extendAccountListing(context, item),
-                          false,
-                        ),
-                      if (visible || isHidden)
-                        (
-                          AppIcons.check,
-                          l.markAsSold,
-                          () => markAccountListingSold(context, item),
-                          false,
-                        ),
-                      if (item.editStatus != null)
-                        (
-                          AppIcons.close,
-                          l.accDiscardEdit,
-                          () => discardAccountListingEdit(context, item),
-                          false,
-                        ),
-                      if (visible || isHidden)
-                        (
-                          AppIcons.delete,
-                          l.accDeleteListing,
-                          () => deleteAccountListing(context, item),
-                          true,
-                        ),
-                    ],
+                if (item.editStatus case final edit?) ...[
+                  const SizedBox(height: 6),
+                  _ExpiryChip(
+                    icon: edit == ListingRevisionStatus.pending
+                        ? AppIcons.edit
+                        : AppIcons.warning,
+                    label: edit == ListingRevisionStatus.pending
+                        ? l.accEditPending
+                        : l.accEditRejected(item.editReason ?? ''),
+                    urgent: edit == ListingRevisionStatus.rejected,
+                    maxLines: 2,
                   ),
                 ],
               ],
             ),
           ),
+        ],
+      ),
+    );
+    final actions = sold
         // Tin đã bán chỉ còn một việc: xóa khỏi danh sách
-        if (sold)
-          Align(
+        ? Align(
             alignment: Alignment.centerRight,
+            widthFactor: wide ? 1 : null,
             child: _MoreButton(
               tooltip: l.accMoreOptions,
               actions: [
@@ -433,7 +503,110 @@ class _ListingRow extends StatelessWidget {
                 ),
               ],
             ),
+          )
+        // Hàng nút trải hết chiều ngang để nhãn không bị co chữ
+        : Row(
+            mainAxisSize: wide ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              slot(
+                _RowAction(
+                  l.accEdit,
+                  icon: AppIcons.edit,
+                  onTap: () => editAccountListing(context, item),
+                ),
+              ),
+              const SizedBox(width: 6),
+              slot(
+                _RowAction(
+                  isHidden
+                      ? (expired ? l.accReactivate : l.accShow)
+                      : l.accHide,
+                  icon: isHidden
+                      ? (expired ? AppIcons.refresh : AppIcons.visible)
+                      : AppIcons.hidden,
+                  // Tin ẩn: hiện lại / kích hoạt lại là việc chính
+                  filled: isHidden,
+                  onTap: () => isHidden
+                      ? showAccountListing(context, item)
+                      : context.read<AccountListingsCubit>().setStatus(
+                          item.id,
+                          AccountListingStatus.hidden,
+                        ),
+                ),
+              ),
+              if (visible) ...[
+                const SizedBox(width: 6),
+                slot(
+                  _RowAction(
+                    l.productBoost,
+                    icon: AppIcons.boost,
+                    filled: true,
+                    onTap: () => promoteAccountListing(context, item),
+                  ),
+                ),
+              ],
+              if (visible || isHidden || item.editStatus != null) ...[
+                const SizedBox(width: 6),
+                _MoreButton(
+                  tooltip: l.accMoreOptions,
+                  actions: [
+                    if (visible)
+                      (
+                        AppIcons.calendar,
+                        l.accExtend,
+                        () => extendAccountListing(context, item),
+                        false,
+                      ),
+                    if (visible || isHidden)
+                      (
+                        AppIcons.check,
+                        l.markAsSold,
+                        () => markAccountListingSold(context, item),
+                        false,
+                      ),
+                    if (item.editStatus != null)
+                      (
+                        AppIcons.close,
+                        l.accDiscardEdit,
+                        () => discardAccountListingEdit(context, item),
+                        false,
+                      ),
+                    if (visible || isHidden)
+                      (
+                        AppIcons.delete,
+                        l.accDeleteListing,
+                        () => deleteAccountListing(context, item),
+                        true,
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          );
+    if (wide) {
+      return Column(
+        children: [
+          const Divider(height: 1, color: AppColors.border),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              children: [
+                Expanded(child: info),
+                const SizedBox(width: 20),
+                actions,
+              ],
+            ),
           ),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        const Divider(height: 1, color: AppColors.border),
+        const SizedBox(height: 14),
+        info,
+        if (!sold) const SizedBox(height: 10),
+        actions,
         const SizedBox(height: 12),
       ],
     );
@@ -442,8 +615,9 @@ class _ListingRow extends StatelessWidget {
 
 /// Tin nháp: bấm để soạn tiếp ở luồng đăng tin
 class _DraftRow extends StatelessWidget {
-  const _DraftRow({required this.item});
+  const _DraftRow({required this.item, this.wide = false});
   final AccountListing item;
+  final bool wide;
 
   Future<void> _open(BuildContext context) async {
     final cubit = context.read<AccountListingsCubit>();
@@ -455,81 +629,100 @@ class _DraftRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final title = item.title.trim();
+    final info = InkWell(
+      key: ValueKey('account-draft-${item.id}'),
+      onTap: () => _open(context),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(7),
+            child: AppLocalImage(
+              path: item.image,
+              width: 78,
+              height: 79,
+              cacheWidth: 160,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title.isEmpty ? l.draftUntitled : title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: profileFontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (item.price > 0) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    CurrencyFormatter.formatVnd(
+                      item.price,
+                      locale: l.localeName,
+                    ),
+                    style: const TextStyle(
+                      fontFamily: profileFontFamily,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+                if (item.category.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    item.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: profileFontFamily,
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    final action = _RowAction(
+      l.accContinueDraft,
+      icon: AppIcons.edit,
+      filled: true,
+      onTap: () => _open(context),
+    );
+    if (wide) {
+      return Column(
+        children: [
+          const Divider(height: 1, color: AppColors.border),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              children: [
+                Expanded(child: info),
+                const SizedBox(width: 20),
+                SizedBox(width: 160, child: action),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       children: [
         const Divider(height: 1, color: AppColors.border),
         const SizedBox(height: 14),
-        InkWell(
-          key: ValueKey('account-draft-${item.id}'),
-          onTap: () => _open(context),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(7),
-                child: AppLocalImage(
-                  path: item.image,
-                  width: 78,
-                  height: 79,
-                  cacheWidth: 160,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title.isEmpty ? l.draftUntitled : title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: profileFontFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (item.price > 0) ...[
-                      const SizedBox(height: 5),
-                      Text(
-                        CurrencyFormatter.formatVnd(
-                          item.price,
-                          locale: l.localeName,
-                        ),
-                        style: const TextStyle(
-                          fontFamily: profileFontFamily,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                    if (item.category.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        item.category,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: profileFontFamily,
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        info,
         const SizedBox(height: 10),
-        _RowAction(
-          l.accContinueDraft,
-          icon: AppIcons.edit,
-          filled: true,
-          onTap: () => _open(context),
-        ),
+        action,
         const SizedBox(height: 12),
       ],
     );

@@ -506,6 +506,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accMoreOptions => 'Thêm tùy chọn';
 
   @override
+  String get accPagePrev => 'Trang trước';
+
+  @override
+  String get accPageNext => 'Trang sau';
+
+  @override
   String get email => 'Email';
 
   @override

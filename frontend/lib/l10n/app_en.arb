@@ -241,6 +241,8 @@
   "accFeedback": "Send feedback",
   "accEdit": "Edit",
   "accMoreOptions": "More options",
+  "accPagePrev": "Previous page",
+  "accPageNext": "Next page",
   "email": "Email",
   "password": "Password",
   "signIn": "Sign in",
