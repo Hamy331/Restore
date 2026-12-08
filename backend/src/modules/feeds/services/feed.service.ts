@@ -43,9 +43,6 @@ export async function recordPostReach(userId: string, postId: string) {
  */
 export async function createPost(userId: string, body: unknown) {
   const rest = input(body);
-  if (rest.listingId && !await repository.findVisibleListing(rest.listingId)) {
-    throw new AppError(404, 'LISTING_NOT_FOUND', 'Listing unavailable');
-  }
   const now = new Date();
   const limit = await feedDailyLimitOf(userId, now);
   const created = await repository.createPost(rest, userId, async (tx) => {
