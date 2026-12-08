@@ -440,9 +440,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accFollowListEmpty => 'Chưa có ai';
 
   @override
-  String get accComingSoon => 'Tính năng này đang được phát triển';
-
-  @override
   String get accActivity => 'Hoạt động';
 
   @override
@@ -835,9 +832,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get seeMore => 'Xem thêm ›';
-
-  @override
-  String get makeOffer => 'Trả giá';
 
   @override
   String get chooseCategoryTitle => 'Chọn danh mục';
@@ -2765,11 +2759,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayDaysTitle => 'Thời gian hiển thị';
 
   @override
-  String displayDaysFree(int days) {
-    return 'Miễn phí $days ngày';
-  }
-
-  @override
   String displayDaysPlus(int days) {
     return '+$days ngày';
   }
@@ -2804,10 +2793,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get displayDaysNoCharge => 'Miễn phí';
-
-  @override
-  String get displayDaysPayNote =>
-      'Xu được giữ khi gửi tin, trừ khi tin được duyệt, hoàn lại nếu bị từ chối.';
 
   @override
   String get displayDaysDone => 'Xong';
@@ -2864,11 +2849,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get promoNotPromotable =>
       'Tin chưa hiển thị nên chưa quảng bá được. Hiện lại tin trong Quản lý tin rồi quay lại đây.';
-
-  @override
-  String promoBoostRunning(String date) {
-    return 'Đang ở đầu danh sách đến $date';
-  }
 
   @override
   String promoBoostAgainAt(String date) {
@@ -4172,10 +4152,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get offerAcceptBody =>
-      'RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.';
-
-  @override
   String offerRejectTitle(String price) {
     return 'Từ chối đề nghị $price?';
   }
@@ -4856,23 +4832,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get professionalManage => 'Quản lý tài khoản chuyên nghiệp';
 
   @override
-  String get professionalPersonalAccount => 'Bạn đang dùng tài khoản cá nhân';
-
-  @override
   String get professionalPrepayTitle => 'Thanh toán';
 
   @override
-  String professionalMonthlyPrice(String price) {
-    return '$price/tháng';
-  }
-
-  @override
   String get professionalMonthsLabel => 'Số tháng trả trước';
-
-  @override
-  String professionalMonthsRange(int min, int max) {
-    return 'Chọn từ $min đến $max tháng';
-  }
 
   @override
   String get professionalStartsAt => 'Bắt đầu';
@@ -4898,10 +4861,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get professionalPaymentDone => 'Bạn đã có tài khoản chuyên nghiệp';
-
-  @override
-  String get professionalBusinessSeparate =>
-      'Gói Business có thời hạn riêng với tài khoản chuyên nghiệp. Người bán chuyên nghiệp được giảm 7% khi mua gói Business, Đối tác được giảm 10%.';
 
   @override
   String get professionalQuoteRetry => 'Tải lại báo giá';
@@ -5193,35 +5152,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chuyển sang tài khoản chuyên nghiệp để có nhãn người bán chuyên nghiệp, ảnh bìa, đăng Bảng tin và xem Thống kê.';
 
   @override
-  String get professionalPrepayHint =>
-      'Có hiệu lực ngay sau khi thanh toán, không cần chờ duyệt. Gia hạn khi còn hạn thì kỳ mới nối tiếp kỳ cũ.';
-
-  @override
-  String get professionalBenefitBadge =>
-      'Huy hiệu cửa hàng cạnh tên trên tin và trang cá nhân';
-
-  @override
-  String get professionalBenefitCover => 'Ảnh bìa trên trang cá nhân';
-
-  @override
-  String get professionalBenefitFeeds => 'Đăng bài lên Bảng tin';
-
-  @override
-  String get professionalBenefitInsights => 'Xem Thống kê bán hàng';
-
-  @override
-  String get professionalBenefitPartner => 'Được đăng ký Đối tác RoundStore';
-
-  @override
   String get professionalContractTitle => 'Hợp đồng tài khoản chuyên nghiệp';
 
   @override
   String get professionalContractTerms =>
       '• Bán hàng đúng mô tả, không bán hàng cấm, hàng giả.\n• Trả lời người mua trong 24 giờ và giữ đúng giá đã đăng.\n• Phí trả trước bằng xu, không hoàn khi dừng giữa kỳ.\n• Hết hạn thì nhãn, ảnh bìa và quyền đăng Bảng tin tạm ẩn cho tới khi gia hạn.\n• RoundStore có thể thu hồi tài khoản chuyên nghiệp nếu vi phạm.';
-
-  @override
-  String get professionalAgree =>
-      'Tôi đã đọc và đồng ý hợp đồng tài khoản chuyên nghiệp';
 
   @override
   String get professionalTermsRequired =>
@@ -5328,21 +5263,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đối tác RoundStore là tài khoản chuyên nghiệp có gói Business (Basic trở lên), đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.';
 
   @override
-  String get partnerBenefitBadge =>
-      'Nhãn \"Đối tác\" trên tin và trang cá nhân';
-
-  @override
-  String get partnerBenefitPolicy =>
-      'Chính sách bảo hành, đổi trả hiện trên mọi tin';
-
-  @override
-  String get partnerBenefitDirectory => 'Có mặt trong mục Đối Tác RoundStore';
-
-  @override
-  String get partnerBenefitPosters =>
-      'Thuê poster quảng cáo trên banner trang chủ';
-
-  @override
   String get partnerLoadError => 'Không tải được thông tin Đối tác.';
 
   @override
@@ -5356,9 +5276,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerStateRejected => 'Hồ sơ chưa được duyệt';
-
-  @override
-  String get partnerStateExpired => 'Tư cách Đối tác đã hết hạn';
 
   @override
   String partnerApprovedBody(String date) {
@@ -5386,13 +5303,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get partnerExpiredBody =>
       'Tài khoản chuyên nghiệp hoặc gói Business hết hạn quá 14 ngày nên tư cách Đối tác đã hết. Gửi lại hồ sơ để trở lại.';
-
-  @override
-  String get partnerNeedsProfessionalTitle => 'Cần tài khoản chuyên nghiệp';
-
-  @override
-  String get partnerNeedsProfessionalBody =>
-      'Chỉ tài khoản chuyên nghiệp còn hạn mới đăng ký được Đối tác RoundStore.';
 
   @override
   String get partnerApplicationTitle => 'Hồ sơ Đối tác';
@@ -5474,10 +5384,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerSubmit => 'Gửi hồ sơ';
-
-  @override
-  String get partnerSubmitted =>
-      'Đã gửi hồ sơ, RoundStore sẽ duyệt trong 1-2 ngày làm việc.';
 
   @override
   String get partnerErrProfessional =>
@@ -6119,15 +6025,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get footerCoins => 'Xu';
-
-  @override
-  String get footerFollowUs => 'Theo dõi';
-
-  @override
-  String get footerGetApp => 'Tải ứng dụng RoundStore';
-
-  @override
-  String get footerCopyright => '© 2026 RoundStore. Mua bán, trao đổi đồ cũ.';
 
   @override
   String get headerSearch => 'Tìm';
@@ -7000,43 +6897,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatNoMedia => 'Chưa có hình hoặc video.';
 
   @override
-  String get supportTitle => 'Hỗ trợ & câu hỏi thường gặp';
-
-  @override
-  String get supportSearchLabel => 'Tìm câu trả lời từ tài liệu hệ thống';
-
-  @override
-  String get supportSendRequest => 'Gửi yêu cầu hỗ trợ';
-
-  @override
-  String get supportNewRequest => 'Yêu cầu hỗ trợ';
-
-  @override
-  String get supportAdmin => 'Quản trị viên';
-
-  @override
-  String get supportYou => 'Bạn';
-
-  @override
-  String get supportSubjectLabel => 'Tiêu đề (5–160 ký tự)';
-
-  @override
-  String get supportContentLabel => 'Nội dung';
-
-  @override
-  String get supportSend => 'Gửi';
-
-  @override
-  String get supportServerUnreachable => 'Không kết nối được máy chủ.';
-
-  @override
-  String get supportLoadFailed =>
-      'Không tải được dữ liệu. Đăng nhập hoặc thử lại.';
-
-  @override
-  String get supportEmpty => 'Chưa có dữ liệu.';
-
-  @override
   String get pwChangeTitle => 'Đổi mật khẩu';
 
   @override
@@ -7259,12 +7119,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifCatSystemHint => 'Phản hồi hỗ trợ và thông báo chung';
 
   @override
-  String get settingsOn => 'Bật';
-
-  @override
-  String get settingsOff => 'Tắt';
-
-  @override
   String get accGroupAccount => 'Tài khoản';
 
   @override
@@ -7344,9 +7198,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedVideoPickError => 'Không chọn được video. Vui lòng thử lại.';
-
-  @override
-  String get feedVideoSelected => 'Video đã chọn';
 
   @override
   String get feedVideoLimits => 'Tối đa 60 giây, 100 MB · MP4, MOV, WebM';

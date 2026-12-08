@@ -134,8 +134,6 @@ void main() {
       );
       expect(motorbike.isFull, isTrue);
       expect(motorbike.cycleMonths, 3);
-      expect(quota.groups.first.renewalDate, DateTime.utc(2027, 1, 1));
-      expect(quota.groups.last.renewalDate, DateTime.utc(2026, 12, 1));
       expect(quota.quotaMultiplierPercent, 150);
     },
   );

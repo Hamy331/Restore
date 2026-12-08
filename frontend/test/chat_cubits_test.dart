@@ -217,10 +217,6 @@ void main() {
       find.descendant(of: dialog, matching: find.textContaining('1.800.000')),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: dialog, matching: find.text(l.offerAcceptBody)),
-      findsNothing,
-    );
     expect(calls, isEmpty);
     await tester.tap(
       find.descendant(

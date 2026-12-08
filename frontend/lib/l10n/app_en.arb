@@ -219,7 +219,6 @@
   "accAvatarUploadError": "Couldn't upload the photo. Please try again.",
   "accUserNotFound": "User not found.",
   "accFollowListEmpty": "No one here yet",
-  "accComingSoon": "This feature is under development",
   "accActivity": "Activity",
   "accProPlan": "Account plan",
   "accCoins": "RoundStore Points",
@@ -386,7 +385,6 @@
   "productDescription": "Product description",
   "similarListings": "Similar listings",
   "seeMore": "See more ›",
-  "makeOffer": "Make offer",
   "chooseCategoryTitle": "Choose category",
   "coverImageHint": "First photo is cover · Tap a photo to set as cover",
   "conditionLabel": "Condition",
@@ -1693,14 +1691,6 @@
   "hotSaleEmptyBody": "Listings that sellers put on Spotlight will show up here.",
   "hotSaleEnd": "You've seen all Spotlight listings",
   "displayDaysTitle": "Display time",
-  "displayDaysFree": "Free · {days} days",
-  "@displayDaysFree": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "displayDaysPlus": "+{days} days",
   "@displayDaysPlus": {
     "placeholders": {
@@ -1740,7 +1730,6 @@
     }
   },
   "displayDaysNoCharge": "Free",
-  "displayDaysPayNote": "Points are held when you post, charged on approval and refunded if rejected.",
   "displayDaysDone": "Done",
   "displayDaysCardHint": "Tap to schedule the start date",
   "displayDaysScheduled": "Scheduled from {date}",
@@ -1797,14 +1786,6 @@
   },
   "promoTitle": "Promote listing",
   "promoNotPromotable": "This listing isn't visible, so it can't be promoted. Show it again in Manage listings, then come back.",
-  "promoBoostRunning": "At the top of the list until {date}",
-  "@promoBoostRunning": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "promoBoostAgainAt": "Boost again after {date}",
   "@promoBoostAgainAt": {
     "placeholders": {
@@ -2566,7 +2547,6 @@
   "offerWithdraw": "Cancel",
   "offerAcceptTitle": "Accept the {price} offer?",
   "@offerAcceptTitle": {"placeholders": {"price": {"type": "String"}}},
-  "offerAcceptBody": "RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.",
   "offerRejectTitle": "Decline the {price} offer?",
   "@offerRejectTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerWithdrawTitle": "Cancel your {price} offer?",
@@ -2873,28 +2853,8 @@
   "professionalActivate": "Go Professional",
   "professionalRenew": "Renew Professional",
   "professionalManage": "Manage Professional",
-  "professionalPersonalAccount": "You are selling as an individual",
   "professionalPrepayTitle": "Go Professional",
-  "professionalMonthlyPrice": "{price}/month",
-  "@professionalMonthlyPrice": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "professionalMonthsLabel": "Prepaid months",
-  "professionalMonthsRange": "Choose {min} to {max} months",
-  "@professionalMonthsRange": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "professionalStartsAt": "Starts",
   "professionalEndsAt": "Ends",
   "professionalLoadError": "Couldn't load Professional.",
@@ -2902,7 +2862,6 @@
   "professionalPaymentError": "Payment could not be completed. Please try again.",
   "professionalInvalidMonths": "The number of months no longer matches the configuration. Please reload.",
   "professionalPaymentDone": "You are now a Professional seller.",
-  "professionalBusinessSeparate": "Business plans run separately from Professional. Professional sellers get 7% off Business plans, Partners get 10%.",
   "professionalQuoteRetry": "Reload quote",
   "bumpDuration": "Bump {hours} hours",
   "spotlightExtendDays": "Extend by {days} days",
@@ -3088,15 +3047,8 @@
   "phoneRequiredDone": "Verified {phone}",
   "@phoneRequiredDone": {"placeholders": {"phone": {"type": "String"}}},
   "professionalInvite": "Go Professional for the professional seller badge, a cover photo, Feeds posts and Insights.",
-  "professionalPrepayHint": "Active right after payment, no review needed. Renewing early adds the new period after the current one.",
-  "professionalBenefitBadge": "Store badge next to your name on listings and your profile",
-  "professionalBenefitCover": "Cover photo on your profile",
-  "professionalBenefitFeeds": "Post to Feeds",
-  "professionalBenefitInsights": "Sales Insights",
-  "professionalBenefitPartner": "Apply to become a RoundStore Partner",
   "professionalContractTitle": "Professional seller agreement",
   "professionalContractTerms": "• Sell items as described, no prohibited or counterfeit goods.\n• Reply to buyers within 24 hours and honour the listed price.\n• Fees are prepaid in points and not refunded if you stop mid-period.\n• When it expires, the badge, cover photo and Feeds posting are hidden until you renew.\n• RoundStore may revoke Professional for violations.",
-  "professionalAgree": "I have read and agree to the Professional seller agreement",
   "professionalTermsRequired": "Please accept the agreement before paying.",
   "sellerProfessionalBadge": "Professional seller",
   "sellerPartnerBadge": "Partner",
@@ -3138,16 +3090,11 @@
   "sponsoredLabel": "Sponsored",
   "partnerProgramTitle": "RoundStore Partner",
   "partnerIntro": "Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.",
-  "partnerBenefitBadge": "\"Partner\" badge on listings and your profile",
-  "partnerBenefitPolicy": "Your warranty and return policy shown on every listing",
-  "partnerBenefitDirectory": "Featured in RoundStore Partners",
-  "partnerBenefitPosters": "Book posters on the home banner",
   "partnerLoadError": "Couldn't load your Partner status.",
   "partnerStateApproved": "You are a RoundStore Partner",
   "partnerStatePending": "Application under review",
   "partnerStateSuspended": "Partner badge is hidden",
   "partnerStateRejected": "Application not approved",
-  "partnerStateExpired": "Partner status expired",
   "partnerApprovedBody": "Approved on {date}. Keep your warranty and return commitments to keep the badge.",
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Sent on {date}. You can still edit your policy while waiting.",
@@ -3157,8 +3104,6 @@
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Please fix the details and apply again.",
   "partnerExpiredBody": "Professional or your Business plan lapsed for more than 14 days, so your Partner status ended. Apply again to return.",
-  "partnerNeedsProfessionalTitle": "Professional required",
-  "partnerNeedsProfessionalBody": "Only active Professional sellers can apply to become RoundStore Partners.",
   "partnerApplicationTitle": "Partner application",
   "partnerBusinessName": "Business name",
   "partnerBusinessNameHint": "Exactly as on your business licence",
@@ -3185,7 +3130,6 @@
   "partnerAgree": "I agree to the RoundStore Partner commitments",
   "partnerTermsRequired": "Please accept the commitments before sending.",
   "partnerSubmit": "Send application",
-  "partnerSubmitted": "Application sent; RoundStore will review it within 1-2 business days.",
   "partnerErrProfessional": "You need an active Professional subscription.",
   "partnerErrPending": "Your application is already under review.",
   "partnerErrAlready": "You are already a RoundStore Partner.",
@@ -3393,9 +3337,6 @@
   "footerMembership": "Membership",
   "footerPayment": "Payment",
   "footerCoins": "Points",
-  "footerFollowUs": "Follow us",
-  "footerGetApp": "Get the app",
-  "footerCopyright": "© 2026 RoundStore. Buy, sell and swap pre-loved items.",
   "headerSearch": "Search",
   "areaFilterLoadError": "Could not load this area, please try again.",
   "areaFilterChooseProvince": "Choose a province",
@@ -3702,18 +3643,6 @@
   "chatSendReport": "Send report",
   "chatSeeMore": "See more",
   "chatNoMedia": "No photos or videos yet.",
-  "supportTitle": "Help & FAQ",
-  "supportSearchLabel": "Search the help docs for an answer",
-  "supportSendRequest": "Send a support request",
-  "supportNewRequest": "Support request",
-  "supportAdmin": "Admin",
-  "supportYou": "You",
-  "supportSubjectLabel": "Subject (5–160 characters)",
-  "supportContentLabel": "Message",
-  "supportSend": "Send",
-  "supportServerUnreachable": "Couldn't reach the server.",
-  "supportLoadFailed": "Couldn't load data. Sign in or try again.",
-  "supportEmpty": "No data yet.",
   "pwChangeTitle": "Change password",
   "pwSetTitle": "Set a password",
   "pwChangeIntro": "After you change it, other devices signed in to your account will be signed out.",
@@ -3780,8 +3709,6 @@
   "notifCatWalletHint": "Top-ups, boosts, plans and Partner status",
   "notifCatSystem": "From RoundStore",
   "notifCatSystemHint": "Support replies and announcements",
-  "settingsOn": "On",
-  "settingsOff": "Off",
   "accGroupAccount": "Account",
   "accGroupSaved": "Saved and reviews",
   "accGroupPlan": "Plan and partners",
@@ -3814,7 +3741,6 @@
   "feedVideoUploadError": "Could not upload the video. Check the MP4, MOV or WebM file and retry.",
   "feedVideoNetworkError": "Couldn't reach the server. Check your connection and retry.",
   "feedVideoPickError": "Could not pick the video. Please try again.",
-  "feedVideoSelected": "Selected video",
   "feedVideoLimits": "Up to 60 seconds, 100 MB · MP4, MOV, WebM",
   "feedDailyLimit": "You've posted {count} posts today. Come back tomorrow.",
   "@feedDailyLimit": {
