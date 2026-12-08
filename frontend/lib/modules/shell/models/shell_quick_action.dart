@@ -17,17 +17,13 @@ enum ShellQuickAction {
   boost,
 
   /// Thống kê lượt xem, lượt quan tâm
-  stats,
-
-  /// Hồ sơ Đối tác: chính sách bảo hành / đổi trả, trạng thái
-  partner;
+  stats;
 
   IconData get icon => switch (this) {
     post => AppIcons.add,
     poster => AppIcons.posterPromo,
     boost => AppIcons.boost,
     stats => AppIcons.stats,
-    partner => AppIcons.shield,
   };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -35,21 +31,20 @@ enum ShellQuickAction {
     poster => l10n.quickActionPoster,
     boost => l10n.quickActionBoost,
     stats => l10n.quickActionStats,
-    partner => l10n.quickActionPartner,
   };
 
   /// Nút nổi bật (tô cam) trong menu: quyền lợi chính
   bool get highlighted => this == poster;
 
-  /// Các nút xếp từ trái sang phải trên vòng cung. Đối tác có Poster và hồ
-  /// sơ Đối tác; Professional hoặc gói trả phí có Đẩy tin, Thống kê. Danh
+  /// Các nút xếp từ trái sang phải trên vòng cung. Đối tác có Poster; cả Đối tác,
+  /// Professional hoặc gói trả phí có Đẩy tin, Thống kê. Danh
   /// sách rỗng nghĩa là nút giữa chỉ là dấu + thường.
   static List<ShellQuickAction> forAccount(
     SubscriptionPlan plan, {
     bool isProfessional = false,
     bool isPartner = false,
   }) {
-    if (isPartner) return const [post, poster, boost, partner];
+    if (isPartner) return const [post, poster, boost, stats];
     return isProfessional || plan != SubscriptionPlan.personal
         ? const [post, boost, stats]
         : const [];

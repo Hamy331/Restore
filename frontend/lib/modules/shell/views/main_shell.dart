@@ -1,5 +1,4 @@
 import 'package:restore/modules/partners/utils/seller_session.dart';
-import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -57,7 +56,7 @@ class MainShell extends StatelessWidget {
 
   /// Nút trong menu xoè (gói trả phí / Professional / Đối tác). Đăng tin mở trang
   /// đăng, Đẩy tin mở trang Boost (danh sách tin để quảng bá), Thống kê mở trang
-  /// Thống kê, Poster mở trang quản lý poster, Đối tác mở hồ sơ Đối tác.
+  /// Thống kê, Poster mở trang quản lý poster.
   void _quickAction(BuildContext context, ShellQuickAction action) {
     if (action == ShellQuickAction.post) {
       _select(context, 2);
@@ -73,10 +72,6 @@ class MainShell extends StatelessWidget {
     }
     if (action == ShellQuickAction.poster) {
       context.push(PartnerPostersView.path);
-      return;
-    }
-    if (action == ShellQuickAction.partner) {
-      context.push(PartnerProgramView.path);
       return;
     }
     TSnackBarHelper.showInfo(

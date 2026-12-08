@@ -3210,7 +3210,6 @@
   "@followPartnersFollowerCountText": {"placeholders": {"count": {"type": "String"}}},
   "partnersViewProfile": "View profile",
   "accBecomePartner": "Become a partner",
-  "quickActionPartner": "Partner",
   "homeQuickPartners": "RoundStore Partners",
   "homeQuickPartnersDesc": "Clear warranty and returns",
   "myReviewsWritten": "Written by me",

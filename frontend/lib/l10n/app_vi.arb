@@ -2914,7 +2914,6 @@
   "@followPartnersFollowerCountText": {"placeholders": {"count": {"type": "String"}}},
   "partnersViewProfile": "Xem trang",
   "accBecomePartner": "Trở thành Đối tác",
-  "quickActionPartner": "Đối tác",
   "homeQuickPartners": "Đối Tác RoundStore",
   "homeQuickPartnersDesc": "Bảo hành, đổi trả rõ ràng",
   "myReviewsWritten": "Tôi đã viết",

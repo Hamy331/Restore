@@ -5792,9 +5792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accBecomePartner => 'Become a partner';
 
   @override
-  String get quickActionPartner => 'Partner';
-
-  @override
   String get homeQuickPartners => 'RoundStore Partners';
 
   @override

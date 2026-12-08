@@ -9468,12 +9468,6 @@ abstract class AppLocalizations {
   /// **'Become a partner'**
   String get accBecomePartner;
 
-  /// No description provided for @quickActionPartner.
-  ///
-  /// In en, this message translates to:
-  /// **'Partner'**
-  String get quickActionPartner;
-
   /// No description provided for @homeQuickPartners.
   ///
   /// In en, this message translates to:

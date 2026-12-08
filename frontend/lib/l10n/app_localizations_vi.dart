@@ -5635,9 +5635,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accBecomePartner => 'Trở thành Đối tác';
 
   @override
-  String get quickActionPartner => 'Đối tác';
-
-  @override
   String get homeQuickPartners => 'Đối Tác RoundStore';
 
   @override
