@@ -8,7 +8,7 @@ import { DEMO_PASSWORD } from './seed/demo.js';
 import { listingImages } from './seed/listing-photos.js';
 import { seedUuid } from './seed/seed-id.js';
 import { mapLegacyListing } from './seed/legacy-categories.js';
-import { PARTNERS, PRO_SELLERS, type SeedListing } from './seed/partners.js';
+import { negotiableOf, PARTNERS, PRO_SELLERS, type SeedListing } from './seed/partners.js';
 
 /**
  * Đối tác RoundStore và người bán Professional để test mục Đối Tác RoundStore:
@@ -59,7 +59,7 @@ async function upsertListings(ownerName: string, ward: string, listings: SeedLis
     const data = {
       ownerId, categoryId: mapped.categoryId, subcategoryId: mapped.subcategoryId, title: item.title, description: item.description,
       price: new Prisma.Decimal(item.price),
-      isNegotiable: false, condition: item.condition, status: 'AVAILABLE' as const, reviewReason: null,
+      isNegotiable: negotiableOf(item), condition: item.condition, status: 'AVAILABLE' as const, reviewReason: null,
       allowSale: true, allowExchange: item.allowExchange ?? false, exchangeWish: item.exchangeWish ?? '',
       sellerType: 'BUSINESS' as const, attributes: mapped.attributes as Prisma.InputJsonObject, location: location as Prisma.InputJsonObject,
       images: listingImages(item.title),

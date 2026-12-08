@@ -19,7 +19,15 @@ export type SeedListing = {
   daysAgo: number;
   allowExchange?: boolean;
   exchangeWish?: string;
+  /** Cho trả giá; bỏ trống: hàng mới (NEW) giá cố định, còn lại cho trả giá (xem negotiableOf) */
+  isNegotiable?: boolean;
 };
+
+/**
+ * Tin mẫu cho trả giá hay giá cố định: hàng mới nguyên hộp của shop bán đúng giá niêm yết,
+ * hàng đã dùng / như mới thì cho trả giá, để trên chợ có cả hai loại (nút "Trả giá" và "Mua").
+ */
+export const negotiableOf = (item: SeedListing) => item.isNegotiable ?? item.condition !== 'NEW';
 
 export type SeedPartner = {
   /** id = seedUuid(`shop-${key}`), email `${key}@partner.restore.vn` */
