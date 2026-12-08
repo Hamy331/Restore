@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Trang desktop cuộn bằng một thanh cuộn chung như trang web: phần nội dung
 /// ([DesktopGrowingPage]) cao theo nội dung của trang, chân trang nằm ngay
@@ -43,10 +43,22 @@ class _DesktopPageScrollState extends State<DesktopPageScroll> {
       grow: widget.grow,
       controller: _controller,
       viewportKey: _viewportKey,
-      child: SingleChildScrollView(
-        key: _viewportKey,
+      // Thanh cuộn dọc luôn hiện ở mép phải như của trình duyệt, kéo được
+      child: Scrollbar(
         controller: _controller,
-        child: Column(children: [widget.child, widget.footer]),
+        thumbVisibility: true,
+        trackVisibility: true,
+        interactive: true,
+        thickness: 10,
+        radius: const Radius.circular(5),
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            key: _viewportKey,
+            controller: _controller,
+            child: Column(children: [widget.child, widget.footer]),
+          ),
+        ),
       ),
     ),
   );
@@ -283,7 +295,16 @@ class _DesktopGrowingPageState extends State<DesktopGrowingPage> {
       onNotification: _onMetrics,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onNotification,
-        child: widget.child,
+        // Trang con không cuộn riêng nữa: ẩn thanh trượt của nó, chỉ dùng
+        // thanh trượt dọc của cả trang
+        child: scope != null && scope.grow
+            ? ScrollConfiguration(
+                behavior: ScrollConfiguration.of(
+                  context,
+                ).copyWith(scrollbars: false),
+                child: widget.child,
+              )
+            : widget.child,
       ),
     );
     if (scope == null) return child;
