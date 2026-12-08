@@ -190,16 +190,14 @@ class _DesktopGrowingPageState extends State<DesktopGrowingPage> {
           }
           continue;
         }
-        if (node is RenderOffstage && node.offstage) continue;
-        if (node is RenderIndexedStack) {
-          final index = node.index;
-          var i = 0;
-          node.visitChildren((child) {
-            if (i++ == index) next.add(child);
-          });
-          continue;
+        // Chỉ đi vào phần đang hiện: bỏ trang cũ nằm dưới trong Navigator,
+        // con bị Offstage và các con ẩn của IndexedStack
+        // (ExcludeSemantics chặn cả cây khỏi semantics nên vẫn đi vào)
+        if (node is RenderExcludeSemantics) {
+          node.visitChildren(next.add);
+        } else {
+          node.visitChildrenForSemantics(next.add);
         }
-        node.visitChildren(next.add);
       }
       if (best != null) return best;
       level = next;
