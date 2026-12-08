@@ -314,7 +314,7 @@ class _SectionTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? AppColors.primary : AppColors.border,
+              color: selected ? AppColors.textPrimary : AppColors.border,
               width: selected ? 3 : 1,
             ),
           ),
@@ -325,7 +325,7 @@ class _SectionTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 15,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+            color: selected ? AppColors.textPrimary : AppColors.textSecondary,
           ),
         ),
       ),

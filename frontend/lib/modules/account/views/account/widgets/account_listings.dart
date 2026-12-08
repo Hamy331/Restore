@@ -317,7 +317,7 @@ class _TabState extends State<_Tab> {
           ),
           Container(
             height: 3,
-            color: widget.active ? AppColors.primary : Colors.transparent,
+            color: widget.active ? AppColors.textPrimary : Colors.transparent,
           ),
         ],
       ),
@@ -863,7 +863,7 @@ class _ExpiryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = urgent ? AppColors.error : AppColors.primaryDark;
+    final color = urgent ? AppColors.error : AppColors.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
