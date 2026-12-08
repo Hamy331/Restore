@@ -4152,6 +4152,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get offerAcceptBody =>
+      'RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.';
+
+  @override
   String offerRejectTitle(String price) {
     return 'Từ chối đề nghị $price?';
   }

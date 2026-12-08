@@ -4248,6 +4248,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get offerAcceptBody =>
+      'RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.';
+
+  @override
   String offerRejectTitle(String price) {
     return 'Decline the $price offer?';
   }

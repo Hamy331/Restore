@@ -2318,6 +2318,7 @@
   "offerReject": "Từ chối",
   "offerWithdraw": "Hủy",
   "offerAcceptTitle": "Chấp nhận đề nghị {price}?",
+  "offerAcceptBody": "RoundStore ghi nhận thỏa thuận và mở quyền đánh giá cho cả hai bên. Tin vẫn tiếp tục hiển thị, hãy đánh dấu Đã bán khi hết hàng.",
   "offerRejectTitle": "Từ chối đề nghị {price}?",
   "offerWithdrawTitle": "Hủy đề nghị {price}?",
   "offerStatusRejected": "Người bán đã từ chối {price}. Bạn có thể gửi giá khác.",

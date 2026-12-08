@@ -2547,6 +2547,7 @@
   "offerWithdraw": "Cancel",
   "offerAcceptTitle": "Accept the {price} offer?",
   "@offerAcceptTitle": {"placeholders": {"price": {"type": "String"}}},
+  "offerAcceptBody": "RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.",
   "offerRejectTitle": "Decline the {price} offer?",
   "@offerRejectTitle": {"placeholders": {"price": {"type": "String"}}},
   "offerWithdrawTitle": "Cancel your {price} offer?",

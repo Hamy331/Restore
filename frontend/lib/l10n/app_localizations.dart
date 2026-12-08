@@ -6997,6 +6997,12 @@ abstract class AppLocalizations {
   /// **'Accept the {price} offer?'**
   String offerAcceptTitle(String price);
 
+  /// No description provided for @offerAcceptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'RoundStore records the agreement and opens reviews for both of you. The listing stays up; mark it as Sold when you run out.'**
+  String get offerAcceptBody;
+
   /// No description provided for @offerRejectTitle.
   ///
   /// In en, this message translates to:
