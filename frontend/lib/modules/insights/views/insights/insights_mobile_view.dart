@@ -134,8 +134,8 @@ class InsightsMobileView extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
-              indicatorColor: AppColors.textPrimary,
-              indicatorWeight: 3,
+              indicatorColor: AppColors.actionPrimary,
+              indicatorWeight: 2,
               dividerColor: AppColors.border,
               tabs: [
                 Tab(text: l.insTabOverview),

@@ -316,8 +316,8 @@ class _TabState extends State<_Tab> {
             ),
           ),
           Container(
-            height: 3,
-            color: widget.active ? AppColors.textPrimary : Colors.transparent,
+            height: 2,
+            color: widget.active ? AppColors.actionPrimary : Colors.transparent,
           ),
         ],
       ),
