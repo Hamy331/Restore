@@ -258,28 +258,32 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
             if (_section == _Section.listings)
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                sliver: BlocBuilder<AccountListingsCubit, AccountListingsState>(
-                  builder: (context, state) {
-                    final page = _pageOf(state);
-                    return SliverMainAxisGroup(
-                      slivers: [
-                        ...accountListingSlivers(
-                          state,
-                          wide: true,
-                          page: page,
-                          tabsKey: _tabsKey,
-                        ),
-                        if (!state.loading)
-                          SliverToBoxAdapter(
-                            child: AccountListingsPager(
-                              page: page,
-                              pageCount: _pageCount(state),
-                              onPage: _goToPage,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                // Khung đủ rộng mới để nút thao tác cùng hàng với tin
+                sliver: SliverLayoutBuilder(
+                  builder: (context, box) =>
+                      BlocBuilder<AccountListingsCubit, AccountListingsState>(
+                        builder: (context, state) {
+                          final page = _pageOf(state);
+                          return SliverMainAxisGroup(
+                            slivers: [
+                              ...accountListingSlivers(
+                                state,
+                                wide: box.crossAxisExtent >= 700,
+                                page: page,
+                                tabsKey: _tabsKey,
+                              ),
+                              if (!state.loading)
+                                SliverToBoxAdapter(
+                                  child: AccountListingsPager(
+                                    page: page,
+                                    pageCount: _pageCount(state),
+                                    onPage: _goToPage,
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
                 ),
               )
             else if (_posts != null)

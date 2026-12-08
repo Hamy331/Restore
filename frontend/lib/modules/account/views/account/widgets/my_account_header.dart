@@ -217,19 +217,23 @@ class MyAccountHeader extends StatelessWidget {
         ],
       ),
     );
-    // Desktop: số liệu nằm cùng hàng với avatar để danh sách tin hiện cao hơn
-    if (desktop) {
-      return Row(
-        children: [
-          Expanded(child: identity),
-          const SizedBox(width: 24),
-          SizedBox(width: 420, child: stats),
-        ],
-      );
-    }
-    return Column(
+    final stacked = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [identity, const SizedBox(height: 18), stats],
+    );
+    if (!desktop) return stacked;
+    // Desktop đủ rộng: số liệu nằm cùng hàng với avatar để danh sách tin
+    // hiện cao hơn; khung hẹp thì xếp dưới như cũ
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth < 760
+          ? stacked
+          : Row(
+              children: [
+                Expanded(child: identity),
+                const SizedBox(width: 24),
+                SizedBox(width: 420, child: stats),
+              ],
+            ),
     );
   }
 }
