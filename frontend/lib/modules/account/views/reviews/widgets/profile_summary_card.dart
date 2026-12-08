@@ -190,7 +190,7 @@ class _Front extends StatelessWidget {
                   ),
                   const Icon(
                     Icons.star_rounded,
-                    color: AppColors.rating,
+                    color: AppColors.primary,
                     size: 20,
                   ),
                 ],

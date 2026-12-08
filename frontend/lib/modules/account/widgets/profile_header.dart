@@ -205,7 +205,7 @@ class _Rating extends StatelessWidget {
         Icon(
           AppIcons.star,
           size: 15,
-          color: rated ? AppColors.rating : AppColors.textSecondary,
+          color: rated ? AppColors.primary : AppColors.textSecondary,
         ),
         const SizedBox(width: 4),
         Flexible(

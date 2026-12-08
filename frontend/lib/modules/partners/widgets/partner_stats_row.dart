@@ -42,7 +42,7 @@ class PartnerStatsRow extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(AppIcons.star, size: 13, color: AppColors.rating),
+        const Icon(AppIcons.star, size: 13, color: AppColors.primary),
         const SizedBox(width: 3),
         Text(
           formatRating(partner.ratingAverage, locale),

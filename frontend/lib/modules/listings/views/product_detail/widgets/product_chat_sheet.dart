@@ -64,7 +64,7 @@ void showOfferSentToast(
                 }
               },
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF8DB8FF),
+                foregroundColor: const Color(0xFFFFC107),
               ),
               child: Text(
                 l.offerSentGoToChat,

@@ -3,13 +3,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  /// Màu nhấn (thanh chọn tab, viền đang chọn, công tắc, biểu tượng):
-  /// cùng tông xanh với nút chính, app không còn dùng màu vàng
-  static const Color primary = actionPrimary;
-  static const Color primaryDark = actionPrimaryDark;
-
-  /// Ngôi sao đánh giá: giữ màu vàng quen thuộc
-  static const Color rating = Color(0xFFF5A623);
+  static const Color primary = Color(0xFFE9A529);
+  static const Color primaryDark = Color(0xFFA65B00);
 
   /// Xám trung tính nhạt cho ô nhấn nhẹ (nhãn, ô chọn, thông báo nhỏ);
   /// không còn tông vàng kem để nền các trang và form luôn sạch

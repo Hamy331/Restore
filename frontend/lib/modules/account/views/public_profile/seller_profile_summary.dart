@@ -565,7 +565,7 @@ class _RatingStat extends StatelessWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.star_rounded, color: AppColors.rating, size: 22),
+          const Icon(Icons.star_rounded, color: AppColors.primary, size: 22),
         ],
       ),
       label: p.ratingCount > 0
