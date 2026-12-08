@@ -405,7 +405,10 @@
   "approve listing": {
     "status": 200,
     "body": {
-      "success": true
+      "success": true,
+      "data": {
+        "updated": true
+      }
     }
   },
   "list after match": {

@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { connectedUserIds, isOnline, publish } from './chat.events.js';
+import { isOnline, publish } from './chat.events.js';
 import * as repository from '../repositories/chat.repository.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
@@ -282,15 +282,6 @@ export const markRead = async (selfId: string, id: string, through?: number) =>
 export const unreadCount = repository.totalUnread;
 
 export const conversationMembers = async (id: string) => repository.findMembers(id);
-
-export const heartbeat = async (userId: string) => {
-  const connectedIds = connectedUserIds().filter((id) => id !== userId);
-  const [user, peers] = await Promise.all([
-    repository.touchPresence(userId),
-    connectedIds.length ? repository.findPeers(userId, connectedIds) : Promise.resolve([]),
-  ]);
-  return { peers: peers.map((peer) => peer.userId), lastActiveAt: user.lastActiveAt };
-};
 
 // Serialize snapshots per recipient: a later badge update must not arrive first.
 const deliveries = new Map<string, Promise<void>>();

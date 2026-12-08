@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { listingBody, PNG } from './support/fixtures.js';
+import { PNG, decideListing, listingBody } from './support/fixtures.js';
 
 const { ctx, expect } = useApi('posting-quota');
 
@@ -20,9 +20,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data;
   const decide = async (id: string, decision: 'APPROVED' | 'REJECTED') => {
     await api.post(`/listings/${id}/images`, { token, raw: PNG, contentType: 'image/png' });
-    const pending = await api.get('/listings/admin/pending', { token: tokens.admin });
-    const updatedAt = pending.body.data.find((item: { id: string }) => item.id === id).updatedAt;
-    return api.post(`/listings/admin/${id}/decision`, { token: tokens.admin, body: { decision, updatedAt, reason: 'Ảnh không rõ sản phẩm' } });
+    return decideListing(api, tokens.admin, id, decision === 'APPROVED' ? 'APPROVE' : 'REJECT', 'Ảnh không rõ sản phẩm');
   };
 
   // Danh mục "khác" có danh mục con "Đồ cổ" thuộc nhóm hạn mức thử 2 lượt mỗi tháng

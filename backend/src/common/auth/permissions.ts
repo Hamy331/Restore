@@ -19,8 +19,6 @@ export const PERMISSION = {
 
   /** Mua gói cửa hàng: GET /stores/me, POST /stores/orders */
   STORE_PURCHASE: 'store:purchase',
-  /** Xem lịch sử lượt quảng bá: GET /promotions/my */
-  PROMOTION_PURCHASE: 'promotion:purchase',
   /** Ví Xu ReStore: /credits/wallet, /credits/transactions, /credits/topups */
   CREDIT_PURCHASE: 'credit:purchase',
 
@@ -41,9 +39,9 @@ export const PERMISSION = {
   CATALOG_MANAGE: 'catalog:manage',
   /** Quản lý banner trang chủ: /home/admin/banners */
   BANNER_MANAGE: 'banner:manage',
-  /** Duyệt tin (/listings/admin/*, /admin/listings), xem ảnh tin của người khác */
+  /** Duyệt tin (/admin/listings), xem ảnh tin của người khác */
   LISTING_MODERATE: 'listing:moderate',
-  /** Gói cửa hàng và đơn mua gói: /stores/admin/orders, /admin/store-packages, /admin/store-orders */
+  /** Gói cửa hàng và đơn mua gói: /stores/admin/orders/:id/confirm|reject, /admin/store-packages, /admin/store-orders */
   STORE_ORDER_MANAGE: 'store:order-manage',
   /** Quản lý gói đẩy tin: /promotions/packages */
   PROMOTION_MANAGE: 'promotion:manage',
@@ -66,7 +64,6 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSION.FAVORITE_READ,
     PERMISSION.FAVORITE_WRITE,
     PERMISSION.STORE_PURCHASE,
-    PERMISSION.PROMOTION_PURCHASE,
     PERMISSION.CREDIT_PURCHASE,
     PERMISSION.REPORT_SUBMIT,
     PERMISSION.SUPPORT_TICKET,

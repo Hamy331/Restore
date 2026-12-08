@@ -39,8 +39,6 @@ export async function updatePackage(actorId: string, id: string, input: Promotio
 
 /* ---------- Đẩy tin ---------- */
 
-export const listMine = (userId: string) => promotionRepository.findMyPromotions(userId);
-
 /** Job chỉ xét lượt quảng bá kết thúc trong khoảng này (backend tắt lâu hơn thì bỏ, không báo muộn) */
 const ENDED_LOOKBACK_MS = 6 * 60 * 60 * 1000;
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { listingBody, PNG } from './support/fixtures.js';
+import { PNG, listingBody, pendingVersion } from './support/fixtures.js';
 
 const { ctx, expect } = useApi('listings');
 
@@ -54,11 +54,10 @@ test('listings: create, images, moderation, status', async () => {
   expect('media as guest before approval', await api.get(`/listings/media/${filename}`));
   expect('update listing', await api.put(`/listings/${id}`, { token: tokens.buyer, body: listingBody('Tin đã sửa qua API') }));
 
-  expect('admin pending as user', await api.get('/listings/admin/pending', { token: tokens.buyer }));
-  const pending = expect('admin pending', await api.get('/listings/admin/pending', { token: tokens.admin }));
-  const updatedAt = pending.body.data.find((item: { id: string }) => item.id === id).updatedAt;
-  expect('decision invalid', await api.post(`/listings/admin/${id}/decision`, { token: tokens.admin, body: { decision: 'MAYBE', updatedAt } }));
-  expect('decision approve', await api.post(`/listings/admin/${id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt } }));
+  expect('admin pending as user', await api.get('/admin/listings?status=PENDING', { token: tokens.buyer }));
+  const updatedAt = await pendingVersion(api, tokens.admin, id);
+  expect('decision invalid', await api.post(`/admin/listings/${id}/decision`, { token: tokens.admin, body: { action: 'MAYBE', reason: '', updatedAt } }));
+  expect('decision approve', await api.post(`/admin/listings/${id}/decision`, { token: tokens.admin, body: { action: 'APPROVE', reason: '', updatedAt } }));
   expect('detail after approve', await api.get(`/listings/${id}`));
 
   expect('status invalid', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'PENDING' } }));

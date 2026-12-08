@@ -9,10 +9,6 @@ import type {
 import * as professionalService from '../services/professional.service.js';
 import * as storeService from '../services/store.service.js';
 
-export async function listCategories(_req: AuthRequest, res: Response) {
-  ok(res, await storeService.listCategories());
-}
-
 export async function listPackages(req: AuthRequest, res: Response) {
   ok(res, await storeService.listPackages(req.query.includeFree === 'true'));
 }
@@ -58,10 +54,6 @@ export async function setRenewal(req: AuthRequest, res: Response) {
 export async function createOrder(req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, StoreOrderInput>>(res);
   created(res, await storeService.createOrder(req.user!.userId, body));
-}
-
-export async function listPendingOrders(_req: AuthRequest, res: Response) {
-  ok(res, await storeService.listPendingOrders());
 }
 
 export async function confirmOrder(req: AuthRequest, res: Response) {

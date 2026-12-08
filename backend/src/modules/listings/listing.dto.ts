@@ -4,7 +4,7 @@ import { publicLocation } from '../catalog/index.js';
 import { findSubcategory } from '../catalog/category-tree.js';
 import { sellerBadges, sellerBadgeSelect } from '../partners/seller-badges.js';
 import type {
-  adminDecisionBody, autoExtendBody, extendBody, adminListingQuery, createListingBody, decisionBody, draftBody, favoritesQuery, featureBody, feedQuery, listingViewQuery, mineQuery, recommendedQuery, searchQuery, statusBody,
+  adminDecisionBody, extendBody, adminListingQuery, createListingBody, draftBody, favoritesQuery, featureBody, feedQuery, listingViewQuery, mineQuery, recommendedQuery, searchQuery, statusBody,
 } from './listing.validator.js';
 
 /* ---------- Vào (suy ra từ schema) ---------- */
@@ -14,10 +14,8 @@ export type DraftInput = z.output<typeof draftBody>;
 export type StatusInput = z.output<typeof statusBody>;
 export type FeatureInput = z.output<typeof featureBody>;
 export type ExtendInput = z.output<typeof extendBody>;
-export type AutoExtendInput = z.output<typeof autoExtendBody>;
 export type MineQuery = z.output<typeof mineQuery>;
 export type ListingViewQuery = z.output<typeof listingViewQuery>;
-export type DecisionInput = z.output<typeof decisionBody>;
 export type FeedQuery = z.output<typeof feedQuery>;
 export type RecommendedQuery = z.output<typeof recommendedQuery>;
 export type SearchQuery = z.output<typeof searchQuery>;

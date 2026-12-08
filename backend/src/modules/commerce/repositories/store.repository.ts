@@ -2,10 +2,6 @@ import { Prisma, StoreTier } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import type { Db } from './quota.repository.js';
 
-const orderUser = { select: { id: true, email: true, fullName: true } } as const;
-
-export const findAllCategories = () => prisma.category.findMany({ orderBy: { name: 'asc' } });
-
 export const findPackagesByTier = (tiers: StoreTier[]) =>
   prisma.storePackage.findMany({ where: { tier: { in: tiers }, active: true }, orderBy: { priorityLevel: 'asc' } });
 
@@ -22,14 +18,6 @@ export const findLatestPendingOrderSummary = (tx: Db, userId: string) =>
 
 export const createOrder = (tx: Db, data: Prisma.StoreOrderUncheckedCreateInput) =>
   tx.storeOrder.create({ data, include: { package: true } });
-
-export const findPendingOrders = () =>
-  prisma.storeOrder.findMany({
-    where: { status: 'PENDING' },
-    include: { user: orderUser, package: true },
-    orderBy: { createdAt: 'asc' },
-    take: 100,
-  });
 
 export const findOrderForApproval = (tx: Db, id: string) =>
   tx.storeOrder.findUnique({

@@ -2,7 +2,7 @@ import { Response } from 'express';
 import { created, noContent, ok } from '../../../common/http/response.js';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
-import type { AutoExtendInput, ExtendInput, FeatureInput, ListingIdParams, ListingInput, ListingShortIdParams, ListingViewQuery, MineQuery, StatusInput } from '../listing.dto.js';
+import type { ExtendInput, FeatureInput, ListingIdParams, ListingInput, ListingShortIdParams, ListingViewQuery, MineQuery, StatusInput } from '../listing.dto.js';
 import { getInsights } from '../services/insights.service.js';
 import * as listingService from '../services/listing.service.js';
 import * as listingPromotionService from '../services/listing-promotion.service.js';
@@ -55,11 +55,6 @@ export async function remove(req: AuthRequest, res: Response) {
 export async function extend(req: AuthRequest, res: Response) {
   const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, ExtendInput>>(res);
   ok(res, await listingService.extendListing(req.user!.userId, params.id, body.days));
-}
-
-export async function autoExtend(req: AuthRequest, res: Response) {
-  const { params, body } = getInput<ValidatedInput<undefined, ListingIdParams, AutoExtendInput>>(res);
-  ok(res, await listingService.setAutoExtend(req.user!.userId, params.id, body.enabled));
 }
 
 export async function boost(req: AuthRequest, res: Response) {

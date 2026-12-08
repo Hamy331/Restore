@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { listingBody, PNG } from './support/fixtures.js';
+import { PNG, decideListing, listingBody } from './support/fixtures.js';
 
 const { ctx, expect } = useApi('notifications');
 
@@ -11,9 +11,7 @@ async function submitListing(title: string) {
   const listing = await api.post('/listings', { token: tokens.seller, body: listingBody(title) });
   const id = listing.body.data.id;
   await api.post(`/listings/${id}/images`, { token: tokens.seller, raw: PNG, contentType: 'image/png' });
-  const pending = await api.get('/listings/admin/pending', { token: tokens.admin });
-  const updatedAt = pending.body.data.find((item: { id: string }) => item.id === id).updatedAt;
-  return { id, updatedAt };
+  return { id };
 }
 
 test('notifications: access and validation', async () => {
@@ -31,10 +29,9 @@ test('notifications: access and validation', async () => {
 test('notifications: moderation decisions notify the seller', async () => {
   const { api, tokens } = ctx;
   const approved = await submitListing('Ghế xoay văn phòng thông báo');
-  await api.post(`/listings/admin/${approved.id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt: approved.updatedAt } });
+  await decideListing(api, tokens.admin, approved.id, 'APPROVE');
   const rejected = await submitListing('Bàn gỗ thông báo');
-  await api.post(`/listings/admin/${rejected.id}/decision`,
-    { token: tokens.admin, body: { decision: 'REJECTED', reason: 'Ảnh không rõ sản phẩm', updatedAt: rejected.updatedAt } });
+  await decideListing(api, tokens.admin, rejected.id, 'REJECT', 'Ảnh không rõ sản phẩm');
 
   const list = expect('list after decisions', await api.get('/notifications', { token: tokens.seller }));
   expect('buyer gets nothing', await api.get('/notifications', { token: tokens.buyer }));
@@ -63,9 +60,7 @@ test('notifications: scheduled listing published by the job', async () => {
     body: { ...listingBody('Kệ sách hẹn ngày đăng'), startsAt: startsAt.toISOString() } });
   const id = created.body.data.id;
   await api.post(`/listings/${id}/images`, { token: tokens.seller, raw: PNG, contentType: 'image/png' });
-  const pending = await api.get('/listings/admin/pending', { token: tokens.admin });
-  const updatedAt = pending.body.data.find((item: { id: string }) => item.id === id).updatedAt;
-  await api.post(`/listings/admin/${id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt } });
+  await decideListing(api, tokens.admin, id, 'APPROVE');
 
   const later = new Date(startsAt.getTime() + 1000);
   assert.equal(await publishScheduledListings(later), 1);
@@ -394,9 +389,9 @@ test('notifications: activity flows between users', async () => {
     return { id: row.id, updatedAt: row.updatedAt.toISOString() };
   };
   const lamp = await submitListing('Đèn bàn gỗ sồi');
-  await api.post(`/listings/admin/${lamp.id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt: lamp.updatedAt } });
+  await decideListing(api, tokens.admin, lamp.id, 'APPROVE');
   const second = await submitListing('Ghế đẩu nhựa');
-  await api.post(`/listings/admin/${second.id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt: second.updatedAt } });
+  await decideListing(api, tokens.admin, second.id, 'APPROVE');
   const matched = await of('user-buyer', 'WANTED_ALERT_MATCH');
   assert.equal(matched.length, 1);
   assert.deepEqual([data(matched[0]).alertKeywords, matched[0].link, matched[0].pushedAt], ['đèn bàn gỗ', `/listings/${lamp.id}`, null]);
@@ -457,7 +452,7 @@ test('notifications: activity flows between users', async () => {
   // 3.2 chat: chỉ push cho người còn lại, không ghi trang Thông báo; cùng cuộc trò chuyện dùng chung tag
   // Tin phải còn đang bán (đèn đã bán ở trên) nên dùng một tin mới đã duyệt, duyệt trước khi bật push
   const stool = await submitListing('Ghế gỗ thông');
-  await api.post(`/listings/admin/${stool.id}/decision`, { token: tokens.admin, body: { decision: 'APPROVED', updatedAt: stool.updatedAt } });
+  await decideListing(api, tokens.admin, stool.id, 'APPROVE');
   // Thông báo ghi từ đầu test chưa push (push tắt): coi như đã gửi, để lượt gửi hẹn 500 ms không đẩy
   // chúng vào máy người mua trong lúc đếm push chat (CI chậm thì lượt đó rơi đúng vào cửa sổ đếm)
   await prisma.notification.updateMany({ where: { pushedAt: null }, data: { pushedAt: new Date() } });

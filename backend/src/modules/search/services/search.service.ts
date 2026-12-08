@@ -1,5 +1,4 @@
 import { normalizeTitle } from '../../listings/index.js';
-import { prisma } from '../../../lib/prisma.js';
 import { sellerBadges } from '../../partners/index.js';
 import type { AccountSearchQuery, SearchHistoryDto, SuggestionsQuery, UserSearchItemDto } from '../search.dto.js';
 import * as searchRepository from '../repositories/search.repository.js';

@@ -279,13 +279,6 @@ export const extendBody = z.unknown().transform((body) => {
   return { days };
 });
 
-/** Body PATCH /:id/auto-extend: { enabled } */
-export const autoExtendBody = z.unknown().transform((body) => {
-  const enabled = (body as { enabled?: unknown } | undefined)?.enabled;
-  if (typeof enabled !== 'boolean') throw new AppError(400, 'INVALID_INPUT', 'Thiếu enabled.', 'enabled');
-  return { enabled };
-});
-
 /** Body POST /:id/feature: { packageId } là gói FEATURED đang bán */
 /** Body POST /:id/boost: { days?: 1 | 3 | 7 } (mặc định 1 ngày) */
 export const boostBody = z.unknown().transform((body) => {
@@ -375,17 +368,6 @@ export const insightsQuery = z.record(z.string(), z.unknown()).transform((query)
   const days = query.days === undefined ? 7 : Number(query.days);
   if (days !== 7) throw new AppError(400, 'INVALID_QUERY', 'Thống kê theo kỳ 7 ngày trọn vẹn.');
   return { days: days as 7 };
-});
-
-/** Body duyệt tin: { decision: APPROVED | REJECTED, reason?, updatedAt } */
-export const decisionBody = z.unknown().transform((body) => {
-  const { decision, reason, updatedAt } = (body ?? {}) as Record<string, unknown>;
-  const expected = typeof updatedAt === 'string' ? new Date(updatedAt) : null;
-  if (typeof decision !== 'string' || !['APPROVED', 'REJECTED'].includes(decision) || !expected || Number.isNaN(+expected) ||
-      (decision === 'REJECTED' && (typeof reason !== 'string' || reason.trim().length < 5 || reason.length > 300))) {
-    throw new AppError(400, 'INVALID_DECISION', 'Quyết định không hợp lệ.');
-  }
-  return { decision: decision as 'APPROVED' | 'REJECTED', reason: reason ?? '', expectedUpdatedAt: expected };
 });
 
 /**

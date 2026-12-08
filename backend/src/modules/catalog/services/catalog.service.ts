@@ -4,7 +4,6 @@ import { toCategoryDto } from '../catalog.dto.js';
 import * as catalogRepository from '../repositories/catalog.repository.js';
 import { CATEGORY_ORDER, Coordinates, MAX_REVERSE_GEOCODE_KM, Unit } from '../catalog.type.js';
 import { wardCodeAt } from '../location.geo.js';
-import { foldSpaces } from '../../../common/text/vietnamese.js';
 
 /* ---------- Địa lý (dùng chung với home, listings) ---------- */
 
@@ -71,51 +70,6 @@ export function listWards(provinceCode: string) {
   const wards = Object.hasOwn(WARDS, provinceCode) ? WARDS[provinceCode] : undefined;
   if (!wards) throw new AppError(404, 'LOCATION_NOT_FOUND', 'Không tìm thấy tỉnh/thành này.');
   return wards;
-}
-
-/** Chữ thường, bỏ dấu tiếng Việt (kể cả đ), gộp khoảng trắng */
-const fold = foldSpaces;
-
-/** Khu vực để chọn (trang chọn khu vực, Gần bạn): tỉnh/thành hoặc phường/xã kèm tâm */
-export type AreaOption = { code: string; name: string; shortName?: string; level: string; parentName?: string; center: Coordinates };
-
-/**
- * Mọi khu vực tìm được, tỉnh trước. Tâm tỉnh lấy tâm phường mã nhỏ nhất (phường trung tâm cũ,
- * VD Phường Ba Đình của Hà Nội), vì tâm hình học của tỉnh có đảo (Khánh Hoà, Trường Sa) rơi ra biển.
- */
-const AREAS: { option: AreaOption; keys: string[]; parentKey?: string }[] = [
-  ...PROVINCES.map((province) => ({
-    option: { code: province.code, name: province.name, shortName: province.shortName, level: province.level, center: provinceCenter(province.code)! },
-    keys: [fold(province.shortName ?? province.name), fold(province.name)],
-  })),
-  ...wardsWithCenter().map((ward) => {
-    const province = findProvince(ward.parentCode)!;
-    return {
-      option: { code: ward.code, name: ward.name, shortName: ward.shortName, level: ward.level, parentName: province.name, center: ward.center },
-      keys: [fold(ward.shortName ?? ward.name), fold(ward.name)],
-      parentKey: fold(province.name),
-    };
-  }),
-];
-
-const AREA_BY_CODE = new Map(AREAS.map(({ option }) => [option.code, option]));
-
-/** Khu vực theo mã tỉnh/thành hoặc phường/xã, undefined nếu không có */
-export const findArea = (code: string) => AREA_BY_CODE.get(code);
-
-/**
- * Tìm khu vực theo tên, không phân biệt dấu: khớp tên trước (khớp từ đầu tên ngắn lên đầu),
- * rồi tới phường thuộc tỉnh có tên khớp.
- */
-export function searchAreas(query: string, limit: number) {
-  const q = fold(query);
-  if (!q) return [];
-  const byName = AREAS.filter((area) => area.keys.some((key) => key.includes(q)))
-    .map((area, index) => ({ area, rank: area.keys[0]!.startsWith(q) ? 0 : 1, index }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map(({ area }) => area);
-  const byParent = AREAS.filter((area) => !area.keys.some((key) => key.includes(q)) && area.parentKey?.includes(q));
-  return [...byName, ...byParent].slice(0, limit).map((area) => area.option);
 }
 
 /** Phường và tỉnh chứa GPS, 404 nếu ngoài Việt Nam */

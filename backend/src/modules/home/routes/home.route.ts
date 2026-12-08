@@ -1,24 +1,13 @@
 import { Router } from 'express';
 import { PERMISSION } from '../../../common/auth/permissions.js';
-import { optionalAuth, requirePermission } from '../../../middlewares/auth.middleware.js';
+import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { requireJson } from '../../../middlewares/require-json.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as homeController from '../controllers/home.controller.js';
-import { areaQuery, bannerBody, bannerIdParams } from '../home.validator.js';
+import { bannerBody, bannerIdParams } from '../home.validator.js';
 
 /** /api/v1/home */
 const homeRouter = Router();
-
-/**
- * Tên khu vực ở đầu trang chủ. Ưu tiên provinceCode, rồi tới GPS, không có thì "Toàn quốc"
- *
- * Query params:
- *  - provinceCode?: string - mã tỉnh/thành, VD "79"
- *  - latitude?, longitude?: number - phải gửi đủ cả hai
- *
- * Trả về: AreaDto { code: string | null, name }
- */
-homeRouter.get('/area', optionalAuth, validate({ query: areaQuery }), homeController.getArea);
 
 /**
  * Banner đang chạy, xếp theo sortOrder tăng dần. Ảnh tỉ lệ 1200 × 600

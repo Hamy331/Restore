@@ -14,8 +14,6 @@ import { assertBuyerActive, assertPending, auditDecision, markConfirmed, rejectO
 import { expireLapsedPartner, partnerStateOf, professionalConfig, professionalOf } from './professional.service.js';
 import { storePackageForUser, storeUsage, withQuotaTransaction } from './quota.service.js';
 
-export const listCategories = () => storeRepository.findAllCategories();
-
 type PackageRow = Awaited<ReturnType<typeof storeRepository.findPackageOrThrow>>;
 
 /** Gói kèm giá theo xu (1 xu = 1 đ): priceCredits (tháng), yearlyPriceCredits (năm) */
@@ -172,8 +170,6 @@ export async function createOrder(userId: string, { packageId, periodMonths }: S
     });
   });
 }
-
-export const listPendingOrders = () => storeRepository.findPendingOrders();
 
 /**
  * Xác nhận đơn đã thanh toán: kích hoạt gói một kỳ (tháng / năm theo đơn), tính hạn như mua bằng xu (quotePlan):

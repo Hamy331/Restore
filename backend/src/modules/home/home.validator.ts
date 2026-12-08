@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import {
-  coordinates,
   idParam,
   int,
   optionalBool,
@@ -11,14 +10,6 @@ import {
   str,
   strictBody,
 } from '../../common/validation/schemas.js';
-
-/** Query của GET /home/area */
-export const areaQuery = z
-  .object({ latitude: z.unknown().optional(), longitude: z.unknown().optional(), provinceCode: z.unknown().optional() })
-  .transform((query) => ({
-    point: parse(coordinates, query),
-    provinceCode: parse(optionalStr('provinceCode', { max: 10 }), query.provinceCode),
-  }));
 
 /** Params `:id` của banner */
 export const bannerIdParams = idParam(64);

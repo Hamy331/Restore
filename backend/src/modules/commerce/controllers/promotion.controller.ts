@@ -18,7 +18,3 @@ export async function updatePackage(req: AuthRequest, res: Response) {
   const { params, body } = getInput<ValidatedInput<undefined, IdParams, PromotionPackageInput>>(res);
   ok(res, await promotionService.updatePackage(req.user!.userId, params.id, body));
 }
-
-export async function listMine(req: AuthRequest, res: Response) {
-  ok(res, await promotionService.listMine(req.user!.userId));
-}

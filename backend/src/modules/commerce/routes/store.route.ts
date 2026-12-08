@@ -13,11 +13,6 @@ const purchase = requirePermission(PERMISSION.STORE_PURCHASE);
 const manageOrders = requirePermission(PERMISSION.STORE_ORDER_MANAGE);
 
 /**
- * Toàn bộ danh mục (kể cả đã tắt), để chọn danh mục cửa hàng
- */
-storeRouter.get('/categories', storeController.listCategories);
-
-/**
  * Gói Business đang bán (Basic, Growing, Pro), ưu tiên thấp trước; kèm priceCredits (tháng) và yearlyPriceCredits (năm)
  * Query includeFree=true: kèm cấu hình gói Miễn phí để so sánh quyền lợi.
  */
@@ -118,11 +113,6 @@ storeRouter.get('/professional/quote', purchase, validate({ query: professionalQ
  * Lỗi: 409 NOT_ENOUGH_CREDITS, 400 INVALID_PROFESSIONAL_MONTHS | TERMS_NOT_ACCEPTED
  */
 storeRouter.post('/professional/subscribe', purchase, validate({ body: professionalBody }), storeController.subscribeProfessional);
-
-/**
- * Tối đa 100 đơn đang chờ, cũ trước
- */
-storeRouter.get('/admin/orders', manageOrders, storeController.listPendingOrders);
 
 /**
  * Xác nhận đơn: kích hoạt gói 30 ngày (mua lại đúng gói thì cộng dồn), ghi AdminAudit
