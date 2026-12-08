@@ -77,6 +77,58 @@ class PlanPackage extends Equatable {
   ];
 }
 
+/// Kỳ sau của gói đang dùng (API `renewal` trong `GET /stores/me`, `PUT
+/// /stores/me/renewal`): ngày [renewsAt] tự trừ [priceCredits] xu cho gói
+/// [packageId] kỳ [periodMonths]; [autoRenew] tắt thì về gói Miễn phí.
+/// [changed]: đã hẹn hạ / đổi gói hoặc kỳ khác gói đang dùng.
+class PlanRenewal extends Equatable {
+  const PlanRenewal({
+    required this.autoRenew,
+    required this.renewsAt,
+    required this.packageId,
+    required this.planName,
+    required this.tier,
+    this.periodMonths = 1,
+    this.priceCredits = 0,
+    this.changed = false,
+  });
+
+  final bool autoRenew;
+  final DateTime renewsAt;
+  final String packageId;
+  final String planName;
+  final String tier;
+  final int periodMonths;
+  final int priceCredits;
+  final bool changed;
+
+  SubscriptionPlan get plan => SubscriptionPlan.fromTier(tier);
+
+  factory PlanRenewal.fromJson(Map<String, dynamic> json) => PlanRenewal(
+    autoRenew: json['autoRenew'] == true,
+    renewsAt:
+        DateTime.tryParse('${json['renewsAt']}')?.toLocal() ?? DateTime.now(),
+    packageId: '${json['packageId']}',
+    planName: '${json['planName'] ?? ''}',
+    tier: '${json['tier']}',
+    periodMonths: (json['periodMonths'] as num?)?.toInt() ?? 1,
+    priceCredits: (json['priceCredits'] as num?)?.toInt() ?? 0,
+    changed: json['changed'] == true,
+  );
+
+  @override
+  List<Object?> get props => [
+    autoRenew,
+    renewsAt,
+    packageId,
+    planName,
+    tier,
+    periodMonths,
+    priceCredits,
+    changed,
+  ];
+}
+
 /// Gói đang dùng trên mọi ngành (API `GET /stores/me`).
 class CurrentPlan extends Equatable {
   const CurrentPlan({
@@ -84,6 +136,7 @@ class CurrentPlan extends Equatable {
     this.endsAt,
     this.periodMonths = 1,
     this.businessDiscountPercent = 0,
+    this.renewal,
   });
 
   final PlanPackage package;
@@ -91,6 +144,9 @@ class CurrentPlan extends Equatable {
 
   final int periodMonths;
   final int businessDiscountPercent;
+
+  /// Kỳ sau; null khi đang ở gói Miễn phí
+  final PlanRenewal? renewal;
 
   /// Gói trả phí còn hạn
   bool isActiveAt(DateTime now) =>
@@ -105,6 +161,11 @@ class CurrentPlan extends Equatable {
       periodMonths: (json['periodMonths'] as num?)?.toInt() ?? 1,
       businessDiscountPercent:
           (json['businessDiscountPercent'] as num?)?.toInt() ?? 0,
+      renewal: json['renewal'] is Map
+          ? PlanRenewal.fromJson(
+              Map<String, dynamic>.from(json['renewal'] as Map),
+            )
+          : null,
     );
   }
 
@@ -114,6 +175,7 @@ class CurrentPlan extends Equatable {
     endsAt,
     periodMonths,
     businessDiscountPercent,
+    renewal,
   ];
 }
 

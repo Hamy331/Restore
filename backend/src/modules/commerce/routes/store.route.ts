@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { PERMISSION } from '../../../common/auth/permissions.js';
 import { requirePermission } from '../../../middlewares/auth.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
-import { idParams, professionalBody, professionalQuery, quoteQuery, storeOrderBody, subscribeBody } from '../commerce.validator.js';
+import {
+  idParams, professionalBody, professionalQuery, quoteQuery, renewalBody, storeOrderBody, subscribeBody,
+} from '../commerce.validator.js';
 import * as storeController from '../controllers/store.controller.js';
 
 /** Gói cửa hàng và đơn mua gói, gắn tại /api/v1/stores */
@@ -52,6 +54,30 @@ storeRouter.get('/quote', purchase, validate({ query: quoteQuery }), storeContro
  * Lỗi: 409 NOT_ENOUGH_CREDITS { details: { required, available, missing } }, 409 STORE_DOWNGRADE_NOT_ALLOWED
  */
 storeRouter.post('/subscribe', purchase, validate({ body: subscribeBody }), storeController.subscribe);
+
+/**
+ * Trả gói Business bằng VietQR thay vì xu trong ví: tạo đơn nạp đúng số xu cần trả (1 xu = 1 đ, hết hạn sau 15 phút).
+ * App hiện mã QR và hỏi GET /credits/topups/:id như nạp xu; SePay xác nhận thì xu được cộng rồi gói kích hoạt ngay.
+ *
+ * Body: như /subscribe (packageId, periodMonths?, autoRenew?)
+ * Trả về: đơn nạp { id, code, amountVnd, credits, status, expiresAt, planPackageId, planPeriodMonths, payment: { vietQr } }
+ * Lỗi: 409 PLAN_NOTHING_TO_PAY, 409 TOPUP_TOO_MANY_PENDING, 409 STORE_DOWNGRADE_NOT_ALLOWED
+ */
+storeRouter.post('/subscribe/qr', purchase, validate({ body: subscribeBody }), storeController.subscribeQr);
+
+/**
+ * Kỳ sau của gói đang dùng, có hiệu lực ngày hết hạn (job tự gia hạn trừ xu lúc đó)
+ *
+ * Body:
+ *  - autoRenew: boolean - false: hết hạn về gói Miễn phí
+ *  - packageId?: string - hẹn hạ / đổi sang gói này (bằng hoặc thấp hơn gói đang dùng); không gửi = gói đang dùng
+ *  - periodMonths?: 1 | 12 - kỳ sau; không gửi = kỳ đang dùng
+ *
+ * Trả về: { autoRenew, renewsAt, packageId, planName, tier, periodMonths, priceCredits, changed }
+ * Lỗi: 409 STORE_PLAN_NOT_ACTIVE, 409 STORE_UPGRADE_NOW (nâng gói thì mua ngay), 404 STORE_PACKAGE_NOT_FOUND,
+ * 409 PLAN_PERIOD_UNAVAILABLE
+ */
+storeRouter.put('/me/renewal', purchase, validate({ body: renewalBody }), storeController.setRenewal);
 
 /**
  * Đặt mua gói Business chờ admin đối soát; mỗi người chỉ có một đơn chờ

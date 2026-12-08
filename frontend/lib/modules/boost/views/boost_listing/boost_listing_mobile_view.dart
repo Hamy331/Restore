@@ -10,6 +10,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
+import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 import '../../../credits/utils/credit_format.dart';
 import '../../../credits/views/credit_topup/credit_topup_view.dart';
@@ -18,6 +19,7 @@ import '../../models/listing_promotion.dart';
 import '../../widgets/listing_placement_view.dart';
 import 'widgets/boost_card.dart';
 import 'widgets/feature_card.dart';
+import 'widgets/promotion_choice.dart';
 import 'widgets/promotion_confirm_sheet.dart';
 import 'widgets/promotion_header.dart';
 import 'widgets/promotion_history.dart';
@@ -115,6 +117,54 @@ class BoostListingMobileView extends StatelessWidget {
     TSnackBarHelper.showNotice(context, message);
   }
 
+  /// Thanh dưới: tổng xu của lựa chọn hiện tại và một nút trả (nút mang khoá
+  /// của loại đang chọn). Thiếu xu thì nút thành Nạp xu.
+  Widget _checkoutBar(
+    BuildContext context,
+    BoostListingState state,
+    ListingPromotion promotion,
+    PromotionKind kind,
+  ) {
+    final l = AppLocalizations.of(context)!;
+    final cubit = context.read<BoostListingCubit>();
+    final bump = kind == PromotionKind.bump;
+    final cost = bump
+        ? cubit.selectedBoost?.credits ?? 0
+        : cubit.selectedOption?.credits ?? 0;
+    final free = bump && cubit.selectedBoost?.days == 1 && promotion.boostFree;
+    final enough = cost <= promotion.available;
+    return PromotionCheckoutBar(
+      totalLabel: l.promoTotal,
+      total: free ? l.promoFreePrice : CreditFormat.points(context, cost),
+      balanceNote: free || !enough
+          ? null
+          : l.promoWalletLeft(
+              CreditFormat.points(context, promotion.available - cost),
+            ),
+      button: AppPrimaryActionButton(
+        key: ValueKey(bump ? 'promo-boost-button' : 'promo-feature-button'),
+        label: free
+            ? l.boostUseFree
+            : !enough
+            ? l.postingTopUp
+            : bump
+            ? l.boostPay(cost)
+            : l.featurePay(cost),
+        icon: !enough
+            ? AppIcons.coin
+            : bump
+            ? AppIcons.boost
+            : AppIcons.hot,
+        isLoading: state.busyKind == kind,
+        onPressed: state.busy
+            ? null
+            : () => bump
+                  ? _boost(context, promotion)
+                  : _feature(context, promotion),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -164,57 +214,81 @@ class BoostListingMobileView extends StatelessWidget {
               );
             }
             final now = DateTime.now();
-            return AppPullToRefresh(
+            final kind = _kind(state, promotion, now);
+            final page = AppPullToRefresh(
               onRefresh: cubit.refresh,
               child: ListView(
                 key: const ValueKey('boost-listing-page'),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                 children: [
                   PromotionHeader(promotion: promotion, now: now),
-                  if (promotion.placement case final placement?) ...[
-                    const SizedBox(height: 14),
+                  if (promotion.placement case final placement?)
                     PromotionSection(
                       icon: AppIcons.stats,
                       title: l.promoPlaceTitle,
                       child: ListingPlacementView(placement: placement),
                     ),
-                  ],
-                  const SizedBox(height: 14),
-                  if (!promotion.promotable)
-                    _Notice(text: l.promoNotPromotable)
-                  else ...[
+                  if (!promotion.promotable) ...[
+                    const SizedBox(height: 22),
+                    _Notice(text: l.promoNotPromotable),
+                  ] else ...[
                     BoostCard(
                       promotion: promotion,
                       now: now,
                       busy: state.busy,
-                      loading: state.busyKind == PromotionKind.bump,
-                      onBoost: () => _boost(context, promotion),
+                      selected: kind == PromotionKind.bump,
+                      onPick: () => cubit.selectKind(PromotionKind.bump),
                       selectedDays: state.selectedBoostDays,
                       onSelect: cubit.selectBoost,
                     ),
-                    const SizedBox(height: 14),
                     FeatureCard(
                       promotion: promotion,
                       now: now,
                       busy: state.busy,
-                      loading: state.busyKind == PromotionKind.featured,
+                      selected: kind == PromotionKind.featured,
+                      onPick: () => cubit.selectKind(PromotionKind.featured),
                       selectedPackageId: state.selectedPackageId,
                       onSelect: cubit.selectPackage,
-                      onBuy: () => _feature(context, promotion),
                     ),
                   ],
-                  if (promotion.history.isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                  if (promotion.history.isNotEmpty)
                     PromotionHistory(history: promotion.history, now: now),
-                  ],
                 ],
               ),
+            );
+            if (!promotion.promotable || kind == null) return page;
+            return Column(
+              children: [
+                Expanded(child: page),
+                _checkoutBar(context, state, promotion, kind),
+              ],
             );
           },
         ),
       ),
     );
   }
+}
+
+/// Loại đang chọn để thanh toán: người dùng chọn, không thì đẩy tin (nếu
+/// đang không chạy) rồi tới Spotlight; null khi không còn gì mua được
+PromotionKind? _kind(
+  BoostListingState state,
+  ListingPromotion promotion,
+  DateTime now,
+) {
+  final boostOpen = !(promotion.boostRunningUntil?.isAfter(now) ?? false);
+  final featureOpen = promotion.featureOptions.isNotEmpty;
+  return switch (state.selectedKind) {
+    PromotionKind.bump when boostOpen => PromotionKind.bump,
+    PromotionKind.featured when featureOpen => PromotionKind.featured,
+    _ =>
+      boostOpen
+          ? PromotionKind.bump
+          : featureOpen
+          ? PromotionKind.featured
+          : null,
+  };
 }
 
 /// Số xu trong ví ở góc thanh tiêu đề, bấm để nạp xu

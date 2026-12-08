@@ -3,20 +3,30 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { contentTypeOf, getObject } from '../../../services/storage.service.js';
 import type { GeminiProvider } from '../../ai/assistant/services/gemini.provider.js';
-import { AI_MAX_IMAGES, inspectListing } from '../ai-inspection.js';
+import { AI_MAX_IMAGES, inspectListing, type ListingInspection } from '../../ai/listing-review/listing-inspection.js';
 import { IMAGE_NAME, IMAGE_PREFIX } from '../listing.type.js';
 import { autoApprove } from './moderation.service.js';
 
 /*
  * AI xem ảnh và nội dung tin / bản sửa đang chờ duyệt, lưu kết quả vào aiReview để admin tham khảo.
  * hash = md5 của tiêu đề, mô tả và ảnh lúc xem: nội dung đổi thì kết quả cũ không còn hiện và được xem lại.
- * AI thấy bình thường và xem được hết ảnh đã gửi thì thử tự duyệt tin đơn giản (autoApprove).
+ * AI thấy bình thường và xem được hết ảnh đã gửi thì thử tự duyệt tin đơn giản (autoApprove). Ảnh không khớp
+ * tiêu đề / danh mục (MISMATCH) thì để admin duyệt tay.
  */
 
 /** Kết quả lưu ở Listing.aiReview / ListingRevision.aiReview; images: số ảnh AI xem được (kết quả cũ không có) */
-type StoredReview = { hash: string; verdict: 'OK' | 'SUSPECT' | 'UNKNOWN'; reason: string; checkedAt: string; images?: number };
-/** Kết quả trả cho trang quản trị: OK, SUSPECT (nghi hàng cấm, kèm lý do), UNKNOWN (AI không trả lời được) */
+type StoredReview = { hash: string; verdict: AiVerdict; reason: string; checkedAt: string; images?: number };
+/**
+ * Kết quả trả cho trang quản trị: OK, SUSPECT (nghi hàng cấm, kèm lý do), MISMATCH (ảnh không khớp tiêu đề hoặc
+ * danh mục, kèm lý do), UNKNOWN (AI không trả lời được)
+ */
 export type AiReview = Omit<StoredReview, 'hash'>;
+
+export type AiVerdict = 'OK' | 'SUSPECT' | 'MISMATCH' | 'UNKNOWN';
+
+/** Kết luận từ kết quả AI; hàng cấm xếp trước ảnh không khớp */
+export const verdictOf = (result: ListingInspection | null): AiVerdict =>
+  !result ? 'UNKNOWN' : result.prohibited ? 'SUSPECT' : result.mismatch ? 'MISMATCH' : 'OK';
 
 /** Ảnh gửi AI không quá ngần này byte tổng cộng (giới hạn yêu cầu của Gemini là 20 MB sau base64) */
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -79,7 +89,7 @@ export async function reviewPendingListings(provider: GeminiProvider, batch = 5)
     const result = await inspectListing(provider, images,
       { category: row.category, title: row.title, description: row.description }, AbortSignal.timeout(60_000));
     const review: StoredReview = {
-      hash: row.hash, verdict: !result ? 'UNKNOWN' : result.prohibited ? 'SUSPECT' : 'OK',
+      hash: row.hash, verdict: verdictOf(result),
       reason: result?.reason ?? '', checkedAt: new Date().toISOString(), images: images.length,
     };
     // SQL thô để không đổi updatedAt: admin dùng updatedAt để biết tin có bị sửa từ lúc mở không

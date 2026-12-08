@@ -90,6 +90,7 @@ void main() {
     expect(find.text('838 xu'), findsOneWidget);
     expect(find.text(l10n.plansAllCategories), findsOneWidget);
     expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+    await tester.ensureVisible(find.text('Thanh toán 838 xu'));
     await tester.tap(find.text('Thanh toán 838 xu'));
     await tester.pumpAndSettle();
     expect(capture.completions, 1);
@@ -125,10 +126,36 @@ void main() {
     expect(find.textContaining('Ví của bạn: 800 xu'), findsOneWidget);
     expect(find.textContaining('Bạn cần nạp thêm 38 xu.'), findsOneWidget);
     expect(find.text('Thanh toán 838 xu'), findsNothing);
+    // Thiếu xu thì mặc định chuyển khoản QR, chọn QR rồi xác nhận trả về PlanCheckoutQr
+    final qr = find.byKey(const ValueKey('plan-pay-qr-action'));
+    expect(qr, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('plan-pay-credits')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l10n.postingTopUp));
     await tester.tap(find.text(l10n.postingTopUp));
     await tester.pumpAndSettle();
     expect(capture.result, isA<PlanCheckoutTopUp>());
     expect(capture.completions, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chọn chuyển khoản QR rồi xác nhận trả về kỳ và tự gia hạn', (
+    tester,
+  ) async {
+    final capture = await _pumpCheckout(tester, _quote(available: 5000));
+    // Đủ xu thì mặc định trả xu
+    expect(find.text('Thanh toán 838 xu'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('plan-pay-qr')));
+    await tester.pumpAndSettle();
+    expect(find.text('Thanh toán 838 xu'), findsNothing);
+    final qr = find.byKey(const ValueKey('plan-pay-qr-action'));
+    await tester.ensureVisible(qr);
+    await tester.tap(qr);
+    await tester.pumpAndSettle();
+    expect(capture.completions, 1);
+    expect(capture.result, isA<PlanCheckoutQr>());
+    final result = capture.result as PlanCheckoutQr;
+    expect([result.periodMonths, result.autoRenew], [12, true]);
     expect(tester.takeException(), isNull);
   });
 

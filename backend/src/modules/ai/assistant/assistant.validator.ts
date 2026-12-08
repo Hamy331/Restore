@@ -12,6 +12,8 @@ export const searchArgs = z.object({
   categoryId: z.string().max(100).optional(),
   subcategoryId: z.string().max(100).optional(),
   brand: z.string().trim().min(1).max(80).optional(),
+  /** Khu vực người dùng nói (VD "TP.HCM", "Cầu Giấy, Hà Nội"): nhận ra tỉnh/thành thì chỉ lấy tin ở đó */
+  area: z.string().trim().min(1).max(100).optional(),
   /** Nhu cầu thêm (VD "cho sinh viên", "pin trâu"): chỉ để xếp hạng theo nghĩa, không dùng để so khớp chữ */
   context: z.string().max(200).optional(),
 }).strict().refine((value) => !value.minPrice || !value.maxPrice || Number(value.minPrice) <= Number(value.maxPrice), { message: 'Giá thấp nhất phải không lớn hơn giá cao nhất.' });

@@ -6,7 +6,7 @@ import '../models/plan_package.dart';
 
 /// Gói tài khoản: xem gói, báo giá, mua / gia hạn / nâng cấp bằng xu.
 /// Hợp đồng API: `/stores/packages`, `/stores/me`, `/stores/quote`,
-/// `/stores/subscribe`.
+/// `/stores/subscribe`, `/stores/me/renewal`.
 abstract class PlansRepository {
   factory PlansRepository() =>
       AppEnvironment.useMockData ? MockPlansRepository() : ApiPlansRepository();
@@ -18,8 +18,32 @@ abstract class PlansRepository {
   /// Lỗi 409 ném [PlanActionException]
   Future<PlanQuote> quote(String packageId, {int periodMonths = 1});
 
-  /// Trả xu và kích hoạt gói ngay. Lỗi 409 / 400 ném [PlanActionException]
-  Future<void> subscribe(String packageId, {int periodMonths = 1});
+  /// Trả xu và kích hoạt gói ngay; [autoRenew] bật thì hết hạn tự trừ xu
+  /// gia hạn. Lỗi 409 / 400 ném [PlanActionException]
+  Future<void> subscribe(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  });
+
+  /// Trả gói bằng chuyển khoản VietQR: tạo đơn đúng số tiền cần trả, trả về
+  /// mã đơn để mở màn quét QR (`/credits/topup?order=`). Tiền về thì gói kích
+  /// hoạt ngay. Bản mock kích hoạt luôn và trả null (không có QR để quét).
+  /// Lỗi 409 / 400 ném [PlanActionException]
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  });
+
+  /// Chọn kỳ sau của gói đang dùng: tắt tự gia hạn, hoặc hẹn hạ / đổi sang
+  /// [packageId] kỳ [periodMonths] từ ngày hết hạn. Lỗi ném
+  /// [PlanActionException]
+  Future<PlanRenewal> setRenewal({
+    required bool autoRenew,
+    String? packageId,
+    int? periodMonths,
+  });
 }
 
 class ApiPlansRepository implements PlansRepository {
@@ -69,13 +93,50 @@ class ApiPlansRepository implements PlansRepository {
       );
 
   @override
-  Future<void> subscribe(String packageId, {int periodMonths = 1}) =>
-      _conflicts(
-        () => _dio.post<void>(
-          '/stores/subscribe',
-          data: {'packageId': packageId, 'periodMonths': periodMonths},
+  Future<void> subscribe(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) => _conflicts(
+    () => _dio.post<void>(
+      '/stores/subscribe',
+      data: {
+        'packageId': packageId,
+        'periodMonths': periodMonths,
+        'autoRenew': autoRenew,
+      },
+    ),
+  );
+
+  @override
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) => _conflicts(
+    () async =>
+        '${_data(await _dio.post<Map<String, dynamic>>('/stores/subscribe/qr', data: {'packageId': packageId, 'periodMonths': periodMonths, 'autoRenew': autoRenew}))['id']}',
+  );
+
+  @override
+  Future<PlanRenewal> setRenewal({
+    required bool autoRenew,
+    String? packageId,
+    int? periodMonths,
+  }) => _conflicts(
+    () async => PlanRenewal.fromJson(
+      _data(
+        await _dio.put<Map<String, dynamic>>(
+          '/stores/me/renewal',
+          data: {
+            'autoRenew': autoRenew,
+            'packageId': ?packageId,
+            'periodMonths': ?periodMonths,
+          },
         ),
-      );
+      ),
+    ),
+  );
 
   /// Đổi lỗi nghiệp vụ (400 / 409 có mã) thành [PlanActionException]
   Future<T> _conflicts<T>(Future<T> Function() call) async {
@@ -192,7 +253,56 @@ class MockPlansRepository implements PlansRepository {
       endsAt: expired ? null : _current.endsAt,
       periodMonths: expired ? 1 : _current.periodMonths,
       businessDiscountPercent: _businessDiscountPercent,
+      renewal: expired || _current.package.isPersonal ? null : _renewal(),
     );
+  }
+
+  bool _autoRenew = true;
+  String? _nextPackageId;
+  int? _nextPeriodMonths;
+
+  PlanRenewal _renewal() {
+    final next = _nextPackageId == null
+        ? _current.package
+        : _target(_nextPackageId!);
+    final months = _nextPeriodMonths ?? _current.periodMonths;
+    return PlanRenewal(
+      autoRenew: _autoRenew,
+      renewsAt: _current.endsAt!,
+      packageId: next.id,
+      planName: next.name,
+      tier: next.tier,
+      periodMonths: months,
+      priceCredits:
+          (next.creditsForPeriod(months) * (100 - _businessDiscountPercent) +
+              99) ~/
+          100,
+      changed: _nextPackageId != null || _nextPeriodMonths != null,
+    );
+  }
+
+  @override
+  Future<PlanRenewal> setRenewal({
+    required bool autoRenew,
+    String? packageId,
+    int? periodMonths,
+  }) async {
+    if (!_current.isActiveAt(_now()) || _current.package.isPersonal) {
+      throw const PlanActionException('STORE_PLAN_NOT_ACTIVE');
+    }
+    _autoRenew = autoRenew;
+    if (!autoRenew) {
+      _nextPackageId = _nextPeriodMonths = null;
+      return _renewal();
+    }
+    final target = packageId == null ? _current.package : _target(packageId);
+    if (target.priorityLevel > _current.package.priorityLevel) {
+      throw const PlanActionException('STORE_UPGRADE_NOW');
+    }
+    final months = periodMonths ?? _current.periodMonths;
+    _nextPackageId = target.id == _current.package.id ? null : target.id;
+    _nextPeriodMonths = months == _current.periodMonths ? null : months;
+    return _renewal();
   }
 
   static Duration _period(int months) =>
@@ -255,7 +365,11 @@ class MockPlansRepository implements PlansRepository {
       _quote(packageId, periodMonths, _now());
 
   @override
-  Future<void> subscribe(String packageId, {int periodMonths = 1}) async {
+  Future<void> subscribe(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
     final quote = _quote(packageId, periodMonths, _now());
     if (!quote.enough) {
       throw PlanActionException(
@@ -268,11 +382,29 @@ class MockPlansRepository implements PlansRepository {
       );
     }
     _available -= quote.amount;
+    _autoRenew = autoRenew;
+    _nextPackageId = _nextPeriodMonths = null;
     _current = CurrentPlan(
       package: _target(packageId),
       endsAt: quote.endsAt,
       periodMonths: periodMonths,
       businessDiscountPercent: _businessDiscountPercent,
     );
+  }
+
+  /// Mock: coi như đã nhận chuyển khoản, kích hoạt gói ngay
+  @override
+  Future<String?> subscribeQr(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) async {
+    _available += _quote(packageId, periodMonths, _now()).amount;
+    await subscribe(
+      packageId,
+      periodMonths: periodMonths,
+      autoRenew: autoRenew,
+    );
+    return null;
   }
 }

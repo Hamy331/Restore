@@ -194,7 +194,7 @@ void main() {
   );
 
   test(
-    'subscribe sends only packageId and periodMonths, without category',
+    'subscribe sends packageId, periodMonths and autoRenew, without category',
     () async {
       final requests = <RequestOptions>[];
       final repository = _api((request, handler) {
@@ -202,16 +202,18 @@ void main() {
         handler.resolve(Response(requestOptions: request, statusCode: 200));
       });
       await repository.subscribe('custom-growing', periodMonths: 12);
-      await repository.subscribe('custom-growing');
+      await repository.subscribe('custom-growing', autoRenew: false);
       expect(requests.first.path, '/stores/subscribe');
       expect(requests.first.method, 'POST');
       expect(requests.first.data, {
         'packageId': 'custom-growing',
         'periodMonths': 12,
+        'autoRenew': true,
       });
       expect(requests.last.data, {
         'packageId': 'custom-growing',
         'periodMonths': 1,
+        'autoRenew': false,
       });
     },
   );

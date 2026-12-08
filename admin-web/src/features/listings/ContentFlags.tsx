@@ -19,12 +19,20 @@ const priceText = (warning: PriceWarning) =>
     : `Giá thấp hơn nhiều so với giá thường gặp của chuyên mục (khoảng ${vnd(warning.typical)})`;
 
 /**
- * AI xem ảnh và nội dung lúc chờ duyệt (khi backend bật AI): SUSPECT = nghi hàng cấm, kèm lý do.
+ * AI xem ảnh và nội dung lúc chờ duyệt (khi backend bật AI): SUSPECT = nghi hàng cấm, MISMATCH = ảnh không khớp
+ * tiêu đề hoặc danh mục, cả hai kèm lý do.
  * Chỉ để tham khảo, AI có thể nhầm. null: chưa xem hoặc nội dung vừa đổi, đang chờ xem lại.
  */
-export type AiReview = { verdict: 'OK' | 'SUSPECT' | 'UNKNOWN'; reason: string; checkedAt: string };
+export type AiReview = { verdict: 'OK' | 'SUSPECT' | 'MISMATCH' | 'UNKNOWN'; reason: string; checkedAt: string };
 
-const aiText = (review: AiReview) => `AI xem ảnh nghi là hàng cấm: ${review.reason || 'không nêu lý do'} (AI có thể nhầm)`;
+const aiText = (review: AiReview) =>
+  `${review.verdict === 'MISMATCH' ? 'AI thấy ảnh không khớp tiêu đề hoặc danh mục' : 'AI xem ảnh nghi là hàng cấm'}: ${
+    review.reason || 'không nêu lý do'
+  } (AI có thể nhầm)`;
+
+/** AI nghi hàng cấm hoặc ảnh không khớp: hiện thẻ và giải thích */
+const aiWarns = (review?: AiReview | null): review is AiReview =>
+  review?.verdict === 'SUSPECT' || review?.verdict === 'MISMATCH';
 
 const IGNORED = 'Người đăng đã được cảnh báo nhưng vẫn gửi';
 
@@ -53,13 +61,13 @@ export function FlagTags({
   ai?: AiReview | null;
 }) {
   const codes = [...new Set(flags.flatMap((list) => list ?? []).map((flag) => flag.code))];
-  const suspect = ai?.verdict === 'SUSPECT';
-  if (!codes.length && !ignored && !price && !suspect) return null;
+  const warned = aiWarns(ai);
+  if (!codes.length && !ignored && !price && !warned) return null;
   return (
     <Space size={4} wrap>
-      {suspect && (
-        <Tag color="magenta" title={aiText(ai)}>
-          AI nghi hàng cấm
+      {warned && (
+        <Tag color={ai.verdict === 'MISMATCH' ? 'orange' : 'magenta'} title={aiText(ai)}>
+          {ai.verdict === 'MISMATCH' ? 'Ảnh không khớp' : 'AI nghi hàng cấm'}
         </Tag>
       )}
       {price && (
@@ -95,8 +103,8 @@ export function FlagNotice({
   ai?: AiReview | null;
   title?: string;
 }) {
-  const suspect = ai?.verdict === 'SUSPECT';
-  if (!flags?.length && !ignored && !price && !suspect) return null;
+  const warned = aiWarns(ai);
+  if (!flags?.length && !ignored && !price && !warned) return null;
   return (
     <Alert
       type="warning"
@@ -104,7 +112,7 @@ export function FlagNotice({
       title={title}
       description={
         <ul style={{ margin: 0, paddingInlineStart: 18 }}>
-          {suspect && <li>{aiText(ai)}.</li>}
+          {warned && <li>{aiText(ai)}.</li>}
           {ignored && <li>{IGNORED}.</li>}
           {price && <li>{priceText(price)}.</li>}
           {flags?.map((flag) => (

@@ -29,18 +29,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Lên Spotlight in the more menu opens the same page', (
+  testWidgets('the more menu leaves Spotlight to the Bán nhanh hơn button', (
     tester,
   ) async {
-    final (_, rowAction, opened) = await _pumpAccount(tester);
+    final (_, rowAction, _) = await _pumpAccount(tester);
     final more = rowAction(null);
     await tester.ensureVisible(more);
     await tester.pumpAndSettle();
     await tester.tap(more);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lên Spotlight'));
-    await tester.pumpAndSettle();
-    expect(opened, ['301']);
+    expect(find.text('Gia hạn tin'), findsOneWidget);
+    expect(find.text('Lên Spotlight'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

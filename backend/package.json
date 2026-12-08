@@ -31,7 +31,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && node scripts/copy-prompts.mjs",
     "start": "node dist/server.js",
     "test": "node --import tsx --test \"test/unit/**/*.test.ts\"",
     "db:migrate": "prisma migrate dev",
@@ -42,6 +42,7 @@
     "db:seed:partners": "tsx prisma/seed-partners.ts",
     "test:api": "node --import tsx --test --test-concurrency=1 \"test/api/*.api.test.ts\"",
     "ai:eval": "tsx scripts/evaluate-ai.ts",
+    "ai:review:eval": "tsx scripts/evaluate-listing-review.ts",
     "ai:qdrant:check": "tsx scripts/check-qdrant.ts",
     "ai:rag:eval": "tsx scripts/evaluate-rag.ts",
     "ai:rag:benchmark": "tsx scripts/benchmark-knowledge.ts",

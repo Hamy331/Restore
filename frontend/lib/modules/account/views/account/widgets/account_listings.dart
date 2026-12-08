@@ -379,32 +379,58 @@ class _ListingRow extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (visible || item.editStatus != null) ...[
+                if (visible || isHidden || item.editStatus != null) ...[
                   const SizedBox(width: 6),
                   _MoreButton(
                     tooltip: l.accMoreOptions,
                     actions: [
-                      if (visible) ...[
-                        (
-                          AppIcons.hot,
-                          l.featureAction,
-                          () => promoteAccountListing(context, item),
-                        ),
+                      if (visible)
                         (
                           AppIcons.calendar,
                           l.accExtend,
                           () => extendAccountListing(context, item),
+                          false,
                         ),
-                      ],
+                      if (visible || isHidden)
+                        (
+                          AppIcons.check,
+                          l.markAsSold,
+                          () => markAccountListingSold(context, item),
+                          false,
+                        ),
                       if (item.editStatus != null)
                         (
                           AppIcons.close,
                           l.accDiscardEdit,
                           () => discardAccountListingEdit(context, item),
+                          false,
+                        ),
+                      if (visible || isHidden)
+                        (
+                          AppIcons.delete,
+                          l.accDeleteListing,
+                          () => deleteAccountListing(context, item),
+                          true,
                         ),
                     ],
                   ),
                 ],
+              ],
+            ),
+          ),
+        // Tin đã bán chỉ còn một việc: xóa khỏi danh sách
+        if (sold)
+          Align(
+            alignment: Alignment.centerRight,
+            child: _MoreButton(
+              tooltip: l.accMoreOptions,
+              actions: [
+                (
+                  AppIcons.delete,
+                  l.accDeleteListing,
+                  () => deleteAccountListing(context, item),
+                  true,
+                ),
               ],
             ),
           ),
@@ -571,7 +597,9 @@ class _RowAction extends StatelessWidget {
 class _MoreButton extends StatelessWidget {
   const _MoreButton({required this.tooltip, required this.actions});
   final String tooltip;
-  final List<(IconData, String, VoidCallback)> actions;
+
+  /// (biểu tượng, nhãn, thao tác, thao tác phá hủy thì tô đỏ)
+  final List<(IconData, String, VoidCallback, bool)> actions;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -586,21 +614,25 @@ class _MoreButton extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onSelected: (action) => action(),
       itemBuilder: (_) => [
-        for (final (icon, label, action) in actions)
+        for (final (icon, label, action, danger) in actions)
           PopupMenuItem(
             value: action,
             height: 44,
             child: Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.textPrimary),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: danger ? AppColors.error : AppColors.textPrimary,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: profileFontFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: danger ? AppColors.error : AppColors.textPrimary,
                   ),
                 ),
               ],

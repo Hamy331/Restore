@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 import '../../../../credits/utils/credit_format.dart';
 import '../../../models/listing_promotion.dart';
+import 'promotion_choice.dart';
 import 'promotion_section.dart';
 
-/// Đẩy tin lên đầu: các ô 24 giờ / 72 giờ / 7 ngày kèm giá, lượt miễn phí
-/// hoặc mức giảm của gói ở góc; đang chạy thì nút báo khi nào được đẩy lại
+/// Mục đẩy tin: thẻ chọn kèm giá thấp nhất, lượt miễn phí hoặc mức giảm của
+/// gói; khi đang chọn thì hiện các ô 24 giờ / 72 giờ / 7 ngày. Đẩy tin đang
+/// chạy thì thẻ khoá và báo khi nào đẩy lại được.
 class BoostCard extends StatelessWidget {
   const BoostCard({
     super.key,
     required this.promotion,
     required this.now,
     required this.busy,
-    required this.onBoost,
-    this.loading = false,
+    required this.selected,
+    required this.onPick,
     this.selectedDays = 1,
     this.onSelect,
   });
@@ -25,12 +26,10 @@ class BoostCard extends StatelessWidget {
   final ListingPromotion promotion;
   final DateTime now;
 
-  /// Đang có yêu cầu quảng bá bất kỳ: khoá nút
+  /// Đang có yêu cầu quảng bá bất kỳ: khoá lựa chọn
   final bool busy;
-
-  /// Yêu cầu đẩy tin của thẻ này đang chạy: nút hiện đang tải
-  final bool loading;
-  final VoidCallback onBoost;
+  final bool selected;
+  final VoidCallback onPick;
   final int selectedDays;
   final ValueChanged<int>? onSelect;
 
@@ -43,15 +42,24 @@ class BoostCard extends StatelessWidget {
     final choice =
         choices.where((o) => o.days == selectedDays).firstOrNull ??
         choices.first;
-    final cost = choice.credits;
-    final free = choice.days == 1 && promotion.boostFree;
-    final enough = cost <= promotion.available;
     final discount = promotion.discountPercent;
-    return PromotionSection(
+    final cheapest = choices
+        .map((o) => o.credits)
+        .reduce((a, b) => a < b ? a : b);
+    return PromotionChoice(
       key: const ValueKey('promo-boost-card'),
-      icon: AppIcons.boost,
+      pickKey: const ValueKey('promo-pick-bump'),
+      kind: PromotionKind.bump,
       title: l.accBoost,
-      trailing: promotion.boostFree
+      lead: l.promoBoostLead,
+      name: l.accBoost,
+      description: l.promoBoostDesc,
+      price: cheapest == 0
+          ? l.promoFreePrice
+          : choices.length > 1
+          ? l.promoFromPrice(CreditFormat.points(context, cheapest))
+          : CreditFormat.points(context, cheapest),
+      badge: promotion.boostFree
           ? PromotionChip(label: l.promoFreeLeft(promotion.boostFreeLeft))
           : discount > 0
           ? PromotionChip(
@@ -60,46 +68,43 @@ class BoostCard extends StatelessWidget {
               background: AppColors.actionSoft,
             )
           : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PromotionOptionRow(
-            options: [
-              for (final option in choices)
-                PromotionOption(
-                  key: ValueKey('promo-bump-${option.days}'),
-                  label: option.days == 7
-                      ? l.featureDays(7)
-                      : l.promoHours(option.days * 24),
-                  price: option.days == 1 && promotion.boostFree
-                      ? l.promoFreePrice
-                      : CreditFormat.points(context, option.credits),
-                  selected: option.days == choice.days,
+      note: running
+          ? Row(
+              children: [
+                const Icon(AppIcons.clock, size: 14, color: AppColors.warning),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    l.promoBoostAgainAt(CreditFormat.dateTime(context, until)),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.warning,
+                    ),
+                  ),
                 ),
-            ],
-            onTap: busy || running || onSelect == null
-                ? null
-                : (i) => onSelect!(choices[i].days),
-          ),
-          const SizedBox(height: 14),
-          AppPrimaryActionButton(
-            key: const ValueKey('promo-boost-button'),
-            label: running
-                ? l.promoBoostAgainAt(CreditFormat.dateTime(context, until))
-                : free
-                ? l.boostUseFree
-                : enough
-                ? l.boostPay(cost)
-                : l.postingTopUp,
-            icon: running
-                ? AppIcons.clock
-                : enough
-                ? AppIcons.boost
-                : AppIcons.coin,
-            isLoading: loading,
-            onPressed: running || busy ? null : onBoost,
-          ),
+              ],
+            )
+          : null,
+      selected: selected && !running,
+      onSelect: running || busy ? null : onPick,
+      options: PromotionOptionRow(
+        options: [
+          for (final option in choices)
+            PromotionOption(
+              key: ValueKey('promo-bump-${option.days}'),
+              label: option.days == 7
+                  ? l.featureDays(7)
+                  : l.promoHours(option.days * 24),
+              price: option.days == 1 && promotion.boostFree
+                  ? l.promoFreePrice
+                  : CreditFormat.points(context, option.credits),
+              selected: option.days == choice.days,
+            ),
         ],
+        onTap: busy || running || onSelect == null
+            ? null
+            : (i) => onSelect!(choices[i].days),
       ),
     );
   }

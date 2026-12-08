@@ -92,24 +92,37 @@ async function inTransaction<T>(work: (tx: repo.Db) => Promise<T>) {
 
 /** Tạo đơn nạp PENDING (15 phút). Tối đa 3 đơn đang chờ. */
 export async function createTopup(userId: string, { packageId, method }: TopupInput) {
-  const now = new Date();
-  const create = () => inTransaction(async (tx) => {
+  return createPendingOrder(userId, async (tx) => {
     const pack = await repo.findActivePackage(tx, packageId);
     if (!pack) throw new AppError(404, 'CREDIT_PACKAGE_NOT_FOUND', 'Gói nạp không tồn tại hoặc đã ngừng bán.');
+    return { packageId: pack.id, method, amountVnd: pack.priceVnd, credits: pack.credits, bonusCredits: pack.bonusCredits };
+  });
+}
+
+export type PlanPurchase = { packageId: string; periodMonths: number; autoRenew: boolean };
+
+/**
+ * Đơn VietQR trả một gói Business: số tiền đúng bằng số xu cần trả (1 xu = 1 đ). SePay xác nhận thì
+ * cộng xu như nạp thường, rồi sự kiện credit.topupPaid (kèm plan) để gói được kích hoạt bằng chính số xu đó.
+ */
+export async function createPlanTopup(userId: string, { credits, plan }: { credits: number; plan: PlanPurchase }) {
+  return createPendingOrder(userId, async () => ({
+    method: CreditPayMethod.VIETQR, amountVnd: credits, credits, bonusCredits: 0,
+    planPackageId: plan.packageId, planPeriodMonths: plan.periodMonths, planAutoRenew: plan.autoRenew,
+  }));
+}
+
+type OrderFields = Omit<Prisma.CreditTopupOrderUncheckedCreateInput, 'code' | 'userId' | 'expiresAt'>;
+
+async function createPendingOrder(userId: string, fields: (tx: repo.Db) => Promise<OrderFields>) {
+  const now = new Date();
+  const create = () => inTransaction(async (tx) => {
+    const data = await fields(tx);
     await repo.expireStalePending(tx, userId, now);
     if (await repo.countPending(tx, userId) >= MAX_PENDING_TOPUPS) {
       throw new AppError(409, 'TOPUP_TOO_MANY_PENDING', 'Bạn đang có quá nhiều đơn nạp chưa thanh toán.');
     }
-    return repo.createOrder(tx, {
-      code: topupCode(),
-      userId,
-      packageId: pack.id,
-      method,
-      amountVnd: pack.priceVnd,
-      credits: pack.credits,
-      bonusCredits: pack.bonusCredits,
-      expiresAt: new Date(now.getTime() + TOPUP_TTL_MS),
-    });
+    return repo.createOrder(tx, { ...data, code: topupCode(), userId, expiresAt: new Date(now.getTime() + TOPUP_TTL_MS) });
   });
   // Mã đơn trùng (rất hiếm, ràng buộc UNIQUE chặn lại): tạo lại với mã mới
   let order: Order | undefined;
@@ -282,7 +295,9 @@ export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { 
   if (result.credited) {
     const { order } = result;
     await emit('credit.topupPaid', { userId: order.userId, orderId: order.id, code: order.code,
-      credits: order.credits, bonus: order.bonusCredits });
+      credits: order.credits, bonus: order.bonusCredits,
+      ...(order.planPackageId && order.planPeriodMonths ? { plan: {
+        packageId: order.planPackageId, periodMonths: order.planPeriodMonths, autoRenew: order.planAutoRenew } } : {}) });
   }
   return result;
 }

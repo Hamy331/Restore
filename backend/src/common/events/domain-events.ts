@@ -15,7 +15,8 @@ export type DomainEvents = {
   /** Job ẩn tin hết thời gian hiển thị (1.9) */
   'listing.expired': ListingRef & { expiresAt: Date };
   /** Đơn nạp đã trả, đã cộng [credits] xu nạp + [bonus] xu tặng (2.1) */
-  'credit.topupPaid': TopupRef & { credits: number; bonus: number };
+  /** plan: đơn trả gói Business bằng QR, gói được kích hoạt bằng số xu vừa cộng */
+  'credit.topupPaid': TopupRef & { credits: number; bonus: number; plan?: { packageId: string; periodMonths: number; autoRenew: boolean } };
   /** Đơn nạp thất bại trên cổng hoặc quá 15 phút chưa trả (2.2) */
   'credit.topupFailed': TopupRef & { status: 'FAILED' | 'EXPIRED' };
   /** Job nhắc xu tặng sắp hết hạn: [amount] xu hết hạn sớm nhất lúc [expiresAt] (2.4) */
@@ -27,10 +28,12 @@ export type DomainEvents = {
   /** Admin từ chối đơn mua gói cửa hàng (2.7) */
   'order.rejected': { userId: string; orderId: string; kind: 'STORE_ORDER'; packageName: string;
     listingId: string | null; listingTitle: string | null; reason: string };
-  /** Mua / gia hạn / nâng cấp gói cửa hàng xong (2.8) */
-  'plan.activated': PlanRef & { mode: 'NEW' | 'RENEW' | 'UPGRADE' | 'ORDER' };
-  /** Job nhắc gói cửa hàng sắp hết hạn (2.9) */
-  'plan.expiring': PlanRef & { daysLeft: number };
+  /** Mua / gia hạn / nâng cấp gói cửa hàng xong (2.8); AUTO_RENEW: job tự gia hạn khi hết hạn */
+  'plan.activated': PlanRef & { mode: 'NEW' | 'RENEW' | 'UPGRADE' | 'ORDER' | 'AUTO_RENEW' };
+  /** Job nhắc gói cửa hàng sắp hết hạn (2.9); autoRenew: sẽ tự trừ xu gia hạn */
+  'plan.expiring': PlanRef & { daysLeft: number; autoRenew?: boolean };
+  /** Job không tự gia hạn được (thiếu xu / gói ngừng bán): đã tắt tự gia hạn, tài khoản về Miễn phí */
+  'plan.renewFailed': PlanRef & { reason: 'NOT_ENOUGH_CREDITS' | 'UNAVAILABLE'; required: number; missing: number };
   /** Job: gói cửa hàng đã hết hạn, tài khoản về gói Cá nhân (2.9) */
   'plan.expired': PlanRef;
   /** Admin duyệt / từ chối poster của Đối tác (2.10); refunded = số xu đã hoàn khi từ chối */

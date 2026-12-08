@@ -2341,9 +2341,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditTransferContent => 'Transfer note';
 
   @override
-  String creditQrExpires(String time) {
-    return 'Code expires at $time';
+  String creditQrCountdown(String time) {
+    return 'Code expires in $time';
   }
+
+  @override
+  String get creditQrExpired => 'Code expired';
+
+  @override
+  String get creditQrExpiredNote =>
+      'This code has expired. Please don\'t transfer using it.';
+
+  @override
+  String get creditQrRenew => 'Get a new code';
+
+  @override
+  String get creditQrReminder =>
+      'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.';
 
   @override
   String get creditWaitingTransfer =>
@@ -2647,11 +2661,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansInUse => 'Current';
 
   @override
-  String get plansLowerLocked => 'Available when your current plan ends';
+  String get plansAutoRenew => 'Auto-renew';
+
+  @override
+  String get plansAutoRenewHint =>
+      'When the plan ends we deduct points for the next period. Turn it off any time on this page.';
+
+  @override
+  String plansRenewalOn(String plan, String date, String price) {
+    return '$plan renews on $date for $price';
+  }
+
+  @override
+  String plansRenewalScheduled(String plan, String date, String price) {
+    return 'Next period: $plan from $date for $price';
+  }
+
+  @override
+  String plansRenewalOff(String date) {
+    return 'Ends on $date, then your account moves to the Free plan';
+  }
+
+  @override
+  String get plansRenewalCancel => 'Keep current plan';
+
+  @override
+  String get plansScheduled => 'Scheduled';
+
+  @override
+  String plansDowngradeTitle(String plan) {
+    return 'Switch to $plan?';
+  }
+
+  @override
+  String plansDowngradeBody(
+    String current,
+    String date,
+    String plan,
+    String price,
+  ) {
+    return '$current stays active until $date. On that day your account moves to $plan and $price are deducted.';
+  }
+
+  @override
+  String plansDowngradeFreeBody(String current, String date) {
+    return '$current stays active until $date. After that your account moves to the Free plan and no points are deducted.';
+  }
+
+  @override
+  String get plansRenewalSaved => 'Next period saved';
 
   @override
   String get plansNote =>
-      'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.';
+      'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading takes effect when your current plan ends.';
 
   @override
   String get plansCheckoutPrice => 'Plan price';
@@ -3797,6 +3859,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifPlanExpiredBody(String plan) {
     return 'The $plan plan has expired and your account is back on the Personal plan. Renew to get its limits back.';
+  }
+
+  @override
+  String get notifPlanAutoRenewedTitle => 'Plan renewed automatically';
+
+  @override
+  String notifPlanAutoRenewedBody(String plan, String date) {
+    return 'The $plan plan renewed automatically and is active until $date.';
+  }
+
+  @override
+  String notifPlanExpiringAutoBody(String plan, String date) {
+    return 'The $plan plan renews automatically on $date. Keep enough points in your wallet.';
+  }
+
+  @override
+  String get notifPlanRenewFailedTitle => 'Couldn\'t renew your plan';
+
+  @override
+  String notifPlanRenewFailedBody(String plan, int missing) {
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Your wallet was $missingString points short to renew the $plan plan. Your account moved to the Free plan; top up and buy again to continue.';
+  }
+
+  @override
+  String notifPlanRenewUnavailableBody(String plan) {
+    return 'The $plan plan is no longer sold, so it wasn\'t renewed. Your account moved to the Free plan.';
   }
 
   @override
@@ -7486,4 +7578,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accContinueDraft => 'Continue editing';
+
+  @override
+  String get plansPayMethod => 'Payment method';
+
+  @override
+  String get plansPayWithCredits => 'Points in wallet';
+
+  @override
+  String get plansPayWithQr => 'Bank transfer (QR)';
+
+  @override
+  String get plansPayWithQrHint =>
+      'Scan with your banking app; the plan activates as soon as the payment arrives.';
+
+  @override
+  String plansPayQrAction(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get plansQrSuccessTitle => 'Plan activated';
+
+  @override
+  String get plansQrSuccessBody => 'Payment received, your plan is now active.';
+
+  @override
+  String get accMarkedSold => 'Moved to the Sold tab';
+
+  @override
+  String get accMarkSoldFailed => 'Couldn\'t mark it as sold, please try again';
+
+  @override
+  String get accDeleteListing => 'Delete';
+
+  @override
+  String get accDeleteListingTitle => 'Delete this listing?';
+
+  @override
+  String get accDeleteListingBody =>
+      'The listing disappears from your listings and from search. Chats about it stay. This can\'t be undone.';
+
+  @override
+  String get accListingDeleted => 'Listing deleted';
+
+  @override
+  String get accDeleteListingFailed =>
+      'Couldn\'t delete the listing, please try again';
+
+  @override
+  String get promoBoostLead =>
+      'Moves your listing back to the top of its category like a new post, so more people see it.';
+
+  @override
+  String get promoSpotlightLead =>
+      'Keeps your listing in a featured spot on the home page and at the top of its category.';
+
+  @override
+  String get promoBoostDesc =>
+      'Your listing goes to the top of its category for the time you pick.';
+
+  @override
+  String promoFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get promoTotal => 'Total';
+
+  @override
+  String promoWalletLeft(String left) {
+    return '$left left in your wallet';
+  }
 }

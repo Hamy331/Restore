@@ -41,9 +41,13 @@ class NotificationPresenter {
     NotificationType.boostEnded =>
       _featured(item) ? l10n.notifFeatureEndedTitle : l10n.notifBoostEndedTitle,
     NotificationType.orderRejected => l10n.notifOrderRejectedTitle,
-    NotificationType.planActivated => l10n.notifPlanActivatedTitle,
+    NotificationType.planActivated =>
+      item.text('mode') == 'AUTO_RENEW'
+          ? l10n.notifPlanAutoRenewedTitle
+          : l10n.notifPlanActivatedTitle,
     NotificationType.planExpiring => l10n.notifPlanExpiringTitle,
     NotificationType.planExpired => l10n.notifPlanExpiredTitle,
+    NotificationType.planRenewFailed => l10n.notifPlanRenewFailedTitle,
     NotificationType.posterApproved => l10n.notifPosterApprovedTitle,
     NotificationType.posterRejected => l10n.notifPosterRejectedTitle,
     NotificationType.partnerApproved => l10n.notifPartnerApprovedTitle,
@@ -202,11 +206,22 @@ class NotificationPresenter {
             ? l10n.notifPromotionOrderRejectedBody(plan, title ?? '')
             : l10n.notifPlanOrderRejectedBody(plan),
       NotificationType.planActivated when plan != null && date != null =>
-        l10n.notifPlanActivatedBody(plan, date),
+        item.text('mode') == 'AUTO_RENEW'
+            ? l10n.notifPlanAutoRenewedBody(plan, date)
+            : l10n.notifPlanActivatedBody(plan, date),
       NotificationType.planExpiring when plan != null && date != null =>
-        l10n.notifPlanExpiringBody(plan, date),
+        item.data['autoRenew'] == true
+            ? l10n.notifPlanExpiringAutoBody(plan, date)
+            : l10n.notifPlanExpiringBody(plan, date),
       NotificationType.planExpired when plan != null =>
         l10n.notifPlanExpiredBody(plan),
+      NotificationType.planRenewFailed when plan != null =>
+        item.text('reason') == 'NOT_ENOUGH_CREDITS'
+            ? l10n.notifPlanRenewFailedBody(
+                plan,
+                (item.number('missing') ?? 0).toInt(),
+              )
+            : l10n.notifPlanRenewUnavailableBody(plan),
       NotificationType.posterApproved when poster != null =>
         l10n.notifPosterApprovedBody(poster),
       NotificationType.posterRejected when poster != null =>
@@ -279,6 +294,7 @@ class NotificationPresenter {
     NotificationType.planActivated ||
     NotificationType.planExpiring ||
     NotificationType.planExpired => AppIcons.pro,
+    NotificationType.planRenewFailed => AppIcons.wallet,
     NotificationType.posterApproved ||
     NotificationType.posterRejected => AppIcons.image,
     NotificationType.partnerApproved ||
@@ -322,7 +338,8 @@ class NotificationPresenter {
     NotificationType.listingExpiring ||
     NotificationType.listingAutoExtendFailed ||
     NotificationType.creditBonusExpiring ||
-    NotificationType.planExpiring => AppColors.warning,
+    NotificationType.planExpiring ||
+    NotificationType.planRenewFailed => AppColors.warning,
     NotificationType.listingExpired ||
     NotificationType.planExpired ||
     NotificationType.savedListingSold => AppColors.textSecondary,

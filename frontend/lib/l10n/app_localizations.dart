@@ -4112,11 +4112,35 @@ abstract class AppLocalizations {
   /// **'Transfer note'**
   String get creditTransferContent;
 
-  /// No description provided for @creditQrExpires.
+  /// No description provided for @creditQrCountdown.
   ///
   /// In en, this message translates to:
-  /// **'Code expires at {time}'**
-  String creditQrExpires(String time);
+  /// **'Code expires in {time}'**
+  String creditQrCountdown(String time);
+
+  /// No description provided for @creditQrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired'**
+  String get creditQrExpired;
+
+  /// No description provided for @creditQrExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Please don\'t transfer using it.'**
+  String get creditQrExpiredNote;
+
+  /// No description provided for @creditQrRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get creditQrRenew;
+
+  /// No description provided for @creditQrReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.'**
+  String get creditQrReminder;
 
   /// No description provided for @creditWaitingTransfer.
   ///
@@ -4538,16 +4562,81 @@ abstract class AppLocalizations {
   /// **'Current'**
   String get plansInUse;
 
-  /// No description provided for @plansLowerLocked.
+  /// No description provided for @plansAutoRenew.
   ///
   /// In en, this message translates to:
-  /// **'Available when your current plan ends'**
-  String get plansLowerLocked;
+  /// **'Auto-renew'**
+  String get plansAutoRenew;
+
+  /// No description provided for @plansAutoRenewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When the plan ends we deduct points for the next period. Turn it off any time on this page.'**
+  String get plansAutoRenewHint;
+
+  /// No description provided for @plansRenewalOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} renews on {date} for {price}'**
+  String plansRenewalOn(String plan, String date, String price);
+
+  /// No description provided for @plansRenewalScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period: {plan} from {date} for {price}'**
+  String plansRenewalScheduled(String plan, String date, String price);
+
+  /// No description provided for @plansRenewalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}, then your account moves to the Free plan'**
+  String plansRenewalOff(String date);
+
+  /// No description provided for @plansRenewalCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current plan'**
+  String get plansRenewalCancel;
+
+  /// No description provided for @plansScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get plansScheduled;
+
+  /// No description provided for @plansDowngradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {plan}?'**
+  String plansDowngradeTitle(String plan);
+
+  /// No description provided for @plansDowngradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} stays active until {date}. On that day your account moves to {plan} and {price} are deducted.'**
+  String plansDowngradeBody(
+    String current,
+    String date,
+    String plan,
+    String price,
+  );
+
+  /// No description provided for @plansDowngradeFreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} stays active until {date}. After that your account moves to the Free plan and no points are deducted.'**
+  String plansDowngradeFreeBody(String current, String date);
+
+  /// No description provided for @plansRenewalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period saved'**
+  String get plansRenewalSaved;
 
   /// No description provided for @plansNote.
   ///
   /// In en, this message translates to:
-  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading is unavailable while a higher plan is active.'**
+  /// **'Upgrading credits the unused value of your current plan and starts a new period immediately. Renewing the same plan adds time to its existing expiry date. Downgrading takes effect when your current plan ends.'**
   String get plansNote;
 
   /// No description provided for @plansCheckoutPrice.
@@ -6313,6 +6402,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The {plan} plan has expired and your account is back on the Personal plan. Renew to get its limits back.'**
   String notifPlanExpiredBody(String plan);
+
+  /// No description provided for @notifPlanAutoRenewedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan renewed automatically'**
+  String get notifPlanAutoRenewedTitle;
+
+  /// No description provided for @notifPlanAutoRenewedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan renewed automatically and is active until {date}.'**
+  String notifPlanAutoRenewedBody(String plan, String date);
+
+  /// No description provided for @notifPlanExpiringAutoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan renews automatically on {date}. Keep enough points in your wallet.'**
+  String notifPlanExpiringAutoBody(String plan, String date);
+
+  /// No description provided for @notifPlanRenewFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t renew your plan'**
+  String get notifPlanRenewFailedTitle;
+
+  /// No description provided for @notifPlanRenewFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet was {missing} points short to renew the {plan} plan. Your account moved to the Free plan; top up and buy again to continue.'**
+  String notifPlanRenewFailedBody(String plan, int missing);
+
+  /// No description provided for @notifPlanRenewUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {plan} plan is no longer sold, so it wasn\'t renewed. Your account moved to the Free plan.'**
+  String notifPlanRenewUnavailableBody(String plan);
 
   /// No description provided for @notifPosterApprovedTitle.
   ///
@@ -12408,6 +12533,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue editing'**
   String get accContinueDraft;
+
+  /// No description provided for @plansPayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get plansPayMethod;
+
+  /// No description provided for @plansPayWithCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Points in wallet'**
+  String get plansPayWithCredits;
+
+  /// No description provided for @plansPayWithQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer (QR)'**
+  String get plansPayWithQr;
+
+  /// No description provided for @plansPayWithQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your banking app; the plan activates as soon as the payment arrives.'**
+  String get plansPayWithQrHint;
+
+  /// No description provided for @plansPayQrAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String plansPayQrAction(String amount);
+
+  /// No description provided for @plansQrSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan activated'**
+  String get plansQrSuccessTitle;
+
+  /// No description provided for @plansQrSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received, your plan is now active.'**
+  String get plansQrSuccessBody;
+
+  /// No description provided for @accMarkedSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to the Sold tab'**
+  String get accMarkedSold;
+
+  /// No description provided for @accMarkSoldFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t mark it as sold, please try again'**
+  String get accMarkSoldFailed;
+
+  /// No description provided for @accDeleteListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accDeleteListing;
+
+  /// No description provided for @accDeleteListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this listing?'**
+  String get accDeleteListingTitle;
+
+  /// No description provided for @accDeleteListingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The listing disappears from your listings and from search. Chats about it stay. This can\'t be undone.'**
+  String get accDeleteListingBody;
+
+  /// No description provided for @accListingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing deleted'**
+  String get accListingDeleted;
+
+  /// No description provided for @accDeleteListingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the listing, please try again'**
+  String get accDeleteListingFailed;
+
+  /// No description provided for @promoBoostLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves your listing back to the top of its category like a new post, so more people see it.'**
+  String get promoBoostLead;
+
+  /// No description provided for @promoSpotlightLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your listing in a featured spot on the home page and at the top of its category.'**
+  String get promoSpotlightLead;
+
+  /// No description provided for @promoBoostDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing goes to the top of its category for the time you pick.'**
+  String get promoBoostDesc;
+
+  /// No description provided for @promoFromPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String promoFromPrice(String price);
+
+  /// No description provided for @promoTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get promoTotal;
+
+  /// No description provided for @promoWalletLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left in your wallet'**
+  String promoWalletLeft(String left);
 }
 
 class _AppLocalizationsDelegate

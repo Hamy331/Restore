@@ -2273,9 +2273,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditTransferContent => 'Nội dung';
 
   @override
-  String creditQrExpires(String time) {
-    return 'Mã hết hạn lúc $time';
+  String creditQrCountdown(String time) {
+    return 'Mã hết hạn sau $time';
   }
+
+  @override
+  String get creditQrExpired => 'Mã đã hết hạn';
+
+  @override
+  String get creditQrExpiredNote =>
+      'Mã đã hết hạn, vui lòng không chuyển khoản theo mã này.';
+
+  @override
+  String get creditQrRenew => 'Tạo mã mới';
+
+  @override
+  String get creditQrReminder =>
+      'Chuyển đúng số tiền và nội dung trước khi hết giờ. Nếu chuyển muộn, tiền được cộng thành xu trong ví.';
 
   @override
   String get creditWaitingTransfer =>
@@ -2579,11 +2593,59 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansInUse => 'Đang dùng';
 
   @override
-  String get plansLowerLocked => 'Chọn được khi gói hiện tại hết hạn';
+  String get plansAutoRenew => 'Tự động gia hạn';
+
+  @override
+  String get plansAutoRenewHint =>
+      'Hết hạn sẽ tự trừ xu cho kỳ tiếp theo. Tắt bất cứ lúc nào ở trang gói.';
+
+  @override
+  String plansRenewalOn(String plan, String date, String price) {
+    return '$plan tự gia hạn ngày $date · $price';
+  }
+
+  @override
+  String plansRenewalScheduled(String plan, String date, String price) {
+    return 'Kỳ sau: $plan từ $date · $price';
+  }
+
+  @override
+  String plansRenewalOff(String date) {
+    return 'Hết hạn ngày $date, tài khoản về gói Miễn phí';
+  }
+
+  @override
+  String get plansRenewalCancel => 'Giữ gói hiện tại';
+
+  @override
+  String get plansScheduled => 'Đã hẹn';
+
+  @override
+  String plansDowngradeTitle(String plan) {
+    return 'Hạ xuống $plan?';
+  }
+
+  @override
+  String plansDowngradeBody(
+    String current,
+    String date,
+    String plan,
+    String price,
+  ) {
+    return '$current vẫn dùng tới $date. Ngày đó tài khoản chuyển sang $plan và trừ $price.';
+  }
+
+  @override
+  String plansDowngradeFreeBody(String current, String date) {
+    return '$current vẫn dùng tới $date, sau đó tài khoản về gói Miễn phí và không trừ xu.';
+  }
+
+  @override
+  String get plansRenewalSaved => 'Đã lưu kỳ sau';
 
   @override
   String get plansNote =>
-      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Chưa thể hạ gói khi gói cao hơn còn hạn.';
+      'Nâng gói được trừ phần tiền còn lại của gói cũ, kỳ mới bắt đầu ngay. Gia hạn cùng gói cộng nối vào ngày hết hạn. Hạ gói có hiệu lực khi gói hiện tại hết hạn.';
 
   @override
   String get plansCheckoutPrice => 'Giá gói';
@@ -3712,6 +3774,36 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String notifPlanExpiredBody(String plan) {
     return 'Gói $plan đã hết hạn, tài khoản chuyển về gói Cá nhân. Gia hạn để dùng lại hạn mức của gói.';
+  }
+
+  @override
+  String get notifPlanAutoRenewedTitle => 'Gói đã tự gia hạn';
+
+  @override
+  String notifPlanAutoRenewedBody(String plan, String date) {
+    return 'Gói $plan đã tự gia hạn, dùng đến ngày $date.';
+  }
+
+  @override
+  String notifPlanExpiringAutoBody(String plan, String date) {
+    return 'Gói $plan sẽ tự gia hạn ngày $date. Giữ đủ xu trong ví để gia hạn.';
+  }
+
+  @override
+  String get notifPlanRenewFailedTitle => 'Chưa tự gia hạn được gói';
+
+  @override
+  String notifPlanRenewFailedBody(String plan, int missing) {
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+
+    return 'Ví thiếu $missingString xu để tự gia hạn gói $plan. Tài khoản đã về gói Miễn phí, nạp xu rồi mua lại để dùng tiếp.';
+  }
+
+  @override
+  String notifPlanRenewUnavailableBody(String plan) {
+    return 'Gói $plan đã ngừng bán nên không tự gia hạn được. Tài khoản đã về gói Miễn phí.';
   }
 
   @override
@@ -7301,4 +7393,75 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accContinueDraft => 'Soạn tiếp';
+
+  @override
+  String get plansPayMethod => 'Phương thức thanh toán';
+
+  @override
+  String get plansPayWithCredits => 'Xu trong ví';
+
+  @override
+  String get plansPayWithQr => 'Chuyển khoản QR';
+
+  @override
+  String get plansPayWithQrHint =>
+      'Quét mã bằng app ngân hàng, gói kích hoạt ngay khi nhận tiền.';
+
+  @override
+  String plansPayQrAction(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get plansQrSuccessTitle => 'Gói đã kích hoạt';
+
+  @override
+  String get plansQrSuccessBody =>
+      'Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động.';
+
+  @override
+  String get accMarkedSold => 'Đã chuyển tin sang tab Đã bán';
+
+  @override
+  String get accMarkSoldFailed => 'Chưa đánh dấu đã bán được, bạn thử lại nhé';
+
+  @override
+  String get accDeleteListing => 'Xóa tin';
+
+  @override
+  String get accDeleteListingTitle => 'Xóa tin này?';
+
+  @override
+  String get accDeleteListingBody =>
+      'Tin sẽ biến khỏi danh sách tin của bạn và kết quả tìm kiếm. Các cuộc trò chuyện về tin vẫn giữ. Không khôi phục được.';
+
+  @override
+  String get accListingDeleted => 'Đã xóa tin';
+
+  @override
+  String get accDeleteListingFailed => 'Chưa xóa được tin, bạn thử lại nhé';
+
+  @override
+  String get promoBoostLead =>
+      'Đưa tin lên lại đầu danh mục như một tin mới đăng, để nhiều người thấy hơn.';
+
+  @override
+  String get promoSpotlightLead =>
+      'Giữ tin ở vị trí nổi bật trên trang chủ và đầu danh mục.';
+
+  @override
+  String get promoBoostDesc => 'Tin lên đầu danh mục trong thời gian bạn chọn.';
+
+  @override
+  String promoFromPrice(String price) {
+    return 'Từ $price';
+  }
+
+  @override
+  String get promoTotal => 'Tổng tiền';
+
+  @override
+  String promoWalletLeft(String left) {
+    return 'Ví còn $left';
+  }
 }

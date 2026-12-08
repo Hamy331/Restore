@@ -48,7 +48,7 @@ export function GroupedReports({ session, reasons, revision, review }: {
 }) {
   const [form] = Form.useForm<Filters>();
   const [status, setStatus] = useState('OPEN');
-  const [filters, setFilters] = useState<Filters>({ targetType: 'LISTING', sort: 'oldest' });
+  const [filters, setFilters] = useState<Filters>({ sort: 'oldest' });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState<number>();
   const [expanded, setExpanded] = useState<Key[]>([]);

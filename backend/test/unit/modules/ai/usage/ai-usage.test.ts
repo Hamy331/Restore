@@ -7,6 +7,7 @@ import {
   costUsd, estimatedInput, failureStatus, imageCount, recordUserRateLimit, usageFrom, type AiCallEntry,
 } from '../../../../../src/modules/ai/usage/ai-usage.service.js';
 import { AppError } from '../../../../../src/common/errors/app-error.js';
+import { prompt } from '../../../../../src/modules/ai/prompts/prompt.service.js';
 import { MemoryRateStore, rateLimit } from '../../../../../src/middlewares/rate-limit.middleware.js';
 import { createInput, draftInput } from '../../../../../src/modules/listings/listing.validator.js';
 
@@ -59,7 +60,7 @@ test('records one call with tokens, operation and image count for a vision reque
   const { instance, calls } = provider(async () => Response.json({
     candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: '{"ok":true}' }] } }], usageMetadata: usage,
   }));
-  const result = await instance.generateJson('system', [{ inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }, { text: '{}' }], {}, signal());
+  const result = await instance.generateJson(prompt('listing-review'), [{ inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }, { text: '{}' }], {}, signal());
   assert.deepEqual(result, { blocked: false, value: { ok: true } });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].operation, 'vision');
@@ -69,11 +70,13 @@ test('records one call with tokens, operation and image count for a vision reque
   assert.equal(calls[0].outputTokens, 80);
   assert.equal(calls[0].thoughtTokens, 15);
   assert.ok(calls[0].latencyMs >= 0);
+  assert.equal(calls[0].promptVersion, prompt('listing-review').ref);
+  assert.deepEqual(calls[0].tools, []);
 });
 
 test('records safety blocks as BLOCKED and still returns the block to the caller', async () => {
   const { instance, calls } = provider(async () => Response.json({ promptFeedback: { blockReason: 'SAFETY' }, usageMetadata: usage }));
-  assert.deepEqual(await instance.generateJson('s', [{ text: '{}' }], {}, signal()), { blocked: true });
+  assert.deepEqual(await instance.generateJson(prompt('listing-review'), [{ text: '{}' }], {}, signal()), { blocked: true });
   assert.deepEqual(calls.map((call) => call.status), ['BLOCKED']);
 });
 
@@ -106,6 +109,21 @@ test('streamed answers are recorded once after the stream ends, with the final u
   assert.equal(calls.length, 1);
   assert.equal(calls[0].status, 'OK');
   assert.equal(calls[0].inputTokens, 1200);
+  assert.equal(calls[0].promptVersion, prompt('assistant-system').ref);
+});
+
+test('records the tools the assistant asked for and no prompt for embeddings', async () => {
+  const { instance, calls } = provider(async (url) => url.includes('embedContent')
+    ? Response.json({ embedding: { values: [1, ...Array(767).fill(0)] } })
+    : Response.json({ candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [
+      { functionCall: { name: 'search_listings', args: { q: 'iPhone' } } },
+      { functionCall: { name: 'my_quota', args: {} } },
+      { functionCall: { name: 'search_listings', args: { q: 'Samsung' } } },
+    ] } }], usageMetadata: usage }));
+  await instance.generate([], declarations, signal());
+  await instance.embed('hello', signal());
+  assert.deepEqual(calls.map((call) => [call.operation, call.promptVersion, call.tools]),
+    [['generate', 'assistant-system@v1', ['search_listings', 'my_quota']], ['embed', null, []]]);
 });
 
 test('a cut-off stream is recorded as a failure, not as OK', async () => {

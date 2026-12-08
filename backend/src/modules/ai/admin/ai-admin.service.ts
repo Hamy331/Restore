@@ -136,7 +136,7 @@ export async function getSummary(range: AiRange, now = new Date()) {
       avgFilledFields: Math.round(compose.avgFilled * 10) / 10,
     },
     review: {
-      verdicts: { OK: verdict('OK'), SUSPECT: verdict('SUSPECT'), UNKNOWN: verdict('UNKNOWN') },
+      verdicts: { OK: verdict('OK'), SUSPECT: verdict('SUSPECT'), MISMATCH: verdict('MISMATCH'), UNKNOWN: verdict('UNKNOWN') },
       autoApproved: decisions.autoApproved, checked: decisions.checked, overrides: decisions.overrides,
       overrideRate: percent(decisions.overrides, decisions.checked),
     },

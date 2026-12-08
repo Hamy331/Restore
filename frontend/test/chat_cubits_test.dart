@@ -527,6 +527,68 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'buy or offer sits on the pinned listing card, not in the message list',
+    (tester) async {
+      for (final fixed in [true, false]) {
+        final repository = _FakeChatRepository();
+        final product = {'id': 'p1', 'title': 'Sách TOEIC', 'price': '360000'};
+        repository.trade = ChatTrade.fromJson({
+          'title': product['title'],
+          'stage': 'open',
+          'seller': false,
+          'product': product,
+          'canOffer': true,
+          'fixedPrice': fixed,
+        });
+        repository.messages.add(
+          ChatMessage.fromJson({
+            'id': 'm1',
+            'senderId': 'me',
+            'text': 'Còn hàng không?',
+            'createdAt': '2026-12-08T08:00:00Z',
+          }),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('vi'),
+            home: LiveChatConversationView(
+              conversationId: 'c1',
+              repository: repository,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final action = find.byKey(const ValueKey('chat-product-action'));
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('chat-product-header')),
+            matching: action,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: action,
+            matching: find.text(fixed ? 'Mua' : 'Trả giá'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(FilledButton),
+          ),
+          findsNothing,
+        );
+        expect(find.byKey(const ValueKey('inline-trade')), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
   test('conversations reload when a realtime event arrives', () async {
     final repository = _FakeChatRepository();
     final cubit = ConversationsCubit(repository)..start();

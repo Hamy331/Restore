@@ -70,17 +70,25 @@ class CreditTopupMobileView extends StatelessWidget {
         primaryLabel: switch (state.outcome) {
           TopupOutcome.success => l10n.creditDone,
           TopupOutcome.pending => l10n.creditCheckAgain,
+          TopupOutcome.failed when state.fixedOrder => l10n.creditDone,
           TopupOutcome.failed => l10n.creditTryAgain,
         },
         onPrimary: switch (state.outcome) {
           TopupOutcome.success =>
             () => context.canPop() ? context.pop(true) : context.go('/home'),
           TopupOutcome.pending => cubit.refresh,
+          // Đơn mở sẵn (trả gói bằng QR) không có bước chọn lại: đóng trang
+          TopupOutcome.failed when state.fixedOrder =>
+            () => context.canPop() ? context.pop(false) : context.go('/home'),
           TopupOutcome.failed => cubit.retry,
         },
         isLoading: state.busy,
-        secondaryLabel: state.outcome == TopupOutcome.success
+        secondaryLabel:
+            state.outcome == TopupOutcome.success ||
+                (state.fixedOrder && state.outcome == TopupOutcome.failed)
             ? null
+            : state.fixedOrder
+            ? l10n.postingLater
             : l10n.creditBackToWallet,
         onSecondary: () =>
             context.canPop() ? context.pop() : context.go('/home'),
@@ -102,7 +110,7 @@ class CreditTopupMobileView extends StatelessWidget {
           TopupLoadStatus.loading => const Center(child: AppLoadingIndicator()),
           TopupLoadStatus.failure => AppLoadErrorView(
             title: l10n.creditPackagesError,
-            onRetry: cubit.load,
+            onRetry: cubit.reload,
           ),
           TopupLoadStatus.ready => AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
@@ -118,8 +126,11 @@ class CreditTopupMobileView extends StatelessWidget {
           ),
         };
         return PopScope(
+          // Đơn mở sẵn: lùi là đóng trang (cubit huỷ đơn chưa trả khi đóng)
           canPop:
-              state.step == TopupStep.choose || state.step == TopupStep.result,
+              state.fixedOrder ||
+              state.step == TopupStep.choose ||
+              state.step == TopupStep.result,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) cubit.back();
           },

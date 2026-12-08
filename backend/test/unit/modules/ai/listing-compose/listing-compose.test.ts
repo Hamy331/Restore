@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GeminiProvider } from '../../../../src/modules/ai/assistant/services/gemini.provider.js';
-import type { CategoryAttribute } from '../../../../src/modules/catalog/category-tree.js';
-import { cleanNote, composeFields, composeSchema, composeSuggestion } from '../../../../src/modules/listings/ai-compose.js';
-import { aiComposeBody } from '../../../../src/modules/listings/listing.validator.js';
+import { GeminiProvider } from '../../../../../src/modules/ai/assistant/services/gemini.provider.js';
+import type { CategoryAttribute } from '../../../../../src/modules/catalog/category-tree.js';
+import { cleanNote, composeFields, composeSchema, composeSuggestion } from '../../../../../src/modules/ai/listing-compose/listing-compose.js';
+import { aiComposeBody } from '../../../../../src/modules/listings/listing.validator.js';
 
 /** Thuộc tính giống seed của Xe cộ › Xe máy */
 const ATTRIBUTES = [

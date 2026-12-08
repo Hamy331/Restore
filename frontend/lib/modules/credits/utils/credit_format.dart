@@ -32,6 +32,13 @@ class CreditFormat {
   static String time(BuildContext context, DateTime value) =>
       DateFormat('HH:mm', _locale(context)).format(value);
 
+  /// Thời gian còn lại dạng mm:ss, VD 14:59; hết giờ thì 00:00
+  static String countdown(Duration left) {
+    final seconds = left.isNegative ? 0 : left.inSeconds;
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(seconds ~/ 60)}:${two(seconds % 60)}';
+  }
+
   /// Số xu có dấu: +110 / −5
   static String signed(BuildContext context, int value) =>
       '${value >= 0 ? '+' : '−'}${number(context, value.abs())}';

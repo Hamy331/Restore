@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:restore/core/constants/app_colors.dart';
+import 'package:restore/data/models/credit_topup_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/modules/credits/bloc/credit_history/credit_history_cubit.dart';
 import 'package:restore/modules/credits/bloc/credit_topup/credit_topup_cubit.dart';
@@ -52,6 +54,34 @@ void main() {
     expect(wallet.bonus, 30000);
     await cubit.close();
   });
+
+  test(
+    'an order opened by id goes straight to payment; back closes it',
+    () async {
+      final repository = repo();
+      final order = await repository.createTopup('p20', CreditPayMethod.vietQr);
+
+      final cubit = CreditTopupCubit(repository: repository);
+      await cubit.resume(order.id);
+      expect(cubit.state.fixedOrder, isTrue);
+      expect(cubit.state.step, TopupStep.pay);
+      expect(cubit.state.order?.id, order.id);
+      // Không có bước xác nhận để lùi về: báo trang đóng, đơn chưa trả bị huỷ
+      expect(cubit.back(), isFalse);
+      await Future<void>.delayed(Duration.zero);
+      expect((await repository.getTopup(order.id)).status, TopupStatus.failed);
+      await cubit.close();
+
+      // Đơn đã xong thì mở thẳng kết quả
+      final paid = await repository.createTopup('p20', CreditPayMethod.vietQr);
+      await repository.simulate(paid.id, success: true);
+      final again = CreditTopupCubit(repository: repository);
+      await again.resume(paid.id);
+      expect(again.state.step, TopupStep.result);
+      expect(again.state.outcome, TopupOutcome.success);
+      await again.close();
+    },
+  );
 
   test('failed or cancelled topup adds nothing and can be retried', () async {
     final repository = repo();
@@ -115,8 +145,120 @@ void main() {
       tester.widget<AppPrimaryActionButton>(primaryAction).label,
       'Đã trả tiền',
     );
+    await tester.scrollUntilVisible(find.text('Huỷ đơn'), 160);
     expect(find.byType(TextButton), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test(
+    'an expired order stays on the QR step; renew makes a new order',
+    () async {
+      final repository = _ExpiringRepository(ttl: const Duration(minutes: -1));
+      final cubit = CreditTopupCubit(repository: repository);
+      await cubit.load(preselectId: 'p20');
+      cubit
+        ..next()
+        ..toggleAgreed();
+      await cubit.pay();
+      final first = cubit.state.order!;
+
+      // Máy chủ báo hết hạn: ở lại màn QR (không sang kết quả thất bại)
+      await cubit.checkNow();
+      expect(cubit.state.step, TopupStep.pay);
+      expect(cubit.state.order!.status, TopupStatus.expired);
+
+      repository.ttl = const Duration(minutes: 15);
+      await cubit.renew();
+      expect(cubit.state.step, TopupStep.pay);
+      expect(cubit.state.order!.id, isNot(first.id));
+      expect(cubit.state.order!.status, TopupStatus.pending);
+      expect(cubit.state.order!.amountVnd, first.amountVnd);
+      await cubit.close();
+    },
+  );
+
+  testWidgets('QR step counts down, warns in the last two minutes', (
+    tester,
+  ) async {
+    final repository = _ExpiringRepository(ttl: const Duration(seconds: 90));
+    final cubit = CreditTopupCubit(repository: repository);
+    addTearDown(cubit.close);
+    await tester.runAsync(() async {
+      await cubit.load();
+      cubit
+        ..next()
+        ..toggleAgreed();
+      await cubit.pay();
+    });
+    await tester.pumpWidget(
+      host(
+        const Locale('vi'),
+        BlocProvider.value(value: cubit, child: const TopupPaySection()),
+      ),
+    );
+    final countdown = find.byKey(const ValueKey('topup-countdown'));
+    expect(
+      find.descendant(
+        of: countdown,
+        matching: find.textContaining(RegExp(r'^Mã hết hạn sau 01:[0-9]{2}$')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Container>(countdown).decoration,
+      isA<BoxDecoration>().having((d) => d.color, 'color', AppColors.warningBg),
+    );
+    expect(find.textContaining('Nếu chuyển muộn'), findsOneWidget);
+    expect(find.byKey(const ValueKey('topup-renew')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('expired QR is masked, has no cancel and offers a new code', (
+    tester,
+  ) async {
+    final repository = _ExpiringRepository(ttl: const Duration(minutes: -1));
+    final cubit = CreditTopupCubit(repository: repository);
+    addTearDown(cubit.close);
+    await tester.runAsync(() async {
+      await cubit.load();
+      cubit
+        ..next()
+        ..toggleAgreed();
+      await cubit.pay();
+    });
+    await tester.pumpWidget(
+      host(
+        const Locale('vi'),
+        BlocProvider.value(value: cubit, child: const TopupPaySection()),
+      ),
+    );
+    // Về 0: hỏi máy chủ ngay, đơn chuyển sang hết hạn mà vẫn ở màn QR
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(cubit.state.order!.status, TopupStatus.expired);
+    expect(find.text('Mã đã hết hạn'), findsNWidgets(2));
+    expect(
+      find.text('Mã đã hết hạn, vui lòng không chuyển khoản theo mã này.'),
+      findsOneWidget,
+    );
+    expect(find.text('Huỷ đơn'), findsNothing);
+    expect(find.text('Đã trả tiền'), findsNothing);
+    expect(find.byTooltip('Sao chép'), findsNothing);
+
+    final renew = find.byKey(const ValueKey('topup-renew'));
+    await tester.scrollUntilVisible(renew, 160);
+    repository.ttl = const Duration(minutes: 15);
+    await tester.tap(renew);
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(cubit.state.order!.status, TopupStatus.pending);
+    expect(find.byKey(const ValueKey('topup-renew')), findsNothing);
+    expect(find.textContaining('Mã hết hạn sau 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // Đơn mới đang hỏi trạng thái: lùi bước để thôi hỏi và huỷ đơn chưa trả
+    // ngay trong test (đồng hồ giả), không để hẹn giờ treo khi test kết thúc
+    expect(cubit.back(), isTrue);
+    await tester.pump(const Duration(milliseconds: 10));
   });
 
   test('history filters by type', () async {
@@ -245,4 +387,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+/// Kho giả có đơn hết hạn sau [ttl] (âm: hết hạn ngay); hỏi lại đơn đã quá hạn
+/// thì trả EXPIRED như máy chủ
+class _ExpiringRepository extends MockCreditRepository {
+  _ExpiringRepository({required this.ttl}) : super(latency: Duration.zero);
+
+  Duration ttl;
+  final Map<String, DateTime> _expiry = {};
+
+  @override
+  Future<CreditTopupModel> createTopup(
+    String packageId,
+    CreditPayMethod method,
+  ) async {
+    final order = await super.createTopup(packageId, method);
+    _expiry[order.id] = DateTime.now().add(ttl);
+    return _withExpiry(order);
+  }
+
+  @override
+  Future<CreditTopupModel> getTopup(String id) async {
+    final order = _withExpiry(await super.getTopup(id));
+    return order.status == TopupStatus.pending &&
+            !order.expiresAt.isAfter(DateTime.now())
+        ? order.copyWith(status: TopupStatus.expired)
+        : order;
+  }
+
+  CreditTopupModel _withExpiry(CreditTopupModel order) => CreditTopupModel(
+    id: order.id,
+    code: order.code,
+    status: order.status,
+    method: order.method,
+    amountVnd: order.amountVnd,
+    credits: order.credits,
+    bonusCredits: order.bonusCredits,
+    expiresAt: _expiry[order.id] ?? order.expiresAt,
+    paidAt: order.paidAt,
+    sandbox: order.sandbox,
+    vietQr: order.vietQr,
+    planPackageId: order.planPackageId,
+  );
 }

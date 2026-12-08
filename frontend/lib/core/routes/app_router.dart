@@ -97,6 +97,18 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 /// (web desktop có header + cửa sổ chat nổi; điện thoại giữ nguyên).
 final _frameNavigatorKey = GlobalKey<NavigatorState>();
 
+/// Cubit hồ sơ của trang Chỉnh sửa hồ sơ đang mở. Trên web, router dựng lại
+/// trang khi trạng thái đăng nhập đổi (VD vừa đổi ảnh đại diện) và lúc đó
+/// `state.extra` có thể đã mất: dùng lại cubit đã nhận khi mở trang.
+UserProfileCubit? _editProfileCubit;
+
+UserProfileCubit? _editProfileCubitOf(GoRouterState state) {
+  final extra = state.extra;
+  if (extra is UserProfileCubit) _editProfileCubit = extra;
+  final cubit = _editProfileCubit;
+  return cubit == null || cubit.isClosed ? null : cubit;
+}
+
 /// Repository của luồng đăng tin; app dùng API, test truyền bản mock.
 class CreateListingRepositories {
   const CreateListingRepositories({
@@ -429,16 +441,22 @@ GoRouter createAppRouter(
           builder: (_, _) => const MyReviewsView(transactions: true),
         ),
         // Chỉnh sửa hồ sơ, mở từ tab Tài khoản (extra = UserProfileCubit);
-        // thiếu extra (VD mở lại từ link) thì về tab Tài khoản
+        // thiếu cả extra lẫn cubit đã nhớ (VD mở lại từ link) thì về tab
+        // Tài khoản
         GoRoute(
           path: EditProfileView.path,
           parentNavigatorKey: _frameNavigatorKey,
           redirect: (_, state) =>
-              state.extra is UserProfileCubit ? null : '/account',
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
-            state: state,
-            child: EditProfileView(cubit: state.extra! as UserProfileCubit),
-          ),
+              _editProfileCubitOf(state) == null ? '/account' : null,
+          pageBuilder: (_, state) {
+            final cubit = _editProfileCubitOf(state);
+            return AppPageTransitions.fadeSlide<bool>(
+              state: state,
+              child: cubit == null
+                  ? const SizedBox.shrink()
+                  : EditProfileView(cubit: cubit),
+            );
+          },
         ),
         // Đổi mật khẩu (?first=1: tài khoản Google đặt mật khẩu đầu tiên).
         // Cần đăng nhập: không nằm trong isPublicRoute nên router chuyển khách
@@ -651,6 +669,7 @@ GoRouter createAppRouter(
             child: CreditTopupView(
               preselectId: state.uri.queryParameters['package'],
               need: int.tryParse(state.uri.queryParameters['need'] ?? ''),
+              orderId: state.uri.queryParameters['order'],
             ),
           ),
         ),

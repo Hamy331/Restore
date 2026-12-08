@@ -81,6 +81,12 @@ class FakeAccountListingsRepository implements AccountListingsRepository {
   @override
   Future<void> discardEdit(String id) async => discardedEdits.add(id);
 
+  @override
+  Future<void> delete(String id) async => _items = [
+    for (final item in _items)
+      if (item.id != id) item,
+  ];
+
   /// Các lần gia hạn: (id, số ngày thêm)
   final extended = <(String, int)>[];
 

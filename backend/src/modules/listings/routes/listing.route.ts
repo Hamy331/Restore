@@ -114,6 +114,18 @@ listingRouter.put('/:id', manageOwn, validate({ params: listingIdParams, body: c
 listingRouter.delete('/:id/edit', manageOwn, validate({ params: listingIdParams }), notifyViewers, listingController.discardEdit);
 
 /**
+ * Xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán / trao đổi, bị từ chối). Tin chuyển sang DELETED: không còn ở
+ * Quản lý tin, trang chi tiết báo tin không còn hiển thị; chat và lịch sử xu giữ nguyên. Nháp: DELETE /drafts/:id.
+ *
+ * Path params:
+ *  - id: string - mã tin
+ *
+ * Trả về: 204
+ * Lỗi 404: LISTING_NOT_FOUND · 409: LISTING_NOT_DELETABLE (chờ duyệt / đang giữ chỗ), LISTING_CHANGED
+ */
+listingRouter.delete('/:id', manageOwn, validate({ params: listingIdParams }), notifyViewers, listingController.remove);
+
+/**
  * Đổi trạng thái tin: AVAILABLE ↔ HIDDEN, hoặc SOLD / EXCHANGED (không mở lại được)
  * Hiện lại tin đã hết hạn (expiresAt đã qua) = kích hoạt lại: tính như đăng mới, hiển thị thêm một kỳ.
  *

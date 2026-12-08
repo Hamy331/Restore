@@ -3,6 +3,7 @@ import { onListingModerated } from '../listings/index.js';
 import {
   notifyBonusExpiring, notifyListingExpired, notifyListingExpiring,
   notifyListingModerated, notifyListingPublished, notifyOrderRejected, notifyPlanActivated, notifyPlanExpired, notifyPlanExpiring,
+  notifyPlanRenewFailed,
   notifyPartnerReviewed, notifyPosterReviewed, notifyPromotionEnded, notifyPromotionStarted, notifyTopupFailed, notifyTopupPaid,
 } from './notification.listeners.js';
 import {
@@ -28,6 +29,7 @@ on('order.rejected', notifyOrderRejected);
 on('plan.activated', notifyPlanActivated);
 on('plan.expiring', notifyPlanExpiring);
 on('plan.expired', notifyPlanExpired);
+on('plan.renewFailed', notifyPlanRenewFailed);
 on('poster.reviewed', notifyPosterReviewed);
 on('partner.reviewed', notifyPartnerReviewed);
 // Hoạt động giữa người dùng (mục 3)

@@ -74,6 +74,9 @@ class AppIcons {
   static const IconData edit = LucideIcons.squarePen300;
   static const IconData boost = LucideIcons.rocket300;
 
+  /// Mũi tên lên trên hình minh hoạ đẩy tin
+  static const IconData arrowUp = LucideIcons.arrowUp600;
+
   // Mua bán
   static const IconData buy = LucideIcons.shoppingBag300;
   static const IconData offer = LucideIcons.handCoins300;

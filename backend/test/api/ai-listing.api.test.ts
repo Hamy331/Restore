@@ -42,6 +42,21 @@ test('listing hybrid candidates are revalidated against SQL price, brand, catego
   await prisma.user.update({ where: { id: 'user-seller' }, data: { status: 'ACTIVE' } });
 });
 
+test('an area the user names keeps only listings in that province', async () => {
+  const store = new MemoryVectorStore();
+  await prisma.listing.update({ where: { id: 'listing-1' }, data: { title: 'iPhone 13', price: 8000000, attributes: { brand: 'Apple' } } });
+  await prisma.listing.update({ where: { id: 'listing-2' }, data: { title: 'iPhone 13 Pro', price: 9000000, attributes: { brand: 'Apple' },
+    location: { provinceCode: '01', wardCode: '00166', province: { name: 'Hà Nội' }, ward: { name: 'Cầu Giấy' } } } });
+  await syncListingIndex(provider, store);
+  const ids = async (area?: string) => (await searchListings({ q: 'iPhone', maxPrice: '10000000', ...(area ? { area } : {}) }, provider, signal(), store)).map((row) => row.id).sort();
+  assert.deepEqual(await ids(), ['listing-1', 'listing-2']);
+  assert.deepEqual(await ids('Ho Chi Minh City'), ['listing-1']);
+  assert.deepEqual(await ids('Cầu Giấy, Hà Nội'), ['listing-2']);
+  // Khu vực không rõ tỉnh nào thì không lọc
+  assert.deepEqual(await ids('gần trường học'), ['listing-1', 'listing-2']);
+  assert.deepEqual((await searchListings({ q: '', area: 'Hà Nội' }, provider, signal(), store)).map((row) => row.id), ['listing-2']);
+});
+
 test('failed writes never publish and changed/hidden/deleted listings queue vector cleanup', async () => {
   const store = new MemoryVectorStore();
   await prisma.aiListingIndex.deleteMany();

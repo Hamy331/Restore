@@ -45,6 +45,7 @@ enum NotificationType {
   planActivated('STORE_PLAN_ACTIVATED', NotificationGroup.wallet),
   planExpiring('STORE_PLAN_EXPIRING', NotificationGroup.wallet),
   planExpired('STORE_PLAN_EXPIRED', NotificationGroup.wallet),
+  planRenewFailed('STORE_PLAN_RENEW_FAILED', NotificationGroup.wallet),
   posterApproved('POSTER_APPROVED', NotificationGroup.wallet),
   posterRejected('POSTER_REJECTED', NotificationGroup.wallet),
   partnerApproved('PARTNER_APPROVED', NotificationGroup.wallet),

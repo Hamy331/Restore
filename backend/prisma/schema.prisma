@@ -248,6 +248,10 @@ model AiCall {
   outcome       String?
   /// Chỉ cho AI soạn tin: số trường thông tin chi tiết AI điền được
   filledFields  Int?
+  /// Prompt đã gửi, dạng "<id>@v<version>" (file trong backend/prompts); embedding thì null
+  promptVersion String?
+  /// Tool AI yêu cầu gọi trong câu trả lời (trợ lý), VD ["search_listings"]
+  tools         String[] @default([])
 
   @@index([createdAt])
   @@index([feature, createdAt])
@@ -550,6 +554,8 @@ enum ListingStatus {
   RESERVED
   SOLD
   EXCHANGED
+  /// Chủ tin đã xóa: ẩn với mọi người (kể cả chủ tin), giữ lại cho chat, giao dịch và lịch sử xu
+  DELETED
 }
 
 model Listing {
@@ -723,6 +729,12 @@ model StoreSubscription {
   periodMonths Int        @default(1)
   startsAt  DateTime     @default(now())
   endsAt    DateTime
+  /// Hết hạn thì tự trừ xu cho kỳ sau (job gia hạn); tắt thì về gói Miễn phí
+  autoRenew Boolean      @default(true)
+  /// Gói kỳ sau khi đã hẹn hạ / đổi gói lúc hết hạn; null = gói đang dùng
+  nextPackageId String?
+  /// Kỳ sau 1 | 12 tháng; null = kỳ đang dùng
+  nextPeriodMonths Int?
   updatedAt DateTime     @updatedAt
 }
 
@@ -1070,8 +1082,13 @@ model CreditTopupOrder {
   code          String              @unique
   userId        String
   user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  packageId     String
-  package       CreditPackage       @relation(fields: [packageId], references: [id])
+  /// Gói nạp xu; null khi đơn trả tiền một gói Business bằng QR (planPackageId)
+  packageId     String?
+  package       CreditPackage?      @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  /// Trả gói Business bằng QR: trả xong cộng xu rồi kích hoạt gói này ngay
+  planPackageId    String?
+  planPeriodMonths Int?
+  planAutoRenew    Boolean @default(false)
   method        CreditPayMethod
   amountVnd     Int
   credits       Int
