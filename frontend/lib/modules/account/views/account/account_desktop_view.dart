@@ -312,12 +312,7 @@ class _SectionTab extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? AppColors.actionPrimary : AppColors.border,
-              width: selected ? 2 : 1,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
         ),
         child: Text(
           label,
