@@ -14,6 +14,7 @@ import 'package:restore/modules/partners/utils/seller_session.dart';
 import 'package:restore/modules/plans/utils/plan_session.dart';
 import 'package:restore/shared/widgets/desktop/desktop_footer.dart';
 import 'package:restore/shared/widgets/desktop/desktop_header.dart';
+import 'package:restore/shared/widgets/desktop/desktop_page_scroll.dart';
 
 import '../bloc/shell_badges_cubit.dart';
 import '../widgets/desktop_chat_controller.dart';
@@ -200,7 +201,14 @@ class _DesktopFrameState extends State<DesktopFrame> {
             };
             // Chân trang cho mọi trang; trang đã tự có chân trang (DesktopPage)
             // và Tin nhắn (khung chat cao hết màn hình) thì không thêm
-            final body = _hasOwnFooter(location) ? page : _WithFooter(page);
+            // Còn lại: cả trang cuộn bằng một thanh cuộn như trang web
+            final body = _hasOwnFooter(location)
+                ? page
+                : DesktopPageScroll(
+                    grow: !_fitsScreen(location),
+                    footer: const DesktopFooter(),
+                    child: page,
+                  );
             return Material(
               color: AppColors.background,
               child: Column(
@@ -256,9 +264,13 @@ bool _hasOwnFooter(String path) =>
     path == '/messages' ||
     path.startsWith('/messages/');
 
+/// Trang cần cao đúng một màn hình: ô nhập của trợ lý AI, bản đồ Gần bạn
+bool _fitsScreen(String path) =>
+    path == '/ai-assistant' || path.startsWith('/nearby');
+
 /// Trang chưa có bố cục desktop riêng: khối trắng bo góc ở giữa, cùng bề
 /// rộng 1200px và lề 24 như đầu trang / chân trang để các mép thẳng hàng;
-/// trang tự cuộn bên trong.
+/// khối cao theo nội dung trang, cả trang cuộn.
 class _NarrowPage extends StatelessWidget {
   const _NarrowPage({required this.child});
   final Widget child;
@@ -274,37 +286,21 @@ class _NarrowPage extends StatelessWidget {
         child: Padding(
           // Lề 24 hai bên như đầu trang để mép nội dung thẳng hàng
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: child,
+          child: DesktopGrowingPage(
+            chrome: 40,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: child,
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
-}
-
-/// Trang cao đúng một màn hình (cuộn bên trong), chân trang nằm ngay dưới:
-/// cuộn hết trang thì tới chân trang
-class _WithFooter extends StatelessWidget {
-  const _WithFooter(this.child);
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => SingleChildScrollView(
-      child: Column(
-        children: [
-          SizedBox(height: box.maxHeight, child: child),
-          const DesktopFooter(),
-        ],
       ),
     ),
   );
