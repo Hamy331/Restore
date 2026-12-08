@@ -296,30 +296,54 @@ class _TabState extends State<_Tab> {
     selected: widget.active,
     child: InkWell(
       onTap: () => context.read<AccountListingsCubit>().select(widget.status),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-            child: Text(
-              widget.label,
-              maxLines: 1,
-              softWrap: false,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: profileFontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: widget.active
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
+      child: IntrinsicWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                softWrap: false,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: profileFontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: widget.active
+                      ? AppColors.textPrimary
+                      : AppColors.textSecondary,
+                ),
               ),
             ),
-          ),
-        ],
+            // Tab đang chọn: gạch xám mảnh, đổ bóng nhẹ
+            Container(
+              height: 2,
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: widget.active ? _tabLine : Colors.transparent,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: widget.active
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x29000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
 }
+
+/// Gạch dưới tab trạng thái đang chọn
+const _tabLine = Color(0xFFB0B4BA);
 
 class _EmptyListings extends StatelessWidget {
   const _EmptyListings({required this.status});
