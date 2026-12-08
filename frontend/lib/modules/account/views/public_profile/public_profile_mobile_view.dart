@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -154,7 +153,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     );
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide ? AppDimesions.desktopContentWidth : 720),
+        constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
         child: NestedScrollView(
           headerSliverBuilder: (_, _) => [
             SliverToBoxAdapter(
