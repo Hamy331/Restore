@@ -166,7 +166,7 @@ export class GeminiProvider implements AiProvider {
 
   /**
    * Một lần gọi trả JSON theo [schema], cho tác vụ ngoài trợ lý (VD xem ảnh tin đăng), dùng GEMINI_VISION_MODEL.
-   * [system]: prompt đã nạp (backend/prompts), phiên bản được ghi vào AiCall. [parts]: phần nội dung Gemini (text, inlineData ảnh). Gemini chặn vì nội dung nhạy cảm thì { blocked: true };
+   * [system]: prompt đã nạp (modules/ai/prompts), phiên bản được ghi vào AiCall. [parts]: phần nội dung Gemini (text, inlineData ảnh). Gemini chặn vì nội dung nhạy cảm thì { blocked: true };
    * trả lời hỏng hoặc bị ngắt thì null. Người gọi tự kiểm tra value theo schema của mình.
    */
   async generateJson(system: Prompt, parts: object[], schema: object, signal: AbortSignal, maxOutputTokens = 1500):

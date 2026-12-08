@@ -15,8 +15,8 @@ test('every prompt file is loaded with its id, version and text', () => {
   assert.match(prompt('listing-review').text, /mismatch:/);
 });
 
-test('backend/prompts holds exactly the known prompts', () => {
-  const files = readdirSync(new URL('../../../../prompts/', import.meta.url)).filter((name) => name.endsWith('.md'));
+test('the AI prompts folder holds exactly the known prompts', () => {
+  const files = readdirSync(new URL('../../../../src/modules/ai/prompts/', import.meta.url)).filter((name) => name.endsWith('.md'));
   assert.deepEqual(files.map((name) => name.replace(/\.md$/, '')).sort(), [...PROMPT_IDS].sort());
 });
 

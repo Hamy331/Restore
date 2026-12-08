@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /*
- * Prompt gửi Gemini nằm trong backend/prompts/<id>.md, không viết cứng trong code. Mỗi file có phần đầu:
+ * Prompt gửi Gemini nằm trong file <id>.md cạnh file này, không viết cứng trong code. Mỗi file có phần đầu:
  *   ---
  *   id: listing-review
  *   version: 2
@@ -24,8 +24,8 @@ export type Prompt = {
   text: string;
 };
 
-/** backend/prompts: cùng độ sâu từ src/modules/ai/prompts và dist/modules/ai/prompts */
-const PROMPT_DIR = fileURLToPath(new URL('../../../../prompts/', import.meta.url));
+/** Thư mục chứa file này: npm run build chép các .md sang dist/modules/ai/prompts */
+const PROMPT_DIR = fileURLToPath(new URL('./', import.meta.url));
 
 /** Tách phần đầu và nội dung của một file prompt; sai định dạng thì ném lỗi kèm tên file */
 export function parsePrompt(id: PromptId, source: string): Prompt {

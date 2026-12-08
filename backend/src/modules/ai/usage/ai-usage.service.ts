@@ -12,7 +12,7 @@ export type TokenUsage = { inputTokens: number; outputTokens: number; thoughtTok
 
 export type AiCallEntry = TokenUsage & {
   operation: AiOperation; model: string; images: number; latencyMs: number; status: AiCallStatus;
-  /** "<id>@v<version>" của prompt đã gửi (backend/prompts); embedding không có prompt thì null */
+  /** "<id>@v<version>" của prompt đã gửi (modules/ai/prompts); embedding không có prompt thì null */
   promptVersion?: string | null;
   /** Tên các tool AI yêu cầu gọi trong câu trả lời (chỉ trợ lý) */
   tools?: string[];

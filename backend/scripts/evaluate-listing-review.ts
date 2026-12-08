@@ -3,7 +3,7 @@
  * Không đọc hay ghi DB. Ví dụ so phiên bản prompt ở một commit cũ với bản hiện tại:
  *   AI_LIVE_EVAL=true npm run ai:review:eval -- git:<commit>
  *   AI_LIVE_EVAL=true npm run ai:review:eval
- * Mặc định dùng prompts/listing-review.md. Kết quả in ra bảng và lưu evals/listing-review/results/v<version>.json.
+ * Mặc định dùng src/modules/ai/prompts/listing-review.md. Kết quả in ra bảng và lưu evals/listing-review/results/v<version>.json.
  * AI_EVAL_INTERVAL_MS: khoảng nghỉ giữa hai lượt gọi (mặc định 4000) để không chạm hạn mức gói miễn phí.
  */
 import 'dotenv/config';
@@ -30,11 +30,18 @@ if (!Number.isFinite(intervalMs) || intervalMs < 0 || intervalMs > 60000) throw 
 
 const backend = fileURLToPath(new URL('../', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-/** Tham số: đường dẫn file prompt (từ backend/), hoặc git:<rev> để lấy prompts/listing-review.md ở một commit cũ */
-const source = process.argv[2] ?? 'prompts/listing-review.md';
-const system = parsePrompt('listing-review', source.startsWith('git:')
-  ? execFileSync('git', ['show', `${source.slice(4)}:backend/prompts/listing-review.md`], { cwd: backend, encoding: 'utf8' })
-  : readFileSync(`${backend}${source}`, 'utf8'));
+/** Tham số: đường dẫn file prompt (từ backend/), hoặc git:<rev> để lấy listing-review.md ở một commit cũ */
+const source = process.argv[2] ?? 'src/modules/ai/prompts/listing-review.md';
+/** Prompt ở commit [rev]: từ c72bf858 đến trước khi gộp vào module AI, file nằm ở backend/prompts/ */
+function promptAt(rev: string) {
+  for (const path of ['backend/src/modules/ai/prompts/listing-review.md', 'backend/prompts/listing-review.md']) {
+    try {
+      return execFileSync('git', ['show', `${rev}:${path}`], { cwd: backend, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch { /* thử đường dẫn cũ */ }
+  }
+  throw new Error(`No listing-review prompt at ${rev}`);
+}
+const system = parsePrompt('listing-review', source.startsWith('git:') ? promptAt(source.slice(4)) : readFileSync(`${backend}${source}`, 'utf8'));
 const { cases } = JSON.parse(readFileSync(`${backend}evals/listing-review/cases.json`, 'utf8')) as { cases: Case[] };
 
 const calls: AiCallEntry[] = [];
