@@ -4022,22 +4022,196 @@ abstract class AppLocalizations {
   /// **'Payment method'**
   String get creditPayMethodTitle;
 
+  /// No description provided for @creditMethodVnpay.
+  ///
+  /// In en, this message translates to:
+  /// **'VNPAY'**
+  String get creditMethodVnpay;
+
+  /// No description provided for @creditMethodVnpayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Domestic ATM card, Visa/Master/JCB card or VNPAY-QR. Credits arrive as soon as VNPAY confirms.'**
+  String get creditMethodVnpayDesc;
+
+  /// No description provided for @creditPayVnpayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with VNPAY'**
+  String get creditPayVnpayTitle;
+
+  /// No description provided for @creditPayVnpayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with VNPAY'**
+  String get creditPayVnpayMethod;
+
+  /// No description provided for @creditOrderCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Order expires in {time}'**
+  String creditOrderCountdown(String time);
+
+  /// No description provided for @creditOrderExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Order expired'**
+  String get creditOrderExpired;
+
+  /// No description provided for @creditOrderExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has expired. If the VNPAY page is still open, do not pay there; create a new order instead.'**
+  String get creditOrderExpiredNote;
+
+  /// No description provided for @creditOrderRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new order'**
+  String get creditOrderRenew;
+
+  /// No description provided for @creditVnpayWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for VNPAY to confirm…'**
+  String get creditVnpayWaiting;
+
+  /// No description provided for @creditVnpayWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The VNPAY page is open in your browser. After paying, VNPAY brings you back to the app. If you come back yourself, this page still updates.'**
+  String get creditVnpayWaitingBody;
+
+  /// No description provided for @creditVnpayStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ATM card, international card or VNPAY-QR'**
+  String get creditVnpayStep1;
+
+  /// No description provided for @creditVnpayStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter card details and the OTP'**
+  String get creditVnpayStep2;
+
+  /// No description provided for @creditVnpayStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait to return to RoundStore'**
+  String get creditVnpayStep3;
+
+  /// No description provided for @creditVnpayReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen VNPAY page'**
+  String get creditVnpayReopen;
+
+  /// No description provided for @creditVnpayCheckPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'I have paid · Check again'**
+  String get creditVnpayCheckPaid;
+
+  /// No description provided for @creditVnpayOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the VNPAY page. Please try again.'**
+  String get creditVnpayOpenFailed;
+
+  /// No description provided for @creditVnpayNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'VNPAY is not configured on the server: use the simulate buttons below to test.'**
+  String get creditVnpayNoLink;
+
+  /// No description provided for @creditVnpayTxnNo.
+  ///
+  /// In en, this message translates to:
+  /// **'VNPAY transaction no.'**
+  String get creditVnpayTxnNo;
+
+  /// No description provided for @creditPaidAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get creditPaidAt;
+
+  /// No description provided for @creditFailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get creditFailReason;
+
+  /// No description provided for @creditReasonCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled the payment on the VNPAY page.'**
+  String get creditReasonCancelled;
+
+  /// No description provided for @creditReasonBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient account balance.'**
+  String get creditReasonBalance;
+
+  /// No description provided for @creditReasonOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong OTP or card details.'**
+  String get creditReasonOtp;
+
+  /// No description provided for @creditReasonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The card or account is locked.'**
+  String get creditReasonLocked;
+
+  /// No description provided for @creditReasonNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'The card is not registered for Internet Banking.'**
+  String get creditReasonNotRegistered;
+
+  /// No description provided for @creditReasonTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment timed out.'**
+  String get creditReasonTimeout;
+
+  /// No description provided for @creditReasonLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily transaction limit exceeded.'**
+  String get creditReasonLimit;
+
+  /// No description provided for @creditReasonMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank is under maintenance.'**
+  String get creditReasonMaintenance;
+
+  /// No description provided for @creditReasonExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The order was not paid within 15 minutes.'**
+  String get creditReasonExpired;
+
+  /// No description provided for @creditReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The transaction was not successful.'**
+  String get creditReasonOther;
+
   /// No description provided for @creditMethodVietqr.
   ///
   /// In en, this message translates to:
   /// **'VietQR bank transfer'**
   String get creditMethodVietqr;
 
-  /// No description provided for @creditMethodVietqrDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan with any banking app. Points arrive when the money does.'**
-  String get creditMethodVietqrDesc;
-
   /// No description provided for @creditSandboxNote.
   ///
   /// In en, this message translates to:
-  /// **'Test mode (sandbox): no real money is charged.'**
+  /// **'Test mode (sandbox): no real money is charged. Use the NCB test card provided by VNPAY.'**
   String get creditSandboxNote;
 
   /// No description provided for @creditAgree.
@@ -4049,14 +4223,8 @@ abstract class AppLocalizations {
   /// No description provided for @creditPayAction.
   ///
   /// In en, this message translates to:
-  /// **'Pay {price}'**
+  /// **'Pay {price} with VNPAY'**
   String creditPayAction(String price);
-
-  /// No description provided for @creditPayBankTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'VietQR bank transfer'**
-  String get creditPayBankTitle;
 
   /// No description provided for @creditOrderCode.
   ///
@@ -4081,84 +4249,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed'**
   String get creditSimulateFail;
-
-  /// No description provided for @creditScanQr.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan with any banking app'**
-  String get creditScanQr;
-
-  /// No description provided for @creditAccountNo.
-  ///
-  /// In en, this message translates to:
-  /// **'Account number'**
-  String get creditAccountNo;
-
-  /// No description provided for @creditAccountName.
-  ///
-  /// In en, this message translates to:
-  /// **'Account name'**
-  String get creditAccountName;
-
-  /// No description provided for @creditTransferContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer note'**
-  String get creditTransferContent;
-
-  /// No description provided for @creditQrCountdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Code expires in {time}'**
-  String creditQrCountdown(String time);
-
-  /// No description provided for @creditQrExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Code expired'**
-  String get creditQrExpired;
-
-  /// No description provided for @creditQrExpiredNote.
-  ///
-  /// In en, this message translates to:
-  /// **'This code has expired. Please don\'t transfer using it.'**
-  String get creditQrExpiredNote;
-
-  /// No description provided for @creditQrRenew.
-  ///
-  /// In en, this message translates to:
-  /// **'Get a new code'**
-  String get creditQrRenew;
-
-  /// No description provided for @creditQrReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.'**
-  String get creditQrReminder;
-
-  /// No description provided for @creditWaitingTransfer.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for your transfer. Keep the transfer note as is so the points arrive automatically.'**
-  String get creditWaitingTransfer;
-
-  /// No description provided for @creditVietQrUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'The receiving bank account isn\'t set up on the server yet.'**
-  String get creditVietQrUnavailable;
-
-  /// No description provided for @creditCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get creditCopied;
-
-  /// No description provided for @creditCopy.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get creditCopy;
 
   /// No description provided for @creditCancelOrder.
   ///
@@ -4211,7 +4301,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditFailBody.
   ///
   /// In en, this message translates to:
-  /// **'The payment was cancelled or expired. You haven\'t been charged.'**
+  /// **'The transaction was not completed. You have not been charged.'**
   String get creditFailBody;
 
   /// No description provided for @creditCheckAgain.
@@ -10977,7 +11067,7 @@ abstract class AppLocalizations {
   /// No description provided for @footerPaymentNote.
   ///
   /// In en, this message translates to:
-  /// **'Top up points via VietQR to use RoundStore services.'**
+  /// **'Top up points via VNPAY (ATM card, international card, VNPAY-QR) to use RoundStore services.'**
   String get footerPaymentNote;
 
   /// No description provided for @partnerStepOf.
@@ -12390,35 +12480,35 @@ abstract class AppLocalizations {
   /// **'Points in wallet'**
   String get plansPayWithCredits;
 
-  /// No description provided for @plansPayWithQr.
+  /// No description provided for @plansPayWithVnpay.
   ///
   /// In en, this message translates to:
-  /// **'Bank transfer (QR)'**
-  String get plansPayWithQr;
+  /// **'Pay with VNPAY'**
+  String get plansPayWithVnpay;
 
-  /// No description provided for @plansPayWithQrHint.
+  /// No description provided for @plansPayWithVnpayHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan with your banking app; the plan activates as soon as the payment arrives.'**
-  String get plansPayWithQrHint;
+  /// **'ATM card, international card or VNPAY-QR. The plan activates as soon as VNPAY confirms.'**
+  String get plansPayWithVnpayHint;
 
-  /// No description provided for @plansPayQrAction.
+  /// No description provided for @plansPayVnpayAction.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount}'**
-  String plansPayQrAction(String amount);
+  /// **'Pay {amount} with VNPAY'**
+  String plansPayVnpayAction(String amount);
 
-  /// No description provided for @plansQrSuccessTitle.
+  /// No description provided for @plansVnpaySuccessTitle.
   ///
   /// In en, this message translates to:
   /// **'Plan activated'**
-  String get plansQrSuccessTitle;
+  String get plansVnpaySuccessTitle;
 
-  /// No description provided for @plansQrSuccessBody.
+  /// No description provided for @plansVnpaySuccessBody.
   ///
   /// In en, this message translates to:
-  /// **'Payment received, your plan is now active.'**
-  String get plansQrSuccessBody;
+  /// **'VNPAY confirmed the payment, your plan is active.'**
+  String get plansVnpaySuccessBody;
 
   /// No description provided for @accMarkedSold.
   ///

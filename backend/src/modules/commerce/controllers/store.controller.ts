@@ -41,9 +41,9 @@ export async function subscribe(req: AuthRequest, res: Response) {
   ok(res, await storeService.subscribeWithCredits(req.user!.userId, body));
 }
 
-export async function subscribeQr(req: AuthRequest, res: Response) {
+export async function subscribeVnpay(req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, SubscribeInput>>(res);
-  ok(res, await storeService.subscribeWithQr(req.user!.userId, body));
+  ok(res, await storeService.subscribeWithVnpay(req.user!.userId, body, req.ip));
 }
 
 export async function setRenewal(req: AuthRequest, res: Response) {

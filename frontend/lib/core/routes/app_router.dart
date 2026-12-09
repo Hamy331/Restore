@@ -670,6 +670,7 @@ GoRouter createAppRouter(
               preselectId: state.uri.queryParameters['package'],
               need: int.tryParse(state.uri.queryParameters['need'] ?? ''),
               orderId: state.uri.queryParameters['order'],
+              openPayment: state.uri.queryParameters['pay'] == '1',
             ),
           ),
         ),

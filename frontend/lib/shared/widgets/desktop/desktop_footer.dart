@@ -177,7 +177,7 @@ class DesktopFooter extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          chip(Image.asset(AppImages.appLogos.vietQr)),
+                          chip(Text(l10n.creditMethodVnpay, style: chipText)),
                           chip(Text(l.footerCoins, style: chipText)),
                         ],
                       ),

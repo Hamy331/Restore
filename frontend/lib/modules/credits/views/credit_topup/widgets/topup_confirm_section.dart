@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/constants/app_colors.dart';
-import 'package:restore/core/constants/app_images.dart' show AppImages;
-import 'package:restore/data/models/enums/credit_enums.dart';
+import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 
 import '../../../bloc/credit_topup/credit_topup_cubit.dart';
 import '../../../utils/credit_format.dart';
 
-/// Bước 2: xác nhận gói nạp và điều khoản thanh toán qua VietQR.
+/// Bước 2: xác nhận gói nạp và điều khoản thanh toán qua VNPAY.
 class TopupConfirmSection extends StatelessWidget {
   const TopupConfirmSection({super.key});
 
@@ -60,15 +59,15 @@ class TopupConfirmSection extends StatelessWidget {
               Container(
                 width: 64,
                 height: 44,
-                padding: const EdgeInsets.all(6),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Image.asset(
-                  AppImages.appLogos.vietQr,
-                  fit: BoxFit.contain,
+                child: const Icon(
+                  AppIcons.creditCard,
+                  color: AppColors.primaryDark,
                 ),
               ),
               const SizedBox(width: 12),
@@ -77,7 +76,7 @@ class TopupConfirmSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      CreditFormat.methodName(l10n, CreditPayMethod.vietQr),
+                      l10n.creditPayVnpayMethod,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -86,7 +85,7 @@ class TopupConfirmSection extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.creditMethodVietqrDesc,
+                      l10n.creditMethodVnpayDesc,
                       style: const TextStyle(
                         fontSize: 12,
                         height: 1.4,

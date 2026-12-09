@@ -18,7 +18,7 @@ class CreditTopupState extends Equatable {
   final CreditPayMethod method;
   final bool agreed;
 
-  /// Trang mở thẳng một đơn có sẵn (VD đơn QR trả gói Business): không có
+  /// Trang mở thẳng một đơn có sẵn (VD đơn VNPAY trả gói Business): không có
   /// bước chọn gói / xác nhận, lùi hay thất bại thì đóng trang
   final bool fixedOrder;
 
@@ -34,7 +34,7 @@ class CreditTopupState extends Equatable {
     this.loadStatus = TopupLoadStatus.loading,
     this.packages = const [],
     this.selectedId,
-    this.method = CreditPayMethod.vietQr,
+    this.method = CreditPayMethod.vnpay,
     this.agreed = false,
     this.fixedOrder = false,
     this.busy = false,

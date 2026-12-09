@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
+import 'package:restore/data/models/credit_topup_model.dart';
 import 'package:restore/data/models/credit_transaction_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -55,9 +56,34 @@ class CreditFormat {
 
   static String methodName(AppLocalizations l10n, CreditPayMethod method) =>
       switch (method) {
-        CreditPayMethod.vnpay => 'VNPay',
+        CreditPayMethod.vnpay => l10n.creditMethodVnpay,
         CreditPayMethod.vietQr => l10n.creditMethodVietqr,
       };
+
+  /// Cách trả kèm ngân hàng / loại thẻ VNPAY báo về, VD "VNPAY · ATM NCB"
+  static String methodDetail(AppLocalizations l10n, CreditTopupModel order) {
+    final card = [order.cardType, order.bankCode].whereType<String>().join(' ');
+    final name = methodName(l10n, order.method);
+    return card.isEmpty ? name : '$name · $card';
+  }
+
+  /// Lý do đơn không thành công theo mã VNPAY (vnp_ResponseCode); đơn hết hạn
+  /// chưa trả có lý do riêng
+  static String failReason(AppLocalizations l10n, CreditTopupModel order) {
+    if (order.status == TopupStatus.expired) return l10n.creditReasonExpired;
+    return switch (order.responseCode) {
+      '24' => l10n.creditReasonCancelled,
+      '51' => l10n.creditReasonBalance,
+      '10' || '13' || '79' => l10n.creditReasonOtp,
+      '12' => l10n.creditReasonLocked,
+      '09' => l10n.creditReasonNotRegistered,
+      '11' => l10n.creditReasonTimeout,
+      '65' => l10n.creditReasonLimit,
+      '75' => l10n.creditReasonMaintenance,
+      // Không có mã VNPAY: huỷ trong app hoặc giả lập thất bại
+      _ => l10n.creditReasonOther,
+    };
+  }
 
   /// Dòng phụ của giao dịch: ghi chú hoặc mã đơn nạp, kèm thời gian
   static String transactionSubtitle(

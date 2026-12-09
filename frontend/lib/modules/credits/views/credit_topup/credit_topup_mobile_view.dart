@@ -30,7 +30,7 @@ class CreditTopupMobileView extends StatelessWidget {
       switch (state.step) {
         TopupStep.choose => l10n.creditTopupTitle,
         TopupStep.confirm => l10n.creditConfirmTitle,
-        TopupStep.pay => l10n.creditPayBankTitle,
+        TopupStep.pay => l10n.creditPayVnpayTitle,
         TopupStep.result => l10n.creditResultTitle,
       };
 
@@ -41,6 +41,7 @@ class CreditTopupMobileView extends StatelessWidget {
       context,
       message: switch (state.errorCode) {
         'TOPUP_TOO_MANY_PENDING' => l10n.creditErrorTooManyPending,
+        'PAYMENT_OPEN_FAILED' => l10n.creditVnpayOpenFailed,
         _ => l10n.creditErrorGeneric,
       },
     );
@@ -77,7 +78,7 @@ class CreditTopupMobileView extends StatelessWidget {
           TopupOutcome.success =>
             () => context.canPop() ? context.pop(true) : context.go('/home'),
           TopupOutcome.pending => cubit.refresh,
-          // Đơn mở sẵn (trả gói bằng QR) không có bước chọn lại: đóng trang
+          // Đơn mở sẵn (trả gói qua VNPAY) không có bước chọn lại: đóng trang
           TopupOutcome.failed when state.fixedOrder =>
             () => context.canPop() ? context.pop(false) : context.go('/home'),
           TopupOutcome.failed => cubit.retry,

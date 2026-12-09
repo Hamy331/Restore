@@ -1,9 +1,10 @@
 /// Cách trả tiền khi nạp xu (CreditPayMethod)
 enum CreditPayMethod {
-  vietQr('VIETQR'),
+  /// Cổng VNPAY (thẻ ATM, thẻ quốc tế, VNPAY-QR): cách trả duy nhất của đơn mới
+  vnpay('VNPAY'),
 
-  /// Đơn cũ; không còn cho chọn
-  vnpay('VNPAY');
+  /// Chuyển khoản VietQR: chỉ còn trong đơn cũ, không còn cho chọn
+  vietQr('VIETQR');
 
   const CreditPayMethod(this.apiValue);
 
@@ -11,7 +12,7 @@ enum CreditPayMethod {
 
   static CreditPayMethod fromApi(String? value) => values.firstWhere(
     (method) => method.apiValue == value,
-    orElse: () => CreditPayMethod.vietQr,
+    orElse: () => CreditPayMethod.vnpay,
   );
 }
 

@@ -1,5 +1,5 @@
-/** Khoá SePay: không bao giờ để lọt vào log */
-const PAYMENT_SECRETS = ['SEPAY_API_TOKEN', 'SEPAY_WEBHOOK_SECRET', 'SEPAY_WEBHOOK_API_KEY'];
+/** Khoá cổng thanh toán VNPAY: không bao giờ để lọt vào log */
+const PAYMENT_SECRETS = ['VNPAY_HASH_SECRET'];
 
 /** Best-effort redaction before persistence, provider calls and application logs. */
 export function redact(text: string): string {

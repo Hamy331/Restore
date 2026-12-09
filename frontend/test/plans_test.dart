@@ -49,6 +49,7 @@ Future<MockPlansRepository> _pumpPlans(
                 body: Text(
                   state.uri.queryParameters['order'] != null
                       ? 'order=${state.uri.queryParameters['order']}'
+                            ' pay=${state.uri.queryParameters['pay']}'
                       : 'topup=${state.uri.queryParameters['need'] ?? ''}',
                 ),
               ),
@@ -83,13 +84,13 @@ class _CheckoutCreditConflict extends MockPlansRepository {
   }
 }
 
-/// Trả QR: ghi lại yêu cầu, trả về mã đơn để mở màn quét QR
-class _QrPlans extends MockPlansRepository {
-  _QrPlans() : super(available: 10000);
+/// Trả qua VNPAY: ghi lại yêu cầu, trả về mã đơn để mở màn thanh toán
+class _VnpayPlans extends MockPlansRepository {
+  _VnpayPlans() : super(available: 10000);
   final requests = <(String, int, bool)>[];
 
   @override
-  Future<String?> subscribeQr(
+  Future<String?> subscribeVnpay(
     String packageId, {
     int periodMonths = 1,
     bool autoRenew = true,
@@ -224,8 +225,11 @@ void main() {
       );
       await tester.tap(find.text('Mua gói').first);
       await tester.pumpAndSettle();
-      // Thiếu xu thì mặc định chọn chuyển khoản QR; chọn lại xu thì nạp xu
-      expect(find.byKey(const ValueKey('plan-pay-qr-action')), findsOneWidget);
+      // Thiếu xu thì mặc định chọn VNPAY; chọn lại xu thì nạp xu
+      expect(
+        find.byKey(const ValueKey('plan-pay-vnpay-action')),
+        findsOneWidget,
+      );
       expect(find.textContaining('Thanh toán 49.000'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('plan-pay-credits')));
       await tester.pumpAndSettle();
@@ -237,27 +241,29 @@ void main() {
     },
   );
 
-  testWidgets('choosing QR then confirming opens the QR screen for the order', (
-    tester,
-  ) async {
-    final repository = _QrPlans();
-    await _pumpPlans(tester, const Size(1280, 1000), repository: repository);
-    await tester.tap(find.text('Mua gói').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Phương thức thanh toán'), findsOneWidget);
-    expect(find.text('Xu trong ví'), findsOneWidget);
-    expect(find.text('Chuyển khoản QR'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('plan-pay-qr')));
-    await tester.tap(find.byKey(const ValueKey('plan-auto-renew')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('plan-pay-qr-action')));
-    await tester.pumpAndSettle();
-    expect(repository.requests, [('basic', 1, false)]);
-    expect(find.text('order=order-1'), findsOneWidget);
-    // Chưa trả thì gói chưa đổi
-    expect((await repository.current()).package.isPersonal, isTrue);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'choosing VNPAY then confirming opens the payment screen for the order',
+    (tester) async {
+      final repository = _VnpayPlans();
+      await _pumpPlans(tester, const Size(1280, 1000), repository: repository);
+      await tester.tap(find.text('Mua gói').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Phương thức thanh toán'), findsOneWidget);
+      expect(find.text('Xu trong ví'), findsOneWidget);
+      expect(find.text('Thanh toán qua VNPAY'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('plan-pay-vnpay')));
+      await tester.tap(find.byKey(const ValueKey('plan-auto-renew')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('plan-pay-vnpay-action')));
+      await tester.pumpAndSettle();
+      expect(repository.requests, [('basic', 1, false)]);
+      // Mở luôn trang VNPAY của đơn vừa tạo
+      expect(find.text('order=order-1 pay=1'), findsOneWidget);
+      // Chưa trả thì gói chưa đổi
+      expect((await repository.current()).package.isPersonal, isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'balance changed at payment uses missing credits from the server',

@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AppError } from '../../../../src/common/errors/app-error.js';
 import { parse } from '../../../../src/common/validation/schemas.js';
-import { sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl } from '../../../../src/modules/credits/credit.type.js';
+import { sandboxEnabled, summarizeWallet, topupCode } from '../../../../src/modules/credits/credit.type.js';
 import { historyQuery, topupBody } from '../../../../src/modules/credits/credit.validator.js';
 import { createHmac } from 'node:crypto';
-import { extractTopupCode, isExpectedAccount, parseWebhook, sepayWebhookKey, verifyApiKey, verifySignature } from '../../../../src/modules/credits/credit.sepay.js';
 import { paymentEnvironmentProblems } from '../../../../src/modules/credits/credit.config.js';
-import { apiRowToTransfer, formatVnDateTime, parseVnDateTime, sepayApiConfig } from '../../../../src/modules/credits/credit.sepay-api.js';
-import { isSameTransfer } from '../../../../src/modules/credits/credit.sepay.js';
+import {
+  appReturnUrl, buildPaymentUrl, clientIp, parseResult, paymentClient, returnUrlFor, signData, verifySecureHash, vnpayConfig, vnpayDate,
+  vnpParams, webReturnUrl,
+} from '../../../../src/modules/credits/credit.vnpay.js';
 const code = (fn: () => unknown) => {
   try { fn(); } catch (error) { return (error as AppError).code + ':' + (error as AppError).field; }
   return 'ok';
@@ -28,21 +29,6 @@ test('topup code is RS + 6 unambiguous characters', () => {
   assert.equal(topupCode(() => 0), 'RSAAAAAA');
 });
 
-test('VietQR needs all three env values and encodes amount and content', () => {
-  assert.equal(vietQrAccount({ VIETQR_BANK_BIN: '970436' }), null);
-  const account = vietQrAccount({ VIETQR_BANK_BIN: '970436', VIETQR_ACCOUNT_NO: '0123', VIETQR_ACCOUNT_NAME: 'RESTORE' })!;
-  const url = vietQrImageUrl(account, 100000, 'RS8F2K1X');
-  assert.equal(url, 'https://vietqr.app/img?acc=0123&bank=970436&amount=100000&des=RS8F2K1X&template=compact');
-});
-
-test('VietinBank transfers carry SEVQR before the order code, other banks only the code', () => {
-  assert.equal(transferContent({ bankBin: '970415' }, 'RS8F2K3X'), 'SEVQR RS8F2K3X');
-  assert.equal(transferContent({ bankBin: '970436' }, 'RS8F2K3X'), 'RS8F2K3X');
-  // Ngân hàng có thể bỏ dấu cách: mã đơn vẫn tách được
-  assert.equal(extractTopupCode({ code: null, content: 'SEVQR RS8F2K3X' }), 'RS8F2K3X');
-  assert.equal(extractTopupCode({ code: null, content: 'SEVQRRS8F2K3X' }), 'RS8F2K3X');
-});
-
 test('sandbox needs PAYMENT_MODE=sandbox spelled out and is never on in production', () => {
   assert.equal(sandboxEnabled({}), false);
   assert.equal(sandboxEnabled({ PAYMENT_MODE: 'sandbox' }), true);
@@ -50,60 +36,25 @@ test('sandbox needs PAYMENT_MODE=sandbox spelled out and is never on in producti
   assert.equal(sandboxEnabled({ PAYMENT_MODE: 'live' }), false);
 });
 
-test('production refuses sandbox payment settings', () => {
+test('production refuses sandbox payment settings and missing VNPAY config', () => {
   const ok = {
-    PAYMENT_MODE: 'live',
-    VIETQR_BANK_BIN: '970415', VIETQR_ACCOUNT_NO: '123', VIETQR_ACCOUNT_NAME: 'RESTORE', SEPAY_WEBHOOK_SECRET: 'x'.repeat(64),
-    SEPAY_API_TOKEN: 'token',
+    PAYMENT_MODE: 'live', VNPAY_TMN_CODE: 'DEMO1234', VNPAY_HASH_SECRET: 'x'.repeat(32),
+    VNPAY_RETURN_URL: 'https://api.roundstore.app/api/v1/payments/vnpay/return',
   };
   assert.deepEqual(paymentEnvironmentProblems(ok), []);
   assert.equal(paymentEnvironmentProblems({ ...ok, PAYMENT_MODE: '' }).length, 1);
-  assert.equal(paymentEnvironmentProblems({ ...ok, SEPAY_WEBHOOK_SECRET: '' }).length, 1);
-  assert.equal(paymentEnvironmentProblems({ ...ok, SEPAY_API_TOKEN: '' }).length, 1);
-});
-
-test('SePay API rows become the same transfer shape as webhooks', () => {
-  const row = { id: 'u-1', transaction_date: '2026-11-27 23:24:58', account_number: '0123', transfer_type: 'in',
-    amount_in: 20000, transaction_content: 'SEVQR RS8F2K3X', reference_number: 'SB7C', code: 'RS8F2K3X' };
-  assert.deepEqual(apiRowToTransfer(row), {
-    id: 'api:u-1', transferType: 'in', amount: 20000, code: 'RS8F2K3X', content: 'SEVQR RS8F2K3X',
-    accountNumber: '0123', referenceCode: 'SB7C', transactionDate: '2026-11-27 23:24:58',
-  });
-  assert.equal(apiRowToTransfer({ ...row, amount_in: 0 }), null);
-  assert.equal(sepayApiConfig({}), null);
-  assert.equal(sepayApiConfig({ SEPAY_API_TOKEN: 't' })?.base, 'https://userapi-sandbox.sepay.vn/v2');
-  assert.equal(sepayApiConfig({ SEPAY_API_TOKEN: 't', PAYMENT_MODE: 'live' })?.base, 'https://userapi.sepay.vn/v2');
-});
-
-test('SePay dates are Vietnam time both ways', () => {
-  assert.equal(parseVnDateTime('2026-11-27 23:24:58')?.toISOString(), '2026-11-27T16:24:58.000Z');
-  assert.equal(formatVnDateTime(new Date('2026-11-27T16:24:58Z')), '2026-11-27 23:24:58');
-  assert.equal(parseVnDateTime('not a date'), null);
-});
-
-test('webhook and API records of one transfer are recognised as the same transfer', () => {
-  const saved = { amountVnd: 20000, transactionDate: '2026-11-27 23:24:58', referenceCode: 'SB7C', accountNumber: '0123' };
-  const transfer = { amount: 20000, transactionDate: '2026-11-27 23:24:58', referenceCode: 'SB7C', accountNumber: '0123' };
-  assert.equal(isSameTransfer(saved, transfer), true);
-  assert.equal(isSameTransfer(saved, { ...transfer, referenceCode: null }), true);
-  assert.equal(isSameTransfer(saved, { ...transfer, referenceCode: 'OTHER' }), false);
-  assert.equal(isSameTransfer(saved, { ...transfer, amount: 20001 }), false);
-  assert.equal(isSameTransfer(saved, { ...transfer, transactionDate: '2026-11-27 23:30:00' }), false);
-  assert.equal(isSameTransfer({ ...saved, transactionDate: null }, transfer), false);
-});
-
-test('SePay transfer must land on the configured receiving account', () => {
-  assert.equal(isExpectedAccount('0123456789', '0123456789'), true);
-  assert.equal(isExpectedAccount('9999', '0123456789'), false);
-  assert.equal(isExpectedAccount(null, '0123456789'), true);
-  assert.equal(isExpectedAccount('9999', null), true);
+  assert.equal(paymentEnvironmentProblems({ ...ok, VNPAY_HASH_SECRET: '' }).length, 1);
+  assert.equal(paymentEnvironmentProblems({ ...ok, VNPAY_RETURN_URL: 'http://localhost:3000/x' }).length, 1);
 });
 
 test('topup body checks package and method', () => {
-  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VIETQR' })), 'ok');
-  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VNPAY' })), 'INVALID_TOPUP:method');
+  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VNPAY' })), 'ok');
+  assert.equal(parse(topupBody, { packageId: 'p100', method: 'VNPAY', client: 'app' }).client, 'app');
+  assert.equal(parse(topupBody, { packageId: 'p100', method: 'VNPAY' }).client, 'web');
+  // VietQR (SePay) đã gỡ: đơn mới không nhận nữa
+  assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'VIETQR' })), 'INVALID_TOPUP:method');
   assert.equal(code(() => parse(topupBody, { packageId: 'p100', method: 'CASH' })), 'INVALID_TOPUP:method');
-  assert.equal(code(() => parse(topupBody, { method: 'VIETQR' })), 'INVALID_TOPUP:packageId');
+  assert.equal(code(() => parse(topupBody, { method: 'VNPAY' })), 'INVALID_TOPUP:packageId');
 });
 
 test('history query defaults and rejects bad filters', () => {
@@ -113,37 +64,81 @@ test('history query defaults and rejects bad filters', () => {
   assert.equal(code(() => parse(historyQuery, { limit: '500' })), 'INVALID_QUERY:limit');
 });
 
-test('SePay webhook needs the exact Apikey header', () => {
-  assert.equal(sepayWebhookKey({}), null);
-  assert.equal(sepayWebhookKey({ SEPAY_WEBHOOK_API_KEY: ' k1 ' }), 'k1');
-  assert.equal(verifyApiKey('Apikey secret123', 'secret123'), true);
-  assert.equal(verifyApiKey('apikey  secret123 ', 'secret123'), true);
-  assert.equal(verifyApiKey('Apikey secret124', 'secret123'), false);
-  assert.equal(verifyApiKey('Bearer secret123', 'secret123'), false);
-  assert.equal(verifyApiKey(undefined, 'secret123'), false);
+const config = {
+  tmnCode: 'DEMO1234', hashSecret: 'SECRETSECRETSECRETSECRETSECRET12', payUrl: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
+  returnUrl: 'https://api.roundstore.app/api/v1/payments/vnpay/return',
+};
+const sign = (data: string) => createHmac('sha512', config.hashSecret).update(Buffer.from(data, 'utf-8')).digest('hex');
+
+test('VNPAY config needs code, secret and return URL; pay URL defaults to sandbox', () => {
+  assert.equal(vnpayConfig({ VNPAY_TMN_CODE: 'A' }), null);
+  const parsed = vnpayConfig({ VNPAY_TMN_CODE: ' A ', VNPAY_HASH_SECRET: 'B', VNPAY_RETURN_URL: 'https://x/return' })!;
+  assert.deepEqual(parsed, { tmnCode: 'A', hashSecret: 'B', payUrl: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html', returnUrl: 'https://x/return' });
+  assert.equal(appReturnUrl({}), 'roundstore://topup/result');
 });
 
-test('SePay payload is parsed and the topup code found in code or content', () => {
-  const sample = { id: 92704, gateway: 'MBBank', code: 'RS8F2K3X', content: 'RS8F2K3X chuyen tien', transferType: 'in', transferAmount: 50000 };
-  assert.deepEqual(parseWebhook({ ...sample, accountNumber: '0123', referenceCode: '', transactionDate: '2026-11-27 22:00:00' }), {
-    id: '92704', transferType: 'in', amount: 50000, code: 'RS8F2K3X', content: 'RS8F2K3X chuyen tien',
-    accountNumber: '0123', referenceCode: null, transactionDate: '2026-11-27 22:00:00',
-  });
-  assert.equal(parseWebhook({ id: 1, transferAmount: 'abc' }), null);
-  assert.equal(parseWebhook(null), null);
-  assert.equal(extractTopupCode({ code: null, content: 'MBVCB.123.rs8f2k3x.CT tu 0123' }), 'RS8F2K3X');
-  assert.equal(extractTopupCode({ code: 'RS8F2K3X', content: '' }), 'RS8F2K3X');
-  assert.equal(extractTopupCode({ code: null, content: 'chuyen tien an trua' }), null);
+test('VNPAY return URL: the app gets the deep-link page, browsers come back to the web app', () => {
+  assert.equal(paymentClient('app'), 'app');
+  assert.equal(paymentClient('web'), 'web');
+  assert.equal(paymentClient(undefined), 'web');
+  assert.equal(paymentClient('APP'), 'web');
+  assert.equal(returnUrlFor(config, 'app'), config.returnUrl);
+  assert.equal(returnUrlFor(config, 'web'), `${config.returnUrl}/web`);
+  assert.equal(returnUrlFor({ ...config, returnUrl: 'https://x/return/' }, 'web'), 'https://x/return/web');
+  assert.equal(webReturnUrl({}), 'https://roundstore.app/credits/topup');
+  assert.equal(webReturnUrl({ VNPAY_WEB_RETURN_URL: ' https://staging.roundstore.app/credits/topup ' }), 'https://staging.roundstore.app/credits/topup');
 });
 
-test('SePay HMAC signature is checked over timestamp and raw body', () => {
-  const rawBody = Buffer.from('{"id":1,"content":"RSABCDEF tien Viet có dấu"}');
-  const timestamp = '1795110000';
-  const sign = (secret: string) => 'sha256=' + createHmac('sha256', secret).update(`${timestamp}.${rawBody.toString()}`).digest('hex');
-  const base = { timestamp, rawBody, secret: 's3cret', nowSeconds: 1795110100 };
-  assert.equal(verifySignature({ ...base, signature: sign('s3cret') }), true);
-  assert.equal(verifySignature({ ...base, signature: sign('other') }), false);
-  assert.equal(verifySignature({ ...base, signature: sign('s3cret'), nowSeconds: 1795110000 + 301 }), false);
-  assert.equal(verifySignature({ ...base, signature: undefined }), false);
-  assert.equal(verifySignature({ ...base, signature: sign('s3cret'), rawBody: undefined }), false);
+test('VNPAY dates are yyyyMMddHHmmss in Vietnam time', () => {
+  assert.equal(vnpayDate(new Date('2026-12-09T14:48:05Z')), '20261209214805');
+});
+
+test('VNPAY sign data sorts keys, drops empty values and encodes spaces as +', () => {
+  assert.equal(signData({ vnp_b: 'Nap xu RS1', vnp_a: 'https://x/y?z=1', vnp_c: '' }), 'vnp_a=https%3A%2F%2Fx%2Fy%3Fz%3D1&vnp_b=Nap+xu+RS1');
+});
+
+test('VNPAY payment URL carries amount x100, order code and a valid HMAC-SHA512', () => {
+  const url = new URL(buildPaymentUrl(config, {
+    txnRef: 'RS7K2Q9M', amountVnd: 50000, orderInfo: 'Nap xu RoundStore RS7K2Q9M', ipAddr: '1.2.3.4',
+    createdAt: new Date('2026-12-09T14:48:05Z'), expiresAt: new Date('2026-12-09T15:03:05Z'),
+  }));
+  assert.equal(url.origin + url.pathname, config.payUrl);
+  const params = Object.fromEntries(url.searchParams);
+  assert.equal(params.vnp_Amount, '5000000');
+  assert.equal(params.vnp_TxnRef, 'RS7K2Q9M');
+  assert.equal(params.vnp_ExpireDate, '20261209220305');
+  assert.equal(params.vnp_Version, '2.1.0');
+  assert.equal(verifySecureHash(params, config.hashSecret), true);
+});
+
+test('VNPAY callback signature is verified and tampering is caught', () => {
+  const params: Record<string, string> = {
+    vnp_Amount: '5000000', vnp_BankCode: 'NCB', vnp_CardType: 'ATM', vnp_OrderInfo: 'Nap xu RoundStore RS7K2Q9M',
+    vnp_ResponseCode: '00', vnp_TmnCode: 'DEMO1234', vnp_TransactionNo: '14732658', vnp_TransactionStatus: '00', vnp_TxnRef: 'RS7K2Q9M',
+  };
+  const signed = { ...params, vnp_SecureHashType: 'HmacSHA512', vnp_SecureHash: sign(signData(params)).toUpperCase() };
+  assert.equal(verifySecureHash(signed, config.hashSecret), true);
+  assert.equal(verifySecureHash({ ...signed, vnp_Amount: '100' }, config.hashSecret), false);
+  assert.equal(verifySecureHash({ ...signed, vnp_SecureHash: '' }, config.hashSecret), false);
+  assert.equal(verifySecureHash(signed, 'other-secret'), false);
+  // Chỉ lấy tham số vnp_* dạng chuỗi
+  assert.deepEqual(vnpParams({ vnp_TxnRef: 'RS1', other: 'x', vnp_List: ['a'] }), { vnp_TxnRef: 'RS1' });
+});
+
+test('VNPAY result: success needs response code and transaction status 00', () => {
+  const base = { vnp_TxnRef: 'RS7K2Q9M', vnp_Amount: '5000000', vnp_ResponseCode: '00', vnp_TransactionStatus: '00',
+    vnp_TransactionNo: '14732658', vnp_BankCode: 'NCB', vnp_CardType: 'ATM' };
+  assert.deepEqual(parseResult(base), { txnRef: 'RS7K2Q9M', amountVnd: 50000, success: true, responseCode: '00',
+    transactionNo: '14732658', bankCode: 'NCB', cardType: 'ATM' });
+  const cancelled = parseResult({ ...base, vnp_ResponseCode: '24', vnp_TransactionStatus: '02', vnp_TransactionNo: '0' })!;
+  assert.deepEqual([cancelled.success, cancelled.responseCode, cancelled.transactionNo], [false, '24', null]);
+  assert.equal(parseResult({ ...base, vnp_TransactionStatus: '01' })!.success, false);
+  assert.equal(parseResult({ ...base, vnp_Amount: '12345' }), null);
+  assert.equal(parseResult({ ...base, vnp_TxnRef: '' }), null);
+});
+
+test('VNPAY gets an IPv4 client address', () => {
+  assert.equal(clientIp('::ffff:10.0.0.5'), '10.0.0.5');
+  assert.equal(clientIp('::1'), '127.0.0.1');
+  assert.equal(clientIp(undefined), '127.0.0.1');
 });

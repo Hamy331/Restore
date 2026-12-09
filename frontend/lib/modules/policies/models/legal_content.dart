@@ -95,8 +95,8 @@ const termsDocument = LegalDocument(
       blocks: [
         PolicyBullets([
           _T(
-            'Xu được nạp qua VietQR và chỉ dùng cho dịch vụ của RoundStore.',
-            'Points are topped up via VietQR and can only be spent on RoundStore services.',
+            'Xu được nạp qua cổng thanh toán VNPAY và chỉ dùng cho dịch vụ của RoundStore.',
+            'Points are topped up via the VNPAY payment gateway and can only be spent on RoundStore services.',
           ),
           _T(
             'Xu không đổi lại thành tiền. Xu giữ khi gửi tin được hoàn nếu tin bị từ chối.',

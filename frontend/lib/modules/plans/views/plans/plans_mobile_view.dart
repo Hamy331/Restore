@@ -129,19 +129,19 @@ class _PlansMobileViewState extends State<PlansMobileView> {
             TSnackBarHelper.showError(context, message: l10n.plansActionError);
           }
         }
-      case PlanCheckoutQr(
+      case PlanCheckoutVnpay(
         periodMonths: final quotedPeriod,
         autoRenew: final autoRenew,
       ):
-        await _payByQr(cubit, package, quotedPeriod, autoRenew);
+        await _payByVnpay(cubit, package, quotedPeriod, autoRenew);
       case null:
         break;
     }
   }
 
-  /// Tạo đơn chuyển khoản VietQR cho gói rồi mở màn quét QR; tiền về thì
+  /// Tạo đơn VNPAY cho gói rồi mở trang thanh toán VNPAY; VNPAY xác nhận thì
   /// máy chủ kích hoạt gói, quay lại thì tải lại gói hiện tại
-  Future<void> _payByQr(
+  Future<void> _payByVnpay(
     PlansCubit cubit,
     PlanPackage package,
     int periodMonths,
@@ -150,7 +150,7 @@ class _PlansMobileViewState extends State<PlansMobileView> {
     final l10n = AppLocalizations.of(context)!;
     final String? orderId;
     try {
-      orderId = await cubit.repository.subscribeQr(
+      orderId = await cubit.repository.subscribeVnpay(
         package.id,
         periodMonths: periodMonths,
         autoRenew: autoRenew,
@@ -170,13 +170,13 @@ class _PlansMobileViewState extends State<PlansMobileView> {
     final result = orderId == null
         ? true
         : await context.push<Object?>(
-            CreditTopupView.location(orderId: orderId),
+            CreditTopupView.location(orderId: orderId, openPayment: true),
           );
     if (!mounted || cubit.isClosed) return;
-    // Mã hết hạn, người dùng bấm "Tạo mã mới": tạo đơn QR mới cho cùng gói, kỳ
+    // Đơn hết hạn, người dùng bấm "Tạo đơn mới": tạo đơn VNPAY mới cho cùng gói, kỳ
     // và tự gia hạn (giá tính lại lúc tạo)
     if (result == CreditTopupView.renewResult) {
-      return _payByQr(cubit, package, periodMonths, autoRenew);
+      return _payByVnpay(cubit, package, periodMonths, autoRenew);
     }
     final paid = result == true;
     await cubit.load(showLoading: false);

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/api_client.dart';
+import 'package:restore/services/payment_return_links.dart';
 
 import '../models/plan_package.dart';
 
@@ -26,11 +27,11 @@ abstract class PlansRepository {
     bool autoRenew = true,
   });
 
-  /// Trả gói bằng chuyển khoản VietQR: tạo đơn đúng số tiền cần trả, trả về
-  /// mã đơn để mở màn quét QR (`/credits/topup?order=`). Tiền về thì gói kích
-  /// hoạt ngay. Bản mock kích hoạt luôn và trả null (không có QR để quét).
+  /// Trả gói qua VNPAY: tạo đơn đúng số tiền cần trả, trả về mã đơn để mở màn
+  /// thanh toán (`/credits/topup?order=&pay=1`). VNPAY xác nhận thì gói kích
+  /// hoạt ngay. Bản mock kích hoạt luôn và trả null (không có trang để trả).
   /// Lỗi 409 / 400 ném [PlanActionException]
-  Future<String?> subscribeQr(
+  Future<String?> subscribeVnpay(
     String packageId, {
     int periodMonths = 1,
     bool autoRenew = true,
@@ -109,13 +110,13 @@ class ApiPlansRepository implements PlansRepository {
   );
 
   @override
-  Future<String?> subscribeQr(
+  Future<String?> subscribeVnpay(
     String packageId, {
     int periodMonths = 1,
     bool autoRenew = true,
   }) => _conflicts(
     () async =>
-        '${_data(await _dio.post<Map<String, dynamic>>('/stores/subscribe/qr', data: {'packageId': packageId, 'periodMonths': periodMonths, 'autoRenew': autoRenew}))['id']}',
+        '${_data(await _dio.post<Map<String, dynamic>>('/stores/subscribe/vnpay', data: {'packageId': packageId, 'periodMonths': periodMonths, 'autoRenew': autoRenew, 'client': PaymentReturnLinks.client}))['id']}',
   );
 
   @override
@@ -394,7 +395,7 @@ class MockPlansRepository implements PlansRepository {
 
   /// Mock: coi như đã nhận chuyển khoản, kích hoạt gói ngay
   @override
-  Future<String?> subscribeQr(
+  Future<String?> subscribeVnpay(
     String packageId, {
     int periodMonths = 1,
     bool autoRenew = true,

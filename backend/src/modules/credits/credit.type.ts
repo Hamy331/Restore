@@ -34,52 +34,14 @@ export function summarizeWallet(sums: BucketSum[], nextBonusExpiry: Date | null,
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /**
- * Mã đơn ngắn để ghi vào nội dung chuyển khoản, VD RS8F2K1X (bỏ 0/O/1/I dễ nhầm).
- * Khớp cấu trúc mã thanh toán trên SePay: tiền tố RS, 6 ký tự số và chữ. Dùng số ngẫu nhiên mật mã.
+ * Mã đơn ngắn, VD RS8F2K1X (bỏ 0/O/1/I dễ nhầm): tiền tố RS, 6 ký tự số và chữ. Dùng số ngẫu nhiên mật mã.
+ * Cũng là vnp_TxnRef gửi VNPAY (duy nhất, không dấu).
  * random(n) trả về số nguyên trong [0, n).
  */
 export function topupCode(random: (max: number) => number = randomInt) {
   let code = 'RS';
   for (let i = 0; i < 6; i++) code += CODE_ALPHABET[random(CODE_ALPHABET.length)];
   return code;
-}
-
-export type VietQrAccount = { bankBin: string; accountNo: string; accountName: string };
-
-/** Tài khoản nhận chuyển khoản lấy từ biến môi trường; thiếu thì không có VietQR */
-export function vietQrAccount(env: NodeJS.ProcessEnv = process.env): VietQrAccount | null {
-  const bankBin = env.VIETQR_BANK_BIN?.trim();
-  const accountNo = env.VIETQR_ACCOUNT_NO?.trim();
-  const accountName = env.VIETQR_ACCOUNT_NAME?.trim();
-  return bankBin && accountNo && accountName ? { bankBin, accountNo, accountName } : null;
-}
-
-/** BIN của VietinBank trong danh sách ngân hàng VietQR (https://vietqr.app/banks.json) */
-export const VIETINBANK_BIN = '970415';
-
-/**
- * Nội dung chuyển khoản cho đơn nạp: mã đơn đứng đầu để ngân hàng có cắt bớt cũng không mất mã.
- * VietinBank (tài khoản cá nhân / hộ kinh doanh) bắt buộc có chuỗi SEVQR, thiếu thì SePay không nhận được
- * giao dịch: https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code#quy-tac-tao-vietqr-theo-ngan-hang-ma-sepay-ho-tro
- */
-export function transferContent(account: Pick<VietQrAccount, 'bankBin'>, code: string) {
-  return account.bankBin === VIETINBANK_BIN ? `SEVQR ${code}` : code;
-}
-
-/**
- * Ảnh mã VietQR của SePay (vietqr.app), đã điền số tiền và nội dung (mã đơn).
- * bank nhận mã BIN; template "compact" = bố cục gọn kèm logo NAPAS/VietQR và ngân hàng.
- * Tham số: https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code#cau-truc-link-nhung
- */
-export function vietQrImageUrl(account: VietQrAccount, amountVnd: number, content: string) {
-  const query = new URLSearchParams({
-    acc: account.accountNo,
-    bank: account.bankBin,
-    amount: String(amountVnd),
-    des: content,
-    template: 'compact',
-  });
-  return `https://vietqr.app/img?${query}`;
 }
 
 /**

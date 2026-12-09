@@ -49,13 +49,7 @@ export function createApp() {
     }),
   );
   app.use(cors(corsOptions()));
-  // Giữ body gốc cho webhook cổng thanh toán (SePay ký HMAC trên đúng các byte nhận được)
-  const json = express.json({
-    limit: '256kb',
-    verify: (req, _res, buf) => {
-      if (req.url?.startsWith('/api/v1/payments/')) (req as typeof req & { rawBody?: Buffer }).rawBody = buf;
-    },
-  });
+  const json = express.json({ limit: '256kb' });
   // AI soạn tin gửi ảnh base64 (tối đa 12 MB): route tự đọc body sau khi kiểm tra quyền và giới hạn lượt
   app.use((req, res, next) => (req.method === 'POST' && req.path.replace(/\/+$/, '') === AI_COMPOSE_PATH ? next() : json(req, res, next)));
   app.use(apiLogger);

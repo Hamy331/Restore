@@ -4,6 +4,7 @@ import 'package:restore/data/models/credit_package_model.dart';
 import 'package:restore/data/models/credit_topup_model.dart';
 import 'package:restore/data/models/credit_transaction_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
+import 'package:restore/services/payment_return_links.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 import '../data/credit_mock_data.dart';
@@ -206,14 +207,8 @@ class MockCreditRepository implements CreditRepository {
           .toIso8601String(),
       'payment': {
         'sandbox': true,
-        'vietQr': method == CreditPayMethod.vietQr
-            ? {
-                'accountNo': '0000000000',
-                'accountName': 'RESTORE DEMO',
-                'content': code,
-                'imageUrl': '',
-              }
-            : null,
+        // Bản mock không có trang VNPAY thật: trả bằng nút giả lập
+        'vnpay': null,
       },
     };
     _orders[id] = order;
@@ -365,7 +360,11 @@ class ApiCreditRepository implements CreditRepository {
   ) => _call(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/credits/topups',
-      data: {'packageId': packageId, 'method': method.apiValue},
+      data: {
+        'packageId': packageId,
+        'method': method.apiValue,
+        'client': PaymentReturnLinks.client,
+      },
     );
     return CreditTopupModel.fromJson(_data(response));
   });

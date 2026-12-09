@@ -36,18 +36,19 @@ creditRouter.get('/bonus', buyer, creditController.getBonusBatches);
 creditRouter.get('/transactions', buyer, validate({ query: historyQuery }), creditController.listTransactions);
 
 /**
- * Tạo đơn nạp PENDING (hết hạn sau 15 phút)
+ * Tạo đơn nạp PENDING (hết hạn sau 15 phút) kèm link thanh toán VNPAY
  *
  * Body:
  *  - packageId: string
- *  - method: VIETQR
+ *  - method: VNPAY
  *
- * Trả về: 201 { id, code, status, amountVnd, credits, bonusCredits, expiresAt, payment: { sandbox, vietQr } }
+ * Trả về: 201 { id, code, status, amountVnd, credits, bonusCredits, expiresAt, payment: { sandbox, vnpay: { paymentUrl } | null } }
+ * Lỗi: 409 TOPUP_TOO_MANY_PENDING, 503 PAYMENT_UNAVAILABLE (chưa cấu hình VNPAY)
  */
 creditRouter.post('/topups', buyer, validate({ body: topupBody }), creditController.createTopup);
 
 /**
- * Trạng thái đơn nạp của mình (app hỏi lại trong khi chờ SePay xác nhận)
+ * Trạng thái đơn nạp của mình (app hỏi lại trong khi chờ VNPAY xác nhận). FAILED kèm providerResponseCode = lý do
  */
 creditRouter.get('/topups/:id', buyer, validate({ params: idParams }), creditController.getTopup);
 

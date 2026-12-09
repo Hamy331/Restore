@@ -29,15 +29,15 @@ class PlanCheckoutTopUp extends PlanCheckoutResult {
   const PlanCheckoutTopUp();
 }
 
-/// Trả bằng chuyển khoản VietQR: màn gọi tạo đơn rồi mở màn quét QR
-class PlanCheckoutQr extends PlanCheckoutResult {
-  const PlanCheckoutQr({required this.periodMonths, this.autoRenew = true});
+/// Trả qua VNPAY: màn gọi tạo đơn rồi mở trang thanh toán VNPAY
+class PlanCheckoutVnpay extends PlanCheckoutResult {
+  const PlanCheckoutVnpay({required this.periodMonths, this.autoRenew = true});
   final int periodMonths;
   final bool autoRenew;
 }
 
 /// Cách trả gói
-enum PlanPayMethod { credits, qr }
+enum PlanPayMethod { credits, vnpay }
 
 /// Mở xác nhận cho báo giá từ server; chọn kỳ và mua gói do màn gọi xử lý.
 Future<PlanCheckoutResult?> showPlanCheckoutSheet(
@@ -65,10 +65,10 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
   bool _resolved = false;
   bool _autoRenew = true;
 
-  /// Đủ xu thì mặc định trả bằng xu, thiếu thì chuyển khoản QR
+  /// Đủ xu thì mặc định trả bằng xu, thiếu thì trả qua VNPAY
   late PlanPayMethod _method = widget.quote.enough
       ? PlanPayMethod.credits
-      : PlanPayMethod.qr;
+      : PlanPayMethod.vnpay;
 
   void _finish([PlanCheckoutResult? result]) {
     if (_resolved || !mounted) return;
@@ -152,12 +152,12 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
           ),
           const SizedBox(height: 8),
           _MethodOption(
-            key: const ValueKey('plan-pay-qr'),
+            key: const ValueKey('plan-pay-vnpay'),
             icon: AppIcons.wallet,
-            title: l10n.plansPayWithQr,
-            subtitle: l10n.plansPayWithQrHint,
-            selected: _method == PlanPayMethod.qr,
-            onTap: () => setState(() => _method = PlanPayMethod.qr),
+            title: l10n.plansPayWithVnpay,
+            subtitle: l10n.plansPayWithVnpayHint,
+            selected: _method == PlanPayMethod.vnpay,
+            onTap: () => setState(() => _method = PlanPayMethod.vnpay),
           ),
           const SizedBox(height: 16),
           Row(
@@ -170,15 +170,15 @@ class _PlanCheckoutSheetState extends State<PlanCheckoutSheet> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _method == PlanPayMethod.qr
+                child: _method == PlanPayMethod.vnpay
                     ? AppPrimaryActionButton(
-                        key: const ValueKey('plan-pay-qr-action'),
-                        label: l10n.plansPayQrAction(
+                        key: const ValueKey('plan-pay-vnpay-action'),
+                        label: l10n.plansPayVnpayAction(
                           CreditFormat.vnd(context, quote.amount),
                         ),
                         icon: AppIcons.wallet,
                         onPressed: () => _finish(
-                          PlanCheckoutQr(
+                          PlanCheckoutVnpay(
                             periodMonths: quote.periodMonths,
                             autoRenew: _autoRenew,
                           ),
