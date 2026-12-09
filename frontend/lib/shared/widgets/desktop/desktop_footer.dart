@@ -91,7 +91,7 @@ class DesktopFooter extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(
-          top: BorderSide(color: AppHeaderPalette.desktopBar, width: 3),
+          top: BorderSide(color: AppHeaderPalette.desktopBar, width: 1),
         ),
       ),
       child: Center(
@@ -138,17 +138,6 @@ class DesktopFooter extends StatelessWidget {
                               height: 1.4,
                               color: AppColors.textSecondary,
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          // Chưa có trang mạng xã hội thật: nút chỉ để hiển thị
-                          const Row(
-                            children: [
-                              _SocialButton(AppIcons.globe, 'Website'),
-                              SizedBox(width: 8),
-                              _SocialButton(AppIcons.camera, 'Instagram'),
-                              SizedBox(width: 8),
-                              _SocialButton(AppIcons.chat, 'Zalo OA'),
-                            ],
                           ),
                         ],
                       ),
@@ -250,26 +239,6 @@ class DesktopFooter extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SocialButton extends StatelessWidget {
-  const _SocialButton(this.icon, this.label);
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: label,
-    child: Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: AppColors.fill,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Icon(icon, size: 17, color: AppColors.textSecondary),
-    ),
-  );
 }
 
 /// Đổi ngôn ngữ ngay ở chân trang: Tiếng Việt | English

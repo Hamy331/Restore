@@ -13,7 +13,10 @@ function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
       assert.equal(args.where.ownerId, 'seller');
       // Tin đã bán / ẩn vẫn phải đóng góp vào tổng và xếp hạng; chỉ bỏ tin nháp (chưa đăng, không có lượt mở).
       assert.deepEqual(args.where.status, { not: 'DRAFT' });
-      return Array.from({ length: 7 }, (_, i) => ({ id: `l${i}`, title: `Tin ${i}`, images: [], price: 1000, viewCount: 100 + i }));
+      return Array.from({ length: 7 }, (_, i) => ({ id: `l${i}`, title: `Tin ${i}`, images: [], price: 1000, viewCount: 100 + i,
+        status: ['AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'PENDING', 'HIDDEN', 'SOLD', 'EXCHANGED'][i],
+        // l0 hết hạn sau 3 ngày, l1 sau 20 ngày, l2 đã quá hạn
+        expiresAt: [new Date(+now + 3 * 86_400_000), new Date(+now + 20 * 86_400_000), new Date(+now - 1)][i] ?? null }));
     } },
     sellerInsightCoverage: { findUnique: async () => ({ startedAt: since }) },
     $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
@@ -22,6 +25,10 @@ function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
         ...Array.from({ length: 7 }, (_, i) => ({ listingId: `l${i}`, day: '2026-11-29', views: i + 1 })),
         { listingId: 'l0', day: '2026-11-16', views: 999 },
       ].filter(row => row.day >= '2026-11-16');
+      if (text.includes('ListingFavorite')) return [{ listingId: 'l6', day: '2026-11-29', count: 3 }, { listingId: 'l5', day: '2026-11-29', count: 1 },
+        { listingId: 'l6', day: '2026-11-20', count: 2 }];
+      if (text.includes('"Conversation"')) return [{ day: '2026-11-25', count: 3 }];
+      if (text.includes('PromotionPackage')) return [{ kind: 'BUMP', count: 2 }];
       if (text.includes('SearchKeywordDaily')) return [{ normalized: 'ghe go', keyword: 'Ghế gỗ', users: 3, previousUsers: 1 }];
       return [{ id: 'p1', text: 'Bài', reach: 2, likes: 7, comments: 4 }];
     },
@@ -60,7 +67,14 @@ test('Professional totals include every listing, with top five and bounded disti
   assert.equal(result.daily[6]?.views, 28);
   assert.equal(result.keywords[0]?.growing, true);
   assert.equal(result.feeds[0]?.reach, 2);
-  assert.ok(queries.every(q => q.values.includes('2026-11-30') || q.text.includes('FeedPostReach')));
+  assert.ok(queries.filter(q => q.text.includes('ListingViewDaily') || q.text.includes('SearchKeywordDaily'))
+    .every(q => q.values.includes('2026-11-30')));
+  assert.deepEqual(result.daily.map(day => day.saves), [0, 0, 0, 0, 0, 0, 4]);
+  assert.deepEqual([result.totals.saves, result.totals.savesPrev, result.totals.chats, result.totals.chatsPrev], [4, 2, 3, 0]);
+  assert.deepEqual(result.listings, { active: 3, pending: 1, hidden: 1, sold: 2, expiringSoon: 1 });
+  assert.deepEqual(result.promotions, { boosts: 2, features: 0 });
+  // Lượt lưu của từng tin chỉ tính trong kỳ này
+  assert.deepEqual(result.top.slice(0, 2).map(row => row.saves), [3, 1]);
   assert.match(queries[1]!.text, /COUNT\(DISTINCT CASE/);
   assert.match(queries[2]!.text, /COUNT\(DISTINCT r\."userId"\)/);
 });

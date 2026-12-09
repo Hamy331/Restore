@@ -258,28 +258,32 @@ class _AccountDesktopViewState extends State<AccountDesktopView> {
             if (_section == _Section.listings)
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                sliver: BlocBuilder<AccountListingsCubit, AccountListingsState>(
-                  builder: (context, state) {
-                    final page = _pageOf(state);
-                    return SliverMainAxisGroup(
-                      slivers: [
-                        ...accountListingSlivers(
-                          state,
-                          wide: true,
-                          page: page,
-                          tabsKey: _tabsKey,
-                        ),
-                        if (!state.loading)
-                          SliverToBoxAdapter(
-                            child: AccountListingsPager(
-                              page: page,
-                              pageCount: _pageCount(state),
-                              onPage: _goToPage,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                // Khung đủ rộng mới để nút thao tác cùng hàng với tin
+                sliver: SliverLayoutBuilder(
+                  builder: (context, box) =>
+                      BlocBuilder<AccountListingsCubit, AccountListingsState>(
+                        builder: (context, state) {
+                          final page = _pageOf(state);
+                          return SliverMainAxisGroup(
+                            slivers: [
+                              ...accountListingSlivers(
+                                state,
+                                wide: box.crossAxisExtent >= 700,
+                                page: page,
+                                tabsKey: _tabsKey,
+                              ),
+                              if (!state.loading)
+                                SliverToBoxAdapter(
+                                  child: AccountListingsPager(
+                                    page: page,
+                                    pageCount: _pageCount(state),
+                                    onPage: _goToPage,
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
                 ),
               )
             else if (_posts != null)
@@ -308,12 +312,7 @@ class _SectionTab extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 3 : 1,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
         ),
         child: Text(
           label,
@@ -321,7 +320,7 @@ class _SectionTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 15,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+            color: selected ? AppColors.textPrimary : AppColors.textSecondary,
           ),
         ),
       ),

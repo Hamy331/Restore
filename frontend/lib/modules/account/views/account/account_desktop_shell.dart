@@ -13,6 +13,7 @@ import 'package:restore/modules/partners/views/partner_program/partner_program_v
 import 'package:restore/modules/partners/utils/seller_session.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
+import 'package:restore/shared/widgets/desktop/desktop_page_scroll.dart';
 import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
 
 import '../my_reviews/my_reviews_view.dart';
@@ -163,37 +164,34 @@ class AccountDesktopShell extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Menu trái cuộn cùng cả trang
                 SizedBox(
                   width: 240,
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(
-                      context,
-                    ).copyWith(scrollbars: false),
-                    child: SingleChildScrollView(
-                      primary: false,
-                      child: DesktopAccountNavigation(
-                        location: location,
-                        expandedGroups: expandedGroups,
-                      ),
-                    ),
+                  child: DesktopAccountNavigation(
+                    location: location,
+                    expandedGroups: expandedGroups,
                   ),
                 ),
                 const SizedBox(width: 24),
                 Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: desktopContentRadius,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: desktopContentRadius,
-                      // Trang con nhận breadcrumb để tự thay nút quay lại
-                      child: DesktopBreadcrumbScope(
-                        parents: _breadcrumbParents(context, location),
-                        child: child,
+                  // Cao theo nội dung trang con, không cuộn riêng
+                  child: DesktopGrowingPage(
+                    chrome: 40,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: desktopContentRadius,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: desktopContentRadius,
+                        // Trang con nhận breadcrumb để tự thay nút quay lại
+                        child: DesktopBreadcrumbScope(
+                          parents: _breadcrumbParents(context, location),
+                          child: child,
+                        ),
                       ),
                     ),
                   ),

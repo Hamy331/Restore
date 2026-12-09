@@ -62,7 +62,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Mở menu nhanh'));
       await tester.pumpAndSettle();
       expect(find.text('Poster'), findsOneWidget);
-      expect(find.text('Đối tác'), findsOneWidget);
+      expect(find.text('Thống kê'), findsOneWidget);
+      expect(find.text('Đối tác'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel('Poster'));
       await tester.pumpAndSettle();

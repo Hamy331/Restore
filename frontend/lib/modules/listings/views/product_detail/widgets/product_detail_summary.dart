@@ -120,10 +120,6 @@ class ProductDetailSummary extends StatelessWidget {
                   icon: AppIcons.clock,
                   text: TimeAgoFormatter.format(createdAt, l10n),
                 ),
-              _Meta(
-                icon: AppIcons.visible,
-                text: l10n.productViewCount(listing.viewCount),
-              ),
             ],
           ),
         ],

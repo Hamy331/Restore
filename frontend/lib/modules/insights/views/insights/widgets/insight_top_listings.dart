@@ -74,6 +74,7 @@ class InsightTopListings extends StatelessWidget {
                           if ((item.price ?? 0) > 0)
                             CreditFormat.vnd(context, item.price!),
                           l.insOpenCount(item.views),
+                          l.insSaveCount(item.saves),
                         ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -554,14 +554,6 @@
   "homeBannerTooltip": "Banner khuyến mãi",
   "productLoadErrorTitle": "Không tải được tin đăng",
   "productLoadErrorBody": "Tin có thể đã bị gỡ hoặc kết nối mạng chưa ổn định. Vui lòng thử lại.",
-  "productViewCount": "{count} lượt xem",
-  "@productViewCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "productUnavailableHint": "Sản phẩm này hiện không thể đặt mua.",
   "listingStatusDraft": "Bản nháp",
   "listingStatusPending": "Đang chờ duyệt",
@@ -2686,6 +2678,25 @@
   "insPartialPeriod": "Chưa đo đủ kỳ này; số liệu chỉ tính từ khi bắt đầu thu thập.",
   "insNoData": "Chưa có số liệu trong kỳ.",
   "insAskShop": "Hỏi về hoạt động bán hàng",
+  "insTabOverview": "Tổng quan",
+  "insTabListings": "Tin đăng",
+  "insTabBuyers": "Người mua",
+  "insSaves": "Lượt lưu",
+  "insChats": "Cuộc chat mới",
+  "insExpiringSoon": "{count} tin hết hạn trong 7 ngày tới",
+  "@insExpiringSoon": {"placeholders": {"count": {"type": "int"}}},
+  "insExpiringHint": "Gia hạn hoặc đẩy tin để giữ lượt xem.",
+  "insPromote": "Đẩy tin",
+  "insListingStatus": "Tình trạng tin",
+  "insStatusActive": "Đang hiển thị",
+  "insStatusPending": "Chờ duyệt",
+  "insStatusHidden": "Đã ẩn",
+  "insStatusSold": "Đã bán",
+  "insPromoting": "Đang quảng bá",
+  "insPromotingValue": "{boosts} Đẩy tin · {features} Spotlight",
+  "@insPromotingValue": {"placeholders": {"boosts": {"type": "int"},"features": {"type": "int"}}},
+  "insSaveCount": "{count} lượt lưu",
+  "@insSaveCount": {"placeholders": {"count": {"type": "int"}}},
   "insOpenDay": "{date}: {views} lượt mở",
   "@insOpenDay": {
     "placeholders": {
@@ -2914,7 +2925,6 @@
   "@followPartnersFollowerCountText": {"placeholders": {"count": {"type": "String"}}},
   "partnersViewProfile": "Xem trang",
   "accBecomePartner": "Trở thành Đối tác",
-  "quickActionPartner": "Đối tác",
   "homeQuickPartners": "Đối Tác RoundStore",
   "homeQuickPartnersDesc": "Bảo hành, đổi trả rõ ràng",
   "myReviewsWritten": "Tôi đã viết",

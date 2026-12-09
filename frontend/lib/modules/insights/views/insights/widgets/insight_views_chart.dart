@@ -7,9 +7,9 @@ import 'package:restore/l10n/app_localizations.dart';
 
 import '../../../models/seller_insights.dart';
 
-/// Biểu đồ cột lượt xem theo ngày (một chuỗi số liệu, một màu). Chạm vào cột
-/// để xem số liệu của ngày đó ở dòng phía trên; trục y chỉ ghi mốc cao nhất,
-/// trục x ghi ngày đầu, giữa và cuối kỳ.
+/// Biểu đồ cột theo ngày: cột xanh là lượt xem, cột vàng là lượt lưu, chung
+/// một trục. Chạm vào ngày để xem số liệu của ngày đó ở dòng phía trên; trục y
+/// chỉ ghi mốc cao nhất, trục x ghi ngày đầu, giữa và cuối kỳ.
 class InsightViewsChart extends StatelessWidget {
   const InsightViewsChart({
     super.key,
@@ -40,10 +40,12 @@ class InsightViewsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final format = DateFormat('dd/MM');
-    final top = niceMax(days.fold<int>(0, (m, d) => math.max(m, d.views)));
+    final top = niceMax(
+      days.fold<int>(0, (m, d) => math.max(m, math.max(d.views, d.saves))),
+    );
     final pick = selected;
     final caption = pick != null && pick < days.length
-        ? l.insOpenDay(format.format(days[pick].date), days[pick].views)
+        ? _dayLabel(l, format, days[pick])
         : l.insChartHint;
     final axis = const TextStyle(fontSize: 11, color: AppColors.textSecondary);
     return Column(
@@ -101,12 +103,10 @@ class InsightViewsChart extends StatelessWidget {
                           Expanded(
                             child: _Bar(
                               key: ValueKey('ins-bar-$index'),
-                              fraction: day.views / top,
+                              views: day.views / top,
+                              saves: day.saves / top,
                               selected: index == pick,
-                              label: l.insOpenDay(
-                                format.format(day.date),
-                                day.views,
-                              ),
+                              label: _dayLabel(l, format, day),
                               onTap: () => onSelect(index),
                             ),
                           ),
@@ -133,21 +133,66 @@ class InsightViewsChart extends StatelessWidget {
               ],
             ),
           ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _Legend(color: AppColors.actionPrimary, label: l.insViews),
+            const SizedBox(width: 16),
+            _Legend(color: _saveColor, label: l.insSaves),
+          ],
+        ),
       ],
     );
   }
+
+  static String _dayLabel(
+    AppLocalizations l,
+    DateFormat format,
+    InsightDay day,
+  ) =>
+      '${l.insOpenDay(format.format(day.date), day.views)} · '
+      '${l.insSaveCount(day.saves)}';
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      ),
+    ],
+  );
 }
 
 class _Bar extends StatelessWidget {
   const _Bar({
     super.key,
-    required this.fraction,
+    required this.views,
+    required this.saves,
     required this.selected,
     required this.label,
     required this.onTap,
   });
 
-  final double fraction;
+  /// Chiều cao cột lượt xem và lượt lưu so với mốc cao nhất (0–1)
+  final double views, saves;
   final bool selected;
   final String label;
   final VoidCallback onTap;
@@ -160,28 +205,59 @@ class _Bar extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Padding(
-        // Khe 2px giữa các cột
-        padding: const EdgeInsets.symmetric(horizontal: 1),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: FractionallySizedBox(
-            heightFactor: fraction.clamp(0.0, 1.0),
-            widthFactor: 1,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 2),
-              decoration: BoxDecoration(
+      child: Container(
+        // Ngày đang chọn có nền nhạt; khe giữa các ngày
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primarySoft : null,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 2,
+              child: _Column(
+                fraction: views,
                 color: selected
-                    ? AppColors.primaryDark
-                    : AppColors.primary.withValues(alpha: 0.85),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(4),
-                ),
+                    ? AppColors.actionPrimaryDark
+                    : AppColors.actionPrimary,
               ),
             ),
-          ),
+            const SizedBox(width: 2),
+            Expanded(
+              child: _Column(fraction: saves, color: _saveColor),
+            ),
+          ],
         ),
       ),
     ),
   );
 }
+
+class _Column extends StatelessWidget {
+  const _Column({required this.fraction, required this.color});
+
+  final double fraction;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: FractionallySizedBox(
+      heightFactor: fraction.clamp(0.0, 1.0),
+      widthFactor: 1,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 2),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Cột lượt lưu: xanh nhạt, phân biệt với cột lượt xem xanh đậm
+const _saveColor = Color(0xFF8DB8FF);

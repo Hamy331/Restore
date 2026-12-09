@@ -1220,11 +1220,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The listing may have been removed, or your connection is unstable. Please try again.';
 
   @override
-  String productViewCount(int count) {
-    return '$count views';
-  }
-
-  @override
   String get productUnavailableHint => 'This item can no longer be bought.';
 
   @override
@@ -5043,13 +5038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insAbsoluteIncrease(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count opens',
-      one: '1 open',
-    );
-    return 'Up $_temp0 from the previous period';
+    return 'Up $count from the previous period';
   }
 
   @override
@@ -5088,6 +5077,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insAskShop => 'Ask about my sales';
+
+  @override
+  String get insTabOverview => 'Overview';
+
+  @override
+  String get insTabListings => 'Listings';
+
+  @override
+  String get insTabBuyers => 'Buyers';
+
+  @override
+  String get insSaves => 'Saves';
+
+  @override
+  String get insChats => 'New chats';
+
+  @override
+  String insExpiringSoon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listings expire',
+      one: '1 listing expires',
+    );
+    return '$_temp0 in the next 7 days';
+  }
+
+  @override
+  String get insExpiringHint => 'Renew or boost them to keep getting views.';
+
+  @override
+  String get insPromote => 'Boost';
+
+  @override
+  String get insListingStatus => 'Listing status';
+
+  @override
+  String get insStatusActive => 'Active';
+
+  @override
+  String get insStatusPending => 'Pending';
+
+  @override
+  String get insStatusHidden => 'Hidden';
+
+  @override
+  String get insStatusSold => 'Sold';
+
+  @override
+  String get insPromoting => 'Promoting now';
+
+  @override
+  String insPromotingValue(int boosts, int features) {
+    return '$boosts Bump · $features Spotlight';
+  }
+
+  @override
+  String insSaveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saves',
+      one: '1 save',
+    );
+    return '$_temp0';
+  }
 
   @override
   String insOpenDay(String date, int views) {
@@ -5790,9 +5845,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accBecomePartner => 'Become a partner';
-
-  @override
-  String get quickActionPartner => 'Partner';
 
   @override
   String get homeQuickPartners => 'RoundStore Partners';

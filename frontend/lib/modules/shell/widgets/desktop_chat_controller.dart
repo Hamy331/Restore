@@ -8,10 +8,10 @@ import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 
 /// Cửa sổ chat nổi ở góc phải dưới trên web desktop.
-enum DesktopChatPane { none, conversation, assistant }
+enum DesktopChatPane { none, conversation }
 
-/// Trạng thái cửa sổ chat nổi: đóng / mở, đang xem cuộc trò chuyện nào
-/// hoặc RoundStore AI. Mỗi lúc chỉ có một cửa sổ để góc màn hình gọn.
+/// Trạng thái cửa sổ nổi góc phải dưới: cửa sổ Tin nhắn (đóng / mở, đang
+/// xem cuộc trò chuyện nào) và cửa sổ RoundStore AI riêng.
 class DesktopChatController extends ChangeNotifier {
   DesktopChatController({this.assistantFactory, this.chatRepository});
 
@@ -78,10 +78,31 @@ class DesktopChatController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void openAssistant() {
-    _open = true;
-    _pane = DesktopChatPane.assistant;
-    _conversationId = null;
+  bool _assistantOpen = false;
+  String? _assistantQuestion;
+  int _assistantAsks = 0;
+
+  /// Cửa sổ RoundStore AI riêng, tách khỏi cửa sổ Tin nhắn
+  bool get isAssistantOpen => _assistantOpen;
+
+  /// Câu hỏi điền sẵn vào ô nhập (VD "Hỏi AI về cửa hàng" ở Thống kê)
+  String? get assistantQuestion => _assistantQuestion;
+
+  /// Tăng mỗi lần có câu hỏi mới để ô nhập điền lại
+  int get assistantAsks => _assistantAsks;
+
+  void openAssistant({String? question}) {
+    _assistantOpen = true;
+    if (question != null && question.isNotEmpty) {
+      _assistantQuestion = question;
+      _assistantAsks++;
+    }
+    notifyListeners();
+  }
+
+  void closeAssistant() {
+    if (!_assistantOpen) return;
+    _assistantOpen = false;
     notifyListeners();
   }
 
@@ -123,12 +144,13 @@ bool openDesktopChat(
   BuildContext context, {
   String? conversationId,
   bool assistant = false,
+  String? question,
 }) {
   if (!isDesktopLayout(context)) return false;
   final chat = DesktopChatScope.maybeOf(context);
   if (chat == null) return false;
   if (assistant) {
-    chat.openAssistant();
+    chat.openAssistant(question: question);
   } else if (conversationId != null) {
     chat.openConversation(conversationId);
   } else {
