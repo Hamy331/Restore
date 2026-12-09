@@ -1,19 +1,16 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/data/models/credit_topup_model.dart';
+import 'package:restore/data/models/enums/credit_enums.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/glass/app_glass_container.dart';
+import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
 import '../../../bloc/credit_topup/credit_topup_cubit.dart';
 import '../../../utils/credit_format.dart';
@@ -22,8 +19,9 @@ import '../credit_topup_view.dart';
 /// Hai phút cuối: đồng hồ đếm ngược đổi sang màu cảnh báo
 const _warnBelow = Duration(minutes: 2);
 
-/// Bước 3: chuyển khoản VietQR và chờ máy chủ xác nhận. Đồng hồ đếm ngược đến
-/// hạn của đơn; hết giờ thì làm mờ mã, báo không chuyển nữa và cho tạo mã mới.
+/// Bước 3: trang VNPAY đã mở trong trình duyệt, chờ VNPAY xác nhận. Đồng hồ
+/// đếm ngược đến hạn của đơn; hết giờ thì báo không trả tiếp và cho tạo đơn mới.
+/// VNPAY đưa về app (deep link) hoặc người dùng tự quay lại thì hỏi lại ngay.
 class TopupPaySection extends StatefulWidget {
   const TopupPaySection({super.key});
 
@@ -41,7 +39,7 @@ class _TopupPaySectionState extends State<TopupPaySection> {
   @override
   void initState() {
     super.initState();
-    // Kiểm tra khi quay lại ứng dụng sau khi chuyển khoản.
+    // Kiểm tra khi quay lại ứng dụng sau khi trả trên trang VNPAY
     _lifecycle = AppLifecycleListener(
       onResume: () => context.read<CreditTopupCubit>().checkNow(),
     );
@@ -90,23 +88,24 @@ class _TopupPaySectionState extends State<TopupPaySection> {
       _askedAtZero = order.id;
       WidgetsBinding.instance.addPostFrameCallback((_) => cubit.checkNow());
     }
+    final hasLink = order.paymentUrl != null;
     final showTestTools = order.sandbox && !expired;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         if (showTestTools) ...[
           _Hint(
-            text: l10n.creditSandboxNote,
+            text: hasLink ? l10n.creditSandboxNote : l10n.creditVnpayNoLink,
             color: AppColors.info,
             background: AppColors.infoBg,
           ),
           const SizedBox(height: 12),
         ],
-        _VietQrPanel(order: order, left: left, expired: expired),
+        _OrderCard(order: order, left: left, expired: expired),
+        const SizedBox(height: 12),
         if (expired) ...[
-          const SizedBox(height: 12),
           _Hint(
-            text: l10n.creditQrExpiredNote,
+            text: l10n.creditOrderExpiredNote,
             color: AppColors.error,
             background: AppColors.errorBg,
             icon: AppIcons.warning,
@@ -114,10 +113,28 @@ class _TopupPaySectionState extends State<TopupPaySection> {
           const SizedBox(height: 12),
           AppPrimaryActionButton(
             key: const ValueKey('topup-renew'),
-            label: l10n.creditQrRenew,
+            label: l10n.creditOrderRenew,
             icon: AppIcons.refresh,
             isLoading: busy,
             onPressed: busy ? null : () => _renew(context),
+          ),
+        ] else ...[
+          const _WaitingCard(),
+          const SizedBox(height: 16),
+          if (hasLink) ...[
+            AppPrimaryActionButton(
+              key: const ValueKey('topup-open-vnpay'),
+              label: l10n.creditVnpayReopen,
+              icon: AppIcons.externalLink,
+              onPressed: busy ? null : cubit.openPaymentPage,
+            ),
+            const SizedBox(height: 10),
+          ],
+          AppSecondaryActionButton(
+            key: const ValueKey('topup-check-paid'),
+            label: l10n.creditVnpayCheckPaid,
+            icon: AppIcons.refresh,
+            onPressed: busy ? null : cubit.refresh,
           ),
         ],
         if (showTestTools) ...[
@@ -168,6 +185,141 @@ class _TopupPaySectionState extends State<TopupPaySection> {
   }
 }
 
+/// Số tiền, mã đơn và đồng hồ đến hạn của đơn
+class _OrderCard extends StatelessWidget {
+  final CreditTopupModel order;
+
+  /// Thời gian còn lại đến hạn của đơn (âm khi đã quá hạn)
+  final Duration left;
+  final bool expired;
+
+  const _OrderCard({
+    required this.order,
+    required this.left,
+    required this.expired,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppGlassContainer(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Text(
+            CreditFormat.vnd(context, order.amountVnd),
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w600,
+              color: expired ? AppColors.textSecondary : AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${l10n.creditOrderCode} ${order.code}',
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _Countdown(left: left, expired: expired),
+        ],
+      ),
+    );
+  }
+}
+
+/// Đang chờ VNPAY xác nhận, kèm ba bước trên trang VNPAY
+class _WaitingCard extends StatelessWidget {
+  const _WaitingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final steps = [
+      l10n.creditVnpayStep1,
+      l10n.creditVnpayStep2,
+      l10n.creditVnpayStep3,
+    ];
+    return AppGlassContainer(
+      showShadow: false,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const AppLoadingIndicator(dotSize: 5, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.creditVnpayWaiting,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.creditVnpayWaitingBody,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: AppColors.infoBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.info,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        steps[i],
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Hint extends StatelessWidget {
   final String text;
   final Color color;
@@ -206,180 +358,7 @@ class _Hint extends StatelessWidget {
   }
 }
 
-class _VietQrPanel extends StatelessWidget {
-  final CreditTopupModel order;
-
-  /// Thời gian còn lại đến hạn của đơn (âm khi đã quá hạn)
-  final Duration left;
-  final bool expired;
-
-  const _VietQrPanel({
-    required this.order,
-    required this.left,
-    required this.expired,
-  });
-
-  void _copy(BuildContext context, String value) {
-    Clipboard.setData(ClipboardData(text: value));
-    TSnackBarHelper.showSuccess(
-      context,
-      message: AppLocalizations.of(context)!.creditCopied,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final qr = order.vietQr;
-    // Nội dung chuyển khoản do backend tạo (VD VietinBank cần "SEVQR <mã đơn>"); thiếu thì dùng mã đơn
-    final transferNote = qr != null && qr.content.isNotEmpty
-        ? qr.content
-        : order.code;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppGlassContainer(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Text(
-                l10n.creditScanQr,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _ExpiredMask(
-                expired: expired,
-                label: l10n.creditQrExpired,
-                child: _qrImage(l10n, qr),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                CreditFormat.vnd(context, order.amountVnd),
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: expired
-                      ? AppColors.textSecondary
-                      : AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              _Countdown(left: left, expired: expired),
-              if (!expired) ...[
-                const SizedBox(height: 10),
-                Text(
-                  l10n.creditQrReminder,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Opacity(
-          opacity: expired ? 0.5 : 1,
-          child: AppGlassContainer(
-            showShadow: false,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            child: Column(
-              children: [
-                if (qr != null) ...[
-                  _InfoRow(
-                    label: l10n.creditAccountName,
-                    value: qr.accountName,
-                  ),
-                  const Divider(height: 1, color: AppColors.border),
-                  _InfoRow(
-                    label: l10n.creditAccountNo,
-                    value: qr.accountNo,
-                    // Hết hạn thì không cho chép thông tin chuyển khoản nữa
-                    onCopy: expired ? null : () => _copy(context, qr.accountNo),
-                  ),
-                  const Divider(height: 1, color: AppColors.border),
-                ],
-                _InfoRow(
-                  label: l10n.creditTransferContent,
-                  value: transferNote,
-                  highlight: !expired,
-                  onCopy: expired ? null : () => _copy(context, transferNote),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (!expired) ...[
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: AppLoadingIndicator(
-                  dotSize: 5,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.creditWaitingTransfer,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _qrImage(AppLocalizations l10n, VietQrInfo? qr) => Container(
-    width: 220,
-    height: 220,
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: qr != null && qr.imageUrl.isNotEmpty
-        ? Image.network(
-            qr.imageUrl,
-            fit: BoxFit.contain,
-            // Web: máy chủ ảnh VietQR không gửi header CORS nên tải bằng fetch bị chặn.
-            // Hiển thị luôn bằng thẻ <img> của trình duyệt (không cần CORS). App mobile không bị ảnh hưởng.
-            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-            errorBuilder: (_, _, _) => const Icon(
-              AppIcons.imageBroken,
-              color: AppColors.textSecondary,
-            ),
-          )
-        : Center(
-            child: Text(
-              l10n.creditVietQrUnavailable,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-  );
-}
-
-/// Đồng hồ đếm ngược đến hạn của mã; hai phút cuối đổi màu cảnh báo
+/// Đồng hồ đếm ngược đến hạn của đơn; hai phút cuối đổi màu cảnh báo
 class _Countdown extends StatelessWidget {
   final Duration left;
   final bool expired;
@@ -409,8 +388,8 @@ class _Countdown extends StatelessWidget {
           Flexible(
             child: Text(
               expired
-                  ? l10n.creditQrExpired
-                  : l10n.creditQrCountdown(CreditFormat.countdown(left)),
+                  ? l10n.creditOrderExpired
+                  : l10n.creditOrderCountdown(CreditFormat.countdown(left)),
               style: TextStyle(
                 fontSize: 13,
                 color: color,
@@ -419,113 +398,6 @@ class _Countdown extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Mã QR hết hạn: làm mờ và che bằng nhãn để không ai quét nhầm
-class _ExpiredMask extends StatelessWidget {
-  final bool expired;
-  final String label;
-  final Widget child;
-
-  const _ExpiredMask({
-    required this.expired,
-    required this.label,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (!expired) return child;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        ExcludeSemantics(
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Opacity(opacity: 0.35, child: child),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(AppIcons.clock, size: 16, color: AppColors.error),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.error,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool highlight;
-  final VoidCallback? onCopy;
-
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.highlight = false,
-    this.onCopy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: highlight ? FontWeight.w600 : FontWeight.w500,
-                color: highlight
-                    ? AppColors.primaryDark
-                    : AppColors.textPrimary,
-              ),
-            ),
-          ),
-          if (onCopy != null)
-            IconButton(
-              tooltip: AppLocalizations.of(context)!.creditCopy,
-              icon: const Icon(AppIcons.copy, size: 18),
-              color: AppColors.textSecondary,
-              onPressed: onCopy,
-            ),
         ],
       ),
     );

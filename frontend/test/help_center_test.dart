@@ -46,7 +46,7 @@ class _FakeSupport implements SupportRepository {
     return const [
       HelpArticle(
         title: 'Cách nạp xu',
-        content: 'Mở Ví, chọn Nạp xu rồi quét mã VietQR.',
+        content: 'Mở Ví, chọn Nạp xu rồi thanh toán qua VNPAY.',
       ),
     ];
   }

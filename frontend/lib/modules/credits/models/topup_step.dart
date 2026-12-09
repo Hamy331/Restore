@@ -6,7 +6,7 @@ enum TopupStep {
   /// Xem lại, chọn cách trả, đồng ý điều khoản
   confirm,
 
-  /// Đang chờ chuyển khoản VietQR
+  /// Đã mở trang VNPAY, đang chờ VNPAY xác nhận
   pay,
 
   /// Thành công / đang chờ / thất bại

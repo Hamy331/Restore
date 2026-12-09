@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:restore/data/models/credit_topup_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
 
@@ -10,18 +11,28 @@ import 'credit_topup_state.dart';
 
 /// Luồng nạp xu trên một trang: chọn gói → xác nhận → trả tiền → kết quả.
 ///
-/// App không tự cộng xu: chỉ tạo đơn rồi hỏi lại trạng thái. Backend đổi đơn
-/// sang PAID khi SePay xác nhận (hoặc khi bấm giả lập ở chế độ thử).
+/// App không tự cộng xu: tạo đơn, mở trang thanh toán VNPAY rồi hỏi lại trạng
+/// thái. Backend đổi đơn sang PAID khi VNPAY báo về (IPN), hoặc khi bấm giả lập
+/// ở chế độ thử.
 class CreditTopupCubit extends Cubit<CreditTopupState> {
   CreditTopupCubit({
     required CreditRepository repository,
     this.pollInterval = const Duration(seconds: 5),
+    Future<bool> Function(Uri url)? openUrl,
   }) : _repository = repository,
+       _openUrl = openUrl ?? _openExternal,
        super(const CreditTopupState());
 
   final CreditRepository _repository;
 
-  /// Khoảng hỏi lại trạng thái trong khi chờ chuyển khoản VietQR
+  /// Mở trang VNPAY (mặc định bằng trình duyệt ngoài, để VNPAY đưa về app qua
+  /// deep link); test truyền hàm giả
+  final Future<bool> Function(Uri url) _openUrl;
+
+  static Future<bool> _openExternal(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
+
+  /// Khoảng hỏi lại trạng thái trong khi chờ VNPAY xác nhận
   final Duration pollInterval;
   Timer? _poll;
 
@@ -67,9 +78,10 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     }
   }
 
-  /// Mở thẳng đơn [orderId] đã tạo ở nơi khác (VD trả gói Business bằng QR):
-  /// đơn còn chờ thì vào bước chuyển khoản và hỏi trạng thái, không thì kết quả
-  Future<void> resume(String orderId) async {
+  /// Mở thẳng đơn [orderId] đã tạo ở nơi khác (VD trả gói Business qua VNPAY,
+  /// hoặc VNPAY đưa về app): đơn còn chờ thì vào bước chờ VNPAY và hỏi trạng
+  /// thái, không thì kết quả. [openPayment] mở luôn trang VNPAY (đơn vừa tạo)
+  Future<void> resume(String orderId, {bool openPayment = false}) async {
     _resumeId = orderId;
     emit(state.copyWith(loadStatus: TopupLoadStatus.loading, fixedOrder: true));
     try {
@@ -83,11 +95,34 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
           step: pending ? TopupStep.pay : TopupStep.result,
         ),
       );
-      if (pending) _startPolling();
+      if (pending) {
+        _startPolling();
+        if (openPayment) await openPaymentPage();
+      }
     } catch (_) {
       if (isClosed) return;
       emit(state.copyWith(loadStatus: TopupLoadStatus.failure));
     }
+  }
+
+  /// Mở (lại) trang thanh toán VNPAY của đơn đang chờ. Không mở được (thiếu
+  /// link, máy không có trình duyệt) thì báo lỗi PAYMENT_OPEN_FAILED
+  Future<void> openPaymentPage() async {
+    final url = state.order?.paymentUrl;
+    final uri = url == null ? null : Uri.tryParse(url);
+    var opened = false;
+    if (uri != null) {
+      try {
+        opened = await _openUrl(uri);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    // Chế độ thử chưa có mã VNPAY thì không có link: trả bằng nút giả lập
+    if (isClosed || opened || (url == null && state.order?.sandbox == true)) {
+      return;
+    }
+    emit(state.copyWith(errorCode: 'PAYMENT_OPEN_FAILED'));
   }
 
   void selectPackage(String id) => emit(state.copyWith(selectedId: id));
@@ -127,7 +162,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     await _create();
   }
 
-  /// Mã QR hết hạn: tạo đơn mới cùng gói, cùng cách trả. Đơn cũ đã hết hạn nên
+  /// Đơn hết hạn: tạo đơn mới cùng gói, cùng cách trả. Đơn cũ đã hết hạn nên
   /// không cần huỷ. Đơn mở sẵn (trả gói) do trang gọi tạo lại, không qua đây.
   Future<void> renew() async {
     if (state.fixedOrder || state.step != TopupStep.pay) return;
@@ -143,6 +178,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
       if (isClosed) return;
       emit(state.copyWith(busy: false, order: order, step: TopupStep.pay));
       _startPolling();
+      await openPaymentPage();
     } on CreditException catch (error) {
       if (isClosed) return;
       emit(state.copyWith(busy: false, errorCode: error.code ?? ''));
@@ -162,7 +198,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     return _repository.getTopup(id);
   });
 
-  /// Hỏi lại trạng thái đơn (nút "Kiểm tra lại" hoặc người dùng báo đã chuyển)
+  /// Hỏi lại trạng thái đơn (nút "Kiểm tra lại" hoặc người dùng báo đã trả)
   Future<void> refresh() => _act(_repository.getTopup);
 
   /// Gọi API với đơn hiện tại rồi sang bước kết quả
@@ -207,12 +243,12 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
     _poll = null;
   }
 
-  /// Kiểm tra ngay khi người dùng quay lại ứng dụng sau khi chuyển khoản
+  /// Kiểm tra ngay khi người dùng quay lại ứng dụng sau khi trả trên VNPAY
   Future<void> checkNow() => _pollOnce();
 
   /// Hỏi lặng lẽ; đơn đã trả, huỷ hoặc thất bại thì sang kết quả. Đơn hết hạn
-  /// thì ở lại màn QR (báo hết hạn, cho tạo mã mới) và thôi hỏi; quay lại app
-  /// vẫn hỏi một lần, vì tiền chuyển muộn vẫn được ghi nhận.
+  /// thì ở lại màn chờ (báo hết hạn, cho tạo đơn mới) và thôi hỏi; quay lại app
+  /// vẫn hỏi một lần, vì VNPAY báo muộn vẫn được ghi nhận.
   Future<void> _pollOnce() async {
     final order = state.order;
     if (order == null || state.busy || state.step != TopupStep.pay) {

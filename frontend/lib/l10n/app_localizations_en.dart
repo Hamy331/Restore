@@ -2288,15 +2288,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditPayMethodTitle => 'Payment method';
 
   @override
+  String get creditMethodVnpay => 'VNPAY';
+
+  @override
+  String get creditMethodVnpayDesc =>
+      'Domestic ATM card, Visa/Master/JCB card or VNPAY-QR. Credits arrive as soon as VNPAY confirms.';
+
+  @override
+  String get creditPayVnpayTitle => 'Pay with VNPAY';
+
+  @override
+  String get creditPayVnpayMethod => 'Pay with VNPAY';
+
+  @override
+  String creditOrderCountdown(String time) {
+    return 'Order expires in $time';
+  }
+
+  @override
+  String get creditOrderExpired => 'Order expired';
+
+  @override
+  String get creditOrderExpiredNote =>
+      'This order has expired. If the VNPAY page is still open, do not pay there; create a new order instead.';
+
+  @override
+  String get creditOrderRenew => 'Create a new order';
+
+  @override
+  String get creditVnpayWaiting => 'Waiting for VNPAY to confirm…';
+
+  @override
+  String get creditVnpayWaitingBody =>
+      'The VNPAY page is open in your browser. After paying, VNPAY brings you back to the app. If you come back yourself, this page still updates.';
+
+  @override
+  String get creditVnpayStep1 =>
+      'Choose ATM card, international card or VNPAY-QR';
+
+  @override
+  String get creditVnpayStep2 => 'Enter card details and the OTP';
+
+  @override
+  String get creditVnpayStep3 => 'Wait to return to RoundStore';
+
+  @override
+  String get creditVnpayReopen => 'Reopen VNPAY page';
+
+  @override
+  String get creditVnpayCheckPaid => 'I have paid · Check again';
+
+  @override
+  String get creditVnpayOpenFailed =>
+      'Could not open the VNPAY page. Please try again.';
+
+  @override
+  String get creditVnpayNoLink =>
+      'VNPAY is not configured on the server: use the simulate buttons below to test.';
+
+  @override
+  String get creditVnpayTxnNo => 'VNPAY transaction no.';
+
+  @override
+  String get creditPaidAt => 'Time';
+
+  @override
+  String get creditFailReason => 'Reason';
+
+  @override
+  String get creditReasonCancelled =>
+      'You cancelled the payment on the VNPAY page.';
+
+  @override
+  String get creditReasonBalance => 'Insufficient account balance.';
+
+  @override
+  String get creditReasonOtp => 'Wrong OTP or card details.';
+
+  @override
+  String get creditReasonLocked => 'The card or account is locked.';
+
+  @override
+  String get creditReasonNotRegistered =>
+      'The card is not registered for Internet Banking.';
+
+  @override
+  String get creditReasonTimeout => 'Payment timed out.';
+
+  @override
+  String get creditReasonLimit => 'Daily transaction limit exceeded.';
+
+  @override
+  String get creditReasonMaintenance => 'The bank is under maintenance.';
+
+  @override
+  String get creditReasonExpired => 'The order was not paid within 15 minutes.';
+
+  @override
+  String get creditReasonOther => 'The transaction was not successful.';
+
+  @override
   String get creditMethodVietqr => 'VietQR bank transfer';
 
   @override
-  String get creditMethodVietqrDesc =>
-      'Scan with any banking app. Points arrive when the money does.';
-
-  @override
   String get creditSandboxNote =>
-      'Test mode (sandbox): no real money is charged.';
+      'Test mode (sandbox): no real money is charged. Use the NCB test card provided by VNPAY.';
 
   @override
   String get creditAgree =>
@@ -2304,11 +2400,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String creditPayAction(String price) {
-    return 'Pay $price';
+    return 'Pay $price with VNPAY';
   }
-
-  @override
-  String get creditPayBankTitle => 'VietQR bank transfer';
 
   @override
   String get creditOrderCode => 'Order code';
@@ -2322,51 +2415,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditSimulateFail => 'Failed';
-
-  @override
-  String get creditScanQr => 'Scan with any banking app';
-
-  @override
-  String get creditAccountNo => 'Account number';
-
-  @override
-  String get creditAccountName => 'Account name';
-
-  @override
-  String get creditTransferContent => 'Transfer note';
-
-  @override
-  String creditQrCountdown(String time) {
-    return 'Code expires in $time';
-  }
-
-  @override
-  String get creditQrExpired => 'Code expired';
-
-  @override
-  String get creditQrExpiredNote =>
-      'This code has expired. Please don\'t transfer using it.';
-
-  @override
-  String get creditQrRenew => 'Get a new code';
-
-  @override
-  String get creditQrReminder =>
-      'Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.';
-
-  @override
-  String get creditWaitingTransfer =>
-      'Waiting for your transfer. Keep the transfer note as is so the points arrive automatically.';
-
-  @override
-  String get creditVietQrUnavailable =>
-      'The receiving bank account isn\'t set up on the server yet.';
-
-  @override
-  String get creditCopied => 'Copied';
-
-  @override
-  String get creditCopy => 'Copy';
 
   @override
   String get creditCancelOrder => 'Cancel order';
@@ -2397,7 +2445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditFailBody =>
-      'The payment was cancelled or expired. You haven\'t been charged.';
+      'The transaction was not completed. You have not been charged.';
 
   @override
   String get creditCheckAgain => 'Check again';
@@ -6687,7 +6735,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get footerPaymentNote =>
-      'Top up points via VietQR to use RoundStore services.';
+      'Top up points via VNPAY (ATM card, international card, VNPAY-QR) to use RoundStore services.';
 
   @override
   String partnerStepOf(int step, int total) {
@@ -7499,22 +7547,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plansPayWithCredits => 'Points in wallet';
 
   @override
-  String get plansPayWithQr => 'Bank transfer (QR)';
+  String get plansPayWithVnpay => 'Pay with VNPAY';
 
   @override
-  String get plansPayWithQrHint =>
-      'Scan with your banking app; the plan activates as soon as the payment arrives.';
+  String get plansPayWithVnpayHint =>
+      'ATM card, international card or VNPAY-QR. The plan activates as soon as VNPAY confirms.';
 
   @override
-  String plansPayQrAction(String amount) {
-    return 'Pay $amount';
+  String plansPayVnpayAction(String amount) {
+    return 'Pay $amount with VNPAY';
   }
 
   @override
-  String get plansQrSuccessTitle => 'Plan activated';
+  String get plansVnpaySuccessTitle => 'Plan activated';
 
   @override
-  String get plansQrSuccessBody => 'Payment received, your plan is now active.';
+  String get plansVnpaySuccessBody =>
+      'VNPAY confirmed the payment, your plan is active.';
 
   @override
   String get accMarkedSold => 'Moved to the Sold tab';

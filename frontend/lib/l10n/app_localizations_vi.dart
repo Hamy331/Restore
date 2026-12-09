@@ -2221,14 +2221,108 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditPayMethodTitle => 'Cách thanh toán';
 
   @override
+  String get creditMethodVnpay => 'VNPAY';
+
+  @override
+  String get creditMethodVnpayDesc =>
+      'Thẻ ATM nội địa, thẻ Visa/Master/JCB hoặc VNPAY-QR. Xu vào ví ngay khi VNPAY xác nhận.';
+
+  @override
+  String get creditPayVnpayTitle => 'Thanh toán qua VNPAY';
+
+  @override
+  String get creditPayVnpayMethod => 'Thanh toán qua VNPAY';
+
+  @override
+  String creditOrderCountdown(String time) {
+    return 'Đơn hết hạn sau $time';
+  }
+
+  @override
+  String get creditOrderExpired => 'Đơn đã hết hạn';
+
+  @override
+  String get creditOrderExpiredNote =>
+      'Đơn đã hết hạn. Nếu trang VNPAY còn mở, đừng thanh toán tiếp mà tạo đơn mới.';
+
+  @override
+  String get creditOrderRenew => 'Tạo đơn mới';
+
+  @override
+  String get creditVnpayWaiting => 'Đang chờ VNPAY xác nhận…';
+
+  @override
+  String get creditVnpayWaitingBody =>
+      'Trang VNPAY đã mở trong trình duyệt. Thanh toán xong, VNPAY sẽ tự đưa bạn về app. Nếu bạn tự quay lại, trang này vẫn tự cập nhật.';
+
+  @override
+  String get creditVnpayStep1 => 'Chọn thẻ ATM, thẻ quốc tế hoặc VNPAY-QR';
+
+  @override
+  String get creditVnpayStep2 => 'Nhập thông tin thẻ và mã OTP';
+
+  @override
+  String get creditVnpayStep3 => 'Chờ quay về RoundStore';
+
+  @override
+  String get creditVnpayReopen => 'Mở lại trang VNPAY';
+
+  @override
+  String get creditVnpayCheckPaid => 'Tôi đã thanh toán · Kiểm tra lại';
+
+  @override
+  String get creditVnpayOpenFailed =>
+      'Không mở được trang VNPAY. Vui lòng thử lại.';
+
+  @override
+  String get creditVnpayNoLink =>
+      'Máy chủ chưa cấu hình VNPAY: dùng nút giả lập bên dưới để thử.';
+
+  @override
+  String get creditVnpayTxnNo => 'Mã giao dịch VNPAY';
+
+  @override
+  String get creditPaidAt => 'Thời gian';
+
+  @override
+  String get creditFailReason => 'Lý do';
+
+  @override
+  String get creditReasonCancelled => 'Bạn đã huỷ thanh toán trên trang VNPAY.';
+
+  @override
+  String get creditReasonBalance => 'Tài khoản không đủ số dư.';
+
+  @override
+  String get creditReasonOtp => 'Nhập sai mã OTP hoặc thông tin thẻ.';
+
+  @override
+  String get creditReasonLocked => 'Thẻ hoặc tài khoản đang bị khoá.';
+
+  @override
+  String get creditReasonNotRegistered => 'Thẻ chưa đăng ký Internet Banking.';
+
+  @override
+  String get creditReasonTimeout => 'Hết thời gian thanh toán.';
+
+  @override
+  String get creditReasonLimit => 'Vượt hạn mức giao dịch trong ngày.';
+
+  @override
+  String get creditReasonMaintenance => 'Ngân hàng đang bảo trì.';
+
+  @override
+  String get creditReasonExpired => 'Đơn đã quá 15 phút mà chưa thanh toán.';
+
+  @override
+  String get creditReasonOther => 'Giao dịch không thành công.';
+
+  @override
   String get creditMethodVietqr => 'Chuyển khoản VietQR';
 
   @override
-  String get creditMethodVietqrDesc =>
-      'Quét mã bằng app ngân hàng, xu vào khi tiền về.';
-
-  @override
-  String get creditSandboxNote => 'Chế độ thử (sandbox): không trừ tiền thật.';
+  String get creditSandboxNote =>
+      'Chế độ thử (sandbox): không trừ tiền thật. Dùng thẻ test NCB do VNPAY cung cấp.';
 
   @override
   String get creditAgree =>
@@ -2236,11 +2330,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String creditPayAction(String price) {
-    return 'Thanh toán $price';
+    return 'Thanh toán $price qua VNPAY';
   }
-
-  @override
-  String get creditPayBankTitle => 'Chuyển khoản VietQR';
 
   @override
   String get creditOrderCode => 'Mã đơn';
@@ -2254,51 +2345,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get creditSimulateFail => 'Thất bại';
-
-  @override
-  String get creditScanQr => 'Quét bằng app ngân hàng bất kỳ';
-
-  @override
-  String get creditAccountNo => 'Số tài khoản';
-
-  @override
-  String get creditAccountName => 'Chủ tài khoản';
-
-  @override
-  String get creditTransferContent => 'Nội dung';
-
-  @override
-  String creditQrCountdown(String time) {
-    return 'Mã hết hạn sau $time';
-  }
-
-  @override
-  String get creditQrExpired => 'Mã đã hết hạn';
-
-  @override
-  String get creditQrExpiredNote =>
-      'Mã đã hết hạn, vui lòng không chuyển khoản theo mã này.';
-
-  @override
-  String get creditQrRenew => 'Tạo mã mới';
-
-  @override
-  String get creditQrReminder =>
-      'Chuyển đúng số tiền và nội dung trước khi hết giờ. Nếu chuyển muộn, tiền được cộng thành xu trong ví.';
-
-  @override
-  String get creditWaitingTransfer =>
-      'Đang chờ tiền về. Giữ nguyên nội dung chuyển khoản để xu vào tự động.';
-
-  @override
-  String get creditVietQrUnavailable =>
-      'Máy chủ chưa cấu hình tài khoản nhận chuyển khoản.';
-
-  @override
-  String get creditCopied => 'Đã sao chép';
-
-  @override
-  String get creditCopy => 'Sao chép';
 
   @override
   String get creditCancelOrder => 'Huỷ đơn';
@@ -2328,8 +2374,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditFailTitle => 'Chưa nạp được';
 
   @override
-  String get creditFailBody =>
-      'Giao dịch đã bị huỷ hoặc hết hạn. Bạn chưa bị trừ tiền.';
+  String get creditFailBody => 'Giao dịch chưa hoàn tất. Bạn chưa bị trừ tiền.';
 
   @override
   String get creditCheckAgain => 'Kiểm tra lại';
@@ -6518,7 +6563,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get footerPaymentNote =>
-      'Nạp xu qua VietQR để dùng dịch vụ của RoundStore.';
+      'Nạp xu qua VNPAY (thẻ ATM, thẻ quốc tế, VNPAY-QR) để dùng dịch vụ của RoundStore.';
 
   @override
   String partnerStepOf(int step, int total) {
@@ -7308,23 +7353,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get plansPayWithCredits => 'Xu trong ví';
 
   @override
-  String get plansPayWithQr => 'Chuyển khoản QR';
+  String get plansPayWithVnpay => 'Thanh toán qua VNPAY';
 
   @override
-  String get plansPayWithQrHint =>
-      'Quét mã bằng app ngân hàng, gói kích hoạt ngay khi nhận tiền.';
+  String get plansPayWithVnpayHint =>
+      'Thẻ ATM, thẻ quốc tế hoặc VNPAY-QR. Gói kích hoạt ngay khi VNPAY xác nhận.';
 
   @override
-  String plansPayQrAction(String amount) {
-    return 'Thanh toán $amount';
+  String plansPayVnpayAction(String amount) {
+    return 'Thanh toán $amount qua VNPAY';
   }
 
   @override
-  String get plansQrSuccessTitle => 'Gói đã kích hoạt';
+  String get plansVnpaySuccessTitle => 'Gói đã kích hoạt';
 
   @override
-  String get plansQrSuccessBody =>
-      'Đã nhận tiền chuyển khoản, gói của bạn đang hoạt động.';
+  String get plansVnpaySuccessBody =>
+      'VNPAY đã xác nhận thanh toán, gói của bạn đang hoạt động.';
 
   @override
   String get accMarkedSold => 'Đã chuyển tin sang tab Đã bán';

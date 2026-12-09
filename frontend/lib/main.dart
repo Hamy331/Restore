@@ -30,6 +30,7 @@ import 'core/config/app_environment.dart';
 import 'core/network/api_client.dart';
 import 'services/session_sync.dart'
     if (dart.library.js_interop) 'services/session_sync_web.dart';
+import 'services/payment_return_links.dart';
 import 'shared/utils/image_cache/app_image_disk_cache.dart';
 import 'shared/widgets/app_system_nav_bar_guard.dart';
 import 'package:go_router/go_router.dart';
@@ -94,6 +95,9 @@ class _MyAppState extends State<MyApp> {
     firebaseReady: _firebaseReady,
   );
 
+  /// Deep link VNPAY đưa về sau khi trả tiền
+  late final PaymentReturnLinks _paymentLinks = PaymentReturnLinks(_router);
+
   /// Tải lại công tắc AI của admin mỗi lần app quay lại foreground
   late final AppLifecycleListener _lifecycle;
 
@@ -106,6 +110,7 @@ class _MyAppState extends State<MyApp> {
       return state is AuthAuthenticated ? state.user.id : null;
     });
     _lifecycle = AppLifecycleListener(onResume: AiFeatures.refresh);
+    _paymentLinks.start();
     unawaited(AiFeatures.refresh());
   }
 
@@ -129,6 +134,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _paymentLinks.dispose();
     _stopSessionSync();
     _push.dispose();
     _authChanges.cancel();

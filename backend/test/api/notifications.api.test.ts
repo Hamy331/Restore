@@ -252,7 +252,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   // 1 xu = 1 đ, gói nạp không còn xu tặng
   const pack = await prisma.creditPackage.findFirstOrThrow({ where: { priceVnd: 20000 } });
   const order = (code: string, expiresAt: Date) => prisma.creditTopupOrder.create({ data: {
-    code, userId: 'user-buyer', packageId: pack.id, method: 'VIETQR', amountVnd: pack.priceVnd,
+    code, userId: 'user-buyer', packageId: pack.id, method: 'VNPAY', amountVnd: pack.priceVnd,
     credits: pack.credits, bonusCredits: pack.bonusCredits, expiresAt } });
 
   // 2.1 nạp thành công: báo một lần dù cổng báo lại

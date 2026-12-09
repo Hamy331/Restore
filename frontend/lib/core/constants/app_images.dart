@@ -10,7 +10,6 @@ class AppImages {
 class AppLogos {
   const AppLogos();
   final String appLogo = 'assets/logos/app-logo.png';
-  final String vietQr = 'assets/logos/vietqr.png';
 }
 
 /// Icon 3D cùng style Hot sale, hiển thị qua AppImageIcon

@@ -126,8 +126,8 @@ void main() {
     expect(find.textContaining('Ví của bạn: 800 xu'), findsOneWidget);
     expect(find.textContaining('Bạn cần nạp thêm 38 xu.'), findsOneWidget);
     expect(find.text('Thanh toán 838 xu'), findsNothing);
-    // Thiếu xu thì mặc định chuyển khoản QR, chọn QR rồi xác nhận trả về PlanCheckoutQr
-    final qr = find.byKey(const ValueKey('plan-pay-qr-action'));
+    // Thiếu xu thì mặc định VNPAY, chọn VNPAY rồi xác nhận trả về PlanCheckoutVnpay
+    final qr = find.byKey(const ValueKey('plan-pay-vnpay-action'));
     expect(qr, findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('plan-pay-credits')));
     await tester.pumpAndSettle();
@@ -139,22 +139,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('chọn chuyển khoản QR rồi xác nhận trả về kỳ và tự gia hạn', (
+  testWidgets('chọn VNPAY rồi xác nhận trả về kỳ và tự gia hạn', (
     tester,
   ) async {
     final capture = await _pumpCheckout(tester, _quote(available: 5000));
     // Đủ xu thì mặc định trả xu
     expect(find.text('Thanh toán 838 xu'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('plan-pay-qr')));
+    await tester.tap(find.byKey(const ValueKey('plan-pay-vnpay')));
     await tester.pumpAndSettle();
     expect(find.text('Thanh toán 838 xu'), findsNothing);
-    final qr = find.byKey(const ValueKey('plan-pay-qr-action'));
+    final qr = find.byKey(const ValueKey('plan-pay-vnpay-action'));
     await tester.ensureVisible(qr);
     await tester.tap(qr);
     await tester.pumpAndSettle();
     expect(capture.completions, 1);
-    expect(capture.result, isA<PlanCheckoutQr>());
-    final result = capture.result as PlanCheckoutQr;
+    expect(capture.result, isA<PlanCheckoutVnpay>());
+    final result = capture.result as PlanCheckoutVnpay;
     expect([result.periodMonths, result.autoRenew], [12, true]);
     expect(tester.takeException(), isNull);
   });

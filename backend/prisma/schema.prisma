@@ -1033,6 +1033,7 @@ model WantedAlertMatch {
 /// Xu ReStore (credit). 1 xu = 1 đ. Số dư = tổng CreditTransaction.amount
 enum CreditPayMethod {
   VNPAY
+  /// Chỉ còn trong đơn cũ (chuyển khoản qua SePay đã gỡ); đơn mới luôn là VNPAY
   VIETQR
 }
 
@@ -1071,17 +1072,17 @@ model CreditPackage {
   orders       CreditTopupOrder[]
 }
 
-/// Đơn nạp xu; chỉ chuyển PAID khi SePay xác nhận chuyển khoản hoặc khi giả lập trong sandbox
+/// Đơn nạp xu; chỉ chuyển PAID khi IPN của VNPAY báo thành công hoặc khi giả lập trong sandbox
 model CreditTopupOrder {
   id            String              @id @default(uuid())
-  /// Mã ngắn ghi vào nội dung chuyển khoản
+  /// Mã ngắn của đơn, cũng là vnp_TxnRef gửi VNPAY
   code          String              @unique
   userId        String
   user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Gói nạp xu; null khi đơn trả tiền một gói Business bằng QR (planPackageId)
+  /// Gói nạp xu; null khi đơn trả tiền một gói Business qua VNPAY (planPackageId)
   packageId     String?
   package       CreditPackage?      @relation(fields: [packageId], references: [id], onDelete: Restrict)
-  /// Trả gói Business bằng QR: trả xong cộng xu rồi kích hoạt gói này ngay
+  /// Trả gói Business qua VNPAY: trả xong cộng xu rồi kích hoạt gói này ngay
   planPackageId    String?
   planPeriodMonths Int?
   planAutoRenew    Boolean @default(false)
@@ -1090,67 +1091,22 @@ model CreditTopupOrder {
   credits       Int
   bonusCredits  Int                 @default(0)
   status        TopupStatus         @default(PENDING)
-  /// Mã giao dịch thanh toán, mỗi mã chỉ cộng xu một lần
+  /// Mã giao dịch thanh toán (VNPAY-<vnp_TransactionNo>), mỗi mã chỉ cộng xu một lần
   providerTxnId String?             @unique
+  /// Link trang thanh toán VNPAY đã ký, app mở lại được khi người dùng lỡ đóng trình duyệt
+  paymentUrl    String?
+  /// Ngân hàng / loại thẻ VNPAY báo về (vnp_BankCode, vnp_CardType), hiện ở màn kết quả
+  providerBankCode     String?
+  providerCardType     String?
+  /// vnp_ResponseCode: 00 thành công, còn lại là lý do thất bại (24 = khách huỷ...)
+  providerResponseCode String?
   expiresAt     DateTime
   paidAt        DateTime?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   transactions  CreditTransaction[]
-  sepayEvents   SepayWebhookEvent[]
 
   @@index([userId, status])
-}
-
-enum SepayEventStatus {
-  /// Đã ghi nhận, đang xử lý (hoặc xử lý dở vì lỗi tạm, lần gửi lại sẽ xử lý tiếp)
-  RECEIVED
-  /// Giao dịch này đã trả đơn nạp và cộng xu
-  PAID
-  /// Tiền vào nhưng không trả được đơn nào: thiếu mã, sai số tiền, sai tài khoản, đơn không tồn tại. Cần người xem / hoàn tiền
-  UNMATCHED
-  /// Đơn đã được trả bằng giao dịch khác: khách trả lần 2, cần hoàn tiền
-  DUPLICATE
-  /// Không phải tiền vào, không liên quan nạp xu
-  IGNORED
-}
-
-/// Mỗi giao dịch SePay đã xử lý: báo qua webhook, hoặc job đối soát tìm thấy qua API (webhook bị lỡ).
-/// Bản ghi đối soát, giữ cả payload gốc. Chỉ admin / DB đọc
-model SepayWebhookEvent {
-  /// webhook: id giao dịch trong webhook (ổn định qua các lần gửi lại). API: "api:" + UUID giao dịch
-  id              String            @id
-  /// webhook | api (job đối soát)
-  source          String            @default("webhook")
-  /// UUID giao dịch trong SePay API v2 (khác id của webhook), để job đối soát không xử lý lại
-  apiTransactionId String?          @unique
-  status          SepayEventStatus  @default(RECEIVED)
-  /// Kết quả đã trả cho SePay (success), lần gửi lại trả đúng kết quả này
-  success         Boolean           @default(false)
-  reason          String?
-  transferType    String
-  amountVnd       Int
-  code            String?
-  accountNumber   String?
-  /// Mã tham chiếu của ngân hàng (không duy nhất), dùng khi tra soát với ngân hàng
-  referenceCode   String?
-  transactionDate String?
-  topupOrderId    String?
-  topupOrder      CreditTopupOrder? @relation(fields: [topupOrderId], references: [id], onDelete: SetNull)
-  payload         Json
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-
-  @@index([status, createdAt])
-  @@index([topupOrderId])
-  @@index([referenceCode, amountVnd])
-}
-
-/// Trạng thái job đối soát SePay: con trỏ (UUID giao dịch API cuối cùng đã đọc)
-model SepaySyncState {
-  id        String   @id
-  cursor    String?
-  updatedAt DateTime @updatedAt
 }
 
 /// Sổ cái xu: chỉ thêm, không sửa, không xoá

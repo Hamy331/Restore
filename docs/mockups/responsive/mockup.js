@@ -120,7 +120,7 @@ function footer() {
     ${col('CHĂM SÓC KHÁCH HÀNG', ['Trung tâm trợ giúp', 'Hướng dẫn mua bán', 'Hướng dẫn đăng tin', 'Mua bán an toàn', 'Báo cáo vi phạm', 'Liên hệ'])}
     ${col('VỀ RESTORE', ['Giới thiệu', 'Quy chế hoạt động', 'Chính sách bảo mật', 'Gói thành viên', 'Shop uy tín', 'Kênh người bán'])}
     <div><h4>THANH TOÁN</h4><div class="pay">
-      <span><img src="${A}logos/vietqr.png"></span><span class="t">COD</span><span class="t">Xu Restore</span></div></div>
+      <span class="t">VNPAY</span><span class="t">COD</span><span class="t">Xu Restore</span></div></div>
     <div><h4>THEO DÕI</h4><ul><li class="ic">${ic('fb')} Facebook</li><li class="ic">${ic('ig')} Instagram</li><li class="ic">${ic('msg')} Zalo OA</li></ul></div>
     <div><h4>TẢI ỨNG DỤNG RESTORE</h4><div class="app"><div class="qr"></div><div class="stores"><span>App Store</span><span>Google Play</span></div></div></div>
   </div>

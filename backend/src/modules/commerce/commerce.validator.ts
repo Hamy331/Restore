@@ -2,6 +2,7 @@ import { PromotionKind } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { boolean, choice, integer, object, page, text } from '../../common/validation/admin-input.js';
+import { paymentClient } from '../credits/credit.vnpay.js';
 import { PLAN_PERIODS } from './commerce.type.js';
 import { PROFESSIONAL_TERMS_VERSION } from './professional.js';
 
@@ -29,13 +30,16 @@ function planBody(body: unknown) {
 /** Body POST /stores/orders: { packageId, periodMonths? } */
 export const storeOrderBody = z.unknown().transform(planBody);
 
-/** Body POST /stores/subscribe: { packageId, periodMonths?, autoRenew? } (autoRenew mặc định bật) */
+/**
+ * Body POST /stores/subscribe(/vnpay): { packageId, periodMonths?, autoRenew?, client? } (autoRenew mặc định bật;
+ * client app | web chỉ dùng khi trả qua VNPAY)
+ */
 export const subscribeBody = z.unknown().transform((body) => {
-  const { autoRenew } = (body ?? {}) as Record<string, unknown>;
+  const { autoRenew, client } = (body ?? {}) as Record<string, unknown>;
   if (autoRenew !== undefined && typeof autoRenew !== 'boolean') {
     throw new AppError(400, 'INVALID_AUTO_RENEW', 'Tự gia hạn không hợp lệ.', 'autoRenew');
   }
-  return { ...planBody(body), autoRenew: autoRenew ?? true };
+  return { ...planBody(body), autoRenew: autoRenew ?? true, client: paymentClient(client) };
 });
 
 /** Body PUT /stores/me/renewal: { autoRenew, packageId?, periodMonths? } */

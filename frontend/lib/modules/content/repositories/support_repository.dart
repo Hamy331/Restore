@@ -109,7 +109,7 @@ class MockSupportRepository implements SupportRepository {
     _items = [
       SupportTicket(
         id: 'mock-1',
-        subject: 'Đã chuyển khoản nhưng chưa nhận xu',
+        subject: 'Đã thanh toán VNPAY nhưng chưa nhận xu',
         resolved: false,
         updatedAt: now.subtract(const Duration(hours: 1)),
         messages: [
@@ -117,7 +117,7 @@ class MockSupportRepository implements SupportRepository {
             id: 'm1',
             isAdmin: false,
             content:
-                'Mình nạp 100 xu lúc 9:40 sáng nay qua VietQR, ngân hàng đã '
+                'Mình nạp 100 xu lúc 9:40 sáng nay qua VNPAY, ngân hàng đã '
                 'trừ tiền nhưng ví vẫn chưa cộng.',
             createdAt: now.subtract(const Duration(hours: 2)),
           ),
@@ -125,8 +125,8 @@ class MockSupportRepository implements SupportRepository {
             id: 'm2',
             isAdmin: true,
             content:
-                'Chào bạn, RoundStore đã nhận yêu cầu. Bạn gửi giúp nội dung '
-                'chuyển khoản (mã nạp) để đội hỗ trợ đối chiếu nhé.',
+                'Chào bạn, RoundStore đã nhận yêu cầu. Bạn gửi giúp mã đơn nạp '
+                'và mã giao dịch VNPAY để đội hỗ trợ đối chiếu nhé.',
             createdAt: now.subtract(const Duration(hours: 1)),
           ),
         ],
@@ -220,10 +220,10 @@ class MockSupportRepository implements SupportRepository {
   @override
   Future<List<HelpArticle>> search(String query) async => const [
     HelpArticle(
-      title: 'Nạp xu qua VietQR',
+      title: 'Nạp xu qua VNPAY',
       content:
-          'Mở Ví xu, chọn số xu cần nạp rồi quét mã VietQR bằng ứng dụng '
-          'ngân hàng. Xu được cộng sau khi ngân hàng xác nhận.',
+          'Mở Ví xu, chọn gói nạp rồi thanh toán trên trang VNPAY bằng thẻ '
+          'ATM, thẻ quốc tế hoặc VNPAY-QR. Xu được cộng ngay khi VNPAY xác nhận.',
     ),
   ];
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dar
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/modules/credits/views/credit_topup/widgets/topup_pay_section.dart';
 import 'package:restore/modules/credits/views/credit_wallet/credit_wallet_view.dart';
+import 'package:restore/services/payment_return_links.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 import 'feeds_test.dart' show host;
@@ -59,7 +61,7 @@ void main() {
     'an order opened by id goes straight to payment; back closes it',
     () async {
       final repository = repo();
-      final order = await repository.createTopup('p20', CreditPayMethod.vietQr);
+      final order = await repository.createTopup('p20', CreditPayMethod.vnpay);
 
       final cubit = CreditTopupCubit(repository: repository);
       await cubit.resume(order.id);
@@ -73,7 +75,7 @@ void main() {
       await cubit.close();
 
       // Đơn đã xong thì mở thẳng kết quả
-      final paid = await repository.createTopup('p20', CreditPayMethod.vietQr);
+      final paid = await repository.createTopup('p20', CreditPayMethod.vnpay);
       await repository.simulate(paid.id, success: true);
       final again = CreditTopupCubit(repository: repository);
       await again.resume(paid.id);
@@ -92,7 +94,7 @@ void main() {
       ..next()
       ..toggleAgreed();
     await cubit.pay();
-    expect(cubit.state.order!.vietQr, isNotNull);
+    expect(cubit.state.order!.method, CreditPayMethod.vnpay);
     await cubit.cancel();
     expect(cubit.state.outcome, TopupOutcome.failed);
     expect((await repository.getWallet()).available, 125000);
@@ -114,7 +116,7 @@ void main() {
     },
   );
 
-  testWidgets('VietQR sandbox shows simulation as its only payment action', (
+  testWidgets('sandbox without VNPAY keys pays by simulation only', (
     tester,
   ) async {
     final cubit = CreditTopupCubit(repository: repo());
@@ -134,11 +136,15 @@ void main() {
       ),
     );
     final primaryAction = find.byType(AppPrimaryActionButton);
-    expect(cubit.state.order!.method, CreditPayMethod.vietQr);
+    expect(cubit.state.order!.method, CreditPayMethod.vnpay);
     expect(
-      find.text('Chế độ thử (sandbox): không trừ tiền thật.'),
+      find.text(
+        'Máy chủ chưa cấu hình VNPAY: dùng nút giả lập bên dưới để thử.',
+      ),
       findsOneWidget,
     );
+    // Không có link VNPAY thì không có nút mở trang VNPAY
+    expect(find.byKey(const ValueKey('topup-open-vnpay')), findsNothing);
     await tester.scrollUntilVisible(primaryAction, 160);
     expect(primaryAction, findsOneWidget);
     expect(
@@ -151,7 +157,7 @@ void main() {
   });
 
   test(
-    'an expired order stays on the QR step; renew makes a new order',
+    'an expired order stays on the waiting step; renew makes a new order',
     () async {
       final repository = _ExpiringRepository(ttl: const Duration(minutes: -1));
       final cubit = CreditTopupCubit(repository: repository);
@@ -162,7 +168,7 @@ void main() {
       await cubit.pay();
       final first = cubit.state.order!;
 
-      // Máy chủ báo hết hạn: ở lại màn QR (không sang kết quả thất bại)
+      // Máy chủ báo hết hạn: ở lại màn chờ (không sang kết quả thất bại)
       await cubit.checkNow();
       expect(cubit.state.step, TopupStep.pay);
       expect(cubit.state.order!.status, TopupStatus.expired);
@@ -177,7 +183,7 @@ void main() {
     },
   );
 
-  testWidgets('QR step counts down, warns in the last two minutes', (
+  testWidgets('waiting step counts down, warns in the last two minutes', (
     tester,
   ) async {
     final repository = _ExpiringRepository(ttl: const Duration(seconds: 90));
@@ -200,7 +206,7 @@ void main() {
     expect(
       find.descendant(
         of: countdown,
-        matching: find.textContaining(RegExp(r'^Mã hết hạn sau 01:[0-9]{2}$')),
+        matching: find.textContaining(RegExp(r'^Đơn hết hạn sau 01:[0-9]{2}$')),
       ),
       findsOneWidget,
     );
@@ -208,12 +214,12 @@ void main() {
       tester.widget<Container>(countdown).decoration,
       isA<BoxDecoration>().having((d) => d.color, 'color', AppColors.warningBg),
     );
-    expect(find.textContaining('Nếu chuyển muộn'), findsOneWidget);
+    expect(find.text('Đang chờ VNPAY xác nhận…'), findsOneWidget);
     expect(find.byKey(const ValueKey('topup-renew')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('expired QR is masked, has no cancel and offers a new code', (
+  testWidgets('expired order has no cancel and offers a new order', (
     tester,
   ) async {
     final repository = _ExpiringRepository(ttl: const Duration(minutes: -1));
@@ -232,18 +238,20 @@ void main() {
         BlocProvider.value(value: cubit, child: const TopupPaySection()),
       ),
     );
-    // Về 0: hỏi máy chủ ngay, đơn chuyển sang hết hạn mà vẫn ở màn QR
+    // Về 0: hỏi máy chủ ngay, đơn chuyển sang hết hạn mà vẫn ở màn chờ
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump(const Duration(milliseconds: 10));
     expect(cubit.state.order!.status, TopupStatus.expired);
-    expect(find.text('Mã đã hết hạn'), findsNWidgets(2));
+    expect(find.text('Đơn đã hết hạn'), findsOneWidget);
     expect(
-      find.text('Mã đã hết hạn, vui lòng không chuyển khoản theo mã này.'),
+      find.text(
+        'Đơn đã hết hạn. Nếu trang VNPAY còn mở, đừng thanh toán tiếp mà tạo đơn mới.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Huỷ đơn'), findsNothing);
     expect(find.text('Đã trả tiền'), findsNothing);
-    expect(find.byTooltip('Sao chép'), findsNothing);
+    expect(find.byKey(const ValueKey('topup-check-paid')), findsNothing);
 
     final renew = find.byKey(const ValueKey('topup-renew'));
     await tester.scrollUntilVisible(renew, 160);
@@ -253,12 +261,180 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
     expect(cubit.state.order!.status, TopupStatus.pending);
     expect(find.byKey(const ValueKey('topup-renew')), findsNothing);
-    expect(find.textContaining('Mã hết hạn sau 1'), findsOneWidget);
+    expect(find.textContaining('Đơn hết hạn sau 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
     // Đơn mới đang hỏi trạng thái: lùi bước để thôi hỏi và huỷ đơn chưa trả
     // ngay trong test (đồng hồ giả), không để hẹn giờ treo khi test kết thúc
     expect(cubit.back(), isTrue);
     await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  test(
+    'paying opens the VNPAY page; reopening and failures are handled',
+    () async {
+      final opened = <Uri>[];
+      var canOpen = true;
+      final cubit = CreditTopupCubit(
+        repository: _VnpayRepository(),
+        openUrl: (url) async {
+          opened.add(url);
+          return canOpen;
+        },
+      );
+      await cubit.load(preselectId: 'p20');
+      cubit
+        ..next()
+        ..toggleAgreed();
+      await cubit.pay();
+      expect(cubit.state.step, TopupStep.pay);
+      expect(opened, [Uri.parse(_VnpayRepository.url)]);
+      expect(cubit.state.errorCode, isNull);
+
+      canOpen = false;
+      await cubit.openPaymentPage();
+      expect(opened, hasLength(2));
+      expect(cubit.state.errorCode, 'PAYMENT_OPEN_FAILED');
+      await cubit.close();
+    },
+  );
+
+  test('a plan order opened with pay=1 opens VNPAY at once', () async {
+    final repository = _VnpayRepository();
+    final order = await repository.createTopup('p20', CreditPayMethod.vnpay);
+    final opened = <Uri>[];
+    final cubit = CreditTopupCubit(
+      repository: repository,
+      openUrl: (url) async {
+        opened.add(url);
+        return true;
+      },
+    );
+    await cubit.resume(order.id);
+    expect(opened, isEmpty, reason: 'VNPAY đưa về app: không mở lại trang');
+    await cubit.resume(order.id, openPayment: true);
+    expect(opened, hasLength(1));
+    expect(
+      CreditTopupView.location(orderId: order.id, openPayment: true),
+      '/credits/topup?order=${order.id}&pay=1',
+    );
+    await cubit.close();
+  });
+
+  testWidgets('waiting step offers reopen, check again and cancel', (
+    tester,
+  ) async {
+    final cubit = CreditTopupCubit(
+      repository: _VnpayRepository(),
+      openUrl: (_) async => true,
+    );
+    addTearDown(cubit.close);
+    await tester.runAsync(() async {
+      await cubit.load();
+      cubit
+        ..next()
+        ..toggleAgreed();
+      await cubit.pay();
+    });
+    await tester.pumpWidget(
+      host(
+        const Locale('vi'),
+        BlocProvider.value(value: cubit, child: const TopupPaySection()),
+      ),
+    );
+    expect(find.textContaining('Mã đơn RSMOCK'), findsOneWidget);
+    expect(
+      find.text('Chọn thẻ ATM, thẻ quốc tế hoặc VNPAY-QR'),
+      findsOneWidget,
+    );
+    // Không phải chế độ thử: không có nút giả lập
+    expect(find.text('Đã trả tiền'), findsNothing);
+    final reopen = find.byKey(const ValueKey('topup-open-vnpay'));
+    await tester.scrollUntilVisible(reopen, 160);
+    expect(
+      tester.widget<AppPrimaryActionButton>(reopen).label,
+      'Mở lại trang VNPAY',
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('topup-check-paid')),
+      160,
+    );
+    await tester.scrollUntilVisible(find.text('Huỷ đơn'), 160);
+    expect(tester.takeException(), isNull);
+    expect(cubit.back(), isTrue);
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  test('VNPAY order fields and failure reasons are read from the API', () {
+    final order = CreditTopupModel.fromJson({
+      'id': 'o1',
+      'code': 'RS7K2Q9M',
+      'status': 'FAILED',
+      'method': 'VNPAY',
+      'amountVnd': 50000,
+      'credits': 50000,
+      'expiresAt': '2026-12-09T15:03:05.000Z',
+      'providerResponseCode': '24',
+      'payment': {'sandbox': false, 'vnpay': null},
+    });
+    expect(order.method, CreditPayMethod.vnpay);
+    expect(order.responseCode, '24');
+    expect(order.paymentUrl, isNull);
+    final paid = CreditTopupModel.fromJson({
+      'id': 'o2',
+      'code': 'RS7K2Q9N',
+      'status': 'PAID',
+      'method': 'VNPAY',
+      'expiresAt': '2026-12-09T15:03:05.000Z',
+      'providerTxnId': 'VNPAY-14732658',
+      'providerBankCode': 'NCB',
+      'providerCardType': 'ATM',
+      'payment': {
+        'vnpay': {'paymentUrl': 'https://x'},
+      },
+    });
+    expect(paid.vnpayTransactionNo, '14732658');
+    expect(paid.paymentUrl, 'https://x');
+    expect(
+      CreditTopupModel.fromJson({
+        'id': 'o3',
+        'method': 'VNPAY',
+        'providerTxnId': 'SANDBOX-RS1',
+      }).vnpayTransactionNo,
+      isNull,
+    );
+  });
+
+  test('VNPAY return links open the topup result of the order', () {
+    expect(
+      paymentReturnLocation(
+        Uri.parse('roundstore://topup/result?orderId=abc&result=success'),
+      ),
+      '/credits/topup?order=abc',
+    );
+    expect(
+      paymentReturnLocation(Uri.parse('roundstore://topup/result')),
+      isNull,
+    );
+    expect(
+      paymentReturnLocation(
+        Uri.parse('https://roundstore.app/topup?orderId=a'),
+      ),
+      isNull,
+    );
+  });
+
+  test('VNPAY orders say whether the app or a browser opened them', () {
+    // Điện thoại nhận deep link; web, desktop quay về trang nạp xu của bản web
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final (platform, client) in [
+      (TargetPlatform.android, 'app'),
+      (TargetPlatform.iOS, 'app'),
+      (TargetPlatform.windows, 'web'),
+      (TargetPlatform.macOS, 'web'),
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(PaymentReturnLinks.client, client, reason: '$platform');
+    }
   });
 
   test('history filters by type', () async {
@@ -345,8 +521,8 @@ void main() {
       expect(
         find.text(
           locale.languageCode == 'vi'
-              ? 'Chuyển khoản VietQR'
-              : 'VietQR bank transfer',
+              ? 'Thanh toán qua VNPAY'
+              : 'Pay with VNPAY',
         ),
         findsOneWidget,
       );
@@ -355,16 +531,18 @@ void main() {
       await tester.tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(vi ? 'Thanh toán 100.000 đ' : 'Pay 100,000 đ'),
+        find.text(
+          vi ? 'Thanh toán 100.000 đ qua VNPAY' : 'Pay 100,000 đ with VNPAY',
+        ),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      // Đơn mẫu có sandbox = true (backend quyết định) nên hiện ghi chú chế độ thử
+      // Đơn mẫu có sandbox = true và chưa có link VNPAY: hiện ghi chú giả lập
       expect(
         find.text(
           vi
-              ? 'Chế độ thử (sandbox): không trừ tiền thật.'
-              : 'Test mode (sandbox): no real money is charged.',
+              ? 'Máy chủ chưa cấu hình VNPAY: dùng nút giả lập bên dưới để thử.'
+              : 'VNPAY is not configured on the server: use the simulate buttons below to test.',
         ),
         findsOneWidget,
       );
@@ -427,7 +605,38 @@ class _ExpiringRepository extends MockCreditRepository {
     expiresAt: _expiry[order.id] ?? order.expiresAt,
     paidAt: order.paidAt,
     sandbox: order.sandbox,
-    vietQr: order.vietQr,
+    paymentUrl: order.paymentUrl,
     planPackageId: order.planPackageId,
+  );
+}
+
+/// Kho giả trả đơn kèm link VNPAY như backend thật
+class _VnpayRepository extends MockCreditRepository {
+  _VnpayRepository() : super(latency: Duration.zero);
+
+  static const url =
+      'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_TxnRef=RSMOCK01';
+
+  @override
+  Future<CreditTopupModel> createTopup(
+    String packageId,
+    CreditPayMethod method,
+  ) async => _withUrl(await super.createTopup(packageId, method));
+
+  @override
+  Future<CreditTopupModel> getTopup(String id) async =>
+      _withUrl(await super.getTopup(id));
+
+  CreditTopupModel _withUrl(CreditTopupModel order) => CreditTopupModel(
+    id: order.id,
+    code: order.code,
+    status: order.status,
+    method: order.method,
+    amountVnd: order.amountVnd,
+    credits: order.credits,
+    bonusCredits: order.bonusCredits,
+    expiresAt: order.expiresAt,
+    paidAt: order.paidAt,
+    paymentUrl: order.status == TopupStatus.pending ? url : null,
   );
 }

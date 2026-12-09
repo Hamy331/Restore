@@ -2,33 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'enums/credit_enums.dart';
 
-/// Thông tin chuyển khoản VietQR của một đơn nạp
-class VietQrInfo extends Equatable {
-  final String accountNo;
-  final String accountName;
-
-  /// Nội dung chuyển khoản (= mã đơn), phải giữ nguyên để xu vào tự động
-  final String content;
-  final String imageUrl;
-
-  const VietQrInfo({
-    required this.accountNo,
-    required this.accountName,
-    required this.content,
-    required this.imageUrl,
-  });
-
-  factory VietQrInfo.fromJson(Map<String, dynamic> json) => VietQrInfo(
-    accountNo: '${json['accountNo'] ?? ''}',
-    accountName: '${json['accountName'] ?? ''}',
-    content: '${json['content'] ?? ''}',
-    imageUrl: '${json['imageUrl'] ?? ''}',
-  );
-
-  @override
-  List<Object?> get props => [accountNo, accountName, content, imageUrl];
-}
-
 /// Đơn nạp xu (bảng CreditTopupOrder) kèm cách trả do backend trả về
 class CreditTopupModel extends Equatable {
   final String id;
@@ -46,9 +19,20 @@ class CreditTopupModel extends Equatable {
   /// Đang ở chế độ thử: được giả lập kết quả trả tiền
   final bool sandbox;
 
-  final VietQrInfo? vietQr;
+  /// Trang thanh toán VNPAY của đơn (có khi đơn còn chờ trả)
+  final String? paymentUrl;
 
-  /// Đơn trả gói Business bằng QR (không phải nạp xu): gói kích hoạt khi tiền về
+  /// Mã giao dịch thanh toán, VD VNPAY-14732658 (có khi đã trả)
+  final String? providerTxnId;
+
+  /// Ngân hàng / loại thẻ VNPAY báo về, VD NCB / ATM
+  final String? bankCode;
+  final String? cardType;
+
+  /// vnp_ResponseCode VNPAY báo về: 00 thành công, còn lại là lý do thất bại
+  final String? responseCode;
+
+  /// Đơn trả gói Business qua VNPAY (không phải nạp xu): gói kích hoạt khi tiền về
   final String? planPackageId;
 
   const CreditTopupModel({
@@ -62,9 +46,19 @@ class CreditTopupModel extends Equatable {
     required this.expiresAt,
     this.paidAt,
     this.sandbox = false,
-    this.vietQr,
+    this.paymentUrl,
+    this.providerTxnId,
+    this.bankCode,
+    this.cardType,
+    this.responseCode,
     this.planPackageId,
   });
+
+  /// Mã giao dịch VNPAY (bỏ tiền tố VNPAY-), null khi chưa trả hoặc trả giả lập
+  String? get vnpayTransactionNo {
+    final id = providerTxnId;
+    return id != null && id.startsWith('VNPAY-') ? id.substring(6) : null;
+  }
 
   /// Đơn này trả cho một gói Business
   bool get isPlanPayment => planPackageId != null;
@@ -74,7 +68,9 @@ class CreditTopupModel extends Equatable {
   factory CreditTopupModel.fromJson(Map<String, dynamic> json) {
     final payment = json['payment'];
     final pay = payment is Map ? Map<String, dynamic>.from(payment) : const {};
-    final vietQr = pay['vietQr'];
+    final vnpay = pay['vnpay'];
+    String? text(Object? value) =>
+        value is String && value.isNotEmpty ? value : null;
     return CreditTopupModel(
       id: '${json['id']}',
       code: '${json['code'] ?? ''}',
@@ -88,9 +84,11 @@ class CreditTopupModel extends Equatable {
           DateTime.now(),
       paidAt: DateTime.tryParse('${json['paidAt']}')?.toLocal(),
       sandbox: pay['sandbox'] == true,
-      vietQr: vietQr is Map
-          ? VietQrInfo.fromJson(Map<String, dynamic>.from(vietQr))
-          : null,
+      paymentUrl: vnpay is Map ? text(vnpay['paymentUrl']) : null,
+      providerTxnId: text(json['providerTxnId']),
+      bankCode: text(json['providerBankCode']),
+      cardType: text(json['providerCardType']),
+      responseCode: text(json['providerResponseCode']),
       planPackageId: json['planPackageId'] as String?,
     );
   }
@@ -107,10 +105,23 @@ class CreditTopupModel extends Equatable {
         expiresAt: expiresAt,
         paidAt: paidAt ?? this.paidAt,
         sandbox: sandbox,
-        vietQr: vietQr,
+        paymentUrl: paymentUrl,
+        providerTxnId: providerTxnId,
+        bankCode: bankCode,
+        cardType: cardType,
+        responseCode: responseCode,
         planPackageId: planPackageId,
       );
 
   @override
-  List<Object?> get props => [id, code, status, method, amountVnd, paidAt];
+  List<Object?> get props => [
+    id,
+    code,
+    status,
+    method,
+    amountVnd,
+    paidAt,
+    paymentUrl,
+    responseCode,
+  ];
 }

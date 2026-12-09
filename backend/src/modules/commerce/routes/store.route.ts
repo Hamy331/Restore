@@ -51,14 +51,14 @@ storeRouter.get('/quote', purchase, validate({ query: quoteQuery }), storeContro
 storeRouter.post('/subscribe', purchase, validate({ body: subscribeBody }), storeController.subscribe);
 
 /**
- * Trả gói Business bằng VietQR thay vì xu trong ví: tạo đơn nạp đúng số xu cần trả (1 xu = 1 đ, hết hạn sau 15 phút).
- * App hiện mã QR và hỏi GET /credits/topups/:id như nạp xu; SePay xác nhận thì xu được cộng rồi gói kích hoạt ngay.
+ * Trả gói Business qua VNPAY thay vì xu trong ví: tạo đơn nạp đúng số xu cần trả (1 xu = 1 đ, hết hạn sau 15 phút).
+ * App mở payment.vnpay.paymentUrl và hỏi GET /credits/topups/:id như nạp xu; VNPAY xác nhận thì xu được cộng rồi gói kích hoạt ngay.
  *
  * Body: như /subscribe (packageId, periodMonths?, autoRenew?)
- * Trả về: đơn nạp { id, code, amountVnd, credits, status, expiresAt, planPackageId, planPeriodMonths, payment: { vietQr } }
- * Lỗi: 409 PLAN_NOTHING_TO_PAY, 409 TOPUP_TOO_MANY_PENDING, 409 STORE_DOWNGRADE_NOT_ALLOWED
+ * Trả về: đơn nạp { id, code, amountVnd, credits, status, expiresAt, planPackageId, planPeriodMonths, payment: { vnpay } }
+ * Lỗi: 409 PLAN_NOTHING_TO_PAY, 409 TOPUP_TOO_MANY_PENDING, 409 STORE_DOWNGRADE_NOT_ALLOWED, 503 PAYMENT_UNAVAILABLE
  */
-storeRouter.post('/subscribe/qr', purchase, validate({ body: subscribeBody }), storeController.subscribeQr);
+storeRouter.post('/subscribe/vnpay', purchase, validate({ body: subscribeBody }), storeController.subscribeVnpay);
 
 /**
  * Kỳ sau của gói đang dùng, có hiệu lực ngày hết hạn (job tự gia hạn trừ xu lúc đó)

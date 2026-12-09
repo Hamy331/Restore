@@ -1270,11 +1270,47 @@
     }
   },
   "creditPayMethodTitle": "Payment method",
+  "creditMethodVnpay": "VNPAY",
+  "creditMethodVnpayDesc": "Domestic ATM card, Visa/Master/JCB card or VNPAY-QR. Credits arrive as soon as VNPAY confirms.",
+  "creditPayVnpayTitle": "Pay with VNPAY",
+  "creditPayVnpayMethod": "Pay with VNPAY",
+  "creditOrderCountdown": "Order expires in {time}",
+  "@creditOrderCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "creditOrderExpired": "Order expired",
+  "creditOrderExpiredNote": "This order has expired. If the VNPAY page is still open, do not pay there; create a new order instead.",
+  "creditOrderRenew": "Create a new order",
+  "creditVnpayWaiting": "Waiting for VNPAY to confirm…",
+  "creditVnpayWaitingBody": "The VNPAY page is open in your browser. After paying, VNPAY brings you back to the app. If you come back yourself, this page still updates.",
+  "creditVnpayStep1": "Choose ATM card, international card or VNPAY-QR",
+  "creditVnpayStep2": "Enter card details and the OTP",
+  "creditVnpayStep3": "Wait to return to RoundStore",
+  "creditVnpayReopen": "Reopen VNPAY page",
+  "creditVnpayCheckPaid": "I have paid · Check again",
+  "creditVnpayOpenFailed": "Could not open the VNPAY page. Please try again.",
+  "creditVnpayNoLink": "VNPAY is not configured on the server: use the simulate buttons below to test.",
+  "creditVnpayTxnNo": "VNPAY transaction no.",
+  "creditPaidAt": "Time",
+  "creditFailReason": "Reason",
+  "creditReasonCancelled": "You cancelled the payment on the VNPAY page.",
+  "creditReasonBalance": "Insufficient account balance.",
+  "creditReasonOtp": "Wrong OTP or card details.",
+  "creditReasonLocked": "The card or account is locked.",
+  "creditReasonNotRegistered": "The card is not registered for Internet Banking.",
+  "creditReasonTimeout": "Payment timed out.",
+  "creditReasonLimit": "Daily transaction limit exceeded.",
+  "creditReasonMaintenance": "The bank is under maintenance.",
+  "creditReasonExpired": "The order was not paid within 15 minutes.",
+  "creditReasonOther": "The transaction was not successful.",
   "creditMethodVietqr": "VietQR bank transfer",
-  "creditMethodVietqrDesc": "Scan with any banking app. Points arrive when the money does.",
-  "creditSandboxNote": "Test mode (sandbox): no real money is charged.",
+  "creditSandboxNote": "Test mode (sandbox): no real money is charged. Use the NCB test card provided by VNPAY.",
   "creditAgree": "I agree that points can't be exchanged back for cash, unless a payment fails or is charged twice.",
-  "creditPayAction": "Pay {price}",
+  "creditPayAction": "Pay {price} with VNPAY",
   "@creditPayAction": {
     "placeholders": {
       "price": {
@@ -1282,31 +1318,10 @@
       }
     }
   },
-  "creditPayBankTitle": "VietQR bank transfer",
   "creditOrderCode": "Order code",
   "creditSimulateTitle": "Simulate the payment result (test mode only)",
   "creditSimulateSuccess": "Paid",
   "creditSimulateFail": "Failed",
-  "creditScanQr": "Scan with any banking app",
-  "creditAccountNo": "Account number",
-  "creditAccountName": "Account name",
-  "creditTransferContent": "Transfer note",
-  "creditQrCountdown": "Code expires in {time}",
-  "@creditQrCountdown": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "creditQrExpired": "Code expired",
-  "creditQrExpiredNote": "This code has expired. Please don't transfer using it.",
-  "creditQrRenew": "Get a new code",
-  "creditQrReminder": "Transfer the exact amount with this note before the timer runs out. A late transfer is added to your wallet as points.",
-  "creditWaitingTransfer": "Waiting for your transfer. Keep the transfer note as is so the points arrive automatically.",
-  "creditVietQrUnavailable": "The receiving bank account isn't set up on the server yet.",
-  "creditCopied": "Copied",
-  "creditCopy": "Copy",
   "creditCancelOrder": "Cancel order",
   "creditResultTitle": "Result",
   "creditSuccessTitle": "Purchase complete",
@@ -1322,7 +1337,7 @@
   "creditPendingTitle": "Waiting for confirmation",
   "creditPendingBody": "Your points will arrive as soon as the payment is confirmed. You can leave this page.",
   "creditFailTitle": "Purchase not completed",
-  "creditFailBody": "The payment was cancelled or expired. You haven't been charged.",
+  "creditFailBody": "The transaction was not completed. You have not been charged.",
   "creditCheckAgain": "Check again",
   "creditTryAgain": "Try again",
   "creditDone": "Done",
@@ -3493,7 +3508,7 @@
   "legalDataRequest": "Send a data request",
   "footerTagline": "Buy, sell and swap pre-loved items with people near you.",
   "footerSendRequest": "Send a support request",
-  "footerPaymentNote": "Top up points via VietQR to use RoundStore services.",
+  "footerPaymentNote": "Top up points via VNPAY (ATM card, international card, VNPAY-QR) to use RoundStore services.",
   "partnerStepOf": "Step {step}/{total}",
   "@partnerStepOf": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
   "partnerBecomeTitle": "Become a RoundStore Partner",
@@ -3795,18 +3810,18 @@
   "accContinueDraft": "Continue editing",
   "plansPayMethod": "Payment method",
   "plansPayWithCredits": "Points in wallet",
-  "plansPayWithQr": "Bank transfer (QR)",
-  "plansPayWithQrHint": "Scan with your banking app; the plan activates as soon as the payment arrives.",
-  "plansPayQrAction": "Pay {amount}",
-  "@plansPayQrAction": {
+  "plansPayWithVnpay": "Pay with VNPAY",
+  "plansPayWithVnpayHint": "ATM card, international card or VNPAY-QR. The plan activates as soon as VNPAY confirms.",
+  "plansPayVnpayAction": "Pay {amount} with VNPAY",
+  "@plansPayVnpayAction": {
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "plansQrSuccessTitle": "Plan activated",
-  "plansQrSuccessBody": "Payment received, your plan is now active.",
+  "plansVnpaySuccessTitle": "Plan activated",
+  "plansVnpaySuccessBody": "VNPAY confirmed the payment, your plan is active.",
   "accMarkedSold": "Moved to the Sold tab",
   "accMarkSoldFailed": "Couldn't mark it as sold, please try again",
   "accDeleteListing": "Delete",

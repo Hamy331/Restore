@@ -27,9 +27,11 @@ class TopupResultSection extends StatelessWidget {
         AppColors.success,
         AppColors.successBg,
         order.isPlanPayment
-            ? l10n.plansQrSuccessTitle
+            ? l10n.plansVnpaySuccessTitle
             : l10n.creditSuccessTitle,
-        order.isPlanPayment ? l10n.plansQrSuccessBody : l10n.creditSuccessBody,
+        order.isPlanPayment
+            ? l10n.plansVnpaySuccessBody
+            : l10n.creditSuccessBody,
       ),
       TopupOutcome.pending => (
         AppIcons.clock,
@@ -110,8 +112,29 @@ class TopupResultSection extends StatelessWidget {
               const Divider(height: 1, color: AppColors.border),
               _Row(
                 label: l10n.creditPayMethodTitle,
-                value: CreditFormat.methodName(l10n, order.method),
+                value: CreditFormat.methodDetail(l10n, order),
               ),
+              if (order.vnpayTransactionNo != null) ...[
+                const Divider(height: 1, color: AppColors.border),
+                _Row(
+                  label: l10n.creditVnpayTxnNo,
+                  value: order.vnpayTransactionNo!,
+                ),
+              ],
+              if (order.paidAt != null) ...[
+                const Divider(height: 1, color: AppColors.border),
+                _Row(
+                  label: l10n.creditPaidAt,
+                  value: CreditFormat.dateTime(context, order.paidAt!),
+                ),
+              ],
+              if (state.outcome == TopupOutcome.failed) ...[
+                const Divider(height: 1, color: AppColors.border),
+                _Row(
+                  label: l10n.creditFailReason,
+                  value: CreditFormat.failReason(l10n, order),
+                ),
+              ],
             ],
           ),
         ),
@@ -131,22 +154,26 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
           Text(
-            value,
+            label,
             style: const TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 16),
+          // Lý do thất bại có thể dài: xuống dòng, canh phải
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],

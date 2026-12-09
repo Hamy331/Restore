@@ -2,20 +2,21 @@ import { CreditPayMethod } from '@prisma/client';
 import { z } from 'zod';
 import { AppError } from '../../common/errors/app-error.js';
 import { HISTORY_FILTERS } from './credit.type.js';
+import { paymentClient } from './credit.vnpay.js';
 
-/** Đơn nạp mới chỉ nhận chuyển khoản VietQR. */
-export const TOPUP_METHODS: readonly CreditPayMethod[] = [CreditPayMethod.VIETQR];
+/** Đơn nạp mới chỉ trả qua VNPAY (VIETQR chỉ còn trong đơn cũ). */
+export const TOPUP_METHODS: readonly CreditPayMethod[] = [CreditPayMethod.VNPAY];
 
-/** Body POST /credits/topups: { packageId, method: VIETQR } */
+/** Body POST /credits/topups: { packageId, method: VNPAY, client?: app | web } */
 export const topupBody = z.unknown().transform((body) => {
-  const { packageId, method } = (body ?? {}) as Record<string, unknown>;
+  const { packageId, method, client } = (body ?? {}) as Record<string, unknown>;
   if (typeof packageId !== 'string' || !packageId || packageId.length > 100) {
     throw new AppError(400, 'INVALID_TOPUP', 'Gói nạp không hợp lệ.', 'packageId');
   }
   if (!TOPUP_METHODS.includes(method as CreditPayMethod)) {
     throw new AppError(400, 'INVALID_TOPUP', 'Cách thanh toán không hợp lệ.', 'method');
   }
-  return { packageId, method: method as CreditPayMethod };
+  return { packageId, method: method as CreditPayMethod, client: paymentClient(client) };
 });
 export type TopupInput = z.output<typeof topupBody>;
 

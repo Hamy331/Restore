@@ -1,4 +1,4 @@
-import { CreditBucket, CreditPayMethod, CreditTxnType, Prisma, SepayEventStatus, TopupStatus } from '@prisma/client';
+import { CreditBucket, CreditPayMethod, CreditTxnType, Prisma, TopupStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { emit } from '../../../common/events/domain-events.js';
 import { prisma } from '../../../lib/prisma.js';
@@ -7,10 +7,9 @@ import * as repo from '../repositories/credit.repository.js';
 import type { HistoryQuery, TopupInput } from '../credit.validator.js';
 import {
   BONUS_REMINDER_DAYS, BONUS_TTL_MS, DAY_MS, HISTORY_FILTERS, MAX_PENDING_TOPUPS, PAID_TTL_MS, TOPUP_TTL_MS,
-  sandboxEnabled, summarizeWallet, topupCode, transferContent, vietQrAccount, vietQrImageUrl,
+  sandboxEnabled, summarizeWallet, topupCode,
 } from '../credit.type.js';
-import * as sepay from '../credit.sepay.js';
-import * as sepayApi from '../credit.sepay-api.js';
+import * as vnpay from '../credit.vnpay.js';
 
 /**
  * Xu ReStore (tên trong code: credit). Số dư luôn tính từ sổ cái CreditTransaction,
@@ -66,22 +65,13 @@ export async function listTransactions(userId: string, { page, limit, type }: Hi
 
 type Order = NonNullable<Awaited<ReturnType<typeof repo.findOrder>>>;
 
-/** Đơn nạp kèm cách trả: VietQR (ảnh mã + tài khoản); sandbox = được giả lập kết quả */
-function withPayment(order: Order) {
-  const account = order.method === CreditPayMethod.VIETQR ? vietQrAccount() : null;
-  return {
-    ...order,
-    payment: {
-      sandbox: sandboxEnabled(),
-      vietQr: account && {
-        bankBin: account.bankBin,
-        accountNo: account.accountNo,
-        accountName: account.accountName,
-        content: transferContent(account, order.code),
-        imageUrl: vietQrImageUrl(account, order.amountVnd, transferContent(account, order.code)),
-      },
-    },
-  };
+/**
+ * Đơn nạp kèm cách trả: vnpay.paymentUrl = trang thanh toán VNPAY (chỉ khi đơn còn chờ trả);
+ * sandbox = được giả lập kết quả.
+ */
+function withPayment({ paymentUrl, ...order }: Order) {
+  const payable = order.method === CreditPayMethod.VNPAY && order.status === TopupStatus.PENDING && !!paymentUrl;
+  return { ...order, payment: { sandbox: sandboxEnabled(), vnpay: payable ? { paymentUrl } : null } };
 }
 
 async function inTransaction<T>(work: (tx: repo.Db) => Promise<T>) {
@@ -90,9 +80,9 @@ async function inTransaction<T>(work: (tx: repo.Db) => Promise<T>) {
   return result.value;
 }
 
-/** Tạo đơn nạp PENDING (15 phút). Tối đa 3 đơn đang chờ. */
-export async function createTopup(userId: string, { packageId, method }: TopupInput) {
-  return createPendingOrder(userId, async (tx) => {
+/** Tạo đơn nạp PENDING (15 phút) kèm link thanh toán VNPAY. Tối đa 3 đơn đang chờ. ip = IP người mua (VNPAY bắt buộc) */
+export async function createTopup(userId: string, { packageId, method, client }: TopupInput, ip?: string) {
+  return createPendingOrder(userId, { ip, client, orderInfo: 'Nap xu RoundStore' }, async (tx) => {
     const pack = await repo.findActivePackage(tx, packageId);
     if (!pack) throw new AppError(404, 'CREDIT_PACKAGE_NOT_FOUND', 'Gói nạp không tồn tại hoặc đã ngừng bán.');
     return { packageId: pack.id, method, amountVnd: pack.priceVnd, credits: pack.credits, bonusCredits: pack.bonusCredits };
@@ -102,19 +92,23 @@ export async function createTopup(userId: string, { packageId, method }: TopupIn
 export type PlanPurchase = { packageId: string; periodMonths: number; autoRenew: boolean };
 
 /**
- * Đơn VietQR trả một gói Business: số tiền đúng bằng số xu cần trả (1 xu = 1 đ). SePay xác nhận thì
+ * Đơn VNPAY trả một gói Business: số tiền đúng bằng số xu cần trả (1 xu = 1 đ). VNPAY xác nhận thì
  * cộng xu như nạp thường, rồi sự kiện credit.topupPaid (kèm plan) để gói được kích hoạt bằng chính số xu đó.
  */
-export async function createPlanTopup(userId: string, { credits, plan }: { credits: number; plan: PlanPurchase }) {
-  return createPendingOrder(userId, async () => ({
-    method: CreditPayMethod.VIETQR, amountVnd: credits, credits, bonusCredits: 0,
+export async function createPlanTopup(userId: string,
+  { credits, plan, client }: { credits: number; plan: PlanPurchase; client?: vnpay.PaymentClient }, ip?: string) {
+  return createPendingOrder(userId, { ip, client, orderInfo: 'Thanh toan goi RoundStore' }, async () => ({
+    method: CreditPayMethod.VNPAY, amountVnd: credits, credits, bonusCredits: 0,
     planPackageId: plan.packageId, planPeriodMonths: plan.periodMonths, planAutoRenew: plan.autoRenew,
   }));
 }
 
-type OrderFields = Omit<Prisma.CreditTopupOrderUncheckedCreateInput, 'code' | 'userId' | 'expiresAt'>;
+type OrderFields = Omit<Prisma.CreditTopupOrderUncheckedCreateInput, 'code' | 'userId' | 'expiresAt' | 'paymentUrl'>;
 
-async function createPendingOrder(userId: string, fields: (tx: repo.Db) => Promise<OrderFields>) {
+async function createPendingOrder(userId: string, payment: { ip?: string; client?: vnpay.PaymentClient; orderInfo: string }, fields: (tx: repo.Db) => Promise<OrderFields>) {
+  const config = vnpay.vnpayConfig();
+  // Không có VNPAY thì chỉ tạo đơn khi được giả lập kết quả (sandbox), không thì đơn không bao giờ trả được
+  if (!config && !sandboxEnabled()) throw new AppError(503, 'PAYMENT_UNAVAILABLE', 'Cổng thanh toán đang tạm ngưng, vui lòng thử lại sau.');
   const now = new Date();
   const create = () => inTransaction(async (tx) => {
     const data = await fields(tx);
@@ -122,7 +116,13 @@ async function createPendingOrder(userId: string, fields: (tx: repo.Db) => Promi
     if (await repo.countPending(tx, userId) >= MAX_PENDING_TOPUPS) {
       throw new AppError(409, 'TOPUP_TOO_MANY_PENDING', 'Bạn đang có quá nhiều đơn nạp chưa thanh toán.');
     }
-    return repo.createOrder(tx, { ...data, code: topupCode(), userId, expiresAt: new Date(now.getTime() + TOPUP_TTL_MS) });
+    const code = topupCode();
+    const expiresAt = new Date(now.getTime() + TOPUP_TTL_MS);
+    const paymentUrl = config && vnpay.buildPaymentUrl(config, {
+      txnRef: code, amountVnd: data.amountVnd, orderInfo: `${payment.orderInfo} ${code}`,
+      ipAddr: vnpay.clientIp(payment.ip), createdAt: now, expiresAt, client: payment.client,
+    });
+    return repo.createOrder(tx, { ...data, code, userId, expiresAt, paymentUrl });
   });
   // Mã đơn trùng (rất hiếm, ràng buộc UNIQUE chặn lại): tạo lại với mã mới
   let order: Order | undefined;
@@ -144,7 +144,7 @@ async function ownOrder(tx: repo.Db, userId: string, id: string) {
   return order;
 }
 
-/** Trạng thái đơn để app kiểm tra chuyển khoản; đơn quá hạn chuyển EXPIRED */
+/** Trạng thái đơn để app kiểm tra kết quả thanh toán; đơn quá hạn chuyển EXPIRED */
 export async function getTopup(userId: string, id: string) {
   // App hỏi mỗi 5 giây: chỉ đọc thường, không mở transaction SERIALIZABLE (pool Supabase
   // ít kết nối, mạng chậm thì transaction hết giờ và app chờ mãi). Đổi trạng thái vẫn an toàn
@@ -156,11 +156,12 @@ export async function getTopup(userId: string, id: string) {
 }
 
 /**
- * Đóng đơn còn chờ trả khi giả lập thất bại (FAILED) hoặc khi quá hạn (EXPIRED), rồi báo người nạp.
- * Đơn đã được xử lý trước đó thì không làm gì; trả về true nếu đã đóng.
+ * Đóng đơn còn chờ trả khi VNPAY báo thất bại / giả lập thất bại (FAILED) hoặc khi quá hạn (EXPIRED), rồi báo người nạp.
+ * responseCode = mã lỗi VNPAY (vnp_ResponseCode) để app hiện lý do. Đơn đã được xử lý trước đó thì không làm gì;
+ * trả về true nếu đã đóng.
  */
-async function closePending(order: { id: string; userId: string; code: string }, status: 'FAILED' | 'EXPIRED') {
-  if (!await repo.decidePending(prisma, order.id, { status })) return false;
+async function closePending(order: { id: string; userId: string; code: string }, status: 'FAILED' | 'EXPIRED', responseCode?: string) {
+  if (!await repo.decidePending(prisma, order.id, { status, ...(responseCode ? { providerResponseCode: responseCode } : {}) })) return false;
   await emit('credit.topupFailed', { userId: order.userId, orderId: order.id, code: order.code, status });
   return true;
 }
@@ -258,12 +259,15 @@ export async function cancelTopup(userId: string, id: string) {
   });
 }
 
+export type PaymentDetails = { bankCode?: string | null; cardType?: string | null; responseCode?: string | null };
+
 /**
  * Đổi đơn sang PAID và cộng xu (nạp + tặng) trong cùng transaction.
  * Gọi lại với cùng đơn hoặc cùng mã giao dịch vẫn chỉ cộng một lần.
- * Chỉ gọi từ luồng xác nhận SePay hoặc khi giả lập trong sandbox.
+ * Chỉ gọi từ IPN của VNPAY hoặc khi giả lập trong sandbox.
  */
-export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { providerTxnId: string; amountVnd: number }) {
+export async function markPaid(orderId: string,
+  { providerTxnId, amountVnd, details = {} }: { providerTxnId: string; amountVnd: number; details?: PaymentDetails }) {
   const now = new Date();
   let result: { order: Order; credited: boolean };
   try {
@@ -272,7 +276,10 @@ export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { 
       if (!order) throw new AppError(404, 'TOPUP_NOT_FOUND', 'Không tìm thấy đơn nạp.');
       if (order.status === TopupStatus.PAID) return { order, credited: false };
       if (order.amountVnd !== amountVnd) throw new AppError(409, 'TOPUP_AMOUNT_MISMATCH', 'Số tiền không khớp đơn nạp.');
-      if (!await repo.markOrderPaid(tx, orderId, { providerTxnId, paidAt: now })) {
+      if (!await repo.markOrderPaid(tx, orderId, {
+        providerTxnId, paidAt: now,
+        providerBankCode: details.bankCode ?? null, providerCardType: details.cardType ?? null, providerResponseCode: details.responseCode ?? null,
+      })) {
         throw new AppError(409, 'TOPUP_NOT_PENDING', 'Đơn không còn chờ thanh toán.');
       }
       const base = { userId: order.userId, topupOrderId: order.id };
@@ -303,180 +310,61 @@ export async function markPaid(orderId: string, { providerTxnId, amountVnd }: { 
 }
 
 /**
- * Webhook SePay khi tài khoản nhận VietQR có tiền vào. Mỗi giao dịch (id của SePay) được ghi vào
- * SepayWebhookEvent trước khi xử lý, kèm payload gốc để đối soát.
- *
- * Webhook bật "Dùng để xác thực thanh toán": success là kết quả thanh toán, không phải "đã nhận".
- *  - 200 { success: true }  : giao dịch này đã trả đơn nạp (cộng xu).
- *  - 200 { success: false } : tiền vào nhưng không trả đơn nào (thiếu mã, sai số tiền, sai tài khoản,
- *                             đơn đã được trả bằng giao dịch khác...). Lưu UNMATCHED / DUPLICATE để người xem và hoàn tiền.
- *  - 500                     : lỗi tạm (DB...), SePay gửi lại; giao dịch giữ RECEIVED và được xử lý tiếp lần sau.
- *  - Cùng id gửi lại         : trả đúng kết quả đã chốt lần đầu.
- * Đơn đã hết hạn / bị huỷ mà tiền vẫn tới đúng số thì vẫn cộng xu (xu là hàng số, không lo hết hàng).
+ * IPN của VNPAY (server VNPAY gọi server mình, GET kèm tham số vnp_*): kết quả thanh toán của một đơn.
+ * Trả về đúng mã VNPAY chờ đợi; VNPAY gọi lại nếu không nhận được 00 / 02:
+ *  - 97 sai chữ ký · 01 không có đơn · 04 sai số tiền · 02 đơn đã xử lý xong · 99 lỗi tạm (VNPAY gửi lại)
+ *  - 00 đã ghi nhận: thành công thì cộng xu (markPaid), thất bại / huỷ thì đóng đơn FAILED kèm mã lỗi.
+ * Đơn đã hết hạn / bị huỷ trong app mà tiền vẫn trừ thành công thì vẫn cộng xu (tiền đã nhận).
  */
-export type SepayRequest = { authorization: unknown; signature: unknown; timestamp: unknown; rawBody: Buffer | undefined; body: unknown };
-
-type SepayDecision = { status: SepayEventStatus; success: boolean; reason?: string; topupOrderId?: string | null };
-
-/** Quyết định một giao dịch SePay trả đơn nạp nào. Chạy lại nhiều lần cho cùng giao dịch vẫn ra cùng kết quả. */
-async function decideSepayTransfer(transfer: sepay.SepayTransfer): Promise<SepayDecision> {
-  const unmatched = (reason: string, topupOrderId: string | null = null): SepayDecision =>
-    ({ status: SepayEventStatus.UNMATCHED, success: false, reason, topupOrderId });
-  if (transfer.transferType !== 'in') return { status: SepayEventStatus.IGNORED, success: false, reason: 'not incoming' };
-  if (!sepay.isExpectedAccount(transfer.accountNumber, vietQrAccount()?.accountNo)) return unmatched('wrong receiving account');
-  const code = sepay.extractTopupCode(transfer);
-  if (!code) return unmatched('no topup code');
-  const order = await repo.findOrderByCode(prisma, code);
-  if (!order || order.method !== CreditPayMethod.VIETQR) return unmatched('order not found');
-  if (transfer.amount !== order.amountVnd) return unmatched('amount mismatch', order.id);
-
-  const providerTxnId = `SEPAY-${transfer.id}`;
+export async function vnpayIpn(query: unknown): Promise<vnpay.IpnResponse> {
+  const config = vnpay.vnpayConfig();
+  if (!config) return vnpay.IPN.unknown;
+  const params = vnpay.vnpParams(query);
+  if (!vnpay.verifySecureHash(params, config.hashSecret)) {
+    console.warn('[credits] VNPAY IPN signature mismatch', params.vnp_TxnRef ?? '');
+    return vnpay.IPN.invalidSignature;
+  }
+  const result = vnpay.parseResult(params);
+  if (!result) return vnpay.IPN.notFound;
   try {
-    const { order: paid, credited } = await markPaid(order.id, { providerTxnId, amountVnd: transfer.amount });
-    const paidBy = { status: SepayEventStatus.PAID, success: true, topupOrderId: order.id } as const;
-    // Đã cộng bởi chính giao dịch này (VD lần trước lỗi giữa chừng) vẫn là thành công
-    if (credited || paid.providerTxnId === providerTxnId) return paidBy;
-    // Cùng lần chuyển tiền đã được nguồn kia cộng (webhook ↔ job đối soát): vẫn là thành công, không cộng thêm
-    const payers = await repo.findPayingEvents(order.id);
-    if (payers.some((event) => event.id !== transfer.id && sepay.isSameTransfer(event, transfer))) return paidBy;
-    return { status: SepayEventStatus.DUPLICATE, success: false, reason: 'order already paid by another transfer', topupOrderId: order.id };
-  } catch (error) {
-    if (error instanceof AppError && error.code === 'TOPUP_NOT_PENDING') return unmatched('order can no longer be paid', order.id);
-    if (error instanceof AppError && error.code === 'TOPUP_ALREADY_PROCESSED') {
-      return { status: SepayEventStatus.DUPLICATE, success: false, reason: 'transaction already used', topupOrderId: order.id };
+    const order = await repo.findOrderByCode(prisma, result.txnRef);
+    if (!order || order.method !== CreditPayMethod.VNPAY) return vnpay.IPN.notFound;
+    if (order.amountVnd !== result.amountVnd) return vnpay.IPN.invalidAmount;
+    if (order.status === TopupStatus.PAID) return vnpay.IPN.alreadyConfirmed;
+    if (result.success) {
+      await markPaid(order.id, {
+        providerTxnId: `VNPAY-${result.transactionNo ?? result.txnRef}`, amountVnd: result.amountVnd,
+        details: { bankCode: result.bankCode, cardType: result.cardType, responseCode: result.responseCode },
+      });
+      console.info('[credits] VNPAY paid', order.code, result.transactionNo ?? '');
+      return vnpay.IPN.ok;
     }
-    throw error;
+    if (order.status !== TopupStatus.PENDING) return vnpay.IPN.alreadyConfirmed;
+    await closePending(order, TopupStatus.FAILED, result.responseCode);
+    console.info('[credits] VNPAY failed', order.code, result.responseCode);
+    return vnpay.IPN.ok;
+  } catch (error) {
+    if (error instanceof AppError && (error.code === 'TOPUP_ALREADY_PROCESSED' || error.code === 'TOPUP_NOT_PENDING')) {
+      return vnpay.IPN.alreadyConfirmed;
+    }
+    console.error('[credits] VNPAY IPN failed', result.txnRef, error instanceof Error ? error.message : error);
+    return vnpay.IPN.unknown;
   }
 }
 
-export async function sepayWebhook({ authorization, signature, timestamp, rawBody, body }: SepayRequest) {
-  // Có Secret Key thì kiểm chữ ký HMAC (khuyến nghị, chạy được qua SePay CLI), không thì kiểm API Key
-  const secret = sepay.sepayWebhookSecret();
-  const key = sepay.sepayWebhookKey();
-  if (!secret && !key) return { status: 503, body: { success: false, message: 'not configured' } };
-  const authorized = secret
-    ? sepay.verifySignature({ signature, timestamp, rawBody, secret })
-    : sepay.verifyApiKey(authorization, key!);
-  if (!authorized) {
-    // Không ghi key ra log, chỉ ghi lý do để dò cấu hình
-    console.warn('[credits] SePay webhook unauthorized:', secret
-      ? `HMAC signature ${signature ? 'mismatch or expired' : 'header missing'}`
-      : sepay.describeAuthHeader(authorization));
-    return { status: 401, body: { success: false, message: 'unauthorized' } };
-  }
-  const transfer = sepay.parseWebhook(body);
-  if (!transfer) return { status: 400, body: { success: false, message: 'invalid payload' } };
-  try {
-    const result = await processSepayTransfer(transfer, body, { source: 'webhook' });
-    return { status: 200, body: { success: result.success, ...(result.reason ? { message: result.reason } : {}) } };
-  } catch (error) {
-    console.error('[credits] SePay webhook failed', transfer.id, error instanceof Error ? error.message : error);
-    return { status: 500, body: { success: false } };
-  }
-}
+export type ReturnOutcome = { orderId: string | null; result: 'success' | 'failed' | 'unknown'; code: string | null };
 
 /**
- * Ghi một giao dịch SePay (webhook hoặc API) rồi xử lý. Ghi trước khi xử lý: lỗi giữa chừng thì
- * lần sau (SePay gửi lại / job đối soát) xử lý tiếp, không mất giao dịch. Giao dịch đã chốt thì trả lại kết quả cũ.
+ * Return URL: VNPAY đưa trình duyệt người mua về đây sau khi trả. Chỉ để mở lại app đúng màn kết quả;
+ * KHÔNG cộng xu ở đây (đó là việc của IPN), app tự hỏi trạng thái đơn để biết chắc.
  */
-async function processSepayTransfer(
-  transfer: sepay.SepayTransfer, payload: unknown, origin: { source: 'webhook' | 'api'; apiTransactionId?: string },
-) {
-  const event = await repo.recordSepayEvent({
-    id: transfer.id,
-    source: origin.source,
-    apiTransactionId: origin.apiTransactionId,
-    transferType: transfer.transferType,
-    amountVnd: transfer.amount,
-    code: transfer.code,
-    accountNumber: transfer.accountNumber,
-    referenceCode: transfer.referenceCode,
-    transactionDate: transfer.transactionDate,
-    payload: payload as Prisma.InputJsonValue,
-  });
-  if (event.status !== SepayEventStatus.RECEIVED) return { status: event.status, success: event.success, reason: event.reason };
-  return decideAndRecord(transfer);
-}
-
-async function decideAndRecord(transfer: sepay.SepayTransfer) {
-  const decision = await decideSepayTransfer(transfer);
-  await repo.decideSepayEvent(transfer.id, decision);
-  // Log chỉ có mã định danh, không có nội dung chuyển khoản / tên / số tài khoản
-  const log = decision.status === SepayEventStatus.PAID || decision.status === SepayEventStatus.IGNORED ? console.info : console.warn;
-  log('[credits] SePay', transfer.id, decision.status, decision.reason ?? '', transfer.code ?? '');
-  return decision;
-}
-
-/** Đối soát chỉ xử lý giao dịch cũ hơn chừng này: giao dịch mới để webhook tới trước */
-const RECONCILE_SETTLE_MS = 5 * 60_000;
-/** Lần chạy đầu tiên (chưa có con trỏ) xét giao dịch trong chừng này ngày gần nhất */
-const RECONCILE_FIRST_RUN_DAYS = 3;
-const SYNC_TRANSACTIONS = 'transactions';
-
-/**
- * Job đối soát SePay (chạy định kỳ): kéo giao dịch tiền vào mới từ SePay API v2 (since_id), giao dịch nào
- * webhook chưa báo thì xử lý y như webhook (cộng xu, hoặc lưu UNMATCHED / DUPLICATE để hoàn tiền).
- * Cùng một lần chuyển tiền không bao giờ cộng hai lần: markPaid chỉ đổi đơn còn chờ, và giao dịch đã có
- * bản ghi webhook thì chỉ nối lại. Cũng xử lý tiếp các giao dịch đã ghi nhận mà bị lỗi giữa chừng.
- * Thiếu SEPAY_API_TOKEN thì bỏ qua. Trả về số giao dịch đã xét và số đã cộng xu.
- */
-export async function reconcileSepayTransactions(now = new Date()) {
-  await resumeStuckSepayEvents(now);
-  const config = sepayApi.sepayApiConfig();
-  if (!config) return { checked: 0, paid: 0 };
-
-  let cursor = await repo.getSepaySyncCursor(SYNC_TRANSACTIONS);
-  const query: Record<string, string> = { transfer_type: 'in', transaction_date_sort: 'asc', per_page: '100',
-    ...(cursor ? { since_id: cursor }
-      : { transaction_date_from: sepayApi.formatVnDateTime(new Date(now.getTime() - RECONCILE_FIRST_RUN_DAYS * DAY_MS)) }) };
-  let checked = 0;
-  let paid = 0;
-  pages: for (let page = 1; ; page++) {
-    const { rows, hasMore } = await sepayApi.listTransactionsPage(config, { ...query, page: String(page) });
-    for (const row of rows) {
-      const bookedAt = sepayApi.parseVnDateTime(row.transaction_date);
-      // Giao dịch quá mới: dừng ở đây, chưa dời con trỏ qua, để webhook tới trước; lần sau xét lại
-      if (bookedAt && now.getTime() - bookedAt.getTime() < RECONCILE_SETTLE_MS) break pages;
-      if (await reconcileApiRow(row) === SepayEventStatus.PAID) paid++;
-      checked++;
-      cursor = row.id;
-    }
-    if (cursor) await repo.saveSepaySyncCursor(SYNC_TRANSACTIONS, cursor);
-    if (!hasMore || rows.length === 0) break;
-    // SePay API giới hạn 3 request/giây
-    await new Promise((resolve) => setTimeout(resolve, 400));
-  }
-  if (cursor) await repo.saveSepaySyncCursor(SYNC_TRANSACTIONS, cursor);
-  if (paid > 0) console.info('[credits] SePay reconcile recovered', paid, 'payment(s)');
-  return { checked, paid };
-}
-
-/** Một dòng API: bỏ qua nếu đã xử lý (qua webhook hoặc lần trước), còn lại xử lý như webhook */
-async function reconcileApiRow(row: sepayApi.ApiTransaction) {
-  if (await repo.findEventByApiTransaction(row.id)) return null;
-  const transfer = sepayApi.apiRowToTransfer(row);
-  if (!transfer) return null;
-  if (transfer.transactionDate) {
-    const twins = await repo.findWebhookTwins({ amountVnd: transfer.amount, transactionDate: transfer.transactionDate, referenceCode: transfer.referenceCode });
-    const twin = twins.find((event) => sepay.isSameTransfer(event, transfer));
-    if (twin) {
-      await repo.linkApiTransaction(twin.id, row.id);
-      return null;
-    }
-  }
-  const result = await processSepayTransfer(transfer, row, { source: 'api', apiTransactionId: row.id });
-  return result.status;
-}
-
-/** Giao dịch đã ghi nhận nhưng xử lý dở (VD DB lỗi giữa chừng, SePay hết lượt gửi lại): xử lý tiếp */
-async function resumeStuckSepayEvents(now: Date) {
-  for (const event of await repo.findStuckSepayEvents(new Date(now.getTime() - RECONCILE_SETTLE_MS))) {
-    const parsed = event.source === 'api'
-      ? sepayApi.apiRowToTransfer(event.payload as sepayApi.ApiTransaction)
-      : sepay.parseWebhook(event.payload);
-    if (!parsed) continue;
-    await decideAndRecord({ ...parsed, id: event.id });
-  }
+export async function vnpayReturn(query: unknown): Promise<ReturnOutcome> {
+  const config = vnpay.vnpayConfig();
+  const params = vnpay.vnpParams(query);
+  const result = config && vnpay.verifySecureHash(params, config.hashSecret) ? vnpay.parseResult(params) : null;
+  if (!result) return { orderId: null, result: 'unknown', code: null };
+  const order = await repo.findOrderByCode(prisma, result.txnRef);
+  return { orderId: order?.id ?? null, result: result.success ? 'success' : 'failed', code: result.responseCode || null };
 }
 
 /** Cổng thử: giả lập cổng trả kết quả cho đơn của chính mình. Chỉ bật khi PAYMENT_MODE="sandbox" và không phải production. */
