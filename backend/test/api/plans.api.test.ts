@@ -24,7 +24,7 @@ test('plans: buy, upgrade with credit for unused days, renew, no downgrade', asy
   assert.deepEqual([yearly.mode, yearly.periodMonths, yearly.amount], ['NEW', 12, 490_000]);
   assert.equal(expect('buy without points', await api.post('/stores/subscribe', { token, body: { packageId: 'basic' } })).body.code, 'NOT_ENOUGH_CREDITS');
 
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 500_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', amount: 500_000, note: 'test' } });
   const bought = expect('buy basic', await api.post('/stores/subscribe', { token, body: { packageId: 'basic' } })).body.data;
   assert.deepEqual([bought.mode, bought.amount], ['NEW', 49_000]);
   assert.equal(await wallet(), 451_000);
@@ -70,7 +70,7 @@ test('plans: auto-renew, scheduled downgrade and the renewal job', async () => {
 
   assert.equal(expect('renewal without plan', await api.put('/stores/me/renewal', { token, body: { autoRenew: true } })).body.code,
     'STORE_PLAN_NOT_ACTIVE');
-  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 300_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', amount: 300_000, note: 'test' } });
   expect('buy pro auto-renew', await api.post('/stores/subscribe', { token, body: { packageId: 'pro' } }));
   const me = (await api.get('/stores/me', { token })).body.data;
   assert.deepEqual([me.renewal.autoRenew, me.renewal.packageId, me.renewal.changed, me.renewal.priceCredits], [true, 'pro', false, 179_000]);
@@ -96,7 +96,7 @@ test('plans: auto-renew, scheduled downgrade and the renewal job', async () => {
   assert.equal(new Date(renewed.endsAt).getTime(), endsAt.getTime() + 30 * 86_400_000);
 
   // Thiếu xu: tắt tự gia hạn, về Miễn phí, báo một lần
-  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'ADJUST', bucket: 'PAID', amount: -(await wallet()), note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'ADJUST', amount: -(await wallet()), note: 'test' } });
   await prisma.storeSubscription.update({ where: { userId: 'user-seller' }, data: { endsAt: new Date(Date.now() - 60_000) } });
   assert.equal(await renewStorePlans(), 0);
   const lapsed = (await api.get('/stores/me', { token })).body.data;
@@ -106,7 +106,7 @@ test('plans: auto-renew, scheduled downgrade and the renewal job', async () => {
   assert.equal((await prisma.storeSubscription.findUniqueOrThrow({ where: { userId: 'user-seller' } })).autoRenew, false);
 
   // Tắt tự gia hạn khi đang có gói
-  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 49_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', amount: 49_000, note: 'test' } });
   expect('buy basic again', await api.post('/stores/subscribe', { token, body: { packageId: 'basic', autoRenew: false } }));
   assert.equal((await api.get('/stores/me', { token })).body.data.renewal.autoRenew, false);
   const on = expect('turn auto-renew on', await api.put('/stores/me/renewal', { token, body: { autoRenew: true } })).body.data;

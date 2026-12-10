@@ -15,7 +15,6 @@ class CreditTransactionTile extends StatelessWidget {
 
   IconData get _icon => switch (item.type) {
     CreditTxnType.topup => AppIcons.coin,
-    CreditTxnType.bonus => AppIcons.sparkle,
     CreditTxnType.spend => AppIcons.listings,
     CreditTxnType.refund => AppIcons.refresh,
     CreditTxnType.expire => AppIcons.clock,

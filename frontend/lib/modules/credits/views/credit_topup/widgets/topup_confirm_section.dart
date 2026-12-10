@@ -18,12 +18,7 @@ class TopupConfirmSection extends StatelessWidget {
     final cubit = context.watch<CreditTopupCubit>();
     final state = cubit.state;
     final pack = state.selected!;
-    final receive = pack.bonusCredits > 0
-        ? l10n.creditReceiveWithBonus(
-            CreditFormat.number(context, pack.totalCredits),
-            CreditFormat.number(context, pack.bonusCredits),
-          )
-        : CreditFormat.points(context, pack.totalCredits);
+    final receive = CreditFormat.points(context, pack.credits);
     final price = CreditFormat.vnd(context, pack.priceVnd);
 
     return ListView(

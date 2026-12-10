@@ -8,25 +8,20 @@ import 'package:restore/shared/widgets/glass/app_glass_container.dart';
 import '../../../models/credit_wallet.dart';
 import '../../../utils/credit_format.dart';
 
-/// Thẻ số dư: xu dùng được, chia xu nạp / xu tặng / đang giữ, nút nạp xu
+/// Thẻ số dư: xu dùng được, xu đang giữ cho tin chờ duyệt, nút nạp xu
 class CreditBalanceCard extends StatelessWidget {
   final CreditWallet wallet;
   final VoidCallback onTopup;
-
-  /// Bấm ô "Xu tặng": xem từng lần tặng và hạn dùng
-  final VoidCallback? onBonusTap;
 
   const CreditBalanceCard({
     super.key,
     required this.wallet,
     required this.onTopup,
-    this.onBonusTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final expiry = wallet.nextBonusExpiry;
     final desktop = isDesktopLayout(context);
     return AppGlassContainer(
       padding: const EdgeInsets.all(20),
@@ -96,34 +91,13 @@ class CreditBalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              _Part(
-                label: l10n.creditPaidLabel,
-                value: CreditFormat.number(context, wallet.paid),
-              ),
-              const SizedBox(width: 8),
-              _Part(
-                label: l10n.creditBonusLabel,
-                value: CreditFormat.number(context, wallet.bonus),
-                onTap: onBonusTap,
-                tooltip: l10n.creditBonusTapHint,
-              ),
-              const SizedBox(width: 8),
-              _Part(
-                label: l10n.creditHeldLabel,
-                value: CreditFormat.number(context, wallet.held),
-                warning: true,
-              ),
-            ],
+          _Held(
+            label: l10n.creditHeldLabel,
+            value: CreditFormat.number(context, wallet.held),
           ),
           const SizedBox(height: 12),
           Text(
-            [
-              if (expiry != null)
-                l10n.creditBonusExpiry(CreditFormat.date(context, expiry)),
-              l10n.creditHeldHint,
-            ].join(' '),
+            l10n.creditHeldHint,
             style: const TextStyle(
               fontSize: 12,
               height: 1.5,
@@ -136,85 +110,41 @@ class CreditBalanceCard extends StatelessWidget {
   }
 }
 
-class _Part extends StatelessWidget {
+/// Ô "Đang giữ": xu của tin chờ duyệt
+class _Held extends StatelessWidget {
   final String label;
   final String value;
-  final bool warning;
-  final VoidCallback? onTap;
-  final String? tooltip;
 
-  const _Part({
-    required this.label,
-    required this.value,
-    this.warning = false,
-    this.onTap,
-    this.tooltip,
-  });
+  const _Held({required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) {
-    final color = warning ? AppColors.warning : AppColors.textPrimary;
-    final desktop = isDesktopLayout(context);
-    final radius = desktop ? desktopContentRadius : BorderRadius.circular(14);
-    final box = Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: warning
-            ? AppColors.warningBg
-            : desktop
-            ? AppColors.fill
-            : Colors.white.withValues(alpha: 0.7),
-        borderRadius: radius,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: warning
-                        ? AppColors.warning
-                        : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              if (onTap != null)
-                const Icon(
-                  AppIcons.chevronRight,
-                  size: 14,
-                  color: AppColors.textSecondary,
-                ),
-            ],
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: AppColors.warningBg,
+      borderRadius: isDesktopLayout(context)
+          ? desktopContentRadius
+          : BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: AppColors.warning),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.warning,
           ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-    final tap = onTap;
-    return Expanded(
-      child: tap == null
-          ? box
-          : Tooltip(
-              message: tooltip ?? label,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(borderRadius: radius, onTap: tap, child: box),
-              ),
-            ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }

@@ -1103,10 +1103,7 @@
   "creditAvailable": "Số xu có thể dùng",
   "creditPoints": "{count, plural, other{{amount} xu}}",
   "creditUnit": "xu",
-  "creditPaidLabel": "Xu nạp",
-  "creditBonusLabel": "Xu tặng",
   "creditHeldLabel": "Đang giữ",
-  "creditBonusExpiry": "Xu tặng bắt đầu hết hạn ngày {date}.",
   "creditHeldHint": "Xu đang giữ là của tin chờ duyệt, tin bị từ chối thì xu trả lại ví.",
   "creditTopupAction": "Nạp xu",
   "creditEmptyHistory": "Chưa có giao dịch xu nào",
@@ -1117,7 +1114,6 @@
   "creditFilterSpend": "Đã dùng",
   "creditFilterRefund": "Hoàn",
   "creditTxnTopup": "Nạp xu",
-  "creditTxnBonus": "Xu tặng kèm gói",
   "creditTxnSpend": "Dùng xu",
   "creditTxnRefund": "Hoàn xu",
   "creditTxnExpire": "Xu hết hạn",
@@ -1126,15 +1122,12 @@
   "creditTopupTitle": "Chọn gói nạp",
   "creditRate": "1 xu = 1 đ: nạp 20.000 đ được 20.000 xu.",
   "creditPopular": "Phổ biến",
-  "creditBonusTag": "tặng {amount} xu",
-  "creditNoBonus": "Không kèm tặng",
-  "creditTerms": "Xu chỉ dùng trong RoundStore: không rút ra tiền, không chuyển cho người khác. Xu tặng được dùng trước và hết hạn sau 90 ngày.",
+  "creditTerms": "Xu chỉ dùng trong RoundStore: không rút ra tiền, không chuyển cho người khác.",
   "creditContinue": "Tiếp tục · {price}",
   "creditConfirmTitle": "Xác nhận nạp xu",
   "creditSummaryPack": "Gói nạp",
   "creditSummaryReceive": "Xu nhận",
   "creditSummaryTotal": "Tổng thanh toán",
-  "creditReceiveWithBonus": "{total} xu (gồm {bonus} xu tặng)",
   "creditPayMethodTitle": "Cách thanh toán",
   "creditMethodVnpay": "VNPAY",
   "creditMethodVnpayDesc": "Thẻ ATM nội địa, thẻ Visa/Master/JCB hoặc VNPAY-QR. Xu vào ví ngay khi VNPAY xác nhận.",
@@ -1997,13 +1990,6 @@
       "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
-  "notifTopupSuccessBonusBody": "Bạn đã nhận {amount} Xu (tặng thêm {bonus} Xu).",
-  "@notifTopupSuccessBonusBody": {
-    "placeholders": {
-      "amount": {"type": "int", "format": "decimalPattern"},
-      "bonus": {"type": "int", "format": "decimalPattern"}
-    }
-  },
   "notifTopupFailedTitle": "Nạp Xu không thành công",
   "notifTopupFailedBody": "Đơn nạp {code} chưa được thanh toán. Xu của bạn không thay đổi.",
   "@notifTopupFailedBody": {
@@ -2016,14 +2002,6 @@
   "@notifRefundBody": {
     "placeholders": {
       "amount": {"type": "int", "format": "decimalPattern"}
-    }
-  },
-  "notifBonusExpiringTitle": "Xu tặng sắp hết hạn",
-  "notifBonusExpiringBody": "{amount} Xu tặng sẽ hết hạn sau {days} ngày.",
-  "@notifBonusExpiringBody": {
-    "placeholders": {
-      "amount": {"type": "int", "format": "decimalPattern"},
-      "days": {"type": "int"}
     }
   },
   "notifBoostStartedTitle": "Tin đang được đẩy",
@@ -2169,32 +2147,6 @@
   "notifPartnerApprovedBody": "Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả. Bạn có thể đặt poster quảng cáo.",
   "notifPartnerRejectedTitle": "Hồ sơ Đối tác chưa được duyệt",
   "notifPartnerRejectedBody": "Bổ sung giấy tờ rồi gửi lại hồ sơ Đối tác.",
-  "creditBonusSheetTitle": "Xu tặng và hạn dùng",
-  "creditBonusSheetHint": "Xu tặng được dùng trước xu nạp, phần hết hạn sớm nhất dùng trước. Xu tặng chưa dùng sẽ bị trừ khi hết hạn.",
-  "creditBonusFromTopup": "Tặng kèm khi nạp",
-  "creditBonusFromRefund": "Xu được hoàn",
-  "creditBonusReceived": "Nhận ngày {date}",
-  "@creditBonusReceived": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
-  "creditBonusExpiresOn": "Hết hạn {date}",
-  "@creditBonusExpiresOn": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
-  "creditBonusDaysLeft": "{days, plural, =0{hết hạn hôm nay} other{còn {days} ngày}}",
-  "@creditBonusDaysLeft": {
-    "placeholders": {
-      "days": {"type": "int"}
-    }
-  },
-  "creditBonusNoExpiry": "Không hết hạn",
-  "creditBonusEmpty": "Bạn chưa có xu tặng nào.",
-  "creditBonusLoadError": "Chưa tải được xu tặng. Vui lòng thử lại.",
-  "creditBonusTapHint": "Bấm để xem hạn dùng",
   "notifFavoritedManyBody": "{name} và {others} người khác đã lưu tin \"{title}\".",
   "@notifFavoritedManyBody": {
     "placeholders": {

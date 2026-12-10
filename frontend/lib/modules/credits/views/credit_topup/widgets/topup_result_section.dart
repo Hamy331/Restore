@@ -77,7 +77,7 @@ class TopupResultSection extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.creditSuccessAmount(
-              CreditFormat.number(context, order.totalCredits),
+              CreditFormat.number(context, order.credits),
             ),
             textAlign: TextAlign.center,
             style: const TextStyle(

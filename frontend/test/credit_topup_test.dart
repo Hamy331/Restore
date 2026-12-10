@@ -12,7 +12,6 @@ import 'package:restore/modules/credits/bloc/credit_topup/credit_topup_state.dar
 import 'package:restore/modules/credits/models/credit_history_filter.dart';
 import 'package:restore/modules/credits/models/topup_step.dart';
 import 'package:restore/modules/credits/repositories/credit_repository.dart';
-import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dart';
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/modules/credits/views/credit_topup/widgets/topup_pay_section.dart';
 import 'package:restore/modules/credits/views/credit_wallet/credit_wallet_view.dart';
@@ -28,7 +27,7 @@ void main() {
 
   test('topup credits the wallet only after the sandbox confirms', () async {
     final repository = repo();
-    expect((await repository.getWallet()).available, 125000);
+    expect((await repository.getWallet()).available, 115000);
 
     final cubit = CreditTopupCubit(repository: repository);
     await cubit.load(preselectId: 'p20');
@@ -45,15 +44,14 @@ void main() {
     await cubit.pay();
     expect(cubit.state.step, TopupStep.pay);
     expect(cubit.state.order!.status, TopupStatus.pending);
-    expect((await repository.getWallet()).available, 125000);
+    expect((await repository.getWallet()).available, 115000);
 
     await cubit.simulate(success: true);
     expect(cubit.state.step, TopupStep.result);
     expect(cubit.state.outcome, TopupOutcome.success);
     final wallet = await repository.getWallet();
-    // 1 xu = 1 đ, không tặng kèm khi nạp
-    expect(wallet.available, 225000);
-    expect(wallet.bonus, 30000);
+    // 1 xu = 1 đ
+    expect(wallet.available, 215000);
     await cubit.close();
   });
 
@@ -97,7 +95,7 @@ void main() {
     expect(cubit.state.order!.method, CreditPayMethod.vnpay);
     await cubit.cancel();
     expect(cubit.state.outcome, TopupOutcome.failed);
-    expect((await repository.getWallet()).available, 125000);
+    expect((await repository.getWallet()).available, 115000);
     cubit.retry();
     expect(cubit.state.step, TopupStep.confirm);
     expect(cubit.state.order, isNull);
@@ -440,39 +438,12 @@ void main() {
   test('history filters by type', () async {
     final cubit = CreditHistoryCubit(repository: repo());
     await cubit.load();
-    expect(cubit.state.items, hasLength(5));
+    expect(cubit.state.items, hasLength(4));
     await cubit.load(CreditHistoryFilter.refund);
     expect(cubit.state.items, hasLength(1));
     await cubit.load(CreditHistoryFilter.spend);
     expect(cubit.state.items.every((t) => t.amount < 0), isTrue);
     await cubit.close();
-  });
-
-  test('bonus points are split per grant, soonest expiry first', () async {
-    final batches = await repo().getBonusBatches();
-    // Số dư xu tặng 30.000 chia từ lần hạn xa nhất về: tặng kèm nạp 10.000 (83 ngày), hoàn 20.000/25.000 (81 ngày)
-    expect(batches.map((b) => b.amount), [20000, 10000]);
-    expect(batches.first.type, CreditTxnType.refund);
-    expect(batches.first.daysLeft(DateTime.now()), 81);
-  });
-
-  testWidgets('bonus page lists each grant and its expiry date', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      host(const Locale('vi'), CreditBonusView(repository: repo())),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Xu tặng và hạn dùng'), findsOneWidget);
-    expect(find.textContaining('30.000'), findsWidgets);
-    expect(find.text('Xu được hoàn'), findsOneWidget);
-    expect(find.text('Tặng kèm khi nạp'), findsOneWidget);
-    expect(find.textContaining('còn 81 ngày'), findsOneWidget);
-    expect(find.textContaining('còn 83 ngày'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   for (final locale in const [Locale('vi'), Locale('en')]) {
@@ -488,7 +459,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final vi = locale.languageCode == 'vi';
-      expect(find.text(vi ? '125.000 xu' : '125,000 points'), findsOneWidget);
+      expect(find.text(vi ? '115.000 xu' : '115,000 points'), findsOneWidget);
       expect(
         find.text(vi ? 'Lịch sử giao dịch' : 'Transaction history'),
         findsOneWidget,
@@ -601,7 +572,6 @@ class _ExpiringRepository extends MockCreditRepository {
     method: order.method,
     amountVnd: order.amountVnd,
     credits: order.credits,
-    bonusCredits: order.bonusCredits,
     expiresAt: _expiry[order.id] ?? order.expiresAt,
     paidAt: order.paidAt,
     sandbox: order.sandbox,
@@ -634,7 +604,6 @@ class _VnpayRepository extends MockCreditRepository {
     method: order.method,
     amountVnd: order.amountVnd,
     credits: order.credits,
-    bonusCredits: order.bonusCredits,
     expiresAt: order.expiresAt,
     paidAt: order.paidAt,
     paymentUrl: order.status == TopupStatus.pending ? url : null,

@@ -11,7 +11,6 @@ import '../../bloc/credit_history/credit_history_cubit.dart';
 import '../../bloc/credit_wallet/credit_wallet_cubit.dart';
 import '../../bloc/credit_wallet/credit_wallet_state.dart';
 import '../../widgets/credit_page_scaffold.dart';
-import '../credit_bonus/credit_bonus_view.dart';
 import '../credit_topup/credit_topup_view.dart';
 import 'widgets/credit_balance_card.dart';
 import 'widgets/credit_wallet_history.dart';
@@ -68,7 +67,6 @@ class CreditWalletMobileView extends StatelessWidget {
                       child: CreditBalanceCard(
                         wallet: state.wallet,
                         onTopup: () => _topup(context),
-                        onBonusTap: () => context.push(CreditBonusView.path),
                       ),
                     ),
                   ),

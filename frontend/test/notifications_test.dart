@@ -182,9 +182,9 @@ void main() {
     expect(
       NotificationPresenter.body(
         vi,
-        item('CREDIT_TOPUP_SUCCESS', {'amount': 100, 'bonus': 10}),
+        item('CREDIT_TOPUP_SUCCESS', {'amount': 100}),
       ),
-      'Bạn đã nhận 100 Xu (tặng thêm 10 Xu).',
+      'Bạn đã nhận 100 Xu.',
     );
     expect(
       NotificationPresenter.body(

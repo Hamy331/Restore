@@ -1,7 +1,6 @@
 import 'package:restore/modules/content/views/community_content_view.dart';
 import 'package:restore/modules/content/views/support_ticket_view.dart';
 import 'package:restore/shared/models/listing_filter.dart';
-import 'package:restore/modules/credits/views/credit_bonus/credit_bonus_view.dart';
 import 'package:restore/modules/credits/views/credit_history/credit_history_view.dart';
 import 'package:restore/modules/notifications/views/notifications/notifications_view.dart';
 import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
@@ -672,14 +671,6 @@ GoRouter createAppRouter(
               orderId: state.uri.queryParameters['order'],
               openPayment: state.uri.queryParameters['pay'] == '1',
             ),
-          ),
-        ),
-        GoRoute(
-          path: CreditBonusView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
-            state: state,
-            child: const CreditBonusView(),
           ),
         ),
         GoRoute(

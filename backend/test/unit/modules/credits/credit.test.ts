@@ -15,12 +15,9 @@ const code = (fn: () => unknown) => {
   return 'ok';
 };
 
-test('wallet sums paid and bonus credits, never negative', () => {
-  const expiry = new Date('2027-01-31T00:00:00Z');
-  assert.deepEqual(summarizeWallet([{ bucket: 'PAID', amount: 95 }, { bucket: 'BONUS', amount: 30 }], expiry),
-    { available: 125, paid: 95, bonus: 30, held: 0, nextBonusExpiry: expiry });
-  assert.deepEqual(summarizeWallet([{ bucket: 'PAID', amount: -3 }], expiry),
-    { available: 0, paid: 0, bonus: 0, held: 0, nextBonusExpiry: null });
+test('wallet balance is the ledger total, never negative', () => {
+  assert.deepEqual(summarizeWallet(125, 9), { available: 125, held: 9 });
+  assert.deepEqual(summarizeWallet(-3), { available: 0, held: 0 });
 });
 
 test('topup code is RS + 6 unambiguous characters', () => {

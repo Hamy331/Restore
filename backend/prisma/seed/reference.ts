@@ -81,11 +81,11 @@ export const PROMOTION_PACKAGES: { id: string; name: string; kind: PromotionKind
   { id: 'featured-7', name: 'Tin ưu tiên 7 ngày', kind: 'FEATURED', durationDays: 7, price: 126000, priority: 3 },
 ];
 
-/** Gói nạp Xu ReStore (1 xu = 1 đ, không có xu tặng): nạp 20.000 đ được 20.000 xu */
-export const CREDIT_PACKAGES: { id: string; priceVnd: number; credits: number; bonusCredits: number; popular: boolean; sortOrder: number }[] = [
-  { id: 'p20', priceVnd: 20000, credits: 20000, bonusCredits: 0, popular: false, sortOrder: 1 },
-  { id: 'p50', priceVnd: 50000, credits: 50000, bonusCredits: 0, popular: false, sortOrder: 2 },
-  { id: 'p100', priceVnd: 100000, credits: 100000, bonusCredits: 0, popular: true, sortOrder: 3 },
-  { id: 'p200', priceVnd: 200000, credits: 200000, bonusCredits: 0, popular: false, sortOrder: 4 },
-  { id: 'p500', priceVnd: 500000, credits: 500000, bonusCredits: 0, popular: false, sortOrder: 5 },
+/** Gói nạp Xu ReStore (1 xu = 1 đ): nạp 20.000 đ được 20.000 xu */
+export const CREDIT_PACKAGES: { id: string; priceVnd: number; credits: number; popular: boolean; sortOrder: number }[] = [
+  { id: 'p20', priceVnd: 20000, credits: 20000, popular: false, sortOrder: 1 },
+  { id: 'p50', priceVnd: 50000, credits: 50000, popular: false, sortOrder: 2 },
+  { id: 'p100', priceVnd: 100000, credits: 100000, popular: true, sortOrder: 3 },
+  { id: 'p200', priceVnd: 200000, credits: 200000, popular: false, sortOrder: 4 },
+  { id: 'p500', priceVnd: 500000, credits: 500000, popular: false, sortOrder: 5 },
 ];

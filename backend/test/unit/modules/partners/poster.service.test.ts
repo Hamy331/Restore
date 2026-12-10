@@ -45,12 +45,12 @@ function database(options: Options = {}) {
       update: async ({ data }: any) => { calls.push(`update:${data.status}`); return row(data); },
     },
     creditTransaction: {
-      groupBy: async () => [{ bucket: 'PAID', _sum: { amount: options.credits ?? 1_000_000 } }],
-      createMany: async ({ data }: any) => { calls.push(`txn:${data.map((item: any) => `${item.type}${item.amount}`).join(',')}`); },
+      aggregate: async () => ({ _sum: { amount: options.credits ?? 1_000_000 } }),
+      create: async ({ data }: any) => { calls.push(`txn:${data.type}${data.amount}`); },
     },
     creditHold: {
       create: async ({ data }: any) => { calls.push(`hold:${data.status}:${data.amount}`); return { id: 'hold', ...data }; },
-      findUnique: async () => ({ id: 'hold', userId: 'seller', amount: 315000, bonusAmount: 0, paidAmount: 315000, status: 'CAPTURED' }),
+      findUnique: async () => ({ id: 'hold', userId: 'seller', amount: 315000, status: 'CAPTURED' }),
       updateMany: async ({ data }: any) => { calls.push(`hold:${data.status}`); return { count: 1 }; },
     },
   };

@@ -1,4 +1,4 @@
-import { CreditBucket, CreditPayMethod, CreditTxnType, Prisma, TopupStatus } from '@prisma/client';
+import { CreditPayMethod, CreditTxnType, Prisma, TopupStatus } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { emit } from '../../../common/events/domain-events.js';
 import { prisma } from '../../../lib/prisma.js';
@@ -6,8 +6,7 @@ import { serializableTransaction } from '../../commerce/repositories/quota.repos
 import * as repo from '../repositories/credit.repository.js';
 import type { HistoryQuery, TopupInput } from '../credit.validator.js';
 import {
-  BONUS_REMINDER_DAYS, BONUS_TTL_MS, DAY_MS, HISTORY_FILTERS, MAX_PENDING_TOPUPS, PAID_TTL_MS, TOPUP_TTL_MS,
-  sandboxEnabled, summarizeWallet, topupCode,
+  HISTORY_FILTERS, MAX_PENDING_TOPUPS, PAID_TTL_MS, TOPUP_TTL_MS, sandboxEnabled, summarizeWallet, topupCode,
 } from '../credit.type.js';
 import * as vnpay from '../credit.vnpay.js';
 
@@ -19,39 +18,8 @@ import * as vnpay from '../credit.vnpay.js';
 export const listPackages = () => repo.findActivePackages();
 
 export async function getWallet(userId: string) {
-  const now = new Date();
-  const [sums, next, held] = await Promise.all([
-    repo.sumByBucket(userId), repo.findNextBonusExpiry(userId, now), repo.sumHeld(userId),
-  ]);
-  return summarizeWallet(sums, next?.expiresAt ?? null, held);
-}
-
-/**
- * Xu tặng còn trong ví, tách theo từng lần được tặng kèm hạn dùng (gần hết hạn trước):
- * [{ id, type: BONUS | REFUND, note, amount, grantedAt, expiresAt }].
- * Xu tặng được tiêu theo hạn gần nhất trước, nên phần còn lại nằm ở các lần tặng hạn xa nhất;
- * số còn lại của mỗi lần = phần số dư xu tặng rơi vào lần đó khi chia từ lần hạn xa nhất về.
- */
-export async function getBonusBatches(userId: string) {
-  const now = new Date();
-  const [balance, grants] = await Promise.all([
-    prisma.creditTransaction.aggregate({ where: { userId, bucket: CreditBucket.BONUS }, _sum: { amount: true } }),
-    prisma.creditTransaction.findMany({
-      where: { userId, bucket: CreditBucket.BONUS, amount: { gt: 0 }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
-      select: { id: true, type: true, note: true, amount: true, createdAt: true, expiresAt: true },
-    }),
-  ]);
-  // Hạn xa nhất (hoặc không hết hạn) nhận số dư trước
-  grants.sort((a, b) => (b.expiresAt?.getTime() ?? Infinity) - (a.expiresAt?.getTime() ?? Infinity));
-  let left = Math.max(0, balance._sum.amount ?? 0);
-  const batches = [];
-  for (const grant of grants) {
-    if (left <= 0) break;
-    const amount = Math.min(grant.amount, left);
-    left -= amount;
-    batches.push({ id: grant.id, type: grant.type, note: grant.note, amount, grantedAt: grant.createdAt, expiresAt: grant.expiresAt });
-  }
-  return batches.reverse();
+  const [total, held] = await Promise.all([repo.sumBalance(userId), repo.sumHeld(userId)]);
+  return summarizeWallet(total, held);
 }
 
 export async function listTransactions(userId: string, { page, limit, type }: HistoryQuery) {
@@ -85,7 +53,7 @@ export async function createTopup(userId: string, { packageId, method, client }:
   return createPendingOrder(userId, { ip, client, orderInfo: 'Nap xu RoundStore' }, async (tx) => {
     const pack = await repo.findActivePackage(tx, packageId);
     if (!pack) throw new AppError(404, 'CREDIT_PACKAGE_NOT_FOUND', 'Gói nạp không tồn tại hoặc đã ngừng bán.');
-    return { packageId: pack.id, method, amountVnd: pack.priceVnd, credits: pack.credits, bonusCredits: pack.bonusCredits };
+    return { packageId: pack.id, method, amountVnd: pack.priceVnd, credits: pack.credits };
   });
 }
 
@@ -98,7 +66,7 @@ export type PlanPurchase = { packageId: string; periodMonths: number; autoRenew:
 export async function createPlanTopup(userId: string,
   { credits, plan, client }: { credits: number; plan: PlanPurchase; client?: vnpay.PaymentClient }, ip?: string) {
   return createPendingOrder(userId, { ip, client, orderInfo: 'Thanh toan goi RoundStore' }, async () => ({
-    method: CreditPayMethod.VNPAY, amountVnd: credits, credits, bonusCredits: 0,
+    method: CreditPayMethod.VNPAY, amountVnd: credits, credits,
     planPackageId: plan.packageId, planPeriodMonths: plan.periodMonths, planAutoRenew: plan.autoRenew,
   }));
 }
@@ -179,75 +147,6 @@ export async function expireStaleTopups(now = new Date()) {
   return closed;
 }
 
-/**
- * Job nhắc xu tặng sắp hết hạn (2.4): người có xu tặng hết hạn trong BONUS_REMINDER_DAYS ngày tới
- * mà vẫn còn trong ví. Xu tặng được tiêu trước theo hạn gần nhất, nên phần còn lại nằm ở các lần tặng
- * hạn xa nhất; số xu sắp hết = số xu tặng còn lại trừ phần thuộc các lần tặng hết hạn sau khoảng nhắc.
- * Mỗi mốc hết hạn nhắc một lần (dedupeKey trong thông báo).
- */
-export async function remindBonusExpiring(now = new Date()) {
-  const windowEnd = new Date(now.getTime() + BONUS_REMINDER_DAYS * DAY_MS);
-  const soon = await prisma.creditTransaction.groupBy({
-    by: ['userId'],
-    where: { bucket: CreditBucket.BONUS, amount: { gt: 0 }, expiresAt: { gt: now, lte: windowEnd } },
-    _min: { expiresAt: true },
-    _sum: { amount: true },
-  });
-  let reminded = 0;
-  for (const row of soon) {
-    const [balance, later] = await Promise.all([
-      prisma.creditTransaction.aggregate({ where: { userId: row.userId, bucket: CreditBucket.BONUS }, _sum: { amount: true } }),
-      prisma.creditTransaction.aggregate({
-        where: { userId: row.userId, bucket: CreditBucket.BONUS, amount: { gt: 0 }, expiresAt: { gt: windowEnd } },
-        _sum: { amount: true },
-      }),
-    ]);
-    const amount = Math.min(row._sum.amount ?? 0, (balance._sum.amount ?? 0) - (later._sum.amount ?? 0));
-    const expiresAt = row._min.expiresAt;
-    if (amount <= 0 || !expiresAt) continue;
-    const daysLeft = Math.max(1, Math.ceil((expiresAt.getTime() - now.getTime()) / DAY_MS));
-    await emit('credit.bonusExpiring', { userId: row.userId, amount, expiresAt, daysLeft });
-    reminded++;
-  }
-  return reminded;
-}
-
-/** Job chỉ xét các lần tặng hết hạn trong chừng này ngày gần nhất (lần trước đã trừ xong) */
-const BONUS_EXPIRY_LOOKBACK_DAYS = 30;
-
-/**
- * Job trừ xu tặng đã hết hạn (bút toán EXPIRE, loại BONUS). Xu tặng tiêu theo hạn gần nhất trước
- * (mọi lần tặng cùng hạn 90 ngày, nên hạn gần nhất cũng là lần tặng cũ nhất), vậy phần đã tiêu / đã trừ
- * luôn lấy từ các lần tặng cũ trước. Số cần trừ = tổng các lần tặng đã hết hạn − tổng xu tặng đã ra
- * (tiêu + trừ trước đó), không vượt số xu tặng còn lại. Chạy lại nhiều lần không trừ thêm.
- * Trả về tổng số xu đã trừ.
- */
-export async function expireBonusCredits(now = new Date()) {
-  const users = await prisma.creditTransaction.groupBy({
-    by: ['userId'],
-    where: {
-      bucket: CreditBucket.BONUS, amount: { gt: 0 },
-      expiresAt: { lte: now, gt: new Date(now.getTime() - BONUS_EXPIRY_LOOKBACK_DAYS * DAY_MS) },
-    },
-  });
-  let total = 0;
-  for (const { userId } of users) {
-    total += await inTransaction(async (tx) => {
-      const bonus = { userId, bucket: CreditBucket.BONUS };
-      const [expired, outflow, balance] = await Promise.all([
-        tx.creditTransaction.aggregate({ where: { ...bonus, amount: { gt: 0 }, expiresAt: { lte: now } }, _sum: { amount: true } }),
-        tx.creditTransaction.aggregate({ where: { ...bonus, amount: { lt: 0 } }, _sum: { amount: true } }),
-        tx.creditTransaction.aggregate({ where: bonus, _sum: { amount: true } }),
-      ]);
-      const due = Math.min(balance._sum.amount ?? 0, (expired._sum.amount ?? 0) + (outflow._sum.amount ?? 0));
-      if (due <= 0) return 0;
-      await repo.createTransactions(tx, [{ ...bonus, type: CreditTxnType.EXPIRE, amount: -due, note: 'Xu tặng hết hạn' }]);
-      return due;
-    });
-  }
-  return total;
-}
-
 /** Người dùng huỷ đơn còn chờ thanh toán. */
 export async function cancelTopup(userId: string, id: string) {
   return inTransaction(async (tx) => {
@@ -262,7 +161,7 @@ export async function cancelTopup(userId: string, id: string) {
 export type PaymentDetails = { bankCode?: string | null; cardType?: string | null; responseCode?: string | null };
 
 /**
- * Đổi đơn sang PAID và cộng xu (nạp + tặng) trong cùng transaction.
+ * Đổi đơn sang PAID và cộng xu trong cùng transaction.
  * Gọi lại với cùng đơn hoặc cùng mã giao dịch vẫn chỉ cộng một lần.
  * Chỉ gọi từ IPN của VNPAY hoặc khi giả lập trong sandbox.
  */
@@ -282,13 +181,8 @@ export async function markPaid(orderId: string,
       })) {
         throw new AppError(409, 'TOPUP_NOT_PENDING', 'Đơn không còn chờ thanh toán.');
       }
-      const base = { userId: order.userId, topupOrderId: order.id };
-      await repo.createTransactions(tx, [
-        { ...base, type: CreditTxnType.TOPUP, bucket: CreditBucket.PAID, amount: order.credits,
-          expiresAt: new Date(now.getTime() + PAID_TTL_MS) },
-        ...(order.bonusCredits > 0 ? [{ ...base, type: CreditTxnType.BONUS, bucket: CreditBucket.BONUS, amount: order.bonusCredits,
-          expiresAt: new Date(now.getTime() + BONUS_TTL_MS) }] : []),
-      ]);
+      await repo.createTransactions(tx, [{ userId: order.userId, topupOrderId: order.id, type: CreditTxnType.TOPUP,
+        amount: order.credits, expiresAt: new Date(now.getTime() + PAID_TTL_MS) }]);
       return { order: { ...order, status: TopupStatus.PAID, providerTxnId, paidAt: now }, credited: true };
     });
   } catch (error) {
@@ -302,7 +196,7 @@ export async function markPaid(orderId: string,
   if (result.credited) {
     const { order } = result;
     await emit('credit.topupPaid', { userId: order.userId, orderId: order.id, code: order.code,
-      credits: order.credits, bonus: order.bonusCredits,
+      credits: order.credits,
       ...(order.planPackageId && order.planPeriodMonths ? { plan: {
         packageId: order.planPackageId, periodMonths: order.planPeriodMonths, autoRenew: order.planAutoRenew } } : {}) });
   }

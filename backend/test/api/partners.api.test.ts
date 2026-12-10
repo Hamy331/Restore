@@ -38,7 +38,7 @@ test('partner tiers: Professional contract, partner application, badges, directo
   assert.equal((await api.patch('/users/me', { token: seller, body: { coverUrl: cover } })).body.code, 'PROFESSIONAL_REQUIRED');
 
   // Chuyển sang Professional: phải đồng ý hợp đồng hiện hành, trả 3 tháng = 177.000 xu (59.000 xu / tháng), có hiệu lực ngay
-  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', bucket: 'PAID', amount: 1_000_000 } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-seller', type: 'TOPUP', amount: 1_000_000 } });
   const info = await api.get('/stores/professional', { token: seller });
   assert.equal(info.status, 200, JSON.stringify(info.body));
   assert.equal(info.body.data.config.trialDays, undefined, 'không còn dùng thử');

@@ -3824,29 +3824,11 @@ abstract class AppLocalizations {
   /// **'points'**
   String get creditUnit;
 
-  /// No description provided for @creditPaidLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchased'**
-  String get creditPaidLabel;
-
-  /// No description provided for @creditBonusLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus'**
-  String get creditBonusLabel;
-
   /// No description provided for @creditHeldLabel.
   ///
   /// In en, this message translates to:
   /// **'On hold'**
   String get creditHeldLabel;
-
-  /// No description provided for @creditBonusExpiry.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus points start expiring on {date}.'**
-  String creditBonusExpiry(String date);
 
   /// No description provided for @creditHeldHint.
   ///
@@ -3908,12 +3890,6 @@ abstract class AppLocalizations {
   /// **'Points purchase'**
   String get creditTxnTopup;
 
-  /// No description provided for @creditTxnBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus points'**
-  String get creditTxnBonus;
-
   /// No description provided for @creditTxnSpend.
   ///
   /// In en, this message translates to:
@@ -3962,22 +3938,10 @@ abstract class AppLocalizations {
   /// **'Popular'**
   String get creditPopular;
 
-  /// No description provided for @creditBonusTag.
-  ///
-  /// In en, this message translates to:
-  /// **'+{amount} bonus'**
-  String creditBonusTag(String amount);
-
-  /// No description provided for @creditNoBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'No bonus'**
-  String get creditNoBonus;
-
   /// No description provided for @creditTerms.
   ///
   /// In en, this message translates to:
-  /// **'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.'**
+  /// **'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone.'**
   String get creditTerms;
 
   /// No description provided for @creditContinue.
@@ -4009,12 +3973,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get creditSummaryTotal;
-
-  /// No description provided for @creditReceiveWithBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'{total} points ({bonus} bonus)'**
-  String creditReceiveWithBonus(String total, String bonus);
 
   /// No description provided for @creditPayMethodTitle.
   ///
@@ -6247,12 +6205,6 @@ abstract class AppLocalizations {
   /// **'You received {amount} Points.'**
   String notifTopupSuccessBody(int amount);
 
-  /// No description provided for @notifTopupSuccessBonusBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You received {amount} Points (+{bonus} bonus Points).'**
-  String notifTopupSuccessBonusBody(int amount, int bonus);
-
   /// No description provided for @notifTopupFailedTitle.
   ///
   /// In en, this message translates to:
@@ -6276,18 +6228,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} Points were refunded to your wallet.'**
   String notifRefundBody(int amount);
-
-  /// No description provided for @notifBonusExpiringTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus Points expiring'**
-  String get notifBonusExpiringTitle;
-
-  /// No description provided for @notifBonusExpiringBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} bonus Points expire in {days} days.'**
-  String notifBonusExpiringBody(int amount, int days);
 
   /// No description provided for @notifBoostStartedTitle.
   ///
@@ -6552,72 +6492,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update your documents and submit your partner application again.'**
   String get notifPartnerRejectedBody;
-
-  /// No description provided for @creditBonusSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus points and expiry'**
-  String get creditBonusSheetTitle;
-
-  /// No description provided for @creditBonusSheetHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Bonus points are spent before paid points, the ones expiring soonest first. Unused bonus points are removed when they expire.'**
-  String get creditBonusSheetHint;
-
-  /// No description provided for @creditBonusFromTopup.
-  ///
-  /// In en, this message translates to:
-  /// **'Top-up bonus'**
-  String get creditBonusFromTopup;
-
-  /// No description provided for @creditBonusFromRefund.
-  ///
-  /// In en, this message translates to:
-  /// **'Refunded points'**
-  String get creditBonusFromRefund;
-
-  /// No description provided for @creditBonusReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Received {date}'**
-  String creditBonusReceived(String date);
-
-  /// No description provided for @creditBonusExpiresOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Expires {date}'**
-  String creditBonusExpiresOn(String date);
-
-  /// No description provided for @creditBonusDaysLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =0{expires today} =1{1 day left} other{{days} days left}}'**
-  String creditBonusDaysLeft(int days);
-
-  /// No description provided for @creditBonusNoExpiry.
-  ///
-  /// In en, this message translates to:
-  /// **'No expiry'**
-  String get creditBonusNoExpiry;
-
-  /// No description provided for @creditBonusEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no bonus points right now.'**
-  String get creditBonusEmpty;
-
-  /// No description provided for @creditBonusLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load your bonus points. Please try again.'**
-  String get creditBonusLoadError;
-
-  /// No description provided for @creditBonusTapHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to see expiry dates'**
-  String get creditBonusTapHint;
 
   /// No description provided for @notifFavoritedManyBody.
   ///
