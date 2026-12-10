@@ -500,6 +500,7 @@ class ReviewCard extends StatelessWidget {
         author = row['author'] as Map,
         trade = row['trade'] as Map;
     final name = author['fullName'] as String,
+        username = (author['username'] as String? ?? '').trim(),
         amount = num.tryParse('${trade['price']}'),
         comment = (row['comment'] as String? ?? '').trim(),
         fromSeller = row['fromSeller'] == true;
@@ -521,14 +522,26 @@ class ReviewCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                    if (username.isNotEmpty)
+                      Text(
+                        '@$username',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      ),
+                  ],
                 ),
               ),
               if (!isOwner && context.currentUser != null)
