@@ -331,6 +331,7 @@
         "authorId": "user-buyer",
         "isAdmin": false,
         "content": "Mình gửi thêm ảnh chụp.",
+        "images": [],
         "createdAt": "<date>"
       }
     }
@@ -362,6 +363,7 @@
               "authorId": "user-buyer",
               "isAdmin": false,
               "content": "Ứng dụng báo lỗi khi đăng.",
+              "images": [],
               "createdAt": "<date>"
             },
             {
@@ -370,6 +372,7 @@
               "authorId": "user-buyer",
               "isAdmin": false,
               "content": "Mình gửi thêm ảnh chụp.",
+              "images": [],
               "createdAt": "<date>"
             }
           ]
@@ -397,6 +400,7 @@
                 "authorId": "user-buyer",
                 "isAdmin": false,
                 "content": "Ứng dụng báo lỗi khi đăng.",
+                "images": [],
                 "createdAt": "<date>"
               },
               {
@@ -405,6 +409,7 @@
                 "authorId": "user-buyer",
                 "isAdmin": false,
                 "content": "Mình gửi thêm ảnh chụp.",
+                "images": [],
                 "createdAt": "<date>"
               }
             ],
@@ -431,6 +436,7 @@
         "authorId": "user-admin",
         "isAdmin": true,
         "content": "Bạn thử cập nhật ứng dụng.",
+        "images": [],
         "createdAt": "<date>"
       }
     }
