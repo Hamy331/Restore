@@ -13,8 +13,6 @@ export type ListingContent = {
   isNegotiable: boolean;
   condition: string | null;
   allowSale: boolean;
-  allowExchange: boolean;
-  exchangeWish: string;
   attributes: Record<string, unknown> | null;
   location: { ward?: { name?: string }; province?: { name?: string }; streetAddress?: string } | null;
   images: string[];
@@ -45,8 +43,6 @@ export const conditionLabel: Record<string, string> = {
 
 const yesNo = (v: boolean) => (v ? 'Có' : 'Không');
 const money = (v: string | null) => (v == null || v === '' ? '—' : vnd(v));
-const mode = (c: ListingContent) =>
-  [c.allowSale && 'Bán', c.allowExchange && 'Trao đổi'].filter(Boolean).join(' + ') || '—';
 const place = (c: ListingContent) =>
   [c.location?.streetAddress, c.location?.ward?.name, c.location?.province?.name].filter(Boolean).join(', ') || '—';
 const attributes = (c: ListingContent) =>
@@ -62,8 +58,6 @@ const fields: { key: string; label: string; read: (c: ListingContent) => string 
   { key: 'price', label: 'Giá bán', read: (c) => money(c.price) },
   { key: 'isNegotiable', label: 'Cho thương lượng', read: (c) => yesNo(c.isNegotiable) },
   { key: 'condition', label: 'Tình trạng', read: (c) => (c.condition ? conditionLabel[c.condition] ?? c.condition : '—') },
-  { key: 'mode', label: 'Hình thức', read: mode },
-  { key: 'exchangeWish', label: 'Muốn đổi lấy', read: (c) => c.exchangeWish || '—' },
   { key: 'attributes', label: 'Thông số', read: attributes },
   { key: 'location', label: 'Khu vực', read: place },
 ];

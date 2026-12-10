@@ -17,7 +17,8 @@ test('search: listings ignore accents and need every word', async () => {
   // Gõ không dấu thì bỏ dấu cả "đ"; gõ có dấu thì so đúng dấu ("đen" không khớp "Đèn")
   assert.deepEqual(titles(expect('search den', await api.get('/listings/search?q=den'))), ['Đèn bàn học cũ']);
   assert.deepEqual(titles(expect('search den accented', await api.get('/listings/search?q=%C4%91en'))), []);
-  assert.deepEqual(titles(expect('search exchange', await api.get('/listings/search?q=&deal=exchange'))), ['Ghế xoay văn phòng']);
+  assert.equal(expect('search buy', await api.get('/listings/search?q=&deal=buy')).body.data.length, 3);
+  expect('search exchange removed', await api.get('/listings/search?q=&deal=exchange'));
   assert.equal(expect('search conditions', await api.get('/listings/search?condition=NEW,USED_GOOD&sort=newest')).body.data.length, 3);
   expect('search no match', await api.get('/listings/search?q=zzz'));
   expect('search bad sort', await api.get('/listings/search?sort=cheap'));

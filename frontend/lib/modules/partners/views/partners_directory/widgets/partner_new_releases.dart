@@ -273,7 +273,7 @@ class _NewReleaseCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               price == null
-                                  ? l10n.homeExchangeOnly
+                                  ? '—'
                                   : CurrencyFormatter.formatVnd(
                                       price,
                                       locale: locale,

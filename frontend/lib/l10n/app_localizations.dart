@@ -260,12 +260,6 @@ abstract class AppLocalizations {
   /// **'When could we meet?'**
   String get listingMeet;
 
-  /// No description provided for @listingExchange.
-  ///
-  /// In en, this message translates to:
-  /// **'What would you like to trade for?'**
-  String get listingExchange;
-
   /// No description provided for @listingNegotiate.
   ///
   /// In en, this message translates to:
@@ -1802,18 +1796,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t publish the listing, please try again'**
   String get publishFailed;
 
-  /// No description provided for @tradeExchangeAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Open to exchange'**
-  String get tradeExchangeAccepted;
-
-  /// No description provided for @exchangeWishLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Want to exchange for'**
-  String get exchangeWishLabel;
-
   /// No description provided for @selectAddressHint.
   ///
   /// In en, this message translates to:
@@ -2117,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search pre-loved and swap items...'**
+  /// **'Search pre-loved items...'**
   String get homeSearchHint;
 
   /// No description provided for @searchProductsHint.
@@ -2143,12 +2125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get homeSeeAll;
-
-  /// No description provided for @homeExchangeOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Swap only'**
-  String get homeExchangeOnly;
 
   /// No description provided for @homeSaveListing.
   ///
@@ -2305,12 +2281,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sold'**
   String get listingStatusSold;
-
-  /// No description provided for @listingStatusExchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Exchanged'**
-  String get listingStatusExchanged;
 
   /// No description provided for @listingStatusExpired.
   ///
@@ -2545,12 +2515,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy now'**
   String get listingDealBuy;
-
-  /// No description provided for @listingDealExchange.
-  ///
-  /// In en, this message translates to:
-  /// **'Swap'**
-  String get listingDealExchange;
 
   /// No description provided for @listingSortNearest.
   ///
@@ -2798,12 +2762,6 @@ abstract class AppLocalizations {
   /// **'Any'**
   String get listingFilterPriceAny;
 
-  /// No description provided for @listingFilterPriceHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Exchange-only listings (no price) are hidden when filtering by price.'**
-  String get listingFilterPriceHelper;
-
   /// No description provided for @listingFilterPriceInvalid.
   ///
   /// In en, this message translates to:
@@ -3041,7 +2999,7 @@ abstract class AppLocalizations {
   /// No description provided for @wantedAlertAnyDeal.
   ///
   /// In en, this message translates to:
-  /// **'Buy or exchange'**
+  /// **'Buy'**
   String get wantedAlertAnyDeal;
 
   /// No description provided for @wantedAlertPriceFrom.
@@ -6661,18 +6619,6 @@ abstract class AppLocalizations {
   /// **'\"{title}\" has been sold.'**
   String notifSavedSoldBody(String title);
 
-  /// No description provided for @notifSavedExchangedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A saved listing was exchanged'**
-  String get notifSavedExchangedTitle;
-
-  /// No description provided for @notifSavedExchangedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"{title}\" has been exchanged.'**
-  String notifSavedExchangedBody(String title);
-
   /// No description provided for @notifPostLikedTitle.
   ///
   /// In en, this message translates to:
@@ -10167,7 +10113,7 @@ abstract class AppLocalizations {
   /// No description provided for @authDesktopSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Buy, sell and swap second-hand items near you'**
+  /// **'Buy and sell second-hand items near you'**
   String get authDesktopSubtitle;
 
   /// No description provided for @feedsDesktopShareWithCommunity.
@@ -11055,7 +11001,7 @@ abstract class AppLocalizations {
   /// No description provided for @footerTagline.
   ///
   /// In en, this message translates to:
-  /// **'Buy, sell and swap pre-loved items with people near you.'**
+  /// **'Buy and sell pre-loved items with people near you.'**
   String get footerTagline;
 
   /// No description provided for @footerSendRequest.

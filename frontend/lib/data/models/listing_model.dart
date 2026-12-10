@@ -41,7 +41,6 @@ class ListingModel extends Equatable {
   final ListingCondition? condition;
   final ListingStatus status;
   final bool allowSale;
-  final bool allowExchange;
 
   /// Cho tặng miễn phí (giá 0, không nhận trả giá)
   final bool isFree;
@@ -91,7 +90,6 @@ class ListingModel extends Equatable {
   final String? sellerAvatarUrl;
   final double? sellerRating;
   final int? sellerSoldCount;
-  final String exchangeWish;
   final String? reviewReason;
   final String sellerType;
   final bool isFavorite;
@@ -112,7 +110,6 @@ class ListingModel extends Equatable {
     this.condition,
     this.status = ListingStatus.available,
     this.allowSale = true,
-    this.allowExchange = false,
     this.isFree = false,
     this.isNegotiable = true,
     this.multipleUnits = false,
@@ -138,7 +135,6 @@ class ListingModel extends Equatable {
     this.sellerAvatarUrl,
     this.sellerRating,
     this.sellerSoldCount,
-    this.exchangeWish = '',
     this.reviewReason,
     this.sellerType = 'PERSONAL',
     this.isFavorite = false,
@@ -171,7 +167,6 @@ class ListingModel extends Equatable {
           ListingStatus.fromApi(json['status'] as String?) ??
           ListingStatus.available,
       allowSale: json['allowSale'] as bool? ?? true,
-      allowExchange: json['allowExchange'] as bool? ?? false,
       isFree: json['isFree'] == true,
       isNegotiable: json['isNegotiable'] as bool? ?? true,
       multipleUnits: json['multipleUnits'] == true,
@@ -225,7 +220,6 @@ class ListingModel extends Equatable {
           ? (owner?['ratingAverage'] as num?)?.toDouble()
           : null,
       sellerSoldCount: (owner?['soldCount'] as num?)?.toInt(),
-      exchangeWish: json['exchangeWish'] as String? ?? '',
       reviewReason: json['reviewReason'] as String?,
       sellerType: json['sellerType'] as String? ?? 'PERSONAL',
       isFavorite: json['isFavorite'] == true,
@@ -251,7 +245,6 @@ class ListingModel extends Equatable {
     condition,
     status,
     allowSale,
-    allowExchange,
     isFree,
     isNegotiable,
     multipleUnits,
@@ -277,7 +270,6 @@ class ListingModel extends Equatable {
     sellerAvatarUrl,
     sellerRating,
     sellerSoldCount,
-    exchangeWish,
     reviewReason,
     sellerType,
     isFavorite,

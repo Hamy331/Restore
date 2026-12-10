@@ -26,7 +26,6 @@
   "listingPetPapers": "Bé có giấy tờ gì không bạn?",
   "listingPetSupplies": "Có kèm đồ dùng của bé không bạn?",
   "listingMeet": "Mình có thể hẹn xem khi nào?",
-  "listingExchange": "Bạn muốn đổi lấy món gì?",
   "listingNegotiate": "Bạn có thể bớt giá không?",
   "listingPhotos": "Bạn gửi thêm ảnh được không?",
   "feedForYou": "Dành cho bạn",
@@ -441,8 +440,6 @@
   "photoPickFailed": "Không thể mở ảnh. Vui lòng kiểm tra quyền truy cập ảnh và camera của ứng dụng.",
   "draftSaveFailed": "Lưu nháp thất bại, vui lòng thử lại",
   "publishFailed": "Đăng tin thất bại, vui lòng thử lại",
-  "tradeExchangeAccepted": "Nhận trao đổi",
-  "exchangeWishLabel": "Muốn đổi lấy",
   "selectAddressHint": "Chọn khu vực",
   "stepProgressLabel": "Bước {current}/{total}",
   "conditionNew": "Mới tinh",
@@ -500,12 +497,11 @@
       }
     }
   },
-  "homeSearchHint": "Tìm đồ cũ, đồ trao đổi...",
+  "homeSearchHint": "Tìm đồ cũ...",
   "searchProductsHint": "Tìm sản phẩm...",
   "homeChangeArea": "Đổi khu vực",
   "homeAreaLocating": "Đang định vị...",
   "homeSeeAll": "Xem tất cả",
-  "homeExchangeOnly": "Chỉ trao đổi",
   "homeSaveListing": "Lưu tin",
   "homeUnsaveListing": "Bỏ lưu tin",
   "homeLoadErrorTitle": "Chưa tải được trang chủ",
@@ -560,7 +556,6 @@
   "listingStatusAvailable": "Đang bán",
   "listingStatusReserved": "Đã có người đặt",
   "listingStatusSold": "Đã bán",
-  "listingStatusExchanged": "Đã trao đổi",
   "listingStatusExpired": "Đã hết hạn",
   "listingStatusRejected": "Bị từ chối",
   "listingStatusHidden": "Đã ẩn",
@@ -652,7 +647,6 @@
     }
   },
   "listingDealBuy": "Mua trực tiếp",
-  "listingDealExchange": "Trao đổi",
   "listingSortNearest": "Gần nhất",
   "listingSortNewest": "Mới nhất",
   "listingSortPriceLow": "Giá thấp đến cao",
@@ -735,7 +729,6 @@
   "listingFilterPriceMin": "Giá thấp nhất",
   "listingFilterPriceMax": "Giá cao nhất",
   "listingFilterPriceAny": "Không giới hạn",
-  "listingFilterPriceHelper": "Tin chỉ nhận trao đổi (không có giá) sẽ bị ẩn khi lọc theo giá.",
   "listingFilterPriceInvalid": "Giá thấp nhất đang lớn hơn giá cao nhất.",
   "listingFilterRangeFrom": "Từ",
   "listingFilterRangeTo": "Đến",
@@ -855,7 +848,7 @@
   "wantedAlertNationwide": "Toàn quốc",
   "wantedAlertAnyPrice": "Mọi mức giá",
   "wantedAlertAnyCondition": "Mọi tình trạng",
-  "wantedAlertAnyDeal": "Mua hoặc trao đổi",
+  "wantedAlertAnyDeal": "Mua",
   "wantedAlertPriceFrom": "Từ {price}",
   "@wantedAlertPriceFrom": {
     "placeholders": {
@@ -2227,13 +2220,6 @@
       "title": {"type": "String"}
     }
   },
-  "notifSavedExchangedTitle": "Tin bạn lưu đã trao đổi",
-  "notifSavedExchangedBody": "Tin \"{title}\" đã được trao đổi.",
-  "@notifSavedExchangedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
   "notifPostLikedTitle": "Bài viết của bạn được thích",
   "notifPostLikedBody": "{others, plural, =0{{name} đã thích bài viết của bạn.} other{{name} và {others} người khác đã thích bài viết của bạn.}}",
   "@notifPostLikedBody": {
@@ -3040,7 +3026,7 @@
   "phoneVerifyRecaptchaNotice": " Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.",
   "authDesktopNeedHelp": "Cần trợ giúp?",
   "authDesktopTagline": "Đồ cũ còn giá trị, trao tay dễ dàng",
-  "authDesktopSubtitle": "Mua bán, trao đổi đồ đã qua sử dụng quanh bạn",
+  "authDesktopSubtitle": "Mua bán đồ đã qua sử dụng quanh bạn",
   "feedsDesktopShareWithCommunity": "Chia sẻ với cộng đồng",
   "feedsDesktopShareHint": "Khoe món đồ mới mua, hỏi kinh nghiệm hoặc rao nhanh món muốn bán.",
   "feedsDesktopWritePost": "Viết bài",
@@ -3212,7 +3198,7 @@
   "legalPrivacyTab": "Dữ liệu cá nhân",
   "legalOnThisPage": "TRONG TRANG NÀY",
   "legalDataRequest": "Gửi yêu cầu về dữ liệu",
-  "footerTagline": "Mua bán, trao đổi đồ cũ với người quanh bạn.",
+  "footerTagline": "Mua bán đồ cũ với người quanh bạn.",
   "footerSendRequest": "Gửi yêu cầu hỗ trợ",
   "footerPaymentNote": "Nạp xu qua VNPAY (thẻ ATM, thẻ quốc tế, VNPAY-QR) để dùng dịch vụ của RoundStore.",
   "partnerStepOf": "Bước {step}/{total}",

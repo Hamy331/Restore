@@ -2,8 +2,8 @@ import type { WantedAlertMatchLevel } from './wanted-alert.matcher.js';
 
 export const MATCH_LEVELS: readonly WantedAlertMatchLevel[] = ['BROAD', 'BALANCED', 'STRICT'];
 
-/** Kiểu giao dịch người mua chấp nhận, khớp cột allowSale / allowExchange của Listing */
-export const DEAL_TYPES = ['buy', 'exchange'] as const;
+/** Kiểu giao dịch người mua chấp nhận, khớp cột allowSale của Listing */
+export const DEAL_TYPES = ['buy'] as const;
 export type DealType = (typeof DEAL_TYPES)[number];
 
 export const AREA_LEVELS = ['province', 'ward'] as const;

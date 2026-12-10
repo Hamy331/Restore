@@ -74,7 +74,6 @@ abstract class ListingsRepository {
     int page = 1,
     String q = '',
     String categoryId = '',
-    bool exchange = false,
     GeoPoint? nearby,
   });
   Future<List<ListingModel>> favorites();
@@ -187,7 +186,6 @@ class MockListingsRepository implements ListingsRepository {
     int page = 1,
     String q = '',
     String categoryId = '',
-    bool exchange = false,
     GeoPoint? nearby,
   }) async {
     final rows = HomeMockData.listings(DateTime.now())
@@ -195,8 +193,7 @@ class MockListingsRepository implements ListingsRepository {
         .where(
           (item) =>
               item.title.toLowerCase().contains(q.toLowerCase()) &&
-              (categoryId.isEmpty || item.categoryId == categoryId) &&
-              (!exchange || item.allowExchange),
+              (categoryId.isEmpty || item.categoryId == categoryId),
         )
         .toList();
     return PagedResult(
@@ -933,7 +930,6 @@ class ApiListingsRepository implements ListingsRepository {
     int page = 1,
     String q = '',
     String categoryId = '',
-    bool exchange = false,
     GeoPoint? nearby,
   }) async {
     final response = await _dio.get<Map<String, dynamic>>(
@@ -943,7 +939,6 @@ class ApiListingsRepository implements ListingsRepository {
         'pageSize': 20,
         if (q.isNotEmpty) 'q': q,
         if (categoryId.isNotEmpty) 'categoryId': categoryId,
-        if (exchange) 'allowExchange': 'true',
         if (nearby != null) ...nearby.toJson(),
         if (nearby != null) 'radiusKm': 5,
       },

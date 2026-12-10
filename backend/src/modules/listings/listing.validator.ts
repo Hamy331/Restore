@@ -21,7 +21,7 @@ export function listingInput(value: unknown, draft = false) {
   const fail = (message: string, field?: string): never => { throw new AppError(400, draft ? 'INVALID_DRAFT' : 'INVALID_LISTING', message, field); };
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Dữ liệu tin không hợp lệ.');
   const body = value as Record<string, unknown>;
-  const allowed = ['videoUrl','title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','allowExchange','exchangeWish','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp','aiAssisted'];
+  const allowed = ['videoUrl','title','description','price','condition','categoryId','subcategoryId','isNegotiable','allowSale','sellerType','location','attributes','displayDays','startsAt','isFree','multipleUnits','meetUp','aiAssisted'];
   // Cờ của thao tác đăng (trả xu, vẫn đăng dù trùng, vẫn gửi dù bị gắn cờ nội dung): controller đọc riêng, không thuộc nội dung tin
   const flags = draft ? [] : ['payWithCredits', 'allowDuplicate', 'acceptFlags'];
   if (Object.keys(body).some((key) => !allowed.includes(key) && !flags.includes(key))) fail('Tin có trường không được hỗ trợ.');
@@ -46,14 +46,13 @@ export function listingInput(value: unknown, draft = false) {
   // Người bán đã dùng gợi ý của AI soạn tin; không gửi thì giữ nguyên giá trị đang lưu
   const aiAssisted = body.aiAssisted;
   if (aiAssisted !== undefined && typeof aiAssisted !== 'boolean') fail('Dữ liệu tin không hợp lệ.');
-  // Tin cho tặng luôn là tin bán giá 0, không trao đổi
-  const allowSale = isFree ? true : body.allowSale ?? true, allowExchange = isFree ? false : body.allowExchange ?? false;
-  if (typeof allowSale !== 'boolean' || typeof allowExchange !== 'boolean' || (!allowSale && !allowExchange)) fail('Chọn bán hoặc trao đổi.');
+  // Tin nào cũng là tin bán (tin cho tặng là tin bán giá 0); allowSale chỉ nhận true
+  const allowSale = body.allowSale ?? true;
+  if (allowSale !== true) fail('Tin đăng phải là tin bán.');
   const rawPrice = isFree || body.price == null || body.price === '' ? '0' : String(body.price);
   if ((typeof body.price !== 'number' && typeof body.price !== 'string' && body.price != null) ||
-      !/^(0|[1-9]\d{0,11})$/.test(rawPrice) || (!draft && allowSale && !isFree && rawPrice === '0')) fail('Giá VND không hợp lệ.', 'price');
-  const exchangeWish = body.exchangeWish ?? '', sellerType = body.sellerType ?? 'PERSONAL';
-  if (typeof exchangeWish !== 'string' || exchangeWish.trim().length > 200) fail('Mong muốn trao đổi tối đa 200 ký tự.', 'exchangeWish');
+      !/^(0|[1-9]\d{0,11})$/.test(rawPrice) || (!draft && !isFree && rawPrice === '0')) fail('Giá VND không hợp lệ.', 'price');
+  const sellerType = body.sellerType ?? 'PERSONAL';
   if (sellerType !== 'PERSONAL' && sellerType !== 'BUSINESS') fail('Loại người bán không hợp lệ.', 'sellerType');
   const attributes = body.attributes ?? {};
   if (!attributes || typeof attributes !== 'object' || Array.isArray(attributes) ||
@@ -67,12 +66,11 @@ export function listingInput(value: unknown, draft = false) {
   if (rawStart !== null && (!startsAt || Number.isNaN(startsAt.getTime()))) fail('Ngày bắt đầu không hợp lệ.', 'startsAt');
   return { title: (title as string).trim(), description: (description as string).trim(), categoryId: categoryId as string | null,
     subcategoryId: categoryId ? subcategoryId as string | null : null,
-    condition: condition as ListingCondition | null, price: allowSale ? rawPrice : '0',
-    // Giá cố định (isNegotiable = false) chỉ có nghĩa với tin bán có giá
-    isNegotiable: (allowSale as boolean) && !isFree && (negotiable as boolean), isFree: isFree as boolean,
+    condition: condition as ListingCondition | null, price: rawPrice,
+    // Giá cố định (isNegotiable = false) chỉ có nghĩa với tin có giá
+    isNegotiable: !isFree && (negotiable as boolean), isFree: isFree as boolean,
     multipleUnits: multipleUnits as boolean, meetUp: meetUp as boolean, aiAssisted: aiAssisted as boolean | undefined,
-    allowSale: allowSale as boolean, allowExchange: allowExchange as boolean,
-    exchangeWish: allowExchange ? (exchangeWish as string).trim() : '', sellerType: sellerType as SellerType,
+    allowSale: true, sellerType: sellerType as SellerType,
     attributes: attributes as Prisma.InputJsonObject,
     location: location ? JSON.parse(JSON.stringify(location)) as Prisma.InputJsonObject : Prisma.DbNull,
     displayDays: null as number | null, startsAt };
@@ -89,8 +87,8 @@ export const draftInput = (value: unknown) => listingInput(value, true);
 
 /* ---------- Bộ lọc tìm kiếm ---------- */
 
-/** Kiểu giao dịch của bộ lọc deal=buy,exchange */
-export const DEAL_TYPES = ['buy', 'exchange'] as const;
+/** Kiểu giao dịch của bộ lọc deal=buy */
+export const DEAL_TYPES = ['buy'] as const;
 export type DealType = (typeof DEAL_TYPES)[number];
 
 /** Từ khoá đã bỏ dấu, chữ thường, tối đa 10 từ (VD "Ghế  gỗ!" → ["ghe", "go"]) */
@@ -149,8 +147,8 @@ export function attributeFilterQuery(raw: unknown): AttributeFilter[] {
 
 /**
  * Bộ lọc tìm kiếm tin đăng dùng chung cho GET /listings, tìm kiếm, gần bạn.
- * Query: q, categoryId, subcategoryId, attrs (xem attributeFilterQuery), seller (personal,pro,partner: Cá nhân / Professional / Đối tác), condition (một hoặc nhiều, cách nhau dấu phẩy), deal (buy,exchange),
- * minPrice, maxPrice, latitude + longitude (+ radiusKm), allowExchange, provinceCode, wardCode.
+ * Query: q, categoryId, subcategoryId, attrs (xem attributeFilterQuery), seller (personal,pro,partner: Cá nhân / Professional / Đối tác), condition (một hoặc nhiều, cách nhau dấu phẩy), deal (buy),
+ * minPrice, maxPrice, latitude + longitude (+ radiusKm), provinceCode, wardCode.
  * q được tách thành words (bỏ dấu, chữ thường): tin khớp khi tiêu đề chứa đủ mọi từ.
  */
 export function listingFilters(query: Record<string, unknown>) {
@@ -197,7 +195,6 @@ export function listingFilters(query: Record<string, unknown>) {
     if(!Number.isFinite(radius)||radius<1||radius>100)throw new AppError(400,'INVALID_QUERY','Bán kính từ 1 đến 100 km.');
     nearby={...point,radius};
   }
-  if(query.allowExchange!=null && query.allowExchange!=='true' && query.allowExchange!=='false')throw new AppError(400,'INVALID_QUERY','Bộ lọc trao đổi không hợp lệ.');
   // Khu vực của tin: mã tỉnh/thành hoặc phường/xã, so với location.provinceCode / wardCode
   for (const value of [query.provinceCode, query.wardCode]) {
     if (value !== undefined && (typeof value !== 'string' || !/^[\w-]{1,20}$/.test(value))) {
@@ -205,7 +202,7 @@ export function listingFilters(query: Record<string, unknown>) {
     }
   }
   return {
-    ...(nearby?{nearby}:{}), ...(query.allowExchange==='true'?{allowExchange:true}:{}),
+    ...(nearby?{nearby}:{}),
     q: typeof q === 'string' ? q.trim() : '',
     words: typeof q === 'string' ? searchWords(q) : [],
     exactWords: typeof q === 'string' ? exactSearchWords(q) : [],
@@ -258,7 +255,7 @@ export const favoriteIdParams = idParam(64);
 export const createListingBody = z.unknown().transform(createInput);
 export const draftBody = z.unknown().transform(draftInput);
 
-/** Body PATCH /:id/status: { status: AVAILABLE | HIDDEN | SOLD | EXCHANGED, payWithCredits?: boolean } */
+/** Body PATCH /:id/status: { status: AVAILABLE | HIDDEN | SOLD, payWithCredits?: boolean } */
 export const statusBody = z.unknown().transform((body) => {
   const input = body as { status?: unknown; payWithCredits?: unknown } | undefined;
   const target = input?.status;
@@ -374,15 +371,14 @@ export const insightsQuery = z.record(z.string(), z.unknown()).transform((query)
  * Query GET /listings.
  * - newest:   mới nhất (tin được đẩy xếp trước). Bỏ qua tọa độ nếu có.
  * - nearby:   bắt buộc latitude + longitude, lọc trong radiusKm (mặc định 5) và xếp gần nhất trước.
- * - exchange: chỉ tin cho phép trao đổi.
  * Các bộ lọc tìm kiếm (q, categoryId, condition, deal, minPrice, maxPrice, provinceCode, wardCode, attr.<key>, attrMin.<key>, attrMax.<key>) dùng được với mọi filter.
- * sort=price_asc | price_desc xếp theo giá (tin chỉ trao đổi xếp cuối); giá trị khác giữ thứ tự feed
+ * sort=price_asc | price_desc xếp theo giá; giá trị khác giữ thứ tự feed
  * để tin được đẩy (FEATURED/BUMP) vẫn ưu tiên.
  */
 export const feedQuery = z.record(z.string(), z.unknown()).transform((raw) => {
   const filter = parse(oneOf('filter', FEED_FILTERS, 'newest'), raw.filter);
   const pagination = parse(pageQuery({ defaultLimit: 10, maxLimit: 50 }), raw);
-  const { nearby, allowExchange, ...search } = listingFilters(raw);
+  const { nearby, ...search } = listingFilters(raw);
   const sort = parse(oneOf('sort', SEARCH_SORTS, 'newest'), raw.sort);
 
   if (filter === 'nearby' && !nearby) {
@@ -394,7 +390,6 @@ export const feedQuery = z.record(z.string(), z.unknown()).transform((raw) => {
     // Trang hồ sơ: tab Đã bán (chỉ có tác dụng kèm ownerId)
     ...(raw.ownerId !== undefined && raw.sold === 'true' ? { soldOnly: true } : {}),
     ...(filter === 'nearby' || (filter !== 'newest' && nearby) ? { nearby } : {}),
-    ...(filter === 'exchange' || allowExchange ? { allowExchange: true } : {}),
     // Trang Đối Tác RoundStore: chỉ tin của Đối tác
     ...(raw.partnerOnly === 'true' ? { partnerOnly: true } : {}),
   };

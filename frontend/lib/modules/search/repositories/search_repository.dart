@@ -164,7 +164,7 @@ class MockSearchRepository implements SearchRepository {
       );
     }
 
-    // Tin chỉ trao đổi (không có giá) xếp cuối khi sắp theo giá
+    // Tin không có giá xếp cuối khi sắp theo giá
     int byPrice(ListingCardItem a, ListingCardItem b, {bool desc = false}) {
       final pa = a.listing.price;
       final pb = b.listing.price;

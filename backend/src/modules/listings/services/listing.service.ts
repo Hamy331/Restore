@@ -42,8 +42,8 @@ export async function updateOwnedListing(tx: Db, id: string, ownerId: string,
 
 /** Chủ tin được đổi trạng thái theo các bước này */
 export function canChangeListingStatus(current: ListingStatus, target: ListingStatus) {
-  return (current === ListingStatus.AVAILABLE && (target === ListingStatus.HIDDEN || target === ListingStatus.SOLD || target === ListingStatus.EXCHANGED)) ||
-    (current === ListingStatus.HIDDEN && (target === ListingStatus.AVAILABLE || target === ListingStatus.SOLD || target === ListingStatus.EXCHANGED));
+  return (current === ListingStatus.AVAILABLE && (target === ListingStatus.HIDDEN || target === ListingStatus.SOLD)) ||
+    (current === ListingStatus.HIDDEN && (target === ListingStatus.AVAILABLE || target === ListingStatus.SOLD));
 }
 
 /**
@@ -156,7 +156,6 @@ export async function updateListing(ownerId: string, id: string, data: ListingIn
         // App không gửi aiAssisted thì giữ theo bản sửa đang có, chưa có bản sửa thì theo tin
         aiAssisted: data.aiAssisted ?? current.revision?.aiAssisted ?? current.aiAssisted,
         condition: data.condition, allowSale: data.allowSale,
-        allowExchange: data.allowExchange, exchangeWish: data.exchangeWish,
         attributes: data.attributes as Prisma.InputJsonValue, location: (data.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
         // Sửa lần đầu: lấy ảnh của tin; đang có bản sửa thì giữ ảnh của bản sửa
         images: current.revision?.images ?? current.images,
@@ -204,18 +203,19 @@ export async function discardRevision(ownerId: string, id: string) {
   return toOwnerListingDto(listing);
 }
 
-/** Ẩn, hiện lại, đánh dấu đã bán / đã trao đổi */
+/** Ẩn, hiện lại, đánh dấu đã bán */
 export async function changeStatus(ownerId: string, id: string, target: ListingStatus, payWithCredits = false) {
   let dropped: string[] = [];
   let sold: { title: string; image: string | null } | null = null;
   const listing = await withQuotaTransaction(async (tx) => {
     const now = new Date();
     const current = await requireOwnedListing(tx, id, ownerId);
-    if ((target === ListingStatus.SOLD && !current.allowSale) || (target === ListingStatus.EXCHANGED && !current.allowExchange)) {
-      throw new AppError(400, 'INVALID_STATUS', 'Tin không hỗ trợ loại giao dịch này.');
-    }
     if (!canChangeListingStatus(current.status, target)) {
       throw new AppError(409, 'INVALID_STATUS_CHANGE', 'Không thể đổi trạng thái tin theo cách này.');
+    }
+    // Tin chỉ trao đổi cũ (giá 0, không cho tặng) bị ẩn khi bỏ trao đổi: phải nhập giá bán rồi mới hiện lại
+    if (target === ListingStatus.AVAILABLE && !current.isFree && current.price.isZero()) {
+      throw new AppError(409, 'PRICE_REQUIRED', 'Nhập giá bán cho tin trước khi hiện lại.', 'price');
     }
     if (target === ListingStatus.AVAILABLE && current.categoryId) {
       await requireActiveCategory(tx, current.categoryId);
@@ -242,8 +242,8 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
       return listingRepository.findSelected(tx, id);
     }
     await updateOwnedListing(tx, id, ownerId, current.status, { status: target });
-    // Đã bán / đã trao đổi: bản sửa chưa duyệt không còn dùng
-    if (target === ListingStatus.SOLD || target === ListingStatus.EXCHANGED) {
+    // Đã bán: bản sửa chưa duyệt không còn dùng
+    if (target === ListingStatus.SOLD) {
       const revision = await listingRepository.deleteRevision(tx, id);
       dropped = revisionOnlyImages(revision?.images ?? [], current.images);
       sold = { title: current.title, image: current.images[0] ?? null };
@@ -254,12 +254,12 @@ export async function changeStatus(ownerId: string, id: string, target: ListingS
   // 3.7: báo người đã lưu tin
   // Gán trong callback của transaction nên TS không thu hẹp được kiểu
   const soldInfo = sold as { title: string; image: string | null } | null;
-  if (soldInfo) await emit('listing.sold', { listingId: id, ownerId, ...soldInfo, exchanged: target === ListingStatus.EXCHANGED });
+  if (soldInfo) await emit('listing.sold', { listingId: id, ownerId, ...soldInfo });
   return toOwnerListingDto(listing);
 }
 
 /**
- * Chủ tin xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán / trao đổi, bị từ chối): tin chuyển sang DELETED,
+ * Chủ tin xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán, bị từ chối): tin chuyển sang DELETED,
  * không ai thấy nữa kể cả chủ tin; bản ghi giữ lại cho chat, giao dịch và lịch sử xu. Lượt đăng đã dùng không trả lại.
  * Tin chờ duyệt / đang giữ chỗ: 409 LISTING_NOT_DELETABLE. Nháp xóa qua DELETE /drafts/:id.
  */
@@ -359,7 +359,7 @@ export async function viewListing(viewer: Viewer, id: string, { refresh = false 
 }
 
 /**
- * 404 của trang chi tiết. Tin còn tồn tại thì kèm details.status (RESERVED / SOLD / EXCHANGED, còn lại HIDDEN)
+ * 404 của trang chi tiết. Tin còn tồn tại thì kèm details.status (RESERVED / SOLD, còn lại HIDDEN)
  * để trang đang mở báo người mua là tin đã có người giữ, đã bán hoặc không còn hiển thị.
  */
 async function listingGone(id: string) {
@@ -368,7 +368,7 @@ async function listingGone(id: string) {
   return new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.', undefined, status ? { status } : undefined);
 }
 
-const GONE_SHOWN: readonly ListingStatus[] = [ListingStatus.RESERVED, ListingStatus.SOLD, ListingStatus.EXCHANGED];
+const GONE_SHOWN: readonly ListingStatus[] = [ListingStatus.RESERVED, ListingStatus.SOLD];
 
 /** Đổi mã số ngắn trong URL thành mã tin (UUID); tin không tồn tại thì 404 */
 export async function resolveShortId(shortId: number) {

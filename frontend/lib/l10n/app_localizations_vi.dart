@@ -92,9 +92,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get listingMeet => 'Mình có thể hẹn xem khi nào?';
 
   @override
-  String get listingExchange => 'Bạn muốn đổi lấy món gì?';
-
-  @override
   String get listingNegotiate => 'Bạn có thể bớt giá không?';
 
   @override
@@ -921,12 +918,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get publishFailed => 'Đăng tin thất bại, vui lòng thử lại';
 
   @override
-  String get tradeExchangeAccepted => 'Nhận trao đổi';
-
-  @override
-  String get exchangeWishLabel => 'Muốn đổi lấy';
-
-  @override
   String get selectAddressHint => 'Chọn khu vực';
 
   @override
@@ -1091,7 +1082,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get homeSearchHint => 'Tìm đồ cũ, đồ trao đổi...';
+  String get homeSearchHint => 'Tìm đồ cũ...';
 
   @override
   String get searchProductsHint => 'Tìm sản phẩm...';
@@ -1104,9 +1095,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeSeeAll => 'Xem tất cả';
-
-  @override
-  String get homeExchangeOnly => 'Chỉ trao đổi';
 
   @override
   String get homeSaveListing => 'Lưu tin';
@@ -1203,9 +1191,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingStatusSold => 'Đã bán';
-
-  @override
-  String get listingStatusExchanged => 'Đã trao đổi';
 
   @override
   String get listingStatusExpired => 'Đã hết hạn';
@@ -1340,9 +1325,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingDealBuy => 'Mua trực tiếp';
-
-  @override
-  String get listingDealExchange => 'Trao đổi';
 
   @override
   String get listingSortNearest => 'Gần nhất';
@@ -1480,10 +1462,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get listingFilterPriceAny => 'Không giới hạn';
-
-  @override
-  String get listingFilterPriceHelper =>
-      'Tin chỉ nhận trao đổi (không có giá) sẽ bị ẩn khi lọc theo giá.';
 
   @override
   String get listingFilterPriceInvalid =>
@@ -1631,7 +1609,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wantedAlertAnyCondition => 'Mọi tình trạng';
 
   @override
-  String get wantedAlertAnyDeal => 'Mua hoặc trao đổi';
+  String get wantedAlertAnyDeal => 'Mua';
 
   @override
   String wantedAlertPriceFrom(String price) {
@@ -3938,14 +3916,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifSavedExchangedTitle => 'Tin bạn lưu đã trao đổi';
-
-  @override
-  String notifSavedExchangedBody(String title) {
-    return 'Tin \"$title\" đã được trao đổi.';
-  }
-
-  @override
   String get notifPostLikedTitle => 'Bài viết của bạn được thích';
 
   @override
@@ -6029,8 +5999,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authDesktopTagline => 'Đồ cũ còn giá trị, trao tay dễ dàng';
 
   @override
-  String get authDesktopSubtitle =>
-      'Mua bán, trao đổi đồ đã qua sử dụng quanh bạn';
+  String get authDesktopSubtitle => 'Mua bán đồ đã qua sử dụng quanh bạn';
 
   @override
   String get feedsDesktopShareWithCommunity => 'Chia sẻ với cộng đồng';
@@ -6556,7 +6525,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get legalDataRequest => 'Gửi yêu cầu về dữ liệu';
 
   @override
-  String get footerTagline => 'Mua bán, trao đổi đồ cũ với người quanh bạn.';
+  String get footerTagline => 'Mua bán đồ cũ với người quanh bạn.';
 
   @override
   String get footerSendRequest => 'Gửi yêu cầu hỗ trợ';

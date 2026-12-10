@@ -39,7 +39,7 @@ export const listingSelect = {
   multipleUnits: true,
   meetUp: true,
   ownerId: true, categoryId: true, subcategoryId: true, status: true, updatedAt: true,
-  allowSale: true, allowExchange: true, exchangeWish: true, sellerType: true, attributes: true, location: true, reviewReason: true,
+  allowSale: true, sellerType: true, attributes: true, location: true, reviewReason: true,
   condition: true,
   category: { select: { id: true, name: true } },
   images: true,
@@ -65,7 +65,7 @@ export type ListingRecord = Prisma.ListingGetPayload<{ select: typeof listingSel
 export const revisionSelect = {
   status: true, title: true, description: true, price: true, isNegotiable: true,
   isFree: true, multipleUnits: true, meetUp: true, aiAssisted: true, condition: true,
-  allowSale: true, allowExchange: true, exchangeWish: true, attributes: true, location: true, images: true,
+  allowSale: true, attributes: true, location: true, images: true,
   reviewReason: true, submittedAt: true, updatedAt: true,
 } as const satisfies Prisma.ListingRevisionSelect;
 
@@ -83,7 +83,7 @@ export const toRevisionDto = (revision: RevisionRecord) => ({
 /**
  * Listing cho app: { id, ownerId, title, description, price (chuỗi số), isNegotiable (false = giá cố định),
  *   isFree (cho tặng), multipleUnits (có nhiều món giống nhau), meetUp (gặp mặt giao dịch), condition, status,
- *   allowSale, allowExchange, exchangeWish, sellerType, attributes, location, images[], reviewReason,
+ *   allowSale, sellerType, attributes, location, images[], reviewReason,
  *   categoryId, subcategoryId, category { id, name }, owner { id, fullName, ratingAverage, ratingCount },
  *   isProfessional (người bán Professional còn hạn), isPartner (Đối tác RoundStore),
  *   partnerPolicy { warrantyMonths, returnDays } | null (chính sách cam kết của Đối tác: "Bảo hành 3 tháng · Đổi trả 7 ngày"),
@@ -108,7 +108,7 @@ export function toListingDto(listing: ListingRecord, owner = false) {
 /**
  * Listing cho chủ tin: đủ địa chỉ. Tin đã duyệt có bản sửa thì thêm pendingEdit
  * { status: PENDING | REJECTED, reviewReason, submittedAt, updatedAt, title, description, price,
- *   isNegotiable, isFree, multipleUnits, meetUp, condition, allowSale, allowExchange, exchangeWish, attributes, location, images[] }
+ *   isNegotiable, isFree, multipleUnits, meetUp, condition, allowSale, attributes, location, images[] }
  * (không có bản sửa thì không có trường này).
  */
 export const toOwnerListingDto = (listing: ListingRecord & { revision?: RevisionRecord | null }) => {

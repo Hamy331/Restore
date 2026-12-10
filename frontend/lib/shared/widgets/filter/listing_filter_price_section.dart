@@ -99,7 +99,6 @@ class _ListingFilterPriceSectionState extends State<ListingFilterPriceSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final hasRange = widget.minPrice != null || widget.maxPrice != null;
 
     Widget field(String label, TextEditingController controller) =>
         AppLabeledTextField(
@@ -132,18 +131,11 @@ class _ListingFilterPriceSectionState extends State<ListingFilterPriceSection> {
               ),
             ],
           ),
-          if (widget.isInvalid || hasRange) ...[
+          if (widget.isInvalid) ...[
             const SizedBox(height: 6),
             Text(
-              widget.isInvalid
-                  ? l10n.listingFilterPriceInvalid
-                  : l10n.listingFilterPriceHelper,
-              style: TextStyle(
-                fontSize: 12,
-                color: widget.isInvalid
-                    ? AppColors.error
-                    : AppColors.textSecondary,
-              ),
+              l10n.listingFilterPriceInvalid,
+              style: const TextStyle(fontSize: 12, color: AppColors.error),
             ),
           ],
           if (widget.priceMax case final top?)

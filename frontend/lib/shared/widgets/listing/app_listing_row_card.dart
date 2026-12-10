@@ -185,7 +185,7 @@ class AppListingRowCard extends StatelessWidget {
                           listing.isFree
                               ? l10n.priceFree
                               : price == null
-                              ? l10n.homeExchangeOnly
+                              ? '—'
                               : CurrencyFormatter.formatVnd(
                                   price,
                                   locale: locale,

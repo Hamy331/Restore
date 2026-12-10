@@ -130,7 +130,6 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
     title: revision.title, description: revision.description, price: revision.price,
     isNegotiable: revision.isNegotiable, isFree: revision.isFree, multipleUnits: revision.multipleUnits, meetUp: revision.meetUp,
     condition: revision.condition, allowSale: revision.allowSale,
-    allowExchange: revision.allowExchange, exchangeWish: revision.exchangeWish,
     attributes: revision.attributes as Prisma.InputJsonValue, location: (revision.location ?? Prisma.JsonNull) as Prisma.InputJsonValue,
     images: revision.images, flagged: isFlagged(revision.title, revision.description),
     aiAssisted: revision.aiAssisted,
@@ -196,7 +195,7 @@ export async function listForAdmin({ status, q, tier, edit, flagged, ai, offende
   const [rows, total] = await listingRepository.findAdminPage({ status, q, tier, edit, flagged, ai, ownerIds }, (page - 1) * ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZE);
   const [history, typical] = await Promise.all([listingRepository.findSellerHistory(rows.map((row) => row.ownerId)),
     listingRepository.findTypicalPrices(rows.map((row) => row.categoryId), MIN_SAMPLES)]);
-  const items = rows.map(({ revision, isNegotiable, isFree, multipleUnits, meetUp, allowSale, allowExchange, exchangeWish, attributes, location, ...item }) => ({
+  const items = rows.map(({ revision, isNegotiable, isFree, multipleUnits, meetUp, allowSale, attributes, location, ...item }) => ({
     ...withHistory(toAdminListing(item), history), flags: contentFlags(item.title, item.description),
     priceWarning: priceWarning(item.price, typical.get(item.categoryId ?? '')), aiReview: aiReviewFor(item),
     ...(revision && {
@@ -204,8 +203,7 @@ export async function listForAdmin({ status, q, tier, edit, flagged, ai, offende
         priceWarning: priceWarning(revision.price, typical.get(item.categoryId ?? '')) },
       current: { title: item.title, description: item.description, price: item.price.toString(),
         isNegotiable, isFree, multipleUnits, meetUp, condition: item.condition,
-        allowSale, allowExchange,
-        exchangeWish, attributes, location, images: item.images },
+        allowSale, attributes, location, images: item.images },
     }),
   }));
   return { items, total, page };

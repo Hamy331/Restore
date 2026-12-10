@@ -83,8 +83,8 @@ const EXPECTED: Record<string, [unknown, unknown][]> = {
     [undefined, { "ok": "newest" }],
     ["", { "ok": "newest" }],
     ["nearby", { "ok": "nearby" }],
-    ["other", { "error": { "statusCode": 400, "code": "INVALID_INPUT", "message": "filter chỉ nhận: newest, nearby, exchange.", "field": "filter" } }],
-    [1, { "error": { "statusCode": 400, "code": "INVALID_INPUT", "message": "filter chỉ nhận: newest, nearby, exchange.", "field": "filter" } }],
+    ["other", { "error": { "statusCode": 400, "code": "INVALID_INPUT", "message": "filter chỉ nhận: newest, nearby, free.", "field": "filter" } }],
+    [1, { "error": { "statusCode": 400, "code": "INVALID_INPUT", "message": "filter chỉ nhận: newest, nearby, free.", "field": "filter" } }],
   ],
   optionalBool: [
     [undefined, { "ok": undefined }],
@@ -136,7 +136,7 @@ test('field helpers', () => {
   check(wrap(EXPECTED.str), field(str('title', { max: 120 })));
   check(wrap(EXPECTED.optionalStr), field(optionalStr('q', { max: 10 })));
   check(wrap(EXPECTED.int), field(int('sortOrder', { min: 0, max: 1000 })));
-  check(wrap(EXPECTED.oneOf), field(oneOf('filter', ['newest', 'nearby', 'exchange'] as const, 'newest')));
+  check(wrap(EXPECTED.oneOf), field(oneOf('filter', ['newest', 'nearby', 'free'] as const, 'newest')));
   check(wrap(EXPECTED.optionalBool), field(optionalBool('active')));
   check(wrap(EXPECTED.optionalIsoDate), field(optionalIsoDate('startsAt')));
 });

@@ -46,7 +46,7 @@ test('admin listings: oldest pending first, seller plan filter and search', asyn
   await prisma.listing.update({ where: { id: 'pending-new' }, data: { description: 'Liên hệ 0912 345 678 để xem hàng.', flagged: true } });
   await prisma.listingRevision.create({ data: {
     listingId: 'listing-1', status: 'PENDING', submittedAt: new Date(), title: 'Bàn gỗ sồi thật', description: 'Xem thêm ở banghe.vn', flagged: true,
-    price: 1_200_000, condition: 'USED_GOOD', isNegotiable: false, allowSale: true, allowExchange: false, exchangeWish: '',
+    price: 1_200_000, condition: 'USED_GOOD', isNegotiable: false, allowSale: true,
     images: [], location: SAIGON,
   } });
   const flaggedQueue = await api.get('/admin/listings?status=PENDING', admin);

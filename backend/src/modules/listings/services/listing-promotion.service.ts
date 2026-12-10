@@ -37,7 +37,7 @@ const CATEGORY_PAGE_SIZE = 10;
  * không kèm bộ lọc nào. null khi tin không có trong danh sách (đang ẩn, chờ duyệt...).
  */
 async function categoryPlacement(listingId: string, category: { id: string; name: string }, now: Date) {
-  const { nearby: _nearby, allowExchange: _exchange, ...filters } = listingFilters({ categoryId: category.id });
+  const { nearby: _nearby, ...filters } = listingFilters({ categoryId: category.id });
   const found = await feedRepository.findRankOf(filters, now, listingId);
   if (!found) return null;
   return { categoryId: category.id, categoryName: category.name, rank: found.rank, total: found.totalItems,

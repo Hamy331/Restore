@@ -4,14 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:restore/data/models/enums/listing_condition.dart';
 
-/// Cách người mua muốn nhận món đồ, khớp cột allowSale / allowExchange
-/// của bảng Listing. [apiValue] gửi lên query `deal=buy,exchange`.
+/// Cách người mua muốn nhận món đồ, khớp cột allowSale của bảng Listing.
+/// [apiValue] gửi lên query `deal=buy`.
 enum ListingDealType {
   /// Mua trực tiếp bằng tiền (allowSale)
-  buy('buy'),
-
-  /// Đổi đồ lấy đồ (allowExchange)
-  exchange('exchange');
+  buy('buy');
 
   const ListingDealType(this.apiValue);
 

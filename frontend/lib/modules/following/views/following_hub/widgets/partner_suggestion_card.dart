@@ -212,7 +212,7 @@ class _Preview extends StatelessWidget {
                     ),
                     child: Text(
                       price == null
-                          ? l.homeExchangeOnly
+                          ? '—'
                           : CurrencyFormatter.formatCompact(
                               price,
                               l,

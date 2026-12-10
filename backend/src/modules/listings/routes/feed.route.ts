@@ -8,10 +8,10 @@ import { feedQuery, recommendedQuery } from '../listing.validator.js';
 const feedRouter = Router();
 
 /**
- * Tin mới nhất / gần bạn / trao đổi, có phân trang
+ * Tin mới nhất / gần bạn, có phân trang
  *
  * Query params:
- *  - filter?: 'newest' | 'nearby' | 'exchange' | 'partner' | ... (mặc định newest)
+ *  - filter?: 'newest' | 'nearby' | 'partner' | ... (mặc định newest)
  *  - page?: number (mặc định 1)
  *  - limit?: number (1-50, mặc định 10; nhận cả tên cũ pageSize)
  *  - latitude?, longitude?: number - bắt buộc khi filter = nearby

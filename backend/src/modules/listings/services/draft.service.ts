@@ -73,8 +73,7 @@ export async function publishDraft(ownerId: string, id: string, payWithCredits =
       price: current.price.toString(), condition: current.condition,
       categoryId: current.categoryId, subcategoryId: current.subcategoryId, isNegotiable: current.isNegotiable,
       isFree: current.isFree, multipleUnits: current.multipleUnits, meetUp: current.meetUp,
-      allowSale: current.allowSale, allowExchange: current.allowExchange,
-      exchangeWish: current.exchangeWish, sellerType: current.sellerType, attributes: current.attributes,
+      allowSale: current.allowSale, sellerType: current.sellerType, attributes: current.attributes,
       displayDays: current.displayDays, startsAt: current.startsAt?.toISOString() ?? null,
       location: location
         ? Object.fromEntries(['provinceCode', 'wardCode', 'streetAddress', 'latitude', 'longitude', 'geoSource'].map((key) => [key, location[key]]))

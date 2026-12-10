@@ -10,7 +10,7 @@ import 'package:restore/core/utils/animations/app_animation_durations.dart';
 /// AppFilterBar(children: [
 ///   AppFilterChip(label: 'Bộ lọc', icon: AppIcons.filter, onTap: ...),
 ///   AppFilterChip(label: 'Trong 5 km', hasDropdown: true, onTap: ...),
-///   AppFilterChip(label: 'Trao đổi', selected: true, onTap: ...),
+///   AppFilterChip(label: 'Miễn phí', selected: true, onTap: ...),
 /// ])
 /// ```
 class AppFilterBar extends StatelessWidget {

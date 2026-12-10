@@ -44,15 +44,17 @@ test('listing creation accepts supported fields and rejects invalid or silently 
   assert.equal(result.title,valid.title);
   assert.equal(result.price,valid.price);
   assert.equal(result.allowSale,true);
-  assert.equal(result.allowExchange,false);
-  // Giá cố định: isNegotiable false được giữ; tin chỉ trao đổi thì không có trả giá
+  // Giá cố định: isNegotiable false được giữ
   assert.equal(result.isNegotiable, true);
   assert.equal(createInput({ ...valid, isNegotiable: false }).isNegotiable, false);
-  assert.equal(createInput({ ...valid, allowSale: false, allowExchange: true, price: '0' }).isNegotiable, false);
-  // Cho tặng: giá 0, không trả giá, không trao đổi
-  const free = createInput({ ...valid, isFree: true, price: '500000', allowExchange: true });
-  assert.deepEqual([free.isFree, free.price, free.isNegotiable, free.allowSale, free.allowExchange],
-    [true, '0', false, true, false]);
+  // Tin nào cũng là tin bán: không nhận allowSale false, không còn trường trao đổi
+  assert.throws(() => createInput({ ...valid, allowSale: false }), { code: 'INVALID_LISTING' });
+  assert.throws(() => createInput({ ...valid, allowExchange: true }), { code: 'INVALID_LISTING' });
+  assert.throws(() => createInput({ ...valid, exchangeWish: 'Đổi iPhone' }), { code: 'INVALID_LISTING' });
+  // Cho tặng: giá 0, không trả giá
+  const free = createInput({ ...valid, isFree: true, price: '500000' });
+  assert.deepEqual([free.isFree, free.price, free.isNegotiable, free.allowSale],
+    [true, '0', false, true]);
   assert.throws(() => createInput({ ...valid, price: '0' }), { code: 'INVALID_LISTING', field: 'price' });
   // Mô tả không bắt buộc; cờ mới có mặc định
   const short = createInput({ ...valid, description: '' });
@@ -122,9 +124,10 @@ test('listing filters validate range and normalize search values', () => {
   assert.equal(parse(feedQuery, { sort: 'price_asc' }).sort, 'price_asc');
   assert.equal(parse(feedQuery, { sort: 'newest' }).sort, undefined);
   assert.throws(() => parse(feedQuery, { sort: 'cheap' }));
-  const multi = listingFilters({ condition: 'NEW, USED_GOOD,NEW', deal: 'buy,exchange' });
+  const multi = listingFilters({ condition: 'NEW, USED_GOOD,NEW', deal: 'buy' });
   assert.deepEqual(multi.conditions, ['NEW', 'USED_GOOD']);
-  assert.deepEqual(multi.deals, ['buy', 'exchange']);
+  assert.deepEqual(multi.deals, ['buy']);
+  assert.throws(() => listingFilters({ deal: 'buy,exchange' }), { code: 'INVALID_QUERY' });
   assert.deepEqual(listingFilters({ q: 'Đèn ngủ gỗ' }).words, ['den', 'ngu', 'go']);
   // Từ khoá giữ dấu đi cùng thứ tự với từ khoá bỏ dấu, để "cộ" không khớp "có"
   assert.deepEqual(listingFilters({ q: 'Xe CỘ, iPhone-15' }).exactWords, ['xe', 'cộ', 'iphone', '15']);
@@ -191,7 +194,7 @@ test('feed filters map to listing filters', () => {
   assert.throws(() => parseFeedQuery({ filter: 'nearby' }), AppError);
   const nearby = parseFeedQuery({ filter: 'nearby', latitude: '10.77', longitude: '106.7' });
   assert.deepEqual(nearby.filters.nearby, { latitude: 10.77, longitude: 106.7, radius: 5 });
-  assert.equal(parseFeedQuery({ filter: 'exchange' }).filters.allowExchange, true);
+  assert.throws(() => parseFeedQuery({ filter: 'exchange' }), AppError);
   assert.equal(parseFeedQuery({ filter: 'recent', ownerId: 'seller-1', page: 2 }).filters.ownerId, 'seller-1');
   assert.throws(() => parseFeedQuery({ ownerId: ['seller-1', 'seller-2'] }), AppError);
   assert.equal(parseFeedQuery({ latitude: '10.77', longitude: '106.7' }).filters.nearby, undefined);

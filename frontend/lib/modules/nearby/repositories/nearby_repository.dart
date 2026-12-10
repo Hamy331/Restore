@@ -65,7 +65,7 @@ class MockNearbyRepository implements NearbyRepository {
       );
     }
 
-    // Tin chỉ trao đổi (không có giá) xếp cuối khi sắp theo giá
+    // Tin không có giá xếp cuối khi sắp theo giá
     int byPrice(ListingCardItem a, ListingCardItem b, {bool desc = false}) {
       final pa = a.listing.price;
       final pb = b.listing.price;
@@ -105,7 +105,7 @@ class MockNearbyRepository implements NearbyRepository {
 /// - `GET /users/me/location` → `{ data: { label, latitude, longitude } }`,
 ///   `{ data: null }` khi chưa có địa chỉ đã lưu
 /// - `GET /listings?filter=nearby&latitude=&longitude=&radiusKm=&categoryId=
-///   &minPrice=&maxPrice=&condition=&allowExchange=&page=&limit=`
+///   &minPrice=&maxPrice=&condition=&page=&limit=`
 ///   → `{ data: [Listing + areaLabel, distanceKm, isFavorite], meta: { hasMore } }`
 ///   (backend luôn xếp gần nhất trước)
 class ApiNearbyRepository implements NearbyRepository {
@@ -141,10 +141,6 @@ class ApiNearbyRepository implements NearbyRepository {
         ...filter.toQuery(),
         'filter': 'nearby',
         ...origin.toJson(),
-        // Chỉ chọn "trao đổi" thì lọc tin nhận đổi
-        if (filter.dealTypes.length == 1 &&
-            filter.dealTypes.contains(ListingDealType.exchange))
-          'allowExchange': 'true',
         'page': page,
         'limit': NearbyRepository.pageSize,
       },

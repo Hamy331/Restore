@@ -100,7 +100,7 @@ class ListingDraft extends Equatable {
 
   factory ListingDraft.fromListing(ListingModel model) {
     final isDraft = model.status == ListingStatus.draft;
-    // Tin cũ chỉ trao đổi (không bán) mở ra như tin bán chưa nhập giá
+    // Tin giá 0 không phải đồ cho tặng mở ra như tin bán chưa nhập giá
     final hasPrice = model.allowSale && !model.isFree && (model.price ?? 0) > 0;
     return ListingDraft(
       id: model.id,
@@ -188,7 +188,6 @@ class ListingDraft extends Equatable {
       'title': title.trim(),
       'description': description.trim(),
       'allowSale': true,
-      'allowExchange': false,
       'isFree': isFree,
       'price': isFree ? '0' : '${price ?? 0}',
       'isNegotiable': !isFree && !fixedPrice,

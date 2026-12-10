@@ -17,7 +17,7 @@ export type DemoWantedAlert = {
   minPrice?: number;
   maxPrice?: number;
   conditions?: ListingCondition[];
-  /** 'buy' | 'exchange', rỗng là mọi kiểu */
+  /** 'buy', rỗng là mọi kiểu */
   dealTypes?: string[];
   /** Giới hạn theo tỉnh của phường này (lấy mã tỉnh từ dữ liệu phường) */
   provinceOfWard?: string;
@@ -30,7 +30,7 @@ export const DEMO_WANTED_ALERTS: DemoWantedAlert[] = [
   { key: 'iphone', keywords: 'iPhone', categoryId: 'phones', maxPrice: 500000, conditions: ['NEW'], matchLevel: 'BALANCED' },
   { key: 'macbook-m2', keywords: 'MacBook Air M2', categoryId: 'electronics', minPrice: 15000000, maxPrice: 20000000, matchLevel: 'BALANCED' },
   { key: 'vision', keywords: 'xe Vision', categoryId: 'vehicles', provinceOfWard: '00235', areaLabel: 'Hà Nội', matchLevel: 'BROAD' },
-  { key: 'sofa-swap', keywords: 'sofa', categoryId: 'furniture', dealTypes: ['exchange'], matchLevel: 'STRICT' },
+  { key: 'sofa', keywords: 'sofa', categoryId: 'furniture', maxPrice: 3000000, dealTypes: ['buy'], matchLevel: 'STRICT' },
   // Không có tin nào khớp, để xem trạng thái trống
   { key: 'fujifilm', keywords: 'máy ảnh Fujifilm X100V', categoryId: null, matchLevel: 'BALANCED' },
 ];
@@ -66,14 +66,13 @@ export const DEMO_PENDING_LISTINGS: DemoPendingListing[] = [
     price: 24000000, condition: 'USED_GOOD', ward: '26743', attributes: { vehicle_type: 'motorbike', brand: 'Honda', model: 'Vision', year: 2021, has_papers: true }, daysAgo: 0,
   },
   {
-    key: 'sofa-leather', seller: 'demo-seller-huy', categoryId: 'furniture', expect: 'KHỚP sofa-swap (cho đổi)',
-    title: 'Sofa da 3 chỗ màu nâu', description: 'Da công nghiệp còn đẹp, không bong tróc. Nhà chật nên muốn đổi lấy sofa nhỏ hơn.',
+    key: 'sofa-leather', seller: 'demo-seller-huy', categoryId: 'furniture', expect: 'KHÔNG khớp sofa: giá vượt 3 triệu',
+    title: 'Sofa da 3 chỗ màu nâu', description: 'Da công nghiệp còn đẹp, không bong tróc. Nhà chật nên cần bán.',
     price: 4500000, condition: 'USED_GOOD', ward: '20209', attributes: { home_type: 'furniture', material: 'Da', dimensions: '200 x 85 cm' }, daysAgo: 0,
-    allowExchange: true, exchangeWish: 'Đổi sofa 2 chỗ',
   },
   {
-    key: 'sofa-sale-only', seller: 'demo-seller-ha', categoryId: 'furniture', expect: 'KHÔNG khớp sofa-swap: chỉ bán, không đổi',
-    title: 'Sofa băng nỉ xanh 1m8', description: 'Khung gỗ chắc, nệm còn êm. Chỉ bán, không đổi.',
+    key: 'sofa-sale-only', seller: 'demo-seller-ha', categoryId: 'furniture', expect: 'KHỚP sofa (giá trong khoảng)',
+    title: 'Sofa băng nỉ xanh 1m8', description: 'Khung gỗ chắc, nệm còn êm.',
     price: 2800000, condition: 'USED_GOOD', ward: '00004', attributes: { home_type: 'furniture', material: 'Nỉ', dimensions: '180 x 80 cm' }, daysAgo: 0,
   },
 ];

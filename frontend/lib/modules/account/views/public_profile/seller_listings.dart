@@ -368,7 +368,7 @@ class _SellerListingsState extends State<SellerListings>
                                     const SizedBox(height: 4),
                                     Text(
                                       listing.price == null
-                                          ? l.homeExchangeOnly
+                                          ? '—'
                                           : CurrencyFormatter.formatVnd(
                                               listing.price!,
                                               locale: l.localeName,

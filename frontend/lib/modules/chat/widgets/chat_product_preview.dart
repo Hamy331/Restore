@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
-import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import '../models/chat_models.dart';
 
@@ -60,7 +59,7 @@ class ChatProductPreview extends StatelessWidget {
                 Text(
                   priceLabel ??
                       (price == null
-                          ? AppLocalizations.of(context)!.homeExchangeOnly
+                          ? '—'
                           : CurrencyFormatter.formatVnd(
                               price,
                               locale: Localizations.localeOf(
