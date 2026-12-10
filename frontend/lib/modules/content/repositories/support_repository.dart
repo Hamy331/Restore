@@ -28,8 +28,12 @@ abstract class SupportRepository {
   /// Một yêu cầu của tôi; null nếu không có
   Future<SupportTicket?> ticket(String id);
 
-  /// Gửi yêu cầu mới, trả về id
-  Future<String> create(String subject, String content);
+  /// Gửi yêu cầu mới kèm tối đa 5 ảnh đã tải lên (purpose support), trả về id
+  Future<String> create(
+    String subject,
+    String content, {
+    List<String> images = const [],
+  });
 
   Future<void> reply(String id, String content);
 
@@ -70,10 +74,18 @@ class ApiSupportRepository implements SupportRepository {
   }
 
   @override
-  Future<String> create(String subject, String content) => _guard(() async {
+  Future<String> create(
+    String subject,
+    String content, {
+    List<String> images = const [],
+  }) => _guard(() async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/content/tickets',
-      data: {'subject': subject, 'content': content},
+      data: {
+        'subject': subject,
+        'content': content,
+        if (images.isNotEmpty) 'images': images,
+      },
     );
     final data = response.data?['data'];
     return data is Map ? '${data['id']}' : '';
@@ -169,7 +181,11 @@ class MockSupportRepository implements SupportRepository {
   }
 
   @override
-  Future<String> create(String subject, String content) async {
+  Future<String> create(
+    String subject,
+    String content, {
+    List<String> images = const [],
+  }) async {
     final now = DateTime.now();
     final id = 'mock-${_next++}';
     _items = [
@@ -184,6 +200,7 @@ class MockSupportRepository implements SupportRepository {
             isAdmin: false,
             content: content,
             createdAt: now,
+            images: images,
           ),
         ],
       ),

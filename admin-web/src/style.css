@@ -1112,6 +1112,7 @@ h1 {
 }
 .ticket-messages li.from-user {
   align-self: flex-start;
+  align-items: flex-start;
 }
 .ticket-messages li.from-admin {
   align-self: flex-end;
@@ -1128,6 +1129,19 @@ h1 {
   background: white;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.ticket-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ticket-images .ant-image-img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
 }
 .ticket-messages .from-admin .bubble {
   background: var(--accent-soft);

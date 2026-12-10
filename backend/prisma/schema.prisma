@@ -894,6 +894,8 @@ model SupportMessage {
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   isAdmin Boolean
   content String
+  /// Ảnh người dùng đính kèm (tối đa 5, khu riêng /media/support): chỉ chủ yêu cầu và admin hỗ trợ xem được
+  images String[] @default([])
   createdAt DateTime @default(now())
   @@index([ticketId, createdAt])
 }

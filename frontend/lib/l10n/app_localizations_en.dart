@@ -6668,6 +6668,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSendAction => 'Send request';
 
   @override
+  String get helpPhotosLabel => 'Photos';
+
+  @override
+  String helpPhotosCount(int count, int max) {
+    return '$count/$max photos, optional';
+  }
+
+  @override
+  String get helpAddPhoto => 'Add photo';
+
+  @override
+  String get helpRemovePhoto => 'Remove photo';
+
+  @override
+  String get helpPhotoTooLarge =>
+      'A photo is too large (5 MB max). Remove it or pick another one.';
+
+  @override
+  String get helpPhotoUploadError =>
+      'Couldn\'t upload the photos. Try again later.';
+
+  @override
   String get helpTicketTitle => 'Support request';
 
   @override

@@ -10950,6 +10950,42 @@ abstract class AppLocalizations {
   /// **'Send request'**
   String get helpSendAction;
 
+  /// No description provided for @helpPhotosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get helpPhotosLabel;
+
+  /// No description provided for @helpPhotosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} photos, optional'**
+  String helpPhotosCount(int count, int max);
+
+  /// No description provided for @helpAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get helpAddPhoto;
+
+  /// No description provided for @helpRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get helpRemovePhoto;
+
+  /// No description provided for @helpPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo is too large (5 MB max). Remove it or pick another one.'**
+  String get helpPhotoTooLarge;
+
+  /// No description provided for @helpPhotoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload the photos. Try again later.'**
+  String get helpPhotoUploadError;
+
   /// No description provided for @helpTicketTitle.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import { AppError } from '../../../common/errors/app-error.js';
 import { audit } from '../../../common/audit/admin-audit.js';
 import { ADMIN_PAGE_SIZE, changed } from '../../../common/validation/admin-input.js';
 import { withQuotaTransaction } from '../../commerce/index.js';
+import { isMediaUrl, MEDIA_PREFIX } from '../../media/services/media.service.js';
 import { notify } from '../../notifications/services/notification.service.js';
 import type { AdminTicketListQuery, AdminTicketReplyInput, PageQuery, TicketInput, TicketStatusInput } from '../content.dto.js';
 import { PAGE_SIZE } from '../content.type.js';
@@ -11,8 +12,13 @@ import * as ticketRepository from '../repositories/ticket.repository.js';
 export const listMine = (userId: string, { page }: PageQuery) =>
   ticketRepository.findMine(userId, (page - 1) * PAGE_SIZE, PAGE_SIZE);
 
-export const create = (userId: string, { subject, content }: TicketInput) =>
-  ticketRepository.createWithMessage(userId, subject, content);
+/** Tạo yêu cầu; ảnh đính kèm phải là ảnh của chính người gửi trong khu support */
+export function create(userId: string, { subject, content, images }: TicketInput) {
+  if (images.some((image) => !isMediaUrl(image, 'support') || !image.startsWith(`${MEDIA_PREFIX}support/${userId}_`))) {
+    throw new AppError(400, 'INVALID_TICKET_IMAGES', 'Ảnh đính kèm không hợp lệ.', 'images');
+  }
+  return ticketRepository.createWithMessage(userId, subject, content, images);
+}
 
 /** Trả lời yêu cầu đang mở của tôi */
 export function reply(userId: string, id: string, content: string) {

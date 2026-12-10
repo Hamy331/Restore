@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
-import { Alert, Button, Empty, Input, Pagination, Segmented, Skeleton, Space, Tag, message } from 'antd';
+import { Alert, Button, Empty, Image, Input, Pagination, Segmented, Skeleton, Space, Tag, message } from 'antd';
 import { useWorkspace } from '../../app/workspace';
 import { pickFilter } from '../../app/route';
 import { MemberLink } from '../members/MemberLink';
 import { ApiError, Session, errorText } from '../../shared/api/session';
 import { usePage } from '../../shared/api/usePage';
 import { Failure } from '../../shared/ui/Failure';
+import { UploadedImage } from '../../shared/ui/UploadedImage';
 
-type Message = { id: string; isAdmin: boolean; content: string; createdAt: string };
+type Message = { id: string; isAdmin: boolean; content: string; createdAt: string; images?: string[] };
 export type Ticket = {
   id: string;
   subject: string;
@@ -101,6 +102,15 @@ function Thread({ session, ticket, changed }: { session: Session; ticket: Ticket
               {m.isAdmin ? 'Quản trị viên' : 'Người dùng'} · {time(m.createdAt)}
             </small>
             <div className="bubble">{m.content}</div>
+            {!!m.images?.length && (
+              <Image.PreviewGroup>
+                <div className="ticket-images">
+                  {m.images.map((path, i) => (
+                    <UploadedImage key={path} session={session} path={path} alt={`Ảnh đính kèm ${i + 1}`} width={96} />
+                  ))}
+                </div>
+              </Image.PreviewGroup>
+            )}
           </li>
         ))}
       </ol>
@@ -122,6 +132,12 @@ function Thread({ session, ticket, changed }: { session: Session; ticket: Ticket
             showCount
             value={text}
             onChange={(e) => setText(e.target.value)}
+            // Enter gửi như ô chat, Shift + Enter xuống dòng; đang gõ dấu (IME) thì không gửi
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              if (!empty) run({ kind: 'reply', resolve: false }, 'reply');
+            }}
           />
           <Space wrap className="ticket-actions">
             <Button loading={busy === 'status'} disabled={!!busy} onClick={() => run({ kind: 'status' }, 'status')}>

@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prisma } from '../../../../src/lib/prisma.js';
-import { adminTicketListQuery, adminTicketReplyBody } from '../../../../src/modules/content/content.validator.js';
+import { adminTicketListQuery, adminTicketReplyBody, ticketBody } from '../../../../src/modules/content/content.validator.js';
 import { adminWhere } from '../../../../src/modules/content/repositories/ticket.repository.js';
-import { adminReply, awaitingAdmin, repliedNotice } from '../../../../src/modules/content/services/ticket.service.js';
+import { adminReply, awaitingAdmin, create, repliedNotice } from '../../../../src/modules/content/services/ticket.service.js';
 
 const updatedAt = '2026-12-06T08:00:00.000Z';
+
+const image = (owner: string, n: number) => `/api/v1/media/support/${owner}_0000000${n}-0000-4000-8000-000000000000.jpg`;
+
+test('ticket body: up to 5 attached images, duplicates dropped', () => {
+  const base = { subject: 'Không đăng được tin', content: 'Ứng dụng báo lỗi khi đăng.' };
+  assert.deepEqual(ticketBody.parse(base).images, []);
+  assert.deepEqual(ticketBody.parse({ ...base, images: [image('u1', 1), image('u1', 1)] }).images, [image('u1', 1)]);
+  assert.throws(() => ticketBody.parse({ ...base, images: [1, 2, 3, 4, 5, 6].map((n) => image('u1', n)) }));
+  assert.throws(() => ticketBody.parse({ ...base, images: 'one.jpg' }));
+  assert.throws(() => ticketBody.parse({ ...base, images: [42] }));
+});
+
+test('a ticket only takes images the sender uploaded to the support area', () => {
+  const base = { subject: 'Không đăng được tin', content: 'Ứng dụng báo lỗi khi đăng.' };
+  assert.throws(() => create('u1', { ...base, images: [image('u2', 1)] }), { code: 'INVALID_TICKET_IMAGES' });
+  assert.throws(() => create('u1', { ...base, images: ['/api/v1/media/feeds/u1_00000001-0000-4000-8000-000000000000.jpg'] }),
+    { code: 'INVALID_TICKET_IMAGES' });
+  assert.throws(() => create('u1', { ...base, images: ['https://example.com/a.jpg'] }), { code: 'INVALID_TICKET_IMAGES' });
+});
 
 test('admin reply body: resolve is optional and must be a boolean', () => {
   assert.equal(adminTicketReplyBody.parse({ content: 'Đã xử lý', updatedAt }).resolve, false);

@@ -82,8 +82,9 @@ mediaRouter.get(`/${VIDEO_AREA}/:name/poster`, (req, res, next) => {
  * Tải ảnh lên. Body là byte ảnh JPEG/PNG/WebP, tối đa 5 MB.
  *
  * Query: purpose = feed (mặc định) | avatar | cover (ảnh bìa trang cá nhân) | poster | verification (giấy tờ hồ sơ Đối tác, khu riêng)
+ *   | support (ảnh đính kèm yêu cầu hỗ trợ, khu riêng)
  *
- * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|covers|posters|verifications>/<userId>_<uuid>.<ext>" }
+ * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|covers|posters|verifications|support>/<userId>_<uuid>.<ext>" }
  */
 mediaRouter.post('/images', verifyToken, raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
   async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -93,22 +94,30 @@ mediaRouter.post('/images', verifyToken, raw({ type: ['image/jpeg', 'image/png',
     } catch (error) { next(error); }
   });
 
+/** Khu riêng và quyền admin được xem: giấy tờ hồ sơ Đối tác (admin duyệt tin), ảnh đính kèm hỗ trợ (admin hỗ trợ) */
+const PRIVATE_VIEWERS = {
+  [MEDIA_AREAS.verification]: PERMISSION.LISTING_MODERATE,
+  [MEDIA_AREAS.support]: PERMISSION.SUPPORT_TICKET,
+} as const;
+
 /**
- * Giấy tờ hồ sơ Đối tác: chỉ chủ ảnh (tên file bắt đầu bằng userId) hoặc admin duyệt tin xem được, không cache.
+ * Ảnh khu riêng: chỉ chủ ảnh (tên file bắt đầu bằng userId) hoặc admin có quyền của khu đó xem được, không cache.
  * Người khác nhận 404 như ảnh không tồn tại.
  */
-mediaRouter.get(`/${MEDIA_AREAS.verification}/:name`, verifyToken, async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    const { userId, role } = req.user!;
-    const name = String(req.params.name);
-    if (!name.startsWith(`${userId}_`) && !hasPermission(role, PERMISSION.LISTING_MODERATE)) {
-      throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy ảnh.');
-    }
-    const { bytes, contentType } = await readPrivateMedia(MEDIA_AREAS.verification, name);
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.type(contentType).send(bytes);
-  } catch (error) { next(error); }
-});
+for (const [area, permission] of Object.entries(PRIVATE_VIEWERS)) {
+  mediaRouter.get(`/${area}/:name`, verifyToken, async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const { userId, role } = req.user!;
+      const name = String(req.params.name);
+      if (!name.startsWith(`${userId}_`) && !hasPermission(role, permission)) {
+        throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy ảnh.');
+      }
+      const { bytes, contentType } = await readPrivateMedia(area, name);
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.type(contentType).send(bytes);
+    } catch (error) { next(error); }
+  });
+}
 
 /**
  * File ảnh. Ảnh bài viết, ảnh đại diện, ảnh bìa, poster ai cũng xem được; tên file là UUID

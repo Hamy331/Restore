@@ -6498,6 +6498,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get helpSendAction => 'Gửi yêu cầu';
 
   @override
+  String get helpPhotosLabel => 'Ảnh đính kèm';
+
+  @override
+  String helpPhotosCount(int count, int max) {
+    return '$count/$max ảnh, không bắt buộc';
+  }
+
+  @override
+  String get helpAddPhoto => 'Thêm ảnh';
+
+  @override
+  String get helpRemovePhoto => 'Bỏ ảnh';
+
+  @override
+  String get helpPhotoTooLarge =>
+      'Có ảnh quá lớn (tối đa 5 MB). Hãy bỏ ảnh đó hoặc chọn ảnh khác.';
+
+  @override
+  String get helpPhotoUploadError => 'Không tải được ảnh lên. Thử lại sau.';
+
+  @override
   String get helpTicketTitle => 'Yêu cầu hỗ trợ';
 
   @override

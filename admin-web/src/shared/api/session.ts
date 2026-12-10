@@ -8,7 +8,7 @@ export function feedVideoUrl(path: string) {
 /** Ảnh khu riêng tải qua phiên: URL CDN có chữ ký (lưu trên Cloudinary) hoặc byte ảnh (lưu trên đĩa) */
 type MediaImage = { url: string } | { blob: Blob };
 /** Khu ảnh tải lên qua /media/images mà trang quản trị xem được */
-export type UploadArea = 'posters' | 'covers' | 'verifications';
+export type UploadArea = 'posters' | 'covers' | 'verifications' | 'support';
 
 /** Địa chỉ đặt vào <img> cho [image]; gọi release() khi bỏ ảnh để giải phóng blob */
 export function mediaSrc(image: MediaImage): { src: string; release: () => void } {

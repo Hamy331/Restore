@@ -105,6 +105,42 @@ it('Gửi trả lời không đóng yêu cầu; ô trống thì không gửi đ�
   );
 });
 
+it('ảnh người dùng đính kèm tải qua session ở khu support', async () => {
+  const withImages = {
+    ...ticket,
+    messages: [{ ...ticket.messages[0], images: ['/api/v1/media/support/u1_a.jpg', '/api/v1/media/support/u1_b.jpg'] }],
+  };
+  const uploadedImage = vi.fn().mockResolvedValue({ url: 'https://cdn.example/x.jpg' });
+  render(
+    <WorkspaceContext.Provider value={{ canOpen: () => true, can: () => true, openSection: () => {}, filter: '' }}>
+      <Tickets
+        session={
+          {
+            call: vi.fn().mockResolvedValue({ items: [withImages], total: 1, page: 1 }),
+            uploadedImage,
+          } as unknown as Session
+        }
+      />
+    </WorkspaceContext.Provider>,
+  );
+  expect(await screen.findByAltText('Ảnh đính kèm 2')).toBeTruthy();
+  expect(uploadedImage).toHaveBeenCalledWith('support', 'u1_a.jpg');
+  expect(uploadedImage).toHaveBeenCalledWith('support', 'u1_b.jpg');
+});
+
+it('Enter gửi trả lời, Shift + Enter không gửi', async () => {
+  const call = open();
+  const box = await screen.findByLabelText('Nội dung trả lời');
+  fireEvent.keyDown(box, { key: 'Enter', code: 'Enter', keyCode: 13 });
+  fireEvent.change(box, { target: { value: 'Dòng một' } });
+  fireEvent.keyDown(box, { key: 'Enter', code: 'Enter', keyCode: 13, shiftKey: true });
+  expect(call).not.toHaveBeenCalledWith('/admin/tickets/t1/reply', expect.anything());
+  fireEvent.keyDown(box, { key: 'Enter', code: 'Enter', keyCode: 13 });
+  await waitFor(() =>
+    expect(call).toHaveBeenCalledWith('/admin/tickets/t1/reply', { updatedAt: ticket.updatedAt, content: 'Dòng một' }),
+  );
+});
+
 it('dữ liệu cũ (409) thì báo, tải lại danh sách và giữ chữ đang soạn', async () => {
   const call = vi.fn((path: string) =>
     path.endsWith('/reply')

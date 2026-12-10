@@ -4,13 +4,13 @@ import {
   contentTypeOf, getObject, putObject, readStored, type StorageArea, type ThumbWidth,
 } from '../../../services/storage.service.js';
 
-/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, ảnh bìa trang cá nhân, poster Đối tác, giấy tờ hồ sơ Đối tác. */
+/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, ảnh bìa trang cá nhân, poster Đối tác, giấy tờ hồ sơ Đối tác, ảnh đính kèm yêu cầu hỗ trợ. */
 export const MEDIA_AREAS = {
-  feed: 'feeds', avatar: 'avatars', cover: 'covers', poster: 'posters', verification: 'verifications',
+  feed: 'feeds', avatar: 'avatars', cover: 'covers', poster: 'posters', verification: 'verifications', support: 'support',
 } as const satisfies Record<string, StorageArea>;
 
-/** Khu riêng: chỉ chủ ảnh và admin duyệt xem được (GET /media/verifications/:name cần token) */
-export const PRIVATE_AREAS: readonly string[] = [MEDIA_AREAS.verification];
+/** Khu riêng: chỉ chủ ảnh và admin phụ trách xem được (GET /media/verifications|support/:name cần token) */
+export const PRIVATE_AREAS: readonly string[] = [MEDIA_AREAS.verification, MEDIA_AREAS.support];
 export type MediaPurpose = keyof typeof MEDIA_AREAS;
 type MediaArea = (typeof MEDIA_AREAS)[MediaPurpose];
 
@@ -24,7 +24,7 @@ const NAME = /^[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(jpg|png|webp)$/;
 export function mediaPurpose(value: unknown): MediaPurpose {
   if (value === undefined) return 'feed';
   if (typeof value === 'string' && value in MEDIA_AREAS) return value as MediaPurpose;
-  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, cover, poster or verification');
+  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, cover, poster, verification or support');
 }
 
 /** Đuôi file theo magic bytes; không phải JPEG/PNG/WebP thì 415 */
@@ -61,7 +61,7 @@ export async function readMedia(area: string, name: string, width: ThumbWidth | 
   return file;
 }
 
-/** Byte ảnh khu riêng (giấy tờ xác minh): server tự gửi, không lộ URL lưu trữ */
+/** Byte ảnh khu riêng (giấy tờ xác minh, ảnh hỗ trợ): server tự gửi, không lộ URL lưu trữ */
 export async function readPrivateMedia(area: string, name: string) {
   if (!PRIVATE_AREAS.includes(area) || !NAME.test(name)) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy ảnh.');
   const bytes = await getObject(area as MediaArea, name);
