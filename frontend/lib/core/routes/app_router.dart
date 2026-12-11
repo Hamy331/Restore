@@ -79,8 +79,6 @@ import '../../modules/auth/views/welcome/welcome_view.dart';
 import '../../modules/boost/views/boost_listing/boost_listing_view.dart';
 import '../../modules/boost/views/promotion_hub/promotion_hub_view.dart';
 import '../../modules/insights/views/insights/insights_view.dart';
-import '../../modules/partner_posters/views/poster_editor/poster_editor_view.dart';
-import '../../modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import '../../modules/auth/bloc/auth/auth_bloc.dart';
 import '../../modules/auth/bloc/auth/auth_state.dart';
 import '../../modules/auth/utils/auth_route_guard.dart';
@@ -717,8 +715,8 @@ GoRouter createAppRouter(
             ),
           ),
         ),
-        // Đối Tác RoundStore: người bán có giấy phép kinh doanh đã duyệt,
-        // poster và sản phẩm của họ
+        // Đối Tác RoundStore: người bán có giấy phép kinh doanh đã duyệt và
+        // sản phẩm của họ
         GoRoute(
           path: PartnersDirectoryView.path,
           parentNavigatorKey: _frameNavigatorKey,
@@ -734,26 +732,6 @@ GoRouter createAppRouter(
           pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
             state: state,
             child: const PartnerProgramView(),
-          ),
-        ),
-        // Poster quảng cáo của Đối tác (trang Đối tác, menu tài khoản)
-        GoRoute(
-          path: PartnerPostersView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide(
-            state: state,
-            child: const PartnerPostersView(),
-          ),
-        ),
-        // Tạo / sửa poster; thiếu extra (VD mở lại từ link) thì về trang quản lý
-        GoRoute(
-          path: PosterEditorView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          redirect: (_, state) =>
-              state.extra is PosterEditorArgs ? null : PartnerPostersView.path,
-          pageBuilder: (_, state) => AppPageTransitions.fadeSlide<bool>(
-            state: state,
-            child: PosterEditorView(args: state.extra! as PosterEditorArgs),
           ),
         ),
         // Trang Đang theo dõi (lối tắt ở trang chủ)

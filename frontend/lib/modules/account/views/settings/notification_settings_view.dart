@@ -169,7 +169,7 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
     ),
     _Category(
       PushCategory.system,
-      AppIcons.posterPromo,
+      AppIcons.megaphone,
       l.notifCatSystem,
       l.notifCatSystemHint,
     ),

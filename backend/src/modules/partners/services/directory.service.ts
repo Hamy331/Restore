@@ -4,7 +4,6 @@ import { findFavoriteIds } from '../../listings/repositories/feed.repository.js'
 import { visible } from '../../listings/repositories/listing.repository.js';
 import { toPartnerCard, type PartnerCardDto, type PartnerCardRecord } from '../partner.dto.js';
 import * as partnerRepository from '../repositories/partner.repository.js';
-import { listRunningPosters } from './poster.service.js';
 
 const DAY = 86_400_000;
 /** Đối tác mới: được duyệt trong 180 ngày gần đây */
@@ -47,7 +46,7 @@ const byFollowers = (a: PartnerCardDto, b: PartnerCardDto) => b.followerCount - 
 
 /**
  * Trang Đối Tác RoundStore (trừ lưới "Tất cả sản phẩm" dùng GET /listings?partnerOnly=true):
- * stats { partnerCount, listingCount }, categories, posters (poster đang chạy), famousPartners (nhiều người theo dõi),
+ * stats { partnerCount, listingCount }, categories, famousPartners (nhiều người theo dõi),
  * newPartners (được duyệt trong 180 ngày), newReleases (tin mới của Đối tác, kèm partner), showcases [{ partner, listings }]
  */
 export async function overview(viewerId: string | undefined, now = new Date()) {
@@ -55,10 +54,9 @@ export async function overview(viewerId: string | undefined, now = new Date()) {
   const byId = new Map(partners.map((partner) => [partner.id, partner]));
   const ranked = [...partners].sort(byFollowers);
   const showcased = ranked.filter((partner) => partner.listingCount > 0).slice(0, SHOWCASE_PARTNERS);
-  const [listingCount, categories, posters, releases, showcaseListings] = await Promise.all([
+  const [listingCount, categories, releases, showcaseListings] = await Promise.all([
     partnerRepository.countListings(partnerRepository.partnerListing(now)),
     partnerRepository.findPartnerCategories(now),
-    listRunningPosters(now),
     partnerRepository.findListings(partnerRepository.partnerListing(now), 8),
     partnerRepository.findLatestByOwners(showcased.map((partner) => partner.id), SHOWCASE_SIZE),
   ]);
@@ -70,7 +68,6 @@ export async function overview(viewerId: string | undefined, now = new Date()) {
   return {
     stats: { partnerCount: partners.length, listingCount },
     categories: categories.map((category) => toCategoryDto(category)),
-    posters,
     famousPartners: ranked.slice(0, 10),
     newPartners: partners
       .filter((partner) => partner.partnerSince && now.getTime() - partner.partnerSince.getTime() <= NEW_PARTNER_DAYS * DAY)

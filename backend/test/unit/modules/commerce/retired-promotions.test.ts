@@ -36,17 +36,13 @@ test('legacy promotion purchases, approvals and order history return 404', async
   }
 });
 
-test('Professional poster settings accept zero, validate integers and preserve omitted settings', () => {
+test('Professional settings preserve omitted fields and reject retired poster settings', () => {
   const base = { monthlyPrice: '59000', minMonths: 1, businessDiscountPercent: 7 };
   assert.deepEqual(professionalConfigBody.parse(base), base);
-  const poster = { posterActiveLimit: 0, posterMonthlyLimit: 4, posterHomeSlots: 5, posterPrice3d: 150000, posterPrice7d: 315000, posterPrice14d: 560000 };
-  assert.deepEqual(professionalConfigBody.parse({ ...base, ...poster }), { ...base, ...poster });
-  for (const key of Object.keys(poster)) {
-    for (const value of [-1, 1.5, '2', null, 100_000_001]) {
-      assert.throws(() => professionalConfigBody.parse({ ...base, [key]: value }), Error, `${key}=${value}`);
-    }
+  // Bỏ poster Đối tác: hạn mức và giá poster không còn là trường hợp lệ
+  for (const key of ['posterActiveLimit', 'posterMonthlyLimit', 'posterHomeSlots', 'posterPrice3d', 'posterPrice7d', 'posterPrice14d']) {
+    assert.throws(() => professionalConfigBody.parse({ ...base, [key]: 1 }), Error, key);
   }
-  assert.throws(() => professionalConfigBody.parse({ ...base, posterHomeSlots: 51 }));
   // Trả trước 1-12 tháng; giảm giá Business cho Đối tác là tuỳ chọn
   assert.throws(() => professionalConfigBody.parse({ ...base, minMonths: 13 }));
   assert.equal(professionalConfigBody.parse({ ...base, partnerBusinessDiscountPercent: 10 }).partnerBusinessDiscountPercent, 10);

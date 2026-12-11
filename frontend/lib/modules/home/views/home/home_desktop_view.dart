@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
-import 'package:restore/modules/partners/widgets/partner_poster_carousel.dart'
-    show SponsoredTag;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -352,8 +350,8 @@ class _HeroState extends State<_Hero> {
 
   /// Banner phụ bên phải lấy từ cuối danh sách khi có từ 3 banner
   List<HomeBanner> get _side {
-    final admin = widget.banners.where((banner) => !banner.sponsored).toList();
-    return admin.length >= 3 ? admin.sublist(admin.length - 2) : const [];
+    final banners = widget.banners;
+    return banners.length >= 3 ? banners.sublist(banners.length - 2) : const [];
   }
 
   List<HomeBanner> get _main {
@@ -396,14 +394,7 @@ class _HeroState extends State<_Hero> {
             ? const Center(
                 child: Icon(AppIcons.image, color: AppColors.textSecondary),
               )
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  AppLocalImage(path: url),
-                  if (banner.sponsored)
-                    const Positioned(top: 8, right: 8, child: SponsoredTag()),
-                ],
-              ),
+            : SizedBox.expand(child: AppLocalImage(path: url)),
       ),
     );
   }

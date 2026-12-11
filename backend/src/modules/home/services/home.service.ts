@@ -1,20 +1,13 @@
 import { AppError } from '../../../common/errors/app-error.js';
 import { BannerInput, toHomeBannerDto } from '../home.dto.js';
-import { listRunningPosters } from '../../partners/index.js';
 import * as homeRepository from '../repositories/home.repository.js';
 
 /** Bản chụp JSON của banner để lưu vào AdminAudit */
 const snapshot = (value: unknown) => JSON.parse(JSON.stringify(value));
 
+/** Banner trang chủ đang chạy; chỉ admin tạo và quản lý */
 export async function listVisibleBanners(now = new Date()) {
-  const [banners, posters] = await Promise.all([homeRepository.findVisibleBanners(now), listRunningPosters(now)]);
-  return [
-    ...banners.map(toHomeBannerDto),
-    ...posters.slice(0, 5).map(poster => ({
-      id: poster.id, imageUrl: poster.imageUrl, sponsored: true,
-      route: poster.listingId ? '/listings/' + poster.listingId : '/users/' + poster.partner.id,
-    })),
-  ];
+  return (await homeRepository.findVisibleBanners(now)).map(toHomeBannerDto);
 }
 
 /* ---------- Quản trị banner (ADMIN) ---------- */

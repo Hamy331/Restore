@@ -1,7 +1,7 @@
 import { profileAddressSelect } from '../profile-address.js';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
-import { listRunningPostersOf, partnerWhere, sellerBadges, sellerBadgeSelect } from '../../partners/index.js';
+import { partnerWhere, sellerBadges, sellerBadgeSelect } from '../../partners/index.js';
 
 export const profileSelect = {
   id: true, fullName: true, username: true, avatarUrl: true, bio: true, status: true,
@@ -35,10 +35,9 @@ export async function findStorefront(id: string, viewerId: string) {
   const sub = user.storeSubscription;
   const tier = sub && sub.startsAt <= now && now < sub.endsAt ? sub.package.tier : 'PERSONAL';
   const badges = sellerBadges(user, now);
-  // Ảnh bìa và dải poster chỉ hiện khi đang là người bán Professional / Đối tác
-  const posters = badges.isPartner ? await listRunningPostersOf(id, now) : [];
+  // Ảnh bìa chỉ hiện khi đang là người bán Professional / Đối tác
   return { user, storefront: {
-    tier, ...badges, coverUrl: badges.isProfessional ? user.coverUrl : null, posters,
+    tier, ...badges, coverUrl: badges.isProfessional ? user.coverUrl : null,
     listingCount: count('AVAILABLE'), soldCount: count('SOLD'),
   } };
 }

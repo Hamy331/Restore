@@ -3,4 +3,4 @@ export { default as paymentRouter } from './routes/payment.route.js';
 export {
   createPlanTopup, expireStaleTopups, getWallet, markPaid,
 } from './services/credit.service.js';
-export { availableCredits, captureHold, captureListingHold, holdForListing, releaseHold, releaseListingHold, spendCredits } from './credit.hold.js';
+export { availableCredits, captureListingHold, holdForListing, releaseListingHold, spendCredits } from './credit.hold.js';

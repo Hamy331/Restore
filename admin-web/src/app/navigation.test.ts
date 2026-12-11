@@ -9,7 +9,6 @@ it('menu xếp theo nhóm: Tổng quan, Cần xử lý, Kinh doanh, Dữ liệu,
     'reports',
     'tickets',
     'partnerApplications',
-    'partnerPosters',
     'stores',
   ]);
   expect(sections.filter((s) => s.group === 'Hệ thống').map((s) => s.key)).toEqual(['ai', 'audit']);

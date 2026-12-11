@@ -26,7 +26,6 @@ const _desktopSectionRoots = {
   '/boost',
   '/insights',
   '/partner',
-  '/partner-posters',
   '/following',
   '/wanted-alerts',
   '/credits',

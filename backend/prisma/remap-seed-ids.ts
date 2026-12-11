@@ -12,7 +12,7 @@ import { seedUuid } from './seed/seed-id.js';
  *
  * Cách đổi:
  *  - Khoá chính: mọi khoá ngoại trong schema là ON UPDATE CASCADE, nên đổi id ở bảng gốc thì các bảng tham chiếu
- *    (tin, hồ sơ Đối tác, poster, gói, theo dõi, chat, Xu, thông báo...) tự đổi theo.
+ *    (tin, hồ sơ Đối tác, gói, theo dõi, chat, Xu, thông báo...) tự đổi theo.
  *  - Cột tham chiếu không có khoá ngoại: AdminAudit.actorId/targetId, ViolationReport.targetId: đổi theo bảng id cũ → mới.
  *  - Conversation.pairKey (hai userId xếp tăng dần, nối bằng ":"): tính lại từ thành viên.
  *  - Notification.link / data / dedupeKey có chứa id: thay chuỗi id cũ bằng id mới.
@@ -23,7 +23,7 @@ const apply = process.argv.slice(2).includes('--apply');
 
 /** Bảng có id sinh UUID mặc định: bản ghi nào id không phải UUID là dữ liệu seed cũ */
 const TABLES = [
-  'User', 'Listing', 'PartnerApplication', 'PartnerPoster', 'HomeBanner', 'WantedAlert', 'Promotion', 'StoreSubscription',
+  'User', 'Listing', 'PartnerApplication', 'HomeBanner', 'WantedAlert', 'Promotion', 'StoreSubscription',
   'StoreOrder', 'FeedPost', 'FeedComment', 'Conversation', 'Message', 'Notification', 'PushDevice', 'SearchHistory',
   'AdminAudit', 'ViolationReport', 'SupportTicket', 'SupportMessage', 'KnowledgeDocument', 'CreditTopupOrder',
   'CreditTransaction', 'CreditHold',

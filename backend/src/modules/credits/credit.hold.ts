@@ -37,10 +37,8 @@ export async function holdForListing(tx: Db, { userId, listingId, amount, note, 
 /**
  * Trừ hẳn [amount] xu cho dịch vụ không gắn với tin (mua / nâng cấp gói). Không đủ xu thì 409 NOT_ENOUGH_CREDITS.
  * Ghi một CreditHold đã CAPTURED để sổ cái biết số xu đã trừ cho việc gì.
- * [held]: giữ xu chờ duyệt (CreditHold HELD, VD poster Đối tác), duyệt thì captureHold, từ chối thì releaseHold.
  */
-export async function spendCredits(tx: Db, { userId, amount, note, held = false }:
-  { userId: string; amount: number; note: string; held?: boolean }) {
+export async function spendCredits(tx: Db, { userId, amount, note }: { userId: string; amount: number; note: string }) {
   if (amount <= 0) return null;
   const available = await availableCredits(tx, userId);
   if (available < amount) {
@@ -48,7 +46,7 @@ export async function spendCredits(tx: Db, { userId, amount, note, held = false 
       undefined, { required: amount, available, missing: amount - available });
   }
   const hold = await tx.creditHold.create({
-    data: { userId, amount, status: held ? CreditHoldStatus.HELD : CreditHoldStatus.CAPTURED },
+    data: { userId, amount, status: CreditHoldStatus.CAPTURED },
   });
   await tx.creditTransaction.create({ data: { userId, holdId: hold.id, type: CreditTxnType.SPEND, note: note.slice(0, 200), amount: -amount } });
   return hold;
@@ -78,26 +76,4 @@ export async function releaseListingHold(tx: Db, listingId: string, note: string
     refunded += hold.amount;
   }
   return refunded;
-}
-
-
-/** Duyệt dịch vụ đang giữ xu (VD poster Đối tác): xu tiêu hẳn. Trả true khi vừa chuyển HELD → CAPTURED */
-export async function captureHold(tx: Db, holdId: string) {
-  const { count } = await tx.creditHold.updateMany({ where: { id: holdId, status: CreditHoldStatus.HELD }, data: { status: CreditHoldStatus.CAPTURED } });
-  return count > 0;
-}
-
-/**
- * Hoàn xu của [holdId] về ví (từ chối / hủy trước khi chạy). Mặc định chỉ hoàn xu còn giữ (HELD);
- * [captured] thì hoàn cả xu đã tiêu (VD poster đã duyệt mà Đối tác hủy trước ngày chạy).
- * Trả số xu đã hoàn (0 nếu đã hoàn rồi).
- */
-export async function releaseHold(tx: Db, holdId: string, note: string, now: Date = new Date(), { captured = false } = {}) {
-  const hold = await tx.creditHold.findUnique({ where: { id: holdId } });
-  if (!hold) return 0;
-  const from = captured ? [CreditHoldStatus.HELD, CreditHoldStatus.CAPTURED] : [CreditHoldStatus.HELD];
-  const changed = await tx.creditHold.updateMany({ where: { id: hold.id, status: { in: from } }, data: { status: CreditHoldStatus.RELEASED } });
-  if (!changed.count) return 0;
-  await refund(tx, hold, note, now);
-  return hold.amount;
 }

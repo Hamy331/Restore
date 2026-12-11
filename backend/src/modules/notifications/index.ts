@@ -4,7 +4,7 @@ import {
   notifyListingExpired, notifyListingExpiring,
   notifyListingModerated, notifyListingPublished, notifyOrderRejected, notifyPlanActivated, notifyPlanExpired, notifyPlanExpiring,
   notifyPlanRenewFailed,
-  notifyPartnerReviewed, notifyPosterReviewed, notifyPromotionEnded, notifyPromotionStarted, notifyTopupFailed, notifyTopupPaid,
+  notifyPartnerReviewed, notifyPromotionEnded, notifyPromotionStarted, notifyTopupFailed, notifyTopupPaid,
 } from './notification.listeners.js';
 import {
   notifyActivityOnModeration, notifyChatMessage, notifyCommentLiked, notifyFeedCommented, notifyFollowersOnPublish,
@@ -19,7 +19,7 @@ on('listing.published', notifyListingPublished);
 on('listing.expiring', notifyListingExpiring);
 // Tin hết hạn
 on('listing.expired', notifyListingExpired);
-// Ví Xu, đẩy tin, gói, poster (mục 2)
+// Ví Xu, đẩy tin, gói (mục 2)
 on('credit.topupPaid', notifyTopupPaid);
 on('credit.topupFailed', notifyTopupFailed);
 on('promotion.started', notifyPromotionStarted);
@@ -29,7 +29,6 @@ on('plan.activated', notifyPlanActivated);
 on('plan.expiring', notifyPlanExpiring);
 on('plan.expired', notifyPlanExpired);
 on('plan.renewFailed', notifyPlanRenewFailed);
-on('poster.reviewed', notifyPosterReviewed);
 on('partner.reviewed', notifyPartnerReviewed);
 // Hoạt động giữa người dùng (mục 3)
 on('wantedAlert.matched', notifyWantedAlertMatched);

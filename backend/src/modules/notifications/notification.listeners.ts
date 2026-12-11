@@ -235,47 +235,20 @@ export async function notifyPlanRenewFailed(event: DomainEvents['plan.renewFaile
   });
 }
 
-/** Câu tiếng Việt của lý do từ chối poster (khớp REJECT_REASONS) */
-const POSTER_REASONS: Record<string, string> = {
-  WRONG_SIZE: 'Sai kích thước ảnh',
-  MISLEADING_PRICE: 'Giá hoặc ưu đãi gây hiểu lầm',
-  BRAND_MISUSE: 'Dùng logo, thương hiệu không thuộc bạn',
-  PROHIBITED: 'Nội dung bị cấm',
-  TOO_MUCH_TEXT: 'Quá nhiều chữ trên ảnh',
-  OTHER: 'Lý do khác',
-};
-
 /** Admin duyệt / từ chối hồ sơ Đối tác, hoặc thu hồi tư cách Đối tác; bấm vào mở trang Đối tác RoundStore của tôi */
 export async function notifyPartnerReviewed(event: DomainEvents['partner.reviewed']) {
   const reason = (event.note ?? '').replace(/[.\s]+$/, '');
-  const refund = event.refunded ? `, hoàn ${xu(event.refunded)} xu cho poster chưa chạy` : '';
   await notify({
     userId: event.userId,
     type: event.approved ? 'PARTNER_APPROVED' : 'PARTNER_REJECTED',
     title: event.approved ? 'Bạn đã là Đối tác RoundStore'
       : event.revoked ? 'Tư cách Đối tác đã bị thu hồi' : 'Hồ sơ Đối tác chưa được duyệt',
     body: event.approved
-      ? 'Hồ sơ Đối tác đã được duyệt: tin của bạn có nhãn Đối tác và chính sách bảo hành, đổi trả; bạn đã đặt được poster quảng cáo.'
+      ? 'Hồ sơ Đối tác đã được duyệt: tin của bạn có nhãn Đối tác và chính sách bảo hành, đổi trả.'
       : event.revoked
-        ? `Tư cách Đối tác đã bị thu hồi. Lý do: ${reason}. Poster của bạn đã dừng${refund}. Bạn có thể gửi lại hồ sơ.`
+        ? `Tư cách Đối tác đã bị thu hồi. Lý do: ${reason}. Bạn có thể gửi lại hồ sơ.`
         : `Hồ sơ Đối tác chưa được duyệt. Lý do: ${reason}. Bổ sung giấy tờ rồi gửi lại.`,
     link: '/partner',
-    data: { applicationId: event.applicationId, reason: event.note, revoked: !!event.revoked, refunded: event.refunded ?? 0 },
-  });
-}
-
-/** 2.10 Admin duyệt / từ chối poster của Đối tác; từ chối thì xu đã giữ được hoàn */
-export async function notifyPosterReviewed(event: DomainEvents['poster.reviewed']) {
-  const reason = event.reason ? [POSTER_REASONS[event.reason] ?? event.reason, event.note].filter(Boolean).join(': ') : null;
-  await notify({
-    userId: event.ownerId,
-    type: event.approved ? 'POSTER_APPROVED' : 'POSTER_REJECTED',
-    title: event.approved ? 'Poster đã được duyệt' : 'Poster bị từ chối',
-    body: event.approved
-      ? `Poster "${event.title}" đã được duyệt và sẽ lên trang chủ theo lịch chạy.`
-      : `Poster "${event.title}" không được duyệt.${reason ? ` Lý do: ${reason}.` : ''}${event.refunded ? ` Đã hoàn ${xu(event.refunded)} xu vào ví.` : ''}`,
-    imageUrl: event.imageUrl,
-    link: '/partner-posters',
-    data: { posterId: event.posterId, posterTitle: event.title, reasonCode: event.reason, note: event.note, refunded: event.refunded },
+    data: { applicationId: event.applicationId, reason: event.note, revoked: !!event.revoked },
   });
 }

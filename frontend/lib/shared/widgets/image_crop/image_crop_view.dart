@@ -11,7 +11,7 @@ import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'image_crop.dart';
 import 'image_crop_area.dart';
 
-/// Màn cắt ảnh dùng chung (poster, ảnh đại diện...): khung cố định theo
+/// Màn cắt ảnh dùng chung (ảnh bìa, ảnh đại diện...): khung cố định theo
 /// [frame], kéo để di chuyển, chụm hai ngón / cuộn chuột / thanh trượt để thu
 /// phóng, hai nút căn tự động (lấp đầy khung hoặc vừa toàn ảnh với nền mờ).
 /// Trả về ảnh PNG cỡ [CropFrame.output].

@@ -45,11 +45,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Đăng tin'));
     await tester.pumpAndSettle();
     expect(selected, 2);
-    expect(find.text('Poster'), findsNothing);
+    expect(find.text('Thống kê'), findsNothing);
   });
 
   testWidgets(
-    'cửa hàng (gói nào cũng được): xoè menu, chọn Poster rồi thu lại',
+    'Đối tác (gói nào cũng được): xoè menu, chọn Thống kê rồi thu lại',
     (tester) async {
       ShellQuickAction? picked;
       await pumpNav(
@@ -61,14 +61,18 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('Mở menu nhanh'));
       await tester.pumpAndSettle();
-      expect(find.text('Poster'), findsOneWidget);
       expect(find.text('Thống kê'), findsOneWidget);
+      expect(
+        find.text('Poster'),
+        findsNothing,
+        reason: 'không còn thuê poster',
+      );
       expect(find.text('Đối tác'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Poster'));
+      await tester.tap(find.bySemanticsLabel('Thống kê'));
       await tester.pumpAndSettle();
-      expect(picked, ShellQuickAction.poster);
-      expect(find.text('Poster'), findsNothing);
+      expect(picked, ShellQuickAction.stats);
+      expect(find.text('Thống kê'), findsNothing);
     },
   );
 
@@ -82,7 +86,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Mở menu nhanh'));
     await tester.pumpAndSettle();
     expect(find.text('Thống kê'), findsOneWidget);
-    expect(find.text('Poster'), findsNothing);
 
     await tester.tapAt(const Offset(20, 40));
     await tester.pumpAndSettle();

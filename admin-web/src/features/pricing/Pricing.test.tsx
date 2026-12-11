@@ -11,24 +11,21 @@ import { BusinessPlans } from './BusinessPlans';
 
 afterEach(cleanup);
 
-it('admin chỉnh giá và hạn mức poster Đối tác, lưu cùng cấu hình Professional hiện tại (không còn dùng thử)', async () => {
+it('admin chỉnh cấu hình Professional, không còn dùng thử và không còn cấu hình poster Đối tác', async () => {
   const config = { monthlyPrice: '59000', minMonths: 1, businessDiscountPercent: 7, partnerBusinessDiscountPercent: 10,
-    posterActiveLimit: 2, posterMonthlyLimit: 4, posterHomeSlots: 5, posterPrice3d: 150000, posterPrice7d: 315000, posterPrice14d: 560000, updatedAt: '2026-11-30T00:00:00Z' };
+    updatedAt: '2026-11-30T00:00:00Z' };
   const call = vi.fn().mockResolvedValue(config);
   const put = vi.fn().mockResolvedValue({});
   render(<ProfessionalSettings session={{ call, put } as unknown as Session} />);
-  const active = await screen.findByLabelText('Poster chạy hoặc chờ duyệt cùng lúc (mỗi Đối tác)');
-  expect((active as HTMLInputElement).value).toBe('2');
+  const partner = await screen.findByLabelText('Giảm giá khi Đối tác mua gói Business (%)');
+  expect((partner as HTMLInputElement).value).toBe('10');
   expect(screen.queryByLabelText(/dùng thử/)).toBeNull();
-  fireEvent.change(active, { target: { value: '1' } });
-  fireEvent.change(screen.getByLabelText('Poster gửi duyệt mỗi tháng (mỗi Đối tác)'), { target: { value: '3' } });
-  fireEvent.change(screen.getByLabelText('Giá gói 7 ngày (xu, 1 xu = 1đ)'), { target: { value: '350000' } });
-  fireEvent.change(screen.getByLabelText('Giảm giá khi Đối tác mua gói Business (%)'), { target: { value: '12' } });
+  expect(screen.queryByLabelText(/[Pp]oster/)).toBeNull();
+  fireEvent.change(partner, { target: { value: '12' } });
   expect(screen.getByLabelText('Số tháng trả trước tối thiểu (tối đa 12)').getAttribute('aria-valuemax')).toBe('12');
   fireEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
   await waitFor(() => expect(put).toHaveBeenCalledWith('/admin/professional-config', {
-    monthlyPrice: '59000', minMonths: 1, businessDiscountPercent: 7, partnerBusinessDiscountPercent: 12, posterHomeSlots: 5,
-    posterPrice3d: 150000, posterPrice7d: 350000, posterPrice14d: 560000, posterActiveLimit: 1, posterMonthlyLimit: 3,
+    monthlyPrice: '59000', minMonths: 1, businessDiscountPercent: 7, partnerBusinessDiscountPercent: 12,
   }));
 });
 

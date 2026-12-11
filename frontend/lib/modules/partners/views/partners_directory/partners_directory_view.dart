@@ -9,7 +9,7 @@ import '../../repositories/partner_directory_repository.dart';
 import 'partners_directory_page.dart';
 
 /// Route `/partners`: Đối Tác RoundStore, người bán Professional có giấy phép
-/// kinh doanh đã duyệt, cùng poster và sản phẩm của họ, chia thành các khu.
+/// kinh doanh đã duyệt, cùng sản phẩm của họ, chia thành các khu.
 class PartnersDirectoryView extends StatelessWidget {
   const PartnersDirectoryView({
     super.key,

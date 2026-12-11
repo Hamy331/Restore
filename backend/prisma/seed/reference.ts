@@ -25,12 +25,10 @@ export const STORE_PACKAGES: { id: string; tier: StoreTier; name: string; monthl
 
 /**
  * Người bán Professional: 59.000 xu/tháng (1 xu = 1 đ), trả trước 1-12 tháng; giảm khi mua gói Business:
- * Professional 7%, Đối tác 10%. Poster Đối tác: tối đa 2 poster cùng lúc, 4 lần thuê mỗi tháng, 5 chỗ trang chủ;
- * giá 3 / 7 / 14 ngày = 150.000 / 315.000 / 560.000 xu
+ * Professional 7%, Đối tác 10%
  */
 export const PROFESSIONAL_CONFIG = {
   id: 'default', monthlyPrice: 59000, minMonths: 1, businessDiscountPercent: 7, partnerBusinessDiscountPercent: 10,
-  posterActiveLimit: 2, posterMonthlyLimit: 4, posterHomeSlots: 5, posterPrice3d: 150000, posterPrice7d: 315000, posterPrice14d: 560000,
 };
 
 /** Nhóm ngành tính giá dịch vụ và chuyên mục thuộc từng nhóm */

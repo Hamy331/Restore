@@ -8,7 +8,7 @@ import 'partner_program_mobile_view.dart';
 
 /// Route `/partner`: Đối tác RoundStore của tôi. Người bán Professional gửi
 /// giấy phép kinh doanh, mã số thuế và chính sách bảo hành / đổi trả; admin
-/// duyệt thì có nhãn Đối tác, chính sách hiện trên tin và được thuê poster.
+/// duyệt thì có nhãn Đối tác, chính sách hiện trên tin.
 class PartnerProgramView extends StatelessWidget {
   const PartnerProgramView({super.key, this.repository, this.picker});
 

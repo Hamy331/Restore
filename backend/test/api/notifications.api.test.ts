@@ -234,16 +234,15 @@ test('notifications: push settings per category', async () => {
 
 /**
  * Mục 2 (Ví Xu, đẩy tin, gói): nạp xu thành công / thất bại / hết hạn, hoàn xu gộp vào thông báo từ chối,
- * xu tặng sắp hết hạn, đẩy tin bắt đầu / kết thúc, đơn bị từ chối, gói kích hoạt / sắp hết / đã hết, poster duyệt / từ chối.
+ * xu tặng sắp hết hạn, đẩy tin bắt đầu / kết thúc, đơn bị từ chối, gói kích hoạt / sắp hết / đã hết.
  * Các job chạy lại nhiều lần vẫn chỉ báo một lần.
  */
-test('notifications: wallet, boost, plan and poster flows', async () => {
+test('notifications: wallet, boost and plan flows', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
   const credits = await import('../../src/modules/credits/services/credit.service.js');
   const commerce = await import('../../src/modules/commerce/index.js');
   const store = await import('../../src/modules/commerce/services/store.service.js');
-  const posters = await import('../../src/modules/partners/services/poster.service.js');
   const listingPromotions = await import('../../src/modules/listings/services/listing-promotion.service.js');
   const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
   const DAY = 86_400_000;
@@ -318,23 +317,10 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   await commerce.remindStorePlans();
   assert.equal((await of('user-buyer', 'STORE_PLAN_EXPIRED')).length, 1);
 
-  // 2.10 poster Đối tác được duyệt / bị từ chối (từ chối thì báo số xu đã hoàn)
-  const poster = (title: string) => prisma.partnerPoster.create({ data: { userId: 'user-buyer', title, imageUrl: '/api/v1/media/posters/p.jpg',
-    startsAt: new Date(Date.now() + DAY), endsAt: new Date(Date.now() + 8 * DAY), days: 7, priceCredits: 0 } });
-  const toApprove = await poster('Sale cuối tuần');
-  await posters.approvePoster('user-admin', toApprove.id, { updatedAt: toApprove.updatedAt });
-  const toReject = await poster('Xả kho');
-  await posters.rejectPoster('user-admin', toReject.id, { reason: 'TOO_MUCH_TEXT', note: 'Bớt chữ', updatedAt: toReject.updatedAt });
-  const posterApproved = await of('user-buyer', 'POSTER_APPROVED');
-  const posterRejected = await of('user-buyer', 'POSTER_REJECTED');
-  assert.deepEqual([posterApproved.length, posterApproved[0].link], [1, '/partner-posters']);
-  assert.deepEqual([posterRejected[0].body, data(posterRejected[0]).reasonCode],
-    ['Poster "Xả kho" không được duyệt. Lý do: Quá nhiều chữ trên ảnh: Bớt chữ.', 'TOO_MUCH_TEXT']);
-
   // Tất cả nằm ở nhóm Ví Xu (trừ thông báo từ chối tin)
   const wallet = await api.get('/notifications?group=wallet&limit=50', { token: tokens.buyer });
   // Đơn đẩy tin chờ duyệt đã bỏ nên không còn thông báo từ chối đơn đẩy tin
-  assert.equal(wallet.body.data.length, 10);
+  assert.equal(wallet.body.data.length, 8);
   assert.ok(wallet.body.data.every((item: { group: string }) => item.group === 'wallet'));
 });
 

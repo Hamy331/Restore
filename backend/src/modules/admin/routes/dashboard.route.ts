@@ -9,7 +9,7 @@ const dashboardRouter = Router();
 /**
  * Tổng quan
  *
- * Trả về: { pendingListings, pendingEdits (bản sửa tin chờ duyệt), openReports, activeUsers, activeListings, pendingStores, pendingPartners (hồ sơ Đối tác chờ duyệt), pendingPosters (poster Đối tác chờ duyệt),
+ * Trả về: { pendingListings, pendingEdits (bản sửa tin chờ duyệt), openReports, activeUsers, activeListings, pendingStores, pendingPartners (hồ sơ Đối tác chờ duyệt),
  *           logs: AdminAudit[10] }
  */
 dashboardRouter.get('/dashboard', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.getOverview);
@@ -19,7 +19,7 @@ dashboardRouter.get('/dashboard/insights', authorizePermission(PERMISSION.ADMIN_
 /**
  * Số việc đang chờ cho menu quản trị (số đỏ cạnh từng mục)
  *
- * Trả về: { listings (tin + bản sửa chờ duyệt), reports, tickets (chờ admin trả lời), partnerApplications, partnerPosters, stores }
+ * Trả về: { listings (tin + bản sửa chờ duyệt), reports, tickets (chờ admin trả lời), partnerApplications, stores }
  */
 dashboardRouter.get('/badges', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.badges);
 

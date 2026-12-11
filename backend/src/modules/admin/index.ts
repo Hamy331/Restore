@@ -16,7 +16,7 @@ import userRouter from './routes/user.route.js';
  * trước, nên khách nhận 401 và thành viên nhận 403 thay vì 404, như API cũ.
  *
  * Module admin chỉ giữ hồ sơ admin, dashboard, thành viên, nhật ký. Phần còn lại do module sở hữu dữ liệu cung cấp:
- * listings (tin), commerce (gói, đơn), catalog (danh mục, tình trạng), content (bài viết, hỗ trợ, kiến thức, báo cáo), partners (duyệt hồ sơ Đối tác, poster Đối tác), ai (chi phí, hiệu quả, cấu hình AI).
+ * listings (tin), commerce (gói, đơn), catalog (danh mục, tình trạng), content (bài viết, hỗ trợ, kiến thức, báo cáo), partners (duyệt hồ sơ Đối tác), ai (chi phí, hiệu quả, cấu hình AI).
  */
 export const adminRouter = Router();
 adminRouter.use(requirePermission(PERMISSION.ADMIN_ACCESS));

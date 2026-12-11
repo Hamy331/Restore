@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/shared/widgets/listing/app_listing_grid_skeleton.dart';
 
-import '../../../widgets/partner_poster_carousel.dart';
 import 'partner_card.dart';
 import 'partners_responsive.dart';
 
-/// Khung chờ khi đang tải trang: banner, dải tóm tắt, một hàng thẻ Đối tác và
+/// Khung chờ khi đang tải trang: dải tóm tắt, một hàng thẻ Đối tác và
 /// lưới tin. Chia cột theo bề ngang giống trang thật để không nhảy bố cục.
 class PartnersSkeleton extends StatelessWidget {
   const PartnersSkeleton({super.key});
@@ -37,7 +36,6 @@ class PartnersSkeleton extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final bannerColumns = PartnerPosterCarousel.columnsFor(box.maxWidth);
         final partnerColumns = partnerGridColumns(
           box.maxWidth - 32,
           minWidth: 260,
@@ -45,11 +43,6 @@ class PartnersSkeleton extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: row(bannerColumns, height: 184, radius: 22),
-            ),
-            const SizedBox(height: 14),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: block(height: 40, radius: 16),

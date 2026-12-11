@@ -18,13 +18,12 @@ import '../../bloc/public_profile/public_profile_state.dart';
 import '../../models/profile_models.dart';
 import '../../widgets/profile_posts.dart';
 import '../reviews/seller_reviews_view.dart';
-import 'partner_poster_strip.dart';
 import 'seller_listings.dart';
 import 'seller_profile_summary.dart';
 
-/// Trang hồ sơ của người khác: đầu trang (bìa + thẻ hồ sơ), poster của Đối
-/// tác rồi hai tab Tin đăng / Bài viết ghim khi cuộn. Đánh giá, giới thiệu,
-/// liên hệ nằm ở trang riêng ([SellerReviewsView]).
+/// Trang hồ sơ của người khác: đầu trang (bìa + thẻ hồ sơ) rồi hai tab Tin
+/// đăng / Bài viết ghim khi cuộn. Đánh giá, giới thiệu, liên hệ nằm ở trang
+/// riêng ([SellerReviewsView]).
 class PublicProfileMobileView extends StatefulWidget {
   const PublicProfileMobileView({super.key});
   @override
@@ -156,24 +155,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
         constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
         child: NestedScrollView(
           headerSliverBuilder: (_, _) => [
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  summary,
-                  if (s.posters.isNotEmpty)
-                    // Desktop: poster rộng tối đa 560px để không chiếm cả màn
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: wide ? 560 : double.infinity,
-                        ),
-                        child: PartnerPosterStrip(posters: s.posters),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            SliverToBoxAdapter(child: summary),
             SliverPersistentHeader(
               pinned: true,
               delegate: _TabsHeader(

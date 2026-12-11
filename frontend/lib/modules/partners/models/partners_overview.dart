@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/data/models/partner_model.dart';
-import 'package:restore/data/models/running_poster_model.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 
 import 'partner_listing_item.dart';
@@ -47,9 +46,6 @@ class PartnersOverview extends Equatable {
   /// Danh mục có tin của Đối tác, làm chip lọc lưới sản phẩm
   final List<CategoryModel> categories;
 
-  /// Poster Đối tác đang chạy
-  final List<RunningPosterModel> posters;
-
   /// "Đối tác nổi bật": nhiều người theo dõi nhất
   final List<PartnerModel> famousPartners;
 
@@ -66,7 +62,6 @@ class PartnersOverview extends Equatable {
     this.partnerCount = 0,
     this.listingCount = 0,
     this.categories = const [],
-    this.posters = const [],
     this.famousPartners = const [],
     this.newPartners = const [],
     this.newReleases = const [],
@@ -85,7 +80,6 @@ class PartnersOverview extends Equatable {
       partnerCount: stat('partnerCount'),
       listingCount: stat('listingCount'),
       categories: list('categories', CategoryModel.fromJson),
-      posters: RunningPosterModel.listFromJson(json['posters']),
       famousPartners: list('famousPartners', PartnerModel.fromJson),
       newPartners: list('newPartners', PartnerModel.fromJson),
       newReleases: list('newReleases', PartnerListingItem.fromJson),
@@ -138,7 +132,6 @@ class PartnersOverview extends Equatable {
     partnerCount: partnerCount,
     listingCount: listingCount,
     categories: categories,
-    posters: posters,
     famousPartners: famousPartners ?? this.famousPartners,
     newPartners: newPartners ?? this.newPartners,
     newReleases: newReleases ?? this.newReleases,
@@ -150,7 +143,6 @@ class PartnersOverview extends Equatable {
     partnerCount,
     listingCount,
     categories,
-    posters,
     famousPartners,
     newPartners,
     newReleases,

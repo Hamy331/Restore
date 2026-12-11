@@ -248,7 +248,6 @@ class _FanItemState extends State<_FanItem> {
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    final highlighted = widget.action.highlighted;
 
     final circle = AnimatedScale(
       scale: _pressed ? 0.88 : 1,
@@ -261,20 +260,14 @@ class _FanItemState extends State<_FanItem> {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: highlighted
-              ? const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF62A4FF), AppColors.actionPrimary],
-                )
-              : LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.96),
-                    AppColors.actionSoft.withValues(alpha: 0.92),
-                  ],
-                ),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: 0.96),
+              AppColors.actionSoft.withValues(alpha: 0.92),
+            ],
+          ),
           border: Border.all(color: Colors.white, width: 1.5),
           boxShadow: [
             BoxShadow(
@@ -290,7 +283,7 @@ class _FanItemState extends State<_FanItem> {
         child: Icon(
           widget.action.icon,
           size: size * 0.44,
-          color: highlighted ? Colors.white : AppColors.actionPrimaryDark,
+          color: AppColors.actionPrimaryDark,
         ),
       ),
     );

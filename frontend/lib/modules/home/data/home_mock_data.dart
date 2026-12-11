@@ -7,9 +7,8 @@ class HomeMockData {
   static const String _lamp = 'assets/images/marketplace/listing-lamp.png';
   static const String _chair = 'assets/images/marketplace/listing-chair.png';
 
-  /// Banner admin trên trang chủ (ảnh 1200 × 600); poster Đối tác (nhãn "Tài
-  /// trợ") đứng sau các banner này. Banner chưa có ảnh để imageUrl null, app
-  /// hiện khung trống.
+  /// Banner admin trên trang chủ (ảnh 1200 × 600). Banner chưa có ảnh để
+  /// imageUrl null, app hiện khung trống.
   static final List<Map<String, dynamic>> banners = [
     {
       'id': 'banner-escrow',

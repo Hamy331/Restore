@@ -215,7 +215,7 @@ export function PartnerApplications({ session }: { session: Session }) {
                     <Space>
                       <Popconfirm
                         title="Duyệt hồ sơ này?"
-                        description="Người bán nhận nhãn Đối tác, chính sách hiện trên tin và được thuê poster."
+                        description="Người bán nhận nhãn Đối tác và chính sách hiện trên tin."
                         okText="Duyệt"
                         cancelText="Hủy"
                         onConfirm={() => send(item, 'approve', undefined, 'Đã duyệt Đối tác, người bán sẽ nhận được thông báo.')}
@@ -289,7 +289,7 @@ export function PartnerApplications({ session }: { session: Session }) {
             type="info"
             title={
               revoking
-                ? 'Người bán mất nhãn Đối tác, chính sách trên tin và chỗ trong mục Đối Tác RoundStore; poster dừng hết (poster chưa chạy được hoàn xu). Muốn lại phải gửi hồ sơ mới.'
+                ? 'Người bán mất nhãn Đối tác, chính sách trên tin và chỗ trong mục Đối Tác RoundStore. Muốn lại phải gửi hồ sơ mới.'
                 : 'Người bán bổ sung giấy tờ rồi gửi lại hồ sơ.'
             }
             className="notice"

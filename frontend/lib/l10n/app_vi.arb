@@ -1035,7 +1035,6 @@
   "quickMenuOpen": "Mở menu nhanh",
   "quickMenuClose": "Đóng menu nhanh",
   "quickActionPost": "Đăng tin",
-  "quickActionPoster": "Poster",
   "quickActionBoost": "Đẩy tin",
   "quickActionStats": "Thống kê",
   "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
@@ -1706,122 +1705,6 @@
   "insTopTitle": "Tin được xem nhiều",
   "insTopEmpty": "Chưa có tin nào đang hiển thị.",
   "insLoadError": "Không tải được thống kê",
-  "spTitle": "Poster Đối tác",
-  "spCreate": "Thuê poster",
-  "spLoadError": "Không tải được poster",
-  "spPartnerTitle": "Poster dành cho Đối tác RoundStore",
-  "spPartnerBody": "Đăng ký Đối tác RoundStore để thuê poster trên banner trang chủ. Poster đã duyệt vẫn chạy hết lịch.",
-  "spSlots": "Poster cùng lúc",
-  "spMonthly": "Đã thuê tháng này",
-  "spCooldown": "Bạn bị tạm khóa thuê poster đến {date} vì poster bị từ chối nhiều lần.",
-  "@spCooldown": {"placeholders": {"date": {"type": "String"}}},
-  "spRules": "Ảnh 1200×600 (tỉ lệ 2:1). Trang chủ có {slots} chỗ poster, ai đặt trước giữ chỗ trước. Xu được giữ khi gửi và chỉ tính khi admin duyệt; bị từ chối hoặc hủy trước ngày chạy thì hoàn đủ.",
-  "@spRules": {"placeholders": {"slots": {"type": "int"}}},
-  "spMonthlyFull": "Bạn đã thuê đủ {limit} poster của tháng này.",
-  "@spMonthlyFull": {"placeholders": {"limit": {"type": "int"}}},
-  "spFilterAll": "Tất cả",
-  "spFilterRunning": "Đang chạy",
-  "spFilterPending": "Chờ duyệt",
-  "spFilterScheduled": "Đã lên lịch",
-  "spFilterRejected": "Bị từ chối",
-  "spFilterEnded": "Đã kết thúc",
-  "spStateStopped": "Đã dừng",
-  "spEmpty": "Chưa có poster nào",
-  "spEmptyBody": "Thuê poster đầu tiên để quảng bá chương trình của bạn trên trang chủ.",
-  "spEmptyFilter": "Không có poster nào ở mục này.",
-  "spDates": "{start} – {end} · {days} ngày · {price} xu",
-  "@spDates": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "price": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "spOpensListing": "Bấm vào mở tin: {title}",
-  "@spOpensListing": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "spRejectedReason": "Lý do từ chối: {reason}",
-  "@spRejectedReason": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "spReasonWrongSize": "Sai kích thước ảnh",
-  "spReasonMisleadingPrice": "Giá hoặc ưu đãi gây hiểu lầm",
-  "spReasonBrandMisuse": "Dùng logo, thương hiệu không thuộc Đối tác",
-  "spReasonProhibited": "Nội dung bị cấm",
-  "spReasonTooMuchText": "Quá nhiều chữ trên ảnh",
-  "spReasonOther": "Lý do khác",
-  "spEdit": "Sửa",
-  "spStop": "Dừng",
-  "spCancel": "Hủy và hoàn xu",
-  "spStopTitle": "Dừng poster này?",
-  "spStopBody": "Poster ngừng hiện ngay, không chạy lại được và không hoàn xu.",
-  "spCancelTitle": "Hủy poster chưa chạy?",
-  "spCancelBody": "Poster chưa chạy nên bạn được hoàn đủ {price} xu và nhả chỗ trang chủ.",
-  "@spCancelBody": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spConfirmStop": "Dừng poster",
-  "spConfirmCancel": "Hủy poster",
-  "spKeep": "Giữ lại",
-  "spStopped": "Đã dừng poster",
-  "spNewTitle": "Thuê poster",
-  "spEditTitle": "Sửa poster chờ duyệt",
-  "spImage": "Ảnh poster",
-  "spPickImage": "Chọn ảnh 1200×600",
-  "spChangeImage": "Đổi ảnh",
-  "spImageHint": "Chọn ảnh bất kỳ rồi kéo, thu phóng cho vừa khung 2:1. Chữ nên nằm sẵn trong ảnh.",
-  "spImageRequired": "Hãy chọn ảnh poster.",
-  "spName": "Tên chương trình",
-  "spNameHint": "VD: Tuần lễ điện thoại giảm tới 20%",
-  "spNameHelper": "Không hiện trên ảnh, dùng cho trình đọc màn hình và để bạn dễ quản lý.",
-  "spNameRequired": "Hãy nhập tên chương trình.",
-  "spOpens": "Khi bấm vào poster",
-  "spOpenListing": "Mở một tin",
-  "spChooseListing": "Chọn tin",
-  "spNoListings": "Bạn chưa có tin nào đang bán.",
-  "spListingRequired": "Hãy chọn tin.",
-  "spStart": "Ngày bắt đầu",
-  "spStartNow": "Ngay khi được duyệt",
-  "spStartOn": "Chọn ngày",
-  "spEndsOn": "Kết thúc khoảng {date}",
-  "@spEndsOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "spSubmitted": "Đã gửi poster và giữ xu, admin sẽ duyệt trong khoảng 24 giờ.",
-  "spErrSlotFull": "Banner trang chủ đã kín chỗ trong khung này. Hãy chọn ngày khác.",
-  "spErrMonthly": "Bạn đã thuê đủ số poster của tháng này.",
-  "spErrCooldown": "Bạn đang bị tạm khóa thuê poster.",
-  "spErrPartner": "Chỉ Đối tác RoundStore còn hiệu lực mới thuê được poster.",
-  "spErrListing": "Tin này không còn bán, hãy chọn tin khác.",
-  "spErrStartLate": "Chỉ hẹn ngày bắt đầu trước tối đa 14 ngày.",
-  "spErrImage": "Tải ảnh thất bại, hãy thử ảnh khác.",
-  "spErrNotEditable": "Poster không còn sửa / hủy được.",
-  "spErrGeneric": "Không gửi được, vui lòng thử lại.",
-  "spSchedule": "Gói và lịch chạy",
-  "spCropTitle": "Căn chỉnh poster",
-  "spAdjust": "Căn chỉnh lại",
   "cropDone": "Dùng ảnh này",
   "cropFill": "Lấp đầy khung",
   "cropFit": "Vừa toàn ảnh",
@@ -2129,22 +2012,8 @@
   "notifPlanRenewFailedTitle": "Chưa tự gia hạn được gói",
   "notifPlanRenewFailedBody": "Ví thiếu {missing} xu để tự gia hạn gói {plan}. Tài khoản đã về gói Miễn phí, nạp xu rồi mua lại để dùng tiếp.",
   "notifPlanRenewUnavailableBody": "Gói {plan} đã ngừng bán nên không tự gia hạn được. Tài khoản đã về gói Miễn phí.",
-  "notifPosterApprovedTitle": "Poster đã được duyệt",
-  "notifPosterApprovedBody": "Poster \"{title}\" đã được duyệt và sẽ lên trang chủ theo lịch chạy.",
-  "@notifPosterApprovedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
-  "notifPosterRejectedTitle": "Poster bị từ chối",
-  "notifPosterRejectedBody": "Poster \"{title}\" không được duyệt.",
-  "@notifPosterRejectedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
   "notifPartnerApprovedTitle": "Bạn đã là Đối tác RoundStore",
-  "notifPartnerApprovedBody": "Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả. Bạn có thể đặt poster quảng cáo.",
+  "notifPartnerApprovedBody": "Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả.",
   "notifPartnerRejectedTitle": "Hồ sơ Đối tác chưa được duyệt",
   "notifPartnerRejectedBody": "Bổ sung giấy tờ rồi gửi lại hồ sơ Đối tác.",
   "notifFavoritedManyBody": "{name} và {others} người khác đã lưu tin \"{title}\".",
@@ -2682,7 +2551,6 @@
       }
     }
   },
-  "spDisabled": "Tính năng thuê poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.",
   "aiComposeButton": "Soạn bằng AI",
   "aiComposeLoading": "AI đang xem ảnh…",
   "aiComposeHint": "3 ảnh đầu và lời kể của bạn được gửi cho dịch vụ AI (Google Gemini) để gợi ý nội dung tin.",
@@ -2742,42 +2610,6 @@
   "professionalTermsRequired": "Hãy đồng ý hợp đồng trước khi thanh toán.",
   "sellerProfessionalBadge": "Người bán chuyên nghiệp",
   "sellerPartnerBadge": "Đối tác",
-  "spProfessionalUntil": "Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ({date}).",
-  "@spProfessionalUntil": {"placeholders": {"date": {"type": "String"}}},
-  "spOpensProfile": "Bấm vào mở trang cá nhân của bạn",
-  "spRefunded": "Đã hủy poster và hoàn {price} xu",
-  "@spRefunded": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spOpenProfile": "Mở trang cá nhân",
-  "spPackage": "Gói thuê",
-  "spPackagePrice": "{days} ngày · {price} xu",
-  "@spPackagePrice": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "price": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "spScheduleLocked": "{start} – {end} · {days} ngày. Lịch và gói đã giữ chỗ nên không đổi được; muốn đổi, hãy hủy (hoàn xu) rồi thuê lại.",
-  "@spScheduleLocked": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}}},
-  "spSlotFree": "Còn chỗ trên banner trang chủ cho lịch này.",
-  "spSlotFullNext": "Banner trang chủ đã kín chỗ trong khung này. Ngày sớm nhất còn chỗ: {date}.",
-  "@spSlotFullNext": {"placeholders": {"date": {"type": "String"}}},
-  "spPickNext": "Chọn ngày này",
-  "spEditPendingNote": "Poster đang chờ duyệt: bạn sửa được ảnh, tên và nơi mở. Lịch chạy và gói giữ nguyên.",
-  "spSave": "Lưu thay đổi",
-  "spSubmitPaid": "Gửi duyệt · {price} xu",
-  "@spSubmitPaid": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spErrActive": "Bạn đã có đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc hủy một poster.",
-  "spErrAfterProfessional": "Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ({date}). Hãy gia hạn tài khoản chuyên nghiệp hoặc chọn gói ngắn hơn.",
-  "@spErrAfterProfessional": {"placeholders": {"date": {"type": "String"}}},
-  "spErrAfterProfessionalShort": "Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn.",
-  "spErrCredits": "Không đủ xu để thuê poster này. Hãy nạp thêm xu.",
-  "sponsoredLabel": "Tài trợ",
   "partnerProgramTitle": "Đối tác RoundStore",
   "partnerIntro": "Đối tác RoundStore là tài khoản chuyên nghiệp có gói Business (Basic trở lên), đã gửi giấy phép kinh doanh và cam kết bảo hành, đổi trả. RoundStore duyệt hồ sơ trong khoảng 1-2 ngày làm việc.",
   "partnerLoadError": "Không tải được thông tin Đối tác.",
@@ -2789,7 +2621,7 @@
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Đã gửi ngày {date}. Bạn vẫn sửa được chính sách trong lúc chờ.",
   "@partnerPendingBody": {"placeholders": {"date": {"type": "String"}}},
-  "partnerSuspendedBody": "Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn trước {date} để hiện lại, quá hạn phải gửi lại hồ sơ.",
+  "partnerSuspendedBody": "Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác và chính sách tạm ẩn. Gia hạn trước {date} để hiện lại, quá hạn phải gửi lại hồ sơ.",
   "partnerRejectedBody": "Lý do: {note}\nHãy sửa lại thông tin rồi gửi lại hồ sơ.",
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Hãy sửa lại thông tin rồi gửi lại hồ sơ.",
@@ -2904,7 +2736,7 @@
   "myReviewsWritten": "Tôi đã viết",
   "myReviewsReceived": "Tôi nhận được",
   "notifPartnerRevokedTitle": "Tư cách Đối tác đã bị thu hồi",
-  "notifPartnerRevokedBody": "Nhãn Đối tác đã gỡ và poster đã dừng; poster chưa chạy được hoàn xu. Bạn có thể gửi lại hồ sơ.",
+  "notifPartnerRevokedBody": "Nhãn Đối tác đã gỡ. Bạn có thể gửi lại hồ sơ.",
   "cropHintSimple": "Kéo để di chuyển, chụm hai ngón hoặc kéo thanh trượt để phóng to.",
   "accChangeProfilePhoto": "Đổi ảnh đại diện",
   "accAvatarUpdated": "Đã cập nhật ảnh đại diện",
@@ -3193,8 +3025,6 @@
   "partnerPerkPolicyBody": "Người mua thấy ngay chính sách của bạn và yên tâm hơn. RoundStore hỗ trợ khi có khiếu nại.",
   "partnerPerkDirectoryTitle": "Có mặt ở mục Đối Tác RoundStore",
   "partnerPerkDirectoryBody": "Người mua tìm và theo dõi bạn trong danh sách Đối tác.",
-  "partnerPerkPosterTitle": "Poster trên trang chủ",
-  "partnerPerkPosterBody": "Thuê poster trên banner trang chủ 3, 7 hoặc 14 ngày, trả bằng xu.",
   "partnerFreeReview": "Miễn phí đăng ký · duyệt trong 1–2 ngày làm việc",
   "partnerStart": "Bắt đầu đăng ký",
   "partnerDocumentsStepTitle": "Giấy tờ kinh doanh",
@@ -3212,7 +3042,6 @@
   "@partnerTimelineExpected": {"placeholders": {"date": {"type": "String"}}},
   "partnerViewApplication": "Xem hồ sơ đã gửi",
   "partnerResubmit": "Sửa và gửi lại hồ sơ",
-  "partnerStartPoster": "Thuê poster trên trang chủ",
   "partnerStartDirectory": "Xem mục Đối Tác RoundStore",
   "partnerStartPolicy": "Sửa chính sách bảo hành, đổi trả",
   "authSignUp": "Đăng ký",

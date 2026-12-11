@@ -6,11 +6,8 @@ import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
-import 'package:restore/modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
-import 'package:restore/modules/partners/utils/seller_session.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_title.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:restore/shared/widgets/desktop/desktop_page_scroll.dart';
@@ -44,7 +41,6 @@ bool isAccountSectionPath(String path, {String? userId}) {
     '/wanted-alerts',
     '/following',
     '/boost',
-    PartnerPostersView.path,
     '/create-listing/drafts',
     '/settings/',
   ];
@@ -69,10 +65,7 @@ class _Item {
 }
 
 /// Các mục của menu bên trái, dùng chung cho menu và cho breadcrumb
-List<(String, List<_Item>)> _menuGroups(
-  BuildContext context, {
-  required bool includePosters,
-}) {
+List<(String, List<_Item>)> _menuGroups(BuildContext context) {
   final l = AppLocalizations.of(context)!;
   return [
     (
@@ -90,8 +83,6 @@ List<(String, List<_Item>)> _menuGroups(
       [
         _Item(AppIcons.boost, l.accDesktopPromotions, '/boost'),
         _Item(AppIcons.stats, l.quickActionStats, '/insights'),
-        if (includePosters)
-          _Item(AppIcons.posterPromo, l.spTitle, PartnerPostersView.path),
       ],
     ),
     (
@@ -122,7 +113,7 @@ List<(String, List<_Item>)> _menuGroups(
 /// thì rỗng (không có breadcrumb).
 List<BreadcrumbItem> _breadcrumbParents(BuildContext context, String location) {
   _Item? best;
-  for (final (_, items) in _menuGroups(context, includePosters: true)) {
+  for (final (_, items) in _menuGroups(context)) {
     for (final item in items) {
       final inside =
           item.path != '/account' && location.startsWith('${item.path}/');
@@ -219,82 +210,71 @@ class DesktopAccountNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final user = context.watchUser();
     final auth = context.read<AuthBloc>();
-    return ValueListenableBuilder(
-      valueListenable: SellerSession.isPartner,
-      builder: (context, isPartner, _) {
-        final groups = _menuGroups(
-          context,
-          includePosters: isPartner && SellerSession.isForUser(user?.id),
-        );
-        Widget tile(_Item item) => _MenuTile(
-          icon: item.icon,
-          label: item.label,
-          selected: item.selected(location),
-          onTap: () => context.go(item.path),
-        );
+    final groups = _menuGroups(context);
+    Widget tile(_Item item) => _MenuTile(
+      icon: item.icon,
+      label: item.label,
+      selected: item.selected(location),
+      onTap: () => context.go(item.path),
+    );
 
-        return ValueListenableBuilder(
-          valueListenable: expandedGroups,
-          builder: (context, preferences, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              tile(
-                _Item(
-                  AppIcons.user,
-                  l.myAccount,
-                  '/account',
-                  match: const ['/profile/edit', '/profile/password'],
-                ),
-              ),
-              tile(
-                _Item(
-                  AppIcons.star,
-                  l.reviews,
-                  MyReviewsView.path,
-                  match: const [MyReviewsView.ratingsPath],
-                ),
-              ),
-              for (final (index, (title, items)) in groups.indexed) ...[
-                if (index == groups.length - 1)
-                  const Divider(height: 20, color: AppColors.border),
-                _NavigationGroup(
-                  title: title,
-                  active: items.any((item) => item.selected(location)),
-                  expanded: preferences[index] ?? true,
-                  onToggle: (open) => expandedGroups.value = {
-                    ...expandedGroups.value,
-                    index: open,
-                  },
-                  children: [for (final item in items) tile(item)],
-                ),
-              ],
-              tile(
-                _Item(
-                  AppIcons.shield,
-                  l.partnerProgramTitle,
-                  PartnerProgramView.path,
-                  match: const ['/professional'],
-                ),
-              ),
-              const Divider(height: 16, color: AppColors.border),
-              tile(_Item(AppIcons.settings, l.settingsPageTitle, '/settings')),
-              _MenuTile(
-                icon: AppIcons.logout,
-                label: l.accLogout,
-                danger: true,
-                onTap: () async {
-                  if (await confirmLogout(context) && !auth.isClosed) {
-                    auth.add(LoggedOut());
-                  }
-                },
-              ),
-            ],
+    return ValueListenableBuilder(
+      valueListenable: expandedGroups,
+      builder: (context, preferences, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile(
+            _Item(
+              AppIcons.user,
+              l.myAccount,
+              '/account',
+              match: const ['/profile/edit', '/profile/password'],
+            ),
           ),
-        );
-      },
+          tile(
+            _Item(
+              AppIcons.star,
+              l.reviews,
+              MyReviewsView.path,
+              match: const [MyReviewsView.ratingsPath],
+            ),
+          ),
+          for (final (index, (title, items)) in groups.indexed) ...[
+            if (index == groups.length - 1)
+              const Divider(height: 20, color: AppColors.border),
+            _NavigationGroup(
+              title: title,
+              active: items.any((item) => item.selected(location)),
+              expanded: preferences[index] ?? true,
+              onToggle: (open) =>
+                  expandedGroups.value = {...expandedGroups.value, index: open},
+              children: [for (final item in items) tile(item)],
+            ),
+          ],
+          tile(
+            _Item(
+              AppIcons.shield,
+              l.partnerProgramTitle,
+              PartnerProgramView.path,
+              match: const ['/professional'],
+            ),
+          ),
+          const Divider(height: 16, color: AppColors.border),
+          tile(_Item(AppIcons.settings, l.settingsPageTitle, '/settings')),
+          _MenuTile(
+            icon: AppIcons.logout,
+            label: l.accLogout,
+            danger: true,
+            onTap: () async {
+              if (await confirmLogout(context) && !auth.isClosed) {
+                auth.add(LoggedOut());
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 }

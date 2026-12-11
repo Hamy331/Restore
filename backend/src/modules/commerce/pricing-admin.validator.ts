@@ -17,13 +17,11 @@ const slug = (value: unknown, name: string) => {
 };
 
 /**
- * Body PUT /admin/professional-config: { monthlyPrice, minMonths (1-12), businessDiscountPercent, partnerBusinessDiscountPercent?,
- *   posterActiveLimit?, posterMonthlyLimit?, posterHomeSlots?, posterPrice3d?, posterPrice7d?, posterPrice14d? (xu, 1 xu = 1 đ) };
+ * Body PUT /admin/professional-config: { monthlyPrice, minMonths (1-12), businessDiscountPercent, partnerBusinessDiscountPercent? };
  *   trường tuỳ chọn không gửi thì giữ nguyên
  */
 export const professionalConfigBody = z.unknown().transform((value) => {
-  const body = object(value, ['monthlyPrice', 'minMonths', 'businessDiscountPercent', 'partnerBusinessDiscountPercent', 'posterActiveLimit', 'posterMonthlyLimit',
-    'posterHomeSlots', 'posterPrice3d', 'posterPrice7d', 'posterPrice14d']);
+  const body = object(value, ['monthlyPrice', 'minMonths', 'businessDiscountPercent', 'partnerBusinessDiscountPercent']);
   // Trường không gửi thì không có trong kết quả (giữ nguyên giá trị đang lưu)
   const optional = <K extends string>(key: K, min: number, max: number) =>
     (body[key] === undefined ? {} : { [key]: integer(body[key], min, max) }) as Partial<Record<K, number>>;
@@ -32,12 +30,6 @@ export const professionalConfigBody = z.unknown().transform((value) => {
     minMonths: integer(body.minMonths, 1, 12),
     businessDiscountPercent: discount(body.businessDiscountPercent),
     ...optional('partnerBusinessDiscountPercent', 0, 100),
-    ...optional('posterActiveLimit', 0, 2),
-    ...optional('posterMonthlyLimit', 0, 4),
-    ...optional('posterHomeSlots', 0, 5),
-    ...optional('posterPrice3d', 0, 100_000_000),
-    ...optional('posterPrice7d', 0, 100_000_000),
-    ...optional('posterPrice14d', 0, 100_000_000),
   };
 });
 

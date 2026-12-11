@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Image } from 'antd';
 import { Session, UploadArea, mediaSrc } from '../api/session';
 
-const UPLOADED = /^\/api\/v1\/media\/(posters|covers|verifications|support)\/([^/?#]+)$/;
+const UPLOADED = /^\/api\/v1\/media\/(covers|verifications|support)\/([^/?#]+)$/;
 
-/** Ảnh poster / ảnh bìa / giấy phép kinh doanh / ảnh đính kèm hỗ trợ: file tải lên (/api/v1/media/...) tải qua session; ảnh mẫu trong app không xem được ở web */
+/** Ảnh bìa / giấy phép kinh doanh / ảnh đính kèm hỗ trợ: file tải lên (/api/v1/media/...) tải qua session; ảnh mẫu trong app không xem được ở web */
 export function UploadedImage({ session, path, alt, width = 200 }: { session: Session; path: string; alt: string; width?: number }) {
   const [src, setSrc] = useState<string>(),
     [failed, setFailed] = useState(false);

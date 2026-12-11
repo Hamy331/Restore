@@ -2,7 +2,7 @@ import type { ListingCondition } from '@prisma/client';
 
 /*
  * Đối tác RoundStore (người bán Professional, hồ sơ giấy phép kinh doanh đã duyệt) và người bán Professional để test,
- * chạy bằng `npm run db:seed:partners`. Mỗi danh mục có 1-2 Đối tác. Avatar và poster là ảnh trong assets của app
+ * chạy bằng `npm run db:seed:partners`. Mỗi danh mục có 1-2 Đối tác. Avatar và ảnh banner là ảnh trong assets của app
  * (assets/images/shops, assets/images/banners). Mọi bản ghi có id riêng (tiền tố shop- / pro-seller-, giữ như cũ để
  * id không đổi) và email đuôi @partner.restore.vn / @pro.restore.vn để chạy lại hay xóa (`--remove`) không đụng dữ liệu thật.
  * Mật khẩu chung: DEMO_PASSWORD (seed/demo.ts).
@@ -49,8 +49,8 @@ export type SeedPartner = {
   ratingCount: number;
   /** Số người theo dõi giả lập (tạo bằng các tài khoản demo / pro) */
   followers: number;
-  /** Poster 1200 x 600 (ảnh trong assets/images/banners của app) đang chạy trên trang chủ */
-  poster?: { title: string; image: string };
+  /** Banner trang chủ 1200 x 600 (ảnh trong assets/images/banners của app) admin đăng, mở trang cá nhân Đối tác này */
+  banner?: { title: string; image: string };
   listings: SeedListing[];
 };
 
@@ -74,7 +74,7 @@ export const PARTNERS: SeedPartner[] = [
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 320,
     description: 'Cửa hàng điện thoại Android: máy trưng bày, máy khách đổi trả trong 30 ngày đã kiểm định, còn bảo hành hãng.',
     ward: '26743', phone: '0281000001', ratingAverage: 4.9, ratingCount: 412, followers: 9,
-    poster: { title: 'Tuần lễ điện thoại giảm tới 20%', image: 'assets/images/banners/shop-samsung.jpg' },
+    banner: { title: 'Tuần lễ điện thoại giảm tới 20%', image: 'assets/images/banners/shop-samsung.jpg' },
     listings: [
       { title: 'Samsung Galaxy S24 Ultra 256GB xám titan', description: 'Máy trưng bày, đã kiểm định 30 điểm, bảo hành hãng 12 tháng. Fullbox kèm bút S Pen.', price: 23990000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Samsung', model: 'Galaxy S24 Ultra', storage: '256 GB', color: 'gray', origin: 'vn_a', warranty: 'manufacturer' }, daysAgo: 0 },
       { title: 'Galaxy Z Flip5 256GB tím, đổi trả 30 ngày', description: 'Máy khách đổi trả trong 30 ngày, nếp gấp đẹp, pin 100%. Bảo hành hãng còn 11 tháng.', price: 14490000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Samsung', model: 'Galaxy Z Flip5', storage: '256 GB', color: 'purple', origin: 'vn_a', warranty: 'manufacturer' }, daysAgo: 1 },
@@ -87,7 +87,7 @@ export const PARTNERS: SeedPartner[] = [
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 290,
     description: 'Chuyên iPhone, iPad, MacBook bản VN/A. Máy cũ được kiểm tra và thay pin trước khi bán, bảo hành 12 tháng tại cửa hàng.',
     ward: '26740', phone: '0281000002', ratingAverage: 4.9, ratingCount: 538, followers: 11,
-    poster: { title: 'iPhone đã kiểm định, bảo hành 12 tháng', image: 'assets/images/banners/shop-apple.jpg' },
+    banner: { title: 'iPhone đã kiểm định, bảo hành 12 tháng', image: 'assets/images/banners/shop-apple.jpg' },
     listings: [
       { title: 'iPhone 15 Pro 128GB titan tự nhiên', description: 'Máy đã kiểm định, pin 98%, bảo hành 12 tháng tại cửa hàng. Kèm cáp USB-C zin.', price: 21490000, condition: 'LIKE_NEW', categoryId: 'phones', attributes: { brand: 'Apple', model: 'iPhone 15 Pro', storage: '128 GB', color: 'silver', origin: 'vn_a', battery_health: 98, warranty: 'store' }, daysAgo: 0 },
       { title: 'iPhone 13 128GB xanh, pin thay chính hãng', description: 'Máy đẹp 99%, pin mới thay tại Apple. Phù hợp làm máy chính hoặc tặng người thân.', price: 10490000, condition: 'USED_GOOD', categoryId: 'phones', attributes: { brand: 'Apple', model: 'iPhone 13', storage: '128 GB', color: 'blue', origin: 'vn_a', battery_health: 100, warranty: 'store' }, daysAgo: 2 },
@@ -135,7 +135,7 @@ export const PARTNERS: SeedPartner[] = [
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 40,
     description: 'Cửa hàng xe điện thu cũ đổi mới: xe đã kiểm tra pin và động cơ, có hợp đồng thuê pin hoặc pin mua kèm.',
     ward: '20242', phone: '0236100006', ratingAverage: 4.6, ratingCount: 97, followers: 4,
-    poster: { title: 'Thu cũ đổi mới xe điện', image: 'assets/images/banners/shop-vinfast.jpg' },
+    banner: { title: 'Thu cũ đổi mới xe điện', image: 'assets/images/banners/shop-vinfast.jpg' },
     listings: [
       { title: 'VinFast Feliz S 2023 pin LFP', description: 'Xe đi 6.000 km, pin còn 95%, tặng mũ bảo hiểm.', price: 23500000, condition: 'USED_GOOD', categoryId: 'vehicles', attributes: { vehicle_type: 'ebike', brand: 'VinFast', model: 'Feliz S', year: 2023, mileage: 6000, has_papers: true }, daysAgo: 0 },
       { title: 'VinFast VF 5 Plus 2024 xanh', description: 'Ô tô điện lướt 9.000 km, bảo hành hãng 7 năm, không kèm pin.', price: 418000000, condition: 'LIKE_NEW', categoryId: 'vehicles', attributes: { vehicle_type: 'car', brand: 'VinFast', model: 'VF 5 Plus', year: 2024, mileage: 9000, has_papers: true }, daysAgo: 2 },
@@ -173,7 +173,7 @@ export const PARTNERS: SeedPartner[] = [
     warrantyMonths: 3, returnDays: 7, approvedDaysAgo: 30,
     description: 'Pet shop được RoundStore kiểm tra giấy phép kinh doanh và sổ tiêm. Bé nào cũng có giấy khám sức khoẻ.',
     ward: '26824', phone: '0281000009', ratingAverage: 4.9, ratingCount: 156, followers: 8,
-    poster: { title: 'Tháng nhận nuôi: tặng sổ tiêm và balo', image: 'assets/images/banners/shop-pawhouse.jpg' },
+    banner: { title: 'Tháng nhận nuôi: tặng sổ tiêm và balo', image: 'assets/images/banners/shop-pawhouse.jpg' },
     listings: [
       { title: 'Mèo Anh lông ngắn xám 3 tháng', description: 'Bé cái, đã tiêm 2 mũi, tẩy giun. Tặng cát và hạt ăn 1 tuần.', price: 6500000, condition: null, categoryId: 'pets', attributes: { pet_type: 'cat', breed: 'Anh lông ngắn', age_months: 3, pet_gender: 'female', vaccinated: true }, daysAgo: 0 },
       { title: 'Chó Poodle tiny nâu đỏ 2 tháng', description: 'Bé đực, đã tiêm mũi 1, có giấy khám sức khoẻ.', price: 8500000, condition: null, categoryId: 'pets', attributes: { pet_type: 'dog', breed: 'Poodle', age_months: 2, pet_gender: 'male', vaccinated: true }, daysAgo: 1 },
@@ -198,7 +198,7 @@ export const PARTNERS: SeedPartner[] = [
     warrantyMonths: 12, returnDays: 15, approvedDaysAgo: 100,
     description: 'Nội thất bán lại đồ trưng bày và hàng đổi trả còn tốt, đã lắp thử và kiểm tra từng món.',
     ward: '27139', phone: '0281000011', ratingAverage: 4.7, ratingCount: 221, followers: 7,
-    poster: { title: 'Đồ trưng bày giảm tới 40%', image: 'assets/images/banners/shop-ikea.jpg' },
+    banner: { title: 'Đồ trưng bày giảm tới 40%', image: 'assets/images/banners/shop-ikea.jpg' },
     listings: [
       { title: 'Sofa 3 chỗ vải xám, đồ trưng bày', description: 'Đặt ở showroom 3 tháng, bọc tháo giặt được.', price: 7490000, condition: 'LIKE_NEW', categoryId: 'furniture', attributes: { home_type: 'furniture', material: 'Vải, gỗ', dimensions: '228 x 89 x 83 cm' }, daysAgo: 0 },
       { title: 'Bàn làm việc nâng hạ điện 140x70', description: 'Hàng đổi trả, động cơ êm, mặt bàn trắng.', price: 6990000, condition: 'LIKE_NEW', categoryId: 'furniture', attributes: { home_type: 'furniture', material: 'Gỗ ép, thép', dimensions: '140 x 70 cm' }, daysAgo: 2 },

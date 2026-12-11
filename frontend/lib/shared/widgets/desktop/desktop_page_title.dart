@@ -241,7 +241,7 @@ class _CrumbState extends State<_Crumb> {
 }
 
 /// Thanh tiêu đề thay cho `AppBar` của các trang trong menu Tài khoản khi ở
-/// bản desktop (Thống kê, Cửa hàng của tôi, Quảng bá, Poster shop, Cài đặt),
+/// bản desktop (Thống kê, Cửa hàng của tôi, Quảng bá, Cài đặt),
 /// cùng kiểu với [DesktopPageTitle].
 class DesktopSectionBar extends StatelessWidget implements PreferredSizeWidget {
   const DesktopSectionBar({

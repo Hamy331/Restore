@@ -5,8 +5,6 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/enums/notification_type.dart';
 import 'package:restore/data/models/notification_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/partner_posters/models/partner_poster.dart';
-import 'package:restore/modules/partner_posters/utils/poster_labels.dart';
 
 /// Câu chữ, icon và màu của một thông báo theo loại.
 ///
@@ -47,8 +45,6 @@ class NotificationPresenter {
     NotificationType.planExpiring => l10n.notifPlanExpiringTitle,
     NotificationType.planExpired => l10n.notifPlanExpiredTitle,
     NotificationType.planRenewFailed => l10n.notifPlanRenewFailedTitle,
-    NotificationType.posterApproved => l10n.notifPosterApprovedTitle,
-    NotificationType.posterRejected => l10n.notifPosterRejectedTitle,
     NotificationType.partnerApproved => l10n.notifPartnerApprovedTitle,
     NotificationType.partnerRejected =>
       _revoked(item)
@@ -93,9 +89,7 @@ class NotificationPresenter {
   static String body(AppLocalizations l10n, NotificationModel item) {
     final text = _body(l10n, item);
     if (text == null) return item.body;
-    final reason = item.type == NotificationType.posterRejected
-        ? _posterReason(l10n, item)
-        : item.text('reason');
+    final reason = item.text('reason');
     final withReason = reason == null || !_showsReason.contains(item.type)
         ? text
         : '$text ${l10n.notifReason(reason)}';
@@ -112,15 +106,6 @@ class NotificationPresenter {
   /// Admin thu hồi tư cách Đối tác (khác với từ chối hồ sơ)
   static bool _revoked(NotificationModel item) => item.data['revoked'] == true;
 
-  /// Lý do từ chối poster: nhãn theo mã (đa ngôn ngữ) kèm ghi chú của admin
-  static String? _posterReason(AppLocalizations l10n, NotificationModel item) {
-    final code = PosterRejectReason.fromApi(item.text('reasonCode'));
-    final note = item.text('note');
-    final label = code == null ? null : l10n.rejectReason(code);
-    final parts = [label, note].whereType<String>().toList();
-    return parts.isEmpty ? null : parts.join(': ');
-  }
-
   /// Ngày hết hạn của gói (dd/MM/yyyy như trang Gói)
   static String? _date(NotificationModel item) {
     final value = DateTime.tryParse(item.text('endsAt') ?? '');
@@ -136,7 +121,6 @@ class NotificationPresenter {
     NotificationType.listingRemoved,
     NotificationType.listingEditRejected,
     NotificationType.orderRejected,
-    NotificationType.posterRejected,
     NotificationType.partnerRejected,
   };
 
@@ -147,7 +131,6 @@ class NotificationPresenter {
     final name = item.text('userName');
     final plan = item.text('planName') ?? item.text('packageName');
     final date = _date(item);
-    final poster = item.text('posterTitle');
     final comment = item.text('commentText');
     // Thông báo gộp: số người khác ngoài người mới nhất
     final others = ((item.number('count') ?? 1) - 1).clamp(0, 1 << 30).toInt();
@@ -212,10 +195,6 @@ class NotificationPresenter {
                 (item.number('missing') ?? 0).toInt(),
               )
             : l10n.notifPlanRenewUnavailableBody(plan),
-      NotificationType.posterApproved when poster != null =>
-        l10n.notifPosterApprovedBody(poster),
-      NotificationType.posterRejected when poster != null =>
-        l10n.notifPosterRejectedBody(poster),
       NotificationType.partnerApproved => l10n.notifPartnerApprovedBody,
       NotificationType.partnerRejected =>
         _revoked(item)
@@ -284,8 +263,6 @@ class NotificationPresenter {
     NotificationType.planExpiring ||
     NotificationType.planExpired => AppIcons.pro,
     NotificationType.planRenewFailed => AppIcons.wallet,
-    NotificationType.posterApproved ||
-    NotificationType.posterRejected => AppIcons.image,
     NotificationType.partnerApproved ||
     NotificationType.partnerRejected => AppIcons.store,
     NotificationType.wantedAlertMatch => AppIcons.wantedAlert,
@@ -311,13 +288,11 @@ class NotificationPresenter {
     NotificationType.listingPublished ||
     NotificationType.creditTopupSuccess ||
     NotificationType.planActivated ||
-    NotificationType.posterApproved ||
     NotificationType.partnerApproved => AppColors.success,
     NotificationType.listingRejected ||
     NotificationType.listingRemoved ||
     NotificationType.creditTopupFailed ||
     NotificationType.orderRejected ||
-    NotificationType.posterRejected ||
     NotificationType.partnerRejected ||
     NotificationType.listingFavorited ||
     NotificationType.feedPostLiked ||

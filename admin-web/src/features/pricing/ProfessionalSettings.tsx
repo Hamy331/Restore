@@ -9,8 +9,7 @@ import { type ProfessionalConfig } from './pricingTypes';
 type Fields = Omit<ProfessionalConfig, 'updatedAt'>;
 
 /**
- * Cấu hình người bán Professional (phí tháng, số tháng trả trước tối thiểu, % giảm gói Business cho Professional / Đối tác) và poster Đối tác
- * (hạn mức, số chỗ trang chủ, giá gói 3 / 7 / 14 ngày)
+ * Cấu hình người bán Professional (phí tháng, số tháng trả trước tối thiểu, % giảm gói Business cho Professional / Đối tác)
  */
 export function ProfessionalSettings({ session }: { session: Session }) {
   const { data, error, reload } = useResource<ProfessionalConfig>(session, '/admin/professional-config');
@@ -54,14 +53,6 @@ export function ProfessionalSettings({ session }: { session: Session }) {
           min={0}
           max={100}
         />
-        <h4>Poster Đối tác</h4>
-        <NumberField name="posterHomeSlots" label="Số chỗ poster trên banner trang chủ" min={0} max={5} />
-        <NumberField name="posterPrice3d" label="Giá gói 3 ngày (xu, 1 xu = 1đ)" min={0} max={100_000_000} />
-        <NumberField name="posterPrice7d" label="Giá gói 7 ngày (xu, 1 xu = 1đ)" min={0} max={100_000_000} />
-        <NumberField name="posterPrice14d" label="Giá gói 14 ngày (xu, 1 xu = 1đ)" min={0} max={100_000_000} />
-        <NumberField name="posterActiveLimit" label="Poster chạy hoặc chờ duyệt cùng lúc (mỗi Đối tác)" min={0} max={2} />
-        <NumberField name="posterMonthlyLimit" label="Poster gửi duyệt mỗi tháng (mỗi Đối tác)" min={0} max={4} />
-        <Alert type="info" className="notice" title="Giá và hạn mức poster áp dụng từ lần đặt tiếp theo. Đặt số chỗ hoặc một hạn mức bằng 0 để tạm dừng đặt poster. Poster đã duyệt tiếp tục chạy hết lịch." />
         {Number(monthly) > 0 && Number(months) > 0 && (
           <Descriptions size="small" column={1} className="notice">
             <Descriptions.Item label="Thanh toán tối thiểu mỗi lần">
@@ -70,7 +61,7 @@ export function ProfessionalSettings({ session }: { session: Session }) {
           </Descriptions>
         )}
         {state.error && <Alert type="error" title={state.error} className="notice" />}
-        {state.saved && <Alert type="success" title="Đã lưu. Giá Professional áp dụng cho lần mua mới; giá và hạn mức poster áp dụng cho lần đặt tiếp theo." className="notice" />}
+        {state.saved && <Alert type="success" title="Đã lưu. Giá Professional áp dụng cho lần mua mới." className="notice" />}
         <Button type="primary" htmlType="submit" loading={state.busy}>
           Lưu cấu hình
         </Button>

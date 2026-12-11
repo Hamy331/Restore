@@ -33,9 +33,6 @@ const Promotions = lazy(() =>
 const HomeBanners = lazy(() =>
   import('../features/banners/HomeBanners').then((m) => ({ default: m.HomeBanners })),
 );
-const PartnerPosters = lazy(() =>
-  import('../features/partners/PartnerPosters').then((m) => ({ default: m.PartnerPosters })),
-);
 const PartnerApplications = lazy(() =>
   import('../features/partners/PartnerApplications').then((m) => ({ default: m.PartnerApplications })),
 );
@@ -53,7 +50,6 @@ import {
   CustomerServiceOutlined,
   HistoryOutlined,
   PictureOutlined,
-  NotificationOutlined,
   IdcardOutlined,
   RobotOutlined,
 } from '@ant-design/icons';
@@ -110,15 +106,6 @@ export const sections = [
     View: PartnerApplications,
   },
   {
-    key: 'partnerPosters',
-    label: 'Poster Đối tác',
-    group: 'Cần xử lý',
-    icon: NotificationOutlined,
-    detail: 'Duyệt poster quảng cáo Đối tác thuê trên trang chủ.',
-    permission: 'banner:manage',
-    View: PartnerPosters,
-  },
-  {
     key: 'stores',
     label: 'Đơn gói Business',
     group: 'Cần xử lý',
@@ -133,7 +120,7 @@ export const sections = [
     group: 'Kinh doanh',
     icon: DollarOutlined,
     detail:
-      'Chỉnh giá gói Business, tài khoản chuyên nghiệp, poster Đối tác, giá dịch vụ và hạn mức đăng tin.',
+      'Chỉnh giá gói Business, tài khoản chuyên nghiệp, giá dịch vụ và hạn mức đăng tin.',
     permission: 'store:order-manage',
     View: Pricing,
   },

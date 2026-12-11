@@ -22,14 +22,6 @@ export type ProfessionalConfig = {
   businessDiscountPercent: number;
   /** % giảm khi Đối tác (hồ sơ đã duyệt) mua gói Business */
   partnerBusinessDiscountPercent: number;
-  posterActiveLimit: number;
-  posterMonthlyLimit: number;
-  /** Số chỗ poster Đối tác trên banner trang chủ */
-  posterHomeSlots: number;
-  /** Giá xu gói poster 3 / 7 / 14 ngày */
-  posterPrice3d: number;
-  posterPrice7d: number;
-  posterPrice14d: number;
   updatedAt: string;
 };
 

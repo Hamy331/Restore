@@ -4,7 +4,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Session } from '../../shared/api/session';
 import { PartnerApplications, type PartnerApplication } from './PartnerApplications';
-import { PartnerPosters } from './PartnerPosters';
 
 afterEach(cleanup);
 
@@ -80,19 +79,4 @@ it('Đối tác đã duyệt có nút thu hồi kèm lý do', async () => {
   await waitFor(() =>
     expect(call).toHaveBeenCalledWith('/admin/partner-applications/a1/revoke', { note: 'Không bảo hành như cam kết' }),
   );
-});
-
-it('poster chờ duyệt hiện gói, giá xu và Đối tác', async () => {
-  const poster = {
-    id: 'p1', title: 'Sale cuối tuần', imageUrl: 'assets/images/banners/x.jpg', status: 'PENDING', state: 'PENDING',
-    startsAt: '2026-12-05T00:00:00Z', endsAt: '2026-12-12T00:00:00Z', days: 7, priceCredits: 315,
-    rejectReason: null, rejectNote: null, reviewedAt: null, createdAt: '2026-12-04T08:00:00Z', listing: null,
-    partner: { id: 'u1', email: 'minhanh@example.com', fullName: 'Minh Anh', businessName: 'Hộ kinh doanh Minh Anh', applicationStatus: 'APPROVED' },
-  };
-  const call = vi.fn(() => Promise.resolve({ pendingCount: 1, items: [poster] }));
-  render(<PartnerPosters session={{ call } as unknown as Session} />);
-  expect(await screen.findByText('Gói 7 ngày · 315 xu')).toBeTruthy();
-  expect(screen.getByText('Hộ kinh doanh Minh Anh')).toBeTruthy();
-  expect(screen.getByText('Mở trang cá nhân Đối tác')).toBeTruthy();
-  expect(call).toHaveBeenCalledWith('/admin/partner-posters?status=PENDING');
 });

@@ -24,11 +24,9 @@ import 'package:restore/shared/widgets/loading/app_pull_to_refresh.dart';
 import '../../bloc/followed_partners/followed_partners_cubit.dart';
 import '../../bloc/partners_directory/partners_directory_cubit.dart';
 import '../../bloc/partners_directory/partners_directory_state.dart';
-import 'package:restore/data/models/running_poster_model.dart';
 import '../../models/partner_listing_item.dart';
 import 'package:restore/data/models/partner_model.dart';
 import '../../models/partners_overview.dart';
-import '../../widgets/partner_poster_carousel.dart';
 import '../../widgets/partner_info_sheet.dart';
 import '../../widgets/partner_section_header.dart';
 import '../followed_partners/followed_partners_view.dart';
@@ -63,7 +61,7 @@ class _PartnersDirectoryPageState extends State<PartnersDirectoryPage> {
     for (final section in PartnersSection.values) section: GlobalKey(),
   };
 
-  /// Khu đang xem, null khi còn ở phần poster
+  /// Khu đang xem, null khi còn ở đầu trang
   PartnersSection? _activeSection;
   bool _activeCheckScheduled = false;
 
@@ -174,16 +172,6 @@ class _PartnersDirectoryPageState extends State<PartnersDirectoryPage> {
 
   void _openPartnerItem(PartnerModel item) =>
       _openPartner(item.id, username: item.username);
-
-  /// Poster gắn tin thì mở tin đó, không thì mở trang cá nhân Đối tác
-  void _openPoster(RunningPosterModel poster) {
-    final listingId = poster.listingId;
-    if (listingId != null) {
-      context.push('/listings/$listingId');
-      return;
-    }
-    _openPartner(poster.partnerId, username: poster.partnerUsername);
-  }
 
   /// Mở trang chi tiết; quay lại mà trạng thái lưu tin đã đổi thì cập nhật thẻ
   Future<void> _openListing(ListingCardItem item) async {
@@ -345,17 +333,6 @@ class _PartnersDirectoryPageState extends State<PartnersDirectoryPage> {
         KeyedSubtree(key: _sectionKeys[section], child: child);
 
     return [
-      if (overview.posters.isNotEmpty)
-        SliverToBoxAdapter(
-          child: LayoutBuilder(
-            builder: (context, box) => PartnerPosterCarousel(
-              posters: overview.posters,
-              onTap: _openPoster,
-              // Màn rộng: hai poster cạnh nhau, mỗi poster cỡ như điện thoại
-              columns: PartnerPosterCarousel.columnsFor(box.maxWidth),
-            ),
-          ),
-        ),
       SliverPersistentHeader(
         pinned: true,
         delegate: PartnersSectionBarDelegate(

@@ -4,15 +4,18 @@ import {
   contentTypeOf, getObject, putObject, readStored, type StorageArea, type ThumbWidth,
 } from '../../../services/storage.service.js';
 
-/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, ảnh bìa trang cá nhân, poster Đối tác, giấy tờ hồ sơ Đối tác, ảnh đính kèm yêu cầu hỗ trợ. */
+/** Ảnh người dùng tải lên ngoài tin đăng: ảnh bài viết bảng tin, ảnh đại diện, ảnh bìa trang cá nhân, giấy tờ hồ sơ Đối tác, ảnh đính kèm yêu cầu hỗ trợ. */
 export const MEDIA_AREAS = {
-  feed: 'feeds', avatar: 'avatars', cover: 'covers', poster: 'posters', verification: 'verifications', support: 'support',
+  feed: 'feeds', avatar: 'avatars', cover: 'covers', verification: 'verifications', support: 'support',
 } as const satisfies Record<string, StorageArea>;
+
+/** Khu chỉ đọc: posters = ảnh poster Đối tác cũ, nay là ảnh của banner trang chủ do admin quản lý */
+const READ_ONLY_AREAS = ['posters'] as const satisfies readonly StorageArea[];
 
 /** Khu riêng: chỉ chủ ảnh và admin phụ trách xem được (GET /media/verifications|support/:name cần token) */
 export const PRIVATE_AREAS: readonly string[] = [MEDIA_AREAS.verification, MEDIA_AREAS.support];
 export type MediaPurpose = keyof typeof MEDIA_AREAS;
-type MediaArea = (typeof MEDIA_AREAS)[MediaPurpose];
+type MediaArea = (typeof MEDIA_AREAS)[MediaPurpose] | (typeof READ_ONLY_AREAS)[number];
 
 export const MEDIA_PREFIX = '/api/v1/media/';
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -24,7 +27,7 @@ const NAME = /^[A-Za-z0-9-]{1,64}_[0-9a-f-]{36}\.(jpg|png|webp)$/;
 export function mediaPurpose(value: unknown): MediaPurpose {
   if (value === undefined) return 'feed';
   if (typeof value === 'string' && value in MEDIA_AREAS) return value as MediaPurpose;
-  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, cover, poster, verification or support');
+  throw new AppError(400, 'INVALID_PURPOSE', 'purpose must be feed, avatar, cover, verification or support');
 }
 
 /** Đuôi file theo magic bytes; không phải JPEG/PNG/WebP thì 415 */
@@ -55,7 +58,7 @@ export function isMediaUrl(url: unknown, purpose: MediaPurpose): boolean {
 /** File ảnh: URL CDN (có [width] thì bản thu nhỏ) hoặc byte ảnh (driver disk) */
 export async function readMedia(area: string, name: string, width: ThumbWidth | null = null) {
   const notFound = () => new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy ảnh.');
-  if (!(Object.values(MEDIA_AREAS) as string[]).includes(area) || !NAME.test(name)) throw notFound();
+  if (![...Object.values(MEDIA_AREAS), ...READ_ONLY_AREAS].includes(area as MediaArea) || !NAME.test(name)) throw notFound();
   const file = await readStored(area as MediaArea, name, width);
   if (!file) throw notFound();
   return file;

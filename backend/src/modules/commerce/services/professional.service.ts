@@ -14,8 +14,7 @@ import { withQuotaTransaction } from './quota.service.js';
 export async function professionalConfig(tx: Db) {
   const config = await findProfessionalConfig(tx);
   if (!config) throw new AppError(503, 'PROFESSIONAL_CONFIG_UNAVAILABLE', 'Gói Professional chưa được cấu hình.');
-  return { ...config, monthlyPrice: Number(config.monthlyPrice), posterHomeSlots: Math.min(5, config.posterHomeSlots),
-    posterActiveLimit: Math.min(2, config.posterActiveLimit), posterMonthlyLimit: Math.min(4, config.posterMonthlyLimit) };
+  return { ...config, monthlyPrice: Number(config.monthlyPrice) };
 }
 
 /**

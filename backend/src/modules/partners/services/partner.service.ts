@@ -12,7 +12,6 @@ import * as applicationRepository from '../repositories/application.repository.j
 import type { AdminApplicationRecord, ApplicationRecord } from '../repositories/application.repository.js';
 import { businessPaidUntil, partnerStatus, sellerBadges } from '../seller-badges.js';
 import { feedPostLimit } from '../feed-limits.js';
-import { stopPostersOf } from './poster.service.js';
 
 /** Hạn gói Business trả phí của người dùng (null = đang ở gói Miễn phí) */
 const findBusinessUntil = async (userId: string) => businessPaidUntil(await applicationRepository.findStoreSubscription(userId));
@@ -161,7 +160,7 @@ type Decision = { action: 'APPROVE' } | { action: 'REJECT'; note: string } | { a
  * Lỗi 404 PARTNER_NOT_FOUND, 409 PARTNER_NOT_PENDING | PARTNER_NOT_APPROVED
  */
 async function decide(adminId: string, id: string, decision: Decision, now: Date) {
-  const { record, refunded } = await prisma.$transaction(async (tx) => {
+  const record = await prisma.$transaction(async (tx) => {
     const current = await applicationRepository.findApplicationOwner(tx, id);
     if (!current) throw new AppError(404, 'PARTNER_NOT_FOUND', 'Không tìm thấy hồ sơ Đối tác.');
     const from: PartnerStatus = decision.action === 'REVOKE' ? 'APPROVED' : 'PENDING';
@@ -173,17 +172,15 @@ async function decide(adminId: string, id: string, decision: Decision, now: Date
         ? new AppError(409, 'PARTNER_NOT_APPROVED', 'Hồ sơ không ở trạng thái đã duyệt.')
         : new AppError(409, 'PARTNER_NOT_PENDING', 'Hồ sơ không còn ở trạng thái chờ duyệt.');
     }
-    // Thu hồi: dừng poster của Đối tác, hoàn xu poster chưa chạy
-    const refunded = decision.action === 'REVOKE' ? await stopPostersOf(tx, current.userId, now) : 0;
     const note = decision.action === 'APPROVE' ? 'approve' : decision.note;
     await audit(tx, adminId, `PARTNER_${decision.action}`, 'PartnerApplication', id, note,
-      { status: current.status }, { status: decision.action === 'APPROVE' ? 'APPROVED' : 'REJECTED', ...(refunded ? { posterRefund: refunded } : {}) });
-    return { record: await applicationRepository.findAdminApplication(tx, id), refunded };
+      { status: current.status }, { status: decision.action === 'APPROVE' ? 'APPROVED' : 'REJECTED' });
+    return applicationRepository.findAdminApplication(tx, id);
   });
   // Sau khi commit: báo người bán kết quả
   await emit('partner.reviewed', {
     userId: record.user.id, applicationId: id, approved: decision.action === 'APPROVE',
-    revoked: decision.action === 'REVOKE', note: decision.action === 'APPROVE' ? null : decision.note, refunded,
+    revoked: decision.action === 'REVOKE', note: decision.action === 'APPROVE' ? null : decision.note,
   });
   return toAdminDto(record, now);
 }
