@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/listings/bloc/listing_message/listing_message_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
@@ -23,11 +25,17 @@ Future<String?> showProductOfferSheet(
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.white,
-        builder: (_) => _OfferForm(detail: detail, initial: initial),
+        builder: (_) => BlocProvider(
+          create: (_) => ListingMessageCubit(),
+          child: _OfferForm(detail: detail, initial: initial),
+        ),
       )
     : showDialog<String>(
         context: context,
-        builder: (_) => _BuyRequestDialog(detail: detail),
+        builder: (_) => BlocProvider(
+          create: (_) => ListingMessageCubit(),
+          child: _BuyRequestDialog(detail: detail),
+        ),
       );
 
 /// Yêu cầu mua tin giá cố định: một đề nghị đúng giá đăng, thẻ chat ghi
@@ -40,7 +48,6 @@ class _BuyRequestDialog extends StatefulWidget {
 }
 
 class _BuyRequestState extends State<_BuyRequestDialog> {
-  final _sender = ListingMessageSender();
   bool _busy = false;
   String? _error;
 
@@ -50,7 +57,11 @@ class _BuyRequestState extends State<_BuyRequestDialog> {
       _error = null;
     });
     try {
-      final id = await _sender.send(widget.detail, text, offerPrice: price);
+      final id = await context.read<ListingMessageCubit>().send(
+        widget.detail,
+        text,
+        offerPrice: price,
+      );
       if (mounted) Navigator.pop(context, id);
     } catch (error) {
       if (mounted) {
@@ -203,7 +214,6 @@ class _OfferForm extends StatefulWidget {
 class _OfferState extends State<_OfferForm> {
   late final _amount = TextEditingController(text: widget.initial);
   final _note = TextEditingController();
-  final _sender = ListingMessageSender();
   bool _initialized = false, _busy = false;
   String? _error;
   @override
@@ -374,11 +384,13 @@ class _OfferState extends State<_OfferForm> {
                             _error = null;
                           });
                           try {
-                            final id = await _sender.send(
-                              widget.detail,
-                              '${l.productOfferAmountLabel}: ${money(amount)}\n${_note.text.trim()}',
-                              offerPrice: amount,
-                            );
+                            final id = await context
+                                .read<ListingMessageCubit>()
+                                .send(
+                                  widget.detail,
+                                  '${l.productOfferAmountLabel}: ${money(amount)}\n${_note.text.trim()}',
+                                  offerPrice: amount,
+                                );
                             if (context.mounted) Navigator.pop(context, id);
                           } catch (error) {
                             if (mounted) {

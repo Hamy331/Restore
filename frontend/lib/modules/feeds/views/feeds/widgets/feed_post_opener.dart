@@ -51,7 +51,7 @@ class _FeedPostOpenerState extends State<FeedPostOpener> {
     final cubit = context.read<FeedsCubit>();
     final l10n = AppLocalizations.of(context)!;
     try {
-      final post = await cubit.repository.post(id);
+      final post = await cubit.post(id);
       if (!mounted) return;
       await cubit.loadMe();
       await cubit.recordReach(id);

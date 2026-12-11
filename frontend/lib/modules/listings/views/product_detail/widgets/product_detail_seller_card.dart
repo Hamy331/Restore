@@ -1,3 +1,4 @@
+import 'package:restore/modules/listings/bloc/listing_message/listing_message_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +9,6 @@ import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/account/bloc/public_profile/public_profile_cubit.dart';
 import 'package:restore/modules/account/bloc/public_profile/public_profile_state.dart';
-import 'package:restore/modules/account/repositories/profile_repository.dart';
 import 'package:restore/modules/partners/widgets/partner_info_sheet.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/listing/listing_partner_badge.dart';
@@ -16,7 +16,7 @@ import '../../../models/product_detail.dart';
 import 'product_chat_sheet.dart';
 import 'product_detail_section.dart';
 
-class ProductDetailSellerCard extends StatefulWidget {
+class ProductDetailSellerCard extends StatelessWidget {
   final ProductDetail detail;
   final bool Function() signedIn;
   const ProductDetailSellerCard({
@@ -25,20 +25,32 @@ class ProductDetailSellerCard extends StatefulWidget {
     required this.signedIn,
   });
   @override
-  State<ProductDetailSellerCard> createState() => _SellerState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ListingMessageCubit(),
+    child: _ProductDetailSellerCardBody(detail: detail, signedIn: signedIn),
+  );
 }
 
-class _SellerState extends State<ProductDetailSellerCard> {
+class _ProductDetailSellerCardBody extends StatefulWidget {
+  const _ProductDetailSellerCardBody({
+    required this.detail,
+    required this.signedIn,
+  });
+  final ProductDetail detail;
+  final bool Function() signedIn;
+  @override
+  State<_ProductDetailSellerCardBody> createState() => _SellerState();
+}
+
+class _SellerState extends State<_ProductDetailSellerCardBody> {
   final _message = TextEditingController();
-  final _sender = ListingMessageSender();
   bool _sending = false;
   late PublicProfileCubit _profile = _loadSeller();
   PublicProfileCubit _loadSeller() =>
-      PublicProfileCubit(ApiProfileRepository(), widget.detail.seller.id)
-        ..load();
+      PublicProfileCubit.forUser(widget.detail.seller.id)..load();
 
   @override
-  void didUpdateWidget(ProductDetailSellerCard oldWidget) {
+  void didUpdateWidget(_ProductDetailSellerCardBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.detail.seller.id != widget.detail.seller.id) {
       _profile.close();
@@ -57,7 +69,10 @@ class _SellerState extends State<ProductDetailSellerCard> {
     if (_sending || _message.text.trim().isEmpty || !widget.signedIn()) return;
     setState(() => _sending = true);
     try {
-      final id = await _sender.send(widget.detail, _message.text.trim());
+      final id = await context.read<ListingMessageCubit>().send(
+        widget.detail,
+        _message.text.trim(),
+      );
       if (!mounted) return;
       _message.clear();
       openListingConversation(context, id);

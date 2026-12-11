@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/boost/bloc/boost_listing_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/boost/models/listing_promotion.dart';
@@ -9,7 +11,7 @@ import 'product_detail_section.dart';
 /// "Vị trí tin đăng" trên trang chi tiết, chỉ chủ tin thấy: tin đang ở trang
 /// mấy của danh mục, kèm nút đẩy tin khi chưa ở trang đầu. Không tải được
 /// hoặc tin không hiển thị thì ẩn.
-class ProductDetailPlacement extends StatefulWidget {
+class ProductDetailPlacement extends StatelessWidget {
   const ProductDetailPlacement({
     super.key,
     required this.listingId,
@@ -22,21 +24,23 @@ class ProductDetailPlacement extends StatefulWidget {
   final PromotionRepository? repository;
 
   @override
-  State<ProductDetailPlacement> createState() => _ProductDetailPlacementState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) =>
+        BoostListingCubit(listingId: listingId, repository: repository),
+    child: _ProductDetailPlacementBody(onBoost: onBoost),
+  );
 }
 
-class _ProductDetailPlacementState extends State<ProductDetailPlacement> {
-  late final Future<ListingPlacement?> _placement = _load();
+class _ProductDetailPlacementBody extends StatefulWidget {
+  const _ProductDetailPlacementBody({required this.onBoost});
+  final VoidCallback onBoost;
+  @override
+  State<_ProductDetailPlacementBody> createState() =>
+      _ProductDetailPlacementState();
+}
 
-  Future<ListingPlacement?> _load() async {
-    try {
-      return await (widget.repository ?? PromotionRepository()).placement(
-        widget.listingId,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
+class _ProductDetailPlacementState extends State<_ProductDetailPlacementBody> {
+  late final _placement = context.read<BoostListingCubit>().loadPlacement();
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ListingPlacement?>(

@@ -1,15 +1,15 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/listings/bloc/listing_conditions/listing_conditions_cubit.dart';
 import 'package:flutter/material.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import '../../../repositories/category_repository.dart';
 import 'listing_form_widgets.dart';
 
 /// Ô "Tình trạng": chạm để mở sheet chọn. Xe cộ dùng thang tình trạng riêng
 /// (xe mới, xe lướt, cần sửa...), cùng giá trị API với đồ dùng khác.
-class ListingConditionField extends StatefulWidget {
+class ListingConditionField extends StatelessWidget {
   const ListingConditionField({
     super.key,
     required this.selected,
@@ -28,29 +28,36 @@ class ListingConditionField extends StatefulWidget {
   final Future<Set<ListingCondition>> Function()? loadActive;
 
   @override
-  State<ListingConditionField> createState() => _ListingConditionFieldState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ListingConditionsCubit(loadActive: loadActive),
+    child: _ListingConditionFieldBody(
+      selected: selected,
+      vehicle: vehicle,
+      onSelected: onSelected,
+      errorText: errorText,
+    ),
+  );
 }
 
-class _ListingConditionFieldState extends State<ListingConditionField> {
-  late Future<Set<ListingCondition>> _active = _load();
+class _ListingConditionFieldBody extends StatefulWidget {
+  const _ListingConditionFieldBody({
+    required this.selected,
+    required this.vehicle,
+    required this.onSelected,
+    required this.errorText,
+  });
+  final ListingCondition? selected;
+  final bool vehicle;
+  final ValueChanged<ListingCondition> onSelected;
+  final String? errorText;
+  @override
+  State<_ListingConditionFieldBody> createState() =>
+      _ListingConditionFieldState();
+}
 
-  Future<Set<ListingCondition>> _load() =>
-      widget.loadActive?.call() ??
-      (AppEnvironment.useMockData
-          ? Future.value(ListingCondition.values.toSet())
-          : ApiCategoryRepository().getActiveConditions().then(
-              (rows) => rows.keys.toSet(),
-            ));
-
+class _ListingConditionFieldState extends State<_ListingConditionFieldBody> {
   Future<void> _open() async {
-    Set<ListingCondition> active;
-    try {
-      active = await _active;
-    } catch (_) {
-      // Không tải được danh sách: vẫn cho chọn, backend kiểm tra lại
-      _active = _load();
-      active = ListingCondition.values.toSet();
-    }
+    final active = await context.read<ListingConditionsCubit>().active();
     if (!mounted) return;
     final options = [
       for (final value in ListingCondition.values)

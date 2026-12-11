@@ -1,9 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/listings/bloc/listing_message/listing_message_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/shell/widgets/desktop_chat_controller.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:toastification/toastification.dart';
@@ -109,36 +110,6 @@ List<String> productQuestions(ProductDetail detail, AppLocalizations l) {
   ];
 }
 
-class ListingMessageSender {
-  final _repository = ApiChatRepository();
-  String? _previousBody;
-  String _clientId = '';
-  Future<String> send(
-    ProductDetail detail,
-    String body, {
-    int? offerPrice,
-  }) async {
-    if (body.length > 2000) throw const FormatException('Message too long');
-    if (_previousBody != body) {
-      _previousBody = body;
-      _clientId = newChatClientId();
-    }
-    final id = await _repository.startConversation(
-      detail.seller.id,
-      listingId: detail.listing.id,
-    );
-    await _repository.sendMessage(
-      id,
-      _clientId,
-      body,
-      listingId: detail.listing.id,
-      offerPrice: offerPrice,
-    );
-    _previousBody = null;
-    return id;
-  }
-}
-
 Future<String?> showProductChatSheet(
   BuildContext context,
   ProductDetail detail,
@@ -148,7 +119,10 @@ Future<String?> showProductChatSheet(
   useSafeArea: true,
   showDragHandle: true,
   backgroundColor: Colors.white,
-  builder: (_) => _Composer(detail: detail),
+  builder: (_) => BlocProvider(
+    create: (_) => ListingMessageCubit(),
+    child: _Composer(detail: detail),
+  ),
 );
 
 class _Composer extends StatefulWidget {
@@ -161,7 +135,6 @@ class _Composer extends StatefulWidget {
 class _ComposerState extends State<_Composer> {
   final _questions = <String>{};
   final _text = TextEditingController();
-  final _sender = ListingMessageSender();
   bool _busy = false, _failed = false;
 
   @override
@@ -184,7 +157,10 @@ class _ComposerState extends State<_Composer> {
       _failed = false;
     });
     try {
-      final id = await _sender.send(widget.detail, body);
+      final id = await context.read<ListingMessageCubit>().send(
+        widget.detail,
+        body,
+      );
       if (mounted) Navigator.pop(context, id);
     } catch (_) {
       if (mounted) {
