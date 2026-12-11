@@ -62,7 +62,7 @@ async function upsertListings(ownerName: string, ward: string, listings: SeedLis
       ownerId, categoryId: mapped.categoryId, subcategoryId: mapped.subcategoryId, title: item.title, description: item.description,
       price: new Prisma.Decimal(item.price),
       isNegotiable: negotiableOf(item), condition: item.condition, status: 'AVAILABLE' as const, reviewReason: null,
-      allowSale: true, allowExchange: item.allowExchange ?? false, exchangeWish: item.exchangeWish ?? '',
+      allowSale: true,
       sellerType: 'BUSINESS' as const, attributes: mapped.attributes as Prisma.InputJsonObject, location: location as Prisma.InputJsonObject,
       images: listingImages(item.title),
       createdAt: publishedAt, publishedAt,

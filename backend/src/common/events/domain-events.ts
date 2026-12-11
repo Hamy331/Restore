@@ -48,8 +48,8 @@ export type DomainEvents = {
   'user.followed': { followerId: string; followingId: string };
   /** Có người lưu tin (3.5) */
   'listing.favorited': { userId: string; listingId: string };
-  /** Người bán đánh dấu đã bán / đã trao đổi (3.7) */
-  'listing.sold': ListingRef & { exchanged: boolean };
+  /** Người bán đánh dấu đã bán (3.7) */
+  'listing.sold': ListingRef;
   /** Bảng tin: thích bài, thích bình luận, bình luận / trả lời (3.8) */
   'feed.postLiked': { userId: string; postId: string };
   'feed.commentLiked': { userId: string; commentId: string };

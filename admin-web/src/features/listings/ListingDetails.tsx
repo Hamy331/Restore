@@ -107,7 +107,6 @@ export const listingStatus: Record<string, string> = {
   HIDDEN: 'Đã ẩn',
   RESERVED: 'Đã đặt trước',
   SOLD: 'Đã bán',
-  EXCHANGED: 'Đã trao đổi',
   DELETED: 'Chủ tin đã xóa',
 };
 

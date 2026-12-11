@@ -33,8 +33,7 @@ extension MockListingFilterMatch on ListingFilter {
   bool matches(ListingModel listing) {
     final dealMatches =
         dealTypes.isEmpty ||
-        (dealTypes.contains(ListingDealType.buy) && listing.allowSale) ||
-        (dealTypes.contains(ListingDealType.exchange) && listing.allowExchange);
+        (dealTypes.contains(ListingDealType.buy) && listing.allowSale);
     if (!dealMatches) return false;
     final seller = listing.isPartner
         ? ListingSellerKind.partner
@@ -66,7 +65,7 @@ extension MockListingFilterMatch on ListingFilter {
       return false;
     }
     if (hasPriceRange) {
-      // Tin chỉ trao đổi không có giá nên không khớp khoảng giá nào
+      // Tin không có giá thì không khớp khoảng giá nào
       final price = listing.price;
       if (price == null) return false;
       if (minPrice != null && price < minPrice!) return false;

@@ -115,7 +115,6 @@ export type MatchableListing = {
   price: number;
   condition: string;
   allowSale: boolean;
-  allowExchange: boolean;
   categoryId: string | null;
   subcategoryId: string | null;
   provinceCode: string | null;
@@ -131,12 +130,8 @@ export const passesFilters = (
   if (listing.createdAt < alert.createdAt) return false;
   if (alert.categoryId && alert.categoryId !== listing.categoryId) return false;
   if (alert.subcategoryId && alert.subcategoryId !== listing.subcategoryId) return false;
-  if (alert.dealTypes.length > 0) {
-    const sale = alert.dealTypes.includes('buy') && listing.allowSale;
-    const exchange = alert.dealTypes.includes('exchange') && listing.allowExchange;
-    if (!sale && !exchange) return false;
-  }
-  // Tin chỉ đổi không có giá bán thật, bỏ qua lọc giá
+  if (alert.dealTypes.includes('buy') && !listing.allowSale) return false;
+  // Tin không bán thì không có giá thật, bỏ qua lọc giá
   const priced = listing.allowSale;
   if (priced && alert.minPrice != null && listing.price < alert.minPrice) return false;
   if (priced && alert.maxPrice != null && listing.price > alert.maxPrice) return false;

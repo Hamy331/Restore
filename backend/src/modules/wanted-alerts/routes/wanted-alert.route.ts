@@ -17,7 +17,7 @@ import { alertIdParams, draftBody, matchesQuery, previewQuery } from '../wanted-
  *  - subcategoryId?: string | null (danh mục con của categoryId; bỏ qua nếu không có categoryId)
  *  - minPrice?, maxPrice?: number | null - VND, 0..999 999 999 999
  *  - conditions?: ListingCondition[] - rỗng là mọi tình trạng
- *  - dealTypes?: ('buy' | 'exchange')[] - rỗng là mọi kiểu giao dịch
+ *  - dealTypes?: 'buy'[] - rỗng là mọi kiểu giao dịch
  *  - area?: { code, level: 'province' | 'ward', label? } | null - null là toàn quốc
  *  - matchLevel?: 'BROAD' | 'BALANCED' | 'STRICT' - mặc định BALANCED
  */

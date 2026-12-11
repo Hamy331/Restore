@@ -12,7 +12,7 @@ test('listings: public feed', async () => {
   expect('feed legacy pageSize', await api.get('/listings?pageSize=1'));
   expect('feed nearby', await api.get('/listings?filter=nearby&latitude=10.78&longitude=106.70'));
   expect('feed nearby without location', await api.get('/listings?filter=nearby'));
-  expect('feed exchange', await api.get('/listings?filter=exchange'));
+  expect('feed exchange filter removed', await api.get('/listings?filter=exchange'));
   expect('feed search', await api.get('/listings?q=gh%E1%BA%BF&categoryId=furniture&minPrice=1000&maxPrice=2000000'));
   expect('feed invalid limit', await api.get('/listings?limit=500'));
   expect('feed as buyer', await api.get('/listings', { token: tokens.buyer }));
@@ -62,6 +62,12 @@ test('listings: create, images, moderation, status', async () => {
 
   expect('status invalid', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'PENDING' } }));
   expect('status hide', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'HIDDEN' } }));
+  // Tin chỉ trao đổi cũ còn giá 0: phải nhập giá rồi mới hiện lại
+  const { prisma } = await import('../../src/lib/prisma.js');
+  const { price } = await prisma.listing.update({ where: { id }, data: { price: 0 }, select: { price: true } });
+  expect('status show without price', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'AVAILABLE' } }));
+  await prisma.listing.update({ where: { id }, data: { price: 1_500_000 } });
+  assert.equal(price.toString(), '0');
   expect('status show', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'AVAILABLE' } }));
   expect('status sold', await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'SOLD' } }));
   expect('mine', await api.get('/listings/mine', { token: tokens.buyer }));

@@ -92,9 +92,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingMeet => 'When could we meet?';
 
   @override
-  String get listingExchange => 'What would you like to trade for?';
-
-  @override
   String get listingNegotiate => 'Is the price negotiable?';
 
   @override
@@ -952,12 +949,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishFailed => 'Couldn\'t publish the listing, please try again';
 
   @override
-  String get tradeExchangeAccepted => 'Open to exchange';
-
-  @override
-  String get exchangeWishLabel => 'Want to exchange for';
-
-  @override
   String get selectAddressHint => 'Choose an area';
 
   @override
@@ -1124,7 +1115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeSearchHint => 'Search pre-loved and swap items...';
+  String get homeSearchHint => 'Search pre-loved items...';
 
   @override
   String get searchProductsHint => 'Search products...';
@@ -1137,9 +1128,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeAll => 'See all';
-
-  @override
-  String get homeExchangeOnly => 'Swap only';
 
   @override
   String get homeSaveListing => 'Save listing';
@@ -1236,9 +1224,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingStatusSold => 'Sold';
-
-  @override
-  String get listingStatusExchanged => 'Exchanged';
 
   @override
   String get listingStatusExpired => 'Expired';
@@ -1376,9 +1361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingDealBuy => 'Buy now';
 
   @override
-  String get listingDealExchange => 'Swap';
-
-  @override
   String get listingSortNearest => 'Nearest';
 
   @override
@@ -1514,10 +1496,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingFilterPriceAny => 'Any';
-
-  @override
-  String get listingFilterPriceHelper =>
-      'Exchange-only listings (no price) are hidden when filtering by price.';
 
   @override
   String get listingFilterPriceInvalid => 'Min price is higher than max price.';
@@ -1677,7 +1655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wantedAlertAnyCondition => 'Any condition';
 
   @override
-  String get wantedAlertAnyDeal => 'Buy or exchange';
+  String get wantedAlertAnyDeal => 'Buy';
 
   @override
   String wantedAlertPriceFrom(String price) {
@@ -3654,14 +3632,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifSavedSoldBody(String title) {
     return '\"$title\" has been sold.';
-  }
-
-  @override
-  String get notifSavedExchangedTitle => 'A saved listing was exchanged';
-
-  @override
-  String notifSavedExchangedBody(String title) {
-    return '\"$title\" has been exchanged.';
   }
 
   @override
@@ -5723,8 +5693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authDesktopTagline => 'Pre-loved items, easily passed on';
 
   @override
-  String get authDesktopSubtitle =>
-      'Buy, sell and swap second-hand items near you';
+  String get authDesktopSubtitle => 'Buy and sell second-hand items near you';
 
   @override
   String get feedsDesktopShareWithCommunity => 'Share with the community';
@@ -6281,7 +6250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get footerTagline =>
-      'Buy, sell and swap pre-loved items with people near you.';
+      'Buy and sell pre-loved items with people near you.';
 
   @override
   String get footerSendRequest => 'Send a support request';

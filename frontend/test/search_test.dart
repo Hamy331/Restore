@@ -50,7 +50,7 @@ void main() {
         'ghế gỗ',
         const ListingFilter(
           sort: ListingSort.priceLow,
-          dealTypes: {ListingDealType.buy, ListingDealType.exchange},
+          dealTypes: {ListingDealType.buy},
           conditions: {ListingCondition.newItem, ListingCondition.usedGood},
           minPrice: 100000,
         ),
@@ -60,7 +60,7 @@ void main() {
       expect(request.path, '/listings/search');
       expect(request.queryParameters, {
         'q': 'ghế gỗ',
-        'deal': 'buy,exchange',
+        'deal': 'buy',
         'sort': 'price_asc',
         'minPrice': 100000,
         'condition': 'NEW,USED_GOOD',

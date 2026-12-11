@@ -114,7 +114,7 @@ export const findListingForMatching = (tx: Db, id: string) =>
     where: { id },
     select: {
       id: true, ownerId: true, title: true, description: true, price: true, condition: true,
-      allowSale: true, allowExchange: true, categoryId: true, subcategoryId: true, location: true, status: true, images: true,
+      allowSale: true, categoryId: true, subcategoryId: true, location: true, status: true, images: true,
     },
   });
 

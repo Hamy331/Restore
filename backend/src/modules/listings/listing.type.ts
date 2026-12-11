@@ -5,19 +5,19 @@ import type { listingFilters } from './listing.validator.js';
  * Bộ lọc danh sách tin trang chủ: partner = tin của Đối tác RoundStore, free = đồ cho tặng,
  * following = tin của người bán mình đang theo dõi (cần đăng nhập)
  */
-export const FEED_FILTERS = ['newest', 'nearby', 'exchange', 'forYou', 'recent', 'partner', 'free', 'following'] as const;
+export const FEED_FILTERS = ['newest', 'nearby', 'forYou', 'recent', 'partner', 'free', 'following'] as const;
 
 /** Bộ lọc tìm kiếm đã làm sạch */
 export type ListingFilters = ReturnType<typeof listingFilters>;
 
 /** Trạng thái chủ tin được tự đổi sang */
 export const OWNER_STATUS_TARGETS: readonly ListingStatus[] = [
-  ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD, ListingStatus.EXCHANGED,
+  ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD,
 ];
 
 /** Trạng thái chủ tin được xóa (nháp xóa hẳn qua DELETE /drafts/:id; tin chờ duyệt / đang giữ chỗ thì không) */
 export const OWNER_DELETABLE: readonly ListingStatus[] = [
-  ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD, ListingStatus.EXCHANGED, ListingStatus.REJECTED,
+  ListingStatus.AVAILABLE, ListingStatus.HIDDEN, ListingStatus.SOLD, ListingStatus.REJECTED,
 ];
 
 /** Trạng thái còn sửa được nội dung nháp */

@@ -69,7 +69,7 @@ class WantedAlertCriteria {
         fallback: l10n.wantedAlertAnyCondition,
       ),
       WantedAlertCriterion(
-        icon: AppIcons.swap,
+        icon: AppIcons.buy,
         title: l10n.wantedAlertCriteriaDeal,
         value: filter.dealTypes.isEmpty
             ? null

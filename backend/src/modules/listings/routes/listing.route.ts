@@ -14,7 +14,7 @@ const manageOwn = requirePermission(PERMISSION.LISTING_MANAGE_OWN);
  * Đăng tin mới, tin vào hàng chờ duyệt (PENDING). Trừ lượt đăng trong ngày theo gói cửa hàng
  *
  * Body: title (5-70), description (10-1500), price (chuỗi số VND), condition, categoryId,
- *       isNegotiable? (bỏ qua: tin có bán luôn cho trả giá), allowSale?, allowExchange?, exchangeWish?, sellerType?, location, attributes?,
+ *       isNegotiable? (bỏ qua: tin có bán luôn cho trả giá), allowSale? (chỉ nhận true), sellerType?, location, attributes?,
  *       payWithCredits? (true = đồng ý trả xu khi hết suất miễn phí),
  *       allowDuplicate? (true = vẫn đăng mới dù có tin giống vậy đã ẩn / hết hạn),
  *       acceptFlags? (true = vẫn gửi duyệt dù nội dung bị gắn cờ),
@@ -114,7 +114,7 @@ listingRouter.put('/:id', manageOwn, validate({ params: listingIdParams, body: c
 listingRouter.delete('/:id/edit', manageOwn, validate({ params: listingIdParams }), notifyViewers, listingController.discardEdit);
 
 /**
- * Xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán / trao đổi, bị từ chối). Tin chuyển sang DELETED: không còn ở
+ * Xóa tin đã đăng (đang hiển thị, đã ẩn, đã bán, bị từ chối). Tin chuyển sang DELETED: không còn ở
  * Quản lý tin, trang chi tiết báo tin không còn hiển thị; chat và lịch sử xu giữ nguyên. Nháp: DELETE /drafts/:id.
  *
  * Path params:
@@ -126,14 +126,14 @@ listingRouter.delete('/:id/edit', manageOwn, validate({ params: listingIdParams 
 listingRouter.delete('/:id', manageOwn, validate({ params: listingIdParams }), notifyViewers, listingController.remove);
 
 /**
- * Đổi trạng thái tin: AVAILABLE ↔ HIDDEN, hoặc SOLD / EXCHANGED (không mở lại được)
+ * Đổi trạng thái tin: AVAILABLE ↔ HIDDEN, hoặc SOLD (không mở lại được)
  * Hiện lại tin đã hết hạn (expiresAt đã qua) = kích hoạt lại: tính như đăng mới, hiển thị thêm một kỳ.
  *
  * Path params:
  *  - id: string - mã tin
  *
  * Body:
- *  - status: 'AVAILABLE' | 'HIDDEN' | 'SOLD' | 'EXCHANGED'
+ *  - status: 'AVAILABLE' | 'HIDDEN' | 'SOLD'
  *  - payWithCredits?: boolean - đồng ý trả xu khi hiện lại / kích hoạt lại mà hết suất miễn phí
  *
  * Lỗi 409: POSTING_LIMIT_REACHED (hết suất, kèm giá xu), NOT_ENOUGH_CREDITS

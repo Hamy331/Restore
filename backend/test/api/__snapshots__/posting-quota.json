@@ -853,8 +853,6 @@
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -933,8 +931,6 @@
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1047,8 +1043,6 @@
         "status": "PENDING",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1139,8 +1133,6 @@
         "status": "HIDDEN",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1234,8 +1226,6 @@
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1337,8 +1327,6 @@
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1419,8 +1407,6 @@
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {
@@ -1539,8 +1525,6 @@
         "status": "AVAILABLE",
         "updatedAt": "<date>",
         "allowSale": true,
-        "allowExchange": false,
-        "exchangeWish": "",
         "sellerType": "PERSONAL",
         "attributes": {},
         "location": {

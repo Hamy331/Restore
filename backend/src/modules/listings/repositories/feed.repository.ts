@@ -63,7 +63,6 @@ function rankedQuery(filters: FeedOptions, now: Date, sort?: SearchSort, withRan
         ) boosted ON TRUE
         WHERE ${filters.ownerId && filters.soldOnly ? Prisma.sql`l.status = 'SOLD'` : Prisma.sql`l.status = 'AVAILABLE'`}
           ${filters.ownerId ? Prisma.sql`AND l."ownerId" = ${filters.ownerId}` : Prisma.empty}
-          AND (${filters.allowExchange ?? false} = false OR l."allowExchange"=true)
           ${filters.partnerOnly ? Prisma.sql`AND ${partnerSql(Prisma.sql`l."ownerId"`, now)}` : Prisma.empty}
           AND (${filters.freeOnly ?? false} = false OR l."isFree" = true)
           ${filters.followerId !== undefined ? Prisma.sql`AND EXISTS (SELECT 1 FROM "UserFollow" uf
@@ -127,10 +126,10 @@ function sellerMatch(sellers: SellerKind[], now: Date) {
     ELSE 'personal' END) = ANY(${sellers}::text[])`;
 }
 
-/** Khớp một trong các kiểu giao dịch đã chọn: buy = có bán, exchange = cho đổi */
+/** Khớp kiểu giao dịch đã chọn: buy = có bán */
 function dealMatch(deals: DealType[]) {
   if (!deals.length) return Prisma.sql`TRUE`;
-  return Prisma.sql`(${deals.includes('buy')} AND l."allowSale" OR ${deals.includes('exchange')} AND l."allowExchange")`;
+  return Prisma.sql`(${deals.includes('buy')} AND l."allowSale")`;
 }
 
 /** Thứ tự mặc định của feed: gần nhất (nếu có), đẩy FEATURED, BUMP, thời gian */
@@ -144,7 +143,7 @@ const rankOrder = Prisma.sql`COALESCE(boosted."featuredPriority", 0) DESC,
  * - relevance: tiêu đề bắt đầu bằng cụm từ khoá, rồi chứa nguyên cụm, rồi tiêu đề chứa đủ các từ
  *   (trước các tin chỉ khớp nhờ chuyên mục / hãng), rồi thứ tự feed
  * - newest: mới đăng trước; nearest: gần nhất trước
- * - price_asc / price_desc: theo giá, tin chỉ trao đổi (không bán) xếp cuối
+ * - price_asc / price_desc: theo giá
  */
 function orderBy(filters: FeedOptions, distance: Prisma.Sql, sort?: SearchSort) {
   const newest = Prisma.sql`COALESCE(l."publishedAt", l."createdAt") DESC, l.id DESC`;

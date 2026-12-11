@@ -67,8 +67,8 @@ export const listingSearchRouter = Router();
  * Query params:
  *  - q?: string (tối đa 100 ký tự)
  *  - sort?: 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'nearest' (mặc định relevance;
- *    nearest cần latitude + longitude). Giá: tin chỉ trao đổi xếp cuối
- *  - deal?: 'buy' | 'exchange' | 'buy,exchange' - khớp một trong các kiểu đã chọn
+ *    nearest cần latitude + longitude)
+ *  - deal?: 'buy' - chỉ tin có bán
  *  - condition?: ListingCondition, nhiều giá trị cách nhau dấu phẩy
  *  - categoryId?, minPrice?, maxPrice?; latitude?, longitude?, radiusKm? (1-100, mặc định 5)
  *  - page?: number (mặc định 1), limit?: number (1-50, mặc định 10)

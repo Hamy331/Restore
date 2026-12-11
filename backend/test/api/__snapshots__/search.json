@@ -20,8 +20,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -91,8 +89,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -183,8 +179,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -275,8 +269,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -366,99 +358,7 @@
       }
     }
   },
-  "search exchange": {
-    "status": 200,
-    "body": {
-      "success": true,
-      "data": [
-        {
-          "id": "listing-2",
-          "shortId": 2,
-          "title": "Ghế xoay văn phòng",
-          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
-          "price": "1200000",
-          "isNegotiable": true,
-          "isFree": false,
-          "multipleUnits": false,
-          "meetUp": true,
-          "ownerId": "user-seller",
-          "categoryId": "furniture",
-          "subcategoryId": null,
-          "status": "AVAILABLE",
-          "updatedAt": "<date>",
-          "allowSale": true,
-          "allowExchange": true,
-          "exchangeWish": "",
-          "sellerType": "PERSONAL",
-          "attributes": {},
-          "location": {
-            "provinceCode": "79",
-            "wardCode": "26740",
-            "province": {
-              "code": "79",
-              "name": "Thành phố Hồ Chí Minh",
-              "level": "province"
-            },
-            "ward": {
-              "code": "26740",
-              "name": "Phường Sài Gòn",
-              "level": "ward",
-              "center": {
-                "latitude": 10.7769,
-                "longitude": 106.7009
-              },
-              "parentCode": "79"
-            },
-            "latitude": 10.7769,
-            "longitude": 106.7009,
-            "geoSource": "ward_center"
-          },
-          "reviewReason": null,
-          "condition": "USED_GOOD",
-          "category": {
-            "id": "furniture",
-            "name": "Nội thất, trang trí"
-          },
-          "images": [],
-          "createdAt": "2026-10-01T00:20:00.000Z",
-          "viewCount": 0,
-          "publishedAt": "2026-10-01T00:20:00.000Z",
-          "expiresAt": null,
-          "startsAt": null,
-          "displayDays": null,
-          "owner": {
-            "id": "user-seller",
-            "fullName": "user-seller",
-            "avatarUrl": null,
-            "ratingAverage": 0,
-            "ratingCount": 0,
-            "soldCount": 0
-          },
-          "isProfessional": false,
-          "isPartner": false,
-          "partnerPolicy": null,
-          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
-          "distanceKm": null,
-          "isFeatured": false,
-          "isFavorite": false
-        }
-      ],
-      "pagination": {
-        "page": 1,
-        "limit": 10,
-        "pageSize": 10,
-        "totalItems": 1,
-        "totalPages": 1,
-        "hasMore": false
-      },
-      "meta": {
-        "page": 1,
-        "limit": 10,
-        "hasMore": false
-      }
-    }
-  },
-  "search conditions": {
+  "search buy": {
     "status": 200,
     "body": {
       "success": true,
@@ -479,8 +379,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -550,8 +448,6 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": true,
-          "exchangeWish": "",
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {
@@ -621,8 +517,242 @@
           "status": "AVAILABLE",
           "updatedAt": "<date>",
           "allowSale": true,
-          "allowExchange": false,
-          "exchangeWish": "",
+          "sellerType": "PERSONAL",
+          "attributes": {},
+          "location": {
+            "provinceCode": "79",
+            "wardCode": "26740",
+            "province": {
+              "code": "79",
+              "name": "Thành phố Hồ Chí Minh",
+              "level": "province"
+            },
+            "ward": {
+              "code": "26740",
+              "name": "Phường Sài Gòn",
+              "level": "ward",
+              "center": {
+                "latitude": 10.7769,
+                "longitude": 106.7009
+              },
+              "parentCode": "79"
+            },
+            "latitude": 10.7769,
+            "longitude": 106.7009,
+            "geoSource": "ward_center"
+          },
+          "reviewReason": null,
+          "condition": "USED_GOOD",
+          "category": {
+            "id": "furniture",
+            "name": "Nội thất, trang trí"
+          },
+          "images": [],
+          "createdAt": "2026-10-01T00:10:00.000Z",
+          "viewCount": 0,
+          "publishedAt": "2026-10-01T00:10:00.000Z",
+          "expiresAt": null,
+          "startsAt": null,
+          "displayDays": null,
+          "owner": {
+            "id": "user-seller",
+            "fullName": "user-seller",
+            "avatarUrl": null,
+            "ratingAverage": 0,
+            "ratingCount": 0,
+            "soldCount": 0
+          },
+          "isProfessional": false,
+          "isPartner": false,
+          "partnerPolicy": null,
+          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
+          "distanceKm": null,
+          "isFeatured": false,
+          "isFavorite": false
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "pageSize": 10,
+        "totalItems": 3,
+        "totalPages": 1,
+        "hasMore": false
+      },
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "hasMore": false
+      }
+    }
+  },
+  "search exchange removed": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "error": "Kiểu giao dịch không hợp lệ.",
+      "code": "INVALID_QUERY"
+    }
+  },
+  "search conditions": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "listing-3",
+          "shortId": 3,
+          "title": "Đèn bàn học cũ",
+          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
+          "price": "1200000",
+          "isNegotiable": true,
+          "isFree": false,
+          "multipleUnits": false,
+          "meetUp": true,
+          "ownerId": "user-seller",
+          "categoryId": "furniture",
+          "subcategoryId": null,
+          "status": "AVAILABLE",
+          "updatedAt": "<date>",
+          "allowSale": true,
+          "sellerType": "PERSONAL",
+          "attributes": {},
+          "location": {
+            "provinceCode": "79",
+            "wardCode": "26740",
+            "province": {
+              "code": "79",
+              "name": "Thành phố Hồ Chí Minh",
+              "level": "province"
+            },
+            "ward": {
+              "code": "26740",
+              "name": "Phường Sài Gòn",
+              "level": "ward",
+              "center": {
+                "latitude": 10.7769,
+                "longitude": 106.7009
+              },
+              "parentCode": "79"
+            },
+            "latitude": 10.7769,
+            "longitude": 106.7009,
+            "geoSource": "ward_center"
+          },
+          "reviewReason": null,
+          "condition": "USED_GOOD",
+          "category": {
+            "id": "furniture",
+            "name": "Nội thất, trang trí"
+          },
+          "images": [],
+          "createdAt": "2026-10-01T00:30:00.000Z",
+          "viewCount": 0,
+          "publishedAt": "2026-10-01T00:30:00.000Z",
+          "expiresAt": null,
+          "startsAt": null,
+          "displayDays": null,
+          "owner": {
+            "id": "user-seller",
+            "fullName": "user-seller",
+            "avatarUrl": null,
+            "ratingAverage": 0,
+            "ratingCount": 0,
+            "soldCount": 0
+          },
+          "isProfessional": false,
+          "isPartner": false,
+          "partnerPolicy": null,
+          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
+          "distanceKm": null,
+          "isFeatured": true,
+          "isFavorite": false
+        },
+        {
+          "id": "listing-2",
+          "shortId": 2,
+          "title": "Ghế xoay văn phòng",
+          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
+          "price": "1200000",
+          "isNegotiable": true,
+          "isFree": false,
+          "multipleUnits": false,
+          "meetUp": true,
+          "ownerId": "user-seller",
+          "categoryId": "furniture",
+          "subcategoryId": null,
+          "status": "AVAILABLE",
+          "updatedAt": "<date>",
+          "allowSale": true,
+          "sellerType": "PERSONAL",
+          "attributes": {},
+          "location": {
+            "provinceCode": "79",
+            "wardCode": "26740",
+            "province": {
+              "code": "79",
+              "name": "Thành phố Hồ Chí Minh",
+              "level": "province"
+            },
+            "ward": {
+              "code": "26740",
+              "name": "Phường Sài Gòn",
+              "level": "ward",
+              "center": {
+                "latitude": 10.7769,
+                "longitude": 106.7009
+              },
+              "parentCode": "79"
+            },
+            "latitude": 10.7769,
+            "longitude": 106.7009,
+            "geoSource": "ward_center"
+          },
+          "reviewReason": null,
+          "condition": "USED_GOOD",
+          "category": {
+            "id": "furniture",
+            "name": "Nội thất, trang trí"
+          },
+          "images": [],
+          "createdAt": "2026-10-01T00:20:00.000Z",
+          "viewCount": 0,
+          "publishedAt": "2026-10-01T00:20:00.000Z",
+          "expiresAt": null,
+          "startsAt": null,
+          "displayDays": null,
+          "owner": {
+            "id": "user-seller",
+            "fullName": "user-seller",
+            "avatarUrl": null,
+            "ratingAverage": 0,
+            "ratingCount": 0,
+            "soldCount": 0
+          },
+          "isProfessional": false,
+          "isPartner": false,
+          "partnerPolicy": null,
+          "areaLabel": "Phường Sài Gòn, Thành phố Hồ Chí Minh",
+          "distanceKm": null,
+          "isFeatured": false,
+          "isFavorite": false
+        },
+        {
+          "id": "listing-1",
+          "shortId": 1,
+          "title": "Bàn gỗ sồi thật",
+          "description": "Mô tả sản phẩm dùng để kiểm thử API.",
+          "price": "1200000",
+          "isNegotiable": true,
+          "isFree": false,
+          "multipleUnits": false,
+          "meetUp": true,
+          "ownerId": "user-seller",
+          "categoryId": "furniture",
+          "subcategoryId": null,
+          "status": "AVAILABLE",
+          "updatedAt": "<date>",
+          "allowSale": true,
           "sellerType": "PERSONAL",
           "attributes": {},
           "location": {

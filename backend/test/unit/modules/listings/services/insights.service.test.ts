@@ -14,7 +14,7 @@ function database(active = true, since = new Date('2026-11-01T00:00:00Z')) {
       // Tin đã bán / ẩn vẫn phải đóng góp vào tổng và xếp hạng; chỉ bỏ tin nháp (chưa đăng, không có lượt mở).
       assert.deepEqual(args.where.status, { not: 'DRAFT' });
       return Array.from({ length: 7 }, (_, i) => ({ id: `l${i}`, title: `Tin ${i}`, images: [], price: 1000, viewCount: 100 + i,
-        status: ['AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'PENDING', 'HIDDEN', 'SOLD', 'EXCHANGED'][i],
+        status: ['AVAILABLE', 'AVAILABLE', 'AVAILABLE', 'PENDING', 'HIDDEN', 'SOLD', 'SOLD'][i],
         // l0 hết hạn sau 3 ngày, l1 sau 20 ngày, l2 đã quá hạn
         expiresAt: [new Date(+now + 3 * 86_400_000), new Date(+now + 20 * 86_400_000), new Date(+now - 1)][i] ?? null }));
     } },

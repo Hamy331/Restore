@@ -1,6 +1,6 @@
 import 'package:restore/l10n/app_localizations.dart';
 
-/// Backend hiện có AVAILABLE, RESERVED, SOLD, EXCHANGED. DRAFT, PENDING và EXPIRED (ListingStatus).
+/// Backend hiện có AVAILABLE, RESERVED, SOLD. DRAFT, PENDING và EXPIRED (ListingStatus).
 enum ListingStatus {
   draft('DRAFT'),
   pending('PENDING'),
@@ -9,7 +9,6 @@ enum ListingStatus {
   available('AVAILABLE'),
   reserved('RESERVED'),
   sold('SOLD'),
-  exchanged('EXCHANGED'),
   expired('EXPIRED');
 
   const ListingStatus(this.apiValue);
@@ -35,7 +34,6 @@ enum ListingStatus {
     available => l10n.listingStatusAvailable,
     reserved => l10n.listingStatusReserved,
     sold => l10n.listingStatusSold,
-    exchanged => l10n.listingStatusExchanged,
     expired => l10n.listingStatusExpired,
   };
 }

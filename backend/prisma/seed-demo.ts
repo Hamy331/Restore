@@ -63,8 +63,6 @@ function listingData(item: DemoListing, status: 'AVAILABLE' | 'PENDING', created
     status,
     reviewReason: null,
     allowSale: true,
-    allowExchange: item.allowExchange ?? false,
-    exchangeWish: item.exchangeWish ?? '',
     sellerType: 'PERSONAL',
     attributes: mapped.attributes as Prisma.InputJsonObject,
     location: location as Prisma.InputJsonObject,

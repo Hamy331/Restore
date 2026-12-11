@@ -58,7 +58,7 @@ const toMatchable = (alert: Omit<DraftInput, 'areaLabel'> | Pick<WantedAlertReco
 
 /** Dạng MatchableListing của một tin; [createdAt] là mốc so với lúc tạo thông báo */
 const toMatchableListing = (listing: {
-  title: string; description: string; price: Prisma.Decimal; condition: string | null; allowSale: boolean; allowExchange: boolean;
+  title: string; description: string; price: Prisma.Decimal; condition: string | null; allowSale: boolean;
   categoryId: string | null; subcategoryId: string | null; location: Prisma.JsonValue;
 }, createdAt: Date): MatchableListing => {
   const location = listing.location as Partial<ListingLocation> | null;
@@ -68,7 +68,6 @@ const toMatchableListing = (listing: {
     price: Number(listing.price),
     condition: listing.condition ?? '',
     allowSale: listing.allowSale,
-    allowExchange: listing.allowExchange,
     categoryId: listing.categoryId,
     subcategoryId: listing.subcategoryId,
     provinceCode: location?.provinceCode ?? null,

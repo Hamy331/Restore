@@ -16,9 +16,6 @@ class ProductDetail extends Equatable {
   /// Khu vực công khai (chỉ phường/xã + tỉnh/thành), VD "Phường Võ Thị Sáu, TP.HCM"
   final String areaLabel;
 
-  /// Món người bán muốn đổi lấy (khi tin nhận trao đổi)
-  final String? exchangeWish;
-
   /// Số tin người bán đang hiển thị
   final int sellerActiveListings;
   final int? sellerSoldCount;
@@ -39,7 +36,6 @@ class ProductDetail extends Equatable {
     required this.seller,
     required this.areaLabel,
     this.category,
-    this.exchangeWish,
     this.sellerActiveListings = 0,
     this.sellerSoldCount,
     this.sellerLastActive,
@@ -49,15 +45,14 @@ class ProductDetail extends Equatable {
     this.goneStatus,
   });
 
-  /// Còn mua / trả giá / đổi được không
+  /// Còn mua / trả giá được không
   bool get isAvailable =>
       goneStatus == null && listing.status == ListingStatus.available;
 
   /// Trạng thái hiện tại của tin, kể cả khi tin vừa bị bán / ẩn lúc đang xem
   ListingStatus get status => goneStatus ?? listing.status;
 
-  /// Gửi được đề nghị: mọi tin có bán và có giá (tin chỉ trao đổi, đồ cho
-  /// tặng thì không). Giá cố định: đề nghị là yêu cầu mua đúng giá đăng.
+  /// Gửi được đề nghị: mọi tin có bán và có giá (đồ cho tặng thì không). Giá cố định: đề nghị là yêu cầu mua đúng giá đăng.
   bool get canMakeOffer =>
       listing.allowSale && !listing.isFree && listing.price != null;
 
@@ -67,7 +62,6 @@ class ProductDetail extends Equatable {
   factory ProductDetail.fromJson(Map<String, dynamic> json) {
     final seller = json['seller'];
     final category = json['category'];
-    final wish = (json['exchangeWish'] as String?)?.trim();
     return ProductDetail(
       listing: ListingModel.fromJson(json),
       seller: UserModel.fromJson(Map<String, dynamic>.from(seller as Map)),
@@ -78,7 +72,6 @@ class ProductDetail extends Equatable {
       sellerSoldCount: (json['sellerSoldCount'] as num?)?.toInt(),
       sellerLastActive: DateTime.tryParse('${(seller)['lastActiveAt']}'),
       sellerPlanTier: json['sellerPlanTier'] as String?,
-      exchangeWish: wish == null || wish.isEmpty ? null : wish,
       sellerActiveListings:
           (json['sellerActiveListings'] as num?)?.toInt() ?? 0,
       isFavorite: json['isFavorite'] as bool? ?? false,
@@ -92,7 +85,6 @@ class ProductDetail extends Equatable {
         seller: seller,
         category: category,
         areaLabel: areaLabel,
-        exchangeWish: exchangeWish,
         sellerActiveListings: sellerActiveListings,
         sellerSoldCount: sellerSoldCount,
         sellerLastActive: sellerLastActive,
@@ -108,7 +100,6 @@ class ProductDetail extends Equatable {
     seller,
     category,
     areaLabel,
-    exchangeWish,
     sellerActiveListings,
     sellerSoldCount,
     sellerLastActive,

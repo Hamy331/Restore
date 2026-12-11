@@ -56,10 +56,7 @@ class NotificationPresenter {
     NotificationType.listingFavorited => l10n.notifFavoritedTitle,
     NotificationType.followedNewListing => l10n.notifFollowedListingTitle,
     NotificationType.savedListingPriceDrop => l10n.notifPriceDropTitle,
-    NotificationType.savedListingSold =>
-      item.data['exchanged'] == true
-          ? l10n.notifSavedExchangedTitle
-          : l10n.notifSavedSoldTitle,
+    NotificationType.savedListingSold => l10n.notifSavedSoldTitle,
     NotificationType.feedPostLiked => l10n.notifPostLikedTitle,
     NotificationType.feedPostCommented => l10n.notifPostCommentedTitle,
     NotificationType.feedCommentReplied => l10n.notifCommentRepliedTitle,
@@ -224,9 +221,7 @@ class NotificationPresenter {
         _ => null,
       },
       NotificationType.savedListingSold when title != null =>
-        item.data['exchanged'] == true
-            ? l10n.notifSavedExchangedBody(title)
-            : l10n.notifSavedSoldBody(title),
+        l10n.notifSavedSoldBody(title),
       NotificationType.feedPostLiked when name != null =>
         l10n.notifPostLikedBody(name, others),
       NotificationType.feedCommentLiked when name != null =>

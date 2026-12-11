@@ -49,7 +49,6 @@ class HomeMockData {
       required double distance,
       required Duration age,
       String condition = 'USED_GOOD',
-      bool exchange = false,
       bool featured = false,
     }) => {
       'id': id,
@@ -59,8 +58,7 @@ class HomeMockData {
       'price': price,
       'condition': condition,
       'status': 'AVAILABLE',
-      'allowSale': price != null,
-      'allowExchange': exchange,
+      'allowSale': true,
       'images': [image],
       'categoryId': category,
       'createdAt': now.subtract(age).toIso8601String(),
@@ -91,7 +89,6 @@ class HomeMockData {
         area: 'Bình Thạnh',
         distance: 3.4,
         age: const Duration(minutes: 40),
-        exchange: true,
       ),
       item(
         id: 'l3',
@@ -106,14 +103,13 @@ class HomeMockData {
       ),
       item(
         id: 'l4',
-        title: 'Máy ảnh film Nikon FM2, đổi lấy máy số',
-        price: null,
+        title: 'Máy ảnh film Nikon FM2, còn chụp tốt',
+        price: 3500000,
         image: _camera,
         category: 'electronics',
         area: 'Phú Nhuận',
         distance: 4.2,
         age: const Duration(hours: 5),
-        exchange: true,
       ),
       item(
         id: 'l5',
@@ -135,7 +131,6 @@ class HomeMockData {
         area: 'Gò Vấp',
         distance: 7.5,
         age: const Duration(days: 1, hours: 3),
-        exchange: true,
       ),
       item(
         id: 'l7',

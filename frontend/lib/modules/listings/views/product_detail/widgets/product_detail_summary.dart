@@ -9,7 +9,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import '../../../models/product_detail.dart';
 import 'product_detail_section.dart';
 
-/// Giá, tên sản phẩm, các nhãn (tình trạng, danh mục, nhận đổi) và
+/// Giá, tên sản phẩm, các nhãn (tình trạng, danh mục) và
 /// khu vực / thời gian đăng / lượt xem
 class ProductDetailSummary extends StatelessWidget {
   final ProductDetail detail;
@@ -43,7 +43,6 @@ class ProductDetailSummary extends StatelessWidget {
       ),
       if (detail.canMakeOffer)
         listing.isNegotiable ? l10n.negotiable : l10n.fixedPriceTitle,
-      if (listing.allowExchange) l10n.tradeExchangeAccepted,
       if (listing.multipleUnits) l10n.multipleUnitsTag,
       if (listing.meetUp && listing.address != null) l10n.meetUpTitle,
     ];
@@ -81,7 +80,7 @@ class ProductDetailSummary extends StatelessWidget {
                 listing.isFree
                     ? l10n.priceFree
                     : price == null
-                    ? l10n.homeExchangeOnly
+                    ? '—'
                     : CurrencyFormatter.formatVnd(price, locale: locale),
                 style: TextStyle(
                   fontSize: 24,
@@ -99,10 +98,6 @@ class ProductDetailSummary extends StatelessWidget {
               runSpacing: 6,
               children: [for (final tag in tags) _Chip(label: tag)],
             ),
-          ],
-          if (listing.allowExchange && detail.exchangeWish != null) ...[
-            const SizedBox(height: 12),
-            _ExchangeWish(wish: detail.exchangeWish!),
           ],
           const SizedBox(height: 14),
           const Divider(height: 1, color: AppColors.border),
@@ -168,50 +163,6 @@ class _Chip extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
-      ),
-    );
-  }
-}
-
-class _ExchangeWish extends StatelessWidget {
-  final String wish;
-
-  const _ExchangeWish({required this.wish});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(AppIcons.swap, size: 18, color: AppColors.primaryDark),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${l10n.exchangeWishLabel}: ',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(text: wish),
-                ],
-              ),
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.4,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

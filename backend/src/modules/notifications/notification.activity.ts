@@ -152,11 +152,11 @@ export async function notifyListingSold(event: DomainEvents['listing.sold']) {
   await notify(saverIds.map((userId) => ({
     userId,
     type: 'SAVED_LISTING_SOLD' as const,
-    title: event.exchanged ? 'Tin bạn lưu đã trao đổi' : 'Tin bạn lưu đã bán',
-    body: `Tin "${event.title}" ${event.exchanged ? 'đã được trao đổi' : 'đã bán'}.`,
+    title: 'Tin bạn lưu đã bán',
+    body: `Tin "${event.title}" đã bán.`,
     imageUrl: event.image,
     link: `/listings/${event.listingId}`,
-    data: { listingId: event.listingId, listingTitle: event.title, exchanged: event.exchanged },
+    data: { listingId: event.listingId, listingTitle: event.title },
     dedupeKey: `sold:${event.listingId}`,
   })));
 }

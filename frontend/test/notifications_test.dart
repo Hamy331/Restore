@@ -330,11 +330,8 @@ void main() {
       'Tin "Đèn bàn" giảm từ 250.000 đ còn 199.000 đ.',
     );
     expect(
-      title(en, 'SAVED_LISTING_SOLD', {
-        'listingTitle': 'Đèn bàn',
-        'exchanged': true,
-      }),
-      'A saved listing was exchanged',
+      title(en, 'SAVED_LISTING_SOLD', {'listingTitle': 'Đèn bàn'}),
+      'A saved listing was sold',
     );
     expect(
       body(vi, 'SAVED_LISTING_SOLD', {'listingTitle': 'Đèn bàn'}),

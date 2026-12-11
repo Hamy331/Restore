@@ -3,7 +3,7 @@ import type { SearchSort } from '../listing.validator.js';
 import * as feedRepository from '../repositories/feed.repository.js';
 
 /**
- * Danh sách tin cho trang chủ / gần bạn / trao đổi.
+ * Danh sách tin cho trang chủ / gần bạn.
  * Mỗi item = Listing + areaLabel, distanceKm, isFeatured, isFavorite (theo người xem).
  */
 export const listFeed = (viewerId: string | undefined, { filter, filters, pagination, sort }: FeedQuery, now = new Date()) =>

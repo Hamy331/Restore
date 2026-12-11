@@ -103,7 +103,6 @@ List<String> productQuestions(ProductDetail detail, AppLocalizations l) {
       l.listingPetPapers,
       l.listingPetSupplies,
     ],
-    if (detail.listing.allowExchange) l.listingExchange,
     if (detail.canNegotiate) l.listingNegotiate,
     l.listingMeet,
     l.listingPhotos,
@@ -225,7 +224,7 @@ class _ComposerState extends State<_Composer> {
                         ),
                         Text(
                           listing.price == null
-                              ? l.homeExchangeOnly
+                              ? '—'
                               : CurrencyFormatter.formatVnd(
                                   listing.price!,
                                   locale: Localizations.localeOf(

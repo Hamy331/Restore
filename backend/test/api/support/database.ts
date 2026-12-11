@@ -50,16 +50,16 @@ export async function seedFixtures() {
   }
 
   const listings = [
-    { id: 'listing-1', title: 'Bàn gỗ sồi thật', categoryId: 'furniture', allowExchange: false, minutes: 10 },
-    { id: 'listing-2', title: 'Ghế xoay văn phòng', categoryId: 'furniture', allowExchange: true, minutes: 20 },
-    { id: 'listing-3', title: 'Đèn bàn học cũ', categoryId: 'furniture', allowExchange: false, minutes: 30 },
+    { id: 'listing-1', title: 'Bàn gỗ sồi thật', categoryId: 'furniture', minutes: 10 },
+    { id: 'listing-2', title: 'Ghế xoay văn phòng', categoryId: 'furniture', minutes: 20 },
+    { id: 'listing-3', title: 'Đèn bàn học cũ', categoryId: 'furniture', minutes: 30 },
   ];
   for (const item of listings) {
     await prisma.listing.create({
       data: {
         id: item.id, ownerId: 'user-seller', categoryId: item.categoryId, title: item.title,
         description: 'Mô tả sản phẩm dùng để kiểm thử API.', price: 1_200_000, condition: 'USED_GOOD',
-        status: 'AVAILABLE', allowExchange: item.allowExchange, images: [], location: SAIGON,
+        status: 'AVAILABLE', images: [], location: SAIGON,
         createdAt: at(item.minutes), publishedAt: at(item.minutes),
       },
     });

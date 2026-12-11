@@ -17,8 +17,6 @@ export type SeedListing = {
   attributes: Record<string, string | number | boolean>;
   /** Số ngày trước khi đăng (0 = hôm nay) */
   daysAgo: number;
-  allowExchange?: boolean;
-  exchangeWish?: string;
   /** Cho trả giá; bỏ trống: hàng mới (NEW) giá cố định, còn lại cho trả giá (xem negotiableOf) */
   isNegotiable?: boolean;
 };
@@ -309,7 +307,7 @@ export const PARTNERS: SeedPartner[] = [
     ward: '27094', phone: '0281000020', ratingAverage: 4.7, ratingCount: 58, followers: 3,
     listings: [
       { title: 'Máy film Olympus OM-10 kèm lens 50mm', description: 'Máy chạy tốt, đo sáng chuẩn, đã vệ sinh.', price: 2900000, condition: 'USED_GOOD', categoryId: 'other', attributes: { brand: 'Olympus' }, daysAgo: 0 },
-      { title: 'Mâm đĩa than Audio-Technica LP60X', description: 'Dùng ít, kèm 2 đĩa than Trịnh Công Sơn.', price: 3200000, condition: 'LIKE_NEW', categoryId: 'other', attributes: { brand: 'Audio-Technica' }, daysAgo: 2, allowExchange: true, exchangeWish: 'Đổi máy film Canon AE-1' },
+      { title: 'Mâm đĩa than Audio-Technica LP60X', description: 'Dùng ít, kèm 2 đĩa than Trịnh Công Sơn.', price: 3200000, condition: 'LIKE_NEW', categoryId: 'other', attributes: { brand: 'Audio-Technica' }, daysAgo: 2 },
       { title: 'Đồng hồ Seiko 5 cơ đời 1980', description: 'Máy chạy chuẩn, đã lau dầu.', price: 1800000, condition: 'USED_FAIR', categoryId: 'other', attributes: { brand: 'Seiko' }, daysAgo: 5 },
     ],
   },

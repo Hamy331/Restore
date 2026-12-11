@@ -518,8 +518,6 @@ model ListingRevision {
   meetUp        Boolean               @default(true)
   condition     ListingCondition?
   allowSale     Boolean
-  allowExchange Boolean
-  exchangeWish  String
   attributes    Json                  @default("{}")
   location      Json?
   images        String[]
@@ -550,7 +548,6 @@ enum ListingStatus {
   HIDDEN
   RESERVED
   SOLD
-  EXCHANGED
   /// Chủ tin đã xóa: ẩn với mọi người (kể cả chủ tin), giữ lại cho chat, giao dịch và lịch sử xu
   DELETED
 }
@@ -581,8 +578,6 @@ model Listing {
   condition     ListingCondition?
   status        ListingStatus    @default(AVAILABLE)
   allowSale     Boolean          @default(true)
-  allowExchange Boolean          @default(false)
-  exchangeWish  String           @default("")
   sellerType    SellerType       @default(PERSONAL)
   attributes    Json             @default("{}")
   location      Json?
@@ -996,7 +991,7 @@ model WantedAlert {
   /// Khoảng giá VND, null là không giới hạn
   minPrice      BigInt?
   maxPrice      BigInt?
-  /// Rỗng là mọi tình trạng / mọi kiểu giao dịch ("buy", "exchange")
+  /// Rỗng là mọi tình trạng / mọi kiểu giao dịch ("buy")
   conditions    ListingCondition[]
   dealTypes     String[]
   /// Khu vực: mã tỉnh (areaLevel "province") hoặc mã phường ("ward"); null là toàn quốc

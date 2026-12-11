@@ -1,6 +1,6 @@
 /*
  * Cảnh báo giá bất thường cho admin (không chặn người đăng): giá "câu khách" rất thấp là dấu hiệu lừa đảo hay gặp.
- * Giá 0 là tin chỉ trao đổi, không xét.
+ * Giá 0 là tin cho tặng, không xét.
  */
 
 /** Dưới mức này coi là giá ảo (VD 1đ, 1.000đ) */

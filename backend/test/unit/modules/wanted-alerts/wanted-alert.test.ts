@@ -32,7 +32,7 @@ const alert: MatchableAlert = {
   conditions: [], dealTypes: [], areaCode: '79', areaLevel: 'province', createdAt: new Date('2026-10-01T00:00:00Z'),
 };
 const listing: MatchableListing = {
-  title: 'Ghế xoay văn phòng', description: '', price: 1_200_000, condition: 'USED_GOOD', allowSale: true, allowExchange: false,
+  title: 'Ghế xoay văn phòng', description: '', price: 1_200_000, condition: 'USED_GOOD', allowSale: true,
   categoryId: 'furniture', subcategoryId: 'chairs', provinceCode: '79', wardCode: '26740', createdAt: new Date('2026-10-02T00:00:00Z'),
 };
 
@@ -43,8 +43,8 @@ test('matchListing applies hard filters before scoring', () => {
   assert.ok(matchListing({ ...alert, subcategoryId: 'chairs' }, listing) != null, 'cùng danh mục con');
   assert.equal(matchListing({ ...alert, subcategoryId: 'tables' }, listing), null, 'khác danh mục con');
   assert.equal(matchListing(alert, { ...listing, price: 5_000_000 }), null);
-  assert.ok(matchListing(alert, { ...listing, price: 5_000_000, allowSale: false, allowExchange: true }) != null, 'tin chỉ đổi bỏ qua giá');
-  assert.equal(matchListing({ ...alert, dealTypes: ['exchange'] }, listing), null);
+  assert.ok(matchListing({ ...alert, dealTypes: ['buy'] }, listing) != null, 'tin có bán khớp kiểu mua');
+  assert.equal(matchListing({ ...alert, dealTypes: ['buy'] }, { ...listing, allowSale: false }), null);
   assert.equal(matchListing({ ...alert, conditions: ['NEW'] }, listing), null);
   assert.equal(matchListing({ ...alert, areaCode: '01' }, listing), null);
   assert.ok(matchListing({ ...alert, areaCode: '26740', areaLevel: 'ward' }, listing) != null);

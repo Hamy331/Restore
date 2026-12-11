@@ -26,7 +26,6 @@
   "listingPetPapers": "Does the pet come with any papers?",
   "listingPetSupplies": "Are any of its supplies included?",
   "listingMeet": "When could we meet?",
-  "listingExchange": "What would you like to trade for?",
   "listingNegotiate": "Is the price negotiable?",
   "listingPhotos": "Could you send more photos?",
   "feedForYou": "For you",
@@ -441,8 +440,6 @@
   "photoPickFailed": "Couldn't open your photos. Please check the app's photo and camera permissions.",
   "draftSaveFailed": "Couldn't save the draft, please try again",
   "publishFailed": "Couldn't publish the listing, please try again",
-  "tradeExchangeAccepted": "Open to exchange",
-  "exchangeWishLabel": "Want to exchange for",
   "selectAddressHint": "Choose an area",
   "stepProgressLabel": "Step {current}/{total}",
   "@stepProgressLabel": {
@@ -527,12 +524,11 @@
       }
     }
   },
-  "homeSearchHint": "Search pre-loved and swap items...",
+  "homeSearchHint": "Search pre-loved items...",
   "searchProductsHint": "Search products...",
   "homeChangeArea": "Change area",
   "homeAreaLocating": "Locating...",
   "homeSeeAll": "See all",
-  "homeExchangeOnly": "Swap only",
   "homeSaveListing": "Save listing",
   "homeUnsaveListing": "Remove from saved",
   "homeLoadErrorTitle": "Couldn't load the home page",
@@ -587,7 +583,6 @@
   "listingStatusAvailable": "Available",
   "listingStatusReserved": "Reserved",
   "listingStatusSold": "Sold",
-  "listingStatusExchanged": "Exchanged",
   "listingStatusExpired": "Expired",
   "listingStatusRejected": "Rejected",
   "listingStatusHidden": "Hidden",
@@ -679,7 +674,6 @@
     }
   },
   "listingDealBuy": "Buy now",
-  "listingDealExchange": "Swap",
   "listingSortNearest": "Nearest",
   "listingSortNewest": "Newest",
   "listingSortPriceLow": "Price: low to high",
@@ -762,7 +756,6 @@
   "listingFilterPriceMin": "Min price",
   "listingFilterPriceMax": "Max price",
   "listingFilterPriceAny": "Any",
-  "listingFilterPriceHelper": "Exchange-only listings (no price) are hidden when filtering by price.",
   "listingFilterPriceInvalid": "Min price is higher than max price.",
   "listingFilterRangeFrom": "From",
   "listingFilterRangeTo": "To",
@@ -882,7 +875,7 @@
   "wantedAlertNationwide": "Nationwide",
   "wantedAlertAnyPrice": "Any price",
   "wantedAlertAnyCondition": "Any condition",
-  "wantedAlertAnyDeal": "Buy or exchange",
+  "wantedAlertAnyDeal": "Buy",
   "wantedAlertPriceFrom": "From {price}",
   "@wantedAlertPriceFrom": {
     "placeholders": {
@@ -2242,13 +2235,6 @@
       "title": {"type": "String"}
     }
   },
-  "notifSavedExchangedTitle": "A saved listing was exchanged",
-  "notifSavedExchangedBody": "\"{title}\" has been exchanged.",
-  "@notifSavedExchangedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
   "notifPostLikedTitle": "Your post got likes",
   "notifPostLikedBody": "{others, plural, =0{{name} liked your post.} =1{{name} and 1 other liked your post.} other{{name} and {others} others liked your post.}}",
   "@notifPostLikedBody": {
@@ -3093,7 +3079,7 @@
   "phoneVerifyRecaptchaNotice": " This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.",
   "authDesktopNeedHelp": "Need help?",
   "authDesktopTagline": "Pre-loved items, easily passed on",
-  "authDesktopSubtitle": "Buy, sell and swap second-hand items near you",
+  "authDesktopSubtitle": "Buy and sell second-hand items near you",
   "feedsDesktopShareWithCommunity": "Share with the community",
   "feedsDesktopShareHint": "Show off a find, ask for tips or tease something for sale.",
   "feedsDesktopWritePost": "Write a post",
@@ -3273,7 +3259,7 @@
   "legalPrivacyTab": "Personal data",
   "legalOnThisPage": "ON THIS PAGE",
   "legalDataRequest": "Send a data request",
-  "footerTagline": "Buy, sell and swap pre-loved items with people near you.",
+  "footerTagline": "Buy and sell pre-loved items with people near you.",
   "footerSendRequest": "Send a support request",
   "footerPaymentNote": "Top up points via VNPAY (ATM card, international card, VNPAY-QR) to use RoundStore services.",
   "partnerStepOf": "Step {step}/{total}",

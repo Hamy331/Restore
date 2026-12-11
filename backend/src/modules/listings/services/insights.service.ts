@@ -63,7 +63,7 @@ export async function getInsights(ownerId: string, _days = 7, now = new Date(), 
       viewsChangePercent: viewsPrev === 0 || !coverage.views.comparisonAvailable ? null : Math.round((viewsTotal - viewsPrev) * 100 / viewsPrev),
       saves: sum(saves, true), savesPrev: sum(saves, false), chats: sum(chats, true), chatsPrev: sum(chats, false) },
     listings: { active: count(ListingStatus.AVAILABLE), pending: count(ListingStatus.PENDING),
-      hidden: count(ListingStatus.HIDDEN), sold: count(ListingStatus.SOLD) + count(ListingStatus.EXCHANGED),
+      hidden: count(ListingStatus.HIDDEN), sold: count(ListingStatus.SOLD),
       expiringSoon: listings.filter(l => l.status === ListingStatus.AVAILABLE && l.expiresAt
         && +l.expiresAt > +now && +l.expiresAt <= soon).length },
     promotions: { boosts: promoted('BUMP'), features: promoted('FEATURED') },
