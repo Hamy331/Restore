@@ -102,7 +102,7 @@ test('partner tiers: Professional contract, partner application, badges, directo
   assert.deepEqual([partnerListing.isProfessional, partnerListing.isPartner, partnerListing.partnerPolicy],
     [true, true, { warrantyMonths: 6, returnDays: 15 }]);
   const partnerProfile = (await profile()).storefront;
-  assert.deepEqual([partnerProfile.isPartner, partnerProfile.partnerPolicy, partnerProfile.posters], [true, { warrantyMonths: 6, returnDays: 15 }, []]);
+  assert.deepEqual([partnerProfile.isPartner, partnerProfile.partnerPolicy, 'posters' in partnerProfile], [true, { warrantyMonths: 6, returnDays: 15 }, false]);
   const users = await api.get('/search/users?q=user_seller');
   assert.deepEqual(users.body.data.map((user: { id: string; isPartner: boolean }) => [user.id, user.isPartner]), [['user-seller', true]]);
   assert.equal((await api.get('/search/shops?q=user')).status, 404, 'không còn tìm shop');

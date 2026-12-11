@@ -1,3 +1,5 @@
+import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -5,7 +7,6 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../models/chat_models.dart';
-import '../repositories/chat_repository.dart';
 
 class ChatAttachment extends StatefulWidget {
   const ChatAttachment({
@@ -25,8 +26,10 @@ class _ChatAttachmentState extends State<ChatAttachment>
   bool get wantKeepAlive => true;
 
   late Future<Uri> link = _link();
-  Future<Uri> _link() =>
-      ApiChatRepository().mediaLink(widget.thread, widget.message.id);
+  Future<Uri> _link() => context.read<ConversationCubit>().mediaLink(
+    widget.thread,
+    widget.message.id,
+  );
   void retry() => setState(() => link = _link());
 
   @override

@@ -1,3 +1,5 @@
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_state.dart';
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,29 +10,39 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../bloc/otp/otp_cubit.dart';
 import '../../bloc/otp/otp_state.dart';
-import '../../repositories/auth_repository.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_screen.dart';
 import '../../widgets/otp_input.dart';
 
-class ForgotPasswordOtpMobileView extends StatefulWidget {
+class ForgotPasswordOtpMobileView extends StatelessWidget {
   const ForgotPasswordOtpMobileView({required this.email, super.key});
   final String email;
 
   @override
-  State<ForgotPasswordOtpMobileView> createState() =>
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => PasswordRecoveryCubit(),
+    child: _ForgotPasswordOtpMobileViewBody(email: email),
+  );
+}
+
+class _ForgotPasswordOtpMobileViewBody extends StatefulWidget {
+  const _ForgotPasswordOtpMobileViewBody({required this.email});
+  final String email;
+  @override
+  State<_ForgotPasswordOtpMobileViewBody> createState() =>
       _ForgotPasswordOtpMobileViewState();
 }
 
 class _ForgotPasswordOtpMobileViewState
-    extends State<ForgotPasswordOtpMobileView> {
+    extends State<_ForgotPasswordOtpMobileViewBody> {
   String _otp = '';
   String? _error;
-  bool _isLoading = false;
-  final _authRepository = AuthRepository();
 
   @override
   Widget build(BuildContext context) {
+    final isLoading =
+        context.watch<PasswordRecoveryCubit>().state ==
+        PasswordRecoveryState.submitting;
     final email = widget.email.isEmpty ? '' : widget.email;
     final l10n = AppLocalizations.of(context)!;
 
@@ -78,9 +90,9 @@ class _ForgotPasswordOtpMobileViewState
           ],
           const SizedBox(height: 13),
           AppButton(
-            label: _isLoading ? l10n.authVerifying : l10n.verifyOtpButton,
-            isLoading: _isLoading,
-            onPressed: _isLoading ? null : () => _verify(l10n),
+            label: isLoading ? l10n.authVerifying : l10n.verifyOtpButton,
+            isLoading: isLoading,
+            onPressed: isLoading ? null : () => _verify(l10n),
           ),
           const SizedBox(height: 13),
           BlocBuilder<OtpCubit, OtpState>(
@@ -115,12 +127,11 @@ class _ForgotPasswordOtpMobileViewState
     }
 
     setState(() {
-      _isLoading = true;
       _error = null;
     });
 
     try {
-      final resetToken = await _authRepository.verifyForgotPasswordOtp(
+      final resetToken = await context.read<PasswordRecoveryCubit>().verify(
         widget.email,
         _otp,
       );
@@ -128,20 +139,20 @@ class _ForgotPasswordOtpMobileViewState
         context.push('/reset-password', extra: resetToken);
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = authErrorOf(AppLocalizations.of(context)!, e));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _resendOtp() async {
     try {
-      await _authRepository.forgotPassword(widget.email);
+      await context.read<PasswordRecoveryCubit>().resendCode(widget.email);
       if (mounted) {
         context.read<OtpCubit>().resetTimer();
         setState(() => _error = null);
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = authErrorOf(AppLocalizations.of(context)!, e));
     }
   }

@@ -1,0 +1,1 @@
+enum PasswordRecoveryState { ready, submitting }

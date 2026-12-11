@@ -4,7 +4,6 @@ import { noContent, ok } from '../../../../common/http/response.js';
 import { parse } from '../../../../common/validation/schemas.js';
 import { conversationId, messageBody } from '../assistant.validator.js';
 import * as service from '../services/assistant.service.js';
-import * as repository from '../repositories/assistant.repository.js';
 import { AppError } from '../../../../common/errors/app-error.js';
 
 export async function send(req: AuthRequest, res: Response) {
@@ -38,12 +37,12 @@ export async function stream(req: AuthRequest, res: Response) {
 }
 export async function list(req: AuthRequest, res: Response) {
   const after = req.query.after === undefined ? undefined : parse(conversationId, req.query.after);
-  ok(res, await repository.listRecent(req.user!.userId, after));
+  ok(res, await service.listRecent(req.user!.userId, after));
 }
 export async function history(req: AuthRequest, res: Response) {
-  ok(res, await repository.history(req.user!.userId, parse(conversationId, req.params.id)));
+  ok(res, await service.history(req.user!.userId, parse(conversationId, req.params.id)));
 }
 export async function remove(req: AuthRequest, res: Response) {
-  await repository.remove(req.user!.userId, parse(conversationId, req.params.id));
+  await service.remove(req.user!.userId, parse(conversationId, req.params.id));
   noContent(res);
 }

@@ -44,14 +44,13 @@ Future<void> showAccountListing(
       toast.error(error.message);
       return;
     }
-    final repository = cubit.repository;
     final (loadedQuota, loadedCategory) = await (
-      repository.postingQuota().then<PostingQuota?>(
+      cubit.loadQuota().then<PostingQuota?>(
         (value) => value,
         onError: (Object _) => null,
       ),
-      repository
-          .category(categoryId)
+      cubit
+          .loadCategory(categoryId)
           .then<CategoryModel?>((value) => value, onError: (Object _) => null),
     ).wait;
     if (!context.mounted) return;
@@ -118,7 +117,7 @@ Future<void> extendAccountListing(
   if (categoryId == null) return;
   final PostingQuota quota;
   try {
-    quota = await cubit.repository.postingQuota();
+    quota = await cubit.loadQuota();
   } catch (_) {
     if (context.mounted) {
       context.read<AccountListingsCubit>().reportUpdateError();

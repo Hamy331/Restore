@@ -1906,9 +1906,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickActionPost => 'Đăng tin';
 
   @override
-  String get quickActionPoster => 'Poster';
-
-  @override
   String get quickActionBoost => 'Đẩy tin';
 
   @override
@@ -3004,262 +3001,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get insLoadError => 'Không tải được thống kê';
 
   @override
-  String get spTitle => 'Poster Đối tác';
-
-  @override
-  String get spCreate => 'Thuê poster';
-
-  @override
-  String get spLoadError => 'Không tải được poster';
-
-  @override
-  String get spPartnerTitle => 'Poster dành cho Đối tác RoundStore';
-
-  @override
-  String get spPartnerBody =>
-      'Đăng ký Đối tác RoundStore để thuê poster trên banner trang chủ. Poster đã duyệt vẫn chạy hết lịch.';
-
-  @override
-  String get spSlots => 'Poster cùng lúc';
-
-  @override
-  String get spMonthly => 'Đã thuê tháng này';
-
-  @override
-  String spCooldown(String date) {
-    return 'Bạn bị tạm khóa thuê poster đến $date vì poster bị từ chối nhiều lần.';
-  }
-
-  @override
-  String spRules(int slots) {
-    return 'Ảnh 1200×600 (tỉ lệ 2:1). Trang chủ có $slots chỗ poster, ai đặt trước giữ chỗ trước. Xu được giữ khi gửi và chỉ tính khi admin duyệt; bị từ chối hoặc hủy trước ngày chạy thì hoàn đủ.';
-  }
-
-  @override
-  String spMonthlyFull(int limit) {
-    return 'Bạn đã thuê đủ $limit poster của tháng này.';
-  }
-
-  @override
-  String get spFilterAll => 'Tất cả';
-
-  @override
-  String get spFilterRunning => 'Đang chạy';
-
-  @override
-  String get spFilterPending => 'Chờ duyệt';
-
-  @override
-  String get spFilterScheduled => 'Đã lên lịch';
-
-  @override
-  String get spFilterRejected => 'Bị từ chối';
-
-  @override
-  String get spFilterEnded => 'Đã kết thúc';
-
-  @override
-  String get spStateStopped => 'Đã dừng';
-
-  @override
-  String get spEmpty => 'Chưa có poster nào';
-
-  @override
-  String get spEmptyBody =>
-      'Thuê poster đầu tiên để quảng bá chương trình của bạn trên trang chủ.';
-
-  @override
-  String get spEmptyFilter => 'Không có poster nào ở mục này.';
-
-  @override
-  String spDates(String start, String end, int days, int price) {
-    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String daysString = daysNumberFormat.format(days);
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return '$start – $end · $daysString ngày · $priceString xu';
-  }
-
-  @override
-  String spOpensListing(String title) {
-    return 'Bấm vào mở tin: $title';
-  }
-
-  @override
-  String spRejectedReason(String reason) {
-    return 'Lý do từ chối: $reason';
-  }
-
-  @override
-  String get spReasonWrongSize => 'Sai kích thước ảnh';
-
-  @override
-  String get spReasonMisleadingPrice => 'Giá hoặc ưu đãi gây hiểu lầm';
-
-  @override
-  String get spReasonBrandMisuse =>
-      'Dùng logo, thương hiệu không thuộc Đối tác';
-
-  @override
-  String get spReasonProhibited => 'Nội dung bị cấm';
-
-  @override
-  String get spReasonTooMuchText => 'Quá nhiều chữ trên ảnh';
-
-  @override
-  String get spReasonOther => 'Lý do khác';
-
-  @override
-  String get spEdit => 'Sửa';
-
-  @override
-  String get spStop => 'Dừng';
-
-  @override
-  String get spCancel => 'Hủy và hoàn xu';
-
-  @override
-  String get spStopTitle => 'Dừng poster này?';
-
-  @override
-  String get spStopBody =>
-      'Poster ngừng hiện ngay, không chạy lại được và không hoàn xu.';
-
-  @override
-  String get spCancelTitle => 'Hủy poster chưa chạy?';
-
-  @override
-  String spCancelBody(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'Poster chưa chạy nên bạn được hoàn đủ $priceString xu và nhả chỗ trang chủ.';
-  }
-
-  @override
-  String get spConfirmStop => 'Dừng poster';
-
-  @override
-  String get spConfirmCancel => 'Hủy poster';
-
-  @override
-  String get spKeep => 'Giữ lại';
-
-  @override
-  String get spStopped => 'Đã dừng poster';
-
-  @override
-  String get spNewTitle => 'Thuê poster';
-
-  @override
-  String get spEditTitle => 'Sửa poster chờ duyệt';
-
-  @override
-  String get spImage => 'Ảnh poster';
-
-  @override
-  String get spPickImage => 'Chọn ảnh 1200×600';
-
-  @override
-  String get spChangeImage => 'Đổi ảnh';
-
-  @override
-  String get spImageHint =>
-      'Chọn ảnh bất kỳ rồi kéo, thu phóng cho vừa khung 2:1. Chữ nên nằm sẵn trong ảnh.';
-
-  @override
-  String get spImageRequired => 'Hãy chọn ảnh poster.';
-
-  @override
-  String get spName => 'Tên chương trình';
-
-  @override
-  String get spNameHint => 'VD: Tuần lễ điện thoại giảm tới 20%';
-
-  @override
-  String get spNameHelper =>
-      'Không hiện trên ảnh, dùng cho trình đọc màn hình và để bạn dễ quản lý.';
-
-  @override
-  String get spNameRequired => 'Hãy nhập tên chương trình.';
-
-  @override
-  String get spOpens => 'Khi bấm vào poster';
-
-  @override
-  String get spOpenListing => 'Mở một tin';
-
-  @override
-  String get spChooseListing => 'Chọn tin';
-
-  @override
-  String get spNoListings => 'Bạn chưa có tin nào đang bán.';
-
-  @override
-  String get spListingRequired => 'Hãy chọn tin.';
-
-  @override
-  String get spStart => 'Ngày bắt đầu';
-
-  @override
-  String get spStartNow => 'Ngay khi được duyệt';
-
-  @override
-  String get spStartOn => 'Chọn ngày';
-
-  @override
-  String spEndsOn(String date) {
-    return 'Kết thúc khoảng $date';
-  }
-
-  @override
-  String get spSubmitted =>
-      'Đã gửi poster và giữ xu, admin sẽ duyệt trong khoảng 24 giờ.';
-
-  @override
-  String get spErrSlotFull =>
-      'Banner trang chủ đã kín chỗ trong khung này. Hãy chọn ngày khác.';
-
-  @override
-  String get spErrMonthly => 'Bạn đã thuê đủ số poster của tháng này.';
-
-  @override
-  String get spErrCooldown => 'Bạn đang bị tạm khóa thuê poster.';
-
-  @override
-  String get spErrPartner =>
-      'Chỉ Đối tác RoundStore còn hiệu lực mới thuê được poster.';
-
-  @override
-  String get spErrListing => 'Tin này không còn bán, hãy chọn tin khác.';
-
-  @override
-  String get spErrStartLate => 'Chỉ hẹn ngày bắt đầu trước tối đa 14 ngày.';
-
-  @override
-  String get spErrImage => 'Tải ảnh thất bại, hãy thử ảnh khác.';
-
-  @override
-  String get spErrNotEditable => 'Poster không còn sửa / hủy được.';
-
-  @override
-  String get spErrGeneric => 'Không gửi được, vui lòng thử lại.';
-
-  @override
-  String get spSchedule => 'Gói và lịch chạy';
-
-  @override
-  String get spCropTitle => 'Căn chỉnh poster';
-
-  @override
-  String get spAdjust => 'Căn chỉnh lại';
-
-  @override
   String get cropDone => 'Dùng ảnh này';
 
   @override
@@ -3782,27 +3523,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notifPosterApprovedTitle => 'Poster đã được duyệt';
-
-  @override
-  String notifPosterApprovedBody(String title) {
-    return 'Poster \"$title\" đã được duyệt và sẽ lên trang chủ theo lịch chạy.';
-  }
-
-  @override
-  String get notifPosterRejectedTitle => 'Poster bị từ chối';
-
-  @override
-  String notifPosterRejectedBody(String title) {
-    return 'Poster \"$title\" không được duyệt.';
-  }
-
-  @override
   String get notifPartnerApprovedTitle => 'Bạn đã là Đối tác RoundStore';
 
   @override
   String get notifPartnerApprovedBody =>
-      'Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả. Bạn có thể đặt poster quảng cáo.';
+      'Tin đăng của bạn hiện nhãn Đối tác và chính sách bảo hành, đổi trả.';
 
   @override
   String get notifPartnerRejectedTitle => 'Hồ sơ Đối tác chưa được duyệt';
@@ -4955,10 +4680,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get spDisabled =>
-      'Tính năng thuê poster hiện đang tạm dừng. Poster đã duyệt vẫn chạy hết lịch.';
-
-  @override
   String get aiComposeButton => 'Soạn bằng AI';
 
   @override
@@ -5170,93 +4891,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sellerPartnerBadge => 'Đối tác';
 
   @override
-  String spProfessionalUntil(String date) {
-    return 'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ($date).';
-  }
-
-  @override
-  String get spOpensProfile => 'Bấm vào mở trang cá nhân của bạn';
-
-  @override
-  String spRefunded(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'Đã hủy poster và hoàn $priceString xu';
-  }
-
-  @override
-  String get spOpenProfile => 'Mở trang cá nhân';
-
-  @override
-  String get spPackage => 'Gói thuê';
-
-  @override
-  String spPackagePrice(int days, int price) {
-    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String daysString = daysNumberFormat.format(days);
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return '$daysString ngày · $priceString xu';
-  }
-
-  @override
-  String spScheduleLocked(String start, String end, int days) {
-    return '$start – $end · $days ngày. Lịch và gói đã giữ chỗ nên không đổi được; muốn đổi, hãy hủy (hoàn xu) rồi thuê lại.';
-  }
-
-  @override
-  String get spSlotFree => 'Còn chỗ trên banner trang chủ cho lịch này.';
-
-  @override
-  String spSlotFullNext(String date) {
-    return 'Banner trang chủ đã kín chỗ trong khung này. Ngày sớm nhất còn chỗ: $date.';
-  }
-
-  @override
-  String get spPickNext => 'Chọn ngày này';
-
-  @override
-  String get spEditPendingNote =>
-      'Poster đang chờ duyệt: bạn sửa được ảnh, tên và nơi mở. Lịch chạy và gói giữ nguyên.';
-
-  @override
-  String get spSave => 'Lưu thay đổi';
-
-  @override
-  String spSubmitPaid(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'Gửi duyệt · $priceString xu';
-  }
-
-  @override
-  String get spErrActive =>
-      'Bạn đã có đủ số poster chạy cùng lúc. Hãy chọn ngày khác hoặc hủy một poster.';
-
-  @override
-  String spErrAfterProfessional(String date) {
-    return 'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn ($date). Hãy gia hạn tài khoản chuyên nghiệp hoặc chọn gói ngắn hơn.';
-  }
-
-  @override
-  String get spErrAfterProfessionalShort =>
-      'Poster phải kết thúc trước khi tài khoản chuyên nghiệp hết hạn.';
-
-  @override
-  String get spErrCredits => 'Không đủ xu để thuê poster này. Hãy nạp thêm xu.';
-
-  @override
-  String get sponsoredLabel => 'Tài trợ';
-
-  @override
   String get partnerProgramTitle => 'Đối tác RoundStore';
 
   @override
@@ -5290,7 +4924,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String partnerSuspendedBody(Object date) {
-    return 'Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác, chính sách và poster tạm ẩn. Gia hạn trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
+    return 'Tài khoản chuyên nghiệp hoặc gói Business đã hết hạn nên nhãn Đối tác và chính sách tạm ẩn. Gia hạn trước $date để hiện lại, quá hạn phải gửi lại hồ sơ.';
   }
 
   @override
@@ -5648,7 +5282,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notifPartnerRevokedBody =>
-      'Nhãn Đối tác đã gỡ và poster đã dừng; poster chưa chạy được hoàn xu. Bạn có thể gửi lại hồ sơ.';
+      'Nhãn Đối tác đã gỡ. Bạn có thể gửi lại hồ sơ.';
 
   @override
   String get cropHintSimple =>
@@ -6551,13 +6185,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Người mua tìm và theo dõi bạn trong danh sách Đối tác.';
 
   @override
-  String get partnerPerkPosterTitle => 'Poster trên trang chủ';
-
-  @override
-  String get partnerPerkPosterBody =>
-      'Thuê poster trên banner trang chủ 3, 7 hoặc 14 ngày, trả bằng xu.';
-
-  @override
   String get partnerFreeReview =>
       'Miễn phí đăng ký · duyệt trong 1–2 ngày làm việc';
 
@@ -6610,9 +6237,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partnerResubmit => 'Sửa và gửi lại hồ sơ';
-
-  @override
-  String get partnerStartPoster => 'Thuê poster trên trang chủ';
 
   @override
   String get partnerStartDirectory => 'Xem mục Đối Tác RoundStore';

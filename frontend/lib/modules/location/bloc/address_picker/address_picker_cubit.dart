@@ -1,3 +1,4 @@
+import 'package:restore/core/config/app_environment.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/services/device_location_service.dart';
 import '../../data/vietnam_bounds.dart';
@@ -12,12 +13,12 @@ import 'address_picker_state.dart';
 
 class AddressPickerCubit extends Cubit<AddressPickerState> {
   AddressPickerCubit({
-    required LocationRepository repository,
+    LocationRepository? repository,
     required DeviceLocationService locationService,
     AddressSuggestRepository? suggestRepository,
     SavedAddressRepository? savedRepository,
     AddressInfo? initial,
-  }) : _repository = repository,
+  }) : _repository = repository ?? ApiLocationRepository(),
        _locationService = locationService,
        _suggestRepository = suggestRepository,
        _savedRepository = savedRepository,
@@ -38,7 +39,22 @@ class AddressPickerCubit extends Cubit<AddressPickerState> {
          ),
        );
 
+  factory AddressPickerCubit.forAreaFilter({LocationRepository? repository}) =>
+      AddressPickerCubit(
+        repository:
+            repository ??
+            (AppEnvironment.useMockData
+                ? MockLocationRepository()
+                : ApiLocationRepository()),
+        locationService: DeviceLocationService(),
+      );
+
   final LocationRepository _repository;
+  Future<List<AdministrativeUnitModel>> fetchProvinces() =>
+      _repository.getProvinces();
+  Future<List<AdministrativeUnitModel>> fetchWards(String code) =>
+      _repository.getWards(code);
+
   final DeviceLocationService _locationService;
   final AddressSuggestRepository? _suggestRepository;
   final SavedAddressRepository? _savedRepository;
@@ -55,7 +71,7 @@ class AddressPickerCubit extends Cubit<AddressPickerState> {
   Future<void> loadProvinces() async {
     emit(state.copyWith(provincesStatus: LoadStatus.loading));
     try {
-      final provinces = await _repository.getProvinces();
+      final provinces = await fetchProvinces();
       emit(
         state.copyWith(
           provinces: provinces,
@@ -264,7 +280,7 @@ class AddressPickerCubit extends Cubit<AddressPickerState> {
   Future<void> _loadWards(String provinceCode) async {
     emit(state.copyWith(wardsStatus: LoadStatus.loading));
     try {
-      final wards = await _repository.getWards(provinceCode);
+      final wards = await fetchWards(provinceCode);
       // Người dùng có thể đã đổi tỉnh trong lúc chờ
       if (state.province?.code != provinceCode) return;
       emit(state.copyWith(wards: wards, wardsStatus: LoadStatus.success));

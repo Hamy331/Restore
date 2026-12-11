@@ -1,7 +1,7 @@
+import 'package:restore/modules/location/bloc/address_picker/address_picker_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/helpers/vietnamese_text.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
@@ -35,13 +35,9 @@ Future<ListingFilter?> showAreaFilterPanel(
 }) => showFilterPopover<ListingFilter>(
   anchor,
   width: 380,
-  builder: (_) => _AreaPanel(
-    filter: filter,
-    repository:
-        repository ??
-        (AppEnvironment.useMockData
-            ? MockLocationRepository()
-            : ApiLocationRepository()),
+  builder: (_) => BlocProvider(
+    create: (_) => AddressPickerCubit.forAreaFilter(repository: repository),
+    child: _AreaPanel(filter: filter),
   ),
 );
 
@@ -59,15 +55,13 @@ Future<AreaPickResult?> showAreaPicker(
 }) => showFilterPopover<AreaPickResult>(
   anchor,
   width: 380,
-  builder: (_) => _AreaPanel(
-    filter: const ListingFilter().withAreaOption(current),
-    picker: true,
-    allowNationwide: allowNationwide,
-    repository:
-        repository ??
-        (AppEnvironment.useMockData
-            ? MockLocationRepository()
-            : ApiLocationRepository()),
+  builder: (_) => BlocProvider(
+    create: (_) => AddressPickerCubit.forAreaFilter(repository: repository),
+    child: _AreaPanel(
+      filter: const ListingFilter().withAreaOption(current),
+      picker: true,
+      allowNationwide: allowNationwide,
+    ),
   ),
 );
 
@@ -79,13 +73,11 @@ enum _Step { main, provinces, wards }
 class _AreaPanel extends StatefulWidget {
   const _AreaPanel({
     required this.filter,
-    required this.repository,
     this.picker = false,
     this.allowNationwide = true,
   });
 
   final ListingFilter filter;
-  final LocationRepository repository;
 
   /// Chọn khu vực (trả [AreaPickResult]) thay vì đổi bộ lọc của trang
   final bool picker;
@@ -111,7 +103,7 @@ class _AreaPanelState extends State<_AreaPanel> {
           name: widget.filter.areaLabel ?? widget.filter.wardCode!,
           center: null,
         );
-  late final _provinces = widget.repository.getProvinces();
+  late final _provinces = context.read<AddressPickerCubit>().fetchProvinces();
   Future<List<AdministrativeUnitModel>>? _wards;
   String _query = '';
   bool _locating = false;
@@ -123,7 +115,7 @@ class _AreaPanelState extends State<_AreaPanel> {
     _query = '';
     final province = _province;
     if (step == _Step.wards && province != null) {
-      _wards = widget.repository.getWards(province.code);
+      _wards = context.read<AddressPickerCubit>().fetchWards(province.code);
     }
   });
 
@@ -169,7 +161,9 @@ class _AreaPanelState extends State<_AreaPanel> {
     // backend và như khi định vị
     if (center == null && province != null) {
       try {
-        final wards = await widget.repository.getWards(province.code);
+        final wards = await context.read<AddressPickerCubit>().fetchWards(
+          province.code,
+        );
         center = wards.firstOrNull?.center;
       } catch (_) {}
     }

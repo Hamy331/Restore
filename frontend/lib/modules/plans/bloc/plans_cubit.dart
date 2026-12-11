@@ -1,3 +1,4 @@
+import 'package:restore/modules/plans/models/plan_package.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/blocs/safe_emit.dart';
 
@@ -8,15 +9,31 @@ import 'plans_state.dart';
 /// Trang gói Business: danh sách so sánh, kỳ mua và gói đang dùng.
 class PlansCubit extends Cubit<PlansState> with SafeEmit<PlansState> {
   PlansCubit({PlansRepository? repository})
-    : repository = repository ?? PlansRepository(),
+    : _repository = repository ?? PlansRepository(),
       super(const PlansState());
 
-  final PlansRepository repository;
+  final PlansRepository _repository;
+
+  Future<PlanQuote> quote(String packageId, {int periodMonths = 1}) =>
+      _repository.quote(packageId, periodMonths: periodMonths);
+
+  Future<String?> subscribeVnpay(
+    String packageId, {
+    int periodMonths = 1,
+    bool autoRenew = true,
+  }) => _repository.subscribeVnpay(
+    packageId,
+    periodMonths: periodMonths,
+    autoRenew: autoRenew,
+  );
 
   Future<void> load({bool showLoading = true}) async {
     if (showLoading) emit(state.copyWith(status: PlansStatus.loading));
     try {
-      final results = await (repository.packages(), repository.current()).wait;
+      final results = await (
+        _repository.packages(),
+        _repository.current(),
+      ).wait;
       if (isClosed) return;
       final (packages, current) = results;
       PlanSession.apply(current);
@@ -45,7 +62,7 @@ class PlansCubit extends Cubit<PlansState> with SafeEmit<PlansState> {
     int periodMonths = 1,
     bool autoRenew = true,
   }) async {
-    await repository.subscribe(
+    await _repository.subscribe(
       packageId,
       periodMonths: periodMonths,
       autoRenew: autoRenew,
@@ -60,7 +77,7 @@ class PlansCubit extends Cubit<PlansState> with SafeEmit<PlansState> {
     String? packageId,
     int? periodMonths,
   }) async {
-    await repository.setRenewal(
+    await _repository.setRenewal(
       autoRenew: autoRenew,
       packageId: packageId,
       periodMonths: periodMonths,

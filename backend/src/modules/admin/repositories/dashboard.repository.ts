@@ -3,7 +3,7 @@ import { LOG_WITH_ACTOR, type LogWithActor } from './audit.repository.js';
 
 type Overview = {
   pendingListings: number; pendingEdits: number; openReports: number; activeUsers: number; activeListings: number;
-  pendingStores: number; pendingPartners: number; pendingPosters: number;
+  pendingStores: number; pendingPartners: number;
 };
 
 /**
@@ -20,8 +20,7 @@ export async function countOverview(logCount: number) {
         (SELECT count(*) FROM "User" WHERE role = 'USER' AND status = 'ACTIVE')::int AS "activeUsers",
         (SELECT count(*) FROM "Listing" WHERE status = 'AVAILABLE')::int AS "activeListings",
         (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "pendingStores",
-        (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "pendingPartners",
-        (SELECT count(*) FROM "PartnerPoster" WHERE status = 'PENDING')::int AS "pendingPosters"`,
+        (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "pendingPartners"`,
     prisma.$queryRaw<LogWithActor[]>`
       SELECT ${LOG_WITH_ACTOR}
       FROM "AdminAudit" a LEFT JOIN "User" u ON u.id = a."actorId"
@@ -36,7 +35,7 @@ export async function countOverview(logCount: number) {
  */
 export async function countBadges() {
   const [counts] = await prisma.$queryRaw<[{
-    listings: number; reports: number; tickets: number; partnerApplications: number; partnerPosters: number; stores: number;
+    listings: number; reports: number; tickets: number; partnerApplications: number; stores: number;
   }]>`
     SELECT
       ((SELECT count(*) FROM "Listing" WHERE status = 'PENDING')
@@ -46,7 +45,6 @@ export async function countBadges() {
         (SELECT m."isAdmin" FROM "SupportMessage" m WHERE m."ticketId" = t.id ORDER BY m."createdAt" DESC, m.id DESC LIMIT 1),
         true))::int AS "tickets",
       (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "partnerApplications",
-      (SELECT count(*) FROM "PartnerPoster" WHERE status = 'PENDING')::int AS "partnerPosters",
       (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "stores"`;
   return counts;
 }

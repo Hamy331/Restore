@@ -10,7 +10,6 @@ import 'package:restore/services/phone_otp_service.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 
 import '../../../bloc/user_profile/user_profile_cubit.dart';
-import '../../../repositories/phone_verification_repository.dart';
 import '../../../repositories/profile_repository.dart';
 
 /// Mở màn thêm / đổi / xác minh số điện thoại bằng OTP: trang toàn màn hình
@@ -21,13 +20,11 @@ Future<String?> showPhoneVerifyFlow(
   UserProfileCubit cubit,
   String? phone, {
   PhoneOtpService? otp,
-  PhoneVerificationRepository? repository,
 }) {
   final flow = PhoneVerifyFlow(
     cubit: cubit,
     phone: phone,
     otp: otp ?? FirebasePhoneOtpService(),
-    repository: repository ?? PhoneVerificationRepository(),
   );
   if (isDesktopLayout(context)) {
     return showDialog<String>(
@@ -58,12 +55,10 @@ class PhoneVerifyFlow extends StatefulWidget {
     required this.cubit,
     this.phone,
     required this.otp,
-    required this.repository,
   });
   final UserProfileCubit cubit;
   final String? phone;
   final PhoneOtpService otp;
-  final PhoneVerificationRepository repository;
 
   @override
   State<PhoneVerifyFlow> createState() => _PhoneVerifyFlowState();
@@ -204,8 +199,7 @@ class _PhoneVerifyFlowState extends State<PhoneVerifyFlow> {
   }
 
   Future<void> _finish(String idToken) async {
-    final phone = await widget.repository.verify(idToken);
-    widget.cubit.markPhoneVerified(phone);
+    final phone = await widget.cubit.verifyPhone(idToken);
     if (mounted) Navigator.of(context).pop(phone);
   }
 

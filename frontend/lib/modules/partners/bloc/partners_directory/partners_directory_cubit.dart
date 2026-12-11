@@ -6,7 +6,7 @@ import 'package:restore/data/models/partner_model.dart';
 import '../../repositories/partner_directory_repository.dart';
 import 'partners_directory_state.dart';
 
-/// Trang Đối Tác RoundStore: poster Đối tác, các khu Đối tác / sản phẩm nổi bật và
+/// Trang Đối Tác RoundStore: các khu Đối tác / sản phẩm nổi bật và
 /// lưới mọi sản phẩm của các Đối tác
 class PartnersDirectoryCubit extends Cubit<PartnersDirectoryState> {
   PartnersDirectoryCubit({required PartnerDirectoryRepository repository})

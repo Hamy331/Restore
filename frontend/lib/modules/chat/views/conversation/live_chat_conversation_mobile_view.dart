@@ -12,11 +12,9 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
 import 'package:restore/modules/listings/views/product_detail/product_detail_view.dart';
 import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
 import 'package:restore/modules/location/models/address_info.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
 import 'package:restore/modules/location/widgets/address_picker_sheet.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
@@ -90,7 +88,12 @@ class _LiveChatConversationMobileViewState
   Future<void> _openInfo(ChatConversation chat) async {
     final result = await Navigator.push<ChatInfoResult>(
       context,
-      MaterialPageRoute(builder: (_) => ChatInfoView(chat: chat)),
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: _cubit,
+          child: ChatInfoView(chat: chat),
+        ),
+      ),
     );
     if (!mounted) return;
     if (result?.hidden == true) {
@@ -141,7 +144,6 @@ class _LiveChatConversationMobileViewState
     final address = await showAddressPickerSheet(
       context,
       initial: initial,
-      locationRepository: ApiLocationRepository(),
       deviceLocationService: DeviceLocationService(),
     );
     if (!mounted || address == null) return;
@@ -187,7 +189,7 @@ class _LiveChatConversationMobileViewState
     if (_openingOffer) return;
     setState(() => _openingOffer = true);
     try {
-      final detail = await ApiProductDetailRepository().getDetail(product.id);
+      final detail = await _cubit.productDetail(product.id);
       if (!mounted) return;
       if (!detail.isAvailable || !detail.canMakeOffer || detail.isOwner) {
         throw StateError('Offer unavailable');
@@ -223,8 +225,7 @@ class _LiveChatConversationMobileViewState
   Future<bool> _uploadAttachment(ConversationCubit cubit) async {
     setState(() => _uploading = true);
     try {
-      final message = await ApiChatRepository().upload(
-        cubit.conversationId,
+      final message = await cubit.upload(
         _attachmentId!,
         await _attachment!.readAsBytes(),
       );

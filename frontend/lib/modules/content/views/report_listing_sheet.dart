@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/content/bloc/report/report_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
@@ -62,7 +64,7 @@ Future<void> reportListing(BuildContext context, String listingId) async {
   }
 }
 
-class ReportListingSheet extends StatefulWidget {
+class ReportListingSheet extends StatelessWidget {
   const ReportListingSheet({
     required this.listingId,
     this.initialEmail = '',
@@ -81,18 +83,43 @@ class ReportListingSheet extends StatefulWidget {
   final bool dialog;
 
   @override
-  State<ReportListingSheet> createState() => _ReportListingSheetState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ReportCubit(repository: repository),
+    child: _ReportListingSheetBody(
+      listingId: listingId,
+      initialEmail: initialEmail,
+      initialPhone: initialPhone,
+      dialog: dialog,
+    ),
+  );
 }
 
-class _ReportListingSheetState extends State<ReportListingSheet> {
+class _ReportListingSheetBody extends StatefulWidget {
+  const _ReportListingSheetBody({
+    required this.listingId,
+    required this.initialEmail,
+    required this.initialPhone,
+    required this.dialog,
+  });
+  final String listingId;
+  final String initialEmail;
+  final String initialPhone;
+  final bool dialog;
+  @override
+  State<_ReportListingSheetBody> createState() => _ReportListingSheetState();
+}
+
+class _ReportListingSheetState extends State<_ReportListingSheetBody> {
   static const _ink = Color(0xFF242424);
   static const _line = Color(0xFFF3F3F3);
   late final _phone = TextEditingController(text: widget.initialPhone);
   late final _email = TextEditingController(text: widget.initialEmail);
-  late final _repository = widget.repository ?? ReportRepository();
+  late final _cubit = context.read<ReportCubit>();
   ListingReportReason? _reason;
-  List<ListingReportReason> _reasons = [];
-  bool _loadingReasons = true, _reasonsFailed = false, _busy = false;
+  List<ListingReportReason> get _reasons => _cubit.state.reasons;
+  bool get _loadingReasons => _cubit.state.loading;
+  bool get _reasonsFailed => _cubit.state.failed;
+  bool _busy = false;
   String? _error;
 
   AppLocalizations get l => AppLocalizations.of(context)!;
@@ -104,18 +131,12 @@ class _ReportListingSheetState extends State<ReportListingSheet> {
   }
 
   Future<void> _loadReasons() async {
-    setState(() {
-      _loadingReasons = true;
-      _reasonsFailed = false;
-    });
     try {
-      final reasons = await _repository.getReasons();
+      final reasons = await _cubit.loadReasons();
       if (!mounted) return;
       setState(() {
-        _reasons = reasons;
         final selected = reasons.where((item) => item.code == _reason?.code);
         _reason = selected.isEmpty ? null : selected.first;
-        _loadingReasons = false;
         _error = reasons.isEmpty ? l.reportReasonsEmpty : null;
       });
     } catch (error) {
@@ -124,8 +145,6 @@ class _ReportListingSheetState extends State<ReportListingSheet> {
       final data = response?.data;
       final code = data is Map ? data['code'] : null;
       setState(() {
-        _loadingReasons = false;
-        _reasonsFailed = true;
         _error = switch (code) {
           'MIGRATION_REQUIRED' => l.reportServiceUnavailable,
           _ when response?.statusCode == 401 => l.reportLoginRequired,
@@ -173,7 +192,7 @@ class _ReportListingSheetState extends State<ReportListingSheet> {
     if (error != null) return;
     setState(() => _busy = true);
     try {
-      await _repository.submitListing(
+      await _cubit.submitListing(
         listingId: widget.listingId,
         reason: _reason!,
         phone: phone,
@@ -373,6 +392,7 @@ class _ReportListingSheetState extends State<ReportListingSheet> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<ReportCubit>();
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
       canPop: !_busy,

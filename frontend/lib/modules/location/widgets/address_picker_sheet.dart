@@ -45,7 +45,7 @@ Future<AddressInfo?> showAddressPickerSheet(
   final l10n = AppLocalizations.of(context)!;
   final cubit =
       AddressPickerCubit(
-          repository: locationRepository ?? context.read<LocationRepository>(),
+          repository: locationRepository ?? context.read<LocationRepository?>(),
           locationService:
               deviceLocationService ?? context.read<DeviceLocationService>(),
           suggestRepository:

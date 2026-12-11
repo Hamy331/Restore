@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../../lib/prisma.js';
 import { contentTypeOf, getObject } from '../../../services/storage.service.js';
 import type { GeminiProvider } from '../../ai/assistant/services/gemini.provider.js';
 import { AI_MAX_IMAGES, inspectListing, type ListingInspection } from '../../ai/listing-review/listing-inspection.js';
 import { IMAGE_NAME, IMAGE_PREFIX } from '../listing.type.js';
+import * as aiReviewRepository from '../repositories/ai-review.repository.js';
 import { autoApprove } from './moderation.service.js';
 
 /*
@@ -31,7 +31,7 @@ export const verdictOf = (result: ListingInspection | null): AiVerdict =>
 /** Ảnh gửi AI không quá ngần này byte tổng cộng (giới hạn yêu cầu của Gemini là 20 MB sau base64) */
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
-/** Cùng công thức với md5(...) trong SQL bên dưới */
+/** Cùng công thức với md5(...) trong SQL của aiReviewRepository.findPendingReviews */
 const contentHash = ({ title, description, images }: { title: string; description: string; images: string[] }) =>
   createHash('md5').update(`${title}\n${description}\n${images.join(' ')}`).digest('hex');
 
@@ -58,32 +58,13 @@ async function readImages(urls: string[]) {
   return images;
 }
 
-type Pending = { id: string; kind: 'LISTING' | 'REVISION'; title: string; description: string; images: string[]; category: string | null;
-  hash: string; ownerId: string; categoryId: string | null; price: { toString(): string }; flagged: boolean;
-  version: Date };
-
 /**
  * Xem [batch] tin / bản sửa chờ duyệt chưa có kết quả (hoặc đã đổi nội dung), gửi sớm trước; trả về số mục đã xem.
  * Tin AI thấy bình thường thì thử tự duyệt (một lần cho mỗi nội dung, vì lượt sau không xem lại).
  * Lỗi nhà cung cấp (hạn mức, mạng) ném ra để dừng lượt này, lượt sau thử lại.
  */
 export async function reviewPendingListings(provider: GeminiProvider, batch = 5) {
-  const rows = await prisma.$queryRaw<Pending[]>`
-    SELECT id, kind, title, description, images, category, hash, "ownerId", "categoryId", price, flagged, version FROM (
-      SELECT l.id, 'LISTING' AS kind, l.title, l.description, l.images, c.name AS category, l."updatedAt" AS since,
-        md5(l.title || chr(10) || l.description || chr(10) || array_to_string(l.images, ' ')) AS hash, l."aiReview" AS review,
-        l."ownerId", l."categoryId", l.price, l.flagged, l."updatedAt" AS version
-      FROM "Listing" l LEFT JOIN "Category" c ON c.id = l."categoryId"
-      WHERE l.status = 'PENDING'
-      UNION ALL
-      SELECT r."listingId", 'REVISION', r.title, r.description, r.images, c.name, r."submittedAt",
-        md5(r.title || chr(10) || r.description || chr(10) || array_to_string(r.images, ' ')), r."aiReview",
-        l."ownerId", l."categoryId", r.price, r.flagged, r."updatedAt"
-      FROM "ListingRevision" r JOIN "Listing" l ON l.id = r."listingId" LEFT JOIN "Category" c ON c.id = l."categoryId"
-      WHERE r.status = 'PENDING'
-    ) pending
-    WHERE review IS NULL OR review->>'hash' IS DISTINCT FROM hash
-    ORDER BY since LIMIT ${batch}`;
+  const rows = await aiReviewRepository.findPendingReviews(batch);
   for (const row of rows) {
     const images = await readImages(row.images);
     const result = await inspectListing(provider, images,
@@ -94,9 +75,9 @@ export async function reviewPendingListings(provider: GeminiProvider, batch = 5)
     };
     // SQL thô để không đổi updatedAt: admin dùng updatedAt để biết tin có bị sửa từ lúc mở không
     if (row.kind === 'LISTING') {
-      await prisma.$executeRaw`UPDATE "Listing" SET "aiReview" = ${JSON.stringify(review)}::jsonb WHERE id = ${row.id}`;
+      await aiReviewRepository.saveListingReview(row.id, review);
     } else {
-      await prisma.$executeRaw`UPDATE "ListingRevision" SET "aiReview" = ${JSON.stringify(review)}::jsonb WHERE "listingId" = ${row.id}`;
+      await aiReviewRepository.saveRevisionReview(row.id, review);
     }
     // Chỉ tự duyệt khi AI xem được mọi ảnh đã gửi (ảnh không đọc được thì để admin xem)
     if (review.verdict === 'OK' && images.length > 0 && images.length === Math.min(row.images.length, AI_MAX_IMAGES)) {

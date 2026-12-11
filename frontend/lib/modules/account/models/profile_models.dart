@@ -1,6 +1,5 @@
 import '../../../core/network/media_url.dart';
 import 'package:restore/data/models/partner_policy.dart';
-import 'package:restore/data/models/running_poster_model.dart';
 import 'package:equatable/equatable.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
 import 'package:restore/modules/location/models/address_info.dart';
@@ -8,7 +7,7 @@ import '../../professional/models/professional.dart';
 
 /// Phần người bán của hồ sơ công khai (`storefront` trong `GET /users/:id`):
 /// nhãn Professional / Đối tác, chính sách Đối tác, ảnh bìa (chỉ người bán
-/// Professional), poster Đối tác đang chạy và số tin. Không có trang shop riêng.
+/// Professional) và số tin. Không có trang shop riêng.
 class SellerStorefront extends Equatable {
   const SellerStorefront({
     this.tier = 'PERSONAL',
@@ -17,7 +16,6 @@ class SellerStorefront extends Equatable {
     this.partnerPolicy,
     this.partnerSince,
     this.cover,
-    this.posters = const [],
     this.listings = 0,
     this.sold = 0,
   });
@@ -31,8 +29,6 @@ class SellerStorefront extends Equatable {
   /// Ảnh bìa trang cá nhân (null khi không còn Professional)
   final String? cover;
 
-  /// Poster Đối tác đang chạy
-  final List<RunningPosterModel> posters;
   final int listings, sold;
 
   factory SellerStorefront.fromJson(Map<String, dynamic> data) =>
@@ -43,7 +39,6 @@ class SellerStorefront extends Equatable {
         partnerPolicy: PartnerPolicy.fromJson(data['partnerPolicy']),
         partnerSince: DateTime.tryParse('${data['partnerSince'] ?? ''}'),
         cover: resolveMediaUrl(data['coverUrl'] as String?),
-        posters: RunningPosterModel.listFromJson(data['posters']),
         listings: (data['listingCount'] as num?)?.toInt() ?? 0,
         sold: (data['soldCount'] as num?)?.toInt() ?? 0,
       );
@@ -56,7 +51,6 @@ class SellerStorefront extends Equatable {
     partnerPolicy,
     partnerSince,
     cover,
-    posters,
     listings,
     sold,
   ];

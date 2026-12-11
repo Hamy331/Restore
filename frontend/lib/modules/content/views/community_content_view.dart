@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/content/bloc/support/support_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -63,7 +65,7 @@ class HelpTopic {
 
 /// Trung tâm trợ giúp (`/support`): tìm tài liệu hướng dẫn, chủ đề,
 /// và các yêu cầu hỗ trợ đã gửi.
-class CommunityContentView extends StatefulWidget {
+class CommunityContentView extends StatelessWidget {
   const CommunityContentView({
     super.key,
     this.repository,
@@ -80,18 +82,24 @@ class CommunityContentView extends StatefulWidget {
   final bool openRequestForm;
 
   @override
-  State<CommunityContentView> createState() => _CommunityContentViewState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => SupportCubit(repository: repository),
+    child: _CommunityContentViewBody(openRequestForm: openRequestForm),
+  );
 }
 
-class _CommunityContentViewState extends State<CommunityContentView> {
-  late final SupportRepository _repository =
-      widget.repository ?? SupportRepository();
-  late Future<List<SupportTicket>> _tickets = _repository.tickets();
+class _CommunityContentViewBody extends StatefulWidget {
+  const _CommunityContentViewBody({required this.openRequestForm});
+  final bool openRequestForm;
+  @override
+  State<_CommunityContentViewBody> createState() =>
+      _CommunityContentViewState();
+}
+
+class _CommunityContentViewState extends State<_CommunityContentViewBody> {
+  late final _cubit = context.read<SupportCubit>();
+  late Future<List<SupportTicket>> _tickets = _cubit.tickets();
   final _query = TextEditingController();
-  List<HelpArticle>? _results;
-  String _searched = '';
-  bool _searching = false;
-  bool _searchFailed = false;
   bool _allTopics = false;
 
   @override
@@ -111,7 +119,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
   }
 
   void _refresh() {
-    final tickets = _repository.tickets();
+    final tickets = _cubit.tickets();
     setState(() {
       _tickets = tickets;
     });
@@ -120,29 +128,12 @@ class _CommunityContentViewState extends State<CommunityContentView> {
   Future<void> _search([String? text]) async {
     if (text != null) _query.text = text;
     final query = _query.text.trim();
-    if (_searching || query.length < 2) return;
-    setState(() {
-      _searching = true;
-      _searchFailed = false;
-    });
-    try {
-      final results = await _repository.search(query);
-      if (mounted) {
-        setState(() {
-          _results = results;
-          _searched = query;
-        });
-      }
-    } on SupportException {
-      if (mounted) setState(() => _searchFailed = true);
-    } finally {
-      if (mounted) setState(() => _searching = false);
-    }
+    await _cubit.search(query);
   }
 
   Future<void> _newTicket() async {
     final l10n = AppLocalizations.of(context)!;
-    final id = await showSupportTicketForm(context, _repository);
+    final id = await showSupportTicketForm(context, _cubit);
     if (!mounted || id == null) return;
     TSnackBarHelper.showSuccess(context, message: l10n.helpSent);
     _refresh();
@@ -157,6 +148,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<SupportCubit>();
     final l10n = AppLocalizations.of(context)!;
     final desktop = isDesktopLayout(context);
     return Scaffold(
@@ -215,7 +207,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
                     constraints: const BoxConstraints(maxWidth: 640),
                     child: _SearchField(
                       controller: _query,
-                      busy: _searching,
+                      busy: _cubit.state.searching,
                       onSearch: _search,
                       withButton: true,
                     ),
@@ -311,7 +303,11 @@ class _CommunityContentViewState extends State<CommunityContentView> {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
-          _SearchField(controller: _query, busy: _searching, onSearch: _search),
+          _SearchField(
+            controller: _query,
+            busy: _cubit.state.searching,
+            onSearch: _search,
+          ),
           const SizedBox(height: 16),
           ..._resultsSection(context),
           _SectionTitle(l10n.helpTopicsShort),
@@ -353,7 +349,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
 
   List<Widget> _resultsSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (_searching) {
+    if (_cubit.state.searching) {
       return const [
         Padding(
           padding: EdgeInsets.only(bottom: 16),
@@ -361,7 +357,7 @@ class _CommunityContentViewState extends State<CommunityContentView> {
         ),
       ];
     }
-    if (_searchFailed) {
+    if (_cubit.state.failed) {
       return [
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -372,10 +368,10 @@ class _CommunityContentViewState extends State<CommunityContentView> {
         ),
       ];
     }
-    final results = _results;
+    final results = _cubit.state.results;
     if (results == null) return const [];
     return [
-      _SectionTitle(l10n.helpResultsTitle(_searched)),
+      _SectionTitle(l10n.helpResultsTitle(_cubit.state.query)),
       const SizedBox(height: 8),
       if (results.isEmpty)
         Text(

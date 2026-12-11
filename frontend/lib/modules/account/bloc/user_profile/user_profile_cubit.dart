@@ -1,3 +1,4 @@
+import 'package:restore/modules/account/repositories/phone_verification_repository.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,12 +12,23 @@ import 'user_profile_state.dart';
 class UserProfileCubit extends Cubit<UserProfileState> {
   UserProfileCubit(
     this._repository, {
+    PhoneVerificationRepository? phoneVerification,
     ImageUploadService? uploader,
     ProfileData? initial,
-  }) : _uploader = uploader,
+  }) : _phoneVerification = phoneVerification,
+       _uploader = uploader,
        super(UserProfileState(profile: initial, loading: initial == null));
   final ProfileRepository _repository;
   final ImageUploadService? _uploader;
+  final PhoneVerificationRepository? _phoneVerification;
+
+  Future<String> verifyPhone(String token) async {
+    final phone = await (_phoneVerification ?? PhoneVerificationRepository())
+        .verify(token);
+    markPhoneVerified(phone);
+    return phone;
+  }
+
   int _revision = 0;
 
   /// Giữ hồ sơ đang hiển thị khi làm mới để không nháy "Đang tải…".

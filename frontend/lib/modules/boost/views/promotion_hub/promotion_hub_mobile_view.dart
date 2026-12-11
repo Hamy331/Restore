@@ -95,7 +95,7 @@ class PromotionHubMobileView extends StatelessWidget {
     if (categoryId == null) return;
     final PostingQuota quota;
     try {
-      quota = await cubit.repository.postingQuota();
+      quota = await cubit.loadQuota();
     } catch (_) {
       if (context.mounted) _toast(context, l.accUpdateListingError);
       return;

@@ -7,7 +7,6 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import 'package:restore/modules/partners/views/partners_directory/partners_directory_view.dart';
 import 'package:restore/modules/professional/models/professional.dart';
 import 'package:restore/modules/plans/views/plans/plans_view.dart';
@@ -382,11 +381,6 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
           title: l.partnerPerkDirectoryTitle,
           body: l.partnerPerkDirectoryBody,
         ),
-        _Perk(
-          icon: AppIcons.image,
-          title: l.partnerPerkPosterTitle,
-          body: l.partnerPerkPosterBody,
-        ),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.all(12),
@@ -510,11 +504,6 @@ class _PartnerProgramMobileViewState extends State<PartnerProgramMobileView> {
         const SizedBox(height: 20),
         Text(l.professionalStartWith, style: _headingStyle),
         const SizedBox(height: 8),
-        _Shortcut(
-          key: const ValueKey('partner-open-posters'),
-          label: l.partnerStartPoster,
-          onTap: () => context.push(PartnerPostersView.path),
-        ),
         _Shortcut(
           label: l.partnerStartDirectory,
           onTap: () => context.push(PartnersDirectoryView.path),

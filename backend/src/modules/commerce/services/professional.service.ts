@@ -5,26 +5,24 @@ import { businessPaidUntil, partnerStatus } from '../../partners/seller-badges.j
 import {
   PROFESSIONAL_MAX_MONTHS, PROFESSIONAL_TERMS_VERSION, professionalAmount, professionalPeriod, professionalStatus,
 } from '../professional.js';
+import { findProfessionalConfig } from '../repositories/pricing.repository.js';
+import * as professionalRepository from '../repositories/professional.repository.js';
 import { transaction, type Db } from '../repositories/quota.repository.js';
 import { withQuotaTransaction } from './quota.service.js';
 
 /** Cấu hình người bán Professional; chưa có thì 503 (migration chưa chạy) */
 export async function professionalConfig(tx: Db) {
-  const config = await tx.professionalConfig.findUnique({ where: { id: 'default' } });
+  const config = await findProfessionalConfig(tx);
   if (!config) throw new AppError(503, 'PROFESSIONAL_CONFIG_UNAVAILABLE', 'Gói Professional chưa được cấu hình.');
-  return { ...config, monthlyPrice: Number(config.monthlyPrice), posterHomeSlots: Math.min(5, config.posterHomeSlots),
-    posterActiveLimit: Math.min(2, config.posterActiveLimit), posterMonthlyLimit: Math.min(4, config.posterMonthlyLimit) };
+  return { ...config, monthlyPrice: Number(config.monthlyPrice) };
 }
-
-const findState = (tx: Db, userId: string) =>
-  tx.professionalSubscription.findUnique({ where: { userId }, select: { paidUntil: true } });
 
 /**
  * Quyền Professional của người dùng: active khi hạn trả phí còn.
  * Trả { status: NONE | ACTIVE | EXPIRED, active, endsAt, paidUntil }
  */
 export async function professionalOf(tx: Db, userId: string, now: Date) {
-  const state = await findState(tx, userId);
+  const state = await professionalRepository.findSubscription(tx, userId);
   return { ...professionalStatus(state, now), paidUntil: state?.paidUntil ?? null };
 }
 
@@ -44,7 +42,7 @@ function assertMonths(months: number, minMonths: number) {
 async function quote(tx: Db, userId: string, months: number, now: Date) {
   const config = await professionalConfig(tx);
   assertMonths(months, config.minMonths);
-  const state = await findState(tx, userId);
+  const state = await professionalRepository.findSubscription(tx, userId);
   return { config, state, months, amount: professionalAmount(config.monthlyPrice, months), ...professionalPeriod(state, months, now) };
 }
 
@@ -84,11 +82,7 @@ export function getProfessionalQuote(userId: string, months: number) {
  * Trạng thái Đối tác của người dùng (seller-badges.partnerStatus): hồ sơ, hạn Professional và hạn gói Business trả phí.
  */
 export async function partnerStateOf(tx: Db, userId: string, now: Date) {
-  const user = await tx.user.findUnique({ where: { id: userId }, select: {
-    professionalSubscription: { select: { paidUntil: true } },
-    storeSubscription: { select: { endsAt: true, package: { select: { tier: true } } } },
-    partnerApplication: { select: { status: true, approvedAt: true } },
-  } });
+  const user = await professionalRepository.findPartnerState(tx, userId);
   return partnerStatus(user?.partnerApplication, user?.professionalSubscription?.paidUntil, businessPaidUntil(user?.storeSubscription), now);
 }
 
@@ -98,7 +92,7 @@ export async function partnerStateOf(tx: Db, userId: string, now: Date) {
  */
 export async function expireLapsedPartner(tx: Db, userId: string, now: Date) {
   if ((await partnerStateOf(tx, userId, now)).state !== 'EXPIRED') return;
-  await tx.partnerApplication.updateMany({ where: { userId, status: 'APPROVED' }, data: { status: 'EXPIRED' } });
+  await professionalRepository.expireApprovedPartner(tx, userId);
 }
 
 /**
@@ -112,12 +106,9 @@ export async function subscribeProfessional(userId: string, months: number, term
     await expireLapsedPartner(tx, userId, now);
     await spendCredits(tx, { userId, amount, note: `Professional ${months} tháng` });
     const terms = { termsVersion, termsAcceptedAt: now };
-    await tx.professionalSubscription.upsert({
-      where: { userId }, create: { userId, paidUntil: endsAt, ...terms }, update: { paidUntil: endsAt, ...terms },
-    });
-    const order = await tx.professionalOrder.create({
-      data: { userId, months, monthlyPrice: config.monthlyPrice, amount, startsAt, endsAt, status: 'CONFIRMED', decidedAt: now },
-    });
+    await professionalRepository.upsertSubscription(tx, userId, { paidUntil: endsAt, ...terms });
+    const order = await professionalRepository.createOrder(tx,
+      { userId, months, monthlyPrice: config.monthlyPrice, amount, startsAt, endsAt, status: 'CONFIRMED', decidedAt: now });
     return { orderId: order.id, months, amount, startsAt, endsAt };
   });
   await emit('plan.activated', { userId, packageId: 'professional', planName: 'Professional', endsAt: result.endsAt, mode: 'ORDER' });

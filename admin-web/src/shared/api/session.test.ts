@@ -207,6 +207,6 @@ describe('Ảnh chưa công khai', () => {
         headers: { 'Content-Type': 'application/json' },
       }),
     );
-    await expect(session.uploadedImage('posters', 'u_1.png')).rejects.toThrow('Không tải được ảnh.');
+    await expect(session.uploadedImage('covers', 'u_1.png')).rejects.toThrow('Không tải được ảnh.');
   });
 });

@@ -1,3 +1,5 @@
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_state.dart';
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +8,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../repositories/auth_repository.dart';
 import '../../widgets/auth_screen.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_text_field.dart';
@@ -14,21 +15,31 @@ import '../../utils/auth_validators.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 
-class ResetPasswordMobileView extends StatefulWidget {
+class ResetPasswordMobileView extends StatelessWidget {
   const ResetPasswordMobileView({required this.resetToken, super.key});
   final String resetToken;
 
   @override
-  State<ResetPasswordMobileView> createState() =>
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => PasswordRecoveryCubit(),
+    child: _ResetPasswordMobileViewBody(resetToken: resetToken),
+  );
+}
+
+class _ResetPasswordMobileViewBody extends StatefulWidget {
+  const _ResetPasswordMobileViewBody({required this.resetToken});
+  final String resetToken;
+  @override
+  State<_ResetPasswordMobileViewBody> createState() =>
       _ResetPasswordMobileViewState();
 }
 
-class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
+class _ResetPasswordMobileViewState
+    extends State<_ResetPasswordMobileViewBody> {
   final _formKey = GlobalKey<FormState>();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
-  final _authRepository = AuthRepository();
-  bool _isLoading = false;
+
   String? _error;
 
   @override
@@ -40,6 +51,9 @@ class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading =
+        context.watch<PasswordRecoveryCubit>().state ==
+        PasswordRecoveryState.submitting;
     final l10n = AppLocalizations.of(context)!;
     return AuthScreen(
       title: l10n.authNewPassword,
@@ -107,11 +121,11 @@ class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
             ],
             const SizedBox(height: 26),
             AppButton(
-              label: _isLoading
+              label: isLoading
                   ? l10n.authProcessing
                   : l10n.authResetPasswordTitle,
-              isLoading: _isLoading,
-              onPressed: _isLoading ? null : _submit,
+              isLoading: isLoading,
+              onPressed: isLoading ? null : _submit,
             ),
           ],
         ),
@@ -123,20 +137,21 @@ class _ResetPasswordMobileViewState extends State<ResetPasswordMobileView> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
-      _isLoading = true;
       _error = null;
     });
 
     try {
-      await _authRepository.resetPassword(widget.resetToken, _password.text);
+      await context.read<PasswordRecoveryCubit>().reset(
+        widget.resetToken,
+        _password.text,
+      );
       if (mounted) {
         context.read<AuthBloc>().add(LoggedOut());
         context.go('/password-reset-success');
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = authErrorOf(AppLocalizations.of(context)!, e));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 }

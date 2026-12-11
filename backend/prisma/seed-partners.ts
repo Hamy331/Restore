@@ -12,7 +12,7 @@ import { negotiableOf, PARTNERS, PRO_SELLERS, type SeedListing } from './seed/pa
 
 /**
  * Đối tác RoundStore và người bán Professional để test mục Đối Tác RoundStore:
- * 20 Đối tác (Professional còn hạn, hồ sơ đã duyệt kèm chính sách bảo hành / đổi trả, ảnh bìa, 3-4 tin, vài poster)
+ * 20 Đối tác (Professional còn hạn, hồ sơ đã duyệt kèm chính sách bảo hành / đổi trả, ảnh bìa, 3-4 tin; vài Đối tác có banner trang chủ do admin đăng)
  * và 5 người bán Professional (gói BASIC, 1-2 tin). Mật khẩu chung Password@123.
  *
  *   npm run db:seed:partners                 # thêm / cập nhật
@@ -31,8 +31,9 @@ const proUserId = (key: string) => seedUuid(`pro-seller-${key}`);
 /** [ownerName] là tên seed của chủ tin (VD shop-samsung), không phải UUID */
 const listingIdOf = (ownerName: string, index: number) => seedUuid(`${ownerName}-listing-${index + 1}`);
 const userIds = [...PARTNERS.map((partner) => partnerUserId(partner.key)), ...PRO_SELLERS.map((seller) => proUserId(seller.key))];
-/** Poster seed: 14 ngày; mỗi lượt chỉ [homeSlots] poster chạy cùng lúc, số còn lại xếp lịch ngay sau */
-const POSTER_DAYS = 14;
+/** Banner trang chủ seed của Đối tác (admin đăng): chạy từ 2 ngày trước, trong 14 ngày */
+const BANNER_DAYS = 14;
+const bannerIdOf = (key: string) => seedUuid(`shop-${key}-banner`);
 
 /** "Phường, Tỉnh" của mã phường */
 function areaOf(ward: string) {
@@ -43,7 +44,8 @@ function areaOf(ward: string) {
 const taxCodeOf = (index: number) => `03${String(1000_0000 + index * 137).slice(-8)}`;
 
 async function removeAll() {
-  // Hồ sơ Đối tác, poster, gói, ListingFavorite xóa theo cascade của User / Listing
+  // Hồ sơ Đối tác, gói, ListingFavorite xóa theo cascade của User / Listing; banner trang chủ xóa riêng
+  await prisma.homeBanner.deleteMany({ where: { id: { in: PARTNERS.map((partner) => bannerIdOf(partner.key)) } } });
   const listings = await prisma.listing.deleteMany({ where: { ownerId: { in: userIds } } });
   const users = await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   console.log('Đã xóa Đối tác và người bán Professional:', { users: users.count, listings: listings.count });
@@ -96,8 +98,7 @@ async function seedAll() {
     return prisma.professionalSubscription.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   };
 
-  const homeSlots = Math.min(config.posterHomeSlots, 5);
-  let posterIndex = 0;
+  let bannerCount = 0;
   for (const [index, partner] of PARTNERS.entries()) {
     const id = partnerUserId(partner.key);
     const user = {
@@ -119,20 +120,17 @@ async function seedAll() {
     await prisma.partnerApplication.upsert({ where: { userId: id }, create: { userId: id, ...application }, update: application });
     await upsertListings(`shop-${partner.key}`, partner.ward, partner.listings, now, pro.displayDays);
 
-    const posterId = seedUuid(`shop-${partner.key}-banner`);
-    if (partner.poster && homeSlots > 0) {
-      // [homeSlots] poster đầu chạy từ 2 ngày trước; các poster sau xếp lịch nối tiếp (chờ tới lượt)
-      const round = Math.floor(posterIndex / homeSlots);
-      posterIndex += 1;
-      const startsAt = new Date(now - 2 * DAY + round * POSTER_DAYS * DAY);
-      const poster = {
-        userId: id, title: partner.poster.title, imageUrl: partner.poster.image, status: 'APPROVED' as const,
-        startsAt, endsAt: new Date(startsAt.getTime() + POSTER_DAYS * DAY), days: POSTER_DAYS, priceCredits: 0,
-        listingId: listingIdOf(`shop-${partner.key}`, 0), reviewedAt: new Date(now - 3 * DAY),
+    const bannerId = bannerIdOf(partner.key);
+    if (partner.banner) {
+      const startsAt = new Date(now - 2 * DAY);
+      const banner = {
+        title: partner.banner.title, imageUrl: partner.banner.image, route: `/listings/${listingIdOf(`shop-${partner.key}`, 0)}`,
+        sortOrder: 100 + bannerCount, active: true, startsAt, endsAt: new Date(startsAt.getTime() + BANNER_DAYS * DAY),
       };
-      await prisma.partnerPoster.upsert({ where: { id: posterId }, create: { id: posterId, ...poster }, update: poster });
+      bannerCount += 1;
+      await prisma.homeBanner.upsert({ where: { id: bannerId }, create: { id: bannerId, ...banner }, update: banner });
     } else {
-      await prisma.partnerPoster.deleteMany({ where: { id: posterId } });
+      await prisma.homeBanner.deleteMany({ where: { id: bannerId } });
     }
   }
 
@@ -161,7 +159,7 @@ async function seedAll() {
 
   console.log('Seed Đối tác xong:', {
     partners: PARTNERS.length, partnerListings: PARTNERS.reduce((sum, partner) => sum + partner.listings.length, 0),
-    posters: posterIndex, proSellers: PRO_SELLERS.length,
+    banners: bannerCount, proSellers: PRO_SELLERS.length,
     proListings: PRO_SELLERS.reduce((sum, seller) => sum + seller.listings.length, 0), follows: follows.length,
   });
   console.log(`Đăng nhập Đối tác: ${PARTNERS[0].key}@partner.restore.vn / ${DEMO_PASSWORD}`);

@@ -34,14 +34,11 @@ export type DomainEvents = {
   'plan.renewFailed': PlanRef & { reason: 'NOT_ENOUGH_CREDITS' | 'UNAVAILABLE'; required: number; missing: number };
   /** Job: gói cửa hàng đã hết hạn, tài khoản về gói Cá nhân (2.9) */
   'plan.expired': PlanRef;
-  /** Admin duyệt / từ chối poster của Đối tác (2.10); refunded = số xu đã hoàn khi từ chối */
-  'poster.reviewed': { ownerId: string; posterId: string; title: string; imageUrl: string | null; approved: boolean;
-    reason: string | null; note: string | null; refunded: number };
   /** Admin duyệt / từ chối hồ sơ Đối tác; note = lý do từ chối */
   'partner.reviewed': {
     userId: string; applicationId: string; approved: boolean; note: string | null;
-    /** Thu hồi tư cách Đối tác đã duyệt; [refunded] là xu hoàn từ poster chưa chạy */
-    revoked?: boolean; refunded?: number;
+    /** Thu hồi tư cách Đối tác đã duyệt */
+    revoked?: boolean;
   };
   /** Tin mới khớp các thông báo "Báo khi có hàng" và đang hiển thị (3.1); mỗi người nhận một dòng (điểm cao nhất) */
   'wantedAlert.matched': ListingRef & { matches: { userId: string; alertId: string; keywords: string }[] };

@@ -3500,12 +3500,6 @@ abstract class AppLocalizations {
   /// **'Post'**
   String get quickActionPost;
 
-  /// No description provided for @quickActionPoster.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster'**
-  String get quickActionPoster;
-
   /// No description provided for @quickActionBoost.
   ///
   /// In en, this message translates to:
@@ -5185,444 +5179,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load insights'**
   String get insLoadError;
 
-  /// No description provided for @spTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Partner posters'**
-  String get spTitle;
-
-  /// No description provided for @spCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Book a poster'**
-  String get spCreate;
-
-  /// No description provided for @spLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load posters'**
-  String get spLoadError;
-
-  /// No description provided for @spPartnerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters are for RoundStore Partners'**
-  String get spPartnerTitle;
-
-  /// No description provided for @spPartnerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Become a RoundStore Partner to book posters on the home banner. Approved posters run until their end date.'**
-  String get spPartnerBody;
-
-  /// No description provided for @spSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters at once'**
-  String get spSlots;
-
-  /// No description provided for @spMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Booked this month'**
-  String get spMonthly;
-
-  /// No description provided for @spCooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'You can\'t book posters until {date} because posters were rejected several times.'**
-  String spCooldown(String date);
-
-  /// No description provided for @spRules.
-  ///
-  /// In en, this message translates to:
-  /// **'1200×600 image (2:1). The home page has {slots} poster slots, first come first served. Credits are held when you submit and charged on approval; rejected or cancelled before start is fully refunded.'**
-  String spRules(int slots);
-
-  /// No description provided for @spMonthlyFull.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve booked all {limit} posters for this month.'**
-  String spMonthlyFull(int limit);
-
-  /// No description provided for @spFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get spFilterAll;
-
-  /// No description provided for @spFilterRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Running'**
-  String get spFilterRunning;
-
-  /// No description provided for @spFilterPending.
-  ///
-  /// In en, this message translates to:
-  /// **'In review'**
-  String get spFilterPending;
-
-  /// No description provided for @spFilterScheduled.
-  ///
-  /// In en, this message translates to:
-  /// **'Scheduled'**
-  String get spFilterScheduled;
-
-  /// No description provided for @spFilterRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get spFilterRejected;
-
-  /// No description provided for @spFilterEnded.
-  ///
-  /// In en, this message translates to:
-  /// **'Ended'**
-  String get spFilterEnded;
-
-  /// No description provided for @spStateStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Stopped'**
-  String get spStateStopped;
-
-  /// No description provided for @spEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No posters yet'**
-  String get spEmpty;
-
-  /// No description provided for @spEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Book your first poster to promote your deals on the home page.'**
-  String get spEmptyBody;
-
-  /// No description provided for @spEmptyFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'No posters here.'**
-  String get spEmptyFilter;
-
-  /// No description provided for @spDates.
-  ///
-  /// In en, this message translates to:
-  /// **'{start} – {end} · {days} days · {price} credits'**
-  String spDates(String start, String end, int days, int price);
-
-  /// No description provided for @spOpensListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens listing: {title}'**
-  String spOpensListing(String title);
-
-  /// No description provided for @spRejectedReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected: {reason}'**
-  String spRejectedReason(String reason);
-
-  /// No description provided for @spReasonWrongSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong image size'**
-  String get spReasonWrongSize;
-
-  /// No description provided for @spReasonMisleadingPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Misleading price or offer'**
-  String get spReasonMisleadingPrice;
-
-  /// No description provided for @spReasonBrandMisuse.
-  ///
-  /// In en, this message translates to:
-  /// **'Uses a logo or brand the Partner doesn\'t own'**
-  String get spReasonBrandMisuse;
-
-  /// No description provided for @spReasonProhibited.
-  ///
-  /// In en, this message translates to:
-  /// **'Prohibited content'**
-  String get spReasonProhibited;
-
-  /// No description provided for @spReasonTooMuchText.
-  ///
-  /// In en, this message translates to:
-  /// **'Too much text on the image'**
-  String get spReasonTooMuchText;
-
-  /// No description provided for @spReasonOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other reason'**
-  String get spReasonOther;
-
-  /// No description provided for @spEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get spEdit;
-
-  /// No description provided for @spStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get spStop;
-
-  /// No description provided for @spCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel and refund'**
-  String get spCancel;
-
-  /// No description provided for @spStopTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop this poster?'**
-  String get spStopTitle;
-
-  /// No description provided for @spStopBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The poster stops right away, can\'t be restarted and isn\'t refunded.'**
-  String get spStopBody;
-
-  /// No description provided for @spCancelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel this poster?'**
-  String get spCancelTitle;
-
-  /// No description provided for @spCancelBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The poster hasn\'t started, so you get all {price} credits back and the slot is released.'**
-  String spCancelBody(int price);
-
-  /// No description provided for @spConfirmStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop poster'**
-  String get spConfirmStop;
-
-  /// No description provided for @spConfirmCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel poster'**
-  String get spConfirmCancel;
-
-  /// No description provided for @spKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep'**
-  String get spKeep;
-
-  /// No description provided for @spStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster stopped'**
-  String get spStopped;
-
-  /// No description provided for @spNewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Book a poster'**
-  String get spNewTitle;
-
-  /// No description provided for @spEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit pending poster'**
-  String get spEditTitle;
-
-  /// No description provided for @spImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster image'**
-  String get spImage;
-
-  /// No description provided for @spPickImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a 1200×600 image'**
-  String get spPickImage;
-
-  /// No description provided for @spChangeImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Change image'**
-  String get spChangeImage;
-
-  /// No description provided for @spImageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick any image, then drag and zoom it into the 2:1 frame. Put the text in the image itself.'**
-  String get spImageHint;
-
-  /// No description provided for @spImageRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a poster image.'**
-  String get spImageRequired;
-
-  /// No description provided for @spName.
-  ///
-  /// In en, this message translates to:
-  /// **'Campaign name'**
-  String get spName;
-
-  /// No description provided for @spNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Phone week up to 20% off'**
-  String get spNameHint;
-
-  /// No description provided for @spNameHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Not drawn on the image; used by screen readers and to keep track.'**
-  String get spNameHelper;
-
-  /// No description provided for @spNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a campaign name.'**
-  String get spNameRequired;
-
-  /// No description provided for @spOpens.
-  ///
-  /// In en, this message translates to:
-  /// **'When people tap the poster'**
-  String get spOpens;
-
-  /// No description provided for @spOpenListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Open a listing'**
-  String get spOpenListing;
-
-  /// No description provided for @spChooseListing.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose listing'**
-  String get spChooseListing;
-
-  /// No description provided for @spNoListings.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no listings for sale.'**
-  String get spNoListings;
-
-  /// No description provided for @spListingRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a listing.'**
-  String get spListingRequired;
-
-  /// No description provided for @spStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start date'**
-  String get spStart;
-
-  /// No description provided for @spStartNow.
-  ///
-  /// In en, this message translates to:
-  /// **'As soon as approved'**
-  String get spStartNow;
-
-  /// No description provided for @spStartOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a date'**
-  String get spStartOn;
-
-  /// No description provided for @spEndsOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Ends around {date}'**
-  String spEndsOn(String date);
-
-  /// No description provided for @spSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster submitted and credits held; an admin will review it within about 24 hours.'**
-  String get spSubmitted;
-
-  /// No description provided for @spErrSlotFull.
-  ///
-  /// In en, this message translates to:
-  /// **'The home banner is full for these dates. Pick another date.'**
-  String get spErrSlotFull;
-
-  /// No description provided for @spErrMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve booked the maximum posters for this month.'**
-  String get spErrMonthly;
-
-  /// No description provided for @spErrCooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster booking is temporarily locked for you.'**
-  String get spErrCooldown;
-
-  /// No description provided for @spErrPartner.
-  ///
-  /// In en, this message translates to:
-  /// **'Only active RoundStore Partners can book posters.'**
-  String get spErrPartner;
-
-  /// No description provided for @spErrListing.
-  ///
-  /// In en, this message translates to:
-  /// **'This listing is no longer for sale, pick another one.'**
-  String get spErrListing;
-
-  /// No description provided for @spErrStartLate.
-  ///
-  /// In en, this message translates to:
-  /// **'The start date can be at most 14 days ahead.'**
-  String get spErrStartLate;
-
-  /// No description provided for @spErrImage.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t upload the image. Try another one.'**
-  String get spErrImage;
-
-  /// No description provided for @spErrNotEditable.
-  ///
-  /// In en, this message translates to:
-  /// **'This poster can no longer be edited or cancelled.'**
-  String get spErrNotEditable;
-
-  /// No description provided for @spErrGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong. Please try again.'**
-  String get spErrGeneric;
-
-  /// No description provided for @spSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Package and schedule'**
-  String get spSchedule;
-
-  /// No description provided for @spCropTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust poster'**
-  String get spCropTitle;
-
-  /// No description provided for @spAdjust.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust again'**
-  String get spAdjust;
-
   /// No description provided for @cropDone.
   ///
   /// In en, this message translates to:
@@ -6445,30 +6001,6 @@ abstract class AppLocalizations {
   /// **'The {plan} plan is no longer sold, so it wasn\'t renewed. Your account moved to the Free plan.'**
   String notifPlanRenewUnavailableBody(String plan);
 
-  /// No description provided for @notifPosterApprovedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster approved'**
-  String get notifPosterApprovedTitle;
-
-  /// No description provided for @notifPosterApprovedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster \"{title}\" was approved and will appear on the home page as scheduled.'**
-  String notifPosterApprovedBody(String title);
-
-  /// No description provided for @notifPosterRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster rejected'**
-  String get notifPosterRejectedTitle;
-
-  /// No description provided for @notifPosterRejectedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster \"{title}\" was not approved.'**
-  String notifPosterRejectedBody(String title);
-
   /// No description provided for @notifPartnerApprovedTitle.
   ///
   /// In en, this message translates to:
@@ -6478,7 +6010,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifPartnerApprovedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your listings now show your partner badge and policy. You can book sponsored posters.'**
+  /// **'Your listings now show your partner badge and policy.'**
   String get notifPartnerApprovedBody;
 
   /// No description provided for @notifPartnerRejectedTitle.
@@ -8430,12 +7962,6 @@ abstract class AppLocalizations {
   /// **'{date}: {views, plural, =1{1 open} other{{views} opens}}'**
   String insOpenDay(String date, int views);
 
-  /// No description provided for @spDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster booking is paused. Approved posters keep running until they end.'**
-  String get spDisabled;
-
   /// No description provided for @aiComposeButton.
   ///
   /// In en, this message translates to:
@@ -8778,114 +8304,6 @@ abstract class AppLocalizations {
   /// **'Partner'**
   String get sellerPartnerBadge;
 
-  /// No description provided for @spProfessionalUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters must end before Professional expires ({date}).'**
-  String spProfessionalUntil(String date);
-
-  /// No description provided for @spOpensProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens your profile'**
-  String get spOpensProfile;
-
-  /// No description provided for @spRefunded.
-  ///
-  /// In en, this message translates to:
-  /// **'Poster cancelled, {price} credits refunded'**
-  String spRefunded(int price);
-
-  /// No description provided for @spOpenProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Open my profile'**
-  String get spOpenProfile;
-
-  /// No description provided for @spPackage.
-  ///
-  /// In en, this message translates to:
-  /// **'Package'**
-  String get spPackage;
-
-  /// No description provided for @spPackagePrice.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days · {price} credits'**
-  String spPackagePrice(int days, int price);
-
-  /// No description provided for @spScheduleLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'{start} – {end} · {days} days. The schedule and package are reserved and can\'t change; cancel (refunded) and book again to change them.'**
-  String spScheduleLocked(String start, String end, int days);
-
-  /// No description provided for @spSlotFree.
-  ///
-  /// In en, this message translates to:
-  /// **'There\'s a home banner slot for these dates.'**
-  String get spSlotFree;
-
-  /// No description provided for @spSlotFullNext.
-  ///
-  /// In en, this message translates to:
-  /// **'The home banner is full for these dates. Earliest free start: {date}.'**
-  String spSlotFullNext(String date);
-
-  /// No description provided for @spPickNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this date'**
-  String get spPickNext;
-
-  /// No description provided for @spEditPendingNote.
-  ///
-  /// In en, this message translates to:
-  /// **'This poster is pending: you can change the image, name and link. The schedule and package stay the same.'**
-  String get spEditPendingNote;
-
-  /// No description provided for @spSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save changes'**
-  String get spSave;
-
-  /// No description provided for @spSubmitPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit · {price} credits'**
-  String spSubmitPaid(int price);
-
-  /// No description provided for @spErrActive.
-  ///
-  /// In en, this message translates to:
-  /// **'You already have the maximum posters at once. Pick other dates or cancel one.'**
-  String get spErrActive;
-
-  /// No description provided for @spErrAfterProfessional.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters must end before Professional expires ({date}). Renew Professional or pick a shorter package.'**
-  String spErrAfterProfessional(String date);
-
-  /// No description provided for @spErrAfterProfessionalShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Posters must end before Professional expires.'**
-  String get spErrAfterProfessionalShort;
-
-  /// No description provided for @spErrCredits.
-  ///
-  /// In en, this message translates to:
-  /// **'Not enough credits for this poster. Please top up.'**
-  String get spErrCredits;
-
-  /// No description provided for @sponsoredLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Sponsored'**
-  String get sponsoredLabel;
-
   /// No description provided for @partnerProgramTitle.
   ///
   /// In en, this message translates to:
@@ -8943,7 +8361,7 @@ abstract class AppLocalizations {
   /// No description provided for @partnerSuspendedBody.
   ///
   /// In en, this message translates to:
-  /// **'Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before {date} to restore them; after that you will need to apply again.'**
+  /// **'Professional or your Business plan expired, so your Partner badge and policy are hidden. Renew before {date} to restore them; after that you will need to apply again.'**
   String partnerSuspendedBody(Object date);
 
   /// No description provided for @partnerRejectedBody.
@@ -9555,7 +8973,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifPartnerRevokedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your partner badge was removed and your posters stopped; posters that had not run were refunded. You can apply again.'**
+  /// **'Your partner badge was removed. You can apply again.'**
   String get notifPartnerRevokedBody;
 
   /// No description provided for @cropHintSimple.
@@ -11082,18 +10500,6 @@ abstract class AppLocalizations {
   /// **'Buyers can find and follow you in the Partner directory.'**
   String get partnerPerkDirectoryBody;
 
-  /// No description provided for @partnerPerkPosterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Home page posters'**
-  String get partnerPerkPosterTitle;
-
-  /// No description provided for @partnerPerkPosterBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Rent a home page banner poster for 3, 7 or 14 days, paid with points.'**
-  String get partnerPerkPosterBody;
-
   /// No description provided for @partnerFreeReview.
   ///
   /// In en, this message translates to:
@@ -11189,12 +10595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit and resubmit'**
   String get partnerResubmit;
-
-  /// No description provided for @partnerStartPoster.
-  ///
-  /// In en, this message translates to:
-  /// **'Rent a home page poster'**
-  String get partnerStartPoster;
 
   /// No description provided for @partnerStartDirectory.
   ///

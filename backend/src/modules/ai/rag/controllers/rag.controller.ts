@@ -4,8 +4,7 @@ import type { AuthRequest } from '../../../../middlewares/auth.middleware.js';
 import { parse } from '../../../../common/validation/schemas.js';
 import { ok } from '../../../../common/http/response.js';
 import { configuredProvider } from '../../assistant/services/gemini.provider.js';
-import { indexDocument } from '../services/rag.service.js';
-import { indexStatus } from '../repositories/rag.repository.js';
+import { indexDocument, indexStatus } from '../services/rag.service.js';
 import { cleanupVectors } from '../services/cleanup.service.js';
 import { withAiContext } from '../../usage/ai-context.js';
 

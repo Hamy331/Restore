@@ -33,8 +33,6 @@ export const NOTIFICATION_TYPES = {
   STORE_PLAN_EXPIRING: 'wallet',
   STORE_PLAN_EXPIRED: 'wallet',
   STORE_PLAN_RENEW_FAILED: 'wallet',
-  POSTER_APPROVED: 'wallet',
-  POSTER_REJECTED: 'wallet',
   PARTNER_APPROVED: 'wallet',
   PARTNER_REJECTED: 'wallet',
   WANTED_ALERT_MATCH: 'activity',

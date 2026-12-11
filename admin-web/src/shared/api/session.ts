@@ -8,7 +8,7 @@ export function feedVideoUrl(path: string) {
 /** Ảnh khu riêng tải qua phiên: URL CDN có chữ ký (lưu trên Cloudinary) hoặc byte ảnh (lưu trên đĩa) */
 type MediaImage = { url: string } | { blob: Blob };
 /** Khu ảnh tải lên qua /media/images mà trang quản trị xem được */
-export type UploadArea = 'posters' | 'covers' | 'verifications' | 'support';
+export type UploadArea = 'covers' | 'verifications' | 'support';
 
 /** Địa chỉ đặt vào <img> cho [image]; gọi release() khi bỏ ảnh để giải phóng blob */
 export function mediaSrc(image: MediaImage): { src: string; release: () => void } {
@@ -166,7 +166,7 @@ export class Session {
   async feedImage(filename: string): Promise<MediaImage> {
     return this.mediaImage('/media/feeds/', filename);
   }
-  /** Ảnh tải lên qua /media/images: poster, ảnh bìa, giấy phép kinh doanh của hồ sơ Đối tác (khu riêng, cần quyền duyệt) */
+  /** Ảnh tải lên qua /media/images: ảnh bìa, giấy phép kinh doanh của hồ sơ Đối tác (khu riêng, cần quyền duyệt) */
   async uploadedImage(area: UploadArea, filename: string): Promise<MediaImage> {
     return this.mediaImage(`/media/${area}/`, filename);
   }

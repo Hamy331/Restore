@@ -6,7 +6,6 @@ import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/content/views/report_user_sheet.dart';
 import 'package:restore/modules/feeds/bloc/feeds/feeds_cubit.dart';
 import 'package:restore/modules/feeds/widgets/feed_post_list.dart';
@@ -18,13 +17,12 @@ import '../../bloc/public_profile/public_profile_state.dart';
 import '../../models/profile_models.dart';
 import '../../widgets/profile_posts.dart';
 import '../reviews/seller_reviews_view.dart';
-import 'partner_poster_strip.dart';
 import 'seller_listings.dart';
 import 'seller_profile_summary.dart';
 
-/// Trang hồ sơ của người khác: đầu trang (bìa + thẻ hồ sơ), poster của Đối
-/// tác rồi hai tab Tin đăng / Bài viết ghim khi cuộn. Đánh giá, giới thiệu,
-/// liên hệ nằm ở trang riêng ([SellerReviewsView]).
+/// Trang hồ sơ của người khác: đầu trang (bìa + thẻ hồ sơ) rồi hai tab Tin
+/// đăng / Bài viết ghim khi cuộn. Đánh giá, giới thiệu, liên hệ nằm ở trang
+/// riêng ([SellerReviewsView]).
 class PublicProfileMobileView extends StatefulWidget {
   const PublicProfileMobileView({super.key});
   @override
@@ -49,7 +47,9 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     if (_chatBusy) return;
     setState(() => _chatBusy = true);
     try {
-      final id = await ApiChatRepository().startConversation(profile.id);
+      final id = await context.read<PublicProfileCubit>().startConversation(
+        profile.id,
+      );
       if (mounted) await context.push('/messages/$id');
     } catch (_) {
       if (mounted) _notice(AppLocalizations.of(context)!.productActionFailed);
@@ -156,24 +156,7 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
         constraints: BoxConstraints(maxWidth: wide ? 1200 : 720),
         child: NestedScrollView(
           headerSliverBuilder: (_, _) => [
-            SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  summary,
-                  if (s.posters.isNotEmpty)
-                    // Desktop: poster rộng tối đa 560px để không chiếm cả màn
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: wide ? 560 : double.infinity,
-                        ),
-                        child: PartnerPosterStrip(posters: s.posters),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            SliverToBoxAdapter(child: summary),
             SliverPersistentHeader(
               pinned: true,
               delegate: _TabsHeader(

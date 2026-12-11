@@ -1,8 +1,9 @@
+import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/content/repositories/report_repository.dart';
 import 'package:restore/shared/utils/app_image_provider.dart';
 import '../../models/chat_models.dart';
 import '../../repositories/chat_repository.dart';
@@ -20,11 +21,11 @@ class ChatInfoView extends StatefulWidget {
 }
 
 class _ChatInfoViewState extends State<ChatInfoView> {
-  final api = ApiChatRepository();
+  late final cubit = context.read<ConversationCubit>();
   late final String id = widget.chat.id;
   late bool blocked = widget.chat.blockedByMe;
-  late Future<List<DiscussedProduct>> products = api.discussed(id);
-  late Future<List<ChatMessage>> media = api.getMessages(id, mediaOnly: true);
+  late Future<List<DiscussedProduct>> products = cubit.discussed();
+  late Future<List<ChatMessage>> media = cubit.media();
   bool busy = false;
 
   AppLocalizations get _l => AppLocalizations.of(context)!;
@@ -62,8 +63,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
     if (!mounted || confirmed != true || busy) return;
     setState(() => busy = true);
     try {
-      await api.preferences(
-        id,
+      await cubit.preferences(
         hidden: hide ? true : null,
         blocked: hide ? null : !blocked,
       );
@@ -90,11 +90,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
     if (!mounted || detail == null) return;
     setState(() => busy = true);
     try {
-      await ReportRepository().submitChatUser(
-        userId: widget.chat.otherUser.id,
-        conversationId: id,
-        details: detail,
-      );
+      await cubit.reportUser(widget.chat.otherUser.id, detail);
       if (mounted) _notice(_l.chatReportSent);
     } catch (_) {
       if (mounted) {
@@ -168,7 +164,12 @@ class _ChatInfoViewState extends State<ChatInfoView> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push<void>(
               context,
-              MaterialPageRoute(builder: (_) => _Gallery(id: id)),
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: cubit,
+                  child: _Gallery(id: id),
+                ),
+              ),
             ),
           ),
           FutureBuilder<List<ChatMessage>>(
@@ -176,9 +177,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
             builder: (_, snap) {
               if (snap.hasError) {
                 return TextButton(
-                  onPressed: () => setState(
-                    () => media = api.getMessages(id, mediaOnly: true),
-                  ),
+                  onPressed: () => setState(() => media = cubit.media()),
                   child: Text(l.chatReloadMedia),
                 );
               }
@@ -219,7 +218,7 @@ class _ChatInfoViewState extends State<ChatInfoView> {
                   if (snap.hasError)
                     TextButton(
                       onPressed: () =>
-                          setState(() => products = api.discussed(id)),
+                          setState(() => products = cubit.discussed()),
                       child: Text(l.chatReloadListings),
                     ),
                   if (snap.connectionState == ConnectionState.waiting)
@@ -313,10 +312,8 @@ class _GalleryState extends State<_Gallery> {
       failed = false;
     });
     try {
-      final page = await ApiChatRepository().getMessages(
-        widget.id,
+      final page = await context.read<ConversationCubit>().media(
         before: items.lastOrNull?.sequence,
-        mediaOnly: true,
       );
       if (mounted) {
         setState(() {

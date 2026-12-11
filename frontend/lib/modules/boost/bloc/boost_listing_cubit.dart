@@ -12,11 +12,17 @@ export 'boost_listing_state.dart';
 /// bằng xu. Mỗi lần chỉ chạy một yêu cầu (bấm liên tục thì bỏ qua).
 class BoostListingCubit extends Cubit<BoostListingState>
     with SafeEmit<BoostListingState> {
-  BoostListingCubit({
-    required this.listingId,
-    required PromotionRepository repository,
-  }) : _repository = repository,
-       super(const BoostListingState());
+  BoostListingCubit({required this.listingId, PromotionRepository? repository})
+    : _repository = repository ?? PromotionRepository(),
+      super(const BoostListingState());
+
+  Future<ListingPlacement?> loadPlacement() async {
+    try {
+      return await _repository.placement(listingId);
+    } catch (_) {
+      return null;
+    }
+  }
 
   final String listingId;
   final PromotionRepository _repository;

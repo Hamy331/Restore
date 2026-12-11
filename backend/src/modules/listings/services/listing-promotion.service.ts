@@ -165,13 +165,7 @@ const PROMOTION_HUB_LIMIT = 100;
 export async function getPromotionHub(ownerId: string) {
   return listingRepository.transaction(async (tx) => {
     const now = new Date();
-    const listings = await tx.listing.findMany({
-      where: { ownerId, status: ListingStatus.AVAILABLE },
-      select: { id: true, title: true, price: true, images: true, categoryId: true, viewCount: true,
-        expiresAt: true, createdAt: true },
-      orderBy: [{ expiresAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
-      take: PROMOTION_HUB_LIMIT,
-    });
+    const listings = await listingRepository.findPromotable(tx, ownerId, PROMOTION_HUB_LIMIT);
     const [{ plan, book }, available, running, usedKinds] = await Promise.all([
       listingPricing(tx, ownerId, now), availableCredits(tx, ownerId),
       findRunningPromotionsOf(tx, listings.map((l) => l.id), now),

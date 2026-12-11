@@ -21,9 +21,6 @@ class CropFrame {
   final Size output;
   final CropShape shape;
 
-  /// Poster Đối tác 2:1, giống banner trang chủ
-  static const poster = CropFrame(aspect: 0.5, output: Size(1200, 600));
-
   /// Ảnh bìa trang cá nhân người bán Professional 3:1
   static const profileCover = CropFrame(aspect: 1 / 3, output: Size(1200, 400));
 

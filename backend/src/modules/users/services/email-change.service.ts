@@ -3,8 +3,8 @@ import bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
 import { getSecuritySecret } from '../../../config/env.js';
-import { prisma } from '../../../lib/prisma.js';
 import { sendEmailChangedNotice, sendOtpEmail } from '../../../services/email.service.js';
+import * as usersRepository from '../repositories/users.repository.js';
 
 /**
  * Đổi email đăng nhập: gửi mã OTP tới email MỚI, nhập đúng mã mới đổi, xong
@@ -39,13 +39,10 @@ export type EmailChangeDeps = {
 };
 
 const defaultDeps: EmailChangeDeps = {
-  findUser: (id) => prisma.user.findUnique({
-    where: { id }, select: { id: true, email: true, password: true, status: true },
-  }),
-  findUserIdByEmail: async (email) =>
-    (await prisma.user.findUnique({ where: { email }, select: { id: true } }))?.id ?? null,
+  findUser: (id) => usersRepository.findAccount(id),
+  findUserIdByEmail: async (email) => (await usersRepository.findIdByEmail(email))?.id ?? null,
   updateEmail: async (id, email) => {
-    await prisma.user.update({ where: { id }, data: { email } });
+    await usersRepository.updateEmail(id, email);
   },
   sendOtp: (to, otp) => sendOtpEmail(to, otp, 'change-email'),
   sendNotice: sendEmailChangedNotice,

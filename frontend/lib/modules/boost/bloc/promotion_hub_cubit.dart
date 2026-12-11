@@ -1,3 +1,4 @@
+import 'package:restore/modules/listings/models/posting_quota.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/blocs/safe_emit.dart';
@@ -68,7 +69,7 @@ class PromotionHubCubit extends Cubit<PromotionHubState>
       super(const PromotionHubState());
 
   final PromotionRepository _repository;
-  PromotionRepository get repository => _repository;
+  Future<PostingQuota> loadQuota() => _repository.postingQuota();
 
   Future<void> load() async {
     emit(state.copyWith(status: PromotionHubStatus.loading));

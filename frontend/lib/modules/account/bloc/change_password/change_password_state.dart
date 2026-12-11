@@ -1,0 +1,1 @@
+enum ChangePasswordState { ready, saving }

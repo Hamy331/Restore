@@ -136,12 +136,7 @@ async function closePending(order: { id: string; userId: string; code: string },
 
 /** Job: đóng đơn chờ trả đã quá hạn và thông báo cho người nạp. */
 export async function expireStaleTopups(now = new Date()) {
-  const due = await prisma.creditTopupOrder.findMany({
-    where: { status: TopupStatus.PENDING, expiresAt: { lte: now } },
-    select: { id: true, userId: true, code: true },
-    orderBy: { expiresAt: 'asc' },
-    take: 200,
-  });
+  const due = await repo.findExpiredPending(now, 200);
   let closed = 0;
   for (const order of due) if (await closePending(order, TopupStatus.EXPIRED)) closed++;
   return closed;

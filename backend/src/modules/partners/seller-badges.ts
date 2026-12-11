@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
  * Nhãn người bán (không có trang cửa hàng riêng, nhãn hiện trên trang cá nhân và thẻ tin):
  * - Professional: đã đồng ý hợp đồng và trả phí hạng (xu), paidUntil còn hạn. Nhãn Professional và ảnh bìa trên trang cá nhân.
  * - Đối tác: Professional còn hạn, gói Business trả phí (Basic / Growing / Pro) còn hạn và hồ sơ Đối tác đã được admin duyệt.
- *   Thêm nhãn Đối tác, chính sách bảo hành / đổi trả trên chi tiết tin, mục Đối Tác RoundStore và poster quảng cáo.
+ *   Thêm nhãn Đối tác, chính sách bảo hành / đổi trả trên chi tiết tin, mục Đối Tác RoundStore.
  * Thiếu một trong hai điều kiện phí thì ẩn nhãn Đối tác; đủ lại trong PARTNER_GRACE_DAYS ngày thì nhãn hiện lại,
  * quá hạn thì hồ sơ thành EXPIRED và phải gửi lại giấy phép.
  */

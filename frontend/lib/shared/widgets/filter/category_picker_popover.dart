@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/listings/bloc/category_picker/category_picker_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/data/models/category_model.dart';
@@ -30,42 +32,30 @@ Future<CategoryPick?> showCategoryPicker(
   CategoryRepository? repository,
 }) => showFilterPopover<CategoryPick>(
   anchor,
-  builder: (_) => _CategoryPicker(
-    category: category,
-    subcategoryId: subcategoryId,
-    allowAll: allowAll,
-    parentsOnly: parentsOnly,
-    repository: repository ?? ApiCategoryRepository(),
+  builder: (_) => BlocProvider(
+    create: (_) {
+      final cubit = CategoryPickerCubit(repository: repository);
+      if (category == null || parentsOnly) cubit.showAll();
+      return cubit;
+    },
+    child: _CategoryPicker(
+      category: category,
+      subcategoryId: subcategoryId,
+      allowAll: allowAll,
+    ),
   ),
 );
 
-class _CategoryPicker extends StatefulWidget {
+class _CategoryPicker extends StatelessWidget {
   const _CategoryPicker({
     required this.category,
     required this.subcategoryId,
     required this.allowAll,
-    required this.parentsOnly,
-    required this.repository,
   });
 
   final CategoryModel? category;
   final String? subcategoryId;
   final bool allowAll;
-  final bool parentsOnly;
-  final CategoryRepository repository;
-
-  @override
-  State<_CategoryPicker> createState() => _CategoryPickerState();
-}
-
-class _CategoryPickerState extends State<_CategoryPicker> {
-  /// Khác null khi đang xem danh sách mọi danh mục cha
-  late Future<List<CategoryModel>>? _all =
-      widget.category == null || widget.parentsOnly
-      ? widget.repository.getCategories()
-      : null;
-
-  void _pick(CategoryPick pick) => Navigator.of(context).pop(pick);
 
   Widget _row(String label, bool selected, VoidCallback onTap) => InkWell(
     onTap: onTap,
@@ -85,21 +75,21 @@ class _CategoryPickerState extends State<_CategoryPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final category = widget.category;
-    final all = _all;
-    if (all != null || category == null) {
+    final category = this.category;
+    final state = context.watch<CategoryPickerCubit>().state;
+    void pick(CategoryPick value) => Navigator.of(context).pop(value);
+    if (state.showAll || category == null) {
       return FilterPanel(
         title: l10n.categoryPickerTitle,
-        onClear: widget.allowAll ? () => _pick(const CategoryPick(null)) : null,
-        child: FutureBuilder<List<CategoryModel>>(
-          future: all,
-          builder: (context, snapshot) {
-            final items = snapshot.data;
+        onClear: allowAll ? () => pick(const CategoryPick(null)) : null,
+        child: Builder(
+          builder: (context) {
+            final items = state.categories;
             if (items == null) {
               return Padding(
                 padding: const EdgeInsets.all(24),
                 child: Center(
-                  child: snapshot.hasError
+                  child: state.failed
                       ? Text(l10n.listingFilterCategoryError)
                       : const CircularProgressIndicator(),
                 ),
@@ -108,17 +98,17 @@ class _CategoryPickerState extends State<_CategoryPicker> {
             return ListView(
               shrinkWrap: true,
               children: [
-                if (widget.allowAll)
+                if (allowAll)
                   _row(
                     l10n.categoryPickerTitle,
                     category == null,
-                    () => _pick(const CategoryPick(null)),
+                    () => pick(const CategoryPick(null)),
                   ),
                 for (final item in items)
                   _row(
                     item.name.of(context),
                     item.id == category?.id,
-                    () => _pick(CategoryPick(item)),
+                    () => pick(CategoryPick(item)),
                   ),
               ],
             );
@@ -127,27 +117,20 @@ class _CategoryPickerState extends State<_CategoryPicker> {
       );
     }
     final name = category.name.of(context);
-    void clear() => _pick(CategoryPick(category));
+    void clear() => pick(CategoryPick(category));
     return FilterPanel(
       title: name,
-      // Thân hàm dạng khối: setState không được nhận closure trả về Future
-      onBack: () => setState(() {
-        _all = widget.repository.getCategories();
-      }),
+      onBack: context.read<CategoryPickerCubit>().showAll,
       onClear: clear,
       child: ListView(
         shrinkWrap: true,
         children: [
-          _row(
-            l10n.listingFilterAllOf(name),
-            widget.subcategoryId == null,
-            clear,
-          ),
+          _row(l10n.listingFilterAllOf(name), subcategoryId == null, clear),
           for (final item in category.subcategories)
             _row(
               item.name.of(context),
-              item.id == widget.subcategoryId,
-              () => _pick(CategoryPick(category, item.id)),
+              item.id == subcategoryId,
+              () => pick(CategoryPick(category, item.id)),
             ),
         ],
       ),

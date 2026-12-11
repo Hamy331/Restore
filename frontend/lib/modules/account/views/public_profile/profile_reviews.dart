@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/account/bloc/profile_reviews/profile_reviews_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -9,12 +11,10 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
 import 'package:restore/modules/chat/widgets/review_stars.dart';
 import 'package:restore/modules/chat/utils/chat_error_text.dart';
-import 'package:restore/modules/content/repositories/report_repository.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/app_dropdown_menu.dart';
 import 'package:restore/shared/widgets/app_option_sheet.dart';
 import '../../models/profile_models.dart';
-import '../../repositories/profile_repository.dart';
 import '../../widgets/profile_header.dart';
 
 /// Cách sắp xếp đánh giá (tham số `sort` của GET /users/:id/reviews)
@@ -51,23 +51,27 @@ const _tagStyles = <String, (IconData, Color)>{
 /// (điểm lớn, sao, số đánh giá, dải lời khen cuộn ngang), tiêu đề "Đánh giá"
 /// kèm nút sắp xếp, rồi danh sách thẻ đánh giá. Dùng chung cho trang đánh giá
 /// và tab Đánh giá ở hồ sơ, cả điện thoại lẫn desktop.
-class ProfileReviews extends StatefulWidget {
+class ProfileReviews extends StatelessWidget {
   const ProfileReviews({super.key, required this.profile});
   final ProfileData profile;
   @override
-  State<ProfileReviews> createState() => _ProfileReviewsState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ProfileReviewsCubit(profile),
+    child: _ProfileReviewsBody(profile: profile),
+  );
 }
 
-class _ProfileReviewsState extends State<ProfileReviews>
+class _ProfileReviewsBody extends StatefulWidget {
+  const _ProfileReviewsBody({required this.profile});
+  final ProfileData profile;
+  @override
+  State<_ProfileReviewsBody> createState() => _ProfileReviewsState();
+}
+
+class _ProfileReviewsState extends State<_ProfileReviewsBody>
     with AutomaticKeepAliveClientMixin {
-  final rows = <Map>[];
-  List tags = [];
   String role = 'all';
   ReviewSort sort = ReviewSort.newest;
-  int page = 0, generation = 0, sellers = 0;
-  late int count = widget.profile.ratingCount;
-  late double average = widget.profile.ratingAverage.toDouble();
-  bool busy = false, more = false, failed = false;
 
   @override
   bool get wantKeepAlive => true;
@@ -78,46 +82,9 @@ class _ProfileReviewsState extends State<ProfileReviews>
     fetch(reset: true);
   }
 
-  Future<void> fetch({bool reset = false}) async {
-    if (!reset && busy) return;
-    final request = ++generation;
-    final next = reset ? 1 : page + 1;
-    setState(() {
-      busy = true;
-      failed = false;
-      if (reset) {
-        rows.clear();
-        page = 0;
-        more = false;
-      }
-    });
-    try {
-      final data = await ApiProfileRepository().reviews(
-        widget.profile.id,
-        page: next,
-        role: role,
-        sort: sort.name,
-      );
-      if (!mounted || request != generation) return;
-      setState(() {
-        rows.addAll((data['items'] as List).cast<Map>());
-        tags = data['tags'] as List;
-        page = next;
-        count = data['count'] as int;
-        sellers = data['sellers'] as int;
-        average = (data['average'] as num).toDouble();
-        more = data['hasMore'] == true;
-        busy = false;
-      });
-    } catch (_) {
-      if (mounted && request == generation) {
-        setState(() {
-          busy = false;
-          failed = true;
-        });
-      }
-    }
-  }
+  Future<void> fetch({bool reset = false}) => context
+      .read<ProfileReviewsCubit>()
+      .fetch(widget.profile.id, role: role, sort: sort.name, reset: reset);
 
   void _setRole(String value) {
     if (role == value) return;
@@ -143,12 +110,17 @@ class _ProfileReviewsState extends State<ProfileReviews>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final state = context.watch<ProfileReviewsCubit>().state;
+    final rows = state.rows;
     final l = AppLocalizations.of(context)!;
     return RefreshIndicator(
       onRefresh: () => fetch(reset: true),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
-          if (n.metrics.extentAfter < 300 && more && !busy && !failed) {
+          if (n.metrics.extentAfter < 300 &&
+              state.more &&
+              !state.busy &&
+              !state.failed) {
             fetch();
           }
           return false;
@@ -169,7 +141,7 @@ class _ProfileReviewsState extends State<ProfileReviews>
                 onChanged: () => fetch(reset: true),
               );
             }
-            if (busy) {
+            if (state.busy) {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(16),
@@ -177,7 +149,7 @@ class _ProfileReviewsState extends State<ProfileReviews>
                 ),
               );
             }
-            if (failed) {
+            if (state.failed) {
               return TextButton(onPressed: fetch, child: Text(l.retry));
             }
             return rows.isEmpty
@@ -199,8 +171,11 @@ class _ProfileReviewsState extends State<ProfileReviews>
 
   Widget _header(AppLocalizations l) {
     final theme = Theme.of(context).textTheme;
+    final state = context.read<ProfileReviewsCubit>().state;
+    final count = state.count, average = state.average;
     final counts = {
-      for (final tag in tags) '${tag['tag']}': (tag['count'] as num).toInt(),
+      for (final tag in state.tags)
+        '${tag['tag']}': (tag['count'] as num).toInt(),
     };
     final labels = reviewTags(l);
     return Column(
@@ -439,7 +414,10 @@ class ReviewCard extends StatelessWidget {
     if (text == null || text.isEmpty || !context.mounted) return;
     final toast = TSnackBarHelper.capture(context);
     try {
-      await ApiProfileRepository().replyToReview('${row['id']}', text);
+      await context.read<ProfileReviewsCubit>().replyToReview(
+        '${row['id']}',
+        text,
+      );
       onChanged?.call();
     } catch (error) {
       toast.error(tradeErrorText(error, l));
@@ -483,7 +461,7 @@ class ReviewCard extends StatelessWidget {
     if (reason == null || !context.mounted) return;
     final toast = TSnackBarHelper.capture(context);
     try {
-      await ReportRepository().submitReview(
+      await context.read<ProfileReviewsCubit>().submitReview(
         reviewId: '${row['id']}',
         reason: reason,
       );

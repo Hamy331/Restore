@@ -15,6 +15,15 @@ class NotificationBadgeCubit extends Cubit<int> with SafeEmit<int> {
 
   final NotificationRepository _repository;
 
+  Future<void> markRead(String id) async {
+    try {
+      await _repository.markRead(id);
+    } catch (_) {
+      // Vẫn tải số chưa đọc hiện tại nếu cập nhật thất bại.
+    }
+    await refresh();
+  }
+
   Future<void> refresh() async {
     try {
       emit(await _repository.getUnreadCount());

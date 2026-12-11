@@ -1,3 +1,8 @@
+import 'package:restore/data/models/enums/listing_status.dart';
+import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
+import 'package:restore/modules/content/repositories/report_repository.dart';
+import 'package:restore/modules/listings/models/product_detail.dart';
+import 'dart:typed_data';
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,9 +14,19 @@ class ConversationCubit extends Cubit<ConversationState> {
   ConversationCubit(
     this._repository,
     this.conversationId, {
+    ApiChatRepository? actions,
+    ProductDetailRepository? products,
+    ReportRepository? reports,
     this.visible,
     this.remember = false,
-  }) : super(
+  }) : _actions =
+           actions ??
+           (_repository is ApiChatRepository
+               ? _repository
+               : ApiChatRepository()),
+       _products = products ?? ApiProductDetailRepository(),
+       _reports = reports ?? ReportRepository(),
+       super(
          (remember ? _snapshots[conversationId]?.state : null) ??
              const ConversationState(),
        ) {
@@ -29,6 +44,35 @@ class ConversationCubit extends Cubit<ConversationState> {
   static void forgetAll() => _snapshots.clear();
 
   final ChatRepository _repository;
+  final ApiChatRepository _actions;
+  final ProductDetailRepository _products;
+  final ReportRepository _reports;
+
+  Future<ProductDetail> productDetail(String id) => _products.getDetail(id);
+  Future<ChatMessage> upload(String clientId, Uint8List bytes) =>
+      _actions.upload(conversationId, clientId, bytes);
+  Future<Uri> mediaLink(String thread, String messageId) =>
+      _actions.mediaLink(thread, messageId);
+  Future<List<ChatMessage>> media({int? before}) =>
+      _actions.getMessages(conversationId, before: before, mediaOnly: true);
+  Future<List<({String contextId, ChatProduct product})>> discussed() =>
+      _actions.discussed(conversationId);
+  Future<void> preferences({bool? hidden, bool? blocked}) =>
+      _actions.preferences(conversationId, hidden: hidden, blocked: blocked);
+  Future<void> reportUser(String userId, String details) =>
+      _reports.submitChatUser(
+        userId: userId,
+        conversationId: conversationId,
+        details: details,
+      );
+  Future<void> respondToOffer(
+    String contextId,
+    String offerId,
+    OfferAction action,
+  ) => _actions.respondToOffer(contextId, offerId, action);
+  Future<void> markSold(String contextId) =>
+      _actions.setListingStatus(contextId, ListingStatus.sold);
+
   final String conversationId;
   final bool Function()? visible;
   StreamSubscription<ChatEvent>? _events;

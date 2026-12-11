@@ -45,7 +45,7 @@ class AppIcons {
 
   /// Nút giữa thanh điều hướng của gói tier cao (mở menu xoè)
   static const IconData quickMenu = LucideIcons.layoutGrid400;
-  static const IconData posterPromo = LucideIcons.megaphone300;
+  static const IconData megaphone = LucideIcons.megaphone300;
   static const IconData stats = LucideIcons.chartColumn300;
   static const IconData saveDraft = LucideIcons.save400;
   static const IconData search = LucideIcons.search300;

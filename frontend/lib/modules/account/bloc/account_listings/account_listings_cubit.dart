@@ -1,3 +1,5 @@
+import 'package:restore/modules/listings/models/posting_quota.dart';
+import 'package:restore/data/models/category_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/models/paged_result.dart';
 import '../../models/account_listing.dart';
@@ -12,7 +14,8 @@ class AccountListingsCubit extends Cubit<AccountListingsState> {
   final AccountListingsRepository _repository;
 
   /// Để màn hình lấy hạn mức / danh mục khi cần hỏi trả xu
-  AccountListingsRepository get repository => _repository;
+  Future<PostingQuota> loadQuota() => _repository.postingQuota();
+  Future<CategoryModel?> loadCategory(String id) => _repository.category(id);
 
   AccountListingsTab _tab(PagedResult<AccountListing> result) =>
       AccountListingsTab(

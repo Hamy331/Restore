@@ -55,7 +55,7 @@ export const adminApplicationQuery = z.object({
 /** Admin từ chối hồ sơ: note (lý do gửi người bán, 1-300 ký tự) */
 export const applicationRejectBody = strictBody({ note: str('note', { max: 300 }) });
 
-/** :id của hồ sơ / poster / người dùng */
+/** :id của hồ sơ / người dùng */
 export const partnerIdParams = idParam(100);
 
 export type PartnerApplicationBody = z.infer<typeof partnerApplicationBody>;

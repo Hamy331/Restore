@@ -1062,7 +1062,6 @@
   "quickMenuOpen": "Open quick menu",
   "quickMenuClose": "Close quick menu",
   "quickActionPost": "Post",
-  "quickActionPoster": "Poster",
   "quickActionBoost": "Boost",
   "quickActionStats": "Insights",
   "authSessionExpired": "Your session has expired. Please sign in again.",
@@ -1896,122 +1895,6 @@
   "insTopTitle": "Most viewed listings",
   "insTopEmpty": "No visible listings yet.",
   "insLoadError": "Couldn't load insights",
-  "spTitle": "Partner posters",
-  "spCreate": "Book a poster",
-  "spLoadError": "Couldn't load posters",
-  "spPartnerTitle": "Posters are for RoundStore Partners",
-  "spPartnerBody": "Become a RoundStore Partner to book posters on the home banner. Approved posters run until their end date.",
-  "spSlots": "Posters at once",
-  "spMonthly": "Booked this month",
-  "spCooldown": "You can't book posters until {date} because posters were rejected several times.",
-  "@spCooldown": {"placeholders": {"date": {"type": "String"}}},
-  "spRules": "1200×600 image (2:1). The home page has {slots} poster slots, first come first served. Credits are held when you submit and charged on approval; rejected or cancelled before start is fully refunded.",
-  "@spRules": {"placeholders": {"slots": {"type": "int"}}},
-  "spMonthlyFull": "You've booked all {limit} posters for this month.",
-  "@spMonthlyFull": {"placeholders": {"limit": {"type": "int"}}},
-  "spFilterAll": "All",
-  "spFilterRunning": "Running",
-  "spFilterPending": "In review",
-  "spFilterScheduled": "Scheduled",
-  "spFilterRejected": "Rejected",
-  "spFilterEnded": "Ended",
-  "spStateStopped": "Stopped",
-  "spEmpty": "No posters yet",
-  "spEmptyBody": "Book your first poster to promote your deals on the home page.",
-  "spEmptyFilter": "No posters here.",
-  "spDates": "{start} – {end} · {days} days · {price} credits",
-  "@spDates": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "price": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "spOpensListing": "Opens listing: {title}",
-  "@spOpensListing": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "spRejectedReason": "Rejected: {reason}",
-  "@spRejectedReason": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "spReasonWrongSize": "Wrong image size",
-  "spReasonMisleadingPrice": "Misleading price or offer",
-  "spReasonBrandMisuse": "Uses a logo or brand the Partner doesn't own",
-  "spReasonProhibited": "Prohibited content",
-  "spReasonTooMuchText": "Too much text on the image",
-  "spReasonOther": "Other reason",
-  "spEdit": "Edit",
-  "spStop": "Stop",
-  "spCancel": "Cancel and refund",
-  "spStopTitle": "Stop this poster?",
-  "spStopBody": "The poster stops right away, can't be restarted and isn't refunded.",
-  "spCancelTitle": "Cancel this poster?",
-  "spCancelBody": "The poster hasn't started, so you get all {price} credits back and the slot is released.",
-  "@spCancelBody": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spConfirmStop": "Stop poster",
-  "spConfirmCancel": "Cancel poster",
-  "spKeep": "Keep",
-  "spStopped": "Poster stopped",
-  "spNewTitle": "Book a poster",
-  "spEditTitle": "Edit pending poster",
-  "spImage": "Poster image",
-  "spPickImage": "Choose a 1200×600 image",
-  "spChangeImage": "Change image",
-  "spImageHint": "Pick any image, then drag and zoom it into the 2:1 frame. Put the text in the image itself.",
-  "spImageRequired": "Choose a poster image.",
-  "spName": "Campaign name",
-  "spNameHint": "e.g. Phone week up to 20% off",
-  "spNameHelper": "Not drawn on the image; used by screen readers and to keep track.",
-  "spNameRequired": "Enter a campaign name.",
-  "spOpens": "When people tap the poster",
-  "spOpenListing": "Open a listing",
-  "spChooseListing": "Choose listing",
-  "spNoListings": "You have no listings for sale.",
-  "spListingRequired": "Choose a listing.",
-  "spStart": "Start date",
-  "spStartNow": "As soon as approved",
-  "spStartOn": "Pick a date",
-  "spEndsOn": "Ends around {date}",
-  "@spEndsOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "spSubmitted": "Poster submitted and credits held; an admin will review it within about 24 hours.",
-  "spErrSlotFull": "The home banner is full for these dates. Pick another date.",
-  "spErrMonthly": "You've booked the maximum posters for this month.",
-  "spErrCooldown": "Poster booking is temporarily locked for you.",
-  "spErrPartner": "Only active RoundStore Partners can book posters.",
-  "spErrListing": "This listing is no longer for sale, pick another one.",
-  "spErrStartLate": "The start date can be at most 14 days ahead.",
-  "spErrImage": "Couldn't upload the image. Try another one.",
-  "spErrNotEditable": "This poster can no longer be edited or cancelled.",
-  "spErrGeneric": "Something went wrong. Please try again.",
-  "spSchedule": "Package and schedule",
-  "spCropTitle": "Adjust poster",
-  "spAdjust": "Adjust again",
   "cropDone": "Use this image",
   "cropFill": "Fill frame",
   "cropFit": "Show whole image",
@@ -2323,22 +2206,8 @@
   "@notifPlanRenewFailedBody": {"placeholders": {"plan": {"type": "String"}, "missing": {"type": "int", "format": "decimalPattern"}}},
   "notifPlanRenewUnavailableBody": "The {plan} plan is no longer sold, so it wasn't renewed. Your account moved to the Free plan.",
   "@notifPlanRenewUnavailableBody": {"placeholders": {"plan": {"type": "String"}}},
-  "notifPosterApprovedTitle": "Poster approved",
-  "notifPosterApprovedBody": "Poster \"{title}\" was approved and will appear on the home page as scheduled.",
-  "@notifPosterApprovedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
-  "notifPosterRejectedTitle": "Poster rejected",
-  "notifPosterRejectedBody": "Poster \"{title}\" was not approved.",
-  "@notifPosterRejectedBody": {
-    "placeholders": {
-      "title": {"type": "String"}
-    }
-  },
   "notifPartnerApprovedTitle": "You are now a RoundStore partner",
-  "notifPartnerApprovedBody": "Your listings now show your partner badge and policy. You can book sponsored posters.",
+  "notifPartnerApprovedBody": "Your listings now show your partner badge and policy.",
   "notifPartnerRejectedTitle": "Partner application declined",
   "notifPartnerRejectedBody": "Update your documents and submit your partner application again.",
   "notifFavoritedManyBody": "{name} and {others, plural, =1{1 other} other{{others} others}} saved \"{title}\".",
@@ -2918,7 +2787,6 @@
       }
     }
   },
-  "spDisabled": "Poster booking is paused. Approved posters keep running until they end.",
   "aiComposeButton": "Write with AI",
   "aiComposeLoading": "AI is looking at your photo…",
   "aiComposeHint": "Your first 3 photos and your note are sent to an AI service (Google Gemini) to suggest the listing details.",
@@ -3007,42 +2875,6 @@
   "professionalTermsRequired": "Please accept the agreement before paying.",
   "sellerProfessionalBadge": "Professional seller",
   "sellerPartnerBadge": "Partner",
-  "spProfessionalUntil": "Posters must end before Professional expires ({date}).",
-  "@spProfessionalUntil": {"placeholders": {"date": {"type": "String"}}},
-  "spOpensProfile": "Opens your profile",
-  "spRefunded": "Poster cancelled, {price} credits refunded",
-  "@spRefunded": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spOpenProfile": "Open my profile",
-  "spPackage": "Package",
-  "spPackagePrice": "{days} days · {price} credits",
-  "@spPackagePrice": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "price": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "spScheduleLocked": "{start} – {end} · {days} days. The schedule and package are reserved and can't change; cancel (refunded) and book again to change them.",
-  "@spScheduleLocked": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}, "days": {"type": "int"}}},
-  "spSlotFree": "There's a home banner slot for these dates.",
-  "spSlotFullNext": "The home banner is full for these dates. Earliest free start: {date}.",
-  "@spSlotFullNext": {"placeholders": {"date": {"type": "String"}}},
-  "spPickNext": "Use this date",
-  "spEditPendingNote": "This poster is pending: you can change the image, name and link. The schedule and package stay the same.",
-  "spSave": "Save changes",
-  "spSubmitPaid": "Submit · {price} credits",
-  "@spSubmitPaid": {"placeholders": {"price": {"type": "int", "format": "decimalPattern"}}},
-  "spErrActive": "You already have the maximum posters at once. Pick other dates or cancel one.",
-  "spErrAfterProfessional": "Posters must end before Professional expires ({date}). Renew Professional or pick a shorter package.",
-  "@spErrAfterProfessional": {"placeholders": {"date": {"type": "String"}}},
-  "spErrAfterProfessionalShort": "Posters must end before Professional expires.",
-  "spErrCredits": "Not enough credits for this poster. Please top up.",
-  "sponsoredLabel": "Sponsored",
   "partnerProgramTitle": "RoundStore Partner",
   "partnerIntro": "Partners are Professional sellers with a Business plan (Basic or higher) who sent a business licence and committed to warranty and returns. RoundStore reviews applications within 1-2 business days.",
   "partnerLoadError": "Couldn't load your Partner status.",
@@ -3054,7 +2886,7 @@
   "@partnerApprovedBody": {"placeholders": {"date": {"type": "String"}}},
   "partnerPendingBody": "Sent on {date}. You can still edit your policy while waiting.",
   "@partnerPendingBody": {"placeholders": {"date": {"type": "String"}}},
-  "partnerSuspendedBody": "Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before {date} to restore them; after that you will need to apply again.",
+  "partnerSuspendedBody": "Professional or your Business plan expired, so your Partner badge and policy are hidden. Renew before {date} to restore them; after that you will need to apply again.",
   "partnerRejectedBody": "Reason: {note}\nPlease fix the details and apply again.",
   "@partnerRejectedBody": {"placeholders": {"note": {"type": "String"}}},
   "partnerResubmitHint": "Please fix the details and apply again.",
@@ -3169,7 +3001,7 @@
   "myReviewsWritten": "Written by me",
   "myReviewsReceived": "Received",
   "notifPartnerRevokedTitle": "Partner status revoked",
-  "notifPartnerRevokedBody": "Your partner badge was removed and your posters stopped; posters that had not run were refunded. You can apply again.",
+  "notifPartnerRevokedBody": "Your partner badge was removed. You can apply again.",
   "cropHintSimple": "Drag to move. Pinch or use the slider to zoom.",
   "accChangeProfilePhoto": "Change profile photo",
   "accAvatarUpdated": "Profile photo updated",
@@ -3463,8 +3295,6 @@
   "partnerPerkPolicyBody": "Buyers see your policy straight away and feel safer. RoundStore helps when there's a complaint.",
   "partnerPerkDirectoryTitle": "Listed in RoundStore Partners",
   "partnerPerkDirectoryBody": "Buyers can find and follow you in the Partner directory.",
-  "partnerPerkPosterTitle": "Home page posters",
-  "partnerPerkPosterBody": "Rent a home page banner poster for 3, 7 or 14 days, paid with points.",
   "partnerFreeReview": "Free to apply · reviewed within 1–2 working days",
   "partnerStart": "Start your application",
   "partnerDocumentsStepTitle": "Business documents",
@@ -3482,7 +3312,6 @@
   "@partnerTimelineExpected": {"placeholders": {"date": {"type": "String"}}},
   "partnerViewApplication": "View your application",
   "partnerResubmit": "Edit and resubmit",
-  "partnerStartPoster": "Rent a home page poster",
   "partnerStartDirectory": "View RoundStore Partners",
   "partnerStartPolicy": "Edit your warranty and returns policy",
   "authSignUp": "Sign up",

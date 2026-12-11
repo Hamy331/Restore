@@ -89,7 +89,6 @@ model User {
   followers      UserFollow[]  @relation("FollowedUser")
   following      UserFollow[]  @relation("FollowingUser")
   partnerApplication PartnerApplication? @relation("PartnerApplicant")
-  posters        PartnerPoster[] @relation("PosterOwner")
   searchHistory  SearchHistory[]
   searchKeywordDays SearchKeywordDaily[]
   feedReach FeedPostReach[]
@@ -106,7 +105,6 @@ model User {
   supportMessages SupportMessage[]
   violationReports ViolationReport[]
   reviewedPartnerApplications PartnerApplication[] @relation("PartnerReviewer")
-  reviewedPosters PartnerPoster[] @relation("PosterReviewer")
 
   @@index([status, suspendedUntil])
 }
@@ -616,7 +614,6 @@ model Listing {
   recentViews   ListingRecentView[]
   wantedAlertMatches WantedAlertMatch[]
   viewDays      ListingViewDaily[]
-  posters       PartnerPoster[]
   /// Bản sửa đang chờ duyệt lại (chỉ tin đã duyệt: đang hiển thị / đã ẩn)
   revision      ListingRevision?
   offers        Offer[]
@@ -1144,8 +1141,6 @@ model CreditHold {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
   transactions CreditTransaction[]
-  /// Poster Đối tác đang giữ / đã tiêu số xu này
-  poster       PartnerPoster?
 
   @@index([userId, status])
   @@index([listingId, status])
@@ -1214,7 +1209,7 @@ model QuotaGroupMember {
   @@index([groupId])
 }
 
-/// Cấu hình người bán Professional (một dòng id = "default"). Admin sửa giá, thời hạn, hạn mức và bảng giá poster Đối tác
+/// Cấu hình người bán Professional (một dòng id = "default"). Admin sửa giá, thời hạn và mức giảm gói Business
 model ProfessionalConfig {
   id                      String   @id @default("default")
   /// Phí mỗi tháng, VND
@@ -1225,16 +1220,6 @@ model ProfessionalConfig {
   businessDiscountPercent Int      @default(7)
   /// Giảm giá (%) khi Đối tác (hồ sơ đã duyệt) mua gói Business
   partnerBusinessDiscountPercent Int @default(10)
-  /// Poster chạy hoặc chờ duyệt cùng lúc cho mỗi Đối tác
-  posterActiveLimit       Int      @default(2)
-  /// Poster gửi duyệt mỗi tháng cho mỗi Đối tác
-  posterMonthlyLimit      Int      @default(4)
-  /// Số poster Đối tác chạy cùng lúc ở banner trang chủ (slot mỗi ngày); 0 = tắt nhận poster mới
-  posterHomeSlots         Int      @default(5)
-  /// Giá poster (xu, 1 xu = 1 đ) theo gói 3 / 7 / 14 ngày
-  posterPrice3d           Int      @default(150000)
-  posterPrice7d           Int      @default(315000)
-  posterPrice14d          Int      @default(560000)
   updatedAt               DateTime @updatedAt
 }
 
@@ -1313,59 +1298,6 @@ model PartnerApplication {
 
   @@index([status, submittedAt])
   @@index([status, approvedAt])
-}
-
-enum PosterStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  /// Đối tác tự dừng (poster đang chạy) hoặc hủy (poster chưa chạy)
-  STOPPED
-}
-
-/// Lý do admin từ chối poster
-enum PosterRejectReason {
-  WRONG_SIZE
-  MISLEADING_PRICE
-  BRAND_MISUSE
-  PROHIBITED
-  TOO_MUCH_TEXT
-  OTHER
-}
-
-/// Poster quảng cáo Đối tác thuê (ảnh 1200 x 600, gói 3 / 7 / 14 ngày, trả xu), admin duyệt rồi mới hiện ở banner
-/// trang chủ, đầu mục Đối Tác RoundStore và trang cá nhân. Gửi là giữ slot và giữ xu; duyệt thì tiêu xu, từ chối / hủy
-/// trước ngày chạy thì hoàn xu.
-model PartnerPoster {
-  id           String              @id @default(uuid())
-  userId       String
-  user         User                @relation("PosterOwner", fields: [userId], references: [id], onDelete: Cascade)
-  title        String
-  imageUrl     String
-  startsAt     DateTime
-  endsAt       DateTime
-  /// Gói thuê: 3, 7 hoặc 14 ngày
-  days         Int
-  /// Giá đã trả (xu)
-  priceCredits Int                 @default(0)
-  /// Xu đang giữ / đã tiêu cho poster
-  holdId       String?             @unique
-  hold         CreditHold?         @relation(fields: [holdId], references: [id], onDelete: SetNull)
-  status       PosterStatus        @default(PENDING)
-  /// Bấm poster mở tin này; null = mở trang cá nhân của Đối tác
-  listingId    String?
-  listing      Listing?            @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  rejectReason PosterRejectReason?
-  /// Ghi chú thêm của admin khi từ chối
-  rejectNote   String?
-  reviewedAt   DateTime?
-  reviewedById String?
-  reviewedBy   User?               @relation("PosterReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @default(now()) @updatedAt
-
-  @@index([userId, status])
-  @@index([status, startsAt, endsAt])
 }
 
 /// Địa chỉ đã lưu để chọn lại khi đăng tin (tối đa 5 mỗi người, tự lưu khi đăng / sửa tin)

@@ -75,3 +75,15 @@ async function sendTurn(userId: string, id: string, requestId: string, message: 
   }
 }
 
+
+export function listRecent(userId: string, after?: string) {
+  return repository.listRecent(userId, after);
+}
+
+export function history(userId: string, id: string) {
+  return repository.history(userId, id);
+}
+
+export function remove(userId: string, id: string) {
+  return repository.remove(userId, id);
+}

@@ -1,3 +1,4 @@
+import 'package:restore/modules/content/bloc/support/support_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,12 +35,12 @@ Future<String> _uploadToSupport(Uint8List bytes) =>
 /// Trả về id yêu cầu vừa tạo, null nếu người dùng đóng.
 Future<String?> showSupportTicketForm(
   BuildContext context,
-  SupportRepository repository, {
+  SupportCubit cubit, {
   PickSupportPhotos pickPhotos = _pickFromGallery,
   UploadSupportPhoto uploadPhoto = _uploadToSupport,
 }) {
   final form = _TicketForm(
-    repository: repository,
+    cubit: cubit,
     pickPhotos: pickPhotos,
     uploadPhoto: uploadPhoto,
   );
@@ -73,11 +74,11 @@ Future<String?> showSupportTicketForm(
 
 class _TicketForm extends StatefulWidget {
   const _TicketForm({
-    required this.repository,
+    required this.cubit,
     required this.pickPhotos,
     required this.uploadPhoto,
   });
-  final SupportRepository repository;
+  final SupportCubit cubit;
   final PickSupportPhotos pickPhotos;
   final UploadSupportPhoto uploadPhoto;
 
@@ -146,7 +147,7 @@ class _TicketFormState extends State<_TicketForm> {
       final images = [
         for (final bytes in _images) await widget.uploadPhoto(bytes),
       ];
-      final id = await widget.repository.create(
+      final id = await widget.cubit.create(
         _subject.text.trim(),
         _content.text.trim(),
         images: images,

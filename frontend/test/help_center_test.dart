@@ -1,3 +1,4 @@
+import 'package:restore/modules/content/bloc/support/support_cubit.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -252,6 +253,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final support = _FakeSupport([]);
+    final cubit = SupportCubit(repository: support);
+    addTearDown(cubit.close);
     final asked = <int>[];
     final uploaded = <int>[];
     // PNG 1×1 để Image.memory giải mã được
@@ -270,7 +273,7 @@ void main() {
           builder: (context) => TextButton(
             onPressed: () => showSupportTicketForm(
               context,
-              support,
+              cubit,
               pickPhotos: (limit) async {
                 asked.add(limit);
                 return List.filled(limit + 2, png);

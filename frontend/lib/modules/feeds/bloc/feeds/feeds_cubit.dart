@@ -25,10 +25,12 @@ class FeedsCubit extends Cubit<FeedsState> {
     FeedsRepository? repository,
     this.authorId,
     FeedVideoService? videoService,
-  }) : repository = repository ?? ApiFeedsRepository(),
+  }) : _repository = repository ?? ApiFeedsRepository(),
        _videoService = videoService,
        super(const FeedsState());
-  final FeedsRepository repository;
+  final FeedsRepository _repository;
+
+  Future<FeedPost> post(String id) => _repository.post(id);
   final String? authorId;
   final FeedVideoService? _videoService;
 
@@ -46,7 +48,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     final key = '${state.me!.id}:$postId:$day';
     if (!_reached.add(key)) return;
     try {
-      await repository.recordReach(postId);
+      await _repository.recordReach(postId);
     } catch (_) {
       _reached.remove(key);
     }
@@ -89,7 +91,7 @@ class FeedsCubit extends Cubit<FeedsState> {
   Future<void> loadMe({bool refresh = false}) async {
     if (!refresh && state.me != null) return;
     try {
-      final me = await repository.me();
+      final me = await _repository.me();
       _emit(state.copyWith(me: me));
     } catch (_) {
       // Không có hồ sơ thì vẫn hiển thị avatar chữ "Bạn".
@@ -119,7 +121,7 @@ class FeedsCubit extends Cubit<FeedsState> {
       ),
     );
     try {
-      final page = await repository.posts(
+      final page = await _repository.posts(
         following: tab,
         authorId: authorId,
         query: searchQuery,
@@ -145,7 +147,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     final version = _generation;
     _emit(state.copyWith(loadingMore: true, loadMoreFailed: false));
     try {
-      final page = await repository.posts(
+      final page = await _repository.posts(
         following: state.onlyFollowing,
         authorId: authorId,
         cursor: _cursor,
@@ -179,7 +181,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     if (!_begin(key)) return;
     try {
       final value = !state.following.contains(authorId);
-      await repository.follow(authorId, value);
+      await _repository.follow(authorId, value);
       _emit(
         state.copyWith(
           posts: [
@@ -208,7 +210,7 @@ class FeedsCubit extends Cubit<FeedsState> {
       ),
     );
     try {
-      final result = await repository.likePost(post.id, !current.liked);
+      final result = await _repository.likePost(post.id, !current.liked);
       final latest = find(post.id);
       if (latest != null) {
         _replace(latest.copyWith(liked: result.liked, likes: result.likes));
@@ -247,7 +249,7 @@ class FeedsCubit extends Cubit<FeedsState> {
       ),
     );
     try {
-      final result = await repository.likeComment(comment.id, !comment.liked);
+      final result = await _repository.likeComment(comment.id, !comment.liked);
       _replaceComment(
         postId,
         comment.copyWith(liked: result.liked, likes: result.likes),
@@ -264,7 +266,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     final key = 'comments:$id';
     if (!_begin(key)) return;
     try {
-      final page = await repository.comments(
+      final page = await _repository.comments(
         id,
         cursor: more ? state.commentCursors[id] : null,
       );
@@ -298,8 +300,8 @@ class FeedsCubit extends Cubit<FeedsState> {
       return false;
     }
     try {
-      final imageUrl = image == null ? null : await repository.upload(image);
-      final created = await repository.comment(
+      final imageUrl = image == null ? null : await _repository.upload(image);
+      final created = await _repository.comment(
         post.id,
         text.trim(),
         imageUrl: imageUrl,
@@ -333,7 +335,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     final key = 'delete:${post.id}';
     if (!post.isMine || !_begin(key)) return false;
     try {
-      await repository.delete(post.id);
+      await _repository.delete(post.id);
       _emit(
         state.copyWith(
           posts: state.posts.where((p) => p.id != post.id).toList(),
@@ -352,7 +354,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     final key = 'report:${post.id}';
     if (post.isMine || !_begin(key)) return false;
     try {
-      await repository.report(post, reason);
+      await _repository.report(post, reason);
       return true;
     } catch (e) {
       _fail();
@@ -379,7 +381,7 @@ class FeedsCubit extends Cubit<FeedsState> {
     }
     try {
       // Kiểm tra lại trước khi tải ảnh / video vì phiên đăng nhập có thể vừa hết.
-      final me = await repository.me();
+      final me = await _repository.me();
       _emit(state.copyWith(me: me));
       if (!me.canPost) return false;
       final videos = _videoService ?? FeedVideoService();
@@ -387,9 +389,9 @@ class FeedsCubit extends Cubit<FeedsState> {
         if (item.video case final video?) {
           return FeedMedia.video(await videos.upload(video));
         }
-        return FeedMedia.image(await repository.upload(item.path));
+        return FeedMedia.image(await _repository.upload(item.path));
       });
-      final post = await repository.publish(text.trim(), media: media);
+      final post = await _repository.publish(text.trim(), media: media);
       // Bài của mình không thuộc tab "Đang theo dõi" nên chỉ chèn vào
       // "Dành cho bạn" hoặc trang hồ sơ của chính mình.
       if (!state.onlyFollowing &&

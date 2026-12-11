@@ -94,10 +94,13 @@ Future<List<int>> _size(WidgetTester tester, Uint8List bytes) async {
   return [decoded.width, decoded.height];
 }
 
+/// Khung 2:1 như banner trang chủ
+const _wide = CropFrame(aspect: 0.5, output: Size(1200, 600));
+
 void main() {
-  test('poster frame: cover fills, contain leaves a gap, clamps', () {
+  test('wide frame: cover fills, contain leaves a gap, clamps', () {
     const image = Size(1600, 1200);
-    const frame = CropFrame.poster;
+    const frame = _wide;
     final cover = ImageCropTransform.cover(image, frame);
     final rect = cover.imageRect(image, const Size(1200, 600));
     expect(rect.width, closeTo(1200, 0.01));
@@ -135,9 +138,9 @@ void main() {
     expect(moved.center.dy, 0);
   });
 
-  testWidgets('crop page renders a 1200×600 poster', (tester) async {
+  testWidgets('crop page renders a 1200×600 wide image', (tester) async {
     final source = (await tester.runAsync(() => testPng(800, 800)))!;
-    final result = await _cropThroughPage(tester, CropFrame.poster, source);
+    final result = await _cropThroughPage(tester, _wide, source);
     expect(result, isNotNull);
     expect(await _size(tester, result!), [1200, 600]);
   });

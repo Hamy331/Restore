@@ -1,0 +1,1 @@
+enum TradeReviewState { editing, submitting }

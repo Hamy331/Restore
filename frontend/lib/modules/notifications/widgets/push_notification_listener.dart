@@ -8,7 +8,6 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 
 import '../bloc/notification_badge/notification_badge_cubit.dart';
-import '../repositories/notification_repository.dart';
 import '../services/push_messaging_service.dart';
 import '../utils/notification_presenter.dart';
 import 'package:restore/core/routes/app_link.dart';
@@ -127,18 +126,12 @@ class _PushNotificationListenerState extends State<PushNotificationListener> {
 
   Future<void> _onOpened(PushNotification push) async {
     if (!mounted) return;
-    final repository = context.read<NotificationRepository>();
     final badge = context.read<NotificationBadgeCubit>();
     final link = push.link;
     if (link != null && link.startsWith('/') && !_isOnLink(push)) {
       openAppLink(widget.router, link);
     }
     if (push.isChat) return;
-    try {
-      await repository.markRead(push.notification.id);
-    } catch (_) {
-      // Không đánh dấu được thì để chưa đọc
-    }
-    await badge.refresh();
+    await badge.markRead(push.notification.id);
   }
 }

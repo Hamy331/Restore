@@ -50,3 +50,14 @@ export async function updateMemberStatus(tx: Db, id: string, expected: Date,
 /** Thu hồi mọi phiên đăng nhập còn hiệu lực */
 export const revokeSessions = (tx: Db, userId: string) =>
   tx.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+
+/* ---------- Đổi email đăng nhập ---------- */
+
+export const findAccount = (id: string) =>
+  prisma.user.findUnique({
+    where: { id }, select: { id: true, email: true, password: true, status: true },
+  });
+
+export const findIdByEmail = (email: string) => prisma.user.findUnique({ where: { email }, select: { id: true } });
+
+export const updateEmail = (id: string, email: string) => prisma.user.update({ where: { id }, data: { email } });

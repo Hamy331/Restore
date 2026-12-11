@@ -318,7 +318,7 @@ class _ProfessionalMobileViewState extends State<ProfessionalMobileView> {
                 l10n.professionalPerkInsightsBody,
               ),
               _Benefit(
-                AppIcons.posterPromo,
+                AppIcons.megaphone,
                 l10n.professionalPerkReachTitle,
                 l10n.professionalPerkReachBody,
               ),

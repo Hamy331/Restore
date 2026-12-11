@@ -81,10 +81,10 @@ mediaRouter.get(`/${VIDEO_AREA}/:name/poster`, (req, res, next) => {
 /**
  * Tải ảnh lên. Body là byte ảnh JPEG/PNG/WebP, tối đa 5 MB.
  *
- * Query: purpose = feed (mặc định) | avatar | cover (ảnh bìa trang cá nhân) | poster | verification (giấy tờ hồ sơ Đối tác, khu riêng)
+ * Query: purpose = feed (mặc định) | avatar | cover (ảnh bìa trang cá nhân) | verification (giấy tờ hồ sơ Đối tác, khu riêng)
  *   | support (ảnh đính kèm yêu cầu hỗ trợ, khu riêng)
  *
- * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|covers|posters|verifications|support>/<userId>_<uuid>.<ext>" }
+ * Trả về: 201 { imageUrl: "/api/v1/media/<feeds|avatars|covers|verifications|support>/<userId>_<uuid>.<ext>" }
  */
 mediaRouter.post('/images', verifyToken, raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
   async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -120,7 +120,7 @@ for (const [area, permission] of Object.entries(PRIVATE_VIEWERS)) {
 }
 
 /**
- * File ảnh. Ảnh bài viết, ảnh đại diện, ảnh bìa, poster ai cũng xem được; tên file là UUID
+ * File ảnh. Ảnh bài viết, ảnh đại diện, ảnh bìa, ảnh banner cũ (posters) ai cũng xem được; tên file là UUID
  * nên không đoán được và có thể cache lâu. Lưu trên Cloudinary thì chuyển hướng 302 sang CDN.
  *
  * Query: w? = bề ngang cần hiển thị; trả bản thu nhỏ cỡ 240 | 480 | 960 nhỏ nhất đủ rộng

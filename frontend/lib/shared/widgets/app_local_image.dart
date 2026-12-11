@@ -58,7 +58,7 @@ class AppLocalImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Ảnh do server lưu có thể là đường dẫn tương đối `/api/v1/...`
-    // (VD poster shop); ghép origin của API để tải được.
+    // (VD ảnh banner trang chủ); ghép origin của API để tải được.
     final path = resolveMediaUrl(this.path) ?? this.path;
     Widget errorBuilder(BuildContext _, Object _, StackTrace? _) => Center(
       child: Icon(fallbackIcon, color: AppColors.primaryDark, size: 32),

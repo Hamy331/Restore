@@ -1,19 +1,19 @@
 import { ListingStatus } from '@prisma/client';
 import { emit } from '../../../common/events/domain-events.js';
 import { AppError } from '../../../common/errors/app-error.js';
-import { prisma } from '../../../lib/prisma.js';
 import { captureListingHold, holdForListing } from '../../credits/index.js';
 import { addDays, isExpired, normalizeTitle } from '../listing-lifecycle.js';
+import * as listingRepository from '../repositories/listing.repository.js';
 import type { Db } from '../repositories/listing.repository.js';
 
 /** Ẩn các tin đang hiển thị đã quá hạn; trả về số tin vừa ẩn */
 export async function expireDueListings(now = new Date()) {
   const where = { status: ListingStatus.AVAILABLE, expiresAt: { lte: now } };
-  const due = await prisma.listing.findMany({ where, select: { id: true, ownerId: true, title: true, images: true, expiresAt: true } });
+  const due = await listingRepository.findForLifecycle(where);
   let expired = 0;
   for (const listing of due) {
     // Từng tin một: tin đổi giữa chừng (vừa gia hạn, chủ tin ẩn) thì bỏ qua, không báo nhầm
-    const changed = await prisma.listing.updateMany({ where: { ...where, id: listing.id }, data: { status: ListingStatus.HIDDEN } });
+    const changed = await listingRepository.updateIfStill(listing.id, where, { status: ListingStatus.HIDDEN });
     if (!changed.count) continue;
     expired++;
     await emit('listing.expired', { ...listingRef(listing), expiresAt: listing.expiresAt! });
@@ -33,10 +33,9 @@ export const EXPIRY_REMINDER_DAYS = 2;
  * Trả về số tin trong khoảng cần nhắc.
  */
 export async function remindExpiringListings(now = new Date()) {
-  const due = await prisma.listing.findMany({
-    where: { status: ListingStatus.AVAILABLE, expiresAt: { gt: now, lte: addDays(now, EXPIRY_REMINDER_DAYS) } },
-    select: { id: true, ownerId: true, title: true, images: true, expiresAt: true },
-  });
+  const due = await listingRepository.findForLifecycle(
+    { status: ListingStatus.AVAILABLE, expiresAt: { gt: now, lte: addDays(now, EXPIRY_REMINDER_DAYS) } },
+  );
   for (const listing of due) {
     const expiresAt = listing.expiresAt!;
     await emit('listing.expiring', {
@@ -50,14 +49,12 @@ export async function remindExpiringListings(now = new Date()) {
 /** Hiện các tin đã duyệt tới ngày hẹn bắt đầu (HIDDEN + startsAt đã qua, còn hạn); trả về số tin vừa hiện */
 export async function publishScheduledListings(now = new Date()) {
   const where = { status: ListingStatus.HIDDEN, startsAt: { lte: now }, expiresAt: { gt: now } };
-  const due = await prisma.listing.findMany({ where, select: { id: true, ownerId: true, title: true, images: true } });
+  const due = await listingRepository.findForLifecycle(where);
   let published = 0;
   for (const listing of due) {
     // Từng tin một: tin đổi trạng thái giữa chừng (chủ tin ẩn, admin gỡ) thì bỏ qua, không báo nhầm
-    const changed = await prisma.listing.updateMany({
-      where: { ...where, id: listing.id },
-      data: { status: ListingStatus.AVAILABLE, startsAt: null, publishedAt: now },
-    });
+    const changed = await listingRepository.updateIfStill(listing.id, where,
+      { status: ListingStatus.AVAILABLE, startsAt: null, publishedAt: now });
     if (!changed.count) continue;
     published++;
     await emit('listing.published', { listingId: listing.id, ownerId: listing.ownerId, title: listing.title, image: listing.images[0] ?? null });
@@ -87,13 +84,8 @@ export async function assertNotDuplicate(tx: Db, ownerId: string, data: { title:
   options: { excludeId?: string; allowDuplicate?: boolean; now: Date }) {
   const title = normalizeTitle(data.title);
   if (!title) return;
-  const candidates = await tx.listing.findMany({
-    where: {
-      ownerId, categoryId: data.categoryId, ...(options.excludeId && { id: { not: options.excludeId } }),
-      status: { in: [...ACTIVE, ListingStatus.HIDDEN] },
-    },
-    select: { id: true, title: true, status: true, expiresAt: true },
-  });
+  const candidates = await listingRepository.findOwnInCategory(tx, ownerId, data.categoryId,
+    [...ACTIVE, ListingStatus.HIDDEN], options.excludeId);
   const same = candidates.filter((item) => normalizeTitle(item.title) === title);
   const active = same.find((item) => ACTIVE.has(item.status));
   if (active) {

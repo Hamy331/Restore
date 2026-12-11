@@ -1958,9 +1958,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickActionPost => 'Post';
 
   @override
-  String get quickActionPoster => 'Poster';
-
-  @override
   String get quickActionBoost => 'Boost';
 
   @override
@@ -3088,265 +3085,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insLoadError => 'Couldn\'t load insights';
 
   @override
-  String get spTitle => 'Partner posters';
-
-  @override
-  String get spCreate => 'Book a poster';
-
-  @override
-  String get spLoadError => 'Couldn\'t load posters';
-
-  @override
-  String get spPartnerTitle => 'Posters are for RoundStore Partners';
-
-  @override
-  String get spPartnerBody =>
-      'Become a RoundStore Partner to book posters on the home banner. Approved posters run until their end date.';
-
-  @override
-  String get spSlots => 'Posters at once';
-
-  @override
-  String get spMonthly => 'Booked this month';
-
-  @override
-  String spCooldown(String date) {
-    return 'You can\'t book posters until $date because posters were rejected several times.';
-  }
-
-  @override
-  String spRules(int slots) {
-    return '1200×600 image (2:1). The home page has $slots poster slots, first come first served. Credits are held when you submit and charged on approval; rejected or cancelled before start is fully refunded.';
-  }
-
-  @override
-  String spMonthlyFull(int limit) {
-    return 'You\'ve booked all $limit posters for this month.';
-  }
-
-  @override
-  String get spFilterAll => 'All';
-
-  @override
-  String get spFilterRunning => 'Running';
-
-  @override
-  String get spFilterPending => 'In review';
-
-  @override
-  String get spFilterScheduled => 'Scheduled';
-
-  @override
-  String get spFilterRejected => 'Rejected';
-
-  @override
-  String get spFilterEnded => 'Ended';
-
-  @override
-  String get spStateStopped => 'Stopped';
-
-  @override
-  String get spEmpty => 'No posters yet';
-
-  @override
-  String get spEmptyBody =>
-      'Book your first poster to promote your deals on the home page.';
-
-  @override
-  String get spEmptyFilter => 'No posters here.';
-
-  @override
-  String spDates(String start, String end, int days, int price) {
-    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String daysString = daysNumberFormat.format(days);
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return '$start – $end · $daysString days · $priceString credits';
-  }
-
-  @override
-  String spOpensListing(String title) {
-    return 'Opens listing: $title';
-  }
-
-  @override
-  String spRejectedReason(String reason) {
-    return 'Rejected: $reason';
-  }
-
-  @override
-  String get spReasonWrongSize => 'Wrong image size';
-
-  @override
-  String get spReasonMisleadingPrice => 'Misleading price or offer';
-
-  @override
-  String get spReasonBrandMisuse =>
-      'Uses a logo or brand the Partner doesn\'t own';
-
-  @override
-  String get spReasonProhibited => 'Prohibited content';
-
-  @override
-  String get spReasonTooMuchText => 'Too much text on the image';
-
-  @override
-  String get spReasonOther => 'Other reason';
-
-  @override
-  String get spEdit => 'Edit';
-
-  @override
-  String get spStop => 'Stop';
-
-  @override
-  String get spCancel => 'Cancel and refund';
-
-  @override
-  String get spStopTitle => 'Stop this poster?';
-
-  @override
-  String get spStopBody =>
-      'The poster stops right away, can\'t be restarted and isn\'t refunded.';
-
-  @override
-  String get spCancelTitle => 'Cancel this poster?';
-
-  @override
-  String spCancelBody(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'The poster hasn\'t started, so you get all $priceString credits back and the slot is released.';
-  }
-
-  @override
-  String get spConfirmStop => 'Stop poster';
-
-  @override
-  String get spConfirmCancel => 'Cancel poster';
-
-  @override
-  String get spKeep => 'Keep';
-
-  @override
-  String get spStopped => 'Poster stopped';
-
-  @override
-  String get spNewTitle => 'Book a poster';
-
-  @override
-  String get spEditTitle => 'Edit pending poster';
-
-  @override
-  String get spImage => 'Poster image';
-
-  @override
-  String get spPickImage => 'Choose a 1200×600 image';
-
-  @override
-  String get spChangeImage => 'Change image';
-
-  @override
-  String get spImageHint =>
-      'Pick any image, then drag and zoom it into the 2:1 frame. Put the text in the image itself.';
-
-  @override
-  String get spImageRequired => 'Choose a poster image.';
-
-  @override
-  String get spName => 'Campaign name';
-
-  @override
-  String get spNameHint => 'e.g. Phone week up to 20% off';
-
-  @override
-  String get spNameHelper =>
-      'Not drawn on the image; used by screen readers and to keep track.';
-
-  @override
-  String get spNameRequired => 'Enter a campaign name.';
-
-  @override
-  String get spOpens => 'When people tap the poster';
-
-  @override
-  String get spOpenListing => 'Open a listing';
-
-  @override
-  String get spChooseListing => 'Choose listing';
-
-  @override
-  String get spNoListings => 'You have no listings for sale.';
-
-  @override
-  String get spListingRequired => 'Choose a listing.';
-
-  @override
-  String get spStart => 'Start date';
-
-  @override
-  String get spStartNow => 'As soon as approved';
-
-  @override
-  String get spStartOn => 'Pick a date';
-
-  @override
-  String spEndsOn(String date) {
-    return 'Ends around $date';
-  }
-
-  @override
-  String get spSubmitted =>
-      'Poster submitted and credits held; an admin will review it within about 24 hours.';
-
-  @override
-  String get spErrSlotFull =>
-      'The home banner is full for these dates. Pick another date.';
-
-  @override
-  String get spErrMonthly =>
-      'You\'ve booked the maximum posters for this month.';
-
-  @override
-  String get spErrCooldown => 'Poster booking is temporarily locked for you.';
-
-  @override
-  String get spErrPartner =>
-      'Only active RoundStore Partners can book posters.';
-
-  @override
-  String get spErrListing =>
-      'This listing is no longer for sale, pick another one.';
-
-  @override
-  String get spErrStartLate => 'The start date can be at most 14 days ahead.';
-
-  @override
-  String get spErrImage => 'Couldn\'t upload the image. Try another one.';
-
-  @override
-  String get spErrNotEditable =>
-      'This poster can no longer be edited or cancelled.';
-
-  @override
-  String get spErrGeneric => 'Something went wrong. Please try again.';
-
-  @override
-  String get spSchedule => 'Package and schedule';
-
-  @override
-  String get spCropTitle => 'Adjust poster';
-
-  @override
-  String get spAdjust => 'Adjust again';
-
-  @override
   String get cropDone => 'Use this image';
 
   @override
@@ -3870,27 +3608,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifPosterApprovedTitle => 'Poster approved';
-
-  @override
-  String notifPosterApprovedBody(String title) {
-    return 'Poster \"$title\" was approved and will appear on the home page as scheduled.';
-  }
-
-  @override
-  String get notifPosterRejectedTitle => 'Poster rejected';
-
-  @override
-  String notifPosterRejectedBody(String title) {
-    return 'Poster \"$title\" was not approved.';
-  }
-
-  @override
   String get notifPartnerApprovedTitle => 'You are now a RoundStore partner';
 
   @override
   String get notifPartnerApprovedBody =>
-      'Your listings now show your partner badge and policy. You can book sponsored posters.';
+      'Your listings now show your partner badge and policy.';
 
   @override
   String get notifPartnerRejectedTitle => 'Partner application declined';
@@ -5105,10 +4827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spDisabled =>
-      'Poster booking is paused. Approved posters keep running until they end.';
-
-  @override
   String get aiComposeButton => 'Write with AI';
 
   @override
@@ -5323,94 +5041,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerPartnerBadge => 'Partner';
 
   @override
-  String spProfessionalUntil(String date) {
-    return 'Posters must end before Professional expires ($date).';
-  }
-
-  @override
-  String get spOpensProfile => 'Opens your profile';
-
-  @override
-  String spRefunded(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'Poster cancelled, $priceString credits refunded';
-  }
-
-  @override
-  String get spOpenProfile => 'Open my profile';
-
-  @override
-  String get spPackage => 'Package';
-
-  @override
-  String spPackagePrice(int days, int price) {
-    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String daysString = daysNumberFormat.format(days);
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return '$daysString days · $priceString credits';
-  }
-
-  @override
-  String spScheduleLocked(String start, String end, int days) {
-    return '$start – $end · $days days. The schedule and package are reserved and can\'t change; cancel (refunded) and book again to change them.';
-  }
-
-  @override
-  String get spSlotFree => 'There\'s a home banner slot for these dates.';
-
-  @override
-  String spSlotFullNext(String date) {
-    return 'The home banner is full for these dates. Earliest free start: $date.';
-  }
-
-  @override
-  String get spPickNext => 'Use this date';
-
-  @override
-  String get spEditPendingNote =>
-      'This poster is pending: you can change the image, name and link. The schedule and package stay the same.';
-
-  @override
-  String get spSave => 'Save changes';
-
-  @override
-  String spSubmitPaid(int price) {
-    final intl.NumberFormat priceNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String priceString = priceNumberFormat.format(price);
-
-    return 'Submit · $priceString credits';
-  }
-
-  @override
-  String get spErrActive =>
-      'You already have the maximum posters at once. Pick other dates or cancel one.';
-
-  @override
-  String spErrAfterProfessional(String date) {
-    return 'Posters must end before Professional expires ($date). Renew Professional or pick a shorter package.';
-  }
-
-  @override
-  String get spErrAfterProfessionalShort =>
-      'Posters must end before Professional expires.';
-
-  @override
-  String get spErrCredits =>
-      'Not enough credits for this poster. Please top up.';
-
-  @override
-  String get sponsoredLabel => 'Sponsored';
-
-  @override
   String get partnerProgramTitle => 'RoundStore Partner';
 
   @override
@@ -5444,7 +5074,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String partnerSuspendedBody(Object date) {
-    return 'Professional or your Business plan expired, so your Partner badge, policy and posters are hidden. Renew before $date to restore them; after that you will need to apply again.';
+    return 'Professional or your Business plan expired, so your Partner badge and policy are hidden. Renew before $date to restore them; after that you will need to apply again.';
   }
 
   @override
@@ -5812,7 +5442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPartnerRevokedBody =>
-      'Your partner badge was removed and your posters stopped; posters that had not run were refunded. You can apply again.';
+      'Your partner badge was removed. You can apply again.';
 
   @override
   String get cropHintSimple => 'Drag to move. Pinch or use the slider to zoom.';
@@ -6722,13 +6352,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Buyers can find and follow you in the Partner directory.';
 
   @override
-  String get partnerPerkPosterTitle => 'Home page posters';
-
-  @override
-  String get partnerPerkPosterBody =>
-      'Rent a home page banner poster for 3, 7 or 14 days, paid with points.';
-
-  @override
   String get partnerFreeReview =>
       'Free to apply · reviewed within 1–2 working days';
 
@@ -6780,9 +6403,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerResubmit => 'Edit and resubmit';
-
-  @override
-  String get partnerStartPoster => 'Rent a home page poster';
 
   @override
   String get partnerStartDirectory => 'View RoundStore Partners';

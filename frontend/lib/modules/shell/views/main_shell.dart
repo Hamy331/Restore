@@ -8,7 +8,6 @@ import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/boost/views/promotion_hub/promotion_hub_view.dart';
 import 'package:restore/modules/insights/views/insights/insights_view.dart';
-import 'package:restore/modules/partner_posters/views/partner_posters/partner_posters_view.dart';
 import 'package:restore/modules/listings/models/create_listing_step.dart';
 import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import '../bloc/shell_badges_cubit.dart';
@@ -56,7 +55,7 @@ class MainShell extends StatelessWidget {
 
   /// Nút trong menu xoè (gói trả phí / Professional / Đối tác). Đăng tin mở trang
   /// đăng, Đẩy tin mở trang Boost (danh sách tin để quảng bá), Thống kê mở trang
-  /// Thống kê, Poster mở trang quản lý poster.
+  /// Thống kê.
   void _quickAction(BuildContext context, ShellQuickAction action) {
     if (action == ShellQuickAction.post) {
       _select(context, 2);
@@ -68,10 +67,6 @@ class MainShell extends StatelessWidget {
     }
     if (action == ShellQuickAction.stats) {
       context.push(InsightsView.path);
-      return;
-    }
-    if (action == ShellQuickAction.poster) {
-      context.push(PartnerPostersView.path);
       return;
     }
     TSnackBarHelper.showInfo(

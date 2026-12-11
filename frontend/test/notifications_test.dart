@@ -167,7 +167,7 @@ void main() {
     );
   });
 
-  test('2. wallet, boost, plan and poster notifications are localized', () {
+  test('2. wallet, boost and plan notifications are localized', () {
     NotificationModel item(String type, Map<String, dynamic> data) =>
         NotificationModel.fromJson({
           'id': type,
@@ -257,17 +257,13 @@ void main() {
       NotificationPresenter.title(en, item('STORE_PLAN_ACTIVATED', {})),
       'Plan activated',
     );
+    // Poster Đối tác đã bỏ: thông báo poster cũ chỉ hiện câu chữ của server
     expect(
       NotificationPresenter.body(
         en,
-        item('POSTER_REJECTED', {
-          'posterTitle': 'Xả kho',
-          'reasonCode': 'TOO_MUCH_TEXT',
-          'note': 'Bớt chữ',
-        }),
+        item('POSTER_REJECTED', {'posterTitle': 'Xả kho'}),
       ),
-      'Poster "Xả kho" was not approved. '
-      '${en.notifReason('${en.spReasonTooMuchText}: Bớt chữ')}',
+      'server text',
     );
   });
 

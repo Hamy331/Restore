@@ -2,7 +2,6 @@ import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/data/models/partner_model.dart';
 import 'package:restore/data/models/partner_policy.dart';
-import 'package:restore/data/models/running_poster_model.dart';
 import 'package:restore/modules/listings/data/mock_favorite_store.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
@@ -10,7 +9,7 @@ import 'package:restore/shared/models/paged_result.dart';
 
 import '../models/partners_overview.dart';
 
-/// Nguồn dữ liệu cho trang Đối Tác RoundStore và poster Đối tác đang chạy
+/// Nguồn dữ liệu cho trang Đối Tác RoundStore
 abstract class PartnerDirectoryRepository {
   /// Số tin tối đa mỗi lượt tải
   static const int pageSize = 10;
@@ -28,9 +27,6 @@ abstract class PartnerDirectoryRepository {
     int page = 1,
   });
 
-  /// Poster Đối tác đang chạy cho banner trang chủ (sau banner admin)
-  Future<List<RunningPosterModel>> runningPosters();
-
   /// Theo dõi / bỏ theo dõi Đối tác (theo dõi người dùng)
   Future<void> setFollowing(String partnerId, bool following);
 
@@ -38,11 +34,10 @@ abstract class PartnerDirectoryRepository {
 }
 
 /// Gọi backend:
-/// - `GET /partners/overview` → `{ data: { stats, categories, posters,
+/// - `GET /partners/overview` → `{ data: { stats, categories,
 ///   famousPartners, newPartners, newReleases: [tin + partner],
 ///   showcases: [{ partner, listings }] } }`
 /// - `GET /listings?partnerOnly=true&categoryId=&sort=&page=&limit=`
-/// - `GET /partners/posters`
 /// - `POST /users/:id/follow`, `DELETE /users/:id/follow`
 class ApiPartnerDirectoryRepository implements PartnerDirectoryRepository {
   ApiPartnerDirectoryRepository({ApiClient? apiClient})
@@ -80,14 +75,6 @@ class ApiPartnerDirectoryRepository implements PartnerDirectoryRepository {
       page: page,
       pageSize: PartnerDirectoryRepository.pageSize,
     );
-  }
-
-  @override
-  Future<List<RunningPosterModel>> runningPosters() async {
-    final response = await _apiClient.dio.get<Map<String, dynamic>>(
-      '/partners/posters',
-    );
-    return RunningPosterModel.listFromJson(response.data?['data']);
   }
 
   @override
@@ -166,9 +153,6 @@ class MockPartnerDirectoryRepository implements PartnerDirectoryRepository {
     await Future<void>.delayed(latency);
     return PagedResult(items: const [], page: page, hasMore: false);
   }
-
-  @override
-  Future<List<RunningPosterModel>> runningPosters() async => const [];
 
   @override
   Future<void> setFollowing(String partnerId, bool following) async {
