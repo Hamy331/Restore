@@ -6,7 +6,6 @@ import 'package:restore/core/routes/profile_path.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:restore/modules/content/views/report_user_sheet.dart';
 import 'package:restore/modules/feeds/bloc/feeds/feeds_cubit.dart';
 import 'package:restore/modules/feeds/widgets/feed_post_list.dart';
@@ -48,7 +47,9 @@ class _PublicProfileMobileViewState extends State<PublicProfileMobileView>
     if (_chatBusy) return;
     setState(() => _chatBusy = true);
     try {
-      final id = await ApiChatRepository().startConversation(profile.id);
+      final id = await context.read<PublicProfileCubit>().startConversation(
+        profile.id,
+      );
       if (mounted) await context.push('/messages/$id');
     } catch (_) {
       if (mounted) _notice(AppLocalizations.of(context)!.productActionFailed);

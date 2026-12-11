@@ -1,11 +1,45 @@
+import 'package:restore/modules/account/models/profile_models.dart';
+import 'package:restore/shared/models/listing_card_item.dart';
+import 'package:restore/shared/models/paged_result.dart';
+import 'package:restore/modules/home/repositories/home_repository.dart';
+import 'package:restore/modules/chat/repositories/chat_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/profile_repository.dart';
 import 'public_profile_state.dart';
 
 /// Trang hồ sơ của người khác (`/users/:id`).
 class PublicProfileCubit extends Cubit<PublicProfileState> {
-  PublicProfileCubit(this._repository, this.userId)
-    : super(const PublicProfileState());
+  PublicProfileCubit(
+    this._repository,
+    this.userId, {
+    ChatRepository? chat,
+    ApiHomeRepository? listings,
+  }) : _sellerListings = listings ?? ApiHomeRepository(),
+       _chat = chat ?? ApiChatRepository(),
+       super(const PublicProfileState());
+  factory PublicProfileCubit.forUser(
+    String id, {
+    ProfileRepository? repository,
+  }) => PublicProfileCubit(repository ?? ApiProfileRepository(), id);
+  final ApiHomeRepository _sellerListings;
+  Future<ProfileData> resolve(String param) => _repository.getUser(param);
+  Future<PagedResult<ListingCardItem>> sellerListings(
+    String id,
+    int page, {
+    required String query,
+    String? sort,
+    required bool sold,
+  }) => _sellerListings.sellerListings(
+    id,
+    page,
+    query: query,
+    sort: sort,
+    sold: sold,
+  );
+  Future<void> setListingFavorite(String id, bool favorite) =>
+      _sellerListings.setFavorite(id, favorite);
+  final ChatRepository _chat;
+  Future<String> startConversation(String id) => _chat.startConversation(id);
   final ProfileRepository _repository;
   final String userId;
   int _request = 0;
@@ -15,7 +49,7 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
     final request = ++_request;
     if (state.profile == null) emit(const PublicProfileState());
     try {
-      final profile = await _repository.getUser(userId);
+      final profile = await resolve(userId);
       if (!isClosed && request == _request) {
         emit(PublicProfileState(profile: profile, loading: false));
       }

@@ -1,3 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/account/bloc/change_password/change_password_state.dart';
+import 'package:restore/modules/account/bloc/change_password/change_password_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -15,7 +18,7 @@ import '../../../auth/utils/auth_validators.dart';
 /// Google chưa có mật khẩu ([firstPassword], `?first=1`) thì không hỏi mật
 /// khẩu hiện tại. Lưu xong máy chủ đăng xuất các thiết bị khác, máy này nhận
 /// phiên mới; trang đóng lại với kết quả `true`.
-class ChangePasswordView extends StatefulWidget {
+class ChangePasswordView extends StatelessWidget {
   const ChangePasswordView({
     super.key,
     this.firstPassword = false,
@@ -34,16 +37,24 @@ class ChangePasswordView extends StatefulWidget {
   final AuthRepository? repository;
 
   @override
-  State<ChangePasswordView> createState() => _ChangePasswordViewState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ChangePasswordCubit(repository: repository),
+    child: _ChangePasswordViewBody(firstPassword: firstPassword),
+  );
 }
 
-class _ChangePasswordViewState extends State<ChangePasswordView> {
-  late final AuthRepository _repository = widget.repository ?? AuthRepository();
+class _ChangePasswordViewBody extends StatefulWidget {
+  const _ChangePasswordViewBody({required this.firstPassword});
+  final bool firstPassword;
+  @override
+  State<_ChangePasswordViewBody> createState() => _ChangePasswordViewState();
+}
+
+class _ChangePasswordViewState extends State<_ChangePasswordViewBody> {
   final _current = TextEditingController();
   final _next = TextEditingController();
   final _confirm = TextEditingController();
   String? _currentError, _nextError, _confirmError, _error;
-  bool _busy = false;
 
   bool get _first => widget.firstPassword;
 
@@ -71,10 +82,13 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
 
   Future<void> _submit() async {
     final l = AppLocalizations.of(context)!;
-    if (_busy || !_validate(l)) return;
-    setState(() => _busy = true);
+    if (context.read<ChangePasswordCubit>().state ==
+            ChangePasswordState.saving ||
+        !_validate(l)) {
+      return;
+    }
     try {
-      await _repository.changePassword(
+      await context.read<ChangePasswordCubit>().changePassword(
         currentPassword: _first ? null : _current.text,
         newPassword: _next.text,
       );
@@ -109,14 +123,15 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       });
     } catch (_) {
       if (mounted) setState(() => _error = l.pwFailed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final busy =
+        context.watch<ChangePasswordCubit>().state ==
+        ChangePasswordState.saving;
     final theme = Theme.of(context).textTheme;
     final title = _first ? l.pwSetTitle : l.pwChangeTitle;
     return Scaffold(
@@ -181,11 +196,11 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                   const SizedBox(height: 22),
                   FilledButton(
                     key: const ValueKey('change-password-submit'),
-                    onPressed: _busy ? null : _submit,
+                    onPressed: busy ? null : _submit,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(46),
                     ),
-                    child: _busy
+                    child: busy
                         ? const SizedBox.square(
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),

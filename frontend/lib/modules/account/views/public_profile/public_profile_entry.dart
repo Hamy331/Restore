@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/account/bloc/public_profile/public_profile_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/routes/profile_path.dart';
@@ -15,7 +17,7 @@ import 'public_profile_view.dart';
 /// - vào bằng `/users/<id>` mà hồ sơ có tên người dùng: đổi sang `/u/@tên`;
 /// - mở trang hồ sơ với id thật (bài viết, theo dõi... cần id).
 /// [openReviews] (liên kết `?tab=reviews`) mở thẳng trang đánh giá.
-class PublicProfileEntry extends StatefulWidget {
+class PublicProfileEntry extends StatelessWidget {
   const PublicProfileEntry({
     super.key,
     required this.param,
@@ -33,10 +35,33 @@ class PublicProfileEntry extends StatefulWidget {
   final Widget Function(ProfileData profile)? profileBuilder;
 
   @override
-  State<PublicProfileEntry> createState() => _PublicProfileEntryState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => PublicProfileCubit.forUser(param, repository: repository),
+    child: _PublicProfileEntryBody(
+      param: param,
+      openReviews: openReviews,
+      repository: repository,
+      profileBuilder: profileBuilder,
+    ),
+  );
 }
 
-class _PublicProfileEntryState extends State<PublicProfileEntry> {
+class _PublicProfileEntryBody extends StatefulWidget {
+  const _PublicProfileEntryBody({
+    required this.param,
+    required this.openReviews,
+    required this.repository,
+    required this.profileBuilder,
+  });
+  final String param;
+  final bool openReviews;
+  final ProfileRepository? repository;
+  final Widget Function(ProfileData profile)? profileBuilder;
+  @override
+  State<_PublicProfileEntryBody> createState() => _PublicProfileEntryState();
+}
+
+class _PublicProfileEntryState extends State<_PublicProfileEntryBody> {
   ProfileData? _profile;
   bool _failed = false;
 
@@ -53,7 +78,7 @@ class _PublicProfileEntryState extends State<PublicProfileEntry> {
   /// [PublicProfileEntry.param] mới (VD `/users/<id>` → `/u/@tên`): phải tự
   /// hiện hồ sơ / tải lại, không thì kẹt ở vòng xoay.
   @override
-  void didUpdateWidget(PublicProfileEntry old) {
+  void didUpdateWidget(_PublicProfileEntryBody old) {
     super.didUpdateWidget(old);
     if (old.param == widget.param && old.openReviews == widget.openReviews) {
       return;
@@ -80,8 +105,7 @@ class _PublicProfileEntryState extends State<PublicProfileEntry> {
   Future<void> _load() async {
     final param = widget.param;
     try {
-      final profile = await (widget.repository ?? ApiProfileRepository())
-          .getUser(param);
+      final profile = await context.read<PublicProfileCubit>().resolve(param);
       // Đã chuyển sang hồ sơ khác trong lúc tải thì bỏ kết quả cũ
       if (!mounted || param != widget.param) return;
       _fetched = profile;

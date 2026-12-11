@@ -1,3 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_state.dart';
+import 'package:restore/modules/auth/bloc/password_recovery/password_recovery_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -27,7 +30,7 @@ class ForgotPasswordMobileView extends StatelessWidget {
 ///
 /// [onLogin]: quay về đăng nhập (hộp thoại đổi bước, trang thì chuyển trang).
 /// [onSent]: đã gửi mã tới email; null thì mở trang nhập mã.
-class ForgotPasswordForm extends StatefulWidget {
+class ForgotPasswordForm extends StatelessWidget {
   const ForgotPasswordForm({
     this.onLogin,
     this.onSent,
@@ -42,14 +45,24 @@ class ForgotPasswordForm extends StatefulWidget {
   final AuthRepository? repository;
 
   @override
-  State<ForgotPasswordForm> createState() => _ForgotPasswordFormState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => PasswordRecoveryCubit(repository: repository),
+    child: _ForgotPasswordFormBody(onLogin: onLogin, onSent: onSent),
+  );
 }
 
-class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
+class _ForgotPasswordFormBody extends StatefulWidget {
+  const _ForgotPasswordFormBody({required this.onLogin, required this.onSent});
+  final VoidCallback? onLogin;
+  final void Function(String email)? onSent;
+  @override
+  State<_ForgotPasswordFormBody> createState() => _ForgotPasswordFormState();
+}
+
+class _ForgotPasswordFormState extends State<_ForgotPasswordFormBody> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
-  late final _authRepository = widget.repository ?? AuthRepository();
-  bool _isLoading = false;
+
   String? _error;
 
   @override
@@ -60,6 +73,9 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading =
+        context.watch<PasswordRecoveryCubit>().state ==
+        PasswordRecoveryState.submitting;
     final l10n = AppLocalizations.of(context)!;
     return Form(
       key: _formKey,
@@ -98,11 +114,11 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
           ],
           const SizedBox(height: 24),
           AppButton(
-            label: _isLoading ? l10n.authSending : l10n.authSendCode,
-            isLoading: _isLoading,
+            label: isLoading ? l10n.authSending : l10n.authSendCode,
+            isLoading: isLoading,
             height: 52,
             borderRadius: 28,
-            onPressed: _isLoading ? null : _submit,
+            onPressed: isLoading ? null : _submit,
           ),
           const SizedBox(height: 18),
           AuthSwitchPrompt(
@@ -119,13 +135,12 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
-      _isLoading = true;
       _error = null;
     });
 
     try {
       final email = _email.text.trim();
-      await _authRepository.forgotPassword(email);
+      await context.read<PasswordRecoveryCubit>().sendCode(email);
       if (!mounted) return;
       if (widget.onSent != null) {
         widget.onSent!(email);
@@ -138,8 +153,6 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
       if (mounted) {
         setState(() => _error = authErrorOf(AppLocalizations.of(context)!, e));
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 }

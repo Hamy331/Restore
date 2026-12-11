@@ -1,3 +1,5 @@
+import 'package:restore/modules/account/bloc/public_profile/public_profile_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'dart:async';
 
@@ -10,7 +12,6 @@ import 'package:restore/shared/widgets/filter/listing_filter_labels.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/core/utils/formatters/time_ago_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/home/repositories/home_repository.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/widgets/app_local_image.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
@@ -48,7 +49,6 @@ class SellerListings extends StatefulWidget {
 
 class _SellerListingsState extends State<SellerListings>
     with AutomaticKeepAliveClientMixin {
-  final _repo = ApiHomeRepository();
   final _items = <ListingCardItem>[];
   final _saving = <String>{};
   final _search = TextEditingController();
@@ -110,7 +110,7 @@ class _SellerListingsState extends State<SellerListings>
       _failed = false;
     });
     try {
-      final result = await _repo.sellerListings(
+      final result = await context.read<PublicProfileCubit>().sellerListings(
         widget.userId,
         page,
         query: _query,
@@ -141,7 +141,10 @@ class _SellerListingsState extends State<SellerListings>
     final id = item.listing.id;
     if (!_saving.add(id)) return;
     try {
-      await _repo.setFavorite(id, !item.isFavorite);
+      await context.read<PublicProfileCubit>().setListingFavorite(
+        id,
+        !item.isFavorite,
+      );
       _sync(id, !item.isFavorite);
     } catch (_) {
       if (mounted) {
