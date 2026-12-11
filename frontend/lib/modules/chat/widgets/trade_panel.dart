@@ -1,3 +1,7 @@
+import 'package:restore/modules/chat/bloc/trade_review/trade_review_state.dart';
+import 'package:restore/modules/chat/bloc/trade_review/trade_review_cubit.dart';
+import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -39,7 +43,6 @@ class TradePanel extends StatefulWidget {
 }
 
 class _TradePanelState extends State<TradePanel> {
-  final _repository = ApiChatRepository();
   bool _busy = false;
 
   ChatTrade get _trade => widget.trade;
@@ -110,7 +113,13 @@ class _TradePanelState extends State<TradePanel> {
     if (!await _confirm(title: title, action: label, content: content)) {
       return;
     }
-    await _run(() => _repository.respondToOffer(_contextId, offer.id, action));
+    await _run(
+      () => context.read<ConversationCubit>().respondToOffer(
+        _contextId,
+        offer.id,
+        action,
+      ),
+    );
   }
 
   Future<void> _markSold() async {
@@ -121,9 +130,7 @@ class _TradePanelState extends State<TradePanel> {
       action: _l.markAsSold,
     );
     if (!confirmed) return;
-    await _run(
-      () => _repository.setListingStatus(_contextId, ListingStatus.sold),
-    );
+    await _run(() => context.read<ConversationCubit>().markSold(_contextId));
   }
 
   Future<void> _review() async {
@@ -387,7 +394,7 @@ class _StatusRow extends StatelessWidget {
   );
 }
 
-class TradeReviewForm extends StatefulWidget {
+class TradeReviewForm extends StatelessWidget {
   const TradeReviewForm({
     super.key,
     required this.conversationId,
@@ -426,14 +433,41 @@ class TradeReviewForm extends StatefulWidget {
     ),
   );
   @override
-  State<TradeReviewForm> createState() => _TradeReviewFormState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => TradeReviewCubit(),
+    child: _TradeReviewFormBody(
+      conversationId: conversationId,
+      title: title,
+      recipientName: recipientName,
+      isSeller: isSeller,
+      initial: initial,
+    ),
+  );
 }
 
-class _TradeReviewFormState extends State<TradeReviewForm> {
+class _TradeReviewFormBody extends StatefulWidget {
+  const _TradeReviewFormBody({
+    required this.conversationId,
+    required this.title,
+    required this.recipientName,
+    required this.isSeller,
+    required this.initial,
+  });
+  final String conversationId;
+  final String title;
+  final String? recipientName;
+  final bool isSeller;
+  final ReviewDraft? initial;
+  @override
+  State<_TradeReviewFormBody> createState() => _TradeReviewFormState();
+}
+
+class _TradeReviewFormState extends State<_TradeReviewFormBody> {
   late int _stars = widget.initial?.stars ?? 0;
   late final _tags = <String>{...?widget.initial?.tags};
   late final _note = TextEditingController(text: widget.initial?.comment);
-  bool _busy = false;
+  bool get _busy =>
+      context.read<TradeReviewCubit>().state == TradeReviewState.submitting;
   String? _error;
 
   /// Người bán đánh giá người mua và ngược lại
@@ -450,11 +484,10 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
     if (_busy || _stars == 0) return;
     final l = AppLocalizations.of(context)!;
     setState(() {
-      _busy = true;
       _error = null;
     });
     try {
-      await ApiChatRepository().submitReview(
+      await context.read<TradeReviewCubit>().submitReview(
         widget.conversationId,
         stars: _stars,
         // Bỏ tiêu chí cũ không còn dùng khi sửa đánh giá trước đây
@@ -466,7 +499,6 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
       if (mounted) {
         setState(() {
           _error = tradeErrorText(e, l);
-          _busy = false;
         });
       }
     }
@@ -477,6 +509,7 @@ class _TradeReviewFormState extends State<TradeReviewForm> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<TradeReviewCubit>();
     final l = AppLocalizations.of(context)!;
     final labels = reviewTags(l);
     return SafeArea(
