@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 
 /// Trả lời request theo đường dẫn; `null` = lỗi mạng
 class _FakeAdapter implements HttpClientAdapter {

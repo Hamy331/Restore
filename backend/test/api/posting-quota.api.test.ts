@@ -15,7 +15,7 @@ const DAY = 86_400_000;
 test('posting quota: pay with points, expiry, reactivate, extend, duplicates', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const { expireDueListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const { expireDueListings } = await import('../../src/features/listings/services/listing-lifecycle.service.js');
   const token = tokens.buyer;
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data;
   const decide = async (id: string, decision: 'APPROVED' | 'REJECTED') => {

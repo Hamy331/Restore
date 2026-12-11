@@ -6,7 +6,7 @@
  * Danh mục con lấy từ thuộc tính "loại" cũ (device_type, vehicle_type...) và từ khoá trong tiêu đề.
  * Thuộc tính được đổi sang key/giá trị mới; giá trị không hợp lệ với danh mục con mới thì bỏ.
  */
-import { effectiveMetadata } from '../../src/modules/catalog/category-tree.js';
+import { effectiveMetadata } from '../../src/features/catalog/category-tree.js';
 import { CATEGORIES } from './categories.js';
 
 type Attributes = Record<string, unknown>;

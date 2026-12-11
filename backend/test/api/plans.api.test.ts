@@ -64,7 +64,7 @@ test('plans: buy, upgrade with credit for unused days, renew, no downgrade', asy
 test('plans: auto-renew, scheduled downgrade and the renewal job', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const { renewStorePlans } = await import('../../src/modules/commerce/index.js');
+  const { renewStorePlans } = await import('../../src/features/commerce/index.js');
   const token = tokens.seller;
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data.available;
 

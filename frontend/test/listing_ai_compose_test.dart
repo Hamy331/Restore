@@ -8,17 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/ai/services/ai_features.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
-import 'package:restore/modules/listings/data/listing_mock_data.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
-import 'package:restore/modules/listings/repositories/listing_ai_repository.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
-import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
-import 'package:restore/modules/listings/views/item_details/item_details_view.dart';
-import 'package:restore/modules/listings/views/item_details/widgets/ai_suggestion_sheet.dart';
-import 'package:restore/modules/listings/views/item_details/widgets/listing_attribute_field.dart';
+import 'package:restore/features/ai/services/ai_features.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_bloc.dart';
+import 'package:restore/features/listings/data/listing_mock_data.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_event.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/listing_ai_repository.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
+import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
+import 'package:restore/features/listings/views/item_details/item_details_view.dart';
+import 'package:restore/features/listings/views/item_details/widgets/ai_suggestion_sheet.dart';
+import 'package:restore/features/listings/views/item_details/widgets/listing_attribute_field.dart';
 
 /// Ảnh JPEG giả (chỉ cần byte đầu đúng)
 final _jpeg = Uint8List.fromList([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);

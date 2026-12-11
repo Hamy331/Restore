@@ -3,8 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/l10n/app_localizations_vi.dart';
-import 'package:restore/modules/plans/models/plan_package.dart';
-import 'package:restore/modules/plans/views/plans/widgets/plan_checkout_sheet.dart';
+import 'package:restore/features/plans/models/plan_package.dart';
+import 'package:restore/features/plans/views/plans/widgets/plan_checkout_sheet.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 class _CheckoutCapture {

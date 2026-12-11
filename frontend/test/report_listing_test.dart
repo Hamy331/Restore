@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/content/repositories/report_repository.dart';
-import 'package:restore/modules/content/views/report_listing_sheet.dart';
+import 'package:restore/features/content/repositories/report_repository.dart';
+import 'package:restore/features/content/views/report_listing_sheet.dart';
 
 const customReason = ListingReportReason(
   code: 'CUSTOM_REASON',

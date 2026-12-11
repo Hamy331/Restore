@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { prisma } from '../src/lib/prisma.js';
-import { startThread, createMessage } from '../src/modules/chat/repositories/chat.repository.js';
+import { startThread, createMessage } from '../src/features/chat/repositories/chat.repository.js';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ import {
   mediaLink,
   readMedia,
   sendMedia,
-} from '../src/modules/chat/controllers/chat-media.controller.js';
+} from '../src/features/chat/controllers/chat-media.controller.js';
 
 test('profile and listing entry points reuse the same thread in either direction', async (t) => {
   const chats = new Map<string, { id: string; threadId?: string; listingId?: string }>();

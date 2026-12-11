@@ -9,7 +9,7 @@ const DAY = 86_400_000;
 /** Thời hạn hiển thị theo gói Business (không mua thêm ngày lúc đăng), ngày hẹn bắt đầu */
 test('display days: plan days only, scheduled start', async () => {
   const { api, tokens } = ctx;
-  const { publishScheduledListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const { publishScheduledListings } = await import('../../src/features/listings/services/listing-lifecycle.service.js');
   const token = tokens.buyer;
   const wallet = async () => (await api.get('/credits/wallet', { token })).body.data;
   const approve = async (id: string) => {

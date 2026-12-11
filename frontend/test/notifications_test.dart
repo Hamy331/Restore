@@ -7,18 +7,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/notifications/widgets/push_notification_listener.dart';
+import 'package:restore/features/notifications/widgets/push_notification_listener.dart';
 import 'package:restore/data/models/enums/notification_type.dart';
 import 'package:restore/data/models/notification_model.dart';
 import 'package:restore/l10n/app_localizations_en.dart';
 import 'package:restore/l10n/app_localizations_vi.dart';
-import 'package:restore/modules/notifications/bloc/notification_badge/notification_badge_cubit.dart';
-import 'package:restore/modules/notifications/bloc/notifications/notifications_cubit.dart';
-import 'package:restore/modules/notifications/models/notification_filter.dart';
-import 'package:restore/modules/notifications/repositories/notification_repository.dart';
-import 'package:restore/modules/notifications/services/push_messaging_service.dart';
-import 'package:restore/modules/notifications/utils/notification_presenter.dart';
-import 'package:restore/modules/notifications/views/notifications/notifications_view.dart';
+import 'package:restore/features/notifications/bloc/notification_badge/notification_badge_cubit.dart';
+import 'package:restore/features/notifications/bloc/notifications/notifications_cubit.dart';
+import 'package:restore/features/notifications/models/notification_filter.dart';
+import 'package:restore/features/notifications/repositories/notification_repository.dart';
+import 'package:restore/features/notifications/services/push_messaging_service.dart';
+import 'package:restore/features/notifications/utils/notification_presenter.dart';
+import 'package:restore/features/notifications/views/notifications/notifications_view.dart';
 
 import 'feeds_test.dart' show host;
 

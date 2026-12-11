@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/category_model.dart';
-import 'package:restore/modules/search/utils/category_matches.dart';
+import 'package:restore/features/search/utils/category_matches.dart';
 import 'package:restore/shared/models/localized_text.dart';
 
 void main() {

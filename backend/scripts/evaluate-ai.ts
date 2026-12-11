@@ -2,10 +2,10 @@
 import 'dotenv/config';
 import { setTimeout as delay } from 'node:timers/promises';
 import { AppError } from '../src/common/errors/app-error.js';
-import { configuredProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { declarations, validateTool } from '../src/modules/ai/assistant/services/tools.service.js';
-import { runAssistant } from '../src/modules/ai/assistant/services/orchestrator.js';
-import type { Content } from '../src/modules/ai/assistant/assistant.type.js';
+import { configuredProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { declarations, validateTool } from '../src/features/ai/assistant/services/tools.service.js';
+import { runAssistant } from '../src/features/ai/assistant/services/orchestrator.js';
+import type { Content } from '../src/features/ai/assistant/assistant.type.js';
 
 if (process.env.AI_LIVE_EVAL !== 'true') throw new Error('Set AI_LIVE_EVAL=true to run paid Gemini evaluation with fixture data.');
 const provider = configuredProvider();

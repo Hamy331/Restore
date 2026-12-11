@@ -1,17 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:restore/modules/feeds/services/feed_video_service.dart';
-import 'package:restore/modules/feeds/repositories/feeds_repository.dart';
+import 'package:restore/features/feeds/services/feed_video_service.dart';
+import 'package:restore/features/feeds/repositories/feeds_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/core/theme/theme.dart';
-import 'package:restore/modules/feeds/bloc/feeds/feeds_cubit.dart';
-import 'package:restore/modules/feeds/models/feed_models.dart';
-import 'package:restore/modules/feeds/views/feeds/feeds_view.dart';
-import 'package:restore/modules/feeds/widgets/feed_post_card.dart';
+import 'package:restore/features/feeds/bloc/feeds/feeds_cubit.dart';
+import 'package:restore/features/feeds/models/feed_models.dart';
+import 'package:restore/features/feeds/views/feeds/feeds_view.dart';
+import 'package:restore/features/feeds/widgets/feed_post_card.dart';
 
 Widget host(Locale locale, Widget child) => MaterialApp(
   theme: AppTheme.lightTheme,

@@ -1,4 +1,4 @@
-import { removeUnconfirmedVideos } from '../modules/media/services/feed-video.service.js';
+import { removeUnconfirmedVideos } from '../features/media/services/feed-video.service.js';
 
 /** Mỗi giờ xoá video app đã tải thẳng lên CDN mà không xác nhận (chỉ có khi lưu trên Cloudinary) */
 export function startFeedVideoCleanupJob(intervalMs = 60 * 60_000) {

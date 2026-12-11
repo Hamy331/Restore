@@ -1,8 +1,8 @@
-import 'package:restore/modules/account/models/account_listing.dart';
-import 'package:restore/modules/account/repositories/account_listings_repository.dart';
+import 'package:restore/features/account/models/account_listing.dart';
+import 'package:restore/features/account/repositories/account_listings_repository.dart';
 import 'package:restore/data/models/category_model.dart';
-import 'package:restore/modules/listings/models/listing_enums.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
+import 'package:restore/features/listings/models/listing_enums.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 /// Ba tin đăng trong bộ nhớ cho test tab tin đăng.

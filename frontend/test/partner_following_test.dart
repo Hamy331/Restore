@@ -4,17 +4,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/feeds/models/feed_models.dart';
-import 'package:restore/modules/feeds/repositories/feeds_repository.dart';
-import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/account/views/follow_list/follow_list_mobile_view.dart';
-import 'package:restore/modules/partners/bloc/followed_partners/followed_partners_cubit.dart';
-import 'package:restore/modules/partners/repositories/partner_directory_repository.dart';
-import 'package:restore/modules/partners/models/followed_partner.dart';
-import 'package:restore/modules/partners/repositories/partner_following_repository.dart';
-import 'package:restore/modules/partners/views/followed_partners/followed_partners_view.dart';
-import 'package:restore/modules/following/views/following_hub/following_hub_view.dart';
-import 'package:restore/modules/partners/widgets/partner_follow_button.dart';
+import 'package:restore/features/feeds/models/feed_models.dart';
+import 'package:restore/features/feeds/repositories/feeds_repository.dart';
+import 'package:restore/features/account/models/profile_models.dart';
+import 'package:restore/features/account/views/follow_list/follow_list_mobile_view.dart';
+import 'package:restore/features/partners/bloc/followed_partners/followed_partners_cubit.dart';
+import 'package:restore/features/partners/repositories/partner_directory_repository.dart';
+import 'package:restore/features/partners/models/followed_partner.dart';
+import 'package:restore/features/partners/repositories/partner_following_repository.dart';
+import 'package:restore/features/partners/views/followed_partners/followed_partners_view.dart';
+import 'package:restore/features/following/views/following_hub/following_hub_view.dart';
+import 'package:restore/features/partners/widgets/partner_follow_button.dart';
 
 import 'support/fake_profile_repository.dart';
 

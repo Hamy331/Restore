@@ -4,7 +4,7 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/category_attribute_model.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
 import 'package:restore/shared/widgets/filter/category_picker_popover.dart';

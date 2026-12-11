@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/auth/utils/auth_error_text.dart';
-import 'package:restore/modules/auth/widgets/otp_input.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/utils/auth_error_text.dart';
+import 'package:restore/features/auth/widgets/otp_input.dart';
 
 Future<List<String>> _pump(WidgetTester tester) async {
   final values = <String>[];

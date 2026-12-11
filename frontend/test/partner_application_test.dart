@@ -7,11 +7,11 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/partner_policy.dart';
-import 'package:restore/modules/partners/models/my_partner.dart';
-import 'package:restore/modules/partners/repositories/partner_program_repository.dart';
-import 'package:restore/modules/partners/views/partner_program/partner_program_mobile_view.dart';
-import 'package:restore/modules/partners/views/partner_program/partner_program_view.dart';
-import 'package:restore/modules/professional/models/professional.dart';
+import 'package:restore/features/partners/models/my_partner.dart';
+import 'package:restore/features/partners/repositories/partner_program_repository.dart';
+import 'package:restore/features/partners/views/partner_program/partner_program_mobile_view.dart';
+import 'package:restore/features/partners/views/partner_program/partner_program_view.dart';
+import 'package:restore/features/professional/models/professional.dart';
 
 import 'feeds_test.dart' show host;
 

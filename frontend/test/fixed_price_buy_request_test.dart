@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/listings/models/product_detail.dart';
-import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_bottom_bar.dart';
-import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
+import 'package:restore/features/chat/models/chat_models.dart';
+import 'package:restore/features/listings/models/product_detail.dart';
+import 'package:restore/features/listings/views/product_detail/widgets/product_detail_bottom_bar.dart';
+import 'package:restore/features/listings/views/product_detail/widgets/product_detail_offer_sheet.dart';
 
 ProductDetail _detail({required bool negotiable}) => ProductDetail(
   listing: ListingModel(

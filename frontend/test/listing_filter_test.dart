@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/modules/category_detail/bloc/category_detail_cubit.dart';
-import 'package:restore/modules/category_detail/bloc/category_detail_state.dart';
-import 'package:restore/modules/category_detail/repositories/category_listings_repository.dart';
-import 'package:restore/modules/listings/data/listing_mock_data.dart';
+import 'package:restore/features/category_detail/bloc/category_detail_cubit.dart';
+import 'package:restore/features/category_detail/bloc/category_detail_state.dart';
+import 'package:restore/features/category_detail/repositories/category_listings_repository.dart';
+import 'package:restore/features/listings/data/listing_mock_data.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/models/paged_result.dart';

@@ -4,11 +4,11 @@ import { z } from 'zod';
 import { prisma } from '../src/lib/prisma.js';
 import { audit } from '../src/common/audit/admin-audit.js';
 import { AppError } from '../src/common/errors/app-error.js';
-import { withQuotaTransaction } from '../src/modules/commerce/index.js';
-import { normalizeKnowledge } from '../src/modules/content/content.validator.js';
-import { GeminiProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { indexDocument, retrieve } from '../src/modules/ai/rag/services/rag.service.js';
-import { configuredVectorStore } from '../src/modules/ai/rag/repositories/qdrant.repository.js';
+import { withQuotaTransaction } from '../src/features/commerce/index.js';
+import { normalizeKnowledge } from '../src/features/content/content.validator.js';
+import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { indexDocument, retrieve } from '../src/features/ai/rag/services/rag.service.js';
+import { configuredVectorStore } from '../src/features/ai/rag/repositories/qdrant.repository.js';
 
 const documents = z.array(z.object({
   id: z.string().regex(/^restore-bootstrap-[a-z-]+-v1$/), title: z.string().min(1), content: z.string().min(20),

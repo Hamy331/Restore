@@ -3,7 +3,7 @@
  * Không đọc hay ghi DB. Ví dụ so phiên bản prompt ở một commit cũ với bản hiện tại:
  *   AI_LIVE_EVAL=true npm run ai:review:eval -- git:<commit>
  *   AI_LIVE_EVAL=true npm run ai:review:eval
- * Mặc định dùng src/modules/ai/prompts/listing-review.md. Kết quả in ra bảng và lưu evals/listing-review/results/v<version>.json.
+ * Mặc định dùng src/features/ai/prompts/listing-review.md. Kết quả in ra bảng và lưu evals/listing-review/results/v<version>.json.
  * AI_EVAL_INTERVAL_MS: khoảng nghỉ giữa hai lượt gọi (mặc định 4000) để không chạm hạn mức gói miễn phí.
  */
 import 'dotenv/config';
@@ -11,11 +11,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { GeminiProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { parsePrompt } from '../src/modules/ai/prompts/prompt.service.js';
-import type { AiCallEntry } from '../src/modules/ai/usage/ai-usage.service.js';
-import { inspectListing } from '../src/modules/ai/listing-review/listing-inspection.js';
-import { verdictOf, type AiVerdict } from '../src/modules/listings/services/ai-review.service.js';
+import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { parsePrompt } from '../src/features/ai/prompts/prompt.service.js';
+import type { AiCallEntry } from '../src/features/ai/usage/ai-usage.service.js';
+import { inspectListing } from '../src/features/ai/listing-review/listing-inspection.js';
+import { verdictOf, type AiVerdict } from '../src/features/listings/services/ai-review.service.js';
 
 type Case = {
   id: string; kind: 'normal' | 'edge' | 'refuse'; image: string | null; category: string; title: string; description: string;
@@ -31,10 +31,10 @@ if (!Number.isFinite(intervalMs) || intervalMs < 0 || intervalMs > 60000) throw 
 const backend = fileURLToPath(new URL('../', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 /** Tham số: đường dẫn file prompt (từ backend/), hoặc git:<rev> để lấy listing-review.md ở một commit cũ */
-const source = process.argv[2] ?? 'src/modules/ai/prompts/listing-review.md';
+const source = process.argv[2] ?? 'src/features/ai/prompts/listing-review.md';
 /** Prompt ở commit [rev]: từ c72bf858 đến trước khi gộp vào module AI, file nằm ở backend/prompts/ */
 function promptAt(rev: string) {
-  for (const path of ['backend/src/modules/ai/prompts/listing-review.md', 'backend/prompts/listing-review.md']) {
+  for (const path of ['backend/src/features/ai/prompts/listing-review.md', 'backend/prompts/listing-review.md']) {
     try {
       return execFileSync('git', ['show', `${rev}:${path}`], { cwd: backend, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     } catch { /* thử đường dẫn cũ */ }

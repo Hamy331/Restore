@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/boost/models/listing_promotion.dart';
-import 'package:restore/modules/boost/repositories/promotion_repository.dart';
-import 'package:restore/modules/boost/views/boost_listing/boost_listing_view.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
+import 'package:restore/features/boost/models/listing_promotion.dart';
+import 'package:restore/features/boost/repositories/promotion_repository.dart';
+import 'package:restore/features/boost/views/boost_listing/boost_listing_view.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
 /// Đếm số lần gọi và cho chờ khi đẩy tin, để thử bấm liên tục

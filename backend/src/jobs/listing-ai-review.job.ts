@@ -1,8 +1,8 @@
 import { AppError } from '../common/errors/app-error.js';
-import { configuredProvider } from '../modules/ai/assistant/services/gemini.provider.js';
-import { reviewPendingListings } from '../modules/listings/services/ai-review.service.js';
-import { withAiContext } from '../modules/ai/usage/ai-context.js';
-import { aiFeatureEnabled } from '../modules/ai/usage/ai-config.service.js';
+import { configuredProvider } from '../features/ai/assistant/services/gemini.provider.js';
+import { reviewPendingListings } from '../features/listings/services/ai-review.service.js';
+import { withAiContext } from '../features/ai/usage/ai-context.js';
+import { aiFeatureEnabled } from '../features/ai/usage/ai-config.service.js';
 
 /** Mỗi phút cho AI xem ảnh và nội dung vài tin chờ duyệt (khi bật AI_ENABLED và admin chưa tắt AI duyệt tin) */
 export function startListingAiReviewJob(intervalMs = 60_000) {

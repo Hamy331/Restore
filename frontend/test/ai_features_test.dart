@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/modules/ai/bloc/ai_assistant_cubit.dart';
-import 'package:restore/modules/ai/repositories/assistant_repository.dart';
-import 'package:restore/modules/ai/services/ai_features.dart';
+import 'package:restore/features/ai/bloc/ai_assistant_cubit.dart';
+import 'package:restore/features/ai/repositories/assistant_repository.dart';
+import 'package:restore/features/ai/services/ai_features.dart';
 
 /// Adapter Dio giả: trả [status] với body JSON [body] cho mọi request
 class _Adapter implements HttpClientAdapter {

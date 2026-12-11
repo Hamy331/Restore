@@ -1,6 +1,6 @@
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/data/models/category_model.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
 
 /// Danh mục cho thanh lọc và gợi ý tìm kiếm (API có cache dùng chung, dữ
 /// liệu mẫu khi chạy mock). Lỗi thì trả rỗng: thanh lọc vẫn dùng được, chỉ

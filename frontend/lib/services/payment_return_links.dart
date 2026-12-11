@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/auth/utils/auth_route_guard.dart';
-import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
+import 'package:restore/features/auth/utils/auth_route_guard.dart';
+import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
 
 /// Trang nạp xu cần mở cho deep link VNPAY đưa về:
 /// `roundstore://topup/result?orderId=<id>&result=success|failed|unknown&code=`.

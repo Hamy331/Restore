@@ -51,7 +51,7 @@ frontend/
 │   │   ├── app_vi.arb            # Vietnamese translations
 │   │   └── app_localizations...  # Generated localization files
 │   │
-│   ├── modules/                  # Feature / UI modules
+│   ├── features/                  # Feature / UI modules
 │   │   ├── auth/                 # Login, Register, Forgot Password
 │   │   ├── home/                 # Home & Dashboard
 │   │   └── widgets/              # Module-specific widgets

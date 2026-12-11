@@ -4,10 +4,10 @@ import { test, before, after } from 'node:test';
 import { prisma } from '../../src/lib/prisma.js';
 import { resetDatabase, seedFixtures } from './support/database.js';
 import { MemoryVectorStore } from './support/vector-store.js';
-import { syncListingIndex } from '../../src/modules/ai/assistant/services/listing-index.service.js';
-import { searchListings } from '../../src/modules/ai/assistant/services/listing-search.service.js';
-import { cleanupVectors } from '../../src/modules/ai/rag/services/cleanup.service.js';
-import type { AiProvider } from '../../src/modules/ai/assistant/assistant.type.js';
+import { syncListingIndex } from '../../src/features/ai/assistant/services/listing-index.service.js';
+import { searchListings } from '../../src/features/ai/assistant/services/listing-search.service.js';
+import { cleanupVectors } from '../../src/features/ai/rag/services/cleanup.service.js';
+import type { AiProvider } from '../../src/features/ai/assistant/assistant.type.js';
 
 before(async () => { resetDatabase(); await seedFixtures(); });
 after(async () => { await prisma.$disconnect(); });

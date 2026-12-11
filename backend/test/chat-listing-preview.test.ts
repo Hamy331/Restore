@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { prisma } from '../src/lib/prisma.js';
-import { createMessage } from '../src/modules/chat/repositories/chat.repository.js';
+import { createMessage } from '../src/features/chat/repositories/chat.repository.js';
 
 test('only inquiries include a snapshot of the product linked to the chat', async t => {
   const listing = { id: 'phone', title: 'iPhone', images: ['/cover'], price: 500, allowSale: true };

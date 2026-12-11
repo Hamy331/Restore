@@ -1,4 +1,4 @@
-import 'package:restore/modules/content/bloc/support/support_cubit.dart';
+import 'package:restore/features/content/bloc/support/support_cubit.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/content/models/support_ticket.dart';
-import 'package:restore/modules/content/repositories/support_repository.dart';
-import 'package:restore/modules/content/views/community_content_view.dart';
-import 'package:restore/modules/content/views/support_ticket_form.dart';
-import 'package:restore/modules/content/views/support_ticket_view.dart';
-import 'package:restore/modules/policies/views/legal_view.dart';
+import 'package:restore/features/content/models/support_ticket.dart';
+import 'package:restore/features/content/repositories/support_repository.dart';
+import 'package:restore/features/content/views/community_content_view.dart';
+import 'package:restore/features/content/views/support_ticket_form.dart';
+import 'package:restore/features/content/views/support_ticket_view.dart';
+import 'package:restore/features/policies/views/legal_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 class _FakeSupport implements SupportRepository {

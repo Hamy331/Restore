@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/account/widgets/phone_verification_prompt.dart';
+import 'package:restore/features/account/models/profile_models.dart';
+import 'package:restore/features/account/widgets/phone_verification_prompt.dart';
 
 import 'support/fake_profile_repository.dart';
 

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/location/models/address_info.dart';
-import 'package:restore/modules/location/widgets/address_picker_sheet.dart';
+import 'package:restore/features/location/models/address_info.dart';
+import 'package:restore/features/location/widgets/address_picker_sheet.dart';
 import 'package:restore/data/models/saved_address_model.dart';
-import 'package:restore/modules/location/bloc/address_picker/address_picker_cubit.dart';
-import 'package:restore/modules/location/bloc/address_picker/address_picker_state.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
-import 'package:restore/modules/location/repositories/saved_address_repository.dart';
+import 'package:restore/features/location/bloc/address_picker/address_picker_cubit.dart';
+import 'package:restore/features/location/bloc/address_picker/address_picker_state.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
+import 'package:restore/features/location/repositories/saved_address_repository.dart';
 import 'package:restore/services/device_location_service.dart';
 
 AddressPickerCubit _cubit(SavedAddressRepository repository) =>

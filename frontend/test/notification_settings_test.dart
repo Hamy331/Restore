@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/modules/account/views/settings/notification_settings_view.dart';
-import 'package:restore/modules/account/views/settings/settings_view.dart';
-import 'package:restore/modules/notifications/models/notification_settings.dart';
-import 'package:restore/modules/notifications/repositories/notification_repository.dart';
+import 'package:restore/features/account/views/settings/notification_settings_view.dart';
+import 'package:restore/features/account/views/settings/settings_view.dart';
+import 'package:restore/features/notifications/models/notification_settings.dart';
+import 'package:restore/features/notifications/repositories/notification_repository.dart';
 import 'feeds_test.dart' show host;
 
 /// Repo giả: chỉ có phần cài đặt push; [failSave] để thử lưu lỗi

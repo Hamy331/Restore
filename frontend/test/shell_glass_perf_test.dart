@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/shell/widgets/shell_ai_bubble.dart';
-import 'package:restore/modules/shell/widgets/shell_bottom_nav.dart';
+import 'package:restore/features/shell/widgets/shell_ai_bubble.dart';
+import 'package:restore/features/shell/widgets/shell_bottom_nav.dart';
 import 'package:restore/shared/widgets/glass/app_pinned_header_surface.dart';
 
 Widget _app(Widget child) => MaterialApp(

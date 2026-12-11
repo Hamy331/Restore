@@ -1,4 +1,4 @@
-import 'package:restore/modules/location/bloc/address_picker/address_picker_cubit.dart';
+import 'package:restore/features/location/bloc/address_picker/address_picker_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,11 +6,11 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/utils/helpers/vietnamese_text.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/modules/location/models/area_option.dart';
+import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
+import 'package:restore/features/location/models/area_option.dart';
 import 'package:restore/shared/models/geo_point.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
-import 'package:restore/modules/location/utils/listing_area.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
+import 'package:restore/features/location/utils/listing_area.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/widgets/filter/filter_popover.dart';
 

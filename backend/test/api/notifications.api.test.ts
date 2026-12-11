@@ -54,7 +54,7 @@ test('notifications: moderation decisions notify the seller', async () => {
 /** 1.7: tin hẹn ngày đăng tới ngày thì job hiện tin và báo người bán, chạy lại không báo lần nữa */
 test('notifications: scheduled listing published by the job', async () => {
   const { api, tokens } = ctx;
-  const { publishScheduledListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const { publishScheduledListings } = await import('../../src/features/listings/services/listing-lifecycle.service.js');
   const startsAt = new Date(Date.now() + 2 * 86_400_000);
   const created = await api.post('/listings', { token: tokens.seller,
     body: { ...listingBody('Kệ sách hẹn ngày đăng'), startsAt: startsAt.toISOString() } });
@@ -75,7 +75,7 @@ test('notifications: scheduled listing published by the job', async () => {
 test('notifications: expiring listings are reminded once per expiry', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const { remindExpiringListings } = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const { remindExpiringListings } = await import('../../src/features/listings/services/listing-lifecycle.service.js');
   const now = new Date();
   const hours = (h: number) => new Date(now.getTime() + h * 3_600_000);
   const listing = await prisma.listing.findFirstOrThrow({ where: { ownerId: 'user-seller', status: 'AVAILABLE' }, select: { id: true, title: true } });
@@ -111,7 +111,7 @@ test('notifications: expiring listings are reminded once per expiry', async () =
 test('notifications: expired listings are hidden and reported once', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const lifecycle = await import('../../src/modules/listings/services/listing-lifecycle.service.js');
+  const lifecycle = await import('../../src/features/listings/services/listing-lifecycle.service.js');
   const hours = (h: number) => new Date(Date.now() + h * 3_600_000);
   const latest = async (type: string) => prisma.notification.findMany({ where: { userId: 'user-seller', type }, orderBy: { createdAt: 'asc' } });
   const listing = await prisma.listing.findFirstOrThrow({ where: { ownerId: 'user-seller', status: 'AVAILABLE' }, select: { id: true } });
@@ -130,7 +130,7 @@ test('notifications: expired listings are hidden and reported once', async () =>
 test('notifications: push devices and FCM dispatch', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const push = await import('../../src/modules/notifications/notification.push.js');
+  const push = await import('../../src/features/notifications/notification.push.js');
 
   expect('device invalid platform', await api.post('/notifications/devices', { token: tokens.seller, body: { token: 'web-1', platform: 'tv' } }));
   expect('device missing token', await api.post('/notifications/devices', { token: tokens.seller, body: { platform: 'web' } }));
@@ -155,7 +155,7 @@ test('notifications: push devices and FCM dispatch', async () => {
     return token === 'seller-old-phone' ? 'invalid' : 'ok';
   });
   try {
-    const { notify } = await import('../../src/modules/notifications/services/notification.service.js');
+    const { notify } = await import('../../src/features/notifications/services/notification.service.js');
     const listing = { id: 'listing-push-test' };
     await prisma.$transaction((tx) => notify({ userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt',
       body: 'Tin "Đèn bàn" đã hiển thị với người mua.', link: `/listings/${listing.id}` }, tx));
@@ -183,7 +183,7 @@ test('notifications: push devices and FCM dispatch', async () => {
 test('notifications: push settings per category', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const push = await import('../../src/modules/notifications/notification.push.js');
+  const push = await import('../../src/features/notifications/notification.push.js');
   const allOn = { chat: true, listing: true, wallet: true, activity: true, system: true };
 
   assert.equal((await api.get('/notifications/settings')).status, 401);
@@ -212,7 +212,7 @@ test('notifications: push settings per category', async () => {
     return 'ok';
   });
   try {
-    const { notify } = await import('../../src/modules/notifications/services/notification.service.js');
+    const { notify } = await import('../../src/features/notifications/services/notification.service.js');
     await notify([
       { userId: 'user-seller', type: 'LISTING_APPROVED', title: 'Tin đã được duyệt', body: 'Tin đã hiển thị.' },
       { userId: 'user-seller', type: 'CREDIT_TOPUP_SUCCESS', title: 'Nạp xu thành công', body: 'Đã cộng xu.' },
@@ -240,11 +240,11 @@ test('notifications: push settings per category', async () => {
 test('notifications: wallet, boost and plan flows', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const credits = await import('../../src/modules/credits/services/credit.service.js');
-  const commerce = await import('../../src/modules/commerce/index.js');
-  const store = await import('../../src/modules/commerce/services/store.service.js');
-  const listingPromotions = await import('../../src/modules/listings/services/listing-promotion.service.js');
-  const { notifyListingModerated } = await import('../../src/modules/notifications/notification.listeners.js');
+  const credits = await import('../../src/features/credits/services/credit.service.js');
+  const commerce = await import('../../src/features/commerce/index.js');
+  const store = await import('../../src/features/commerce/services/store.service.js');
+  const listingPromotions = await import('../../src/features/listings/services/listing-promotion.service.js');
+  const { notifyListingModerated } = await import('../../src/features/notifications/notification.listeners.js');
   const DAY = 86_400_000;
   const of = (userId: string, type: string) => prisma.notification.findMany({ where: { userId, type }, orderBy: { createdAt: 'asc' } });
   const data = (row: { data: unknown }) => row.data as Record<string, unknown>;
@@ -331,12 +331,12 @@ test('notifications: wallet, boost and plan flows', async () => {
 test('notifications: activity flows between users', async () => {
   const { api, tokens } = ctx;
   const { prisma } = await import('../../src/lib/prisma.js');
-  const push = await import('../../src/modules/notifications/notification.push.js');
-  const profile = await import('../../src/modules/users/services/profile.service.js');
-  const favorites = await import('../../src/modules/listings/services/favorite.service.js');
-  const listings = await import('../../src/modules/listings/services/listing.service.js');
-  const feed = await import('../../src/modules/feeds/services/feed.service.js');
-  const { notifyActivityOnModeration } = await import('../../src/modules/notifications/notification.activity.js');
+  const push = await import('../../src/features/notifications/notification.push.js');
+  const profile = await import('../../src/features/users/services/profile.service.js');
+  const favorites = await import('../../src/features/listings/services/favorite.service.js');
+  const listings = await import('../../src/features/listings/services/listing.service.js');
+  const feed = await import('../../src/features/feeds/services/feed.service.js');
+  const { notifyActivityOnModeration } = await import('../../src/features/notifications/notification.activity.js');
   const of = (userId: string, type: string) => prisma.notification.findMany({ where: { userId, type }, orderBy: { createdAt: 'asc' } });
   const data = (row: { data: unknown }) => row.data as Record<string, unknown>;
   await prisma.user.upsert({ where: { id: 'user-third' }, update: {},

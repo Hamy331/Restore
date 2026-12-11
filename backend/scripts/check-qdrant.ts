@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { GeminiProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { configuredVectorStore } from '../src/modules/ai/rag/repositories/qdrant.repository.js';
+import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { configuredVectorStore } from '../src/features/ai/rag/repositories/qdrant.repository.js';
 import { AppError } from '../src/common/errors/app-error.js';
-import { lexicalVector } from '../src/modules/ai/rag/services/lexical.service.js';
+import { lexicalVector } from '../src/features/ai/rag/services/lexical.service.js';
 
 // An explicit smoke test: creates the configured collection if missing, leaves no test points.
 if (process.env.AI_LIVE_EVAL !== 'true' || !process.env.GEMINI_API_KEY) throw new Error('Set AI_LIVE_EVAL=true and configure Gemini/Qdrant first.');

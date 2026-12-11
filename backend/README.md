@@ -109,7 +109,7 @@ Restore/
     │   │
     │   ├── docs/swagger/            # File *.swagger.yaml theo module
     │   │
-    │   └── modules/                 # (P) = mẫu phẳng, (N) = mẫu nhóm
+    │   └── features/                 # (P) = mẫu phẳng, (N) = mẫu nhóm
     │       ├── auth/            (N) # Đăng ký, đăng nhập, OTP, refresh token
     │       ├── users/           (N) # Hồ sơ người dùng, /users/me
     │       ├── home/            (P) # Banner và khu vực của trang chủ
@@ -133,7 +133,7 @@ Có hai mẫu. Dùng **mẫu phẳng** khi module chỉ có một thực thể c
 **Mẫu phẳng** (ví dụ `home`): mỗi lớp một file ở gốc module.
 
 ```text
-modules/home/
+features/home/
 ├── index.ts               # export homeRouter và hàm service module khác được dùng
 ├── home.route.ts
 ├── home.controller.ts
@@ -148,7 +148,7 @@ modules/home/
 **Mẫu nhóm** (ví dụ `listings`): mỗi lớp một thư mục, mỗi thực thể con một file; validator, dto, type vẫn mỗi loại một file chung ở gốc.
 
 ```text
-modules/listings/
+features/listings/
 ├── index.ts
 ├── listing.validator.ts
 ├── listing.dto.ts
@@ -285,29 +285,29 @@ Tất cả endpoint nằm dưới tiền tố `/api/v1`. Tài liệu đầy đ�
 
 ### API trang chủ (Home)
 
-App Flutter (`frontend/lib/modules/home/repositories/home_repository.dart`, lớp `ApiHomeRepository`) gọi các endpoint sau khi tắt mock. Mỗi tin trong danh sách là bản ghi `Listing` kèm các trường đã tính sẵn ở server: `areaLabel`, `distanceKm`, `isFeatured`, `isFavorite`.
+App Flutter (`frontend/lib/features/home/repositories/home_repository.dart`, lớp `ApiHomeRepository`) gọi các endpoint sau khi tắt mock. Mỗi tin trong danh sách là bản ghi `Listing` kèm các trường đã tính sẵn ở server: `areaLabel`, `distanceKm`, `isFeatured`, `isFavorite`.
 
 Ghi chú chi tiết (header, tham số, kết quả, mã lỗi) nằm ngay trên từng route trong file `*.route.ts`.
 
 | Endpoint | Quyền (permission) | Mô tả | File |
 | -------- | ------------------ | ----- | ---- |
-| `GET /users/me` | `PROFILE_READ` | Hồ sơ người đang đăng nhập | `modules/users/users.route.ts` |
-| `GET /home/banners` | Công khai | Banner đang chạy `{ id, imageUrl, route }` | `modules/home/home.route.ts` |
-| `GET /home/admin/banners` | `BANNER_MANAGE` | Toàn bộ banner | `modules/home/home.route.ts` |
-| `POST /home/admin/banners` | `BANNER_MANAGE` | Tạo banner (ghi AdminAudit) | `modules/home/home.route.ts` |
-| `PUT /home/admin/banners/:id` | `BANNER_MANAGE` | Sửa banner (ghi AdminAudit) | `modules/home/home.route.ts` |
-| `DELETE /home/admin/banners/:id` | `BANNER_MANAGE` | Xóa banner (ghi AdminAudit) | `modules/home/home.route.ts` |
-| `GET /catalog/categories` | Công khai | Danh mục cho thanh danh mục | `modules/catalog/catalog.route.ts` |
-| `GET /listings?filter=newest\|nearby\|exchange&page=1&limit=10` | Công khai, token tùy chọn | Tin mới nhất / gần bạn / trao đổi, có phân trang | `modules/listings/routes/feed.route.ts` |
-| `GET /listings/recommended?limit=10` | Công khai, token tùy chọn | Tin gợi ý (đang đẩy nổi bật) | `modules/listings/routes/feed.route.ts` |
-| `GET /listings/favorites` | USER (`FAVORITE_READ`) | Tin đã lưu, có phân trang | `modules/listings/routes/favorite.route.ts` |
-| `GET /listings/:id/favorite` | USER (`FAVORITE_READ`) | Đã lưu tin chưa | `modules/listings/routes/favorite.route.ts` |
-| `POST` (hoặc `PUT`) `/listings/:id/favorite` | USER (`FAVORITE_WRITE`) | Lưu tin | `modules/listings/routes/favorite.route.ts` |
-| `DELETE /listings/:id/favorite` | USER (`FAVORITE_WRITE`) | Bỏ lưu tin | `modules/listings/routes/favorite.route.ts` |
+| `GET /users/me` | `PROFILE_READ` | Hồ sơ người đang đăng nhập | `features/users/users.route.ts` |
+| `GET /home/banners` | Công khai | Banner đang chạy `{ id, imageUrl, route }` | `features/home/home.route.ts` |
+| `GET /home/admin/banners` | `BANNER_MANAGE` | Toàn bộ banner | `features/home/home.route.ts` |
+| `POST /home/admin/banners` | `BANNER_MANAGE` | Tạo banner (ghi AdminAudit) | `features/home/home.route.ts` |
+| `PUT /home/admin/banners/:id` | `BANNER_MANAGE` | Sửa banner (ghi AdminAudit) | `features/home/home.route.ts` |
+| `DELETE /home/admin/banners/:id` | `BANNER_MANAGE` | Xóa banner (ghi AdminAudit) | `features/home/home.route.ts` |
+| `GET /catalog/categories` | Công khai | Danh mục cho thanh danh mục | `features/catalog/catalog.route.ts` |
+| `GET /listings?filter=newest\|nearby\|exchange&page=1&limit=10` | Công khai, token tùy chọn | Tin mới nhất / gần bạn / trao đổi, có phân trang | `features/listings/routes/feed.route.ts` |
+| `GET /listings/recommended?limit=10` | Công khai, token tùy chọn | Tin gợi ý (đang đẩy nổi bật) | `features/listings/routes/feed.route.ts` |
+| `GET /listings/favorites` | USER (`FAVORITE_READ`) | Tin đã lưu, có phân trang | `features/listings/routes/favorite.route.ts` |
+| `GET /listings/:id/favorite` | USER (`FAVORITE_READ`) | Đã lưu tin chưa | `features/listings/routes/favorite.route.ts` |
+| `POST` (hoặc `PUT`) `/listings/:id/favorite` | USER (`FAVORITE_WRITE`) | Lưu tin | `features/listings/routes/favorite.route.ts` |
+| `DELETE /listings/:id/favorite` | USER (`FAVORITE_WRITE`) | Bỏ lưu tin | `features/listings/routes/favorite.route.ts` |
 
 ### API "Báo khi có hàng" (/wanted-alerts)
 
-App Flutter (`frontend/lib/modules/wanted_alert/repositories/wanted_alert_repository.dart`, lớp `ApiWantedAlertRepository`). Mọi endpoint cần quyền `WANTED_ALERT_MANAGE` (thành viên thường; admin 403). Route ở `modules/wanted-alerts/wanted-alert.route.ts`.
+App Flutter (`frontend/lib/features/wanted_alert/repositories/wanted_alert_repository.dart`, lớp `ApiWantedAlertRepository`). Mọi endpoint cần quyền `WANTED_ALERT_MANAGE` (thành viên thường; admin 403). Route ở `features/wanted-alerts/wanted-alert.route.ts`.
 
 | Endpoint | Việc |
 | -------- | ---- |
@@ -349,7 +349,7 @@ Middleware dùng chung (`src/middlewares/`):
 
 ### API quản trị (/admin)
 
-`modules/admin/index.ts` gắn `adminRouter` tại `/admin`: mọi đường dẫn bên dưới cần token và quyền `ADMIN_ACCESS` trước (khách 401, thành viên 403, kể cả đường dẫn không tồn tại). Mỗi module có dữ liệu tự cung cấp router quản trị của mình qua `index.ts`, route kiểm tra thêm quyền riêng bằng `authorizePermission`.
+`features/admin/index.ts` gắn `adminRouter` tại `/admin`: mọi đường dẫn bên dưới cần token và quyền `ADMIN_ACCESS` trước (khách 401, thành viên 403, kể cả đường dẫn không tồn tại). Mỗi module có dữ liệu tự cung cấp router quản trị của mình qua `index.ts`, route kiểm tra thêm quyền riêng bằng `authorizePermission`.
 
 Danh sách trả `{ items, total, page }`, 25 dòng mỗi trang. Thao tác ghi kèm `updatedAt` lúc đọc (409 `ADMIN_STALE` nếu dữ liệu đã đổi) và ghi `AdminAudit`. Lỗi đầu vào giữ mã `INVALID_ADMIN_INPUT`, `INVALID_QUERY` như trước.
 
@@ -479,7 +479,7 @@ npm run db:seed
 npm run db:seed -- --sync
 ```
 
-Thêm danh mục mặc định: thêm vào `prisma/seed/categories.ts` và `CATEGORY_ORDER` (`modules/catalog/catalog.type.ts`) cùng thứ tự; seed báo lỗi nếu hai nơi lệch nhau.
+Thêm danh mục mặc định: thêm vào `prisma/seed/categories.ts` và `CATEGORY_ORDER` (`features/catalog/catalog.type.ts`) cùng thứ tự; seed báo lỗi nếu hai nơi lệch nhau.
 
 ## 5. Chạy server
 

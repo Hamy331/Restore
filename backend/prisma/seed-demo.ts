@@ -1,8 +1,8 @@
 import bcrypt from 'bcrypt';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { findWard } from '../src/modules/catalog/services/catalog.service.js';
-import { listingLocation } from '../src/modules/catalog/catalog.validator.js';
-import { matchApprovedListing } from '../src/modules/wanted-alerts/services/wanted-alert.service.js';
+import { findWard } from '../src/features/catalog/services/catalog.service.js';
+import { listingLocation } from '../src/features/catalog/catalog.validator.js';
+import { matchApprovedListing } from '../src/features/wanted-alerts/services/wanted-alert.service.js';
 import { DEMO_BANNERS, DEMO_LISTINGS, DEMO_PASSWORD, DEMO_SELLERS, DemoListing } from './seed/demo.js';
 import { listingImages } from './seed/listing-photos.js';
 import { DEMO_PENDING_LISTINGS, DEMO_WANTED_ALERTS } from './seed/demo-wanted-alerts.js';

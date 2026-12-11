@@ -1,9 +1,9 @@
 import bcrypt from 'bcrypt';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { findWard } from '../src/modules/catalog/services/catalog.service.js';
-import { listingLocation } from '../src/modules/catalog/catalog.validator.js';
-import { PROFESSIONAL_TERMS_VERSION } from '../src/modules/commerce/professional.js';
-import { PARTNER_TERMS_VERSION } from '../src/modules/partners/partner.validator.js';
+import { findWard } from '../src/features/catalog/services/catalog.service.js';
+import { listingLocation } from '../src/features/catalog/catalog.validator.js';
+import { PROFESSIONAL_TERMS_VERSION } from '../src/features/commerce/professional.js';
+import { PARTNER_TERMS_VERSION } from '../src/features/partners/partner.validator.js';
 import { DEMO_PASSWORD } from './seed/demo.js';
 import { listingImages } from './seed/listing-photos.js';
 import { seedUuid } from './seed/seed-id.js';

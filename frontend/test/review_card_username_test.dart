@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/views/public_profile/profile_reviews.dart';
+import 'package:restore/features/account/views/public_profile/profile_reviews.dart';
 
 void main() {
   Map review(Map author) => {

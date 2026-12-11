@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/views/public_profile/public_profile_view.dart';
-import 'package:restore/modules/account/views/reviews/seller_reviews_view.dart';
-import 'package:restore/modules/account/widgets/profile_header.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/account/views/public_profile/public_profile_view.dart';
+import 'package:restore/features/account/views/reviews/seller_reviews_view.dart';
+import 'package:restore/features/account/widgets/profile_header.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 
 void main() {
   for (final tier in ['PERSONAL', 'BASIC', 'PRO']) {

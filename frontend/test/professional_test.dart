@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/professional/bloc/professional_cubit.dart';
-import 'package:restore/modules/professional/models/professional.dart';
-import 'package:restore/modules/professional/repositories/professional_repository.dart';
-import 'package:restore/modules/professional/views/professional/professional_view.dart';
+import 'package:restore/features/professional/bloc/professional_cubit.dart';
+import 'package:restore/features/professional/models/professional.dart';
+import 'package:restore/features/professional/repositories/professional_repository.dart';
+import 'package:restore/features/professional/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 const _config = ProfessionalConfig(

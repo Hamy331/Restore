@@ -3,11 +3,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/bloc/account_listings/account_listings_cubit.dart';
-import 'package:restore/modules/listings/models/display_pricing.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
-import 'package:restore/modules/listings/widgets/display_days_sheet.dart';
+import 'package:restore/features/account/bloc/account_listings/account_listings_cubit.dart';
+import 'package:restore/features/listings/models/display_pricing.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
+import 'package:restore/features/listings/widgets/display_days_sheet.dart';
 import 'support/fake_account_listings_repository.dart';
 
 const _phones = CategoryPostingQuota(

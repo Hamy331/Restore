@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/feeds/models/feed_models.dart';
-import 'package:restore/modules/feeds/widgets/feed_media_grid.dart';
-import 'package:restore/modules/feeds/widgets/feed_video_player.dart';
+import 'package:restore/features/feeds/models/feed_models.dart';
+import 'package:restore/features/feeds/widgets/feed_media_grid.dart';
+import 'package:restore/features/feeds/widgets/feed_video_player.dart';
 
 /// Lưới ảnh / video của bài Bảng tin: số ô, ô "+N" và mở trình xem đúng vị trí
 void main() {

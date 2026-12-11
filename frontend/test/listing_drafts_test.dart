@@ -4,14 +4,14 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/enums/listing_status.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_state.dart';
-import 'package:restore/modules/listings/models/draft_quota.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
-import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_bloc.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_event.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_state.dart';
+import 'package:restore/features/listings/models/draft_quota.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
+import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
 
 CreateListingBloc _bloc(ListingsRepository repository) => CreateListingBloc(
   listingsRepository: repository,

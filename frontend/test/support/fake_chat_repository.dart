@@ -1,5 +1,5 @@
-import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
+import 'package:restore/features/chat/models/chat_models.dart';
+import 'package:restore/features/chat/repositories/chat_repository.dart';
 
 /// Một cuộc trò chuyện trong bộ nhớ cho test chat.
 class FakeChatRepository implements ChatRepository {

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/data/models/listing_model.dart';
-import 'package:restore/modules/account/widgets/profile_header.dart';
+import 'package:restore/features/account/widgets/profile_header.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'listing_partner_badge.dart';
 

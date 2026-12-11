@@ -1,4 +1,4 @@
-import { cleanupVectors } from '../modules/ai/rag/services/cleanup.service.js';
+import { cleanupVectors } from '../features/ai/rag/services/cleanup.service.js';
 import { AppError } from '../common/errors/app-error.js';
 
 /** Retry the durable deletion outbox. Safe across instances because point deletion is idempotent. */

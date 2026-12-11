@@ -1,4 +1,4 @@
-import { IMAGE_PREFIX } from '../../src/modules/listings/listing.type.js';
+import { IMAGE_PREFIX } from '../../src/features/listings/listing.type.js';
 
 /*
  * Ảnh thật cho tin demo: tên tin (đúng như trong demo.ts, partners.ts) → các file ảnh đã lưu trên

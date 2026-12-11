@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/data/models/enums/listing_status.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 void main() {

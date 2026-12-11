@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/modules/wanted_alert/models/wanted_alert_draft.dart';
-import 'package:restore/modules/wanted_alert/models/wanted_alert_item.dart';
+import 'package:restore/features/wanted_alert/models/wanted_alert_draft.dart';
+import 'package:restore/features/wanted_alert/models/wanted_alert_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 
 void main() {

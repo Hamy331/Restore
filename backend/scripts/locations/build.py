@@ -1,6 +1,6 @@
 """Sinh dữ liệu tỉnh/phường (34 tỉnh, 3.321 phường/xã) cho backend từ
 thanglequoc/vietnamese-provinces-database (elasticsearch/provinces-gis-part-*.ndjson, MIT).
-Dùng: python3 scripts/locations/build.py <thư mục chứa gis1..5.ndjson> src/modules/catalog
+Dùng: python3 scripts/locations/build.py <thư mục chứa gis1..5.ndjson> src/features/catalog
 Tải: https://raw.githubusercontent.com/ThangLeQuoc/vietnamese-provinces-database/master/elasticsearch/provinces-gis-part-0{1..5}.ndjson"""
 import json, sys, os, math
 

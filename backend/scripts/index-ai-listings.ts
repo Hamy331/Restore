@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { prisma } from '../src/lib/prisma.js';
-import { configuredProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { syncListingIndex } from '../src/modules/ai/assistant/services/listing-index.service.js';
+import { configuredProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { syncListingIndex } from '../src/features/ai/assistant/services/listing-index.service.js';
 import { AppError } from '../src/common/errors/app-error.js';
 
 try {

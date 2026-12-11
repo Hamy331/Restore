@@ -9,10 +9,10 @@ if (process.env.AI_LIVE_EVAL !== 'true' || !testUrl || !['127.0.0.1', 'localhost
 }
 process.env.DATABASE_URL = testUrl; process.env.DIRECT_URL = testUrl;
 const { prisma } = await import('../src/lib/prisma.js');
-const { GeminiProvider } = await import('../src/modules/ai/assistant/services/gemini.provider.js');
-const { configuredVectorStore } = await import('../src/modules/ai/rag/repositories/qdrant.repository.js');
-const { indexDocument, retrieve } = await import('../src/modules/ai/rag/services/rag.service.js');
-const { cleanupVectors } = await import('../src/modules/ai/rag/services/cleanup.service.js');
+const { GeminiProvider } = await import('../src/features/ai/assistant/services/gemini.provider.js');
+const { configuredVectorStore } = await import('../src/features/ai/rag/repositories/qdrant.repository.js');
+const { indexDocument, retrieve } = await import('../src/features/ai/rag/services/rag.service.js');
+const { cleanupVectors } = await import('../src/features/ai/rag/services/cleanup.service.js');
 if (!process.env.GEMINI_API_KEY) throw new Error('Missing GEMINI_API_KEY');
 const provider = new GeminiProvider(process.env.GEMINI_API_KEY);
 const store = configuredVectorStore();

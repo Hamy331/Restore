@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { prisma } from '../src/lib/prisma.js';
-import { configuredProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { retrieve } from '../src/modules/ai/rag/services/rag.service.js';
+import { configuredProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { retrieve } from '../src/features/ai/rag/services/rag.service.js';
 
 // Judgments apply to the three bootstrap guides. Re-label if the corpus changes.
 const groups = [

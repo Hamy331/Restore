@@ -110,7 +110,7 @@ model User {
 }
 
 /// Thông báo trong app của một người dùng (trang Thông báo, chuông ở trang chủ).
-/// `type` là chuỗi (xem NOTIFICATION_TYPES trong modules/notifications/notification.type.ts) để thêm
+/// `type` là chuỗi (xem NOTIFICATION_TYPES trong features/notifications/notification.type.ts) để thêm
 /// loại mới không cần migration. App dựng câu chữ theo `type` + `data` (đa ngôn ngữ);
 /// `title` / `body` là câu tiếng Việt dự phòng do server ghi. `link` là route trong app khi bấm vào.
 model Notification {

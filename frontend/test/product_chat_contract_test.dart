@@ -6,10 +6,10 @@ import 'package:restore/core/network/api_client.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/models/product_detail.dart';
-import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
-import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_seller_card.dart';
-import 'package:restore/modules/shell/widgets/desktop_chat_controller.dart';
+import 'package:restore/features/listings/models/product_detail.dart';
+import 'package:restore/features/listings/repositories/product_detail_repository.dart';
+import 'package:restore/features/listings/views/product_detail/widgets/product_detail_seller_card.dart';
+import 'package:restore/features/shell/widgets/desktop_chat_controller.dart';
 
 void main() {
   for (final desktop in [true, false]) {

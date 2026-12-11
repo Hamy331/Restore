@@ -1,5 +1,5 @@
-import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/account/repositories/profile_repository.dart';
+import 'package:restore/features/account/models/profile_models.dart';
+import 'package:restore/features/account/repositories/profile_repository.dart';
 
 /// Hồ sơ trong bộ nhớ cho test; username `taken` giả lập lỗi trùng tên.
 class FakeProfileRepository implements ProfileRepository {
