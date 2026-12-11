@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +10,7 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/content/models/support_ticket.dart';
 import 'package:restore/modules/content/repositories/support_repository.dart';
 import 'package:restore/modules/content/views/community_content_view.dart';
+import 'package:restore/modules/content/views/support_ticket_form.dart';
 import 'package:restore/modules/content/views/support_ticket_view.dart';
 import 'package:restore/modules/policies/views/legal_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
@@ -16,6 +20,7 @@ class _FakeSupport implements SupportRepository {
 
   final List<SupportTicket> items;
   final created = <(String, String)>[];
+  final createdImages = <List<String>>[];
   final replies = <(String, String)>[];
   final searches = <String>[];
 
@@ -31,8 +36,13 @@ class _FakeSupport implements SupportRepository {
   }
 
   @override
-  Future<String> create(String subject, String content) async {
+  Future<String> create(
+    String subject,
+    String content, {
+    List<String> images = const [],
+  }) async {
     created.add((subject, content));
+    createdImages.add(images);
     return 'new';
   }
 
@@ -233,6 +243,80 @@ void main() {
     expect(support.created, [('Chưa nhận xu', 'Ví chưa cộng xu')]);
     expect(find.byKey(const ValueKey('support-ticket-form')), findsNothing);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('gửi yêu cầu kèm tối đa 5 ảnh, bỏ được ảnh đã chọn', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final support = _FakeSupport([]);
+    final asked = <int>[];
+    final uploaded = <int>[];
+    // PNG 1×1 để Image.memory giải mã được
+    final png = Uint8List.fromList(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showSupportTicketForm(
+              context,
+              support,
+              pickPhotos: (limit) async {
+                asked.add(limit);
+                return List.filled(limit + 2, png);
+              },
+              uploadPhoto: (bytes) async {
+                uploaded.add(bytes.length);
+                return '/api/v1/media/support/u1_${uploaded.length}.jpg';
+              },
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/5 ảnh, không bắt buộc'), findsOneWidget);
+
+    // Thư viện trả thừa ảnh thì chỉ giữ 5, ô thêm ảnh ẩn đi
+    await tester.tap(find.byKey(const ValueKey('support-add-photo')));
+    await tester.pumpAndSettle();
+    expect(asked, [5]);
+    expect(find.text('5/5 ảnh, không bắt buộc'), findsOneWidget);
+    expect(find.byKey(const ValueKey('support-add-photo')), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Bỏ ảnh').first);
+    await tester.pumpAndSettle();
+    expect(find.text('4/5 ảnh, không bắt buộc'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('support-subject')),
+      'Chưa nhận xu',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('support-content')),
+      'Ví chưa cộng xu',
+    );
+    await tester.pump();
+    final send = find.byKey(const ValueKey('support-send'));
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(uploaded, hasLength(4));
+    expect(support.createdImages.single, [
+      for (var i = 1; i <= 4; i++) '/api/v1/media/support/u1_$i.jpg',
+    ]);
   });
 
   testWidgets(

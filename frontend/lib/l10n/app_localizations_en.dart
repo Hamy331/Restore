@@ -2176,18 +2176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditUnit => 'points';
 
   @override
-  String get creditPaidLabel => 'Purchased';
-
-  @override
-  String get creditBonusLabel => 'Bonus';
-
-  @override
   String get creditHeldLabel => 'On hold';
-
-  @override
-  String creditBonusExpiry(String date) {
-    return 'Bonus points start expiring on $date.';
-  }
 
   @override
   String get creditHeldHint =>
@@ -2221,9 +2210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditTxnTopup => 'Points purchase';
 
   @override
-  String get creditTxnBonus => 'Bonus points';
-
-  @override
   String get creditTxnSpend => 'Points spent';
 
   @override
@@ -2251,16 +2237,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditPopular => 'Popular';
 
   @override
-  String creditBonusTag(String amount) {
-    return '+$amount bonus';
-  }
-
-  @override
-  String get creditNoBonus => 'No bonus';
-
-  @override
   String get creditTerms =>
-      'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.';
+      'Points can only be used in RoundStore. They can\'t be cashed out or transferred to anyone.';
 
   @override
   String creditContinue(String price) {
@@ -2278,11 +2256,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditSummaryTotal => 'Total';
-
-  @override
-  String creditReceiveWithBonus(String total, String bonus) {
-    return '$total points ($bonus bonus)';
-  }
 
   @override
   String get creditPayMethodTitle => 'Payment method';
@@ -3717,18 +3690,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String notifTopupSuccessBonusBody(int amount, int bonus) {
-    final intl.NumberFormat amountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String amountString = amountNumberFormat.format(amount);
-    final intl.NumberFormat bonusNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String bonusString = bonusNumberFormat.format(bonus);
-
-    return 'You received $amountString Points (+$bonusString bonus Points).';
-  }
-
-  @override
   String get notifTopupFailedTitle => 'Top-up not completed';
 
   @override
@@ -3746,18 +3707,6 @@ class AppLocalizationsEn extends AppLocalizations {
     final String amountString = amountNumberFormat.format(amount);
 
     return '$amountString Points were refunded to your wallet.';
-  }
-
-  @override
-  String get notifBonusExpiringTitle => 'Bonus Points expiring';
-
-  @override
-  String notifBonusExpiringBody(int amount, int days) {
-    final intl.NumberFormat amountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String amountString = amountNumberFormat.format(amount);
-
-    return '$amountString bonus Points expire in $days days.';
   }
 
   @override
@@ -3949,54 +3898,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifPartnerRejectedBody =>
       'Update your documents and submit your partner application again.';
-
-  @override
-  String get creditBonusSheetTitle => 'Bonus points and expiry';
-
-  @override
-  String get creditBonusSheetHint =>
-      'Bonus points are spent before paid points, the ones expiring soonest first. Unused bonus points are removed when they expire.';
-
-  @override
-  String get creditBonusFromTopup => 'Top-up bonus';
-
-  @override
-  String get creditBonusFromRefund => 'Refunded points';
-
-  @override
-  String creditBonusReceived(String date) {
-    return 'Received $date';
-  }
-
-  @override
-  String creditBonusExpiresOn(String date) {
-    return 'Expires $date';
-  }
-
-  @override
-  String creditBonusDaysLeft(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days left',
-      one: '1 day left',
-      zero: 'expires today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get creditBonusNoExpiry => 'No expiry';
-
-  @override
-  String get creditBonusEmpty => 'You have no bonus points right now.';
-
-  @override
-  String get creditBonusLoadError =>
-      'Could not load your bonus points. Please try again.';
-
-  @override
-  String get creditBonusTapHint => 'Tap to see expiry dates';
 
   @override
   String notifFavoritedManyBody(String name, int others, String title) {
@@ -6666,6 +6567,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSendAction => 'Send request';
+
+  @override
+  String get helpPhotosLabel => 'Photos';
+
+  @override
+  String helpPhotosCount(int count, int max) {
+    return '$count/$max photos, optional';
+  }
+
+  @override
+  String get helpAddPhoto => 'Add photo';
+
+  @override
+  String get helpRemovePhoto => 'Remove photo';
+
+  @override
+  String get helpPhotoTooLarge =>
+      'A photo is too large (5 MB max). Remove it or pick another one.';
+
+  @override
+  String get helpPhotoUploadError =>
+      'Couldn\'t upload the photos. Try again later.';
 
   @override
   String get helpTicketTitle => 'Support request';

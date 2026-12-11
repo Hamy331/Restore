@@ -2110,18 +2110,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditUnit => 'xu';
 
   @override
-  String get creditPaidLabel => 'Xu nạp';
-
-  @override
-  String get creditBonusLabel => 'Xu tặng';
-
-  @override
   String get creditHeldLabel => 'Đang giữ';
-
-  @override
-  String creditBonusExpiry(String date) {
-    return 'Xu tặng bắt đầu hết hạn ngày $date.';
-  }
 
   @override
   String get creditHeldHint =>
@@ -2155,9 +2144,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditTxnTopup => 'Nạp xu';
 
   @override
-  String get creditTxnBonus => 'Xu tặng kèm gói';
-
-  @override
   String get creditTxnSpend => 'Dùng xu';
 
   @override
@@ -2184,16 +2170,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get creditPopular => 'Phổ biến';
 
   @override
-  String creditBonusTag(String amount) {
-    return 'tặng $amount xu';
-  }
-
-  @override
-  String get creditNoBonus => 'Không kèm tặng';
-
-  @override
   String get creditTerms =>
-      'Xu chỉ dùng trong RoundStore: không rút ra tiền, không chuyển cho người khác. Xu tặng được dùng trước và hết hạn sau 90 ngày.';
+      'Xu chỉ dùng trong RoundStore: không rút ra tiền, không chuyển cho người khác.';
 
   @override
   String creditContinue(String price) {
@@ -2211,11 +2189,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get creditSummaryTotal => 'Tổng thanh toán';
-
-  @override
-  String creditReceiveWithBonus(String total, String bonus) {
-    return '$total xu (gồm $bonus xu tặng)';
-  }
 
   @override
   String get creditPayMethodTitle => 'Cách thanh toán';
@@ -3629,18 +3602,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String notifTopupSuccessBonusBody(int amount, int bonus) {
-    final intl.NumberFormat amountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String amountString = amountNumberFormat.format(amount);
-    final intl.NumberFormat bonusNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String bonusString = bonusNumberFormat.format(bonus);
-
-    return 'Bạn đã nhận $amountString Xu (tặng thêm $bonusString Xu).';
-  }
-
-  @override
   String get notifTopupFailedTitle => 'Nạp Xu không thành công';
 
   @override
@@ -3658,18 +3619,6 @@ class AppLocalizationsVi extends AppLocalizations {
     final String amountString = amountNumberFormat.format(amount);
 
     return '$amountString Xu đã được hoàn vào ví.';
-  }
-
-  @override
-  String get notifBonusExpiringTitle => 'Xu tặng sắp hết hạn';
-
-  @override
-  String notifBonusExpiringBody(int amount, int days) {
-    final intl.NumberFormat amountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String amountString = amountNumberFormat.format(amount);
-
-    return '$amountString Xu tặng sẽ hết hạn sau $days ngày.';
   }
 
   @override
@@ -3861,52 +3810,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get notifPartnerRejectedBody =>
       'Bổ sung giấy tờ rồi gửi lại hồ sơ Đối tác.';
-
-  @override
-  String get creditBonusSheetTitle => 'Xu tặng và hạn dùng';
-
-  @override
-  String get creditBonusSheetHint =>
-      'Xu tặng được dùng trước xu nạp, phần hết hạn sớm nhất dùng trước. Xu tặng chưa dùng sẽ bị trừ khi hết hạn.';
-
-  @override
-  String get creditBonusFromTopup => 'Tặng kèm khi nạp';
-
-  @override
-  String get creditBonusFromRefund => 'Xu được hoàn';
-
-  @override
-  String creditBonusReceived(String date) {
-    return 'Nhận ngày $date';
-  }
-
-  @override
-  String creditBonusExpiresOn(String date) {
-    return 'Hết hạn $date';
-  }
-
-  @override
-  String creditBonusDaysLeft(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'còn $days ngày',
-      zero: 'hết hạn hôm nay',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get creditBonusNoExpiry => 'Không hết hạn';
-
-  @override
-  String get creditBonusEmpty => 'Bạn chưa có xu tặng nào.';
-
-  @override
-  String get creditBonusLoadError => 'Chưa tải được xu tặng. Vui lòng thử lại.';
-
-  @override
-  String get creditBonusTapHint => 'Bấm để xem hạn dùng';
 
   @override
   String notifFavoritedManyBody(String name, int others, String title) {
@@ -6496,6 +6399,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpSendAction => 'Gửi yêu cầu';
+
+  @override
+  String get helpPhotosLabel => 'Ảnh đính kèm';
+
+  @override
+  String helpPhotosCount(int count, int max) {
+    return '$count/$max ảnh, không bắt buộc';
+  }
+
+  @override
+  String get helpAddPhoto => 'Thêm ảnh';
+
+  @override
+  String get helpRemovePhoto => 'Bỏ ảnh';
+
+  @override
+  String get helpPhotoTooLarge =>
+      'Có ảnh quá lớn (tối đa 5 MB). Hãy bỏ ảnh đó hoặc chọn ảnh khác.';
+
+  @override
+  String get helpPhotoUploadError => 'Không tải được ảnh lên. Thử lại sau.';
 
   @override
   String get helpTicketTitle => 'Yêu cầu hỗ trợ';

@@ -12,10 +12,10 @@ export const findMine = (userId: string, skip: number, take: number) =>
     include: { messages: { orderBy: { createdAt: 'asc' } } },
   });
 
-/** Tạo ticket kèm tin nhắn đầu tiên của người dùng */
-export const createWithMessage = (userId: string, subject: string, content: string) =>
+/** Tạo ticket kèm tin nhắn đầu tiên của người dùng (và ảnh đính kèm) */
+export const createWithMessage = (userId: string, subject: string, content: string, images: string[] = []) =>
   prisma.supportTicket.create({
-    data: { userId, subject, messages: { create: { authorId: userId, isAdmin: false, content } } },
+    data: { userId, subject, messages: { create: { authorId: userId, isAdmin: false, content, images } } },
   });
 
 export const findOpenOf = (tx: Db, id: string, userId: string) =>

@@ -97,16 +97,15 @@ export async function notifyListingExpired(event: DomainEvents['listing.expired'
 
 /* ---------- 2. Ví Xu, đẩy tin, gói ---------- */
 
-/** 2.1 Nạp Xu thành công → báo số xu đã nhận (kèm xu tặng) */
+/** 2.1 Nạp Xu thành công → báo số xu đã nhận */
 export async function notifyTopupPaid(event: DomainEvents['credit.topupPaid']) {
-  const bonus = event.bonus > 0 ? ` (tặng thêm ${xu(event.bonus)} Xu)` : '';
   await notify({
     userId: event.userId,
     type: 'CREDIT_TOPUP_SUCCESS',
     title: 'Nạp Xu thành công',
-    body: `Bạn đã nhận ${xu(event.credits)} Xu${bonus}.`,
+    body: `Bạn đã nhận ${xu(event.credits)} Xu.`,
     link: '/credits/history',
-    data: { amount: event.credits, bonus: event.bonus, topupCode: event.code },
+    data: { amount: event.credits, topupCode: event.code },
     dedupeKey: `topup-paid:${event.orderId}`,
   });
 }
@@ -121,19 +120,6 @@ export async function notifyTopupFailed(event: DomainEvents['credit.topupFailed'
     link: '/credits/topup',
     data: { topupCode: event.code, status: event.status },
     dedupeKey: `topup-failed:${event.orderId}`,
-  });
-}
-
-/** 2.4 Xu tặng sắp hết hạn → nhắc dùng (mỗi mốc hết hạn một lần) */
-export async function notifyBonusExpiring(event: DomainEvents['credit.bonusExpiring']) {
-  await notify({
-    userId: event.userId,
-    type: 'CREDIT_BONUS_EXPIRING',
-    title: 'Xu tặng sắp hết hạn',
-    body: `${xu(event.amount)} Xu tặng sẽ hết hạn sau ${event.daysLeft} ngày.`,
-    link: '/credits',
-    data: { amount: event.amount, days: event.daysLeft, expiresAt: event.expiresAt.toISOString() },
-    dedupeKey: `bonus-expiring:${event.expiresAt.toISOString()}`,
   });
 }
 

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { splitSpend } from '../../../../src/modules/credits/credit.hold.js';
 import { cycleWindow, earliestCycleStart, groupFor, groupQuotas, quotaLimit, serviceCredits } from '../../../../src/modules/commerce/seller-pricing.js';
 import { categorySummaries } from '../../../../src/modules/listings/posting-quota.js';
 
@@ -70,8 +69,3 @@ test('service price: 1 xu = 1 đ after the Business discount, rounded up, at lea
   assert.equal(serviceCredits(0, 5), 0);
 });
 
-test('spending takes bonus credits first', () => {
-  assert.deepEqual(splitSpend(15, 10), { bonusAmount: 10, paidAmount: 5 });
-  assert.deepEqual(splitSpend(5, 30), { bonusAmount: 5, paidAmount: 0 });
-  assert.deepEqual(splitSpend(5, 0), { bonusAmount: 0, paidAmount: 5 });
-});

@@ -1,4 +1,4 @@
-import { CreditBucket, CreditTxnType, Prisma, TopupStatus } from '@prisma/client';
+import { CreditTxnType, Prisma, TopupStatus } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 
 export type Db = Prisma.TransactionClient;
@@ -8,10 +8,10 @@ export const findActivePackages = () =>
 
 export const findActivePackage = (tx: Db, id: string) => tx.creditPackage.findFirst({ where: { id, active: true } });
 
-/** Tổng xu theo loại (nạp / tặng) của một người */
-export async function sumByBucket(userId: string) {
-  const rows = await prisma.creditTransaction.groupBy({ by: ['bucket'], where: { userId }, _sum: { amount: true } });
-  return rows.map((row) => ({ bucket: row.bucket, amount: row._sum.amount ?? 0 }));
+/** Tổng mọi bút toán của một người = số dư ví */
+export async function sumBalance(userId: string) {
+  const sum = await prisma.creditTransaction.aggregate({ where: { userId }, _sum: { amount: true } });
+  return sum._sum.amount ?? 0;
 }
 
 /** Tổng xu đang giữ cho tin chờ duyệt */
@@ -19,14 +19,6 @@ export async function sumHeld(userId: string) {
   const sum = await prisma.creditHold.aggregate({ where: { userId, status: 'HELD' }, _sum: { amount: true } });
   return sum._sum.amount ?? 0;
 }
-
-/** Hạn gần nhất của các lần được tặng xu còn hiệu lực */
-export const findNextBonusExpiry = (userId: string, now: Date) =>
-  prisma.creditTransaction.findFirst({
-    where: { userId, bucket: CreditBucket.BONUS, amount: { gt: 0 }, expiresAt: { gt: now } },
-    orderBy: { expiresAt: 'asc' },
-    select: { expiresAt: true },
-  });
 
 export const countTransactions = (userId: string, types?: CreditTxnType[]) =>
   prisma.creditTransaction.count({ where: { userId, ...(types && { type: { in: types } }) } });

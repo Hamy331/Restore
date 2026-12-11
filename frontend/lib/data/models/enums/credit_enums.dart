@@ -37,7 +37,6 @@ enum TopupStatus {
 /// Loại bút toán trong sổ cái xu (CreditTxnType)
 enum CreditTxnType {
   topup('TOPUP'),
-  bonus('BONUS'),
   spend('SPEND'),
   refund('REFUND'),
   expire('EXPIRE'),

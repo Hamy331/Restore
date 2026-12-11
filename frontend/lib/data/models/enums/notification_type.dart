@@ -38,7 +38,6 @@ enum NotificationType {
   creditTopupSuccess('CREDIT_TOPUP_SUCCESS', NotificationGroup.wallet),
   creditTopupFailed('CREDIT_TOPUP_FAILED', NotificationGroup.wallet),
   creditRefunded('CREDIT_REFUNDED', NotificationGroup.wallet),
-  creditBonusExpiring('CREDIT_BONUS_EXPIRING', NotificationGroup.wallet),
   boostStarted('BOOST_STARTED', NotificationGroup.wallet),
   boostEnded('BOOST_ENDED', NotificationGroup.wallet),
   orderRejected('ORDER_REJECTED', NotificationGroup.wallet),

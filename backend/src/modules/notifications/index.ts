@@ -1,7 +1,7 @@
 import { on } from '../../common/events/domain-events.js';
 import { onListingModerated } from '../listings/index.js';
 import {
-  notifyBonusExpiring, notifyListingExpired, notifyListingExpiring,
+  notifyListingExpired, notifyListingExpiring,
   notifyListingModerated, notifyListingPublished, notifyOrderRejected, notifyPlanActivated, notifyPlanExpired, notifyPlanExpiring,
   notifyPlanRenewFailed,
   notifyPartnerReviewed, notifyPosterReviewed, notifyPromotionEnded, notifyPromotionStarted, notifyTopupFailed, notifyTopupPaid,
@@ -22,7 +22,6 @@ on('listing.expired', notifyListingExpired);
 // Ví Xu, đẩy tin, gói, poster (mục 2)
 on('credit.topupPaid', notifyTopupPaid);
 on('credit.topupFailed', notifyTopupFailed);
-on('credit.bonusExpiring', notifyBonusExpiring);
 on('promotion.started', notifyPromotionStarted);
 on('promotion.ended', notifyPromotionEnded);
 on('order.rejected', notifyOrderRejected);

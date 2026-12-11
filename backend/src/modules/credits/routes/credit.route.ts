@@ -12,23 +12,16 @@ const buyer = requirePermission(PERMISSION.CREDIT_PURCHASE);
 /**
  * Gói nạp đang bán, rẻ trước
  *
- * Trả về: [{ id, priceVnd, credits, bonusCredits, popular }]
+ * Trả về: [{ id, priceVnd, credits, popular }]
  */
 creditRouter.get('/packages', creditController.listPackages);
 
 /**
  * Số dư ví
  *
- * Trả về: { available, paid, bonus, held, nextBonusExpiry }
+ * Trả về: { available, held }
  */
 creditRouter.get('/wallet', buyer, creditController.getWallet);
-
-/**
- * Xu tặng còn trong ví theo từng lần tặng, gần hết hạn trước (bấm "Xu tặng" ở ví)
- *
- * Trả về: [{ id, type: BONUS | REFUND, note, amount, grantedAt, expiresAt }]
- */
-creditRouter.get('/bonus', buyer, creditController.getBonusBatches);
 
 /**
  * Lịch sử xu, mới trước. Query: page, limit (≤50), type? topup | spend | refund
@@ -42,7 +35,7 @@ creditRouter.get('/transactions', buyer, validate({ query: historyQuery }), cred
  *  - packageId: string
  *  - method: VNPAY
  *
- * Trả về: 201 { id, code, status, amountVnd, credits, bonusCredits, expiresAt, payment: { sandbox, vnpay: { paymentUrl } | null } }
+ * Trả về: 201 { id, code, status, amountVnd, credits, expiresAt, payment: { sandbox, vnpay: { paymentUrl } | null } }
  * Lỗi: 409 TOPUP_TOO_MANY_PENDING, 503 PAYMENT_UNAVAILABLE (chưa cấu hình VNPAY)
  */
 creditRouter.post('/topups', buyer, validate({ body: topupBody }), creditController.createTopup);

@@ -47,7 +47,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const poor = expect('pay without points', await api.post('/listings', { token, body: { ...body('Máy may cổ'), payWithCredits: true } }));
   assert.equal(poor.body.code, 'NOT_ENOUGH_CREDITS');
 
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 50_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', amount: 50_000, note: 'test' } });
   const paid = expect('pay with points', await api.post('/listings', { token, body: { ...body('Máy may cổ'), payWithCredits: true } }));
   assert.equal(paid.status, 201);
   assert.deepEqual([(await wallet()).available, (await wallet()).held], [41_000, 9000]);
@@ -168,7 +168,7 @@ test('posting quota: pay with points, expiry, reactivate, extend, duplicates', a
   const otherHot = await api.get('/listings/recommended?categoryId=phones');
   assert.ok(!otherHot.body.data.some((item: { id: string }) => item.id === a));
 
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 20_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', amount: 20_000, note: 'test' } });
   const past = new Date(Date.now() - 1000);
   await prisma.promotion.updateMany({ where: { listingId: a, package: { kind: 'BUMP' } }, data: { endsAt: past } });
   const racing = await Promise.all([api.post(`/listings/${a}/boost`, { token }), api.post(`/listings/${a}/boost`, { token })]);

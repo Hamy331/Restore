@@ -332,7 +332,7 @@ export async function listReviews(recipientId: string, query: Record<string, unk
       WHERE "recipientId"=${recipientId} AND "publishedAt" IS NOT NULL AND "removedAt" IS NULL GROUP BY tag ORDER BY count DESC,tag`,
     prisma.tradeReview.findMany({ where, orderBy, skip:(page-1)*20,take:21,
       select:{id:true,stars:true,comment:true,tags:true,publishedAt:true,fromSeller:true,reply:true,repliedAt:true,
-        author:{select:{id:true,fullName:true,avatarUrl:true}},trade:{select:{title:true,price:true,image:true}}} })
+        author:{select:{id:true,fullName:true,username:true,avatarUrl:true}},trade:{select:{title:true,price:true,image:true}}} })
   ],{isolationLevel:'RepeatableRead'});
   const count = groups.reduce((n,g)=>n+g._count,0);
   return {

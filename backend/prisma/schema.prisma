@@ -894,6 +894,8 @@ model SupportMessage {
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
   isAdmin Boolean
   content String
+  /// Ảnh người dùng đính kèm (tối đa 5, khu riêng /media/support): chỉ chủ yêu cầu và admin hỗ trợ xem được
+  images String[] @default([])
   createdAt DateTime @default(now())
   @@index([ticketId, createdAt])
 }
@@ -1047,17 +1049,10 @@ enum TopupStatus {
 
 enum CreditTxnType {
   TOPUP
-  BONUS
   SPEND
   REFUND
   EXPIRE
   ADJUST
-}
-
-/// Xu nạp (PAID) hay xu tặng (BONUS); tiêu xu tặng trước
-enum CreditBucket {
-  PAID
-  BONUS
 }
 
 /// Gói nạp xu, admin sửa được
@@ -1065,7 +1060,6 @@ model CreditPackage {
   id           String             @id
   priceVnd     Int
   credits      Int
-  bonusCredits Int                @default(0)
   popular      Boolean            @default(false)
   active       Boolean            @default(true)
   sortOrder    Int                @default(0)
@@ -1089,7 +1083,6 @@ model CreditTopupOrder {
   method        CreditPayMethod
   amountVnd     Int
   credits       Int
-  bonusCredits  Int                 @default(0)
   status        TopupStatus         @default(PENDING)
   /// Mã giao dịch thanh toán (VNPAY-<vnp_TransactionNo>), mỗi mã chỉ cộng xu một lần
   providerTxnId String?             @unique
@@ -1115,7 +1108,6 @@ model CreditTransaction {
   userId       String
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   type         CreditTxnType
-  bucket       CreditBucket
   /// Dương là cộng, âm là trừ
   amount       Int
   expiresAt    DateTime?
@@ -1148,9 +1140,6 @@ model CreditHold {
   listingId    String?
   listing      Listing?            @relation(fields: [listingId], references: [id], onDelete: SetNull)
   amount       Int
-  /// Phần lấy từ xu tặng / xu nạp, để hoàn đúng loại
-  bonusAmount  Int
-  paidAmount   Int
   status       CreditHoldStatus    @default(HELD)
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt

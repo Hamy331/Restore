@@ -253,7 +253,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   const pack = await prisma.creditPackage.findFirstOrThrow({ where: { priceVnd: 20000 } });
   const order = (code: string, expiresAt: Date) => prisma.creditTopupOrder.create({ data: {
     code, userId: 'user-buyer', packageId: pack.id, method: 'VNPAY', amountVnd: pack.priceVnd,
-    credits: pack.credits, bonusCredits: pack.bonusCredits, expiresAt } });
+    credits: pack.credits, expiresAt } });
 
   // 2.1 nạp thành công: báo một lần dù cổng báo lại
   const paid = await order('RSPAID01', new Date(Date.now() + 10 * 60_000));
@@ -261,7 +261,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   await credits.markPaid(paid.id, { providerTxnId: 'TXN-1', amountVnd: pack.priceVnd });
   const topup = await of('user-buyer', 'CREDIT_TOPUP_SUCCESS');
   assert.equal(topup.length, 1);
-  assert.deepEqual([data(topup[0]).amount, data(topup[0]).bonus, topup[0].link], [20000, 0, '/credits/history']);
+  assert.deepEqual([data(topup[0]).amount, topup[0].link], [20000, '/credits/history']);
   assert.equal(topup[0].body, 'Bạn đã nhận 20.000 Xu.');
 
   // 2.2 quá 15 phút chưa trả (job) và cổng báo thất bại (giả lập); người dùng tự huỷ thì không báo
@@ -284,23 +284,12 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   assert.equal(data(rejected[0]).refunded, 4);
   assert.equal((await of('user-buyer', 'CREDIT_REFUNDED')).length, 0, 'không gửi thông báo hoàn xu riêng');
 
-  // 2.4 xu tặng sắp hết hạn: chỉ phần còn trong ví và hết hạn trong 7 ngày; mỗi mốc một lần
-  await prisma.creditTransaction.createMany({ data: [
-    { userId: 'user-buyer', type: 'BONUS', bucket: 'BONUS', amount: 10, expiresAt: new Date(Date.now() + 3 * DAY - 60_000) },
-    { userId: 'user-buyer', type: 'BONUS', bucket: 'BONUS', amount: 5, expiresAt: new Date(Date.now() + 60 * DAY) },
-  ] });
-  assert.equal(await credits.remindBonusExpiring(), 1);
-  await credits.remindBonusExpiring();
-  const bonus = await of('user-buyer', 'CREDIT_BONUS_EXPIRING');
-  assert.equal(bonus.length, 1);
-  assert.deepEqual([data(bonus[0]).amount, data(bonus[0]).days, bonus[0].link], [10, 3, '/credits']);
-
   // 2.5 / 2.6 đẩy tin bằng xu: báo bắt đầu, job báo hết một lần (tin còn lượt nối tiếp thì chưa báo)
   const listing = await prisma.listing.create({ data: {
     ownerId: 'user-buyer', categoryId: 'furniture', title: 'Tủ sách gỗ', description: 'Tủ sách gỗ dùng để kiểm thử thông báo.',
     price: 500_000, condition: 'USED_GOOD', status: 'AVAILABLE', images: ['/api/v1/listings/media/tu.jpg'],
     location: { provinceCode: '79', wardCode: '26740' }, publishedAt: new Date(), expiresAt: new Date(Date.now() + 30 * DAY) } });
-  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', bucket: 'PAID', amount: 500_000, note: 'test' } });
+  await prisma.creditTransaction.create({ data: { userId: 'user-buyer', type: 'TOPUP', amount: 500_000, note: 'test' } });
   await listingPromotions.boostListing('user-buyer', listing.id);
   const started = await of('user-buyer', 'BOOST_STARTED');
   assert.equal(started.length, 1);
@@ -345,7 +334,7 @@ test('notifications: wallet, boost, plan and poster flows', async () => {
   // Tất cả nằm ở nhóm Ví Xu (trừ thông báo từ chối tin)
   const wallet = await api.get('/notifications?group=wallet&limit=50', { token: tokens.buyer });
   // Đơn đẩy tin chờ duyệt đã bỏ nên không còn thông báo từ chối đơn đẩy tin
-  assert.equal(wallet.body.data.length, 11);
+  assert.equal(wallet.body.data.length, 10);
   assert.ok(wallet.body.data.every((item: { group: string }) => item.group === 'wallet'));
 });
 

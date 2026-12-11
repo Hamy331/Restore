@@ -26,7 +26,6 @@ export const NOTIFICATION_TYPES = {
   CREDIT_TOPUP_SUCCESS: 'wallet',
   CREDIT_TOPUP_FAILED: 'wallet',
   CREDIT_REFUNDED: 'wallet',
-  CREDIT_BONUS_EXPIRING: 'wallet',
   BOOST_STARTED: 'wallet',
   BOOST_ENDED: 'wallet',
   ORDER_REJECTED: 'wallet',

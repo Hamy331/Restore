@@ -8,7 +8,6 @@ import 'package:restore/services/payment_return_links.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 import '../data/credit_mock_data.dart';
-import '../models/credit_bonus_batch.dart';
 import '../models/credit_history_filter.dart';
 import '../models/credit_wallet.dart';
 
@@ -28,9 +27,6 @@ abstract class CreditRepository {
   static const int pageSize = 20;
 
   Future<CreditWallet> getWallet();
-
-  /// Xu tặng còn trong ví theo từng lần tặng, gần hết hạn trước
-  Future<List<CreditBonusBatch>> getBonusBatches();
 
   Future<List<CreditPackageModel>> getPackages();
 
@@ -80,69 +76,11 @@ class MockCreditRepository implements CreditRepository {
   @override
   Future<CreditWallet> getWallet() async {
     await _wait();
-    var paid = 0;
-    var bonus = 0;
-    DateTime? expiry;
-    for (final row in _ledger) {
-      final amount = row['amount'] as int;
-      if (row['bucket'] == 'BONUS') {
-        bonus += amount;
-        final expires = DateTime.tryParse('${row['expiresAt']}');
-        if (amount > 0 &&
-            expires != null &&
-            (expiry == null || expires.isBefore(expiry))) {
-          expiry = expires;
-        }
-      } else {
-        paid += amount;
-      }
-    }
-    return CreditWallet(
-      available: paid + bonus,
-      paid: paid,
-      bonus: bonus,
-      nextBonusExpiry: bonus > 0 ? expiry : null,
+    final total = _ledger.fold<int>(
+      0,
+      (sum, row) => sum + (row['amount'] as int),
     );
-  }
-
-  /// Như backend: số dư xu tặng chia từ lần tặng hạn xa nhất về
-  @override
-  Future<List<CreditBonusBatch>> getBonusBatches() async {
-    await _wait();
-    final now = DateTime.now();
-    var left = 0;
-    final grants = <Map<String, dynamic>>[];
-    for (final row in _ledger) {
-      if (row['bucket'] != 'BONUS') continue;
-      final amount = row['amount'] as int;
-      left += amount;
-      final expires = DateTime.tryParse('${row['expiresAt']}');
-      if (amount > 0 && (expires == null || expires.isAfter(now))) {
-        grants.add(row);
-      }
-    }
-    DateTime? expiry(Map<String, dynamic> row) =>
-        DateTime.tryParse('${row['expiresAt']}');
-    grants.sort((a, b) {
-      final x = expiry(a);
-      final y = expiry(b);
-      if (x == null || y == null) return x == null ? (y == null ? 0 : -1) : 1;
-      return y.compareTo(x);
-    });
-    final batches = <CreditBonusBatch>[];
-    for (final row in grants) {
-      if (left <= 0) break;
-      final amount = (row['amount'] as int).clamp(0, left);
-      left -= amount;
-      batches.add(
-        CreditBonusBatch.fromJson({
-          ...row,
-          'amount': amount,
-          'grantedAt': row['createdAt'],
-        }),
-      );
-    }
-    return batches.reversed.toList();
+    return CreditWallet(available: total < 0 ? 0 : total);
   }
 
   @override
@@ -155,7 +93,7 @@ class MockCreditRepository implements CreditRepository {
   }
 
   static const _filterTypes = {
-    CreditHistoryFilter.topup: {'TOPUP', 'BONUS'},
+    CreditHistoryFilter.topup: {'TOPUP'},
     CreditHistoryFilter.spend: {'SPEND', 'EXPIRE'},
     CreditHistoryFilter.refund: {'REFUND'},
   };
@@ -201,7 +139,6 @@ class MockCreditRepository implements CreditRepository {
       'method': method.apiValue,
       'amountVnd': pack['priceVnd'],
       'credits': pack['credits'],
-      'bonusCredits': pack['bonusCredits'],
       'expiresAt': DateTime.now()
           .add(const Duration(minutes: 15))
           .toIso8601String(),
@@ -253,27 +190,13 @@ class MockCreditRepository implements CreditRepository {
       'method': order['method'],
       'amountVnd': order['amountVnd'],
     };
-    final bonus = order['bonusCredits'] as int;
-    _ledger.insertAll(0, [
-      if (bonus > 0)
-        {
-          'id': '${id}b',
-          'type': 'BONUS',
-          'bucket': 'BONUS',
-          'amount': bonus,
-          'createdAt': now.toIso8601String(),
-          'expiresAt': now.add(const Duration(days: 90)).toIso8601String(),
-          'topupOrder': topup,
-        },
-      {
-        'id': '${id}t',
-        'type': 'TOPUP',
-        'bucket': 'PAID',
-        'amount': order['credits'],
-        'createdAt': now.toIso8601String(),
-        'topupOrder': topup,
-      },
-    ]);
+    _ledger.insert(0, {
+      'id': '${id}t',
+      'type': 'TOPUP',
+      'amount': order['credits'],
+      'createdAt': now.toIso8601String(),
+      'topupOrder': topup,
+    });
     return CreditTopupModel.fromJson(order);
   }
 }
@@ -307,17 +230,6 @@ class ApiCreditRepository implements CreditRepository {
   Future<CreditWallet> getWallet() => _call(() async {
     final response = await _dio.get<Map<String, dynamic>>('/credits/wallet');
     return CreditWallet.fromJson(_data(response));
-  });
-
-  @override
-  Future<List<CreditBonusBatch>> getBonusBatches() => _call(() async {
-    final response = await _dio.get<Map<String, dynamic>>('/credits/bonus');
-    final data = response.data?['data'];
-    if (data is! List) throw const FormatException('Missing response data');
-    return [
-      for (final item in data)
-        CreditBonusBatch.fromJson(Map<String, dynamic>.from(item as Map)),
-    ];
   });
 
   @override

@@ -47,7 +47,6 @@ class CreditFormat {
   static String transactionTitle(AppLocalizations l10n, CreditTxnType type) =>
       switch (type) {
         CreditTxnType.topup => l10n.creditTxnTopup,
-        CreditTxnType.bonus => l10n.creditTxnBonus,
         CreditTxnType.spend => l10n.creditTxnSpend,
         CreditTxnType.refund => l10n.creditTxnRefund,
         CreditTxnType.expire => l10n.creditTxnExpire,

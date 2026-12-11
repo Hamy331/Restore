@@ -65,10 +65,21 @@ export const reportBody = z.unknown().transform((value) => {
   };
 });
 
-/** Body POST /tickets */
+/** Ảnh đính kèm tối đa của một yêu cầu hỗ trợ */
+export const TICKET_IMAGES_MAX = 5;
+
+/** Body POST /tickets: images? = tối đa 5 đường dẫn ảnh đã tải lên với purpose=support */
 export const ticketBody = z.unknown().transform((value) => {
-  const body = object(value, ['subject', 'content']);
-  return { subject: text(body.subject, 'subject', 5, 160), content: text(body.content, 'content', 5, 4000) };
+  const body = object(value, ['subject', 'content', 'images']);
+  const images = body.images ?? [];
+  if (!Array.isArray(images) || images.length > TICKET_IMAGES_MAX || images.some((image) => typeof image !== 'string')) {
+    throw new AppError(400, 'INVALID_TICKET_IMAGES', `Đính kèm tối đa ${TICKET_IMAGES_MAX} ảnh.`, 'images');
+  }
+  return {
+    subject: text(body.subject, 'subject', 5, 160),
+    content: text(body.content, 'content', 5, 4000),
+    images: [...new Set(images as string[])],
+  };
 });
 
 /** Body POST /tickets/:id/reply */

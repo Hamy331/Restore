@@ -12,7 +12,6 @@ class CreditTopupModel extends Equatable {
   final CreditPayMethod method;
   final int amountVnd;
   final int credits;
-  final int bonusCredits;
   final DateTime expiresAt;
   final DateTime? paidAt;
 
@@ -42,7 +41,6 @@ class CreditTopupModel extends Equatable {
     required this.method,
     required this.amountVnd,
     required this.credits,
-    required this.bonusCredits,
     required this.expiresAt,
     this.paidAt,
     this.sandbox = false,
@@ -63,8 +61,6 @@ class CreditTopupModel extends Equatable {
   /// Đơn này trả cho một gói Business
   bool get isPlanPayment => planPackageId != null;
 
-  int get totalCredits => credits + bonusCredits;
-
   factory CreditTopupModel.fromJson(Map<String, dynamic> json) {
     final payment = json['payment'];
     final pay = payment is Map ? Map<String, dynamic>.from(payment) : const {};
@@ -78,7 +74,6 @@ class CreditTopupModel extends Equatable {
       method: CreditPayMethod.fromApi(json['method'] as String?),
       amountVnd: (json['amountVnd'] as num?)?.toInt() ?? 0,
       credits: (json['credits'] as num?)?.toInt() ?? 0,
-      bonusCredits: (json['bonusCredits'] as num?)?.toInt() ?? 0,
       expiresAt:
           DateTime.tryParse('${json['expiresAt']}')?.toLocal() ??
           DateTime.now(),
@@ -101,7 +96,6 @@ class CreditTopupModel extends Equatable {
         method: method,
         amountVnd: amountVnd,
         credits: credits,
-        bonusCredits: bonusCredits,
         expiresAt: expiresAt,
         paidAt: paidAt ?? this.paidAt,
         sandbox: sandbox,

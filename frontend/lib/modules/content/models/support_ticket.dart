@@ -6,6 +6,9 @@ const supportSubjectMax = 160;
 const supportContentMin = 5;
 const supportContentMax = 4000;
 
+/// Ảnh đính kèm tối đa khi gửi yêu cầu, khớp `TICKET_IMAGES_MAX` ở backend
+const supportImagesMax = 5;
+
 DateTime _date(Object? value) =>
     (value is String ? DateTime.tryParse(value) : null) ??
     DateTime.fromMillisecondsSinceEpoch(0);
@@ -16,6 +19,7 @@ class SupportMessage extends Equatable {
     required this.isAdmin,
     required this.content,
     required this.createdAt,
+    this.images = const [],
   });
 
   final String id;
@@ -23,15 +27,22 @@ class SupportMessage extends Equatable {
   final String content;
   final DateTime createdAt;
 
+  /// Ảnh người dùng đính kèm (`/api/v1/media/support/...`, chỉ chủ yêu cầu và admin xem được)
+  final List<String> images;
+
   factory SupportMessage.fromJson(Map<String, dynamic> json) => SupportMessage(
     id: '${json['id']}',
     isAdmin: json['isAdmin'] == true,
     content: json['content'] as String? ?? '',
     createdAt: _date(json['createdAt']),
+    images: [
+      for (final image in json['images'] as List? ?? const [])
+        if (image is String && image.isNotEmpty) image,
+    ],
   );
 
   @override
-  List<Object?> get props => [id, isAdmin, content, createdAt];
+  List<Object?> get props => [id, isAdmin, content, createdAt, images];
 }
 
 /// Yêu cầu hỗ trợ của người dùng (`GET /content/tickets`), tin nhắn cũ trước mới

@@ -5,6 +5,7 @@ import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
+import 'package:restore/shared/utils/app_image_provider.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
@@ -341,10 +342,64 @@ class _Bubble extends StatelessWidget {
                   style: const TextStyle(height: 1.45),
                 ),
               ),
+              if (message.images.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  alignment: mine ? WrapAlignment.end : WrapAlignment.start,
+                  children: [
+                    for (final path in message.images)
+                      _AttachedPhoto(key: ValueKey(path), path: path),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Ảnh người dùng đính kèm; bấm để xem lớn
+class _AttachedPhoto extends StatelessWidget {
+  const _AttachedPhoto({super.key, required this.path});
+  final String path;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(10),
+    onTap: () => showDialog<void>(
+      context: context,
+      builder: (dialog) => Dialog(
+        insetPadding: const EdgeInsets.all(16),
+        clipBehavior: Clip.antiAlias,
+        child: GestureDetector(
+          onTap: () => Navigator.of(dialog).pop(),
+          child: InteractiveViewer(
+            child: Image(
+              image: appImageProvider(path, decodeWidth: 1600),
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image(
+        image: appImageProvider(path, decodeWidth: 240),
+        width: 88,
+        height: 88,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Container(
+          width: 88,
+          height: 88,
+          color: AppColors.border,
+          child: const Icon(Icons.broken_image_outlined),
+        ),
+      ),
+    ),
+  );
 }

@@ -32,7 +32,7 @@ test('partner posters: packages, home slots, race, credits, review, stop', async
       userId, status: 'APPROVED', businessName: `Đối tác ${index + 1}`, taxCode: `031234567${index}`, documentUrls: [],
       warrantyMonths: 3, returnDays: 7, termsVersion: '2026-12-partner', approvedAt: new Date(),
     } });
-    await prisma.creditTransaction.create({ data: { userId, type: 'TOPUP', bucket: 'PAID', amount: 2_000_000 } });
+    await prisma.creditTransaction.create({ data: { userId, type: 'TOPUP', amount: 2_000_000 } });
   }
   const partner2 = (await api.post('/auth/login', { body: { email: 'user-partner2@restore.test', password: 'Password@123' } })).body.data.accessToken as string;
   const credits = async (userId: string) =>

@@ -33,7 +33,6 @@ class NotificationPresenter {
     NotificationType.creditTopupSuccess => l10n.notifTopupSuccessTitle,
     NotificationType.creditTopupFailed => l10n.notifTopupFailedTitle,
     NotificationType.creditRefunded => l10n.notifRefundTitle,
-    NotificationType.creditBonusExpiring => l10n.notifBonusExpiringTitle,
     NotificationType.boostStarted =>
       _featured(item)
           ? l10n.notifFeatureStartedTitle
@@ -178,21 +177,12 @@ class NotificationPresenter {
         l10n.notifAutoExtendedBody(title, days, amount),
       NotificationType.listingAutoExtendFailed when title != null =>
         l10n.notifAutoExtendFailedBody(title),
-      NotificationType.creditTopupSuccess when amount != null => switch (item
-          .number('bonus')) {
-        final bonus? when bonus > 0 => l10n.notifTopupSuccessBonusBody(
-          amount,
-          bonus,
-        ),
-        _ => l10n.notifTopupSuccessBody(amount),
-      },
+      NotificationType.creditTopupSuccess when amount != null =>
+        l10n.notifTopupSuccessBody(amount),
       NotificationType.creditTopupFailed when item.text('topupCode') != null =>
         l10n.notifTopupFailedBody(item.text('topupCode')!),
       NotificationType.creditRefunded when amount != null =>
         l10n.notifRefundBody(amount),
-      NotificationType.creditBonusExpiring
-          when amount != null && days != null =>
-        l10n.notifBonusExpiringBody(amount, days),
       NotificationType.boostStarted when title != null && days != null =>
         _featured(item)
             ? l10n.notifFeatureStartedBody(title, days)
@@ -287,7 +277,6 @@ class NotificationPresenter {
     NotificationType.creditTopupSuccess ||
     NotificationType.creditTopupFailed => AppIcons.wallet,
     NotificationType.creditRefunded => AppIcons.refresh,
-    NotificationType.creditBonusExpiring => AppIcons.sparkle,
     NotificationType.boostStarted ||
     NotificationType.boostEnded ||
     NotificationType.orderRejected => AppIcons.boost,
@@ -337,7 +326,6 @@ class NotificationPresenter {
     NotificationType.listingEditRejected ||
     NotificationType.listingExpiring ||
     NotificationType.listingAutoExtendFailed ||
-    NotificationType.creditBonusExpiring ||
     NotificationType.planExpiring ||
     NotificationType.planRenewFailed => AppColors.warning,
     NotificationType.listingExpired ||

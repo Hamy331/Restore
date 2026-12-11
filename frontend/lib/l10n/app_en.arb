@@ -1199,17 +1199,7 @@
     }
   },
   "creditUnit": "points",
-  "creditPaidLabel": "Purchased",
-  "creditBonusLabel": "Bonus",
   "creditHeldLabel": "On hold",
-  "creditBonusExpiry": "Bonus points start expiring on {date}.",
-  "@creditBonusExpiry": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "creditHeldHint": "Points on hold belong to listings awaiting review and come back if a listing is rejected.",
   "creditTopupAction": "Buy points",
   "creditEmptyHistory": "No point activity yet",
@@ -1220,7 +1210,6 @@
   "creditFilterSpend": "Spent",
   "creditFilterRefund": "Refunds",
   "creditTxnTopup": "Points purchase",
-  "creditTxnBonus": "Bonus points",
   "creditTxnSpend": "Points spent",
   "creditTxnRefund": "Points refunded",
   "creditTxnExpire": "Points expired",
@@ -1236,16 +1225,7 @@
   "creditTopupTitle": "Choose a pack",
   "creditRate": "1 point = 1 VND: top up 20,000 VND to get 20,000 points.",
   "creditPopular": "Popular",
-  "creditBonusTag": "+{amount} bonus",
-  "@creditBonusTag": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "creditNoBonus": "No bonus",
-  "creditTerms": "Points can only be used in RoundStore. They can't be cashed out or transferred to anyone. Bonus points are used first and expire after 90 days.",
+  "creditTerms": "Points can only be used in RoundStore. They can't be cashed out or transferred to anyone.",
   "creditContinue": "Continue · {price}",
   "@creditContinue": {
     "placeholders": {
@@ -1258,17 +1238,6 @@
   "creditSummaryPack": "Pack",
   "creditSummaryReceive": "You get",
   "creditSummaryTotal": "Total",
-  "creditReceiveWithBonus": "{total} points ({bonus} bonus)",
-  "@creditReceiveWithBonus": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "bonus": {
-        "type": "String"
-      }
-    }
-  },
   "creditPayMethodTitle": "Payment method",
   "creditMethodVnpay": "VNPAY",
   "creditMethodVnpayDesc": "Domestic ATM card, Visa/Master/JCB card or VNPAY-QR. Credits arrive as soon as VNPAY confirms.",
@@ -2211,13 +2180,6 @@
       "amount": {"type": "int", "format": "decimalPattern"}
     }
   },
-  "notifTopupSuccessBonusBody": "You received {amount} Points (+{bonus} bonus Points).",
-  "@notifTopupSuccessBonusBody": {
-    "placeholders": {
-      "amount": {"type": "int", "format": "decimalPattern"},
-      "bonus": {"type": "int", "format": "decimalPattern"}
-    }
-  },
   "notifTopupFailedTitle": "Top-up not completed",
   "notifTopupFailedBody": "Order {code} was not paid. Your Points are unchanged.",
   "@notifTopupFailedBody": {
@@ -2230,14 +2192,6 @@
   "@notifRefundBody": {
     "placeholders": {
       "amount": {"type": "int", "format": "decimalPattern"}
-    }
-  },
-  "notifBonusExpiringTitle": "Bonus Points expiring",
-  "notifBonusExpiringBody": "{amount} bonus Points expire in {days} days.",
-  "@notifBonusExpiringBody": {
-    "placeholders": {
-      "amount": {"type": "int", "format": "decimalPattern"},
-      "days": {"type": "int"}
     }
   },
   "notifBoostStartedTitle": "Listing boosted",
@@ -2387,32 +2341,6 @@
   "notifPartnerApprovedBody": "Your listings now show your partner badge and policy. You can book sponsored posters.",
   "notifPartnerRejectedTitle": "Partner application declined",
   "notifPartnerRejectedBody": "Update your documents and submit your partner application again.",
-  "creditBonusSheetTitle": "Bonus points and expiry",
-  "creditBonusSheetHint": "Bonus points are spent before paid points, the ones expiring soonest first. Unused bonus points are removed when they expire.",
-  "creditBonusFromTopup": "Top-up bonus",
-  "creditBonusFromRefund": "Refunded points",
-  "creditBonusReceived": "Received {date}",
-  "@creditBonusReceived": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
-  "creditBonusExpiresOn": "Expires {date}",
-  "@creditBonusExpiresOn": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
-  "creditBonusDaysLeft": "{days, plural, =0{expires today} =1{1 day left} other{{days} days left}}",
-  "@creditBonusDaysLeft": {
-    "placeholders": {
-      "days": {"type": "int"}
-    }
-  },
-  "creditBonusNoExpiry": "No expiry",
-  "creditBonusEmpty": "You have no bonus points right now.",
-  "creditBonusLoadError": "Could not load your bonus points. Please try again.",
-  "creditBonusTapHint": "Tap to see expiry dates",
   "notifFavoritedManyBody": "{name} and {others, plural, =1{1 other} other{{others} others}} saved \"{title}\".",
   "@notifFavoritedManyBody": {
     "placeholders": {
@@ -3486,6 +3414,13 @@
   "helpContentLabel": "Message",
   "helpNoPasswordWarning": "RoundStore will never ask for your password or OTP. Don't send them here.",
   "helpSendAction": "Send request",
+  "helpPhotosLabel": "Photos",
+  "helpPhotosCount": "{count}/{max} photos, optional",
+  "@helpPhotosCount": {"placeholders": {"count": {"type": "int"}, "max": {"type": "int"}}},
+  "helpAddPhoto": "Add photo",
+  "helpRemovePhoto": "Remove photo",
+  "helpPhotoTooLarge": "A photo is too large (5 MB max). Remove it or pick another one.",
+  "helpPhotoUploadError": "Couldn't upload the photos. Try again later.",
   "helpTicketTitle": "Support request",
   "helpTicketSentAt": "Sent {time}",
   "@helpTicketSentAt": {"placeholders": {"time": {"type": "String"}}},

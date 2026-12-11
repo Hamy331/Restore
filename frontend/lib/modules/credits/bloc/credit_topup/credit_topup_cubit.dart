@@ -56,7 +56,7 @@ class CreditTopupCubit extends Cubit<CreditTopupState> {
       final popular = packages.where((p) => p.popular).map((p) => p.id);
       final enough = need == null
           ? const <String>[]
-          : (packages.where((p) => p.totalCredits >= need).toList()
+          : (packages.where((p) => p.credits >= need).toList()
                   ..sort((a, b) => a.priceVnd.compareTo(b.priceVnd)))
                 .map((p) => p.id);
       emit(

@@ -85,7 +85,7 @@ class _PackageCard extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        CreditFormat.number(context, pack.totalCredits),
+                        CreditFormat.number(context, pack.credits),
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w600,
@@ -103,35 +103,6 @@ class _PackageCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                pack.bonusCredits > 0
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.successBg,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          l10n.creditBonusTag(
-                            CreditFormat.number(context, pack.bonusCredits),
-                          ),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.success,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        l10n.creditNoBonus,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
                 const SizedBox(height: 8),
                 Text(
                   CreditFormat.vnd(context, pack.priceVnd),
