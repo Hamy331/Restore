@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/modules/content/bloc/support/support_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -17,7 +19,7 @@ import 'support_ticket_form.dart';
 
 /// Hội thoại của một yêu cầu hỗ trợ (`/support/tickets/:id`), mở từ Trung tâm
 /// trợ giúp hoặc từ thông báo SUPPORT_REPLIED.
-class SupportTicketView extends StatefulWidget {
+class SupportTicketView extends StatelessWidget {
   const SupportTicketView({super.key, required this.ticketId, this.repository});
 
   static const path = '/support/tickets/:id';
@@ -28,13 +30,22 @@ class SupportTicketView extends StatefulWidget {
   final SupportRepository? repository;
 
   @override
-  State<SupportTicketView> createState() => _SupportTicketViewState();
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => SupportCubit(repository: repository),
+    child: _SupportTicketViewBody(ticketId: ticketId),
+  );
 }
 
-class _SupportTicketViewState extends State<SupportTicketView> {
-  late final SupportRepository _repository =
-      widget.repository ?? SupportRepository();
-  late Future<SupportTicket?> _ticket = _repository.ticket(widget.ticketId);
+class _SupportTicketViewBody extends StatefulWidget {
+  const _SupportTicketViewBody({required this.ticketId});
+  final String ticketId;
+  @override
+  State<_SupportTicketViewBody> createState() => _SupportTicketViewState();
+}
+
+class _SupportTicketViewState extends State<_SupportTicketViewBody> {
+  late final _cubit = context.read<SupportCubit>();
+  late Future<SupportTicket?> _ticket = _cubit.ticket(widget.ticketId);
   final _reply = TextEditingController();
   bool _sending = false;
 
@@ -51,14 +62,14 @@ class _SupportTicketViewState extends State<SupportTicketView> {
   }
 
   void _reload() {
-    final ticket = _repository.ticket(widget.ticketId);
+    final ticket = _cubit.ticket(widget.ticketId);
     setState(() {
       _ticket = ticket;
     });
   }
 
   @override
-  void didUpdateWidget(SupportTicketView old) {
+  void didUpdateWidget(_SupportTicketViewBody old) {
     super.didUpdateWidget(old);
     // Mở yêu cầu khác trên cùng màn (VD bấm thông báo khi đang xem): tải lại
     if (old.ticketId != widget.ticketId) {
@@ -76,7 +87,7 @@ class _SupportTicketViewState extends State<SupportTicketView> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending = true);
     try {
-      await _repository.reply(widget.ticketId, text);
+      await _cubit.reply(widget.ticketId, text);
       if (!mounted) return;
       _reply.clear();
       _reload();
@@ -96,7 +107,7 @@ class _SupportTicketViewState extends State<SupportTicketView> {
 
   Future<void> _newTicket() async {
     final l10n = AppLocalizations.of(context)!;
-    final id = await showSupportTicketForm(context, _repository);
+    final id = await showSupportTicketForm(context, _cubit);
     if (!mounted || id == null) return;
     TSnackBarHelper.showSuccess(context, message: l10n.helpSent);
     if (id.isNotEmpty) context.pushReplacement(SupportTicketView.location(id));

@@ -1,3 +1,4 @@
+import 'package:restore/modules/content/bloc/report/report_cubit.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -54,14 +55,13 @@ Future<void> reportUser(
   );
   if (reason == null || !context.mounted) return;
   final toast = TSnackBarHelper.capture(context);
+  final cubit = ReportCubit(repository: repository);
   try {
-    await (repository ?? ReportRepository()).submitUser(
-      userId: userId,
-      username: username,
-      reason: reason,
-    );
+    await cubit.submitUser(userId: userId, username: username, reason: reason);
     toast.success(l.feedReported);
   } catch (_) {
     toast.error(l.productActionFailed);
+  } finally {
+    await cubit.close();
   }
 }
