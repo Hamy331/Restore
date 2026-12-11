@@ -68,6 +68,10 @@ test('private photo and video uploads survive retries and support playback range
   process.env.STORAGE_DISK_ROOT = dir;
   process.env.JWT_SECRET = 'isolated-chat-media-test-only';
   t.after(() => rm(dir, { recursive: true, force: true }));
+  let verified = true;
+  Object.assign(prisma.user, {
+    findMany: async () => [{ id: 'buyer', role: 'USER', phoneVerifiedAt: verified ? new Date() : null }],
+  });
   const messages = new Map<string, any>();
   Object.assign(prisma.conversation, {
     findFirst: async ({ where }: any) => (where.members.some.userId === 'buyer' ? { threadId: null } : null),
@@ -127,9 +131,17 @@ test('private photo and video uploads survive retries and support playback range
     ['video', Buffer.from('0000ftypisom0000')],
   ] as const) {
     const req = { params: { id: 'shared' }, user: { userId: 'buyer' }, query: { clientId }, body: bytes };
+    verified = false;
+    await assert.rejects(invoke(sendMedia, { ...req, query: {}, body: Buffer.alloc(0) }), {
+      statusCode: 403, code: 'PHONE_NOT_VERIFIED',
+    });
+    verified = true;
     const first = await invoke(sendMedia, req);
     assert.equal(first.status, 201);
     assert.equal((await invoke(sendMedia, req)).status, 200);
+    await assert.rejects(invoke(sendMedia, { ...req, body: Buffer.concat([bytes, Buffer.from([0])]) }), {
+      statusCode: 409, code: 'CLIENT_ID_REUSED',
+    });
     const read = { ...req, params: { id: 'shared', messageId: first.body.data.id } };
     await assert.rejects(invoke(mediaLink, { ...read, user: { userId: 'stranger' } }), { statusCode: 404 });
     const link = await invoke(mediaLink, read);

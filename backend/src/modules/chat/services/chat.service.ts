@@ -1,3 +1,6 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { putObject, removeObject, contentTypeOf } from '../../../services/storage.service.js';
+import { imageExtension } from '../../media/services/media.service.js';
 import { Prisma } from '@prisma/client';
 import { isOnline, publish } from './chat.events.js';
 import * as repository from '../repositories/chat.repository.js';
@@ -278,4 +281,52 @@ export async function findMediaName(userId: string, id: string, messageId: unkno
   const root = await repository.threadFor(id, userId);
   const message = await repository.findMessageMedia(root, parseId(messageId, 'messageId'));
   return message?.mediaName ?? null;
+}
+
+export function attachmentExtension(bytes: Buffer) {
+  if (!Buffer.isBuffer(bytes) || bytes.length === 0)
+    throw new AppError(415, 'INVALID_MEDIA', 'Tệp không hợp lệ.');
+  if (bytes.toString('ascii', 4, 8) === 'ftyp') {
+    const brand = bytes.toString('ascii', 8, 12);
+    if (brand === 'qt  ') return 'mov';
+    if (/^(isom|iso[2-9]|mp4[12]|M4V |avc1)$/.test(brand)) return 'mp4';
+  }
+  if (
+    bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) &&
+    bytes.subarray(0, 128).includes('webm')
+  )
+    return 'webm';
+  return imageExtension(bytes);
+}
+
+export async function sendMedia(user: string, conversationId: string, rawClientId: unknown, bytes: Buffer) {
+  const root = await repository.threadFor(conversationId, user);
+  await assertVerifiedPhone(user, { peerIds: (await repository.findMembers(root)).map((member) => member.userId) });
+  const clientId = parseId(rawClientId, 'clientId');
+  const ext = attachmentExtension(bytes);
+  const suffix = '_' + createHash('sha256').update(bytes).digest('hex') + '.' + ext;
+  const findRetry = async () => {
+    const existing = await repository.findMessageByClientId(user, clientId);
+    if (existing && (existing.conversationId !== root || !existing.mediaName?.endsWith(suffix)))
+      throw new AppError(409, 'CLIENT_ID_REUSED', 'Mã tin nhắn đã được sử dụng.');
+    return existing;
+  };
+  const existing = await findRetry();
+  if (existing) return { message: existing, created: false };
+
+  const name = randomUUID() + suffix;
+  await putObject('chat', name, bytes);
+  let message;
+  try {
+    message = await repository.createMessage(
+      root, user, clientId, contentTypeOf(name).startsWith('video/') ? 'Video' : 'Hình ảnh', undefined, name,
+    );
+  } catch (error) {
+    await removeObject('chat', name);
+    const retry = await findRetry();
+    if (retry) return { message: retry, created: false };
+    throw error;
+  }
+  publishChange((await repository.findMembers(root)).map((member) => member.userId), 'message.created', root, { message });
+  return { message, created: true };
 }

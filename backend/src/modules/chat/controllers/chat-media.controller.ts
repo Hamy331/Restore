@@ -1,73 +1,17 @@
-import { createHash, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
 import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getRequiredEnv } from '../../../config/env.js';
 import { AppError } from '../../../common/errors/app-error.js';
-import { putObject, getObject, removeObject, contentTypeOf } from '../../../services/storage.service.js';
-import { imageExtension } from '../../media/services/media.service.js';
+import { getObject, contentTypeOf } from '../../../services/storage.service.js';
 import { parseId } from '../chat.validator.js';
-import * as chat from '../repositories/chat.repository.js';
-import { findMediaName, publishChange } from '../services/chat.service.js';
-import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
-
-export function attachmentExtension(bytes: Buffer) {
-  if (!Buffer.isBuffer(bytes) || bytes.length === 0)
-    throw new AppError(415, 'INVALID_MEDIA', 'Tệp không hợp lệ.');
-  if (bytes.toString('ascii', 4, 8) === 'ftyp') {
-    const brand = bytes.toString('ascii', 8, 12);
-    if (brand === 'qt  ') return 'mov';
-    if (/^(isom|iso[2-9]|mp4[12]|M4V |avc1)$/.test(brand)) return 'mp4';
-  }
-  if (
-    bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) &&
-    bytes.subarray(0, 128).includes('webm')
-  )
-    return 'webm';
-  return imageExtension(bytes);
-}
+import { findMediaName, sendMedia as createMedia } from '../services/chat.service.js';
+export { attachmentExtension } from '../services/chat.service.js';
 
 export async function sendMedia(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    const user = req.user!.userId,
-      root = await chat.threadFor(parseId(req.params.id, 'id'), user);
-    await assertVerifiedPhone(user, { peerIds: (await chat.findMembers(root)).map((member) => member.userId) });
-    const clientId = parseId(req.query.clientId, 'clientId'),
-      bytes = req.body;
-    const ext = attachmentExtension(bytes);
-    const suffix = '_' + createHash('sha256').update(bytes).digest('hex') + '.' + ext;
-    const checkRetry = async () => {
-      const existing = await chat.findMessageByClientId(user, clientId);
-      if (!existing) return false;
-      if (existing.conversationId !== root || !existing.mediaName?.endsWith(suffix))
-        throw new AppError(409, 'CLIENT_ID_REUSED', 'Mã tin nhắn đã được sử dụng.');
-      res.json({ success: true, data: existing });
-      return true;
-    };
-    if (await checkRetry()) return;
-    const name = randomUUID() + suffix;
-    await putObject('chat', name, bytes);
-    let message;
-    try {
-      message = await chat.createMessage(
-        root,
-        user,
-        clientId,
-        contentTypeOf(name).startsWith('video/') ? 'Video' : 'Hình ảnh',
-        undefined,
-        name,
-      );
-    } catch (error) {
-      await removeObject('chat', name);
-      if (await checkRetry()) return;
-      throw error;
-    }
-    publishChange(
-      (await chat.findMembers(root)).map((m) => m.userId),
-      'message.created', root,
-      { message },
-    );
-    res.status(201).json({ success: true, data: message });
+    const { message, created } = await createMedia(req.user!.userId, parseId(req.params.id, 'id'), req.query.clientId, req.body);
+    res.status(created ? 201 : 200).json({ success: true, data: message });
   } catch (error) {
     next(error);
   }

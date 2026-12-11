@@ -1,4 +1,3 @@
-import { countBadges, getInsights } from '../repositories/dashboard.repository.js';
 import { Response } from 'express';
 import { ok } from '../../../common/http/response.js';
 import { AuthRequest } from '../../../middlewares/auth.middleware.js';
@@ -9,9 +8,9 @@ export async function getOverview(_req: AuthRequest, res: Response) {
 }
 
 export async function insights(_req: AuthRequest, res: Response) {
-  ok(res, await getInsights());
+  ok(res, await dashboardService.getInsights());
 }
 
 export async function badges(_req: AuthRequest, res: Response) {
-  ok(res, await countBadges());
+  ok(res, await dashboardService.countBadges());
 }
