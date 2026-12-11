@@ -24,11 +24,11 @@ export const exists = (userId: string, id: string) =>
 export const remove = (userId: string, id: string) => prisma.notification.deleteMany({ where: { id, userId } });
 
 /** Thêm nhiều thông báo; dòng trùng (userId, dedupeKey) bị bỏ qua */
-export const createMany = (db: Db, data: Prisma.NotificationCreateManyInput[]) =>
+export const createMany = (data: Prisma.NotificationCreateManyInput[], db: Db = prisma) =>
   db.notification.createMany({ data, skipDuplicates: true });
 
 /** Xoá thông báo cũ quá [keep] cái mới nhất của mỗi người trong [userIds] */
-export async function trim(db: Db, userIds: string[], keep: number) {
+export async function trim(userIds: string[], keep: number, db: Db = prisma) {
   for (const userId of userIds) {
     const edge = await db.notification.findFirst({
       where: { userId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: keep, select: { createdAt: true },
@@ -79,3 +79,63 @@ export async function findChatRecipients(conversationId: string, senderId: strin
     }),
   })));
 }
+
+/* ---------- Gộp thông báo (notifyGrouped) ---------- */
+
+/** Thông báo của [userId] có khoá chống trùng [dedupeKey] */
+export const findByDedupeKey = (userId: string, dedupeKey: string) =>
+  prisma.notification.findFirst({
+    where: { userId, dedupeKey }, select: { id: true, readAt: true, data: true },
+  });
+
+export const update = (id: string, data: Prisma.NotificationUpdateInput) => prisma.notification.update({ where: { id }, data });
+
+/* ---------- Push (notification.push.ts) ---------- */
+
+/** Thông báo chưa push tạo từ [since], cũ trước */
+export const findUnpushed = (since: Date, take: number) =>
+  prisma.notification.findMany({
+    where: { pushedAt: null, createdAt: { gte: since } },
+    orderBy: { createdAt: 'asc' },
+    take,
+    select: { id: true, userId: true, type: true, title: true, body: true, data: true, imageUrl: true, link: true, createdAt: true },
+  });
+
+/** Đánh dấu đã push (chỉ dòng chưa ai nhận); trả về số dòng đã đánh dấu */
+export const markPushed = (ids: string[], at: Date) =>
+  prisma.notification.updateMany({
+    where: { id: { in: ids }, pushedAt: null },
+    data: { pushedAt: at },
+  });
+
+/** Số thông báo chưa đọc theo người dùng */
+export const countUnreadByUser = (userIds: string[]) =>
+  prisma.notification.groupBy({ by: ['userId'], where: { userId: { in: userIds }, readAt: null }, _count: { _all: true } });
+
+export const findDevices = (userIds: string[]) =>
+  prisma.pushDevice.findMany({ where: { userId: { in: userIds } }, select: { token: true, userId: true } });
+
+export const deleteDevicesByToken = (tokens: string[]) => prisma.pushDevice.deleteMany({ where: { token: { in: tokens } } });
+
+/** Lưu token FCM của thiết bị cho người dùng (token đã thuộc người khác thì chuyển sang người này) */
+export const upsertDevice = (userId: string, token: string, platform: string) =>
+  prisma.pushDevice.upsert({
+    where: { token },
+    create: { userId, token, platform },
+    update: { userId, platform },
+    select: { id: true },
+  });
+
+export const deleteDevice = (userId: string, token: string) =>
+  prisma.pushDevice.deleteMany({ where: { userId, token } });
+
+/* ---------- Tùy chọn push (notification.settings.ts) ---------- */
+
+export const findSettings = (userId: string) =>
+  prisma.user.findUnique({ where: { id: userId }, select: { notificationSettings: true } });
+
+export const saveSettings = (userId: string, settings: Prisma.InputJsonValue) =>
+  prisma.user.update({ where: { id: userId }, data: { notificationSettings: settings }, select: { id: true } });
+
+export const findSettingsOf = (userIds: string[]) =>
+  prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, notificationSettings: true } });

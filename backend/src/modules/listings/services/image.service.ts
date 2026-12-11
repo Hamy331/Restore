@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { hasPermission, PERMISSION } from '../../../common/auth/permissions.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
-import { prisma } from '../../../lib/prisma.js';
 import { putObject, readStored, removeObject, type ThumbWidth } from '../../../services/storage.service.js';
 import { configuredProvider } from '../../ai/assistant/services/gemini.provider.js';
 import { annotateCompose } from '../../ai/usage/ai-usage.service.js';
@@ -57,7 +56,7 @@ function composeImages(images: AiComposeBody['images']) {
  */
 export async function composeListing(userId: string, input: AiComposeBody) {
   const images = composeImages(input.images);
-  const category = await prisma.category.findFirst({ where: { id: input.categoryId, active: true }, select: { name: true, metadata: true } });
+  const category = await listingRepository.findActiveCategoryMetadata(input.categoryId);
   if (!category) throw new AppError(400, 'INVALID_CATEGORY', 'Danh mục không hợp lệ.');
   const { child, required, metadata } = resolveSubcategory(category.metadata, input.subcategoryId);
   if (required ? !child : !!input.subcategoryId) throw new AppError(400, 'INVALID_CATEGORY', 'Danh mục con không hợp lệ.');

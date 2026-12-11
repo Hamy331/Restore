@@ -62,3 +62,12 @@ export const decidePending = async (tx: Db, id: string, data: Prisma.CreditTopup
 
 export const createTransactions = (tx: Db, data: Prisma.CreditTransactionUncheckedCreateInput[]) =>
   tx.creditTransaction.createMany({ data });
+
+/** Đơn chờ trả đã quá hạn, quá hạn lâu nhất trước */
+export const findExpiredPending = (now: Date, take: number) =>
+  prisma.creditTopupOrder.findMany({
+    where: { status: TopupStatus.PENDING, expiresAt: { lte: now } },
+    select: { id: true, userId: true, code: true },
+    orderBy: { expiresAt: 'asc' },
+    take,
+  });

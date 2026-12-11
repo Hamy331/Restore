@@ -13,7 +13,7 @@ import {
 import type {
   AdminPosterQuery, PosterApproveBody, PosterAvailabilityQuery, PosterCreateBody, PosterRejectBody, PosterUpdateBody,
 } from '../poster.validator.js';
-import { businessPaidUntil, sellerBadges, sellerBadgeSelect } from '../seller-badges.js';
+import { businessPaidUntil, sellerBadges } from '../seller-badges.js';
 
 type Db = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -35,7 +35,7 @@ const toRunningPosterDto = ({ user, ...poster }: RunningPosterRecord) => ({ ...p
 /** Tư cách Đối tác, hạn Professional và cấu hình poster. Đối tác hết hạn vẫn xem và dừng poster cũ. */
 async function quota(db: Db, userId: string, now: Date) {
   const [user, config] = await Promise.all([
-    db.user.findUnique({ where: { id: userId }, select: sellerBadgeSelect }),
+    posterRepository.findSellerBadges(db, userId),
     professionalConfig(db),
   ]);
   const { isPartner } = sellerBadges(user, now);
@@ -245,7 +245,7 @@ export async function refundExpiredPendingPosters(now = new Date()) {
   for (const poster of await posterRepository.findExpiredPending(now)) {
     const done = await prisma.$transaction(async (tx) => {
       await posterRepository.lockUser(tx, poster.userId);
-      const changed = await tx.partnerPoster.updateMany({ where: { id: poster.id, status: 'PENDING' }, data: { status: 'STOPPED' } });
+      const changed = await posterRepository.stopIfPending(tx, poster.id);
       if (!changed.count) return false;
       if (poster.holdId) await releaseHold(tx, poster.holdId, `Hoàn xu poster "${poster.title}" quá hạn chưa được duyệt`, now);
       return true;
@@ -293,7 +293,7 @@ export async function adminListPosters(query: AdminPosterQuery, now = new Date()
 }
 
 async function lockedAdminPoster(tx: Db, id: string) {
-  const owner = await tx.partnerPoster.findUnique({ where: { id }, select: { userId: true } });
+  const owner = await posterRepository.findPosterOwner(tx, id);
   if (!owner) throw new AppError(404, 'POSTER_NOT_FOUND', 'Không tìm thấy poster.');
   await posterRepository.lockUser(tx, owner.userId);
   return posterRepository.findPosterForAdmin(tx, id);
@@ -331,12 +331,9 @@ async function decide(
       if (reject) refunded = await releaseHold(tx, poster.holdId, `Hoàn xu poster bị từ chối "${poster.title}"`, now);
       else await captureHold(tx, poster.holdId);
     }
-    await tx.partnerPoster.update({
-      where: { id },
-      data: {
-        status: decision.status, reviewedAt: now, reviewedById: adminId,
-        rejectReason: reject?.reason ?? null, rejectNote: reject?.note ?? null,
-      },
+    await posterRepository.updatePoster(tx, id, {
+      status: decision.status, reviewedAt: now, reviewedById: adminId,
+      rejectReason: reject?.reason ?? null, rejectNote: reject?.note ?? null,
     });
     await audit(tx, adminId, reject ? 'POSTER_REJECT' : 'POSTER_APPROVE', 'PartnerPoster', id,
       reject ? `${reject.reason}${reject.note ? `: ${reject.note}` : ''}` : 'approve',

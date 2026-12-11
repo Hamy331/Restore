@@ -23,7 +23,7 @@ export const listAllBanners = () => homeRepository.findAllBanners();
 
 export function createBanner(actorId: string, { data, reason }: BannerInput) {
   return homeRepository.saveBannerWithAudit(
-    (tx) => tx.homeBanner.create({ data: { ...data, title: data.title! } }),
+    (tx) => homeRepository.createBanner(tx, { ...data, title: data.title! }),
     (banner) => ({ actorId, action: 'HOME_BANNER_CREATE', targetType: 'HOME_BANNER', targetId: banner.id, reason, after: snapshot(banner) }),
   );
 }
@@ -36,7 +36,7 @@ export async function updateBanner(actorId: string, id: string, { data, reason }
     throw new AppError(400, 'INVALID_INPUT', 'endsAt phải sau startsAt.', 'endsAt');
   }
   return homeRepository.saveBannerWithAudit(
-    (tx) => tx.homeBanner.update({ where: { id }, data }),
+    (tx) => homeRepository.updateBanner(tx, id, data),
     (banner) => ({ actorId, action: 'HOME_BANNER_UPDATE', targetType: 'HOME_BANNER', targetId: id, reason, before: snapshot(before), after: snapshot(banner) }),
   );
 }
@@ -44,7 +44,7 @@ export async function updateBanner(actorId: string, id: string, { data, reason }
 export async function deleteBanner(actorId: string, id: string, reason = '') {
   const before = await requireBanner(id);
   await homeRepository.saveBannerWithAudit(
-    (tx) => tx.homeBanner.delete({ where: { id } }),
+    (tx) => homeRepository.deleteBanner(tx, id),
     () => ({ actorId, action: 'HOME_BANNER_DELETE', targetType: 'HOME_BANNER', targetId: id, reason, before: snapshot(before) }),
   );
 }

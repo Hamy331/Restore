@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AppError } from '../../../common/errors/app-error.js';
-import { prisma } from '../../../lib/prisma.js';
+import * as repository from './repositories/ai-usage.repository.js';
 
 /** Công tắc admin bật/tắt được: AI soạn tin, trợ lý AI (chat và chỉ mục tìm kiếm của nó), AI duyệt tin */
 export type AiSwitch = 'compose' | 'assistant' | 'review';
@@ -25,7 +25,7 @@ let cached: { value: AiSettings; at: number } | undefined;
 export async function aiSettings(now = Date.now()): Promise<AiSettings> {
   if (cached && now - cached.at < CACHE_MS) return cached.value;
   try {
-    const row = await prisma.aiConfig.findUnique({ where: { id: 'default' } });
+    const row = await repository.findConfig();
     const prices = pricesSchema.safeParse(row?.prices ?? {});
     const value: AiSettings = row
       ? { composeEnabled: row.composeEnabled, assistantEnabled: row.assistantEnabled, reviewEnabled: row.reviewEnabled,

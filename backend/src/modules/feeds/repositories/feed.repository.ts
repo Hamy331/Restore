@@ -128,3 +128,21 @@ export const removeCommentLike = (commentId: string, userId: string) =>
 
 export const countCommentLikes = (commentId: string) =>
   prisma.feedCommentLike.count({ where: { commentId: commentId } });
+
+/** Bản chụp bài viết trước khi admin gỡ (lưu vào AdminAudit) */
+export const findPostSnapshot = (db: Prisma.TransactionClient, postId: string) =>
+  db.feedPost.findUnique({
+    where: { id: postId },
+    select: {
+      id: true,
+      text: true,
+      media: true,
+      createdAt: true,
+      updatedAt: true,
+      author: { select: { id: true, fullName: true, status: true } },
+    },
+  });
+
+/** Xoá bài viết nếu chưa đổi từ [updatedAt]; trả về số dòng đã xoá */
+export const deletePostIfUnchanged = (db: Prisma.TransactionClient, postId: string, updatedAt: Date) =>
+  db.feedPost.deleteMany({ where: { id: postId, updatedAt } });

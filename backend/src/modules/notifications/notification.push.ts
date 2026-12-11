@@ -1,4 +1,4 @@
-import { prisma } from '../../lib/prisma.js';
+import * as repository from './repositories/notification.repository.js';
 import { isPushEnabled, PushMessage, PushResult, sendPush } from '../../services/push.service.js';
 import { mutedCategories } from './notification.settings.js';
 import { groupOf } from './notification.type.js';
@@ -48,23 +48,15 @@ export async function dispatchPendingPushes(now = new Date()): Promise<number> {
 }
 
 async function dispatch(now: Date) {
-  const rows = await prisma.notification.findMany({
-    where: { pushedAt: null, createdAt: { gte: new Date(now.getTime() - PUSH_WINDOW_MS) } },
-    orderBy: { createdAt: 'asc' },
-    take: BATCH,
-    select: { id: true, userId: true, type: true, title: true, body: true, data: true, imageUrl: true, link: true, createdAt: true },
-  });
+  const rows = await repository.findUnpushed(new Date(now.getTime() - PUSH_WINDOW_MS), BATCH);
   if (!rows.length) return 0;
-  const { count } = await prisma.notification.updateMany({
-    where: { id: { in: rows.map((row) => row.id) }, pushedAt: null },
-    data: { pushedAt: now },
-  });
+  const { count } = await repository.markPushed(rows.map((row) => row.id), now);
   if (!count) return 0;
 
   const userIds = [...new Set(rows.map((row) => row.userId))];
   const [devices, unread, muted] = await Promise.all([
-    prisma.pushDevice.findMany({ where: { userId: { in: userIds } }, select: { token: true, userId: true } }),
-    prisma.notification.groupBy({ by: ['userId'], where: { userId: { in: userIds }, readAt: null }, _count: { _all: true } }),
+    repository.findDevices(userIds),
+    repository.countUnreadByUser(userIds),
     mutedCategories(userIds),
   ]);
   const unreadOf = new Map(unread.map((row) => [row.userId, row._count._all]));
@@ -97,7 +89,7 @@ async function dispatch(now: Date) {
       if (result === 'invalid') invalid.add(device.token);
     }
   }
-  if (invalid.size) await prisma.pushDevice.deleteMany({ where: { token: { in: [...invalid] } } });
+  if (invalid.size) await repository.deleteDevicesByToken([...invalid]);
   return sent;
 }
 
@@ -109,7 +101,7 @@ export async function pushToUsers(messages: { userId: string; message: PushMessa
   if (!enabled() || !messages.length) return 0;
   const userIds = [...new Set(messages.map((item) => item.userId))];
   const [devices, muted] = await Promise.all([
-    prisma.pushDevice.findMany({ where: { userId: { in: userIds } }, select: { token: true, userId: true } }),
+    repository.findDevices(userIds),
     mutedCategories(userIds),
   ]);
   const invalid = new Set<string>();
@@ -124,7 +116,7 @@ export async function pushToUsers(messages: { userId: string; message: PushMessa
       if (result === 'invalid') invalid.add(device.token);
     }
   }
-  if (invalid.size) await prisma.pushDevice.deleteMany({ where: { token: { in: [...invalid] } } });
+  if (invalid.size) await repository.deleteDevicesByToken([...invalid]);
   return sent;
 }
 
@@ -132,13 +124,8 @@ export async function pushToUsers(messages: { userId: string; message: PushMessa
 
 /** Lưu token FCM của thiết bị cho người dùng (token đã thuộc người khác thì chuyển sang người này) */
 export const registerDevice = (userId: string, token: string, platform: string) =>
-  prisma.pushDevice.upsert({
-    where: { token },
-    create: { userId, token, platform },
-    update: { userId, platform },
-    select: { id: true },
-  });
+  repository.upsertDevice(userId, token, platform);
 
 /** Gỡ token (đăng xuất / tắt thông báo trên máy này) */
 export const unregisterDevice = (userId: string, token: string) =>
-  prisma.pushDevice.deleteMany({ where: { userId, token } });
+  repository.deleteDevice(userId, token);

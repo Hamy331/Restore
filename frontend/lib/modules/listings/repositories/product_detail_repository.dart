@@ -24,6 +24,9 @@ abstract class ProductDetailRepository {
 
   /// Gửi yêu cầu mua đúng giá niêm yết, trả về id cuộc trò chuyện
   Future<String> requestPurchase(String listingId, {String? note});
+
+  /// Mã tin (UUID) của tin có mã số ngắn [shortId] (link `/listings/<tên>-<số>`)
+  Future<String> resolveShortId(int shortId);
 }
 
 /// Gọi backend, hợp đồng API xem listing-api-contract.md (mục "Chi tiết tin")
@@ -69,6 +72,14 @@ class ApiProductDetailRepository implements ProductDetailRepository {
     } finally {
       cancelToken.cancel();
     }
+  }
+
+  @override
+  Future<String> resolveShortId(int shortId) async {
+    final response = await _apiClient.dio.get<Map<String, dynamic>>(
+      '/listings/short/$shortId',
+    );
+    return '${(response.data?['data'] as Map)['id']}';
   }
 
   @override

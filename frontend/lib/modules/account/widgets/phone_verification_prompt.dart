@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
@@ -84,31 +83,35 @@ Future<bool> ensurePhoneVerified(
       repository ??
       context.read<ProfileRepository?>() ??
       ApiProfileRepository();
+  final cubit = UserProfileCubit(profiles);
   try {
-    if ((await profiles.getMe()).phoneVerified) return true;
-  } catch (_) {
-    return true;
+    await cubit.load();
+  } finally {
+    unawaited(cubit.close());
   }
+  final profile = cubit.state.profile;
+  if (profile == null || profile.phoneVerified) return true;
   if (!context.mounted) return false;
   return showPhoneVerificationPrompt(context, repository: profiles, otp: otp);
 }
 
-/// Nghe [ApiClient.phoneVerificationRequired] ở gốc app: mỗi lần máy chủ chặn
+/// Nghe [events] ở gốc app: mỗi lần máy chủ chặn
 /// vì chưa xác minh số thì mời xác minh (một hộp thoại tại một thời điểm).
 class PhoneVerificationListener extends StatefulWidget {
   const PhoneVerificationListener({
     super.key,
     required this.router,
     required this.child,
-    this.events,
+    required this.events,
   });
 
   /// Router của app: lấy context dưới MaterialApp để mở hộp thoại
   final GoRouter router;
   final Widget child;
 
-  /// Mặc định [ApiClient.phoneVerificationRequired]; test truyền stream riêng
-  final Stream<void>? events;
+  /// Máy chủ chặn vì chưa xác minh số: main.dart truyền luồng
+  /// phoneVerificationRequired của lớp mạng, test truyền stream riêng
+  final Stream<void> events;
 
   @override
   State<PhoneVerificationListener> createState() =>
@@ -122,8 +125,7 @@ class _PhoneVerificationListenerState extends State<PhoneVerificationListener> {
   @override
   void initState() {
     super.initState();
-    _subscription = (widget.events ?? ApiClient().phoneVerificationRequired)
-        .listen((_) => _prompt());
+    _subscription = widget.events.listen((_) => _prompt());
   }
 
   @override

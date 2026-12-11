@@ -4,12 +4,11 @@ import type { Request, Response, NextFunction } from 'express';
 import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getRequiredEnv } from '../../../config/env.js';
 import { AppError } from '../../../common/errors/app-error.js';
-import { prisma } from '../../../lib/prisma.js';
 import { putObject, getObject, removeObject, contentTypeOf } from '../../../services/storage.service.js';
 import { imageExtension } from '../../media/services/media.service.js';
 import { parseId } from '../chat.validator.js';
 import * as chat from '../repositories/chat.repository.js';
-import { publishChange } from '../services/chat.service.js';
+import { findMediaName, publishChange } from '../services/chat.service.js';
 import { assertVerifiedPhone } from '../../../common/auth/phone-verification.js';
 
 export function attachmentExtension(bytes: Buffer) {
@@ -77,13 +76,9 @@ export async function sendMedia(req: AuthRequest, res: Response, next: NextFunct
 const audience = 'restore-chat-attachment';
 export async function mediaLink(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    const root = await chat.threadFor(parseId(req.params.id, 'id'), req.user!.userId);
-    const message = await prisma.message.findFirst({
-      where: { id: parseId(req.params.messageId, 'messageId'), conversation: chat.inThread(root) },
-      select: { mediaName: true },
-    });
-    if (!message?.mediaName) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy tệp.');
-    const ticket = jwt.sign({ file: message.mediaName }, getRequiredEnv('JWT_SECRET'), {
+    const mediaName = await findMediaName(req.user!.userId, parseId(req.params.id, 'id'), req.params.messageId);
+    if (!mediaName) throw new AppError(404, 'MEDIA_NOT_FOUND', 'Không tìm thấy tệp.');
+    const ticket = jwt.sign({ file: mediaName }, getRequiredEnv('JWT_SECRET'), {
       audience,
       expiresIn: '30m',
       algorithm: 'HS256',

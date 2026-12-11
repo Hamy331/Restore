@@ -243,3 +243,56 @@ export const findPeers = (userId: string, connectedIds: string[]) =>
     select: { userId: true },
     distinct: ['userId'],
   });
+
+/** Người đăng tin (để nhắn từ trang tin khi app chỉ gửi listingId) */
+export const findListingOwner = (listingId: string) =>
+  prisma.listing.findUnique({ where: { id: listingId }, select: { ownerId: true } });
+
+/** Tin còn bán của [ownerId] */
+export const findAvailableListing = (listingId: string, ownerId: string) =>
+  prisma.listing.findFirst({ where: { id: listingId, ownerId, status: 'AVAILABLE' }, select: { id: true } });
+
+/**
+ * Hội thoại theo tin trong thread [root] để gắn vào tin nhắn: theo [listingId] nếu có,
+ * nếu không thì [id] (khi là hội thoại theo tin) hoặc hội thoại theo tin mới nhất
+ */
+export const findListingContext = (root: string, id: string, listingId?: string) =>
+  prisma.conversation.findFirst({
+    where: {
+      threadId: root,
+      listingId: listingId ?? { not: null },
+      ...(!listingId && root !== id && { id }),
+    },
+    orderBy: { updatedAt: 'desc' },
+    select: { id: true },
+  });
+
+/** Khóa thread trong transaction */
+export const lockThread = (tx: Prisma.TransactionClient, root: string) =>
+  tx.$queryRaw`SELECT id FROM "Conversation" WHERE id=${root} FOR UPDATE`;
+
+export const updateMember = (tx: Prisma.TransactionClient, root: string, userId: string,
+  data: { blocked?: boolean; hidden?: boolean }) =>
+  tx.conversationMember.update({
+    where: { conversationId_userId: { conversationId: root, userId } },
+    data,
+  });
+
+/** Các hội thoại theo tin trong thread [root], mới nhất trước */
+export const findDiscussed = (root: string) =>
+  prisma.conversation.findMany({
+    where: { threadId: root },
+    orderBy: { updatedAt: 'desc' },
+    select: {
+      id: true,
+      listing: { select: { id: true, title: true, price: true, images: true, allowSale: true } },
+      trade: true,
+    },
+  });
+
+/** Tên tệp đính kèm của tin nhắn trong thread [root] */
+export const findMessageMedia = (root: string, messageId: string) =>
+  prisma.message.findFirst({
+    where: { id: messageId, conversation: inThread(root) },
+    select: { mediaName: true },
+  });

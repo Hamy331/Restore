@@ -61,3 +61,43 @@ export async function findPartnerCategories(now: Date) {
   const ids = rows.map((row) => row.categoryId).filter((id): id is string => Boolean(id));
   return prisma.category.findMany({ where: { id: { in: ids }, active: true }, orderBy: { id: 'asc' } });
 }
+
+/** Lượt theo dõi của [userId] tới một Đối tác đang hiệu lực */
+const followsPartner = (userId: string, now: Date) => ({ followerId: userId, following: partnerWhere(now) });
+
+/** Đối tác [userId] đang theo dõi, theo dõi gần nhất trước */
+export const findFollowedPartners = (userId: string, now: Date, skip: number, take: number) =>
+  prisma.userFollow.findMany({
+    where: followsPartner(userId, now), orderBy: [{ createdAt: 'desc' }, { followingId: 'asc' }], skip, take,
+    select: { createdAt: true, following: { select: partnerCardSelect } },
+  });
+
+export const countFollowedPartners = (userId: string, now: Date) => prisma.userFollow.count({ where: followsPartner(userId, now) });
+
+/** Id các Đối tác đang hiệu lực mà [userId] theo dõi */
+export const findFollowedPartnerIds = (userId: string, now: Date) =>
+  prisma.userFollow.findMany({ where: followsPartner(userId, now), select: { followingId: true } });
+
+/** Số tin đang bán đăng từ [since] theo người bán */
+export const countNewListingsByOwner = (ownerIds: string[], since: Date) =>
+  prisma.listing.groupBy({
+    by: ['ownerId'],
+    where: { ...visible, ownerId: { in: ownerIds }, publishedAt: { gte: since } },
+    _count: true,
+  });
+
+/** Các cặp (người bán, danh mục) có tin đang bán của [ownerIds] */
+export const findOwnerCategories = (ownerIds: string[]) =>
+  prisma.listing.groupBy({
+    by: ['ownerId', 'categoryId'], where: { ...visible, ownerId: { in: ownerIds } },
+  });
+
+/** Danh mục của 100 tin [userId] lưu gần nhất */
+export const findFavoriteCategories = (userId: string) =>
+  prisma.listingFavorite.findMany({
+    where: { userId }, orderBy: { createdAt: 'desc' }, take: 100, select: { listing: { select: { categoryId: true } } },
+  });
+
+/** Danh mục trong thẻ "Báo khi có hàng" của [userId] */
+export const findAlertCategories = (userId: string) =>
+  prisma.wantedAlert.findMany({ where: { userId, categoryId: { not: null } }, take: 50, select: { categoryId: true } });

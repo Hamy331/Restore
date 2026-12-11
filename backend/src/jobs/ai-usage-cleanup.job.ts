@@ -1,4 +1,4 @@
-import { prisma } from '../lib/prisma.js';
+import { deleteCallsBefore } from '../modules/ai/usage/repositories/ai-usage.repository.js';
 
 /** Giữ số liệu lượt gọi AI trong 1 năm */
 export const AI_CALL_RETENTION_DAYS = 365;
@@ -6,7 +6,7 @@ export const AI_CALL_RETENTION_DAYS = 365;
 /** Xoá lượt gọi AI cũ hơn 1 năm; trả về số dòng đã xoá */
 export async function cleanupAiCalls(now = new Date()) {
   const before = new Date(now.getTime() - AI_CALL_RETENTION_DAYS * 24 * 60 * 60_000);
-  return (await prisma.aiCall.deleteMany({ where: { createdAt: { lt: before } } })).count;
+  return (await deleteCallsBefore(before)).count;
 }
 
 /** Mỗi 12 giờ dọn lượt gọi AI cũ (chạy cả khi đang tắt AI để dữ liệu cũ vẫn được dọn) */

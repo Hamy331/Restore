@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_colors.dart';
-import 'package:restore/core/network/api_client.dart';
 import 'package:restore/core/utils/formatters/currency_formatter.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/modules/auth/bloc/auth/auth_context.dart';
@@ -14,7 +14,10 @@ import 'package:restore/shared/widgets/app_page_header.dart';
 import 'package:restore/shared/widgets/app_sliding_segmented_control.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
+import '../../bloc/my_reviews/my_reviews_cubit.dart';
+import '../../models/my_review_item.dart';
 import '../../models/profile_models.dart';
+import '../../repositories/my_reviews_repository.dart';
 import '../public_profile/profile_reviews.dart';
 import '../reviews/seller_reviews_view.dart';
 
@@ -110,9 +113,7 @@ class MyReviewsView extends StatelessWidget {
   }
 }
 
-enum _ReviewStatus { pending, submitted, all }
-
-class _OutgoingReviews extends StatefulWidget {
+class _OutgoingReviews extends StatelessWidget {
   const _OutgoingReviews({
     super.key,
     this.history = false,
@@ -124,68 +125,28 @@ class _OutgoingReviews extends StatefulWidget {
   final bool showSubmittedFirst;
 
   @override
-  State<_OutgoingReviews> createState() => _OutgoingReviewsState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => MyReviewsCubit(
+        ApiMyReviewsRepository(),
+        status: history
+            ? MyReviewStatus.all
+            : showSubmittedFirst
+            ? MyReviewStatus.submitted
+            : MyReviewStatus.pending,
+      )..load(reset: true),
+      child: _OutgoingReviewsList(history: history),
+    );
+  }
 }
 
-class _OutgoingReviewsState extends State<_OutgoingReviews> {
-  final _items = <_ReviewItem>[];
-  late _ReviewStatus _status = widget.history
-      ? _ReviewStatus.all
-      : widget.showSubmittedFirst
-      ? _ReviewStatus.submitted
-      : _ReviewStatus.pending;
-  int _page = 0;
-  int _request = 0;
-  bool _loading = false;
-  bool _failed = false;
-  bool _hasMore = false;
+class _OutgoingReviewsList extends StatelessWidget {
+  const _OutgoingReviewsList({required this.history});
 
-  @override
-  void initState() {
-    super.initState();
-    _load(reset: true);
-  }
+  final bool history;
 
-  Future<void> _load({bool reset = false}) async {
-    if (_loading && !reset) return;
-    final request = ++_request;
-    final page = reset ? 1 : _page + 1;
-    setState(() {
-      _loading = true;
-      _failed = false;
-      if (reset) {
-        _page = 0;
-        _items.clear();
-        _hasMore = false;
-      }
-    });
-    try {
-      final response = await ApiClient().dio.get<Map<String, dynamic>>(
-        '/users/me/reviews',
-        queryParameters: {'status': _status.name, 'page': page},
-      );
-      final data = response.data!['data'] as Map<String, dynamic>;
-      final items = (data['items'] as List)
-          .cast<Map<String, dynamic>>()
-          .map(_ReviewItem.fromJson)
-          .toList();
-      if (!mounted || request != _request) return;
-      setState(() {
-        _items.addAll(items);
-        _page = page;
-        _hasMore = data['hasMore'] == true;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted || request != _request) return;
-      setState(() {
-        _failed = true;
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _review(_ReviewItem item) async {
+  Future<void> _review(BuildContext context, MyReviewItem item) async {
+    final cubit = context.read<MyReviewsCubit>();
     final review = item.review;
     final sent = await TradeReviewForm.show(
       context,
@@ -197,65 +158,64 @@ class _OutgoingReviewsState extends State<_OutgoingReviews> {
           ? null
           : ReviewDraft(review.stars.round(), review.comment, review.tags),
     );
-    if (sent == true && mounted) await _load(reset: true);
+    if (sent == true && !cubit.isClosed) await cubit.load(reset: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final cubit = context.read<MyReviewsCubit>();
+    final state = context.watch<MyReviewsCubit>().state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!widget.history)
+        if (!history)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Center(
               child: SizedBox(
                 width: 280,
-                child: AppSlidingSegmentedControl<_ReviewStatus>(
-                  first: (_ReviewStatus.pending, l.accPendingReviews),
-                  second: (_ReviewStatus.submitted, l.accSubmittedReviews),
-                  value: _status,
-                  onChanged: (status) {
-                    _status = status;
-                    _load(reset: true);
-                  },
+                child: AppSlidingSegmentedControl<MyReviewStatus>(
+                  first: (MyReviewStatus.pending, l.accPendingReviews),
+                  second: (MyReviewStatus.submitted, l.accSubmittedReviews),
+                  value: state.status,
+                  onChanged: cubit.setStatus,
                 ),
               ),
             ),
           ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () => _load(reset: true),
+            onRefresh: () => cubit.load(reset: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
-                for (final item in _items)
+                for (final item in state.items)
                   _ReviewCard(
                     item: item,
-                    showRole: widget.history,
-                    onReview: () => _review(item),
+                    showRole: history,
+                    onReview: () => _review(context, item),
                   ),
-                if (_loading)
+                if (state.loading)
                   const Padding(
                     padding: EdgeInsets.all(20),
                     child: Center(child: AppLoadingIndicator()),
                   )
-                else if (_failed || _hasMore)
+                else if (state.failed || state.hasMore)
                   Center(
                     child: TextButton(
-                      onPressed: _load,
-                      child: Text(_failed ? l.retry : l.tradeMore),
+                      onPressed: cubit.load,
+                      child: Text(state.failed ? l.retry : l.tradeMore),
                     ),
                   )
-                else if (_items.isEmpty)
+                else if (state.items.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(switch (_status) {
-                      _ReviewStatus.pending => l.accNoPendingReviews,
-                      _ReviewStatus.submitted => l.accNoSubmittedReviews,
-                      _ReviewStatus.all => l.accNoTransactions,
+                    child: Text(switch (state.status) {
+                      MyReviewStatus.pending => l.accNoPendingReviews,
+                      MyReviewStatus.submitted => l.accNoSubmittedReviews,
+                      MyReviewStatus.all => l.accNoTransactions,
                     }, textAlign: TextAlign.center),
                   ),
               ],
@@ -267,78 +227,9 @@ class _OutgoingReviewsState extends State<_OutgoingReviews> {
   }
 }
 
-class _ReviewItem {
-  const _ReviewItem({
-    required this.conversationId,
-    required this.title,
-    required this.price,
-    required this.image,
-    required this.recipientName,
-    required this.isSeller,
-    required this.date,
-    required this.review,
-    this.deadline,
-    this.closed = false,
-    this.otherReviewed = false,
-  });
-
-  factory _ReviewItem.fromJson(Map<String, dynamic> json) {
-    final review = json['review'] as Map<String, dynamic>?;
-    return _ReviewItem(
-      conversationId: json['conversationId'] as String,
-      title: json['title'] as String,
-      price: num.tryParse(json['price'].toString()),
-      image: json['image'] as String?,
-      recipientName: json['recipientName'] as String?,
-      isSeller: json['isSeller'] == true,
-      date: DateTime.tryParse(
-        (review?['createdAt'] ?? json['acceptedAt']).toString(),
-      )?.toLocal(),
-      deadline: DateTime.tryParse('${json['deadline']}')?.toLocal(),
-      closed: json['closed'] == true,
-      otherReviewed: json['otherReviewed'] == true,
-      review: review == null
-          ? null
-          : (
-              stars: (review['stars'] as num).toDouble(),
-              comment: review['comment'] as String,
-              tags: (review['tags'] as List).cast<String>(),
-              published: review['publishedAt'] != null,
-              removed: review['removed'] == true,
-            ),
-    );
-  }
-
-  final String conversationId, title;
-  final num? price;
-  final String? image, recipientName;
-  final bool isSeller;
-  final DateTime? date;
-
-  /// Hạn gửi / sửa đánh giá
-  final DateTime? deadline;
-
-  /// Đã công khai hoặc hết hạn
-  final bool closed;
-
-  /// Bên kia đã đánh giá mình (chưa thấy nội dung)
-  final bool otherReviewed;
-  final ({
-    double stars,
-    String comment,
-    List<String> tags,
-    bool published,
-    bool removed,
-  })?
-  review;
-
-  /// Đã gửi, chưa công khai và còn hạn: được sửa
-  bool get editable => review != null && !review!.published && !closed;
-}
-
 /// Trạng thái đánh giá của một giao dịch: chờ công khai / đã công khai /
 /// bị gỡ / hạn còn lại / đối phương đã đánh giá / hết hạn
-String? _status(AppLocalizations l, _ReviewItem item) {
+String? _status(AppLocalizations l, MyReviewItem item) {
   String date(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
   final review = item.review, deadline = item.deadline;
@@ -365,7 +256,7 @@ class _ReviewCard extends StatelessWidget {
     this.showRole = false,
   });
 
-  final _ReviewItem item;
+  final MyReviewItem item;
   final VoidCallback onReview;
   final bool showRole;
 

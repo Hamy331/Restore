@@ -187,6 +187,7 @@ class _MyAppState extends State<MyApp> {
             router: _router,
             child: PhoneVerificationListener(
               router: _router,
+              events: ApiClient().phoneVerificationRequired,
               child: ChatConnection(
                 child: ScreenUtilInit(
                   designSize: const Size(375, 812),

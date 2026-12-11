@@ -317,3 +317,38 @@ export async function findTypicalPrices(categoryIds: (string | null)[], minSampl
     GROUP BY "categoryId" HAVING count(*) >= ${minSamples}`;
   return new Map(rows.map((row) => [row.categoryId, row.typical]));
 }
+
+/* ---------- Vòng đời tin (job) ---------- */
+
+const lifecycleSelect = { id: true, ownerId: true, title: true, images: true, expiresAt: true } as const;
+
+/** Tin khớp [where] cho job vòng đời (hết hạn, nhắc hết hạn, hiện theo lịch) */
+export const findForLifecycle = (where: Prisma.ListingWhereInput) => prisma.listing.findMany({ where, select: lifecycleSelect });
+
+/** Đổi một tin nếu vẫn khớp [where] (tin đổi giữa chừng thì không đổi); trả về số dòng đã đổi */
+export const updateIfStill = (id: string, where: Prisma.ListingWhereInput, data: Prisma.ListingUncheckedUpdateManyInput) =>
+  prisma.listing.updateMany({ where: { ...where, id }, data });
+
+/** Tin của [ownerId] trong chuyên mục [categoryId] có trạng thái trong [statuses] (để chặn đăng trùng) */
+export const findOwnInCategory = (db: Db, ownerId: string, categoryId: string, statuses: ListingStatus[], excludeId?: string) =>
+  db.listing.findMany({
+    where: {
+      ownerId, categoryId, ...(excludeId && { id: { not: excludeId } }),
+      status: { in: statuses },
+    },
+    select: { id: true, title: true, status: true, expiresAt: true },
+  });
+
+/** Tên và metadata của chuyên mục đang bật */
+export const findActiveCategoryMetadata = (id: string) =>
+  prisma.category.findFirst({ where: { id, active: true }, select: { name: true, metadata: true } });
+
+/** Tin đang hiển thị của người bán cho trang Boost, sắp hết hạn trước */
+export const findPromotable = (db: Db, ownerId: string, take: number) =>
+  db.listing.findMany({
+    where: { ownerId, status: ListingStatus.AVAILABLE },
+    select: { id: true, title: true, price: true, images: true, categoryId: true, viewCount: true,
+      expiresAt: true, createdAt: true },
+    orderBy: [{ expiresAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }],
+    take,
+  });

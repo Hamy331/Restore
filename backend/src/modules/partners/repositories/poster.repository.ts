@@ -1,6 +1,6 @@
 import type { PosterStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
-import { partnerWhere } from '../seller-badges.js';
+import { partnerWhere, sellerBadgeSelect } from '../seller-badges.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -132,3 +132,14 @@ export const findPosterForAdmin = (db: Db, id: string) =>
   db.partnerPoster.findUnique({ where: { id }, select: adminPosterSelect });
 
 export const countPending = () => prisma.partnerPoster.count({ where: { status: 'PENDING' } });
+
+/** Dữ liệu nhãn người bán (Đối tác, Professional, gói Business) của [userId] */
+export const findSellerBadges = (db: Db, userId: string) =>
+  db.user.findUnique({ where: { id: userId }, select: sellerBadgeSelect });
+
+/** Dừng poster nếu vẫn chờ duyệt; trả về số dòng đã đổi */
+export const stopIfPending = (db: Db, id: string) =>
+  db.partnerPoster.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'STOPPED' } });
+
+export const findPosterOwner = (db: Db, id: string) =>
+  db.partnerPoster.findUnique({ where: { id }, select: { userId: true } });

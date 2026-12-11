@@ -1,11 +1,9 @@
-import { prisma } from '../../../lib/prisma.js';
 import { toCategoryDto } from '../../catalog/catalog.dto.js';
 import { toFeedItemDto, type ListingRecord } from '../../listings/listing.dto.js';
 import { findFavoriteIds } from '../../listings/repositories/feed.repository.js';
 import { visible } from '../../listings/repositories/listing.repository.js';
-import { toPartnerCard, type PartnerCardDto, type PartnerCardRecord, partnerCardSelect } from '../partner.dto.js';
+import { toPartnerCard, type PartnerCardDto, type PartnerCardRecord } from '../partner.dto.js';
 import * as partnerRepository from '../repositories/partner.repository.js';
-import { partnerWhere } from '../seller-badges.js';
 import { listRunningPosters } from './poster.service.js';
 
 const DAY = 86_400_000;
@@ -83,30 +81,19 @@ export async function overview(viewerId: string | undefined, now = new Date()) {
   };
 }
 
-/** Lượt theo dõi của [userId] tới một Đối tác đang hiệu lực */
-const followsPartner = (userId: string, now: Date) => ({ followerId: userId, following: partnerWhere(now) });
-
 /**
  * Đối tác [userId] đang theo dõi, theo dõi gần nhất trước:
  * items [thẻ Đối tác + followedAt + newListingCount (tin đăng 7 ngày qua)], page info
  */
 export async function listFollowedPartners(userId: string, { page, limit, skip }: Page, now = new Date()) {
-  const where = followsPartner(userId, now);
   const [rows, totalItems] = await Promise.all([
-    prisma.userFollow.findMany({
-      where, orderBy: [{ createdAt: 'desc' }, { followingId: 'asc' }], skip, take: limit,
-      select: { createdAt: true, following: { select: partnerCardSelect } },
-    }),
-    prisma.userFollow.count({ where }),
+    partnerRepository.findFollowedPartners(userId, now, skip, limit),
+    partnerRepository.countFollowedPartners(userId, now),
   ]);
   const users = rows.map((row) => row.following);
   const [dtos, fresh] = await Promise.all([
     partnerCards(userId, users, now),
-    prisma.listing.groupBy({
-      by: ['ownerId'],
-      where: { ...visible, ownerId: { in: users.map((user) => user.id) }, publishedAt: { gte: new Date(now.getTime() - NEW_LISTING_DAYS * DAY) } },
-      _count: true,
-    }),
+    partnerRepository.countNewListingsByOwner(users.map((user) => user.id), new Date(now.getTime() - NEW_LISTING_DAYS * DAY)),
   ]);
   const freshByOwner = new Map(fresh.map((row) => [row.ownerId, row._count]));
   const items = dtos.map((dto, index) => ({ ...dto, followedAt: rows[index].createdAt, newListingCount: freshByOwner.get(dto.id) ?? 0 }));
@@ -115,7 +102,7 @@ export async function listFollowedPartners(userId: string, { page, limit, skip }
 
 /** Tin mới nhất của các Đối tác [userId] đang theo dõi (thẻ tin như trang chủ) */
 export async function listFollowedListings(userId: string, { page, limit, skip }: Page, now = new Date()) {
-  const follows = await prisma.userFollow.findMany({ where: followsPartner(userId, now), select: { followingId: true } });
+  const follows = await partnerRepository.findFollowedPartnerIds(userId, now);
   const where = { ...visible, ownerId: { in: follows.map((row) => row.followingId) } };
   const [listings, totalItems] = await Promise.all([
     partnerRepository.findListings(where, limit, skip),
@@ -130,10 +117,8 @@ const INTEREST_WEIGHT = { favorite: 2, wantedAlert: 3 } as const;
 /** Mức quan tâm của [userId] với từng danh mục: tin đã lưu và thẻ "Báo khi có hàng" */
 async function interestByCategory(userId: string) {
   const [favorites, alerts] = await Promise.all([
-    prisma.listingFavorite.findMany({
-      where: { userId }, orderBy: { createdAt: 'desc' }, take: 100, select: { listing: { select: { categoryId: true } } },
-    }),
-    prisma.wantedAlert.findMany({ where: { userId, categoryId: { not: null } }, take: 50, select: { categoryId: true } }),
+    partnerRepository.findFavoriteCategories(userId),
+    partnerRepository.findAlertCategories(userId),
   ]);
   const interest = new Map<string, number>();
   const add = (id: string | null, weight: number) => {
@@ -153,9 +138,7 @@ export async function listSuggestedPartners(userId: string, limit: number, now =
     partnerRepository.findPartners(now, { id: { not: userId }, followers: { none: { followerId: userId } } }),
     interestByCategory(userId),
   ]);
-  const sold = users.length ? await prisma.listing.groupBy({
-    by: ['ownerId', 'categoryId'], where: { ...visible, ownerId: { in: users.map((user) => user.id) } },
-  }) : [];
+  const sold = users.length ? await partnerRepository.findOwnerCategories(users.map((user) => user.id)) : [];
   const scoreOf = new Map<string, number>();
   for (const row of sold) {
     if (row.categoryId) scoreOf.set(row.ownerId, (scoreOf.get(row.ownerId) ?? 0) + (interest.get(row.categoryId) ?? 0));

@@ -1,5 +1,6 @@
 import type { ServiceCode } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
+import * as pricingRepository from '../repositories/pricing.repository.js';
 import type { Db } from '../repositories/quota.repository.js';
 
 /** Nhóm ngành mặc định khi chuyên mục chưa được gán */
@@ -17,8 +18,8 @@ export type PriceBook = {
 /** Bảng giá dịch vụ theo nhóm ngành (ServicePrice) và nhóm của từng chuyên mục, đọc một lần cho mỗi thao tác */
 export async function loadPriceBook(tx: Db): Promise<PriceBook> {
   const [prices, categories] = await Promise.all([
-    tx.servicePrice.findMany({ where: { active: true }, select: { service: true, pricingGroupId: true, price: true } }),
-    tx.category.findMany({ select: { id: true, pricingGroupId: true } }),
+    pricingRepository.findActivePrices(tx),
+    pricingRepository.findCategoryGroups(tx),
   ]);
   const groups = new Map(categories.map((item) => [item.id, item.pricingGroupId ?? DEFAULT_PRICING_GROUP]));
   const table = new Map(prices.map((item) => [`${item.pricingGroupId}:${item.service}`, Number(item.price)]));

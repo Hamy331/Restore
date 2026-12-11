@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../../common/errors/app-error.js';
+import * as tradeRepository from '../repositories/trade.repository.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -64,33 +65,25 @@ export async function openOffer(
   if (!listing.isNegotiable && !new Prisma.Decimal(amount).equals(listing.price)) {
     throw new AppError(422, 'FIXED_PRICE', 'Tin này bán đúng giá đăng, không nhận trả giá.');
   }
-  if (await tx.listingTrade.findUnique({ where: { conversationId: contextId }, select: { conversationId: true } })) {
+  if (await tradeRepository.hasTrade(tx, contextId)) {
     throw new AppError(409, 'OFFER_AGREED', 'Hai bên đã thống nhất giá cho tin này.');
   }
-  await tx.offer.updateMany({
-    where: { conversationId: contextId, status: 'PENDING', expiresAt: { lte: now } },
-    data: { status: 'EXPIRED' },
-  });
-  if (await tx.offer.findFirst({ where: { conversationId: contextId, status: 'PENDING' }, select: { id: true } })) {
+  await tradeRepository.expireDueOffers(tx, contextId, now);
+  if (await tradeRepository.hasPendingOffer(tx, contextId)) {
     throw new AppError(409, 'OFFER_PENDING', 'Bạn đã có đề nghị đang chờ. Hủy đề nghị đó trước khi gửi giá mới.');
   }
-  const recent = await tx.offer.count({
-    where: { conversationId: contextId, createdAt: { gt: new Date(now.getTime() - 24 * 3_600_000) } },
-  });
+  const recent = await tradeRepository.countOffersSince(tx, contextId, new Date(now.getTime() - 24 * 3_600_000));
   if (recent >= MAX_OFFERS_PER_DAY) {
     throw new AppError(429, 'OFFER_LIMIT', 'Bạn đã gửi quá nhiều đề nghị cho tin này. Thử lại sau 24 giờ.');
   }
-  const offer = await tx.offer.create({
-    data: {
-      conversationId: contextId,
-      listingId: listing.id,
-      buyerId,
-      sellerId: listing.ownerId,
-      amount,
-      listedPrice: listing.price,
-      expiresAt: new Date(now.getTime() + OFFER_TTL_MS),
-    },
-    select: { id: true },
+  const offer = await tradeRepository.createOffer(tx, {
+    conversationId: contextId,
+    listingId: listing.id,
+    buyerId,
+    sellerId: listing.ownerId,
+    amount,
+    listedPrice: listing.price,
+    expiresAt: new Date(now.getTime() + OFFER_TTL_MS),
   });
   return offer.id;
 }

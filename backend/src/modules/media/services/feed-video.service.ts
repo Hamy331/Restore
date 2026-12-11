@@ -6,7 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import ffprobe from '@ffprobe-installer/ffprobe';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../../lib/prisma.js';
+import * as repository from '../repositories/feed-video.repository.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import {
   compressedVideoUrls, deliveryUrl, directVideoUpload, putObject, readStored, recentVideoNames, removeObject, storedVideoInfo,
@@ -89,7 +89,7 @@ export async function uploadFeedVideo(userId: string, bytes: unknown) {
   const url = `${PREFIX}${name}`;
   await putObject(VIDEO_AREA, name, bytes as Buffer);
   try {
-    await prisma.feedVideoUpload.create({ data: { url, ownerId: userId, bytes: (bytes as Buffer).length, durationSeconds: info.durationSeconds } });
+    await repository.createUpload({ url, ownerId: userId, bytes: (bytes as Buffer).length, durationSeconds: info.durationSeconds });
   } catch (error) {
     await removeObject(VIDEO_AREA, name);
     throw error;
@@ -136,7 +136,7 @@ export async function confirmVideoUpload(userId: string, videoUrl: unknown) {
   }
   const name = videoUrl.slice(PREFIX.length);
   const base = name.slice(0, -path.extname(name).length);
-  const known = await prisma.feedVideoUpload.findFirst({ where: { url: { in: EXTENSIONS.map((ext) => `${PREFIX}${base}.${ext}`) } } });
+  const known = await repository.findUploadByUrls(EXTENSIONS.map((ext) => `${PREFIX}${base}.${ext}`));
   if (known) return { videoUrl: known.url, durationSeconds: known.durationSeconds, bytes: known.bytes };
   const info = await storedVideoInfo(VIDEO_AREA, name);
   if (!info) throw new AppError(409, 'VIDEO_NOT_UPLOADED', 'Chưa nhận được video, hãy tải lại.');
@@ -147,9 +147,7 @@ export async function confirmVideoUpload(userId: string, videoUrl: unknown) {
   }
   const url = `${PREFIX}${base}.${info.format}`;
   const durationSeconds = info.durationSeconds!;
-  await prisma.feedVideoUpload.upsert({
-    where: { url }, update: {}, create: { url, ownerId: userId, bytes: info.bytes, durationSeconds },
-  });
+  await repository.upsertUpload({ url, ownerId: userId, bytes: info.bytes, durationSeconds });
   return { videoUrl: url, durationSeconds, bytes: info.bytes };
 }
 
@@ -162,9 +160,7 @@ const UNCONFIRMED_LOOKBACK_MS = 2 * 24 * 60 * 60_000;
 export async function removeUnconfirmedVideos(now = new Date()) {
   const names = await recentVideoNames(VIDEO_AREA, new Date(now.getTime() - UNCONFIRMED_LOOKBACK_MS), new Date(now.getTime() - UNCONFIRMED_AFTER_MS));
   if (!names.length) return 0;
-  const known = new Set((await prisma.feedVideoUpload.findMany({
-    where: { url: { in: names.map((name) => `${PREFIX}${name}`) } }, select: { url: true },
-  })).map((row) => row.url));
+  const known = new Set((await repository.findKnownUrls(names.map((name) => `${PREFIX}${name}`))).map((row) => row.url));
   let removed = 0;
   for (const name of names) {
     if (known.has(`${PREFIX}${name}`) || !NAME.test(name)) continue;
@@ -180,7 +176,7 @@ export const isFeedVideoUrl = (url: unknown): url is string =>
 /** Chỉ gắn file đã được backend kiểm tra và do chính người đăng bài tải lên. */
 export async function assertFeedVideo(db: Prisma.TransactionClient, userId: string, url: string | null | undefined) {
   if (!url) return;
-  const upload = await db.feedVideoUpload.findUnique({ where: { url } });
+  const upload = await repository.findUpload(db, url);
   if (!isFeedVideoUrl(url) || !upload || upload.ownerId !== userId || upload.bytes > VIDEO_MAX_BYTES || upload.durationSeconds > VIDEO_MAX_SECONDS) {
     throw new AppError(400, 'INVALID_VIDEO', 'Video cần được tải lên từ tài khoản của bạn.');
   }

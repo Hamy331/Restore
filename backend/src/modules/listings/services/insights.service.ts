@@ -2,14 +2,10 @@ import { ListingStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { professionalOf } from '../../commerce/services/professional.service.js';
 import { insightCoverage, insightPeriod } from '../insight-period.js';
+import * as repository from '../repositories/insights.repository.js';
+import type { DayCountRow } from '../repositories/insights.repository.js';
 
 type Db = Prisma.TransactionClient;
-type ViewRow = { listingId: string; day: string; views: number };
-type KeywordRow = { normalized: string; keyword: string; users: number; previousUsers: number };
-type FeedRow = { id: string; text: string; reach: number; likes: number; comments: number };
-type DayCountRow = { day: string; count: number };
-type SaveRow = DayCountRow & { listingId: string };
-type KindRow = { kind: string; count: number };
 
 const DAY_MS = 86_400_000;
 const EXPIRING_DAYS = 7;
@@ -20,51 +16,20 @@ const vnMidnight = (day: string) => new Date(`${day}T00:00:00+07:00`);
 export async function getInsights(ownerId: string, _days = 7, now = new Date(), db: Db = prisma) {
   const [professional, listings] = await Promise.all([
     professionalOf(db, ownerId, now),
-    db.listing.findMany({ where: { ownerId, status: { not: ListingStatus.DRAFT } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-      select: { id: true, title: true, price: true, images: true, viewCount: true, status: true, expiresAt: true } }),
+    repository.findOwnListings(db, ownerId),
   ]);
   const listingViews = listings.map(l => ({ id: l.id, title: l.title, totalViews: l.viewCount }));
   if (!professional.active) return { professional: false as const, listingViews };
   const period = insightPeriod(now);
   const { periodStart: from, previousStart: previous, untilDay: until } = period;
   const [coverageRow, views, keywords, feeds, saves, chats, running] = await Promise.all([
-    db.sellerInsightCoverage.findUnique({ where: { id: 'default' } }),
-    db.$queryRaw<ViewRow[]>`
-      SELECT d."listingId", to_char(d.day, 'YYYY-MM-DD') AS day, d.views
-      FROM "ListingViewDaily" d JOIN "Listing" l ON l.id = d."listingId"
-      WHERE l."ownerId" = ${ownerId} AND d.day >= ${previous}::date AND d.day < ${until}::date`,
-    db.$queryRaw<KeywordRow[]>`
-      SELECT normalized, (array_agg(keyword ORDER BY day DESC, keyword))[1] AS keyword,
-        COUNT(DISTINCT CASE WHEN day >= ${from}::date THEN "userId" END)::int AS users,
-        COUNT(DISTINCT CASE WHEN day < ${from}::date THEN "userId" END)::int AS "previousUsers"
-      FROM "SearchKeywordDaily" WHERE day >= ${previous}::date AND day < ${until}::date
-      GROUP BY normalized HAVING COUNT(DISTINCT CASE WHEN day >= ${from}::date THEN "userId" END) > 0
-      ORDER BY users DESC, normalized LIMIT 5`,
-    db.$queryRaw<FeedRow[]>`
-      SELECT p.id, p.text, COUNT(DISTINCT r."userId")::int AS reach,
-        (SELECT COUNT(*)::int FROM "FeedPostLike" k WHERE k."postId" = p.id) AS likes,
-        (SELECT COUNT(*)::int FROM "FeedComment" c JOIN "User" u ON u.id = c."authorId"
-          WHERE c."postId" = p.id AND u.status = 'ACTIVE') AS comments
-      FROM "FeedPost" p LEFT JOIN "FeedPostReach" r ON r."postId" = p.id
-        AND r.day >= ${from}::date AND r.day < ${until}::date
-      WHERE p."authorId" = ${ownerId} AND p."createdAt" < ${new Date(`${until}T00:00:00+07:00`)}
-      GROUP BY p.id ORDER BY p."createdAt" DESC, p.id`,
-    // Lượt lưu và cuộc chat về tin của người bán, gom theo ngày Việt Nam (createdAt lưu theo UTC)
-    db.$queryRaw<SaveRow[]>`
-      SELECT f."listingId", to_char(f."createdAt" + interval '7 hours', 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
-      FROM "ListingFavorite" f JOIN "Listing" l ON l.id = f."listingId"
-      WHERE l."ownerId" = ${ownerId} AND f."createdAt" >= ${vnMidnight(previous)} AND f."createdAt" < ${vnMidnight(until)}
-      GROUP BY 1, 2`,
-    db.$queryRaw<DayCountRow[]>`
-      SELECT to_char(c."createdAt" + interval '7 hours', 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
-      FROM "Conversation" c JOIN "Listing" l ON l.id = c."listingId"
-      WHERE l."ownerId" = ${ownerId} AND c."createdAt" >= ${vnMidnight(previous)} AND c."createdAt" < ${vnMidnight(until)}
-      GROUP BY 1`,
-    db.$queryRaw<KindRow[]>`
-      SELECT k.kind::text AS kind, COUNT(*)::int AS count
-      FROM "Promotion" p JOIN "PromotionPackage" k ON k.id = p."packageId" JOIN "Listing" l ON l.id = p."listingId"
-      WHERE l."ownerId" = ${ownerId} AND p."startsAt" <= ${now} AND p."endsAt" > ${now}
-      GROUP BY 1`,
+    repository.findCoverage(db),
+    repository.viewsByDay(db, ownerId, previous, until),
+    repository.topKeywords(db, previous, from, until),
+    repository.feedStats(db, ownerId, from, until),
+    repository.savesByDay(db, ownerId, vnMidnight(previous), vnMidnight(until)),
+    repository.chatsByDay(db, ownerId, vnMidnight(previous), vnMidnight(until)),
+    repository.runningPromotionKinds(db, ownerId, now),
   ]);
   const coverage = {
     views: insightCoverage(new Date('2026-11-11T00:00:00+07:00'), now),

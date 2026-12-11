@@ -1,4 +1,4 @@
-import { prisma } from '../../lib/prisma.js';
+import * as repository from './repositories/notification.repository.js';
 import { NOTIFICATION_GROUPS } from './notification.type.js';
 
 /**
@@ -19,7 +19,7 @@ export function settingsOf(stored: unknown): NotificationSettings {
 }
 
 export async function getSettings(userId: string): Promise<NotificationSettings> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { notificationSettings: true } });
+  const user = await repository.findSettings(userId);
   return settingsOf(user?.notificationSettings);
 }
 
@@ -28,14 +28,14 @@ export async function updateSettings(userId: string, changes: Partial<Notificati
   const next = { ...(await getSettings(userId)), ...changes };
   // Chỉ lưu các nhóm đã tắt, cho gọn
   const stored = Object.fromEntries(PUSH_CATEGORIES.filter((key) => !next[key]).map((key) => [key, false]));
-  await prisma.user.update({ where: { id: userId }, data: { notificationSettings: stored }, select: { id: true } });
+  await repository.saveSettings(userId, stored);
   return next;
 }
 
 /** Người trong [userIds] đã tắt push nhóm nào: Map userId → các nhóm đã tắt */
 export async function mutedCategories(userIds: string[]): Promise<Map<string, Set<PushCategory>>> {
   if (!userIds.length) return new Map();
-  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, notificationSettings: true } });
+  const users = await repository.findSettingsOf(userIds);
   return new Map(users.map((user) => {
     const settings = settingsOf(user.notificationSettings);
     return [user.id, new Set(PUSH_CATEGORIES.filter((key) => !settings[key]))];

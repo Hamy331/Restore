@@ -29,3 +29,10 @@ export const saveBannerWithAudit = (
     await tx.adminAudit.create({ data: audit(banner) });
     return banner;
   });
+
+export const createBanner = (tx: Prisma.TransactionClient, data: Prisma.HomeBannerUncheckedCreateInput) => tx.homeBanner.create({ data });
+
+export const updateBanner = (tx: Prisma.TransactionClient, id: string, data: Prisma.HomeBannerUncheckedUpdateInput) =>
+  tx.homeBanner.update({ where: { id }, data });
+
+export const deleteBanner = (tx: Prisma.TransactionClient, id: string) => tx.homeBanner.delete({ where: { id } });

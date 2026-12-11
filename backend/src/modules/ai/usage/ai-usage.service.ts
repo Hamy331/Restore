@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../../../common/errors/app-error.js';
-import { prisma } from '../../../lib/prisma.js';
+import * as repository from './repositories/ai-usage.repository.js';
 import { currentAiContext, type AiFeature } from './ai-context.js';
 import { aiSettings, type AiPrices } from './ai-config.service.js';
 
@@ -99,13 +99,13 @@ export const recordAiCall: AiCallRecorder = (entry) => {
   const id = context.callId && !context.recorded ? context.callId : randomUUID();
   const recorded = (async () => {
     const { prices } = await aiSettings();
-    await prisma.aiCall.create({ data: {
+    await repository.createCall({
       id, feature, operation: entry.operation, model: entry.model.slice(0, 100), userId,
       inputTokens: entry.inputTokens, outputTokens: entry.outputTokens, thoughtTokens: entry.thoughtTokens,
       estimated: entry.estimated, images: entry.images, latencyMs: Math.max(0, Math.round(entry.latencyMs)),
       status: entry.status, costUsd: costUsd(prices, entry.model, entry),
       promptVersion: entry.promptVersion?.slice(0, 80) ?? null, tools: entry.tools ?? [], applied: feature === 'compose' && entry.status === 'OK' ? false : null,
-    } });
+    });
     return true;
   })().catch(() => {
     console.warn('[ai:usage]', 'RECORD_FAILED');
@@ -125,7 +125,7 @@ export function annotateCompose(outcome: ComposeOutcome, filledFields: number) {
   const { callId, recorded } = currentAiContext();
   if (!callId || !recorded) return;
   void recorded
-    .then(async (ok) => { if (ok) await prisma.aiCall.update({ where: { id: callId }, data: { outcome, filledFields } }); })
+    .then(async (ok) => { if (ok) await repository.updateCall(callId, { outcome, filledFields }); })
     .catch(() => console.warn('[ai:usage]', 'ANNOTATE_FAILED'));
 }
 
@@ -134,9 +134,7 @@ export function annotateCompose(outcome: ComposeOutcome, filledFields: number) {
  * 404 AI_COMPOSE_NOT_FOUND khi không có lượt soạn đó.
  */
 export async function markComposeApplied(userId: string, composeId: string) {
-  const { count } = await prisma.aiCall.updateMany({
-    where: { id: composeId, userId, feature: 'compose', status: 'OK' }, data: { applied: true },
-  });
+  const { count } = await repository.markComposeApplied(userId, composeId);
   if (!count) throw new AppError(404, 'AI_COMPOSE_NOT_FOUND', 'Không tìm thấy lượt soạn tin này.');
 }
 

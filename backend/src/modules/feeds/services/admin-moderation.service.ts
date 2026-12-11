@@ -14,18 +14,8 @@ export async function removeFeedPostForAdmin(
   reason: string,
   updatedAt: Date,
 ) {
-  const before = await tx.feedPost.findUnique({
-    where: { id: postId },
-    select: {
-      id: true,
-      text: true,
-      media: true,
-      createdAt: true,
-      updatedAt: true,
-      author: { select: { id: true, fullName: true, status: true } },
-    },
-  });
+  const before = await repository.findPostSnapshot(tx, postId);
   if (!before) throw new AppError(409, 'ADMIN_STALE', 'Bài viết đã được gỡ. Tải lại báo cáo.');
-  changed((await tx.feedPost.deleteMany({ where: { id: postId, updatedAt } })).count);
+  changed((await repository.deletePostIfUnchanged(tx, postId, updatedAt)).count);
   await audit(tx, actorId, 'REMOVE', 'FEED_POST', postId, reason, before);
 }

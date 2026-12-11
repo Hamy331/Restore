@@ -14,10 +14,7 @@ export const startConversation = async (selfId: string, body: unknown) => {
   // Nhắn từ trang tin mà app chỉ gửi listingId: người nhận là người đăng tin; còn lại gửi recipientId
   let recipientId: string;
   if (input.recipientId === undefined && input.listingId !== undefined) {
-    const owner = await prisma.listing.findUnique({
-      where: { id: parseId(input.listingId, 'listingId') },
-      select: { ownerId: true },
-    });
+    const owner = await repository.findListingOwner(parseId(input.listingId, 'listingId'));
     if (!owner) throw new AppError(404, 'LISTING_NOT_FOUND', 'Không tìm thấy tin đăng.');
     recipientId = owner.ownerId;
   } else {
@@ -31,10 +28,7 @@ export const startConversation = async (selfId: string, body: unknown) => {
   await assertVerifiedPhone(selfId, { peerIds: [recipientId] });
   const listingId = input.listingId === undefined ? undefined : parseId(input.listingId, 'listingId');
   if (listingId) {
-    const listing = await prisma.listing.findFirst({
-      where: { id: listingId, ownerId: recipientId, status: 'AVAILABLE' },
-      select: { id: true },
-    });
+    const listing = await repository.findAvailableListing(listingId, recipientId);
     if (!listing) throw new AppError(404, 'LISTING_NOT_FOUND', 'Tin đăng không còn khả dụng.');
   }
   return repository.startThread(selfId, recipientId, listingId);
@@ -181,15 +175,7 @@ export async function sendMessage(selfId: string, id: string, body: unknown) {
     throw new AppError(422, 'INVALID_OFFER', 'Giá đề nghị không hợp lệ.');
   if (input.listingId !== undefined || input.attachListing === true) {
     const listingId = input.listingId === undefined ? undefined : parseId(input.listingId, 'listingId');
-    const context = await prisma.conversation.findFirst({
-      where: {
-        threadId: root,
-        listingId: listingId ?? { not: null },
-        ...(!listingId && root !== id && { id }),
-      },
-      orderBy: { updatedAt: 'desc' },
-      select: { id: true },
-    });
+    const context = await repository.findListingContext(root, id, listingId);
     if (!context) throw new AppError(409, 'LISTING_UNAVAILABLE', 'Không tìm thấy tin đang trao đổi.');
     contextId = context.id;
   }
@@ -236,25 +222,14 @@ export async function setPreference(userId: string, id: string, input: Record<st
   if (typeof input.hidden === 'boolean') data.hidden = input.hidden;
   if (!Object.keys(data).length) throw new AppError(422, 'INVALID_PREFERENCE', 'Thao tác không hợp lệ.');
   await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Conversation" WHERE id=${root} FOR UPDATE`;
-    await tx.conversationMember.update({
-      where: { conversationId_userId: { conversationId: root, userId } },
-      data,
-    });
+    await repository.lockThread(tx, root);
+    await repository.updateMember(tx, root, userId, data);
   });
   return data;
 }
 export async function discussed(userId: string, id: string) {
   const root = await repository.threadFor(id, userId);
-  const rows = await prisma.conversation.findMany({
-    where: { threadId: root },
-    orderBy: { updatedAt: 'desc' },
-    select: {
-      id: true,
-      listing: { select: { id: true, title: true, price: true, images: true, allowSale: true } },
-      trade: true,
-    },
-  });
+  const rows = await repository.findDiscussed(root);
   return rows.flatMap<{
     contextId: string;
     id: string;
@@ -297,3 +272,10 @@ export function publishChange(ids: string[], event: string, root: string, data: 
   }
 }
 export const threadFor = repository.threadFor;
+
+/** Tên tệp đính kèm của tin nhắn [messageId] trong cuộc trò chuyện [id] mà [userId] là thành viên */
+export async function findMediaName(userId: string, id: string, messageId: unknown) {
+  const root = await repository.threadFor(id, userId);
+  const message = await repository.findMessageMedia(root, parseId(messageId, 'messageId'));
+  return message?.mediaName ?? null;
+}
