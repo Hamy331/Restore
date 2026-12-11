@@ -74,10 +74,7 @@ class _PlansMobileViewState extends State<PlansMobileView> {
     final l10n = AppLocalizations.of(context)!;
     final PlanQuote quote;
     try {
-      quote = await cubit.repository.quote(
-        package.id,
-        periodMonths: periodMonths,
-      );
+      quote = await cubit.quote(package.id, periodMonths: periodMonths);
     } on PlanActionException catch (error) {
       if (mounted && !cubit.isClosed) {
         TSnackBarHelper.showInfo(context, message: _actionError(l10n, error));
@@ -150,7 +147,7 @@ class _PlansMobileViewState extends State<PlansMobileView> {
     final l10n = AppLocalizations.of(context)!;
     final String? orderId;
     try {
-      orderId = await cubit.repository.subscribeVnpay(
+      orderId = await cubit.subscribeVnpay(
         package.id,
         periodMonths: periodMonths,
         autoRenew: autoRenew,
