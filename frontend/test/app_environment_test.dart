@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/config/dev_plan_override.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 
 void main() {
   test('app uses real data and API authentication', () {

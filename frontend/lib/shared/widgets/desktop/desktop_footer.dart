@@ -9,8 +9,8 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/policies/views/legal_view.dart';
-import 'package:restore/modules/policies/views/policies_view.dart';
+import 'package:restore/features/policies/views/legal_view.dart';
+import 'package:restore/features/policies/views/policies_view.dart';
 
 /// Chân trang web desktop: nền trắng trải hết màn hình, nội dung 1200px
 /// ở giữa (logo kèm mạng xã hội, liên kết hỗ trợ, chính sách, thanh toán;

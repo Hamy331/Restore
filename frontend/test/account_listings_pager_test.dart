@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/views/account/widgets/account_listings.dart';
+import 'package:restore/features/account/views/account/widgets/account_listings.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   locale: const Locale('vi'),

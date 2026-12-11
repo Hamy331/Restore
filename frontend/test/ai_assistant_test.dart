@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/ai/bloc/ai_assistant_cubit.dart';
-import 'package:restore/modules/ai/models/assistant_reply.dart';
-import 'package:restore/modules/ai/repositories/assistant_repository.dart';
-import 'package:restore/modules/ai/views/ai_assistant_view.dart';
+import 'package:restore/features/ai/bloc/ai_assistant_cubit.dart';
+import 'package:restore/features/ai/models/assistant_reply.dart';
+import 'package:restore/features/ai/repositories/assistant_repository.dart';
+import 'package:restore/features/ai/views/ai_assistant_view.dart';
 
 class FakeAssistantRepository extends AssistantRepository {
   FakeAssistantRepository() : super(dio: Dio());

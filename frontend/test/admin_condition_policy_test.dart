@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/views/item_details/widgets/listing_condition_field.dart';
+import 'package:restore/features/listings/views/item_details/widgets/listing_condition_field.dart';
 
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('vi'),

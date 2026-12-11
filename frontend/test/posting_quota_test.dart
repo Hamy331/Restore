@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/category_model.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
-import 'package:restore/modules/listings/widgets/posting_limit_sheet.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
+import 'package:restore/features/listings/widgets/posting_limit_sheet.dart';
 import 'package:restore/shared/models/localized_text.dart';
 
 import 'feeds_test.dart' show host;

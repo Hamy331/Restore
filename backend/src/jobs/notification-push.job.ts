@@ -1,4 +1,4 @@
-import { dispatchPendingPushes } from '../modules/notifications/notification.push.js';
+import { dispatchPendingPushes } from '../features/notifications/notification.push.js';
 import { isPushEnabled } from '../services/push.service.js';
 
 /**

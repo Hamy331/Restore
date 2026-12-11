@@ -40,7 +40,7 @@ export type SeedPartner = {
   returnDays: number;
   /** Số ngày trước khi được duyệt Đối tác (≤ 180 thì hiện ở "Đối tác mới") */
   approvedDaysAgo: number;
-  /** Mã phường, xem src/modules/catalog/location.units.ts */
+  /** Mã phường, xem src/features/catalog/location.units.ts */
   ward: string;
   phone: string;
   ratingAverage: number;

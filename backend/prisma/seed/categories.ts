@@ -8,7 +8,7 @@
  * Mỗi danh mục con có priceMax: đầu trên thanh trượt giá trong bộ lọc.
  * Tình trạng lọc theo nhóm ở app (Còn bảo hành / Mới / Đã sử dụng) nên thuộc tính warranty không có filter.
  *
- * Thứ tự ở đây là thứ tự hiển thị, phải khớp CATEGORY_ORDER trong src/modules/catalog/catalog.type.ts
+ * Thứ tự ở đây là thứ tự hiển thị, phải khớp CATEGORY_ORDER trong src/features/catalog/catalog.type.ts
  * (seed.ts kiểm tra trước khi chạy).
  */
 

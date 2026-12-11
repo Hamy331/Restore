@@ -5,7 +5,7 @@ import { useApi } from './support/context.js';
 import { PNG } from './support/fixtures.js';
 
 const { ctx } = useApi('feed-media');
-const VIDEO = readFileSync(new URL('../unit/modules/media/fixtures/video-60s.mp4', import.meta.url));
+const VIDEO = readFileSync(new URL('../unit/features/media/fixtures/video-60s.mp4', import.meta.url));
 
 /** Bài Bảng tin có nhiều ảnh / video theo thứ tự; app cũ gửi imageUrl vẫn được; video phải của chính người đăng */
 test('feed posts: several photos and videos in one post', async () => {

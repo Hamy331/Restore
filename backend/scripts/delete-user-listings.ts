@@ -6,7 +6,7 @@
 //
 // Xu đang giữ cho tin trả phí được hoàn lại trước khi xoá. Ảnh trên storage không bị xoá.
 import { ListingStatus, Prisma, PrismaClient } from '@prisma/client';
-import { releaseListingHold } from '../src/modules/credits/credit.hold.js';
+import { releaseListingHold } from '../src/features/credits/credit.hold.js';
 
 const [userId, ...flags] = process.argv.slice(2);
 if (!userId) throw new Error('Thiếu userId: npx tsx scripts/delete-user-listings.ts <userId> [--yes] [--keep-drafts]');

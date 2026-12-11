@@ -6,10 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/plans/models/plan_package.dart';
-import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
-import 'package:restore/modules/plans/repositories/plans_repository.dart';
-import 'package:restore/modules/plans/views/plans/plans_view.dart';
+import 'package:restore/features/plans/models/plan_package.dart';
+import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
+import 'package:restore/features/plans/repositories/plans_repository.dart';
+import 'package:restore/features/plans/views/plans/plans_view.dart';
 
 Future<MockPlansRepository> _pumpPlans(
   WidgetTester tester,

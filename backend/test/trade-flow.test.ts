@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../src/lib/prisma.js';
-import { respondOffer, submitReview } from '../src/modules/chat/services/trade.service.js';
+import { respondOffer, submitReview } from '../src/features/chat/services/trade.service.js';
 
 type Review = {
   id: string; conversationId: string; authorId: string; recipientId: string; fromSeller: boolean;

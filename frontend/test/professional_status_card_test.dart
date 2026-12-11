@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/l10n/app_localizations_vi.dart';
-import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/professional/models/professional.dart';
-import 'package:restore/modules/professional/widgets/professional_status_card.dart';
+import 'package:restore/features/account/models/profile_models.dart';
+import 'package:restore/features/professional/models/professional.dart';
+import 'package:restore/features/professional/widgets/professional_status_card.dart';
 
 void main() {
   final now = DateTime.utc(2026, 11, 30);

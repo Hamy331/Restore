@@ -9,10 +9,10 @@ import 'package:restore/core/theme/theme.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/bloc/product_detail/product_detail_cubit.dart';
-import 'package:restore/modules/listings/models/product_detail.dart';
-import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
-import 'package:restore/modules/listings/views/product_detail/product_detail_desktop_view.dart';
+import 'package:restore/features/listings/bloc/product_detail/product_detail_cubit.dart';
+import 'package:restore/features/listings/models/product_detail.dart';
+import 'package:restore/features/listings/repositories/product_detail_repository.dart';
+import 'package:restore/features/listings/views/product_detail/product_detail_desktop_view.dart';
 
 /// Chi tiết tin chỉ trả về khi test cho phép
 class _SlowRepository implements ProductDetailRepository {

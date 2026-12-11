@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/boost/models/listing_promotion.dart';
-import 'package:restore/modules/boost/repositories/promotion_repository.dart';
-import 'package:restore/modules/boost/widgets/listing_placement_view.dart';
-import 'package:restore/modules/listings/views/product_detail/widgets/product_detail_placement.dart';
+import 'package:restore/features/boost/models/listing_promotion.dart';
+import 'package:restore/features/boost/repositories/promotion_repository.dart';
+import 'package:restore/features/boost/widgets/listing_placement_view.dart';
+import 'package:restore/features/listings/views/product_detail/widgets/product_detail_placement.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   locale: const Locale('vi'),

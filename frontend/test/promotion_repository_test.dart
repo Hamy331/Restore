@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/boost/models/listing_promotion.dart';
-import 'package:restore/modules/boost/repositories/promotion_repository.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
+import 'package:restore/features/boost/models/listing_promotion.dart';
+import 'package:restore/features/boost/repositories/promotion_repository.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
 
 ApiPromotionRepository _api(
   void Function(RequestOptions, RequestInterceptorHandler) handle,

@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/home/repositories/home_repository.dart';
-import 'package:restore/modules/home/views/home/home_view.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
-import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
+import 'package:restore/features/home/repositories/home_repository.dart';
+import 'package:restore/features/home/views/home/home_view.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
+import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
 
 Widget _app() {
   final router = GoRouter(

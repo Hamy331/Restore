@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/modules/location/bloc/user_area/user_area_state.dart';
-import 'package:restore/modules/location/data/location_mock_data.dart';
+import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
+import 'package:restore/features/location/bloc/user_area/user_area_state.dart';
+import 'package:restore/features/location/data/location_mock_data.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
-import 'package:restore/modules/location/models/area_option.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
+import 'package:restore/features/location/models/area_option.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/models/geo_point.dart';
 

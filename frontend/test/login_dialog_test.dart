@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/auth/widgets/login_dialog.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/widgets/login_dialog.dart';
 
 void main() {
   testWidgets('sign-up and forgot password open inside the login dialog', (

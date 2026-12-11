@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/data/models/credit_topup_model.dart';
 import 'package:restore/data/models/enums/credit_enums.dart';
-import 'package:restore/modules/credits/bloc/credit_history/credit_history_cubit.dart';
-import 'package:restore/modules/credits/bloc/credit_topup/credit_topup_cubit.dart';
-import 'package:restore/modules/credits/bloc/credit_topup/credit_topup_state.dart'
+import 'package:restore/features/credits/bloc/credit_history/credit_history_cubit.dart';
+import 'package:restore/features/credits/bloc/credit_topup/credit_topup_cubit.dart';
+import 'package:restore/features/credits/bloc/credit_topup/credit_topup_state.dart'
     show TopupOutcome;
-import 'package:restore/modules/credits/models/credit_history_filter.dart';
-import 'package:restore/modules/credits/models/topup_step.dart';
-import 'package:restore/modules/credits/repositories/credit_repository.dart';
-import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
-import 'package:restore/modules/credits/views/credit_topup/widgets/topup_pay_section.dart';
-import 'package:restore/modules/credits/views/credit_wallet/credit_wallet_view.dart';
+import 'package:restore/features/credits/models/credit_history_filter.dart';
+import 'package:restore/features/credits/models/topup_step.dart';
+import 'package:restore/features/credits/repositories/credit_repository.dart';
+import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
+import 'package:restore/features/credits/views/credit_topup/widgets/topup_pay_section.dart';
+import 'package:restore/features/credits/views/credit_wallet/credit_wallet_view.dart';
 import 'package:restore/services/payment_return_links.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 

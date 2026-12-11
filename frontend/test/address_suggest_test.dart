@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/location/bloc/address_picker/address_picker_cubit.dart';
-import 'package:restore/modules/location/models/address_suggestion.dart';
-import 'package:restore/modules/location/repositories/address_suggest_repository.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
-import 'package:restore/modules/location/widgets/address_street_field.dart';
+import 'package:restore/features/location/bloc/address_picker/address_picker_cubit.dart';
+import 'package:restore/features/location/models/address_suggestion.dart';
+import 'package:restore/features/location/repositories/address_suggest_repository.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
+import 'package:restore/features/location/widgets/address_street_field.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/models/geo_point.dart';
 

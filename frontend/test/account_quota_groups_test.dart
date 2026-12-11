@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/bloc/account_listings/account_listings_cubit.dart';
-import 'package:restore/modules/account/models/account_listing.dart';
-import 'package:restore/modules/account/views/account/widgets/listing_lifecycle_actions.dart';
-import 'package:restore/modules/credits/views/credit_topup/credit_topup_view.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
+import 'package:restore/features/account/bloc/account_listings/account_listings_cubit.dart';
+import 'package:restore/features/account/models/account_listing.dart';
+import 'package:restore/features/account/views/account/widgets/listing_lifecycle_actions.dart';
+import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
 
 import 'support/fake_account_listings_repository.dart';
 

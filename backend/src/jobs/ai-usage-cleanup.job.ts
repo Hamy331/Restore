@@ -1,4 +1,4 @@
-import { deleteCallsBefore } from '../modules/ai/usage/repositories/ai-usage.repository.js';
+import { deleteCallsBefore } from '../features/ai/usage/repositories/ai-usage.repository.js';
 
 /** Giữ số liệu lượt gọi AI trong 1 năm */
 export const AI_CALL_RETENTION_DAYS = 365;

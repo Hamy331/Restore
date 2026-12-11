@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/home/data/home_mock_data.dart';
-import 'package:restore/modules/listings/data/mock_favorite_store.dart';
-import 'package:restore/modules/saved_listings/bloc/saved_listings_cubit.dart';
-import 'package:restore/modules/saved_listings/repositories/saved_listings_repository.dart';
-import 'package:restore/modules/saved_listings/views/saved_listings_view.dart';
+import 'package:restore/features/home/data/home_mock_data.dart';
+import 'package:restore/features/listings/data/mock_favorite_store.dart';
+import 'package:restore/features/saved_listings/bloc/saved_listings_cubit.dart';
+import 'package:restore/features/saved_listings/repositories/saved_listings_repository.dart';
+import 'package:restore/features/saved_listings/views/saved_listings_view.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 
 void main() {

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/insights/models/seller_insights.dart';
-import 'package:restore/modules/insights/repositories/insights_repository.dart';
-import 'package:restore/modules/insights/views/insights/insights_view.dart';
-import 'package:restore/modules/insights/views/insights/widgets/insight_views_chart.dart';
+import 'package:restore/features/insights/models/seller_insights.dart';
+import 'package:restore/features/insights/repositories/insights_repository.dart';
+import 'package:restore/features/insights/views/insights/insights_view.dart';
+import 'package:restore/features/insights/views/insights/widgets/insight_views_chart.dart';
 
 Future<void> _pump(
   WidgetTester tester, {

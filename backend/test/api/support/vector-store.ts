@@ -1,4 +1,4 @@
-import type { VectorPoint, VectorStore } from '../../../src/modules/ai/rag/rag.type.js';
+import type { VectorPoint, VectorStore } from '../../../src/features/ai/rag/rag.type.js';
 
 /** Test double only; production requires the Qdrant Cloud adapter. */
 export class MemoryVectorStore implements VectorStore {

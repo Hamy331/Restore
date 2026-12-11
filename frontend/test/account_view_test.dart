@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/account/views/edit_profile/edit_profile_view.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/account/views/edit_profile/edit_profile_view.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/bloc/account_listings/account_listings_cubit.dart';
-import 'package:restore/modules/account/models/account_listing.dart';
-import 'package:restore/modules/account/bloc/follow_list/follow_list_cubit.dart';
-import 'package:restore/modules/account/bloc/public_profile/public_profile_cubit.dart';
-import 'package:restore/modules/account/bloc/user_profile/user_profile_cubit.dart';
-import 'package:restore/modules/account/bloc/user_profile/user_profile_state.dart';
-import 'package:restore/modules/account/models/profile_models.dart';
+import 'package:restore/features/account/bloc/account_listings/account_listings_cubit.dart';
+import 'package:restore/features/account/models/account_listing.dart';
+import 'package:restore/features/account/bloc/follow_list/follow_list_cubit.dart';
+import 'package:restore/features/account/bloc/public_profile/public_profile_cubit.dart';
+import 'package:restore/features/account/bloc/user_profile/user_profile_cubit.dart';
+import 'package:restore/features/account/bloc/user_profile/user_profile_state.dart';
+import 'package:restore/features/account/models/profile_models.dart';
 import 'support/fake_account_listings_repository.dart';
 import 'support/fake_profile_repository.dart';
-import 'package:restore/modules/account/views/account/account_view.dart';
-import 'package:restore/modules/account/views/account/account_desktop_shell.dart';
+import 'package:restore/features/account/views/account/account_view.dart';
+import 'package:restore/features/account/views/account/account_desktop_shell.dart';
 
 Widget host(Widget child) {
   final router = GoRouter(

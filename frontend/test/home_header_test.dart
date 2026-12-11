@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/home/views/home/widgets/home_search_header.dart';
-import 'package:restore/modules/home/views/home/widgets/home_top_bar.dart';
+import 'package:restore/features/home/views/home/widgets/home_search_header.dart';
+import 'package:restore/features/home/views/home/widgets/home_top_bar.dart';
 import 'package:restore/shared/widgets/glass/app_pinned_header_surface.dart';
 
 void main() {

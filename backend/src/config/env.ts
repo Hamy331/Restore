@@ -1,5 +1,5 @@
 import { AppError } from '../common/errors/app-error.js';
-import { paymentEnvironmentProblems } from '../modules/credits/credit.config.js';
+import { paymentEnvironmentProblems } from '../features/credits/credit.config.js';
 import { validateStorageEnvironment } from '../services/storage.service.js';
 
 export const getRequiredEnv = (name: string): string => {

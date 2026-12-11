@@ -8,7 +8,7 @@ import 'package:restore/data/models/listing_revision_model.dart';
 import 'package:restore/shared/models/geo_point.dart';
 import 'package:restore/shared/models/localized_text.dart';
 import 'package:restore/core/config/app_environment.dart';
-import 'package:restore/modules/location/models/address_info.dart';
+import 'package:restore/features/location/models/address_info.dart';
 
 /// Một dòng của bảng Listing (prisma/schema.prisma), tên khoá JSON giống
 /// tên cột (camelCase).

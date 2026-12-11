@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/enums/user_role.dart';
-import 'package:restore/modules/auth/utils/auth_route_guard.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
-import 'package:restore/modules/auth/data/auth_mock_data.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/utils/auth_route_guard.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/bloc/auth/auth_event.dart';
+import 'package:restore/features/auth/bloc/auth/auth_state.dart';
+import 'package:restore/features/auth/data/auth_mock_data.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/data/models/user_model.dart';
 
 /// Secure storage giả trong bộ nhớ (giống token_storage_test)

@@ -27,7 +27,7 @@ export type DemoListing = {
   description: string;
   price: number;
   condition: ListingCondition;
-  /** Mã phường chính thức, xem src/modules/catalog/location.units.ts */
+  /** Mã phường chính thức, xem src/features/catalog/location.units.ts */
   ward: string;
   attributes: Record<string, string | number | boolean>;
   /** Số ngày trước khi đăng (0 = hôm nay) */

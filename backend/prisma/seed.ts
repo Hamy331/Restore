@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient, type ServiceCode } from '@prisma/client';
-import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
+import { CATEGORY_ORDER } from '../src/features/catalog/catalog.type.js';
 import { CATEGORIES } from './seed/categories.js';
 import {
   CONDITION_POLICIES, CREDIT_PACKAGES, PRICING_GROUPS, PROFESSIONAL_CONFIG, PROMOTION_PACKAGES,

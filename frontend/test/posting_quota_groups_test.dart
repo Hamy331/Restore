@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
-import 'package:restore/modules/listings/data/mock_posting_quota_store.dart';
-import 'package:restore/modules/listings/data/posting_quota_mock_data.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
-import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
+import 'package:restore/features/listings/data/mock_posting_quota_store.dart';
+import 'package:restore/features/listings/data/posting_quota_mock_data.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
+import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
 
 Map<String, dynamic> groupedFixture() => {
   'tier': 'BASIC',

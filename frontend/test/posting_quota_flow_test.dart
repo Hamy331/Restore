@@ -3,15 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/data/models/enums/listing_status.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_bloc.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_event.dart';
-import 'package:restore/modules/listings/bloc/create_listing/create_listing_state.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/models/posting_quota.dart';
-import 'package:restore/modules/listings/repositories/category_repository.dart';
-import 'package:restore/modules/listings/repositories/listings_repository.dart';
-import 'package:restore/modules/listings/repositories/posting_quota_repository.dart';
-import 'package:restore/modules/location/models/address_info.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_bloc.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_event.dart';
+import 'package:restore/features/listings/bloc/create_listing/create_listing_state.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/listings_repository.dart';
+import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
+import 'package:restore/features/location/models/address_info.dart';
 import 'package:restore/shared/models/localized_text.dart';
 
 const _category = CategoryModel(

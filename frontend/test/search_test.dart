@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/modules/search/bloc/search_cubit.dart';
-import 'package:restore/modules/search/bloc/search_results_cubit.dart';
-import 'package:restore/modules/search/views/search_results/search_results_mobile_view.dart';
-import 'package:restore/modules/search/bloc/search_state.dart';
-import 'package:restore/modules/search/views/search/widgets/search_suggestion_list.dart';
-import 'package:restore/modules/search/repositories/search_repository.dart';
+import 'package:restore/features/search/bloc/search_cubit.dart';
+import 'package:restore/features/search/bloc/search_results_cubit.dart';
+import 'package:restore/features/search/views/search_results/search_results_mobile_view.dart';
+import 'package:restore/features/search/bloc/search_state.dart';
+import 'package:restore/features/search/views/search/widgets/search_suggestion_list.dart';
+import 'package:restore/features/search/repositories/search_repository.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 
 /// ApiClient trả [data] cho mọi request và ghi lại request cuối

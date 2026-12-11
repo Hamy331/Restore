@@ -3,8 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/views/change_password/change_password_view.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/account/views/change_password/change_password_view.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 
 /// Ghi lại lần gọi đổi mật khẩu; [error] khác null thì ném lỗi đó
 class _FakeAuthRepository extends Fake implements AuthRepository {

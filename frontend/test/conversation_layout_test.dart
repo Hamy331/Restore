@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_chat_repository.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
-import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/views/conversation/live_chat_conversation_mobile_view.dart';
-import 'package:restore/modules/chat/widgets/chat_product_preview.dart';
+import 'package:restore/features/chat/bloc/conversation/conversation_cubit.dart';
+import 'package:restore/features/chat/models/chat_models.dart';
+import 'package:restore/features/chat/views/conversation/live_chat_conversation_mobile_view.dart';
+import 'package:restore/features/chat/widgets/chat_product_preview.dart';
 
 class _LayoutRepository extends FakeChatRepository {
   _LayoutRepository(this.count);

@@ -1,9 +1,9 @@
 import { AppError } from '../common/errors/app-error.js';
-import { configuredProvider } from '../modules/ai/assistant/services/gemini.provider.js';
-import { syncListingIndex } from '../modules/ai/assistant/services/listing-index.service.js';
-import { listingIndexConfig } from '../modules/ai/ai.config.js';
-import { withAiContext } from '../modules/ai/usage/ai-context.js';
-import { aiFeatureEnabled } from '../modules/ai/usage/ai-config.service.js';
+import { configuredProvider } from '../features/ai/assistant/services/gemini.provider.js';
+import { syncListingIndex } from '../features/ai/assistant/services/listing-index.service.js';
+import { listingIndexConfig } from '../features/ai/ai.config.js';
+import { withAiContext } from '../features/ai/usage/ai-context.js';
+import { aiFeatureEnabled } from '../features/ai/usage/ai-config.service.js';
 
 /** Đưa tin mới vào chỉ mục tìm kiếm của trợ lý; admin tắt trợ lý thì tạm dừng cho đỡ tốn */
 export function startListingAiIndexJob() {

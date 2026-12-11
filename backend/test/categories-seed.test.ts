@@ -7,9 +7,9 @@ import { DEMO_LISTINGS } from '../prisma/seed/demo.js';
 import { DEMO_PENDING_LISTINGS } from '../prisma/seed/demo-wanted-alerts.js';
 import { mapLegacyListing } from '../prisma/seed/legacy-categories.js';
 import { PARTNERS, PRO_SELLERS } from '../prisma/seed/partners.js';
-import { CATEGORY_ORDER } from '../src/modules/catalog/catalog.type.js';
-import { effectiveMetadata, subcategoriesOf } from '../src/modules/catalog/category-tree.js';
-import { validateAttributes } from '../src/modules/listings/listing.validator.js';
+import { CATEGORY_ORDER } from '../src/features/catalog/catalog.type.js';
+import { effectiveMetadata, subcategoriesOf } from '../src/features/catalog/category-tree.js';
+import { validateAttributes } from '../src/features/listings/listing.validator.js';
 
 test('seed: 9 danh mục cha đúng thứ tự, mỗi cha có danh mục con, id con không trùng', () => {
   assert.deepEqual(CATEGORIES.map((item) => item.id), CATEGORY_ORDER);

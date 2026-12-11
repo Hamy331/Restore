@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/feeds/widgets/feed_reach_observer.dart';
+import 'package:restore/features/feeds/widgets/feed_reach_observer.dart';
 
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('vi'),

@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
-import { attachChat } from './modules/chat/services/chat.events.js';
+import { attachChat } from './features/chat/services/chat.events.js';
 import { createApp } from './app.js';
 import { validateEnvironment } from './config/env.js';
 import { startAccountStatusJob } from './jobs/account-status.job.js';
@@ -14,7 +14,7 @@ import { startListingAiIndexJob } from './jobs/listing-ai-index.job.js';
 import { startListingAiReviewJob } from './jobs/listing-ai-review.job.js';
 import { startAiUsageCleanupJob } from './jobs/ai-usage-cleanup.job.js';
 import { startFeedVideoCleanupJob } from './jobs/feed-video-cleanup.job.js';
-import { startBannedTermsJob } from './modules/listings/index.js';
+import { startBannedTermsJob } from './features/listings/index.js';
 
 validateEnvironment();
 startAccountStatusJob();

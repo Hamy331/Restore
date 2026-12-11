@@ -1,4 +1,4 @@
-import { expireOffers, publishDueReviews } from '../modules/chat/services/trade.service.js';
+import { expireOffers, publishDueReviews } from '../features/chat/services/trade.service.js';
 
 /**
  * Mỗi 5 phút (chạy một lần ngay khi khởi động, nên khởi động lại server vẫn xử lý bù):

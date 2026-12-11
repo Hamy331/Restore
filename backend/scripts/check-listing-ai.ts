@@ -1,10 +1,10 @@
 import 'dotenv/config';
 import { prisma } from '../src/lib/prisma.js';
-import { configuredProvider } from '../src/modules/ai/assistant/services/gemini.provider.js';
-import { searchListings } from '../src/modules/ai/assistant/services/listing-search.service.js';
-import { runAssistant } from '../src/modules/ai/assistant/services/orchestrator.js';
-import { declarations, validateTool } from '../src/modules/ai/assistant/services/tools.service.js';
-import { searchArgs } from '../src/modules/ai/assistant/assistant.validator.js';
+import { configuredProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { searchListings } from '../src/features/ai/assistant/services/listing-search.service.js';
+import { runAssistant } from '../src/features/ai/assistant/services/orchestrator.js';
+import { declarations, validateTool } from '../src/features/ai/assistant/services/tools.service.js';
+import { searchArgs } from '../src/features/ai/assistant/assistant.validator.js';
 import { AppError } from '../src/common/errors/app-error.js';
 
 // Read-only public catalog smoke test. No user chat, draft or usage record is created.

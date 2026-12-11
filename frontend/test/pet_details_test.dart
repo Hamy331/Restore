@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/listings/data/listing_mock_data.dart';
-import 'package:restore/modules/listings/models/listing_draft.dart';
-import 'package:restore/modules/listings/utils/attribute_value_formatter.dart';
-import 'package:restore/modules/listings/utils/listing_validator.dart';
-import 'package:restore/modules/listings/views/item_details/widgets/listing_attribute_field.dart';
+import 'package:restore/features/listings/data/listing_mock_data.dart';
+import 'package:restore/features/listings/models/listing_draft.dart';
+import 'package:restore/features/listings/utils/attribute_value_formatter.dart';
+import 'package:restore/features/listings/utils/listing_validator.dart';
+import 'package:restore/features/listings/views/item_details/widgets/listing_attribute_field.dart';
 
 CategoryModel _category(String id) => CategoryModel.fromJson(
   ListingMockData.categories.firstWhere((item) => item['id'] == id),

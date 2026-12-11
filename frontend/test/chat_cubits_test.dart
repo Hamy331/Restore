@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/chat/views/conversation/chat_info_view.dart';
+import 'package:restore/features/chat/views/conversation/chat_info_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/bloc/conversation/conversation_cubit.dart';
-import 'package:restore/modules/chat/bloc/conversations/conversations_cubit.dart';
-import 'package:restore/modules/chat/models/chat_models.dart';
-import 'package:restore/modules/chat/repositories/chat_repository.dart';
-import 'package:restore/modules/chat/views/conversation/live_chat_conversation_view.dart';
-import 'package:restore/modules/chat/widgets/chat_message_bubble.dart'
+import 'package:restore/features/chat/bloc/conversation/conversation_cubit.dart';
+import 'package:restore/features/chat/bloc/conversations/conversations_cubit.dart';
+import 'package:restore/features/chat/models/chat_models.dart';
+import 'package:restore/features/chat/repositories/chat_repository.dart';
+import 'package:restore/features/chat/views/conversation/live_chat_conversation_view.dart';
+import 'package:restore/features/chat/widgets/chat_message_bubble.dart'
     show offerNote;
-import 'package:restore/modules/chat/widgets/chat_attachment.dart';
-import 'package:restore/modules/chat/widgets/trade_panel.dart';
-import 'package:restore/modules/chat/utils/chat_error_text.dart';
-import 'package:restore/modules/chat/widgets/chat_product_preview.dart';
+import 'package:restore/features/chat/widgets/chat_attachment.dart';
+import 'package:restore/features/chat/widgets/trade_panel.dart';
+import 'package:restore/features/chat/utils/chat_error_text.dart';
+import 'package:restore/features/chat/widgets/chat_product_preview.dart';
 import 'package:restore/core/constants/app_colors.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:restore/modules/home/views/home/home_mobile_view.dart';
-import 'package:restore/modules/home/bloc/home_cubit.dart';
-import 'package:restore/modules/home/views/home/home_desktop_view.dart';
+import 'package:restore/features/home/views/home/home_mobile_view.dart';
+import 'package:restore/features/home/bloc/home_cubit.dart';
+import 'package:restore/features/home/views/home/home_desktop_view.dart';
 import 'package:dio/dio.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:flutter/material.dart';
@@ -13,13 +13,13 @@ import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/routes/app_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_event.dart';
-import 'package:restore/modules/auth/data/auth_mock_data.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/bloc/auth/auth_event.dart';
+import 'package:restore/features/auth/data/auth_mock_data.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
-import 'package:restore/modules/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/modules/location/repositories/location_repository.dart';
+import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
+import 'package:restore/features/location/repositories/location_repository.dart';
 
 /// Mở app với AuthBloc dùng tài khoản mẫu, token lưu trong bộ nhớ
 Future<(AuthBloc, GoRouter, MockAuthRepository)> _openApp(

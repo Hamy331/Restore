@@ -1,4 +1,4 @@
-import 'package:restore/modules/listings/repositories/category_repository.dart';
+import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/shared/data/listing_filter_mock_data.dart';
 import 'package:restore/shared/models/listing_filter_options.dart';
 

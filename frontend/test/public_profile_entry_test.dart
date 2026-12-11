@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/utils/animations/app_page_transitions.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/account/models/profile_models.dart';
-import 'package:restore/modules/account/views/public_profile/public_profile_entry.dart';
+import 'package:restore/features/account/models/profile_models.dart';
+import 'package:restore/features/account/views/public_profile/public_profile_entry.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 
 import 'support/fake_profile_repository.dart';

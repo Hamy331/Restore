@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/listing_model.dart';
 import 'package:restore/data/models/user_model.dart';
-import 'package:restore/modules/listings/bloc/product_detail/product_detail_cubit.dart';
-import 'package:restore/modules/listings/models/product_detail.dart';
-import 'package:restore/modules/listings/repositories/product_detail_repository.dart';
+import 'package:restore/features/listings/bloc/product_detail/product_detail_cubit.dart';
+import 'package:restore/features/listings/models/product_detail.dart';
+import 'package:restore/features/listings/repositories/product_detail_repository.dart';
 
 /// Ghi lại từng lần lấy chi tiết tin: có phải tải lại ngầm hay không
 class _Repository implements ProductDetailRepository {

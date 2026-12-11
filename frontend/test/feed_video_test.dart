@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/feeds/models/feed_models.dart';
-import 'package:restore/modules/feeds/services/feed_video_service.dart';
-import 'package:restore/modules/feeds/widgets/feed_video_player.dart';
+import 'package:restore/features/feeds/models/feed_models.dart';
+import 'package:restore/features/feeds/services/feed_video_service.dart';
+import 'package:restore/features/feeds/widgets/feed_video_player.dart';
 
 const _url =
     '/api/v1/media/feed-videos/seller_12345678-1234-1234-1234-123456789012.mp4';

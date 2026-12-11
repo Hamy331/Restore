@@ -6,12 +6,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/modules/auth/bloc/auth/auth_state.dart';
-import 'package:restore/modules/auth/bloc/google/google_auth_cubit.dart';
-import 'package:restore/modules/auth/repositories/auth_repository.dart';
-import 'package:restore/modules/auth/widgets/auth_google_sign_in.dart';
-import 'package:restore/modules/auth/widgets/auth_primitives.dart';
+import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:restore/features/auth/bloc/auth/auth_state.dart';
+import 'package:restore/features/auth/bloc/google/google_auth_cubit.dart';
+import 'package:restore/features/auth/repositories/auth_repository.dart';
+import 'package:restore/features/auth/widgets/auth_google_sign_in.dart';
+import 'package:restore/features/auth/widgets/auth_primitives.dart';
 import 'package:restore/services/google_sign_in_service.dart';
 import 'package:restore/shared/widgets/app_button.dart';
 

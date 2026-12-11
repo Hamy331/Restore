@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { signData } from '../../src/modules/credits/credit.vnpay.js';
+import { signData } from '../../src/features/credits/credit.vnpay.js';
 
 const { ctx } = useApi('vnpay');
 

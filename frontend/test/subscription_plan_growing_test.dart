@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations_vi.dart';
-import 'package:restore/modules/listings/data/mock_posting_quota_store.dart';
-import 'package:restore/modules/listings/models/draft_quota.dart';
-import 'package:restore/modules/partners/utils/seller_session.dart';
-import 'package:restore/modules/plans/models/plan_package.dart';
-import 'package:restore/modules/plans/utils/plan_session.dart';
+import 'package:restore/features/listings/data/mock_posting_quota_store.dart';
+import 'package:restore/features/listings/models/draft_quota.dart';
+import 'package:restore/features/partners/utils/seller_session.dart';
+import 'package:restore/features/plans/models/plan_package.dart';
+import 'package:restore/features/plans/utils/plan_session.dart';
 
 void main() {
   late SubscriptionPlan previousPlan;

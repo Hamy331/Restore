@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/chat/models/chat_models.dart';
+import 'package:restore/features/chat/models/chat_models.dart';
 
 void main() {
   test(

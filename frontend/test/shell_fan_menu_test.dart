@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/modules/shell/models/shell_quick_action.dart';
-import 'package:restore/modules/shell/widgets/shell_bottom_nav.dart';
+import 'package:restore/features/shell/models/shell_quick_action.dart';
+import 'package:restore/features/shell/widgets/shell_bottom_nav.dart';
 
 void main() {
   Future<void> pumpNav(

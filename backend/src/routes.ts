@@ -1,21 +1,21 @@
 import { Router } from 'express';
-import { adminRouter } from './modules/admin/index.js';
-import { authRouter } from './modules/auth/index.js';
-import { catalogRouter } from './modules/catalog/index.js';
-import { homeRouter } from './modules/home/index.js';
-import { promotionRouter, storeRouter } from './modules/commerce/index.js';
-import { contentRouter } from './modules/content/index.js';
-import { creditRouter, paymentRouter } from './modules/credits/index.js';
-import { listingsRouter } from './modules/listings/index.js';
-import { listingSearchRouter, searchRouter } from './modules/search/index.js';
-import { usersRouter } from './modules/users/index.js';
-import { wantedAlertRouter } from './modules/wanted-alerts/index.js';
-import { notificationRouter } from './modules/notifications/index.js';
-import { chatRouter } from './modules/chat/index.js';
-import { feedRouter } from './modules/feeds/index.js';
-import { mediaRouter } from './modules/media/routes/media.route.js';
-import { partnerRouter } from './modules/partners/index.js';
-import { aiFeaturesRouter, assistantRouter, ragRouter } from './modules/ai/index.js';
+import { adminRouter } from './features/admin/index.js';
+import { authRouter } from './features/auth/index.js';
+import { catalogRouter } from './features/catalog/index.js';
+import { homeRouter } from './features/home/index.js';
+import { promotionRouter, storeRouter } from './features/commerce/index.js';
+import { contentRouter } from './features/content/index.js';
+import { creditRouter, paymentRouter } from './features/credits/index.js';
+import { listingsRouter } from './features/listings/index.js';
+import { listingSearchRouter, searchRouter } from './features/search/index.js';
+import { usersRouter } from './features/users/index.js';
+import { wantedAlertRouter } from './features/wanted-alerts/index.js';
+import { notificationRouter } from './features/notifications/index.js';
+import { chatRouter } from './features/chat/index.js';
+import { feedRouter } from './features/feeds/index.js';
+import { mediaRouter } from './features/media/routes/media.route.js';
+import { partnerRouter } from './features/partners/index.js';
+import { aiFeaturesRouter, assistantRouter, ragRouter } from './features/ai/index.js';
 
 /** Toàn bộ API, gắn dưới tiền tố /api/v1 trong app.ts. */
 export const apiRouter = Router();

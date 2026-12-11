@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/modules/plans/models/plan_package.dart';
-import 'package:restore/modules/plans/repositories/plans_repository.dart';
+import 'package:restore/features/plans/models/plan_package.dart';
+import 'package:restore/features/plans/repositories/plans_repository.dart';
 
 const _free = PlanPackage(
   id: 'free',
