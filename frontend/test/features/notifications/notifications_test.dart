@@ -21,6 +21,7 @@ import 'package:restore/features/notifications/utils/notification_presenter.dart
 import 'package:restore/features/notifications/views/notifications/notifications_view.dart';
 
 import '../feeds/feeds_test.dart' show host;
+import '../../fakes/notifications/mock_notification_repository.dart';
 
 void main() {
   setUp(MockNotificationRepository.reset);

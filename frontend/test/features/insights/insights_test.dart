@@ -6,6 +6,7 @@ import 'package:restore/features/insights/models/seller_insights.dart';
 import 'package:restore/features/insights/repositories/insights_repository.dart';
 import 'package:restore/features/insights/views/insights/insights_view.dart';
 import 'package:restore/features/insights/views/insights/widgets/insight_views_chart.dart';
+import '../../fakes/insights/mock_insights_repository.dart';
 
 Future<void> _pump(
   WidgetTester tester, {

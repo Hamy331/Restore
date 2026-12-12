@@ -13,6 +13,7 @@ import 'package:restore/features/listings/repositories/listings_repository.dart'
 import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
 import 'package:restore/features/location/models/address_info.dart';
 import 'package:restore/shared/models/localized_text.dart';
+import '../../fakes/listings/mock_listings_repository.dart';
 
 const _category = CategoryModel(
   id: 'vehicles',

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 import 'package:restore/features/account/repositories/profile_repository.dart';
 import 'package:restore/features/feeds/repositories/feeds_repository.dart';
@@ -36,10 +35,10 @@ class FollowingHubView extends StatelessWidget {
       partnerRepository ?? PartnerFollowingRepository(),
       profiles:
           profileRepository ??
-          (AppEnvironment.useMockData ? null : ApiProfileRepository()),
+          ApiProfileRepository(),
       feeds:
           feedsRepository ??
-          (AppEnvironment.useMockData ? null : ApiFeedsRepository()),
+          ApiFeedsRepository(),
     )..load(),
     child: const TResponsiveLayout(mobile: FollowingHubMobileView()),
   );

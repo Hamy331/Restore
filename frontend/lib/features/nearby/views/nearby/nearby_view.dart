@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/services/device_location_service.dart';
@@ -17,12 +16,8 @@ class NearbyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => NearbyCubit(
-        nearbyRepository: AppEnvironment.useMockData
-            ? MockNearbyRepository()
-            : ApiNearbyRepository(),
-        locationRepository: AppEnvironment.useMockData
-            ? MockLocationRepository()
-            : ApiLocationRepository(),
+        nearbyRepository: ApiNearbyRepository(),
+        locationRepository: ApiLocationRepository(),
         locationService: DeviceLocationService(),
       )..start(),
       child: const TResponsiveLayout(mobile: NearbyMobileView()),

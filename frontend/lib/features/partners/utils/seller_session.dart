@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/features/account/repositories/profile_repository.dart';
 
 /// Nhãn người bán của tài khoản đang đăng nhập (Professional, Đối tác) cho
@@ -23,7 +22,7 @@ class SellerSession {
       isProfessional.value = false;
       isPartner.value = false;
     }
-    if (userId == null || AppEnvironment.useMockData) return;
+    if (userId == null) return;
     try {
       final me = await ApiProfileRepository().getMe();
       if (_revision != revision || me.id != userId) return;

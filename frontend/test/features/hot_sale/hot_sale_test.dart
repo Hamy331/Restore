@@ -3,15 +3,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/category_detail/bloc/category_detail_cubit.dart';
-import 'package:restore/features/category_detail/repositories/category_listings_repository.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/features/home/views/home/widgets/home_category_strip.dart';
-import 'package:restore/features/hot_sale/repositories/hot_sale_repository.dart';
 import 'package:restore/features/hot_sale/views/hot_sale/hot_sale_view.dart';
-import 'package:restore/features/listings/data/listing_mock_data.dart';
+import '../../fakes/listings/listing_mock_data.dart';
 import 'package:restore/shared/widgets/listing/app_hot_sale_section.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 import 'package:restore/shared/widgets/listing/spotlight_label.dart';
+import '../../fakes/category_detail/mock_category_listings_repository.dart';
+import '../../fakes/hot_sale/mock_hot_sale_repository.dart';
 
 void main() {
   test('category page loads Spotlight listings of its own category', () async {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/features/listings/repositories/category_repository.dart';
@@ -90,9 +89,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
     _cubit = CategoryDetailCubit(
       repository:
           widget.repository ??
-          (AppEnvironment.useMockData
-              ? MockCategoryListingsRepository()
-              : ApiCategoryListingsRepository()),
+          ApiCategoryListingsRepository(),
       categoryId: widget.categoryId,
       category: widget.category,
       filter:

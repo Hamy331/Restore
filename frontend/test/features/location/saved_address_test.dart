@@ -10,6 +10,8 @@ import 'package:restore/features/location/bloc/address_picker/address_picker_sta
 import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/features/location/repositories/saved_address_repository.dart';
 import 'package:restore/services/device_location_service.dart';
+import '../../fakes/location/mock_location_repository.dart';
+import '../../fakes/location/mock_saved_address_repository.dart';
 
 AddressPickerCubit _cubit(SavedAddressRepository repository) =>
     AddressPickerCubit(

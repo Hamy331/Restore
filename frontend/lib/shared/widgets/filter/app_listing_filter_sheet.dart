@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/formatters/distance_formatter.dart';
 import 'package:restore/data/models/category_model.dart';
@@ -52,9 +51,7 @@ Future<ListingFilter?> showListingFilterSheet(
       create: (_) => ListingFilterCubit(
         repository:
             repository ??
-            (AppEnvironment.useMockData
-                ? MockListingFilterOptionsRepository()
-                : ApiListingFilterOptionsRepository()),
+            ApiListingFilterOptionsRepository(),
         initial: filter,
         defaults: defaults,
       )..loadOptions(),

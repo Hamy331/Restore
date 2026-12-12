@@ -82,7 +82,6 @@ jobs:
           {
             "APP_ENV": "prod",
             "API_BASE_URL": "https://$DOMAIN/api/v1",
-            "USE_MOCK_DATA": false,
             "ENABLE_ADMIN_PREVIEW": false,
             "DEV_PLAN_SWITCH": false,
             "FCM_VAPID_KEY": ""

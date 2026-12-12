@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/data/models/enums/listing_condition.dart';
 import 'package:restore/features/listings/repositories/category_repository.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'listing_conditions_state.dart';
 
 class ListingConditionsCubit extends Cubit<ListingConditionsState> {
@@ -10,9 +9,8 @@ class ListingConditionsCubit extends Cubit<ListingConditionsState> {
     Future<Set<ListingCondition>> Function()? loadActive,
   }) {
     final source = repository ?? ApiCategoryRepository();
-    Future<Set<ListingCondition>> load() => AppEnvironment.useMockData
-        ? Future.value(ListingCondition.values.toSet())
-        : source.getActiveConditions().then((rows) => rows.keys.toSet());
+    Future<Set<ListingCondition>> load() =>
+        source.getActiveConditions().then((rows) => rows.keys.toSet());
     Future<Set<ListingCondition>?> tryLoad() async {
       try {
         return await (loadActive ?? load)();

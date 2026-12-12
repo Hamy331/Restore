@@ -8,12 +8,12 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/account/models/account_listing.dart';
 import 'package:restore/features/account/views/account/account_view.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/features/listings/models/listing_enums.dart';
 import 'package:restore/features/listings/models/posting_quota.dart';
 import '../../support/fake_account_listings_repository.dart';
 import '../../support/page_scroll.dart';
 import '../../support/fake_profile_repository.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
 
 void main() {
   testWidgets('rejected edit shows its reason; Chỉnh sửa opens the edit flow', (

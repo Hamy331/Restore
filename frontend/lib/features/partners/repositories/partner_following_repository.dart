@@ -1,20 +1,14 @@
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/api_client.dart';
-import 'package:restore/features/listings/data/mock_favorite_store.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/paged_result.dart';
 
 import '../models/followed_partner.dart';
-import 'partner_directory_repository.dart';
 
 /// Đối tác mình đang theo dõi, tin mới của các Đối tác đó và gợi ý theo dõi.
 abstract class PartnerFollowingRepository {
   static const int pageSize = 20;
 
-  /// Mock khi chạy với dữ liệu mẫu, còn lại gọi API
-  factory PartnerFollowingRepository() => AppEnvironment.useMockData
-      ? MockPartnerFollowingRepository()
-      : ApiPartnerFollowingRepository();
+  factory PartnerFollowingRepository() => ApiPartnerFollowingRepository();
 
   /// Đối tác đang theo dõi, theo dõi gần nhất trước. [page] từ 1.
   Future<PagedResult<FollowedPartner>> followedPartners({int page = 1});
@@ -35,69 +29,6 @@ abstract class PartnerFollowingRepository {
 
   Future<void> setFavorite(String listingId, bool favorite);
 }
-
-/// Dùng chung tập Đối tác mẫu và tập đang theo dõi với trang Đối Tác RoundStore
-class MockPartnerFollowingRepository implements PartnerFollowingRepository {
-  MockPartnerFollowingRepository({
-    this.latency = const Duration(milliseconds: 300),
-  });
-
-  final Duration latency;
-
-  PagedResult<T> _empty<T>(int page) =>
-      PagedResult(items: const [], page: page, hasMore: false);
-
-  @override
-  Future<PagedResult<FollowedPartner>> followedPartners({int page = 1}) async {
-    await Future<void>.delayed(latency);
-    final followed = [
-      for (final partner in MockPartnerDirectoryRepository.samplePartners)
-        if (partner.isFollowing) FollowedPartner(partner: partner),
-    ];
-    return PagedResult(
-      items: page == 1 ? followed : const [],
-      page: page,
-      hasMore: false,
-      totalItems: followed.length,
-    );
-  }
-
-  @override
-  Future<PagedResult<ListingCardItem>> followedListings({int page = 1}) async {
-    await Future<void>.delayed(latency);
-    return _empty(page);
-  }
-
-  @override
-  Future<List<PartnerSuggestion>> suggestions({int limit = 10}) async {
-    await Future<void>.delayed(latency);
-    return [
-      for (final partner in MockPartnerDirectoryRepository.samplePartners)
-        if (!partner.isFollowing) PartnerSuggestion(partner: partner),
-    ].take(limit).toList();
-  }
-
-  @override
-  Future<PagedResult<ListingCardItem>> partnerListings(
-    String partnerId, {
-    int page = 1,
-  }) async {
-    await Future<void>.delayed(latency);
-    return _empty(page);
-  }
-
-  @override
-  Future<void> setFollowing(String partnerId, bool following) async {
-    following
-        ? MockPartnerDirectoryRepository.followingIds.add(partnerId)
-        : MockPartnerDirectoryRepository.followingIds.remove(partnerId);
-  }
-
-  @override
-  Future<void> setFavorite(String listingId, bool favorite) async =>
-      MockFavoriteStore.set(listingId, favorite);
-}
-
 /// Gọi backend:
 /// - `GET /partners/following?page=&limit=` → `{ data: [thẻ Đối tác +
 ///   followedAt + newListingCount], pagination }`

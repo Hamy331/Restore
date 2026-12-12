@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/network/api_client.dart';
 
 /// Tính năng AI admin đang bật (`GET /ai/features`)
@@ -49,7 +48,6 @@ class AiFeatures {
   /// Tải lại công tắc (mở app, app quay lại foreground). Lỗi thì giữ nguyên.
   static Future<void> refresh() async {
     final dio = testDio;
-    if (AppEnvironment.useMockData && dio == null) return;
     try {
       final response = await (dio ?? ApiClient().dio).get<Map<String, dynamic>>(
         '/ai/features',

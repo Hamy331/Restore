@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/features/account/views/edit_profile/edit_profile_view.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -19,6 +18,7 @@ import '../../support/fake_account_listings_repository.dart';
 import '../../support/fake_profile_repository.dart';
 import 'package:restore/features/account/views/account/account_view.dart';
 import 'package:restore/features/account/views/account/account_desktop_shell.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
 
 Widget host(Widget child) {
   final router = GoRouter(

@@ -4,12 +4,7 @@ library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
-import 'package:restore/features/home/repositories/home_repository.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
-import 'package:restore/features/partners/repositories/partner_directory_repository.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 import '../support/load_test_fonts.dart';
 
@@ -23,6 +18,12 @@ import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/home/views/home/home_view.dart';
 import 'package:restore/features/partners/views/partners_directory/partners_directory_view.dart';
+import '../fakes/auth/mock_auth_repository.dart';
+import '../fakes/home/mock_home_repository.dart';
+import '../fakes/listings/mock_category_repository.dart';
+import '../fakes/location/mock_location_repository.dart';
+import '../fakes/partners/mock_partner_directory_repository.dart';
+import '../fakes/partners/mock_partner_following_repository.dart';
 
 Widget _app() {
   final router = GoRouter(
@@ -41,6 +42,7 @@ Widget _app() {
         path: PartnersDirectoryView.path,
         builder: (_, _) => PartnersDirectoryView(
           repository: MockPartnerDirectoryRepository(latency: Duration.zero),
+          followingRepository: MockPartnerFollowingRepository(latency: Duration.zero),
         ),
       ),
     ],

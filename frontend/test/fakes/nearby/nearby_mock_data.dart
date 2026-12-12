@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:restore/features/home/data/home_mock_data.dart';
+import '../home/home_mock_data.dart';
 import 'package:restore/shared/models/geo_point.dart';
 
 /// Dữ liệu mẫu cho trang Gần bạn, đúng cấu trúc JSON của

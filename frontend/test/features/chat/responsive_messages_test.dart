@@ -9,16 +9,16 @@ import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_event.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/features/chat/bloc/conversations/conversations_cubit.dart';
 import 'package:restore/features/chat/repositories/chat_realtime.dart';
 import 'package:restore/features/chat/views/conversation/live_chat_conversation_mobile_view.dart';
 import 'package:restore/features/chat/views/messages/live_messages_mobile_view.dart';
 import 'package:restore/features/chat/widgets/desktop_conversation_list.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/features/shell/widgets/desktop_chat_controller.dart';
 import 'package:restore/shared/widgets/desktop/desktop_header.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 void main() {
   Future<void> settleRoute(WidgetTester tester) async {

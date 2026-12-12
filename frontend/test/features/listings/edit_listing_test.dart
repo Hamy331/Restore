@@ -5,9 +5,10 @@ import 'package:restore/data/models/listing_revision_model.dart';
 import 'package:restore/features/listings/bloc/create_listing/create_listing_bloc.dart';
 import 'package:restore/features/listings/bloc/create_listing/create_listing_event.dart';
 import 'package:restore/features/listings/bloc/create_listing/create_listing_state.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/features/listings/repositories/listings_repository.dart';
-import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
+import '../../fakes/listings/mock_category_repository.dart';
+import '../../fakes/listings/mock_listings_repository.dart';
+import '../../fakes/listings/mock_posting_quota_repository.dart';
 
 CreateListingBloc _bloc(ListingsRepository repository) => CreateListingBloc(
   listingsRepository: repository,

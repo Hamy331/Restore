@@ -44,7 +44,6 @@ class PushMessagingService {
 
   /// Có nhận push được trên nền tảng này không
   static bool get isSupported {
-    if (AppEnvironment.useMockData) return false;
     if (kIsWeb) return AppEnvironment.fcmVapidKey.isNotEmpty;
     return defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;

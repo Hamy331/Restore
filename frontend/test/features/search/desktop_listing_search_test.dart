@@ -9,11 +9,11 @@ import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_event.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/features/search/views/search_results/search_results_view.dart';
 import 'package:restore/shared/widgets/search/app_listing_search_bar.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 void main() {
   testWidgets(

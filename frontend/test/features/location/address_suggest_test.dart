@@ -4,10 +4,11 @@ import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/location/bloc/address_picker/address_picker_cubit.dart';
 import 'package:restore/features/location/models/address_suggestion.dart';
 import 'package:restore/features/location/repositories/address_suggest_repository.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/features/location/widgets/address_street_field.dart';
 import 'package:restore/services/device_location_service.dart';
 import 'package:restore/shared/models/geo_point.dart';
+import '../../fakes/location/mock_address_suggest_repository.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 AddressPickerCubit _cubit() => AddressPickerCubit(
   repository: MockLocationRepository(latency: Duration.zero),

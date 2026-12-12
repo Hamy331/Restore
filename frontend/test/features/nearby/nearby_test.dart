@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/features/location/models/area_option.dart';
 import 'package:restore/data/models/administrative_unit_model.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/features/nearby/bloc/nearby_cubit.dart';
 import 'package:restore/features/nearby/bloc/nearby_state.dart';
 import 'package:restore/features/nearby/models/nearby_origin.dart';
@@ -13,6 +12,7 @@ import 'package:restore/shared/models/geo_point.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/models/paged_result.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 /// GPS giả: trả [point] hoặc ném [error]
 class _FakeLocationService extends DeviceLocationService {

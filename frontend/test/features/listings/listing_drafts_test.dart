@@ -9,9 +9,10 @@ import 'package:restore/features/listings/bloc/create_listing/create_listing_eve
 import 'package:restore/features/listings/bloc/create_listing/create_listing_state.dart';
 import 'package:restore/features/listings/models/draft_quota.dart';
 import 'package:restore/features/listings/models/listing_draft.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/features/listings/repositories/listings_repository.dart';
-import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
+import '../../fakes/listings/mock_category_repository.dart';
+import '../../fakes/listings/mock_listings_repository.dart';
+import '../../fakes/listings/mock_posting_quota_repository.dart';
 
 CreateListingBloc _bloc(ListingsRepository repository) => CreateListingBloc(
   listingsRepository: repository,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/features/auth/bloc/auth/auth_context.dart';
@@ -22,9 +21,7 @@ class SearchView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => SearchCubit(
-        searchRepository: AppEnvironment.useMockData
-            ? MockSearchRepository()
-            : ApiSearchRepository(),
+        searchRepository: ApiSearchRepository(),
         query: initialQuery,
         showHistory: context.isSignedIn,
         historyOwner: context.currentUser?.id,

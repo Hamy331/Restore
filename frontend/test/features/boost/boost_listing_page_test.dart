@@ -8,6 +8,7 @@ import 'package:restore/features/boost/repositories/promotion_repository.dart';
 import 'package:restore/features/boost/views/boost_listing/boost_listing_view.dart';
 import 'package:restore/features/listings/repositories/listings_repository.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
+import '../../fakes/boost/mock_promotion_repository.dart';
 
 /// Đếm số lần gọi và cho chờ khi đẩy tin, để thử bấm liên tục
 class _CountingRepository extends MockPromotionRepository {

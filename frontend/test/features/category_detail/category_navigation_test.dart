@@ -6,12 +6,12 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/data/models/category_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/category_detail/bloc/category_detail_state.dart';
-import 'package:restore/features/category_detail/repositories/category_listings_repository.dart';
 import 'package:restore/features/category_detail/views/category_detail/category_detail_view.dart';
-import 'package:restore/features/listings/data/listing_mock_data.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
+import '../../fakes/listings/listing_mock_data.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/widgets/filter/listing_chip_filter_bar.dart';
+import '../../fakes/category_detail/mock_category_listings_repository.dart';
+import '../../fakes/listings/mock_category_repository.dart';
 
 /// Trang danh mục trên điện thoại: bỏ lọc danh mục và quay lại không được
 /// văng ra khỏi trang, mà về trang mọi danh mục để chọn danh mục cha khác

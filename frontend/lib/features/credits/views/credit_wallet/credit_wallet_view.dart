@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import '../../bloc/credit_history/credit_history_cubit.dart';
@@ -14,16 +13,14 @@ class CreditWalletView extends StatelessWidget {
 
   static const String path = '/credits';
 
-  /// Truyền vào trong test; mặc định theo [AppEnvironment.useMockData]
+  /// Truyền vào trong test; mặc định gọi API
   final CreditRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     final repository =
         this.repository ??
-        (AppEnvironment.useMockData
-            ? MockCreditRepository()
-            : ApiCreditRepository());
+        ApiCreditRepository();
     return MultiBlocProvider(
       providers: [
         BlocProvider(

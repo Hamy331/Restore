@@ -6,6 +6,7 @@ import 'package:restore/features/boost/bloc/promotion_hub_cubit.dart';
 import 'package:restore/features/boost/models/promotion_hub.dart';
 import 'package:restore/features/boost/repositories/promotion_repository.dart';
 import 'package:restore/features/boost/views/promotion_hub/promotion_hub_view.dart';
+import '../../fakes/boost/mock_promotion_repository.dart';
 
 Future<void> _pump(WidgetTester tester, PromotionRepository repository) async {
   tester.view.physicalSize = const Size(400, 1600);

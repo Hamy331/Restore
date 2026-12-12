@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/features/category_detail/bloc/category_detail_cubit.dart';
 import 'package:restore/features/category_detail/bloc/category_detail_state.dart';
-import 'package:restore/features/category_detail/repositories/category_listings_repository.dart';
-import 'package:restore/features/listings/data/listing_mock_data.dart';
+import '../fakes/listings/listing_mock_data.dart';
 import 'package:restore/shared/models/listing_card_item.dart';
 import 'package:restore/shared/models/listing_filter.dart';
 import 'package:restore/shared/models/paged_result.dart';
 import 'package:restore/shared/bloc/listing_filter/listing_filter_cubit.dart';
-import 'package:restore/shared/repositories/listing_filter_options_repository.dart';
+import '../fakes/category_detail/mock_category_listings_repository.dart';
+import '../fakes/shared/mock_listing_filter_options_repository.dart';
 
 void main() {
   categoryAreaTests();

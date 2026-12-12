@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_state.dart';
 import 'package:restore/features/listings/repositories/category_repository.dart';
@@ -25,14 +24,10 @@ class HomeView extends StatelessWidget {
       create: (_) => HomeCubit(
         homeRepository:
             homeRepository ??
-            (AppEnvironment.useMockData
-                ? MockHomeRepository()
-                : ApiHomeRepository()),
+            ApiHomeRepository(),
         categoryRepository:
             categoryRepository ??
-            (AppEnvironment.useMockData
-                ? MockCategoryRepository()
-                : ApiCategoryRepository()),
+            ApiCategoryRepository(),
       )..load(),
       // Trang chủ được giữ trong thanh điều hướng nên không tạo lại khi
       // đăng nhập / đăng xuất: tải lại để tin gợi ý và tin đã lưu đúng người

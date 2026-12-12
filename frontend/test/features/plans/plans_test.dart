@@ -8,8 +8,8 @@ import 'package:restore/data/models/enums/subscription_plan.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/plans/models/plan_package.dart';
 import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
-import 'package:restore/features/plans/repositories/plans_repository.dart';
 import 'package:restore/features/plans/views/plans/plans_view.dart';
+import '../../fakes/plans/mock_plans_repository.dart';
 
 Future<MockPlansRepository> _pumpPlans(
   WidgetTester tester,

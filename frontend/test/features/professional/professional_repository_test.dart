@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/network/api_client.dart';
 import 'package:restore/features/professional/models/professional.dart';
 import 'package:restore/features/professional/repositories/professional_repository.dart';
+import '../../fakes/professional/mock_professional_repository.dart';
 
 final _now = DateTime.utc(2026, 11, 29, 7);
 const _config = ProfessionalConfig(

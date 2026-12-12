@@ -11,7 +11,6 @@ import 'package:restore/features/credits/bloc/credit_topup/credit_topup_state.da
     show TopupOutcome;
 import 'package:restore/features/credits/models/credit_history_filter.dart';
 import 'package:restore/features/credits/models/topup_step.dart';
-import 'package:restore/features/credits/repositories/credit_repository.dart';
 import 'package:restore/features/credits/views/credit_topup/credit_topup_view.dart';
 import 'package:restore/features/credits/views/credit_topup/widgets/topup_pay_section.dart';
 import 'package:restore/features/credits/views/credit_wallet/credit_wallet_view.dart';
@@ -19,6 +18,7 @@ import 'package:restore/services/payment_return_links.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 import '../feeds/feeds_test.dart' show host;
+import '../../fakes/credits/mock_credit_repository.dart';
 
 void main() {
   setUp(MockCreditRepository.reset);

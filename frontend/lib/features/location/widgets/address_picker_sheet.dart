@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/theme/app_glass.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
@@ -27,7 +26,7 @@ import 'saved_address_list.dart';
 
 /// Mở sheet chọn địa chỉ (tỉnh/thành → phường/xã → số nhà) hoặc lấy từ GPS.
 /// Cần [LocationRepository] và [DeviceLocationService] trong cây widget.
-/// [suggestRepository], [savedRepository] để test; mặc định theo USE_MOCK_DATA.
+/// [suggestRepository], [savedRepository] để test; mặc định gọi API.
 /// Đầu sheet có mục "Địa chỉ đã lưu" (tối đa 5) để chọn lại địa chỉ đã dùng.
 /// [title], [subtitle], [privacyNote] thay chữ mặc định (địa chỉ của món đồ),
 /// VD khi chọn địa chỉ cho hồ sơ.
@@ -50,14 +49,10 @@ Future<AddressInfo?> showAddressPickerSheet(
               deviceLocationService ?? context.read<DeviceLocationService>(),
           suggestRepository:
               suggestRepository ??
-              (AppEnvironment.useMockData
-                  ? MockAddressSuggestRepository()
-                  : ApiAddressSuggestRepository()),
+              ApiAddressSuggestRepository(),
           savedRepository:
               savedRepository ??
-              (AppEnvironment.useMockData
-                  ? _mockSavedRepository
-                  : ApiSavedAddressRepository()),
+              ApiSavedAddressRepository(),
           initial: initial,
         )
         ..loadProvinces()
@@ -75,8 +70,6 @@ Future<AddressInfo?> showAddressPickerSheet(
   ).whenComplete(cubit.close);
 }
 
-/// Chế độ mock: giữ một sổ địa chỉ cho cả phiên để đặt tên / xoá thấy được
-final _mockSavedRepository = MockSavedAddressRepository();
 
 class _AddressPickerBody extends StatelessWidget {
   const _AddressPickerBody({this.privacyNote});

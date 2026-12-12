@@ -3,9 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/boost/models/listing_promotion.dart';
-import 'package:restore/features/boost/repositories/promotion_repository.dart';
 import 'package:restore/features/boost/widgets/listing_placement_view.dart';
 import 'package:restore/features/listings/views/product_detail/widgets/product_detail_placement.dart';
+import '../../fakes/boost/mock_promotion_repository.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   locale: const Locale('vi'),

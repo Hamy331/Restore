@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import '../../bloc/wanted_alerts/wanted_alerts_cubit.dart';
@@ -18,9 +17,7 @@ class WantedAlertsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => WantedAlertsCubit(
-        repository: AppEnvironment.useMockData
-            ? MockWantedAlertRepository()
-            : ApiWantedAlertRepository(),
+        repository: ApiWantedAlertRepository(),
       )..load(),
       child: const TResponsiveLayout(mobile: WantedAlertsMobileView()),
     );

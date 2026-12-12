@@ -7,16 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/core/theme/theme.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/features/home/models/home_banner.dart';
-import 'package:restore/features/home/repositories/home_repository.dart';
 import 'package:restore/features/home/views/home/home_view.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/shared/widgets/app_load_error_view.dart';
 
 import '../../support/load_test_fonts.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
+import '../../fakes/home/mock_home_repository.dart';
+import '../../fakes/listings/mock_category_repository.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   locale: const Locale('vi'),

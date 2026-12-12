@@ -35,7 +35,6 @@ import 'package:restore/features/location/models/address_info.dart';
 import 'package:restore/features/location/widgets/address_picker_sheet.dart';
 import 'package:restore/features/location/repositories/location_repository.dart';
 import 'package:restore/services/device_location_service.dart';
-import 'package:restore/core/config/app_environment.dart';
 
 /// Mở bộ chọn địa chỉ (test thay bằng hàm giả)
 typedef ProfileAddressPicker =
@@ -388,9 +387,7 @@ class _EditProfileMobileViewState extends State<EditProfileMobileView> {
               subtitle: _l.editProfilePrivateCaption,
               privacyNote: _l.editProfileAddressPrivacyNote,
               // Trang hồ sơ không nằm trong luồng đăng tin nên tự tạo repo
-              locationRepository: AppEnvironment.useMockData
-                  ? MockLocationRepository()
-                  : ApiLocationRepository(),
+              locationRepository: ApiLocationRepository(),
               deviceLocationService: DeviceLocationService(),
             ))(context, current);
     if (picked == null || !mounted) return;

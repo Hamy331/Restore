@@ -1,8 +1,8 @@
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 
-import '../models/display_pricing.dart';
-import '../models/posting_quota.dart';
+import 'package:restore/features/listings/models/display_pricing.dart';
+import 'package:restore/features/listings/models/posting_quota.dart';
 import 'posting_quota_mock_data.dart';
 
 /// Lượt đã gửi đăng theo nhóm trong kỳ của dữ liệu mẫu.

@@ -12,6 +12,7 @@ import 'package:restore/features/professional/models/professional.dart';
 import 'package:restore/features/professional/repositories/professional_repository.dart';
 import 'package:restore/features/professional/views/professional/professional_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
+import '../../fakes/professional/mock_professional_repository.dart';
 
 const _config = ProfessionalConfig(
   monthlyPrice: 12345,

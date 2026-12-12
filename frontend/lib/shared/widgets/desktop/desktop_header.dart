@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/constants/app_colors.dart';
 import 'package:restore/core/constants/app_dimesions.dart';
 import 'package:restore/core/constants/app_icons.dart';
@@ -99,9 +98,7 @@ class _DesktopHeaderState extends State<DesktopHeader> {
   }
 
   SearchCubit get _cubit => _searchCubit ??= SearchCubit(
-    searchRepository: AppEnvironment.useMockData
-        ? MockSearchRepository()
-        : ApiSearchRepository(),
+    searchRepository: ApiSearchRepository(),
     query: _query.text,
     showHistory: context.isSignedIn,
   )..start();

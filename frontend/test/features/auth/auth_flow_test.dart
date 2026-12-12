@@ -7,9 +7,10 @@ import 'package:restore/features/auth/utils/auth_route_guard.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_event.dart';
 import 'package:restore/features/auth/bloc/auth/auth_state.dart';
-import 'package:restore/features/auth/data/auth_mock_data.dart';
+import '../../fakes/auth/auth_mock_data.dart';
 import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/data/models/user_model.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
 
 /// Secure storage giả trong bộ nhớ (giống token_storage_test)
 Map<String, String> _fakeSecureStorage() {

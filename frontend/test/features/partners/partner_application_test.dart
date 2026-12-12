@@ -14,6 +14,7 @@ import 'package:restore/features/partners/views/partner_program/partner_program_
 import 'package:restore/features/professional/models/professional.dart';
 
 import '../feeds/feeds_test.dart' show host;
+import '../../fakes/partners/mock_partner_program_repository.dart';
 
 void main() {
   testWidgets('personal seller sees the Professional requirement', (

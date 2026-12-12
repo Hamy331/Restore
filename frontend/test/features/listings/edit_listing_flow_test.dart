@@ -10,13 +10,13 @@ import 'package:restore/core/routes/app_router.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_event.dart';
-import 'package:restore/features/auth/data/auth_mock_data.dart';
-import 'package:restore/features/auth/repositories/auth_repository.dart';
+import '../../fakes/auth/auth_mock_data.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
-import 'package:restore/features/location/repositories/location_repository.dart';
-import 'package:restore/features/listings/repositories/category_repository.dart';
-import 'package:restore/features/listings/repositories/listings_repository.dart';
-import 'package:restore/features/listings/repositories/posting_quota_repository.dart';
+import '../../fakes/auth/mock_auth_repository.dart';
+import '../../fakes/listings/mock_category_repository.dart';
+import '../../fakes/listings/mock_listings_repository.dart';
+import '../../fakes/listings/mock_posting_quota_repository.dart';
+import '../../fakes/location/mock_location_repository.dart';
 
 /// Mở app (dữ liệu mẫu) đã đăng nhập
 Future<GoRouter> _openSignedIn(WidgetTester tester) async {
