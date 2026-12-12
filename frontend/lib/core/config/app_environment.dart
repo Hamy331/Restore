@@ -21,11 +21,6 @@ class AppEnvironment {
     defaultValue: '',
   );
 
-  /// Dùng repository dữ liệu mẫu thay vì gọi backend. Mặc định tắt.
-  static const bool useMockData = bool.fromEnvironment(
-    'USE_MOCK_DATA',
-    defaultValue: false,
-  );
 
   /// Hiện nút TEST đổi gói ở trang chủ (xem DevPlanOverride)
   static const bool devPlanSwitch = bool.fromEnvironment(

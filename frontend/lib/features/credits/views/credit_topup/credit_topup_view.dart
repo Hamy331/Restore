@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import '../../bloc/credit_topup/credit_topup_cubit.dart';
@@ -61,9 +60,7 @@ class CreditTopupView extends StatelessWidget {
   Widget build(BuildContext context) {
     final repository =
         this.repository ??
-        (AppEnvironment.useMockData
-            ? MockCreditRepository()
-            : ApiCreditRepository());
+        ApiCreditRepository();
     return BlocProvider(
       create: (_) {
         final cubit = CreditTopupCubit(repository: repository);

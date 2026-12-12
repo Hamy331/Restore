@@ -276,7 +276,6 @@ Cấu hình build nằm trong `env/` (đọc qua `AppEnvironment`, không có kh
 | --- | --- |
 | `APP_ENV` | Tên môi trường: `dev`, `prod` |
 | `API_BASE_URL` | Địa chỉ API, VD `http://192.168.1.10:3000/api/v1`. Để trống: emulator Android dùng `10.0.2.2`, còn lại `localhost` |
-| `USE_MOCK_DATA` | `true` = dùng dữ liệu mẫu, không gọi backend |
 | `ENABLE_ADMIN_PREVIEW` | Mở `/admin-preview` ở bản release (bản debug luôn mở) |
 | `DEV_PLAN_SWITCH` | Hiện nút TEST đổi gói ở trang chủ |
 

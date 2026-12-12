@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import '../../bloc/notification_badge/notification_badge_cubit.dart';
@@ -17,10 +16,8 @@ class NotificationsView extends StatelessWidget {
 
   final NotificationRepository? repository;
 
-  /// Repository theo USE_MOCK_DATA (dùng chung cho chấm đỏ trên chuông)
-  static NotificationRepository createRepository() => AppEnvironment.useMockData
-      ? MockNotificationRepository()
-      : ApiNotificationRepository();
+  /// Repository gọi API (dùng chung cho chấm đỏ trên chuông)
+  static NotificationRepository createRepository() => ApiNotificationRepository();
 
   @override
   Widget build(BuildContext context) {

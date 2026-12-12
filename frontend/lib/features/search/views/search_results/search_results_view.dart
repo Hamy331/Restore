@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import 'package:restore/features/location/utils/listing_area.dart';
@@ -33,9 +32,7 @@ class SearchResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SearchRepository repository = AppEnvironment.useMockData
-        ? MockSearchRepository()
-        : ApiSearchRepository();
+    final SearchRepository repository = ApiSearchRepository();
     return MultiBlocProvider(
       key: ValueKey(query),
       providers: [

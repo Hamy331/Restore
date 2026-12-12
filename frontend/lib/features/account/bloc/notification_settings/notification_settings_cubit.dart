@@ -1,16 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/features/notifications/repositories/notification_repository.dart';
 import 'package:restore/features/notifications/models/notification_settings.dart';
-import 'package:restore/core/config/app_environment.dart';
 import 'notification_settings_state.dart';
 
 class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
   NotificationSettingsCubit({NotificationRepository? repository})
     : _repository =
           repository ??
-          (AppEnvironment.useMockData
-              ? MockNotificationRepository()
-              : ApiNotificationRepository()),
+          ApiNotificationRepository(),
       super(const NotificationSettingsState());
   final NotificationRepository _repository;
 

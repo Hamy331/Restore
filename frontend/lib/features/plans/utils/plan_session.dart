@@ -1,4 +1,3 @@
-import 'package:restore/core/config/app_environment.dart';
 import 'package:restore/core/config/dev_plan_override.dart';
 import 'package:restore/data/models/enums/subscription_plan.dart';
 
@@ -19,7 +18,6 @@ class PlanSession {
   /// Tải gói đang dùng; lỗi (chưa đăng nhập, mất mạng) thì giữ nguyên.
   /// Chạy dữ liệu mẫu thì giữ gói đang chọn bằng nút TEST.
   static Future<void> refresh([PlansRepository? repository]) async {
-    if (repository == null && AppEnvironment.useMockData) return;
     try {
       apply(await (repository ?? PlansRepository()).current());
     } catch (_) {}

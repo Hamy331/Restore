@@ -13,7 +13,7 @@ class DevPlanOverride {
 
   /// Hiện nút TEST đổi gói ở trang chủ
   static bool get enabled =>
-      AppEnvironment.devPlanSwitch || AppEnvironment.useMockData;
+      AppEnvironment.devPlanSwitch;
 
   static final ValueNotifier<SubscriptionPlan> plan = ValueNotifier(
     SubscriptionPlan.personal,

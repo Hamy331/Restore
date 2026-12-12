@@ -1,27 +1,10 @@
 import 'package:restore/core/network/api_client.dart';
-import '../data/mock_posting_quota_store.dart';
 import '../models/posting_quota.dart';
 
 /// Hạn mức đăng tin của người dùng hiện tại
 abstract class PostingQuotaRepository {
   Future<PostingQuota> getQuota();
 }
-
-/// Đọc dữ liệu mẫu (cùng cấu trúc JSON với API)
-class MockPostingQuotaRepository implements PostingQuotaRepository {
-  MockPostingQuotaRepository({
-    this.latency = const Duration(milliseconds: 300),
-  });
-
-  final Duration latency;
-
-  @override
-  Future<PostingQuota> getQuota() async {
-    await Future<void>.delayed(latency);
-    return MockPostingQuotaStore.quota();
-  }
-}
-
 /// Gọi `GET /listings/posting-quota`. Không giữ cache vì lượt thay đổi sau khi
 /// gửi đăng, bị từ chối hoặc bắt đầu kỳ cấp lượt mới.
 class ApiPostingQuotaRepository implements PostingQuotaRepository {

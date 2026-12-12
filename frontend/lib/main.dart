@@ -26,7 +26,6 @@ import 'features/notifications/services/push_messaging_service.dart';
 import 'features/notifications/views/notifications/notifications_view.dart';
 import 'features/notifications/widgets/push_notification_listener.dart';
 import 'features/account/widgets/phone_verification_prompt.dart';
-import 'core/config/app_environment.dart';
 import 'core/network/api_client.dart';
 import 'services/session_sync.dart'
     if (dart.library.js_interop) 'services/session_sync_web.dart';
@@ -159,9 +158,7 @@ class _MyAppState extends State<MyApp> {
           BlocProvider(
             lazy: false,
             create: (context) => UserAreaCubit(
-              locationRepository: AppEnvironment.useMockData
-                  ? MockLocationRepository()
-                  : ApiLocationRepository(),
+              locationRepository: ApiLocationRepository(),
             )..locate(),
           ),
           // Số thông báo chưa đọc (chuông ở trang chủ)

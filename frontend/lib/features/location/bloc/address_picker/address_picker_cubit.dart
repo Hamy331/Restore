@@ -1,7 +1,6 @@
-import 'package:restore/core/config/app_environment.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/services/device_location_service.dart';
-import '../../data/vietnam_bounds.dart';
+import '../../utils/vietnam_bounds.dart';
 import '../../models/address_info.dart';
 import '../../models/address_suggestion.dart';
 import '../../repositories/address_suggest_repository.dart';
@@ -43,9 +42,7 @@ class AddressPickerCubit extends Cubit<AddressPickerState> {
       AddressPickerCubit(
         repository:
             repository ??
-            (AppEnvironment.useMockData
-                ? MockLocationRepository()
-                : ApiLocationRepository()),
+            ApiLocationRepository(),
         locationService: DeviceLocationService(),
       );
 

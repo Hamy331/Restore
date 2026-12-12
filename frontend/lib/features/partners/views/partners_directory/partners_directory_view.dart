@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restore/core/config/app_environment.dart';
 
 import '../../bloc/followed_partners/followed_partners_cubit.dart';
 import '../../bloc/partners_directory/partners_directory_cubit.dart';
@@ -18,7 +17,7 @@ class PartnersDirectoryView extends StatelessWidget {
   });
   final PartnerDirectoryRepository? repository;
 
-  /// Dải "Đối tác bạn theo dõi"; mặc định theo [repository] (mock hay API)
+  /// Dải "Đối tác bạn theo dõi"; mặc định gọi API
   final PartnerFollowingRepository? followingRepository;
 
   static const String path = '/partners';
@@ -27,9 +26,7 @@ class PartnersDirectoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final repository =
         this.repository ??
-        (AppEnvironment.useMockData
-            ? MockPartnerDirectoryRepository()
-            : ApiPartnerDirectoryRepository());
+        ApiPartnerDirectoryRepository();
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -38,10 +35,7 @@ class PartnersDirectoryView extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => FollowedPartnersCubit(
-            followingRepository ??
-                (repository is MockPartnerDirectoryRepository
-                    ? MockPartnerFollowingRepository()
-                    : PartnerFollowingRepository()),
+            followingRepository ?? PartnerFollowingRepository(),
           )..load(),
         ),
       ],
