@@ -8,7 +8,7 @@ import { toListingDto } from '../../../listings/listing.dto.js';
 import { getMyStore } from '../../../commerce/services/store.service.js';
 import { retrieve } from '../../rag/services/rag.service.js';
 import { detailsArgs, knowledgeArgs, noArgs, searchArgs } from '../assistant.validator.js';
-import type { AiProvider, AssistantReply, Declaration, DraftProposal, ListingCard } from '../assistant.type.js';
+import type { AiProvider, AssistantReply, Declaration, ListingCard } from '../assistant.type.js';
 import { redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction } from './input-guard.service.js';
 import { getInsights } from '../../../listings/services/insights.service.js';
@@ -39,7 +39,6 @@ export function validateTool(name: string, args: unknown) {
 
 export class ToolSession {
   readonly reply: AssistantReply = { text: '', listings: [], sources: [] };
-  proposal?: DraftProposal;
   /** Lượt này có lần tìm tin phải bỏ Gemini, tìm theo từ khoá */
   keywordFallback = false;
   constructor(private readonly userId: string, private readonly provider: AiProvider, private readonly signal: AbortSignal) {}

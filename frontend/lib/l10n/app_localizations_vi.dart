@@ -3637,9 +3637,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiReadingQuota => 'Đang kiểm tra hạn mức…';
 
   @override
-  String get aiPreparingDraft => 'Đang soạn bản nháp…';
-
-  @override
   String get aiAnswering => 'Đang trả lời…';
 
   @override

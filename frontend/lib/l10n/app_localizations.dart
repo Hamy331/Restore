@@ -6163,12 +6163,6 @@ abstract class AppLocalizations {
   /// **'Checking your limits…'**
   String get aiReadingQuota;
 
-  /// No description provided for @aiPreparingDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparing a draft…'**
-  String get aiPreparingDraft;
-
   /// No description provided for @aiAnswering.
   ///
   /// In en, this message translates to:

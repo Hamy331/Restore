@@ -61,7 +61,7 @@ async function sendTurn(userId: string, id: string, requestId: string, message: 
       { role: 'user', parts: [{ text: message }] }, { role: 'model', parts: [{ text: reply.text }] },
     ]) => {
       signal.throwIfAborted();
-      const saved = await repository.finish(id, lease, requestId, message, redactValue(reply), contents, undefined, decision!.state);
+      const saved = await repository.finish(id, lease, requestId, message, redactValue(reply), contents, decision!.state);
       turnMetrics.publish({ outcome: 'completed', elapsedMs: Math.round(performance.now() - startedAt), extractionCalls, intent: decision!.state.intent, unclearCount: decision!.state.unclearCount, pending: decision!.state.pending, resultCount: reply.listings.length });
       return saved;
     };

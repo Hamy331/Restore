@@ -15,19 +15,14 @@ class FakeAssistantRepository extends AssistantRepository {
   Completer<AssistantReply>? pending;
   bool fail = false;
   @override
-  Future<({List<AssistantTurn> turns, Map<String, String> confirmed})> history(
-    String id,
-  ) async {
-    return (
-      turns: [
-        const AssistantTurn(
-          id: 'previous',
-          input: 'Tìm bàn',
-          reply: AssistantReply(text: 'Có một tin phù hợp.'),
-        ),
-      ],
-      confirmed: {'action': 'saved'},
-    );
+  Future<List<AssistantTurn>> history(String id) async {
+    return const [
+      AssistantTurn(
+        id: 'previous',
+        input: 'Tìm bàn',
+        reply: AssistantReply(text: 'Có một tin phù hợp.'),
+      ),
+    ];
   }
 
   void Function(Map<String, dynamic>)? events;
@@ -196,19 +191,15 @@ void main() {
     },
   );
 
-  test(
-    'opening history restores turns, draft confirmations and follow-up destination',
-    () async {
-      final repository = FakeAssistantRepository();
-      final cubit = AiAssistantCubit(repository: repository);
-      await cubit.openConversation('older-chat');
-      expect(cubit.state.turns.single.input, 'Tìm bàn');
-      expect(cubit.state.confirmed['action'], 'saved');
-      await cubit.submitted('Giá bao nhiêu?');
-      expect(repository.calls.single.first, 'older-chat');
-      await cubit.close();
-    },
-  );
+  test('opening history restores turns and follow-up destination', () async {
+    final repository = FakeAssistantRepository();
+    final cubit = AiAssistantCubit(repository: repository);
+    await cubit.openConversation('older-chat');
+    expect(cubit.state.turns.single.input, 'Tìm bàn');
+    await cubit.submitted('Giá bao nhiêu?');
+    expect(repository.calls.single.first, 'older-chat');
+    await cubit.close();
+  });
   test(
     'stream progress is provisional and clears on failure before retry',
     () async {
@@ -276,7 +267,7 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('assistant renders sources and hides legacy draft actions', (
+  testWidgets('assistant renders sources without draft actions', (
     tester,
   ) async {
     final repository = FakeAssistantRepository()
@@ -301,12 +292,6 @@ void main() {
         sources: [
           {'id': 'policy', 'title': 'Hạn mức', 'text': 'Nội dung thật'},
         ],
-        draft: {
-          'id': 'action',
-          'title': 'Điện thoại cũ',
-          'description': 'Mô tả điện thoại',
-          'price': '2000000',
-        },
       ),
     );
     await tester.pumpAndSettle();

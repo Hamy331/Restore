@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma.js';
 import { AppError } from '../../../../common/errors/app-error.js';
 import { withQuotaTransaction } from '../../../commerce/index.js';
-import type { AssistantReply, Content, DraftProposal } from '../assistant.type.js';
+import type { AssistantReply, Content } from '../assistant.type.js';
 import { redact, redactValue } from '../../../../common/security/redaction.js';
 import type { ConversationState } from '../services/conversation-state.js';
 
@@ -46,7 +46,7 @@ export async function begin(userId: string, id: string, requestId: string, input
 
 export const recentTurns = (id: string) => prisma.aiTurn.findMany({ where: { conversationId: id }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 10 });
 
-export async function finish(id: string, lease: string, requestId: string, input: string, response: AssistantReply, contents: Content[], draft?: DraftProposal, state?: ConversationState) {
+export async function finish(id: string, lease: string, requestId: string, input: string, response: AssistantReply, contents: Content[], state?: ConversationState) {
   input = redact(input);
   response = redactValue(response);
   contents = redactValue(contents);
@@ -54,10 +54,6 @@ export async function finish(id: string, lease: string, requestId: string, input
     const changed = await tx.aiConversation.updateMany({ where: { id, lease, busyUntil: { gt: new Date() } }, data: { lease: null, busyUntil: null, ...(state ? { state: json(redactValue(state)) } : {}) } });
     if (!changed.count) throw new AppError(409, 'AI_LEASE_EXPIRED', 'Yêu cầu đã hết thời gian xử lý. Vui lòng thử lại.');
     await tx.aiTurn.create({ data: { conversationId: id, requestId, input, response: json(response), contents: json(contents) } });
-    if (draft) {
-      const { id: actionId, ...payload } = draft;
-      await tx.aiAction.create({ data: { id: actionId, conversationId: id, payload, expiresAt: new Date(Date.now() + 600_000) } });
-    }
     return response;
   });
 }
@@ -85,21 +81,7 @@ export async function history(userId: string, id: string) {
     where: { conversationId: id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { requestId: true, input: true, response: true },
   });
-  const draftIds = turns.flatMap(turn => {
-    const draft = (turn.response as unknown as AssistantReply).draft;
-    return draft ? [draft.id] : [];
-  });
-  const actions = draftIds.length ? await prisma.aiAction.findMany({
-    where: { conversationId: id, id: { in: draftIds } },
-    select: { id: true, result: true, expiresAt: true },
-  }) : [];
-  return redactValue(turns.map(row => {
-    const reply = row.response as unknown as AssistantReply;
-    const action = actions.find(item => item.id === reply.draft?.id);
-    const active = action && (action.result || action.expiresAt > new Date());
-    return { requestId: row.requestId, input: row.input,
-      response: active ? reply : { ...reply, draft: undefined }, confirmed: action?.result };
-  }));
+  return redactValue(turns.map(row => ({ requestId: row.requestId, input: row.input, response: row.response as unknown as AssistantReply })));
 }
 
 export async function remove(userId: string, id: string) {

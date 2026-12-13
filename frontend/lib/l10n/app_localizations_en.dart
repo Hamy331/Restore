@@ -3730,9 +3730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiReadingQuota => 'Checking your limits…';
 
   @override
-  String get aiPreparingDraft => 'Preparing a draft…';
-
-  @override
   String get aiAnswering => 'Writing the answer…';
 
   @override

@@ -189,7 +189,6 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                                   'searching_knowledge' =>
                                     l10n.aiSearchingKnowledge,
                                   'reading_quota' => l10n.aiReadingQuota,
-                                  'preparing_draft' => l10n.aiPreparingDraft,
                                   _ => null,
                                 },
                               ),
