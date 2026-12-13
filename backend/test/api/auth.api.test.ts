@@ -2,7 +2,8 @@ import './support/firebase-tokens.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
-import { lastOtp } from './support/email-outbox.js';
+import bcrypt from 'bcrypt';
+import { failNextEmail, lastOtp } from './support/email-outbox.js';
 import { PASSWORD } from './support/database.js';
 import { googleIdToken } from './support/firebase-tokens.js';
 
@@ -37,6 +38,49 @@ test('auth: forgot and reset password', async () => {
   const verified = expect('verify reset otp', await api.post('/auth/verify-otp', { body: { email: target, otp: lastOtp(target) } }));
   expect('reset password', await api.post('/auth/reset-password', { body: { resetToken: verified.body.data?.resetToken, newPassword: 'NewPassword@123' } }));
   expect('login with new password', await api.post('/auth/login', { body: { email: target, password: 'NewPassword@123' } }));
+});
+
+test('auth: reset session is single-use and outlives the OTP', async () => {
+  const { api } = ctx;
+  const { prisma } = await import('../../src/lib/prisma.js');
+  const target = 'reset-user@restore.test';
+  await prisma.user.create({
+    data: { id: 'user-reset', email: target, username: 'reset_user', fullName: 'Reset User', status: 'ACTIVE',
+      password: await bcrypt.hash(PASSWORD, 4) },
+  });
+  /** Bỏ qua 60 giây chờ gửi lại mã */
+  const skipCooldown = () => prisma.user.update({ where: { email: target }, data: { otpLastSentAt: new Date(Date.now() - 61_000) } });
+  const forgot = () => api.post('/auth/forgot-password', { body: { email: target } });
+  const verify = (otp: string) => api.post('/auth/verify-otp', { body: { email: target, otp } });
+  const reset = (resetToken: string, newPassword: string) => api.post('/auth/reset-password', { body: { resetToken, newPassword } });
+
+  // Bấm gửi lại ngay vẫn trả như email không tồn tại, không lộ tài khoản
+  expect('forgot password for reset session', await forgot());
+  const firstOtp = lastOtp(target);
+  expect('forgot password again before cooldown looks the same', await forgot());
+  assert.equal(lastOtp(target), firstOtp, 'không gửi mã mới khi chưa hết 60 giây');
+
+  // Gửi email lỗi thì báo 503 và mã cũ vẫn dùng được
+  await skipCooldown();
+  failNextEmail();
+  expect('forgot password when email delivery fails', await forgot());
+
+  // Nhập OTP khi mã chỉ còn 1 giây: phiên đặt lại sống theo reset token, không theo OTP
+  await prisma.user.update({ where: { email: target }, data: { otpExpires: new Date(Date.now() + 1_000) } });
+  const first = expect('verify old otp after failed resend', await verify(firstOtp));
+  expect('verify same otp twice', await verify(firstOtp));
+  await new Promise((resolve) => setTimeout(resolve, 1_500));
+  expect('reset after the otp lifetime has passed', await reset(first.body.data.resetToken, 'Another@123'));
+  expect('reset token cannot be used twice', await reset(first.body.data.resetToken, 'Third@1234'));
+  expect('login after reset session', await api.post('/auth/login', { body: { email: target, password: 'Another@123' } }));
+
+  // Gửi mã mới thì reset token cũ hết hiệu lực
+  await skipCooldown();
+  await forgot();
+  const second = await verify(lastOtp(target));
+  await skipCooldown();
+  await forgot();
+  expect('reset with token from an older code', await reset(second.body.data.resetToken, 'Fourth@1234'));
 });
 
 test('auth: change password while signed in', async () => {

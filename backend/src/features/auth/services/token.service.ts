@@ -11,7 +11,7 @@ const AUDIENCE = 'restore-mobile';
 const ACCESS_TTL_SECONDS = 15 * 60;
 /** Phiên đăng nhập 60 ngày, gia hạn mỗi lần refresh (refresh token xoay vòng) */
 const REFRESH_TTL_SECONDS = 60 * 24 * 60 * 60;
-const RESET_TTL_SECONDS = 10 * 60;
+export const RESET_TTL_SECONDS = 10 * 60;
 
 type AuthUser = { id: string; email: string; role: Role; authVersion: number };
 type TypedPayload = JwtPayload & {
@@ -148,12 +148,14 @@ export const verifyAccessToken = (token: string) => {
   };
 };
 
-export const issuePasswordResetToken = (user: Pick<AuthUser, 'id' | 'email'>) =>
+/** [resetId]: mã của lượt xác minh OTP đã cấp token này (xem verifyPasswordResetOtp) */
+export const issuePasswordResetToken = (user: Pick<AuthUser, 'id' | 'email'>, resetId: string) =>
   jwt.sign(
     { email: user.email, type: 'password-reset' },
     getSecuritySecret('JWT_RESET_SECRET'),
     {
       subject: user.id,
+      jwtid: resetId,
       issuer: ISSUER,
       audience: AUDIENCE,
       expiresIn: RESET_TTL_SECONDS,
@@ -166,5 +168,5 @@ export const verifyPasswordResetToken = (token: string) => {
     getSecuritySecret('JWT_RESET_SECRET'),
     'password-reset',
   );
-  return { userId: payload.sub!, email: payload.email ?? '' };
+  return { userId: payload.sub!, email: payload.email ?? '', resetId: payload.jti ?? '' };
 };

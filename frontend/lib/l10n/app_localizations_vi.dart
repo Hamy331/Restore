@@ -3640,9 +3640,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiPreparingDraft => 'Đang soạn bản nháp…';
 
   @override
-  String get aiProcessing => 'Đang xử lý…';
-
-  @override
   String get aiAnswering => 'Đang trả lời…';
 
   @override
@@ -6658,6 +6655,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get authErrNetwork =>
       'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.';
+
+  @override
+  String get authErrOtpWait =>
+      'Vui lòng chờ một phút trước khi yêu cầu mã mới.';
+
+  @override
+  String get authErrEmailDelivery =>
+      'Không gửi được email lúc này. Vui lòng thử lại sau.';
 
   @override
   String get phoneVerifyErrRegionBlocked =>

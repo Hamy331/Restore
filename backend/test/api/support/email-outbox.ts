@@ -4,9 +4,21 @@
  */
 export const outbox: { to: string[]; subject: string; html: string }[] = [];
 
+let failNext = false;
+
+/** Email kế tiếp gửi qua Resend bị lỗi 500 (thử trường hợp gửi email thất bại) */
+export function failNextEmail() {
+  failNext = true;
+}
+
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (url.includes('api.resend.com') && failNext) {
+    failNext = false;
+    return new Response(JSON.stringify({ name: 'application_error', message: 'test failure', statusCode: 500 }),
+      { status: 500, headers: { 'content-type': 'application/json' } });
+  }
   if (url.includes('api.resend.com')) {
     outbox.push(JSON.parse(String(init?.body ?? '{}')));
     return new Response(JSON.stringify({ id: 'email-test' }), { status: 200, headers: { 'content-type': 'application/json' } });

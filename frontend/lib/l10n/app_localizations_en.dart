@@ -3733,9 +3733,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiPreparingDraft => 'Preparing a draft…';
 
   @override
-  String get aiProcessing => 'Working on your request…';
-
-  @override
   String get aiAnswering => 'Writing the answer…';
 
   @override
@@ -6844,6 +6841,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrNetwork =>
       'Cannot reach the server. Check your connection and try again.';
+
+  @override
+  String get authErrOtpWait =>
+      'Please wait a minute before requesting a new code.';
+
+  @override
+  String get authErrEmailDelivery =>
+      'We couldn\'t send the email right now. Please try again later.';
 
   @override
   String get phoneVerifyErrRegionBlocked =>

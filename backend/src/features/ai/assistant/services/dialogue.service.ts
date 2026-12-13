@@ -2,6 +2,7 @@ import type { AiProvider, AssistantReply } from '../assistant.type.js';
 import { inputReply, CLARIFY, normalize, requiredTools } from './input-guard.service.js';
 import { applyExtraction, emptyState, extractionSchema, type ConversationState, type Extraction } from './conversation-state.js';
 import { searchArgs } from '../assistant.validator.js';
+import { coreTerms } from './listing-source.service.js';
 
 export type CategoryOption = { id: string; name: string; attributes?: { key: string; label?: { vi: string } }[]; subcategories?: { id: string; name: string }[] };
 export type Decision = { state: ConversationState; reply?: AssistantReply; search?: ReturnType<typeof searchArgs.parse>; details?: string[]; cheaper?: string };
@@ -77,6 +78,38 @@ export function decide(previous: ConversationState, change: Extraction): Decisio
   const args = searchArgs.parse({ q: terms.join(' ').slice(0, 100), ...(context ? { context } : {}),
     ...(area ? { area } : {}), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
   return { state, search: args };
+}
+
+const AMOUNT = /^(\d+(?:[.,]\d+)?)(trieu|tr|nghin|ngan|k)?$/;
+const UNIT = /^(?:trieu|tr|nghin|ngan|k|dong|vnd)$/;
+
+/**
+ * Gemini 429 khi phân tích câu hỏi: tự tách tên sản phẩm và ngân sách ("dưới / tối đa / khoảng X", "trên / từ X")
+ * để vẫn tìm được tin. Chỉ áp dụng cho câu hỏi mua sắm; câu khác trả undefined để báo lỗi như cũ.
+ * VD "Tìm iPhone 13 dưới 10 triệu" → tìm "iPhone 13", giá tối đa 10.000.000.
+ */
+export function fallbackDecision(previous: ConversationState, message: string): Decision | undefined {
+  const tools = requiredTools(message, []);
+  if (!tools.includes('listings') && !(previous.intent === 'shopping' && !tools.length)) return undefined;
+  const words = message.split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+  const folded = words.map((word) => normalize(word));
+  const slots: Extraction['slots'] = {}, keep: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const two = folded[i] === 'toi' && folded[i + 1] === 'da';
+    const bound = two || /^(?:duoi|khoang|tam)$/.test(folded[i]) ? 'maxPrice' : /^(?:tren|tu)$/.test(folded[i]) ? 'minPrice' : undefined;
+    const at = i + (two ? 2 : 1), amount = folded[at]?.match(AMOUNT);
+    if (bound && amount) {
+      const unit = amount[2] ?? (UNIT.test(folded[at + 1] ?? '') ? folded[at + 1] : '');
+      const value = Math.round(Number(amount[1].replace(',', '.')) * (/^(?:trieu|tr)$/.test(unit) ? 1e6 : /^(?:nghin|ngan|k)$/.test(unit) ? 1e3 : 1));
+      if (value > 0 && value < 1e12) slots[bound] = String(value);
+      i = at + (amount[2] || !unit ? 0 : 1);
+      continue;
+    }
+    if (coreTerms(words[i]).length) keep.push(words[i]);
+  }
+  const query = keep.join(' ').slice(0, 100).trim();
+  if (query) slots.query = query;
+  return decide(previous, { intent: 'shopping', slots, newSearch: true, searchNow: true });
 }
 
 export async function extractDecision(previous: ConversationState, message: string, provider: AiProvider, categories: CategoryOption[], signal: AbortSignal): Promise<Decision> {

@@ -293,7 +293,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Soạn tin điện thoại');
     await tester.tap(find.byTooltip('Gửi'));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-typing')), findsOneWidget);
+    expect(find.text('Đang xử lý…'), findsNothing);
     repository.pending!.complete(
       const AssistantReply(
         text: 'Đây là bản nháp, chưa lưu.',

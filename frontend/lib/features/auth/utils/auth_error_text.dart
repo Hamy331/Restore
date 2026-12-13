@@ -30,6 +30,9 @@ String authErrorText(AppLocalizations l10n, {String? code, String? message}) {
     'INVALID_RESET_SESSION' || 'TOKEN_REQUIRED' => l10n.authErrResetSession,
     'ALREADY_VERIFIED' => l10n.authErrAlreadyVerified,
     'RATE_LIMITED' => l10n.authErrRateLimited,
+    'OTP_RATE_LIMITED' => l10n.authErrOtpWait,
+    'EMAIL_DELIVERY_FAILED' ||
+    'EMAIL_PROVIDER_RESTRICTED' => l10n.authErrEmailDelivery,
     'NETWORK_ERROR' => l10n.authErrNetwork,
     _ => null,
   };

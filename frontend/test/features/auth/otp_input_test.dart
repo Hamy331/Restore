@@ -106,4 +106,24 @@ void main() {
     expect(authErrorOf(vi, error), vi.authErrOtpExpired);
     expect(authErrorOf(vi, unknown), 'Lỗi lạ từ máy chủ.');
   });
+
+  testWidgets('OTP wait and email delivery errors have their own text', (
+    tester,
+  ) async {
+    const wait = AuthException(
+      'Vui lòng chờ 42 giây.',
+      code: 'OTP_RATE_LIMITED',
+    );
+    const failed = AuthException('x', code: 'EMAIL_DELIVERY_FAILED');
+    const sandbox = AuthException('x', code: 'EMAIL_PROVIDER_RESTRICTED');
+
+    final en = await _l10n(tester, 'en');
+    expect(authErrorOf(en, wait), en.authErrOtpWait);
+    expect(authErrorOf(en, failed), en.authErrEmailDelivery);
+    expect(authErrorOf(en, sandbox), en.authErrEmailDelivery);
+
+    final vi = await _l10n(tester, 'vi');
+    expect(authErrorOf(vi, wait), vi.authErrOtpWait);
+    expect(authErrorOf(vi, failed), vi.authErrEmailDelivery);
+  });
 }

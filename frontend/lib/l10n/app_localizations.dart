@@ -6169,12 +6169,6 @@ abstract class AppLocalizations {
   /// **'Preparing a draft…'**
   String get aiPreparingDraft;
 
-  /// No description provided for @aiProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'Working on your request…'**
-  String get aiProcessing;
-
   /// No description provided for @aiAnswering.
   ///
   /// In en, this message translates to:
@@ -11369,6 +11363,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot reach the server. Check your connection and try again.'**
   String get authErrNetwork;
+
+  /// No description provided for @authErrOtpWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before requesting a new code.'**
+  String get authErrOtpWait;
+
+  /// No description provided for @authErrEmailDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the email right now. Please try again later.'**
+  String get authErrEmailDelivery;
 
   /// No description provided for @phoneVerifyErrRegionBlocked.
   ///
