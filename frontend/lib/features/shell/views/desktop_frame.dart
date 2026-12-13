@@ -288,9 +288,12 @@ bool _hasOwnFooter(String path) =>
     path == '/messages' ||
     path.startsWith('/messages/');
 
-/// Trang cần cao đúng một màn hình: ô nhập của trợ lý AI, bản đồ Gần bạn
+/// Trang cần cao đúng một màn hình: ô nhập của trợ lý AI, bản đồ Gần bạn,
+/// Đối Tác RoundStore (thanh mục ghim trên danh sách cuộn riêng của trang)
 bool _fitsScreen(String path) =>
-    path == '/ai-assistant' || path.startsWith('/nearby');
+    path == '/ai-assistant' ||
+    path.startsWith('/nearby') ||
+    path == '/partners';
 
 /// Trang chưa có bố cục desktop riêng: khối trắng bo góc ở giữa, cùng bề
 /// rộng 1200px và lề 24 như đầu trang / chân trang để các mép thẳng hàng;

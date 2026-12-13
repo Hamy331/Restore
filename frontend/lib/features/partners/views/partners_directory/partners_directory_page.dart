@@ -15,6 +15,7 @@ import 'package:restore/shared/widgets/filter/app_listing_sort_sheet.dart';
 import 'package:restore/shared/widgets/filter/listing_filter_labels.dart';
 import 'package:restore/shared/widgets/app_circle_icon_button.dart';
 import 'package:restore/shared/widgets/app_page_header.dart';
+import 'package:restore/shared/widgets/desktop/desktop_page_scroll.dart';
 import 'package:restore/shared/widgets/listing/app_listing_card.dart';
 import 'package:restore/shared/widgets/listing/app_listing_grid_skeleton.dart';
 import 'package:restore/shared/widgets/listing/app_listing_sliver_grid.dart';
@@ -253,7 +254,9 @@ class _PartnersDirectoryPageState extends State<PartnersDirectoryPage> {
     }
 
     // Desktop: khối trắng bo góc rộng tối đa 1200px ở giữa như các trang
-    // khác, tiêu đề (không có nút ←) cố định, nội dung cuộn bên dưới
+    // khác, tiêu đề (không có nút ←) cố định, nội dung cuộn bên dưới.
+    // Khung desktop cuộn cả trang (chiều cao không giới hạn) nên khối được
+    // giữ cao đúng một màn hình để thanh mục ghim và cuộn tới khu vẫn chạy.
     return Material(
       color: AppColors.fill,
       child: Center(
@@ -261,19 +264,22 @@ class _PartnersDirectoryPageState extends State<PartnersDirectoryPage> {
           constraints: const BoxConstraints(maxWidth: _desktopMaxWidth),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Column(
-                  children: [
-                    title,
-                    Expanded(child: scroll),
-                  ],
+            child: DesktopGrowingPage(
+              chrome: 40,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    children: [
+                      title,
+                      Expanded(child: scroll),
+                    ],
+                  ),
                 ),
               ),
             ),
