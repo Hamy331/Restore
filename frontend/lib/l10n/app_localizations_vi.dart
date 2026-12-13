@@ -6657,6 +6657,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.';
 
   @override
+  String get authErrOtpWait =>
+      'Vui lòng chờ một phút trước khi yêu cầu mã mới.';
+
+  @override
+  String get authErrEmailDelivery =>
+      'Không gửi được email lúc này. Vui lòng thử lại sau.';
+
+  @override
   String get phoneVerifyErrRegionBlocked =>
       'Chưa gửi được mã SMS tới quốc gia này. Vui lòng thử lại sau.';
 

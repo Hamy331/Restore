@@ -1,5 +1,5 @@
 import { disconnectUser } from '../../chat/services/chat.events.js';
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { OtpPurpose, Prisma, User } from '@prisma/client';
 import { getSecuritySecret } from '../../../config/env.js';
@@ -49,9 +49,12 @@ const otpMatches = (expectedHash: string, candidateHash: string) => {
   return expected.length === candidate.length && timingSafeEqual(expected, candidate);
 };
 
+/** Còn bao nhiêu ms mới được gửi mã tiếp (<= 0 là gửi được) */
+const otpRetryAfter = (lastSentAt: Date | null) =>
+  lastSentAt ? OTP_RESEND_COOLDOWN_MS - (Date.now() - lastSentAt.getTime()) : 0;
+
 const assertCanSendOtp = (lastSentAt: Date | null) => {
-  if (!lastSentAt) return;
-  const retryAfter = OTP_RESEND_COOLDOWN_MS - (Date.now() - lastSentAt.getTime());
+  const retryAfter = otpRetryAfter(lastSentAt);
   if (retryAfter > 0) {
     throw new AppError(
       429,
@@ -78,17 +81,21 @@ const validateOtpForUser = async (user: User, otp: string, purpose: OtpPurpose) 
   }
 };
 
+/** Gửi email trước rồi mới lưu mã: gửi lỗi thì mã cũ người dùng đã nhận vẫn dùng được */
 const setAndSendOtp = async (user: User, purpose: OtpPurpose) => {
   assertCanSendOtp(user.otpLastSentAt);
   const otp = makeOtp();
+  await sendOtpEmail(user.email, otp, purpose === 'REGISTER' ? 'register' : 'forgot-password');
   await repository.setOtp(user.id, {
     otpCode: hashOtp(user.id, purpose, otp),
     otpExpires: new Date(Date.now() + OTP_TTL_MS),
     otpPurpose: purpose,
   });
-  await sendOtpEmail(user.email, otp, purpose === 'REGISTER' ? 'register' : 'forgot-password');
   await repository.markOtpSent(user.id);
 };
+
+/** Dấu lưu ở otpCode khi đã nhập đúng OTP đặt lại mật khẩu: OTP 6 số không bao giờ trùng */
+const resetMarker = (resetId: string) => `reset:${resetId}`;
 
 export const loginUser = async (email: string, password: string) => {
   const user = await repository.findUserByEmail(email);
@@ -121,29 +128,27 @@ export const registerUser = async (data: RegistrationData) => {
   const password = await bcrypt.hash(data.password, 12);
   const otp = makeOtp();
   const otpExpires = new Date(Date.now() + OTP_TTL_MS);
-  const user = emailUser
-    ? await repository.updateUnverifiedUser(emailUser.id, {
-        username: data.username,
-        fullName: data.fullName,
-        password,
-        otpCode: hashOtp(emailUser.id, 'REGISTER', otp),
-        otpExpires,
-      })
-    : await repository.createUnverifiedUser({
-        ...data,
-        password,
-        otpCode: '',
-        otpExpires,
-      });
-
-  if (!emailUser) {
+  let user: User;
+  if (emailUser) {
+    // Đăng ký lại email đang chờ xác minh: gửi email trước, gửi lỗi thì mã cũ vẫn dùng được
+    await sendOtpEmail(emailUser.email, otp, 'register');
+    user = await repository.updateUnverifiedUser(emailUser.id, {
+      username: data.username,
+      fullName: data.fullName,
+      password,
+      otpCode: hashOtp(emailUser.id, 'REGISTER', otp),
+      otpExpires,
+    });
+  } else {
+    // Mã OTP băm theo id nên phải tạo tài khoản trước; gửi lỗi thì đăng ký lại sẽ đi nhánh trên
+    user = await repository.createUnverifiedUser({ ...data, password, otpCode: '', otpExpires });
+    await sendOtpEmail(user.email, otp, 'register');
     await repository.setOtp(user.id, {
       otpCode: hashOtp(user.id, 'REGISTER', otp),
       otpExpires,
       otpPurpose: 'REGISTER',
     });
   }
-  await sendOtpEmail(user.email, otp, 'register');
   await repository.markOtpSent(user.id);
   return { email: user.email, expiresIn: OTP_TTL_MS / 1000 };
 };
@@ -169,9 +174,15 @@ export const verifyRegistrationOtp = async (email: string, otp: string) => {
   return { user: publicUser(updatedUser), ...(await tokens.issueAuthTokens(updatedUser)) };
 };
 
+/**
+ * Luôn trả cùng một câu, kể cả khi chưa hết 60 giây chờ gửi lại, để không lộ email nào có tài khoản.
+ * Gửi email lỗi vẫn báo 503 để người dùng biết mà thử lại.
+ */
 export const forgotPassword = async (email: string) => {
   const user = await repository.findUserByEmail(email);
-  if (user?.status === 'ACTIVE') await setAndSendOtp(user, 'PASSWORD_RESET');
+  if (user?.status === 'ACTIVE' && otpRetryAfter(user.otpLastSentAt) <= 0) {
+    await setAndSendOtp(user, 'PASSWORD_RESET');
+  }
   return {
     message: 'Nếu email tồn tại và đang hoạt động, mã OTP đã được gửi.',
     expiresIn: OTP_TTL_MS / 1000,
@@ -184,7 +195,15 @@ export const verifyPasswordResetOtp = async (email: string, otp: string) => {
     throw new AppError(400, 'INVALID_OTP', 'Mã OTP không hợp lệ.');
   }
   await validateOtpForUser(user, otp, 'PASSWORD_RESET');
-  return { resetToken: tokens.issuePasswordResetToken(user) };
+  // Nhập đúng thì OTP hết dùng được: thay bằng dấu của phiên đặt lại, sống bằng reset token
+  // (10 phút) chứ không theo thời gian còn lại của OTP. Gửi mã mới sẽ ghi đè dấu này nên token cũ mất hiệu lực.
+  const resetId = randomUUID();
+  const started = await repository.startPasswordReset(user.id, user.otpCode!, {
+    otpCode: hashOtp(user.id, 'PASSWORD_RESET', resetMarker(resetId)),
+    otpExpires: new Date(Date.now() + tokens.RESET_TTL_SECONDS * 1000),
+  });
+  if (!started) throw new AppError(400, 'INVALID_OTP', 'Mã OTP không hợp lệ.');
+  return { resetToken: tokens.issuePasswordResetToken(user, resetId) };
 };
 
 export const resetPassword = async (resetToken: string, newPassword: string) => {
@@ -194,8 +213,11 @@ export const resetPassword = async (resetToken: string, newPassword: string) => 
     !user ||
     user.id !== payload.userId ||
     user.otpPurpose !== 'PASSWORD_RESET' ||
+    !user.otpCode ||
     !user.otpExpires ||
-    user.otpExpires <= new Date()
+    user.otpExpires <= new Date() ||
+    !payload.resetId ||
+    !otpMatches(user.otpCode, hashOtp(user.id, 'PASSWORD_RESET', resetMarker(payload.resetId)))
   ) {
     throw new AppError(401, 'INVALID_RESET_SESSION', 'Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
   }

@@ -6843,6 +6843,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot reach the server. Check your connection and try again.';
 
   @override
+  String get authErrOtpWait =>
+      'Please wait a minute before requesting a new code.';
+
+  @override
+  String get authErrEmailDelivery =>
+      'We couldn\'t send the email right now. Please try again later.';
+
+  @override
   String get phoneVerifyErrRegionBlocked =>
       'SMS codes cannot be sent to this country yet. Please try again later.';
 

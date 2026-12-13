@@ -131,6 +131,23 @@ export const setOtp = (
 export const markOtpSent = (id: string) =>
   prisma.user.update({ where: { id }, data: { otpLastSentAt: new Date() } });
 
+/**
+ * Nhập đúng OTP đặt lại mật khẩu: thay mã OTP [currentCode] bằng dấu của phiên đặt lại [otpCode]
+ * (sống tới [otpExpires]). Chỉ đổi khi mã vẫn là [currentCode], nên hai lần xác minh cùng một mã
+ * chỉ một lần thành công. Trả false nếu mã đã bị dùng hoặc đã được thay bằng mã mới.
+ */
+export const startPasswordReset = async (
+  id: string,
+  currentCode: string,
+  data: { otpCode: string; otpExpires: Date },
+) => {
+  const { count } = await prisma.user.updateMany({
+    where: { id, otpCode: currentCode, otpPurpose: 'PASSWORD_RESET' },
+    data: { ...data, otpAttempts: 0 },
+  });
+  return count === 1;
+};
+
 export const incrementOtpAttempts = (id: string) =>
   prisma.user.update({ where: { id }, data: { otpAttempts: { increment: 1 } } });
 
