@@ -5,7 +5,8 @@ import { configuredProvider } from './gemini.provider.js';
 import { boundedHistory, runAssistant } from './orchestrator.js';
 import { declarations, ToolSession } from './tools.service.js';
 import { redact, redactValue } from '../../../../common/security/redaction.js';
-import { localDecision, extractDecision } from './dialogue.service.js';
+import { localDecision, extractDecision, fallbackDecision } from './dialogue.service.js';
+import { isProviderRateLimit, KEYWORD_SEARCH_NOTICE } from './rate-limit-fallback.js';
 import { readState } from './conversation-state.js';
 import { activeCategories } from '../repositories/dialogue.repository.js';
 import { executeShopping } from './shopping-dialogue.service.js';
@@ -41,11 +42,20 @@ async function sendTurn(userId: string, id: string, requestId: string, message: 
     signal.throwIfAborted();
     const previous = readState(started.state);
     let decision = localDecision(previous, message);
+    let keywordFallback = false;
     if (!decision) {
       provider ??= configuredProvider();
       options.emit?.({ type: 'status', stage: 'thinking' });
       extractionCalls = provider.extractNeeds ? 1 : 0;
-      decision = await extractDecision(previous, message, provider, provider.extractNeeds ? await activeCategories() : [], signal);
+      try {
+        decision = await extractDecision(previous, message, provider, provider.extractNeeds ? await activeCategories() : [], signal);
+      } catch (error) {
+        // Gemini 429 khi phân tích câu hỏi mua sắm: tự tách tên sản phẩm / ngân sách rồi vẫn tìm tin
+        const fallback = isProviderRateLimit(error) ? fallbackDecision(previous, message) : undefined;
+        if (!fallback) throw error;
+        decision = fallback;
+        keywordFallback = true;
+      }
     }
     const commit = async (reply: AssistantReply, contents: Content[] = [
       { role: 'user', parts: [{ text: message }] }, { role: 'model', parts: [{ text: reply.text }] },
@@ -60,6 +70,7 @@ async function sendTurn(userId: string, id: string, requestId: string, message: 
     const session = new ToolSession(userId, provider, signal);
     if (decision.cheaper || decision.search || decision.details) {
       await executeShopping(decision, session, options.emit, signal);
+      if (keywordFallback || session.keywordFallback) session.reply.text = `${KEYWORD_SEARCH_NOTICE}\n${session.reply.text}`.slice(0, 8000);
       return await commit(session.reply);
     }
     const history = redactValue(boundedHistory((await repository.recentTurns(id)).reverse().map((turn) => turn.contents as unknown as Content[])));

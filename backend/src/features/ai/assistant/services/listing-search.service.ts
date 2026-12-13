@@ -17,16 +17,9 @@ export type FoundListing = ReturnType<typeof toListingDto> & { match: 'exact' | 
  * (match = related, xếp sau tin khớp tên). Nhờ vậy "iPhone" không ra sách, "laptop cho sinh viên" không ra sách cho sinh viên.
  */
 export async function searchListings(input: ListingSearchInput, provider: AiProvider, signal: AbortSignal, store?: VectorStore): Promise<FoundListing[]> {
-  const terms = coreTerms(input.q);
-  const sameType = !!(input.categoryId && input.subcategoryId);
-  // Tên danh mục con (VD "Laptop") tính như một phần tên tin: MacBook trong danh mục Laptop khớp "laptop"
-  const typeName = sameType ? subcategoryName((await categoryMetadata([input.categoryId])).get(input.categoryId!), input.subcategoryId!) : '';
-  const grade = (row: ListingRecord) => termMatch({ ...row, title: `${row.title} ${typeName}` }, terms);
   // Browse remains available without a vector service; never embed an empty query.
-  if (!input.q.trim()) {
-    const rows = await repository.browse(input);
-    return rank(rows.filter((row) => matchesListingBrand(row, input.brand)), grade, sameType);
-  }
+  if (!input.q.trim()) return keywordListings(input);
+  const { grade, sameType } = await grader(input);
   store ??= listingVectorStore();
   // Nhu cầu thêm chỉ giúp xếp hạng theo nghĩa; nhánh theo chữ chỉ dùng tên sản phẩm
   const vector = await provider.embed([input.q, input.context].filter(Boolean).join(' — '), signal);
@@ -47,6 +40,24 @@ export async function searchListings(input: ListingSearchInput, provider: AiProv
     if (found.filter((row) => grade(row) === 2).length >= SEARCH_LIMITS.results || hits.length < SEARCH_LIMITS.pageSize) break;
   }
   return rank(found, grade, sameType);
+}
+
+/**
+ * Tìm không cần Gemini: lấy tin mới nhất đúng bộ lọc (giá, danh mục, tỉnh) bằng SQL rồi chỉ giữ tin có tên sản phẩm
+ * trong tiêu đề / thuộc tính. Dùng khi câu tìm rỗng, hoặc khi Gemini 429 lúc tạo vector cho câu tìm.
+ */
+export async function keywordListings(input: ListingSearchInput): Promise<FoundListing[]> {
+  const { grade, sameType } = await grader(input);
+  const rows = await repository.browse(input);
+  return rank(rows.filter((row) => matchesListingBrand(row, input.brand)), grade, sameType);
+}
+
+async function grader(input: ListingSearchInput) {
+  const terms = coreTerms(input.q);
+  const sameType = !!(input.categoryId && input.subcategoryId);
+  // Tên danh mục con (VD "Laptop") tính như một phần tên tin: MacBook trong danh mục Laptop khớp "laptop"
+  const typeName = sameType ? subcategoryName((await categoryMetadata([input.categoryId])).get(input.categoryId!), input.subcategoryId!) : '';
+  return { sameType, grade: (row: ListingRecord) => termMatch({ ...row, title: `${row.title} ${typeName}` }, terms) };
 }
 
 function rank(rows: ListingRecord[], grade: (row: ListingRecord) => number, sameType: boolean): FoundListing[] {

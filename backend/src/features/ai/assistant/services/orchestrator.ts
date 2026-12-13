@@ -4,6 +4,7 @@ import { redact, redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction, inputReply, requiredTools } from './input-guard.service.js';
 import { guardedAnswer, type Evidence } from './output-guard.service.js';
 import { validateTool } from './tools.service.js';
+import { foundListingCount, foundListingsReply, isProviderRateLimit } from './rate-limit-fallback.js';
 
 export function boundedHistory(turns: Content[][]): Content[] {
   const selected: Content[][] = [];
@@ -28,6 +29,19 @@ export async function runAssistant(provider: AiProvider, history: Content[], mes
   const evidence: Evidence[] = [];
   const required = scope ?? requiredTools(message, history);
   const permitted = new Set(required.flatMap(name => name === 'listings' ? ['search_listings', 'listing_details'] : [name]));
+  try {
+    return await toolLoop(provider, history, message, turn, evidence, permitted, declarations, execute, signal, emit, scope);
+  } catch (error) {
+    // Gemini 429 sau khi đã tìm được tin: vẫn trả các tin đó (thẻ tin nằm trong reply) kèm câu báo, không báo lỗi
+    const count = foundListingCount(evidence);
+    if (!isProviderRateLimit(error) || !count) throw error;
+    const text = foundListingsReply(count);
+    return { text, contents: redactValue([turn[0], { role: 'model' as const, parts: [{ text }] }]) };
+  }
+}
+
+async function toolLoop(provider: AiProvider, history: Content[], message: string, turn: Content[], evidence: Evidence[], permitted: Set<string>,
+  declarations: Declaration[], execute: (name: string, args: unknown) => Promise<unknown>, signal: AbortSignal, emit?: (event: AssistantEvent) => void, scope?: string[]) {
   let callCount = 0;
   for (let round = 0; round < 4; round++) {
     signal.throwIfAborted();

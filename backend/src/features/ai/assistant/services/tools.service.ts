@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { AppError } from '../../../../common/errors/app-error.js';
 import { parse } from '../../../../common/validation/schemas.js';
-import { searchListings } from './listing-search.service.js';
+import { keywordListings, searchListings, type FoundListing } from './listing-search.service.js';
+import { isProviderRateLimit } from './rate-limit-fallback.js';
 import { findVisible } from '../../../listings/repositories/listing.repository.js';
 import { toListingDto } from '../../../listings/listing.dto.js';
 import { getMyStore } from '../../../commerce/services/store.service.js';
@@ -39,6 +40,8 @@ export function validateTool(name: string, args: unknown) {
 export class ToolSession {
   readonly reply: AssistantReply = { text: '', listings: [], sources: [] };
   proposal?: DraftProposal;
+  /** Lượt này có lần tìm tin phải bỏ Gemini, tìm theo từ khoá */
+  keywordFallback = false;
   constructor(private readonly userId: string, private readonly provider: AiProvider, private readonly signal: AbortSignal) {}
 
   async execute(name: string, args: unknown): Promise<unknown> {
@@ -46,10 +49,19 @@ export class ToolSession {
     switch (name) {
       case 'search_listings': {
         const input = parse(searchArgs, args);
-        const items = (await searchListings(input, this.provider, this.signal)).filter(item => !containsInstruction(item.title));
+        let found: FoundListing[], mode = 'hybrid';
+        try {
+          found = await searchListings(input, this.provider, this.signal);
+        } catch (error) {
+          // Gemini 429 khi tạo vector cho câu tìm: vẫn trả tin bằng cách tìm theo từ khoá
+          if (!isProviderRateLimit(error)) throw error;
+          found = await keywordListings(input);
+          this.keywordFallback = true; mode = 'keyword';
+        }
+        const items = found.filter(item => !containsInstruction(item.title));
         const metadata = await categoryMetadata(items.map(item => item.categoryId));
         this.reply.listings = redactValue(items.map(item => toCard(item, metadata.get(item.categoryId ?? ''))));
-        return { items: this.reply.listings, returned: items.length, mode: 'hybrid', instruction: 'These are matching indexed listings, not a complete inventory. Do not infer that no listings exist from an empty result.' };
+        return { items: this.reply.listings, returned: items.length, mode, instruction: 'These are matching indexed listings, not a complete inventory. Do not infer that no listings exist from an empty result.' };
       }
       case 'listing_details': {
         const { ids } = parse(detailsArgs, args);
