@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -168,48 +170,29 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                                   latest: identical(turn, state.turns.last),
                                 ),
                             ],
-                            if (state.busy) ...[
-                              if (state.partialText.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _Bubble(
-                                    child: SelectableText(state.partialText),
-                                  ),
-                                ),
+                            if (state.busy && state.partialText.isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Flexible(
-                                      child: Text(switch (state.stage) {
-                                        'searching_listings' =>
-                                          l10n.aiSearchingListings,
-                                        'reading_listings' =>
-                                          l10n.aiReadingListings,
-                                        'searching_knowledge' =>
-                                          l10n.aiSearchingKnowledge,
-                                        'reading_quota' => l10n.aiReadingQuota,
-                                        'preparing_draft' =>
-                                          l10n.aiPreparingDraft,
-                                        _ =>
-                                          state.partialText.isEmpty
-                                              ? l10n.aiProcessing
-                                              : l10n.aiAnswering,
-                                      }),
-                                    ),
-                                  ],
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _Bubble(
+                                  child: SelectableText(state.partialText),
                                 ),
                               ),
-                            ],
+                            // Đang chờ: bong bóng "đang gõ" như nhắn tin; chỉ ghi chữ khi trợ lý làm việc cụ thể
+                            if (state.busy && state.partialText.isEmpty)
+                              _Typing(
+                                key: const ValueKey('ai-typing'),
+                                semanticsLabel: l10n.aiAnswering,
+                                label: switch (state.stage) {
+                                  'searching_listings' =>
+                                    l10n.aiSearchingListings,
+                                  'reading_listings' => l10n.aiReadingListings,
+                                  'searching_knowledge' =>
+                                    l10n.aiSearchingKnowledge,
+                                  'reading_quota' => l10n.aiReadingQuota,
+                                  'preparing_draft' => l10n.aiPreparingDraft,
+                                  _ => null,
+                                },
+                              ),
                             if (state.error != null)
                               Container(
                                 padding: const EdgeInsets.all(12),
@@ -403,6 +386,108 @@ class _Bubble extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Bong bóng ba chấm nhấp nhô như khi bên kia đang gõ, kèm dòng nhỏ cho bước đang làm (nếu có)
+class _Typing extends StatefulWidget {
+  const _Typing({super.key, required this.semanticsLabel, this.label});
+  final String semanticsLabel;
+  final String? label;
+
+  @override
+  State<_Typing> createState() => _TypingState();
+}
+
+class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Chấm thứ [i] nảy lên lần lượt, mỗi chấm trễ hơn chấm trước một nhịp
+  double _lift(int i) {
+    final t = (_controller.value - i * 0.15) % 1.0;
+    return t < 0.4 ? math.sin(t / 0.4 * math.pi) : 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = widget.label;
+    return Semantics(
+      label: label ?? widget.semanticsLabel,
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F4F4),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, _) => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          Padding(
+                            padding: EdgeInsets.only(left: i == 0 ? 0 : 5),
+                            child: Transform.translate(
+                              offset: Offset(0, -3 * _lift(i)),
+                              child: Opacity(
+                                opacity: 0.35 + 0.65 * _lift(i),
+                                child: const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFF8E8E93),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: SizedBox(width: 7, height: 7),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: label == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          key: ValueKey(label),
+                          padding: const EdgeInsets.only(top: 6, left: 8),
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Answer extends StatelessWidget {

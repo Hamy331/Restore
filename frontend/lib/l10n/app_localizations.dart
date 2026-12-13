@@ -6169,12 +6169,6 @@ abstract class AppLocalizations {
   /// **'Preparing a draft…'**
   String get aiPreparingDraft;
 
-  /// No description provided for @aiProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'Working on your request…'**
-  String get aiProcessing;
-
   /// No description provided for @aiAnswering.
   ///
   /// In en, this message translates to:

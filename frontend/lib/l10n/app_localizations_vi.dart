@@ -3640,9 +3640,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiPreparingDraft => 'Đang soạn bản nháp…';
 
   @override
-  String get aiProcessing => 'Đang xử lý…';
-
-  @override
   String get aiAnswering => 'Đang trả lời…';
 
   @override
