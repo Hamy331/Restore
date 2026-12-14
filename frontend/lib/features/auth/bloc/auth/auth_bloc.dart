@@ -71,7 +71,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       await _authRepository.logout();
     } finally {
-      emit(const AuthUnauthenticated());
+      emit(const AuthUnauthenticated(loggedOut: true));
     }
   }
 

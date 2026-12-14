@@ -48,7 +48,9 @@ class RegisterMobileView extends StatelessWidget {
                             tooltip: AppLocalizations.of(context)!.back,
                             padding: EdgeInsets.zero,
                             alignment: Alignment.centerLeft,
-                            onPressed: () => context.go('/welcome'),
+                            onPressed: () => context.canPop()
+                                ? context.pop()
+                                : context.go('/login'),
                             icon: const Icon(AppIcons.back, size: 23),
                           ),
                           const SizedBox(width: 4),

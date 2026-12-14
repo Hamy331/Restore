@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:restore/shared/widgets/loading/app_loading_indicator.dart';
 import 'package:restore/core/constants/app_colors.dart';
 
-/// Hiện trong lúc khôi phục phiên đã lưu, thay vì để trang Welcome chớp qua
+/// Hiện trong lúc khôi phục phiên đã lưu, thay vì để trang khác chớp qua
 class SplashMobileView extends StatelessWidget {
   const SplashMobileView({super.key});
 

@@ -5524,15 +5524,6 @@ class AppLocalizationsVi extends AppLocalizations {
       ' Trang được bảo vệ bởi reCAPTCHA, áp dụng Chính sách quyền riêng tư và Điều khoản dịch vụ của Google.';
 
   @override
-  String get authDesktopNeedHelp => 'Cần trợ giúp?';
-
-  @override
-  String get authDesktopTagline => 'Đồ cũ còn giá trị, trao tay dễ dàng';
-
-  @override
-  String get authDesktopSubtitle => 'Mua bán đồ đã qua sử dụng quanh bạn';
-
-  @override
   String get feedsDesktopShareWithCommunity => 'Chia sẻ với cộng đồng';
 
   @override
@@ -6332,35 +6323,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authPasswordMismatch => 'Mật khẩu xác nhận chưa trùng khớp.';
-
-  @override
-  String get authWelcomeHeadline => 'Đồ tốt';
-
-  @override
-  String get authWelcomeHeadlineAccent => 'tìm chủ mới.';
-
-  @override
-  String get authWelcomeSubtitle =>
-      'Mua bán đồ đã qua sử dụng quanh bạn. Nhắn tin và thương lượng trực tiếp với người bán.';
-
-  @override
-  String get authWelcomeOneAccount => 'Một tài khoản để vừa mua vừa bán.';
-
-  @override
-  String get authBrowseWithoutAccount =>
-      'Tiếp tục xem tin không cần tài khoản ›';
-
-  @override
-  String get authHeroElectronics => 'ĐIỆN THOẠI & ĐIỆN TỬ';
-
-  @override
-  String get authHeroFurniture => 'NỘI THẤT';
-
-  @override
-  String get authHeroChair => 'Ghế gỗ';
-
-  @override
-  String get authHeroNegotiating => '1,2 km · Đang thương lượng';
 
   @override
   String get authResetPasswordTitle => 'Đặt lại mật khẩu';

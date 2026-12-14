@@ -9378,24 +9378,6 @@ abstract class AppLocalizations {
   /// **' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.'**
   String get phoneVerifyRecaptchaNotice;
 
-  /// No description provided for @authDesktopNeedHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Need help?'**
-  String get authDesktopNeedHelp;
-
-  /// No description provided for @authDesktopTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Pre-loved items, easily passed on'**
-  String get authDesktopTagline;
-
-  /// No description provided for @authDesktopSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy and sell second-hand items near you'**
-  String get authDesktopSubtitle;
-
   /// No description provided for @feedsDesktopShareWithCommunity.
   ///
   /// In en, this message translates to:
@@ -10781,60 +10763,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords don\'t match.'**
   String get authPasswordMismatch;
-
-  /// No description provided for @authWelcomeHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Good stuff'**
-  String get authWelcomeHeadline;
-
-  /// No description provided for @authWelcomeHeadlineAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'finds a new home.'**
-  String get authWelcomeHeadlineAccent;
-
-  /// No description provided for @authWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy and sell pre-loved items near you. Chat and negotiate directly with sellers.'**
-  String get authWelcomeSubtitle;
-
-  /// No description provided for @authWelcomeOneAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'One account to both buy and sell.'**
-  String get authWelcomeOneAccount;
-
-  /// No description provided for @authBrowseWithoutAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse listings without an account ›'**
-  String get authBrowseWithoutAccount;
-
-  /// No description provided for @authHeroElectronics.
-  ///
-  /// In en, this message translates to:
-  /// **'PHONES & ELECTRONICS'**
-  String get authHeroElectronics;
-
-  /// No description provided for @authHeroFurniture.
-  ///
-  /// In en, this message translates to:
-  /// **'FURNITURE'**
-  String get authHeroFurniture;
-
-  /// No description provided for @authHeroChair.
-  ///
-  /// In en, this message translates to:
-  /// **'Wooden chair'**
-  String get authHeroChair;
-
-  /// No description provided for @authHeroNegotiating.
-  ///
-  /// In en, this message translates to:
-  /// **'1.2 km · Negotiating'**
-  String get authHeroNegotiating;
 
   /// No description provided for @authResetPasswordTitle.
   ///
