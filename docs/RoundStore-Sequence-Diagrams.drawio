@@ -1,0 +1,526 @@
+<mxfile host="Electron" pages="4">
+  <diagram id="s1" name="5.4.1 Registration">
+    <mxGraphModel dx="1587" dy="766" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="s1-0" />
+        <mxCell id="s1-1" parent="s1-0" />
+        <mxCell id="s1-101" parent="s1-1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;spacingTop=-4;" value="Guest" vertex="1">
+          <mxGeometry height="55" width="30" x="85" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-102" edge="1" parent="s1-1" style="endArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9D97CB;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="77.18" as="sourcePoint" />
+            <mxPoint x="100" y="720.21" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-103" parent="s1-1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" value="Register Screen" vertex="1">
+          <mxGeometry height="690.21" width="120" x="225" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-104" parent="s1-1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" value="Auth API" vertex="1">
+          <mxGeometry height="690.21" width="120" x="410" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-105" parent="s1-1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" value="Auth Service" vertex="1">
+          <mxGeometry height="690.21" width="120" x="595" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-106" parent="s1-1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" value="PostgreSQL" vertex="1">
+          <mxGeometry height="690.21" width="120" x="780" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-107" parent="s1-1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" value="Email Service" vertex="1">
+          <mxGeometry height="690.21" width="120" x="965" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-108" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Enter name, username,&lt;br&gt;email and password">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="114.75" as="sourcePoint" />
+            <mxPoint x="285" y="114.75" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-109" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="POST /api/v1/auth/register">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="154.94" as="sourcePoint" />
+            <mxPoint x="470" y="154.94" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-110" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="registerUser(data)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="195.13" as="sourcePoint" />
+            <mxPoint x="655" y="195.13" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-111" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Check email and username">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="235.32" as="sourcePoint" />
+            <mxPoint x="840" y="235.32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-112" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Create unverified user and&lt;br&gt;store OTP">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="290.36" as="sourcePoint" />
+            <mxPoint x="840" y="290.36" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-113" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Send registration OTP">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="330.55" as="sourcePoint" />
+            <mxPoint x="1025" y="330.55" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-114" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" value="201 Created: OTP sent">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="370.74" as="sourcePoint" />
+            <mxPoint x="285" y="370.74" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-115" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Enter OTP">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="410.93" as="sourcePoint" />
+            <mxPoint x="285" y="410.93" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-116" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="POST /api/v1/auth/verify-&lt;br&gt;registration-otp">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="465.97" as="sourcePoint" />
+            <mxPoint x="470" y="465.97" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-117" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="verifyRegistrationOtp(email,&lt;br&gt;otp)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="521.01" as="sourcePoint" />
+            <mxPoint x="655" y="521.01" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-118" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Activate user and clear&lt;br&gt;OTP">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="576.05" as="sourcePoint" />
+            <mxPoint x="840" y="576.05" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-119" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" value="Create auth session">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="616.24" as="sourcePoint" />
+            <mxPoint x="840" y="616.24" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-120" edge="1" parent="s1-1" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" value="200 OK + access and&lt;br&gt;refresh tokens">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="671.28" as="sourcePoint" />
+            <mxPoint x="285" y="671.28" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s1-121" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="1" vertex="1">
+          <mxGeometry height="12.23" width="14" x="93" y="108.63" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-122" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="2" vertex="1">
+          <mxGeometry height="12.23" width="14" x="278" y="148.82" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-123" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="3" vertex="1">
+          <mxGeometry height="12.23" width="14" x="463" y="189.01" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-124" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="4" vertex="1">
+          <mxGeometry height="12.23" width="14" x="648" y="229.2" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-125" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="5" vertex="1">
+          <mxGeometry height="12.23" width="14" x="648" y="284.24" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-126" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="6" vertex="1">
+          <mxGeometry height="12.23" width="14" x="648" y="324.43" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-127" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="7" vertex="1">
+          <mxGeometry height="12.23" width="14" x="463" y="364.62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-128" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="8" vertex="1">
+          <mxGeometry height="12.23" width="14" x="93" y="404.81" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-129" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="9" vertex="1">
+          <mxGeometry height="12.23" width="14" x="278" y="459.85" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-130" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="10" vertex="1">
+          <mxGeometry height="12.23" width="14" x="463" y="514.9" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-131" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="11" vertex="1">
+          <mxGeometry height="12.23" width="14" x="648" y="569.94" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-132" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="12" vertex="1">
+          <mxGeometry height="12.23" width="14" x="648" y="610.13" as="geometry" />
+        </mxCell>
+        <mxCell id="s1-133" parent="s1-1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="13" vertex="1">
+          <mxGeometry height="12.23" width="14" x="463" y="665.17" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="s2" name="5.4.2 Log In">
+    <mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="s2-0" />
+        <mxCell id="s2-1" parent="s2-0" />
+        <mxCell id="s2-101" value="Guest" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;spacingTop=-4;" vertex="1" parent="s2-1">
+          <mxGeometry x="85.0" y="9" width="30" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-102" value="" style="endArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9D97CB;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="84" as="sourcePoint" />
+            <mxPoint x="100.0" y="547" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-103" value="Login Screen" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s2-1">
+          <mxGeometry x="225.0" y="30" width="120" height="517" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-104" value="Auth API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s2-1">
+          <mxGeometry x="410.0" y="30" width="120" height="517" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-105" value="Auth Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s2-1">
+          <mxGeometry x="595.0" y="30" width="120" height="517" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-106" value="PostgreSQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s2-1">
+          <mxGeometry x="780.0" y="30" width="120" height="517" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-107" value="Enter email and password" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="110" as="sourcePoint" />
+            <mxPoint x="285.0" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-108" value="POST /api/v1/auth/login" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="156" as="sourcePoint" />
+            <mxPoint x="470.0" y="156" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-109" value="loginUser(email,&lt;br&gt;password)" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="219" as="sourcePoint" />
+            <mxPoint x="655.0" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-110" value="Find user by email" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="265" as="sourcePoint" />
+            <mxPoint x="840.0" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-111" value="Compare password&lt;br&gt;hash and check&lt;br&gt;account status" style="html=1;fontFamily=Times New Roman;fontSize=15;align=left;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=6;rounded=0;edgeStyle=none;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="303" as="sourcePoint" />
+            <mxPoint x="655.0" y="327" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="687.0" y="303" />
+              <mxPoint x="687.0" y="327" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-112" value="Create auth session" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="376" as="sourcePoint" />
+            <mxPoint x="840.0" y="376" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-113" value="200 OK + tokens and user&lt;br&gt;profile" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="439" as="sourcePoint" />
+            <mxPoint x="285.0" y="439" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-114" value="Save tokens and&lt;br&gt;open Home" style="html=1;fontFamily=Times New Roman;fontSize=15;align=left;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=6;rounded=0;edgeStyle=none;" edge="1" parent="s2-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="477" as="sourcePoint" />
+            <mxPoint x="285.0" y="501" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="317.0" y="477" />
+              <mxPoint x="317.0" y="501" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2-115" value="1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="93.0" y="103" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-116" value="2" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="278.0" y="149" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-117" value="3" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="463.0" y="212" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-118" value="4" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="648.0" y="258" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-119" value="5" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="648.0" y="296" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-120" value="6" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="648.0" y="369" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-121" value="7" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="463.0" y="432" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-122" value="8" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s2-1">
+          <mxGeometry x="278.0" y="470" width="14" height="14" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="s3" name="5.4.3 Forgot Password">
+    <mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="s3-0" />
+        <mxCell id="s3-1" parent="s3-0" />
+        <mxCell id="s3-101" value="Guest" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;spacingTop=-4;" vertex="1" parent="s3-1">
+          <mxGeometry x="85.0" y="9" width="30" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-102" value="" style="endArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9D97CB;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="84" as="sourcePoint" />
+            <mxPoint x="100.0" y="992" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-103" value="Reset Screen" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s3-1">
+          <mxGeometry x="225.0" y="30" width="120" height="962" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-104" value="Auth API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s3-1">
+          <mxGeometry x="410.0" y="30" width="120" height="962" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-105" value="Auth Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s3-1">
+          <mxGeometry x="595.0" y="30" width="120" height="962" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-106" value="PostgreSQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s3-1">
+          <mxGeometry x="780.0" y="30" width="120" height="962" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-107" value="Email Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s3-1">
+          <mxGeometry x="965.0" y="30" width="120" height="962" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-108" value="Request password reset" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="110" as="sourcePoint" />
+            <mxPoint x="285.0" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-109" value="POST /api/v1/auth/forgot-&lt;br&gt;password" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="173" as="sourcePoint" />
+            <mxPoint x="470.0" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-110" value="forgotPassword(email)" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="219" as="sourcePoint" />
+            <mxPoint x="655.0" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-111" value="Find active user and store&lt;br&gt;OTP" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="282" as="sourcePoint" />
+            <mxPoint x="840.0" y="282" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-112" value="Send reset OTP" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="328" as="sourcePoint" />
+            <mxPoint x="1025.0" y="328" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-113" value="200 OK: OTP sent" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="374" as="sourcePoint" />
+            <mxPoint x="285.0" y="374" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-114" value="Enter OTP" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="420" as="sourcePoint" />
+            <mxPoint x="285.0" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-115" value="POST&lt;br&gt;/api/v1/auth/verify-otp" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="483" as="sourcePoint" />
+            <mxPoint x="470.0" y="483" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-116" value="verifyPasswordResetOtp(email,&lt;br&gt;otp)" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="546" as="sourcePoint" />
+            <mxPoint x="655.0" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-117" value="Check OTP" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="592" as="sourcePoint" />
+            <mxPoint x="840.0" y="592" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-118" value="200 OK + reset token" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="638" as="sourcePoint" />
+            <mxPoint x="285.0" y="638" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-119" value="Enter new password" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="684" as="sourcePoint" />
+            <mxPoint x="285.0" y="684" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-120" value="POST /api/v1/auth/reset-&lt;br&gt;password" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="747" as="sourcePoint" />
+            <mxPoint x="470.0" y="747" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-121" value="resetPassword(resetToken,&lt;br&gt;newPassword)" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="810" as="sourcePoint" />
+            <mxPoint x="655.0" y="810" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-122" value="Update password and&lt;br&gt;revoke all sessions" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="873" as="sourcePoint" />
+            <mxPoint x="840.0" y="873" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-123" value="200 OK: password&lt;br&gt;changed" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" edge="1" parent="s3-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="936" as="sourcePoint" />
+            <mxPoint x="285.0" y="936" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3-124" value="1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="93.0" y="103" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-125" value="2" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="278.0" y="166" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-126" value="3" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="212" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-127" value="4" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="648.0" y="275" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-128" value="5" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="648.0" y="321" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-129" value="6" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="367" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-130" value="7" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="93.0" y="413" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-131" value="8" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="278.0" y="476" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-132" value="9" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="539" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-133" value="10" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="648.0" y="585" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-134" value="11" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="631" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-135" value="12" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="93.0" y="677" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-136" value="13" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="278.0" y="740" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-137" value="14" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="803" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-138" value="15" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="648.0" y="866" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-139" value="16" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s3-1">
+          <mxGeometry x="463.0" y="929" width="14" height="14" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="s4" name="5.4.4 Log Out">
+    <mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="s4-0" />
+        <mxCell id="s4-1" parent="s4-0" />
+        <mxCell id="s4-101" value="Member" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;html=1;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;spacingTop=-4;" vertex="1" parent="s4-1">
+          <mxGeometry x="85.0" y="9" width="30" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-102" value="" style="endArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9D97CB;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="84" as="sourcePoint" />
+            <mxPoint x="100.0" y="415" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-103" value="Account Screen" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s4-1">
+          <mxGeometry x="225.0" y="30" width="120" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-104" value="Auth API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s4-1">
+          <mxGeometry x="410.0" y="30" width="120" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-105" value="Auth Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s4-1">
+          <mxGeometry x="595.0" y="30" width="120" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-106" value="PostgreSQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;size=40;fillColor=#E8E6F8;strokeColor=#9D97CB;fontFamily=Times New Roman;fontSize=15;fontStyle=1;dashed=1;dashPattern=6 4;" vertex="1" parent="s4-1">
+          <mxGeometry x="780.0" y="30" width="120" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-107" value="Select Log out" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.0" y="110" as="sourcePoint" />
+            <mxPoint x="285.0" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-108" value="POST /api/v1/auth/logout" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="156" as="sourcePoint" />
+            <mxPoint x="470.0" y="156" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-109" value="logout(refreshToken)" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="202" as="sourcePoint" />
+            <mxPoint x="655.0" y="202" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-110" value="Revoke auth session" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;endArrow=block;endFill=1;endSize=6;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655.0" y="248" as="sourcePoint" />
+            <mxPoint x="840.0" y="248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-111" value="200 OK: logged out" style="html=1;fontFamily=Times New Roman;fontSize=15;verticalAlign=bottom;labelBackgroundColor=none;strokeColor=#000000;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;endSize=8;strokeColor=#555555;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.0" y="294" as="sourcePoint" />
+            <mxPoint x="285.0" y="294" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-112" value="Clear stored tokens&lt;br&gt;and open Home as&lt;br&gt;Guest" style="html=1;fontFamily=Times New Roman;fontSize=15;align=left;labelBackgroundColor=none;endArrow=block;endFill=1;endSize=6;rounded=0;edgeStyle=none;" edge="1" parent="s4-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285.0" y="332" as="sourcePoint" />
+            <mxPoint x="285.0" y="356" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="317.0" y="332" />
+              <mxPoint x="317.0" y="356" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4-113" value="1" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="93.0" y="103" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-114" value="2" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="278.0" y="149" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-115" value="3" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="463.0" y="195" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-116" value="4" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="648.0" y="241" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-117" value="5" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="463.0" y="287" width="14" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-118" value="6" style="ellipse;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;fontFamily=Arial;fontSize=9;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" vertex="1" parent="s4-1">
+          <mxGeometry x="278.0" y="325" width="14" height="14" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
