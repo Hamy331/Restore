@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:restore/core/constants/app_icons.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_dimesions.dart';
 import '../../../l10n/app_localizations.dart';
-import 'auth_desktop_layout.dart';
 
+/// Khung trang auth: điện thoại trải hết màn hình; máy tính bảng và desktop là
+/// một thẻ trắng ở giữa nền xám (không còn bố cục nền xanh có ảnh minh hoạ).
 class AuthScreen extends StatelessWidget {
   const AuthScreen({
     required this.child,
@@ -78,10 +78,6 @@ class AuthScreen extends StatelessWidget {
         ),
       ),
     );
-
-    if (AppDimesions.isDesktopWidth(width)) {
-      return AuthDesktopLayout(title: title, height: height, child: body);
-    }
 
     return Scaffold(
       backgroundColor: tablet ? AppColors.background : backgroundColor,

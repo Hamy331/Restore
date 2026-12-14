@@ -27,12 +27,19 @@ class AuthAuthenticated extends AuthState {
 }
 
 class AuthUnauthenticated extends AuthState {
-  const AuthUnauthenticated({this.sessionExpired = false});
+  const AuthUnauthenticated({
+    this.sessionExpired = false,
+    this.loggedOut = false,
+  });
 
   /// Bị đăng xuất vì phiên hết hạn (không phải người dùng tự đăng xuất):
   /// trang đăng nhập hiện thông báo
   final bool sessionExpired;
 
+  /// Người dùng vừa tự bấm đăng xuất: đang ở trang cần tài khoản thì về
+  /// trang chủ, không mở trang đăng nhập
+  final bool loggedOut;
+
   @override
-  List<Object?> get props => [sessionExpired];
+  List<Object?> get props => [sessionExpired, loggedOut];
 }

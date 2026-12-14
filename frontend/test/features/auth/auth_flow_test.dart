@@ -120,7 +120,7 @@ void main() {
         expect(
           authRouteRedirect(
             const AuthAuthenticated(user),
-            Uri.parse('/welcome'),
+            Uri.parse('/register'),
           ),
           '/home',
         );
@@ -144,7 +144,7 @@ void main() {
       // Trang công khai, cùng trang, hoặc đang ở trang auth: đi bình thường
       expect(target('/home', '/listings/x1'), isNull);
       expect(target('/account', '/account'), isNull);
-      expect(target('/welcome', '/login'), isNull);
+      expect(target('/register', '/login'), isNull);
       expect(target('/splash', '/account'), isNull);
       expect(
         loginDialogTarget(
@@ -156,13 +156,48 @@ void main() {
       );
     });
 
-    test('quay lại từ /login: về trang đang xem, không về Welcome', () {
+    test('quay lại từ /login: về trang đang xem, không có thì về Home', () {
       String back(String from) =>
           loginBackPath(Uri.parse(loginPath(from: from)));
       expect(back('/listings/x1'), '/listings/x1');
       expect(back('/create-listing/category'), '/home');
-      expect(back('//evil.com'), '/welcome');
-      expect(loginBackPath(Uri.parse('/login')), '/welcome');
+      expect(back('//evil.com'), '/home');
+      expect(loginBackPath(Uri.parse('/login')), '/home');
+    });
+
+    test(
+      'tự đăng xuất: ở lại trang công khai, trang cần tài khoản về Home',
+      () {
+        const loggedOut = AuthUnauthenticated(loggedOut: true);
+        expect(authRouteRedirect(loggedOut, Uri.parse('/listings/x1')), isNull);
+        expect(authRouteRedirect(loggedOut, Uri.parse('/account')), '/home');
+        // Hết phiên thì vẫn mời đăng nhập lại rồi quay về đúng trang
+        expect(
+          authRouteRedirect(
+            const AuthUnauthenticated(sessionExpired: true),
+            Uri.parse('/account'),
+          ),
+          '/login?from=%2Faccount',
+        );
+      },
+    );
+
+    test('desktop không có trang /login: hiện trang đang xem rồi mở hộp', () {
+      ({String page, String target}) fallback(String login) =>
+          desktopLoginFallback(Uri.parse(login));
+      expect(fallback('/login'), (page: '/home', target: '/home'));
+      expect(fallback(loginPath(from: '/listings/x1')), (
+        page: '/listings/x1',
+        target: '/listings/x1',
+      ));
+      expect(fallback(loginPath(from: '/account')), (
+        page: '/home',
+        target: '/account',
+      ));
+      expect(fallback('/login?from=//evil.com'), (
+        page: '/home',
+        target: '/home',
+      ));
     });
 
     test('bỏ from trỏ ra ngoài app hoặc về trang auth', () {
@@ -172,7 +207,7 @@ void main() {
         '/home',
       );
       expect(
-        authRouteRedirect(signedIn, Uri.parse('/login?from=%2Fwelcome')),
+        authRouteRedirect(signedIn, Uri.parse('/login?from=%2Fregister')),
         '/home',
       );
     });

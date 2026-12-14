@@ -4,7 +4,6 @@ import '../bloc/auth/auth_state.dart';
 const splashPath = '/splash';
 
 const publicAuthPaths = {
-  '/welcome',
   '/login',
   '/register',
   '/verify-email',
@@ -17,7 +16,6 @@ const publicAuthPaths = {
 
 /// Đã đăng nhập thì không vào lại các trang này
 const guestOnlyAuthPaths = {
-  '/welcome',
   '/login',
   '/register',
   '/verify-email',
@@ -47,6 +45,7 @@ bool isPublicRoute(String path) {
 /// - Mở app từ đầu: vào /home sau khi kiểm tra phiên, cả khi chưa đăng nhập.
 /// - Chưa đăng nhập mà vào trang cần tài khoản: sang /login?from=..., đăng nhập
 ///   xong quay lại đúng trang đó.
+/// - Vừa tự đăng xuất: trang công khai thì ở lại, trang cần tài khoản thì về /home.
 /// - Đã đăng nhập mà ở trang dành cho khách: về `from` hoặc /home.
 String? authRouteRedirect(AuthState authState, Uri uri) {
   final path = uri.path;
@@ -68,7 +67,11 @@ String? authRouteRedirect(AuthState authState, Uri uri) {
   if (path == splashPath) {
     return from != null && isPublicRoute(Uri.parse(from).path) ? from : '/home';
   }
-  if (!isPublicRoute(path)) return _withFrom('/login', uri.toString());
+  if (!isPublicRoute(path)) {
+    // Tự bấm đăng xuất ở trang cần tài khoản: về trang chủ, không bắt đăng nhập lại
+    if (authState is AuthUnauthenticated && authState.loggedOut) return '/home';
+    return _withFrom('/login', uri.toString());
+  }
   return null;
 }
 
@@ -90,11 +93,21 @@ String? loginDialogTarget(AuthState authState, Uri current, Uri next) {
 
 /// Nút quay lại ở trang /login khi không còn trang nào phía dưới để pop:
 /// về trang đang xem trước đó nếu xem được khi chưa đăng nhập, trang cần tài
-/// khoản thì về /home, mở thẳng /login (không có from) thì về /welcome
+/// khoản hoặc mở thẳng /login (không có from) thì về /home
 String loginBackPath(Uri loginUri) {
   final from = _safeFrom(loginUri.queryParameters['from']);
-  if (from == null) return '/welcome';
+  if (from == null) return '/home';
   return isPublicRoute(Uri.parse(from).path) ? from : '/home';
+}
+
+/// Desktop không có trang đăng nhập riêng: khi điều hướng tới /login thì hiện
+/// [page] (trang đang xem trước đó nếu xem được khi chưa đăng nhập, còn lại
+/// /home) rồi mở hộp đăng nhập; đăng nhập xong mở [target]
+({String page, String target}) desktopLoginFallback(Uri loginUri) {
+  final from = _safeFrom(loginUri.queryParameters['from']);
+  if (from == null) return (page: '/home', target: '/home');
+  final page = isPublicRoute(Uri.parse(from).path) ? from : '/home';
+  return (page: page, target: from);
 }
 
 /// Trang đăng nhập, đăng nhập xong quay lại [from]

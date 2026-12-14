@@ -53,7 +53,7 @@ Use the Qdrant Cloud **Cluster Endpoint** and **Cluster API key**, not a dashboa
 | GET | `/ai/rag/documents/:id/index` | Content admin, indexing state |
 | POST | `/ai/rag/cleanup` | Content admin, retry queued vector deletion |
 
-Send body: `{ "requestId": "<uuid>", "message": "Tìm Samsung dưới 5 triệu" }`. The client generates the conversation UUID. Retries reuse the same request ID and input. Confirm/index bodies are `{}`; edited proposal bodies are rejected. A proposal expires after 10 minutes. Confirmation and draft quota enforcement share one serializable transaction.
+Send body: `{ "requestId": "<uuid>", "message": "Tìm Samsung dưới 5 triệu" }`. The client generates the conversation UUID. Retries reuse the same request ID and input. Index bodies are `{}`.
 
 ## Knowledge workflow
 

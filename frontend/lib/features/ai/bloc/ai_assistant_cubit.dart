@@ -20,14 +20,12 @@ class AiAssistantState {
     this.turns = const [],
     this.busy = false,
     this.error,
-    this.confirmed = const {},
     this.stage,
     this.partialText = '',
   });
   final List<AssistantTurn> turns;
   final bool busy;
   final String? error;
-  final Map<String, String> confirmed;
   final String? stage;
   final String partialText;
   bool get canRetry => turns.isNotEmpty && turns.last.reply == null;
@@ -63,7 +61,6 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
     List<AssistantTurn>? turns,
     bool busy = false,
     String? error,
-    Map<String, String>? confirmed,
     String? stage,
     String partialText = '',
   }) {
@@ -72,7 +69,6 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
         turns: turns ?? state.turns,
         busy: busy,
         error: error,
-        confirmed: confirmed ?? state.confirmed,
         stage: stage,
         partialText: partialText,
       ),
@@ -161,12 +157,12 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
   }
 
   Future<void> _loadHistory(String id) async {
-    final history = await _repository.history(id);
+    final turns = await _repository.history(id);
     if (isClosed) return;
     _conversationId = id;
     startedAt = null;
     historyLoads++;
-    _update(turns: history.turns, confirmed: history.confirmed);
+    _update(turns: turns);
   }
 
   String _message(Object error) {

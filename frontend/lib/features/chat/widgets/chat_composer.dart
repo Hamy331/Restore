@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:restore/core/constants/app_colors.dart';
@@ -9,6 +11,25 @@ import 'chat_product_preview.dart';
 
 /// Nội dung đính kèm chọn từ nút (+) của ô soạn tin
 enum ChatAttachKind { media, address }
+
+/// Số ảnh/video tối đa chờ gửi cùng lúc trong ô soạn tin
+const int chatMaxAttachments = 10;
+
+/// Ảnh/video đã chọn, chờ gửi. [clientId] giữ nguyên khi gửi lại để máy chủ
+/// không tạo tin trùng.
+class ChatDraftAttachment {
+  ChatDraftAttachment({required this.file, required this.clientId})
+    : isVideo =
+          file.mimeType?.startsWith('video/') == true ||
+          RegExp(
+            r'\.(mp4|mov|webm|3gp|mkv)$',
+            caseSensitive: false,
+          ).hasMatch(file.name);
+
+  final XFile file;
+  final String clientId;
+  final bool isVideo;
+}
 
 /// Ô soạn tin cuối hội thoại: sản phẩm đang trích dẫn, tệp đính kèm, nút (+),
 /// ô nhập và nút gửi. Trạng thái do màn hội thoại giữ.
@@ -22,9 +43,9 @@ class ChatComposer extends StatelessWidget {
     required this.onAttach,
     required this.onSend,
     required this.onClearQuote,
-    required this.onClearAttachment,
+    required this.onRemoveAttachment,
     this.quoted,
-    this.attachment,
+    this.attachments = const [],
   });
 
   final TextEditingController controller;
@@ -36,9 +57,9 @@ class ChatComposer extends StatelessWidget {
   final ValueChanged<ChatAttachKind> onAttach;
   final VoidCallback onSend;
   final VoidCallback onClearQuote;
-  final VoidCallback onClearAttachment;
+  final ValueChanged<ChatDraftAttachment> onRemoveAttachment;
   final ChatProduct? quoted;
-  final XFile? attachment;
+  final List<ChatDraftAttachment> attachments;
 
   @override
   Widget build(BuildContext context) {
@@ -55,17 +76,27 @@ class ChatComposer extends StatelessWidget {
               onPressed: onClearQuote,
             ),
           ),
-        if (attachment case final file?)
-          ListTile(
-            leading: const Icon(Icons.attachment),
-            title: Text(
-              file.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: uploading ? null : onClearAttachment,
+        if (attachments.isNotEmpty)
+          // Row (tối đa chatMaxAttachments ô) để bỏ một ô không làm các ô sau
+          // mất ảnh đã đọc
+          SingleChildScrollView(
+            key: const ValueKey('chat-attachment-strip'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+            child: Row(
+              children: [
+                for (final item in attachments)
+                  Padding(
+                    key: ObjectKey(item),
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: _AttachmentThumb(
+                      item: item,
+                      onRemove: uploading
+                          ? null
+                          : () => onRemoveAttachment(item),
+                    ),
+                  ),
+              ],
             ),
           ),
         Padding(
@@ -80,6 +111,7 @@ class ChatComposer extends StatelessWidget {
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: ChatAttachKind.media,
+                    enabled: attachments.length < chatMaxAttachments,
                     child: Text(l.chatAttachMedia),
                   ),
                   PopupMenuItem(
@@ -122,6 +154,148 @@ class ChatComposer extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+const double _thumbSize = 80;
+
+/// Ô xem trước bo góc của một ảnh/video chờ gửi, có nút × để bỏ
+class _AttachmentThumb extends StatefulWidget {
+  const _AttachmentThumb({required this.item, this.onRemove});
+  final ChatDraftAttachment item;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_AttachmentThumb> createState() => _AttachmentThumbState();
+}
+
+class _AttachmentThumbState extends State<_AttachmentThumb> {
+  /// Ảnh đọc bằng bytes để chạy như nhau trên Android, iOS và web; video chỉ
+  /// cần dung lượng nên không đọc cả tệp
+  late final Future<Uint8List>? _bytes = widget.item.isVideo
+      ? null
+      : widget.item.file.readAsBytes();
+  late final Future<int>? _videoSize = widget.item.isVideo
+      ? widget.item.file.length()
+      : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final cacheWidth = (_thumbSize * MediaQuery.devicePixelRatioOf(context))
+        .round();
+    return SizedBox.square(
+      dimension: _thumbSize,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: _videoSize != null
+                ? FutureBuilder<int>(
+                    future: _videoSize,
+                    builder: (_, snapshot) => _VideoTile(size: snapshot.data),
+                  )
+                : FutureBuilder<Uint8List>(
+                    future: _bytes,
+                    builder: (context, snapshot) {
+                      final bytes = snapshot.data;
+                      if (bytes == null) {
+                        return _ThumbPlaceholder(broken: snapshot.hasError);
+                      }
+                      return Image.memory(
+                        bytes,
+                        key: const ValueKey('chat-attachment-image'),
+                        fit: BoxFit.cover,
+                        cacheWidth: cacheWidth,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) =>
+                            const _ThumbPlaceholder(broken: true),
+                      );
+                    },
+                  ),
+          ),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: Material(
+              color: Colors.black54,
+              shape: const CircleBorder(),
+              child: InkWell(
+                key: const ValueKey('chat-attachment-remove'),
+                customBorder: const CircleBorder(),
+                onTap: widget.onRemove,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(
+                    Icons.close,
+                    size: 16,
+                    color: widget.onRemove == null
+                        ? Colors.white54
+                        : Colors.white,
+                    semanticLabel: MaterialLocalizations.of(
+                      context,
+                    ).deleteButtonTooltip,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThumbPlaceholder extends StatelessWidget {
+  const _ThumbPlaceholder({this.broken = false});
+  final bool broken;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: AppColors.fill,
+    child: broken
+        ? const Icon(
+            Icons.broken_image_outlined,
+            color: AppColors.textSecondary,
+          )
+        : null,
+  );
+}
+
+/// Ô tối có biểu tượng phát và dung lượng cho video chờ gửi
+class _VideoTile extends StatelessWidget {
+  const _VideoTile({this.size});
+  final int? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = size;
+    return ColoredBox(
+      color: const Color(0xFF1F2937),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Center(
+            child: Icon(Icons.play_circle_fill, color: Colors.white, size: 30),
+          ),
+          if (bytes != null)
+            Positioned(
+              left: 6,
+              bottom: 4,
+              child: Text(
+                bytes >= 1024 * 1024
+                    ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+                    : '${(bytes / 1024).ceil()} KB',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

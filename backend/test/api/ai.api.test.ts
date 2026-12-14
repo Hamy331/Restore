@@ -107,12 +107,12 @@ test('conversation lock rejects concurrent work and cannot be released by anothe
   await conversations.begin('user-buyer', id, randomUUID(), 'hello again');
 });
 
-test('failed provider releases lease without saving fabricated answer or draft', async () => {
+test('failed provider releases lease without saving fabricated answer', async () => {
   const provider = new ScriptedProvider();
   provider.generate = async () => { throw new Error('private upstream error'); };
   const id = randomUUID();
   await assert.rejects(send('user-buyer', id, randomUUID(), 'Mình cần tìm xe đạp cũ', provider), { code: 'AI_UNAVAILABLE' });
-  assert.equal(await prisma.aiTurn.count(), 0); assert.equal(await prisma.aiAction.count(), 0);
+  assert.equal(await prisma.aiTurn.count(), 0);
   assert.equal((await prisma.aiConversation.findUniqueOrThrow({ where: { id } })).lease, null);
 });
 

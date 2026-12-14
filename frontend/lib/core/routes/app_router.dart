@@ -75,7 +75,6 @@ import '../../features/auth/views/reset_password/reset_password_view.dart';
 import '../../features/auth/views/register/register_view.dart';
 import '../../features/auth/views/auth_success/auth_success_view.dart';
 import '../../features/auth/views/email_verification/email_verification_view.dart';
-import '../../features/auth/views/welcome/welcome_view.dart';
 import '../../features/boost/views/boost_listing/boost_listing_view.dart';
 import '../../features/boost/views/promotion_hub/promotion_hub_view.dart';
 import '../../features/insights/views/insights/insights_view.dart';
@@ -156,7 +155,6 @@ GoRouter createAppRouter(
   redirect: (_, state) => authRouteRedirect(authBloc.state, state.uri),
   routes: [
     GoRoute(path: splashPath, builder: (_, _) => const SplashView()),
-    GoRoute(path: '/welcome', builder: (_, _) => const WelcomeView()),
     GoRoute(
       path: '/login',
       builder: (_, _) => BlocProvider(

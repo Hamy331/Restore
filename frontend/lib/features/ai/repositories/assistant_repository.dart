@@ -100,30 +100,23 @@ class AssistantRepository {
     ];
   }
 
-  Future<({List<AssistantTurn> turns, Map<String, String> confirmed})> history(
-    String id,
-  ) async {
+  Future<List<AssistantTurn>> history(String id) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/ai/assistant/conversations/$id',
     );
     final turns = <AssistantTurn>[];
-    final confirmed = <String, String>{};
     for (final row in r.data!['data'] as List) {
-      final reply = AssistantReply.fromJson(
-        row['response'] as Map<String, dynamic>,
-      );
       turns.add(
         AssistantTurn(
           id: row['requestId'] as String,
           input: row['input'] as String,
-          reply: reply,
+          reply: AssistantReply.fromJson(
+            row['response'] as Map<String, dynamic>,
+          ),
         ),
       );
-      if (row['confirmed']?['listingId'] case final String listingId) {
-        confirmed[reply.draft!['id'] as String] = listingId;
-      }
     }
-    return (turns: turns, confirmed: confirmed);
+    return turns;
   }
 
   Future<void> remove(String conversationId) async {

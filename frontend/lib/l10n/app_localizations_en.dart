@@ -3730,9 +3730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiReadingQuota => 'Checking your limits…';
 
   @override
-  String get aiPreparingDraft => 'Preparing a draft…';
-
-  @override
   String get aiAnswering => 'Writing the answer…';
 
   @override
@@ -5684,15 +5681,6 @@ class AppLocalizationsEn extends AppLocalizations {
       ' This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply.';
 
   @override
-  String get authDesktopNeedHelp => 'Need help?';
-
-  @override
-  String get authDesktopTagline => 'Pre-loved items, easily passed on';
-
-  @override
-  String get authDesktopSubtitle => 'Buy and sell second-hand items near you';
-
-  @override
   String get feedsDesktopShareWithCommunity => 'Share with the community';
 
   @override
@@ -6501,34 +6489,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPasswordMismatch => 'Passwords don\'t match.';
-
-  @override
-  String get authWelcomeHeadline => 'Good stuff';
-
-  @override
-  String get authWelcomeHeadlineAccent => 'finds a new home.';
-
-  @override
-  String get authWelcomeSubtitle =>
-      'Buy and sell pre-loved items near you. Chat and negotiate directly with sellers.';
-
-  @override
-  String get authWelcomeOneAccount => 'One account to both buy and sell.';
-
-  @override
-  String get authBrowseWithoutAccount => 'Browse listings without an account ›';
-
-  @override
-  String get authHeroElectronics => 'PHONES & ELECTRONICS';
-
-  @override
-  String get authHeroFurniture => 'FURNITURE';
-
-  @override
-  String get authHeroChair => 'Wooden chair';
-
-  @override
-  String get authHeroNegotiating => '1.2 km · Negotiating';
 
   @override
   String get authResetPasswordTitle => 'Reset password';

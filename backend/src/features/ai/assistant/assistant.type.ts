@@ -24,6 +24,5 @@ export type ListingCard = {
   image?: string | null; condition?: string | null; isFree?: boolean; highlights?: string[]; match?: 'exact' | 'related';
 };
 export type Source = { id: string; title: string; text: string };
-export type DraftProposal = { id: string; title: string; description: string; price: string };
-export type AssistantReply = { text: string; listings: ListingCard[]; sources: Source[]; draft?: DraftProposal; suggestions?: string[] };
-export type AssistantEvent = { type: 'status'; stage: 'thinking' | 'searching_listings' | 'reading_listings' | 'searching_knowledge' | 'reading_quota' | 'preparing_draft' } | { type: 'delta'; text: string } | { type: 'reset' };
+export type AssistantReply = { text: string; listings: ListingCard[]; sources: Source[]; suggestions?: string[] };
+export type AssistantEvent = { type: 'status'; stage: 'thinking' | 'searching_listings' | 'reading_listings' | 'searching_knowledge' | 'reading_quota' } | { type: 'delta'; text: string } | { type: 'reset' };
