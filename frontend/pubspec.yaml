@@ -41,6 +41,9 @@ dependencies:
   flutter_screenutil: ^5.9.0
   video_player: ^2.11.1
   image_picker: ^1.1.2
+  # Bật Photo Picker hệ thống của Android (lưới ảnh) thay cho trình duyệt tệp
+  image_picker_android: ^0.8.13+17
+  image_picker_platform_interface: ^2.11.1
   path_provider: ^2.1.5
   geolocator: ^14.0.2
   # State management

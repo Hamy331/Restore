@@ -51,8 +51,9 @@ class _LiveChatConversationMobileViewState
   final _focus = FocusNode();
   bool _openingOffer = false;
   bool _uploading = false;
-  XFile? _attachment;
-  String? _attachmentId;
+
+  /// Ảnh/video đã chọn, gửi lần lượt từng tệp khi bấm Gửi
+  final List<ChatDraftAttachment> _attachments = [];
 
   /// Sản phẩm chọn từ trang Thông tin để gắn vào tin sắp gửi
   ChatProduct? _quoted;
@@ -161,28 +162,43 @@ class _LiveChatConversationMobileViewState
     }
   }
 
-  /// Chọn ảnh (tối đa 5 MB) hoặc video (tối đa 25 MB) để gửi kèm
+  /// Chọn nhiều ảnh (mỗi ảnh tối đa 5 MB) hoặc video (tối đa 25 MB) để gửi
+  /// kèm, tổng cộng tối đa [chatMaxAttachments] tệp chờ gửi
   Future<void> _pickMedia() async {
-    final file = await ImagePicker().pickMedia(
-      maxWidth: 1920,
-      imageQuality: 85,
-      requestFullMetadata: false,
-    );
-    if (file == null || !mounted) return;
-    final video =
-        file.mimeType?.startsWith('video/') == true ||
-        RegExp(r'\.(mp4|mov|webm)$', caseSensitive: false).hasMatch(file.name);
-    final limitMb = video ? 25 : 5;
-    if (await file.length() > limitMb * 1024 * 1024) {
-      if (mounted) _notice(_l.chatFileTooLarge(limitMb));
-      return;
+    final remaining = chatMaxAttachments - _attachments.length;
+    if (remaining <= 0) return;
+    final picker = ImagePicker();
+    // pickMultipleMedia không nhận limit dưới 2
+    final files = remaining == 1
+        ? [
+            ?await picker.pickMedia(
+              maxWidth: 1920,
+              imageQuality: 85,
+              requestFullMetadata: false,
+            ),
+          ]
+        : await picker.pickMultipleMedia(
+            limit: remaining,
+            maxWidth: 1920,
+            imageQuality: 85,
+            requestFullMetadata: false,
+          );
+    if (files.isEmpty || !mounted) return;
+    final accepted = <ChatDraftAttachment>[];
+    int? tooLargeMb;
+    for (final file in files.take(remaining)) {
+      final item = ChatDraftAttachment(file: file, clientId: newChatClientId());
+      final limitMb = item.isVideo ? 25 : 5;
+      if (await file.length() > limitMb * 1024 * 1024) {
+        tooLargeMb ??= limitMb;
+      } else {
+        accepted.add(item);
+      }
     }
-    if (mounted) {
-      setState(() {
-        _attachment = file;
-        _attachmentId = newChatClientId();
-      });
-    }
+    if (!mounted) return;
+    if (tooLargeMb != null) _notice(_l.chatFileTooLarge(tooLargeMb));
+    if (accepted.isEmpty) return;
+    setState(() => _attachments.addAll(accepted));
   }
 
   Future<void> _makeOffer(ChatProduct product) async {
@@ -209,7 +225,7 @@ class _LiveChatConversationMobileViewState
   Future<void> _send() async {
     final cubit = _cubit;
     if (_uploading || cubit.state.conversation?.blocked == true) return;
-    if (_attachment != null && !await _uploadAttachment(cubit)) return;
+    if (_attachments.isNotEmpty && !await _uploadAttachments(cubit)) return;
     if (!mounted) return;
     final text = _composer.text;
     if (text.trim().isEmpty) return;
@@ -221,18 +237,22 @@ class _LiveChatConversationMobileViewState
     await delivery;
   }
 
-  /// false khi tải tệp lỗi: giữ nguyên chữ để người dùng gửi lại
-  Future<bool> _uploadAttachment(ConversationCubit cubit) async {
+  /// Gửi lần lượt từng tệp; tệp gửi xong rời khỏi ô soạn tin. false khi một
+  /// tệp lỗi: giữ tệp đó, các tệp sau và chữ để người dùng gửi lại
+  Future<bool> _uploadAttachments(ConversationCubit cubit) async {
     setState(() => _uploading = true);
     try {
-      final message = await cubit.upload(
-        _attachmentId!,
-        await _attachment!.readAsBytes(),
-      );
-      if (!mounted) return false;
-      setState(() => _attachment = null);
-      cubit.acceptMessage(message);
-      _scrollToLatest();
+      while (_attachments.isNotEmpty) {
+        final item = _attachments.first;
+        final message = await cubit.upload(
+          item.clientId,
+          await item.file.readAsBytes(),
+        );
+        if (!mounted) return false;
+        setState(() => _attachments.remove(item));
+        cubit.acceptMessage(message);
+        _scrollToLatest();
+      }
       return true;
     } catch (error) {
       if (mounted) {
@@ -343,11 +363,12 @@ class _LiveChatConversationMobileViewState
                     enabled: person != null,
                     uploading: _uploading,
                     quoted: _quoted,
-                    attachment: _attachment,
+                    attachments: List.unmodifiable(_attachments),
                     onAttach: _attach,
                     onSend: _send,
                     onClearQuote: () => setState(() => _quoted = null),
-                    onClearAttachment: () => setState(() => _attachment = null),
+                    onRemoveAttachment: (item) =>
+                        setState(() => _attachments.remove(item)),
                   ),
               ],
             );

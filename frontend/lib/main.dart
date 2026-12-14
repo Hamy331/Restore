@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,6 +46,10 @@ void main() {
   usePathUrlStrategy();
   // App mở trang bằng context.push; mặc định go_router không đổi URL khi push
   GoRouter.optionURLReflectsImperativeAPIs = true;
+  // Android: dùng Photo Picker hệ thống (lưới ảnh, chọn nhiều) thay cho trình
+  // duyệt tệp chỉ hiện tên tệp mà image_picker dùng mặc định
+  final picker = ImagePickerPlatform.instance;
+  if (picker is ImagePickerAndroid) picker.useAndroidPhotoPicker = true;
 
   runApp(const MyApp());
 
