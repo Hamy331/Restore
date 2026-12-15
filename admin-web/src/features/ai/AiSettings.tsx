@@ -24,7 +24,7 @@ const switches = [
   {
     name: 'reviewEnabled',
     label: 'AI duyệt tin',
-    detail: 'AI xem ảnh tin chờ duyệt để gắn nhãn nghi hàng cấm và tự duyệt tin đơn giản. Tắt thì mọi tin chờ admin duyệt tay.',
+    detail: 'AI xem ảnh tin chờ duyệt để gắn nhãn nghi hàng cấm tự duyệt tin đơn giản và tự từ chối tin vi phạm rõ ràng. Tắt thì mọi tin chờ admin duyệt tay.',
   },
 ] as const;
 

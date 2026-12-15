@@ -230,6 +230,7 @@ export function AiUsage({ session, onOpenSettings }: { session: Session; onOpenS
             <Descriptions.Item label="Ảnh không khớp tiêu đề / danh mục">{count(review.verdicts.MISMATCH ?? 0)}</Descriptions.Item>
             <Descriptions.Item label="Không kết luận">{count(review.verdicts.UNKNOWN)}</Descriptions.Item>
             <Descriptions.Item label="Hệ thống tự duyệt">{count(review.autoApproved)}</Descriptions.Item>
+            <Descriptions.Item label="Hệ thống tự từ chối / yêu cầu sửa">{count(review.autoRefused)}</Descriptions.Item>
             <Descriptions.Item label="Admin quyết định ngược AI">
               {percentText(review.overrideRate)} ({count(review.overrides)}/{count(review.checked)})
             </Descriptions.Item>

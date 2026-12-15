@@ -78,7 +78,7 @@ export async function getSummary(range: AiRange, now = new Date()) {
     },
     review: {
       verdicts: { OK: verdict('OK'), SUSPECT: verdict('SUSPECT'), MISMATCH: verdict('MISMATCH'), UNKNOWN: verdict('UNKNOWN') },
-      autoApproved: decisions.autoApproved, checked: decisions.checked, overrides: decisions.overrides,
+      autoApproved: decisions.autoApproved, autoRefused: decisions.autoRefused, checked: decisions.checked, overrides: decisions.overrides,
       overrideRate: percent(decisions.overrides, decisions.checked),
     },
     assisted: { listings: listings.assisted, totalListings: listings.total, withAi: group(true), withoutAi: group(false) },
