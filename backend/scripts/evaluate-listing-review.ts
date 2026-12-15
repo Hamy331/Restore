@@ -13,7 +13,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
 import { parsePrompt } from '../src/features/ai/prompts/prompt.service.js';
-import type { AiCallEntry } from '../src/features/ai/usage/ai-usage.service.js';
 import { inspectListing } from '../src/features/ai/listing-review/listing-inspection.js';
 import { verdictOf, type AiVerdict } from '../src/features/listings/services/ai-review.service.js';
 
@@ -44,8 +43,7 @@ function promptAt(rev: string) {
 const system = parsePrompt('listing-review', source.startsWith('git:') ? promptAt(source.slice(4)) : readFileSync(`${backend}${source}`, 'utf8'));
 const { cases } = JSON.parse(readFileSync(`${backend}evals/listing-review/cases.json`, 'utf8')) as { cases: Case[] };
 
-const calls: AiCallEntry[] = [];
-const provider = new GeminiProvider(key, fetch, (entry) => calls.push(entry));
+const provider = new GeminiProvider(key);
 const mimeType = (path: string) => (path.endsWith('.png') ? 'image/png' : path.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
 
 /** Lỗi tạm thời của Gemini (quá tải, mạng, hạn mức) không phải kết luận của AI: thử lại tối đa 3 lần */
@@ -63,12 +61,12 @@ async function withRetry<T>(run: () => Promise<T>, attempts = 3): Promise<T> {
 }
 
 type Row = { id: string; kind: Case['kind']; expected: Case['expected']; got: AiVerdict | 'ERROR'; pass: boolean; reason: string;
-  latencyMs: number; inputTokens: number; outputTokens: number };
+  latencyMs: number };
 const rows: Row[] = [];
 console.log(`Prompt ${system.ref} · ${cases.length} cases · model ${process.env.GEMINI_VISION_MODEL || process.env.GEMINI_MODEL || 'default'}`);
 for (const [index, item] of cases.entries()) {
   if (index) await delay(intervalMs);
-  const before = calls.length;
+  const startedAt = performance.now();
   let got: AiVerdict | 'ERROR' = 'ERROR', reason = '';
   try {
     const images = item.image ? [{ mimeType: mimeType(item.image), data: readFileSync(`${repo}${item.image}`) }] : [];
@@ -79,9 +77,9 @@ for (const [index, item] of cases.entries()) {
   } catch (error) {
     reason = (error as { code?: string }).code ?? (error as Error).message;
   }
-  const call = calls.slice(before).at(-1);
+  // Thời gian tính cả các lần thử lại khi Gemini quá tải
   const row: Row = { id: item.id, kind: item.kind, expected: item.expected, got, pass: got === item.expected, reason,
-    latencyMs: Math.round(call?.latencyMs ?? 0), inputTokens: call?.inputTokens ?? 0, outputTokens: (call?.outputTokens ?? 0) + (call?.thoughtTokens ?? 0) };
+    latencyMs: Math.round(performance.now() - startedAt) };
   rows.push(row);
   console.log(`${row.pass ? 'PASS' : 'FAIL'}  ${item.id.padEnd(30)} expected ${item.expected.padEnd(8)} got ${String(got).padEnd(8)} ${reason}`);
 }
@@ -95,10 +93,10 @@ const summary = {
     const list = rows.filter((row) => row.kind === kind);
     return [kind, { total: list.length, passed: list.filter((row) => row.pass).length, passRate: rate(list) }];
   })),
-  avgLatencyMs: average((row) => row.latencyMs), avgInputTokens: average((row) => row.inputTokens), avgOutputTokens: average((row) => row.outputTokens),
+  avgLatencyMs: average((row) => row.latencyMs),
   rows,
 };
 console.log(`\n${system.ref}: ${summary.passed}/${summary.total} passed (${summary.passRate}%)`,
   Object.entries(summary.byKind).map(([kind, value]) => `${kind} ${value.passed}/${value.total}`).join(' · '),
-  `· avg ${summary.avgLatencyMs} ms, ${summary.avgInputTokens} in / ${summary.avgOutputTokens} out tokens`);
+  `· avg ${summary.avgLatencyMs} ms`);
 writeFileSync(`${backend}evals/listing-review/results/v${system.version}.json`, `${JSON.stringify(summary, null, 2)}\n`);

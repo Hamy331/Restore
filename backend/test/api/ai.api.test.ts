@@ -59,13 +59,13 @@ test('AI routes enforce authentication, role, strict body and disabled provider'
 test('completed request replay does not call provider or spend quota; follow-up includes real prior context', async () => {
   const id = randomUUID(), requestId = randomUUID();
   const provider = new ScriptedProvider([call('search_listings', { q: '' })]);
-  const first = await send('user-buyer', id, requestId, 'Tìm bàn', provider);
+  const first = await send({ userId: 'user-buyer', conversationId: id, requestId, message: 'Tìm bàn', provider });
   assert.ok(first.listings.length);
   const calls = provider.inputs.length;
-  assert.deepEqual(await send('user-buyer', id, requestId, 'Tìm bàn', provider), first);
+  assert.deepEqual(await send({ userId: 'user-buyer', conversationId: id, requestId, message: 'Tìm bàn', provider }), first);
   assert.equal(provider.inputs.length, calls);
-  await assert.rejects(send('user-buyer', id, requestId, 'changed', provider), { code: 'AI_REQUEST_CHANGED' });
-  await send('user-buyer', id, randomUUID(), 'rẻ hơn chút', provider);
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: id, requestId, message: 'changed', provider }), { code: 'AI_REQUEST_CHANGED' });
+  await send({ userId: 'user-buyer', conversationId: id, requestId: randomUUID(), message: 'rẻ hơn chút', provider });
   assert.ok(JSON.stringify(provider.inputs.at(-1)).includes('Tìm bàn'));
   assert.equal((await prisma.aiUsage.findUniqueOrThrow({ where: { userId: 'user-buyer' } })).windowCount, 2);
   assert.equal((await api.get(`/ai/assistant/conversations/${id}`, { token: seller })).status, 404);
@@ -76,7 +76,7 @@ test('completed request replay does not call provider or spend quota; follow-up 
 
 test('SSE replay returns only the committed answer and retains ownership and authentication guards', async () => {
   const id = randomUUID(), requestId = randomUUID(), message = 'Xin chào';
-  const reply = await send('user-buyer', id, requestId, message, new ScriptedProvider());
+  const reply = await send({ userId: 'user-buyer', conversationId: id, requestId, message, provider: new ScriptedProvider() });
   const enabled = process.env.AI_ENABLED, key = process.env.GEMINI_API_KEY;
   process.env.AI_ENABLED = 'true'; process.env.GEMINI_API_KEY = 'test-key-never-called';
   try {
@@ -111,7 +111,7 @@ test('failed provider releases lease without saving fabricated answer', async ()
   const provider = new ScriptedProvider();
   provider.generate = async () => { throw new Error('private upstream error'); };
   const id = randomUUID();
-  await assert.rejects(send('user-buyer', id, randomUUID(), 'Mình cần tìm xe đạp cũ', provider), { code: 'AI_UNAVAILABLE' });
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: id, requestId: randomUUID(), message: 'Mình cần tìm xe đạp cũ', provider }), { code: 'AI_UNAVAILABLE' });
   assert.equal(await prisma.aiTurn.count(), 0);
   assert.equal((await prisma.aiConversation.findUniqueOrThrow({ where: { id } })).lease, null);
 });
@@ -120,7 +120,7 @@ test('per-user DB rate limit rejects requests across conversations before model 
   const now = new Date();
   await prisma.aiUsage.create({ data: { userId: 'user-buyer', windowStart: now, windowCount: 20, dayStart: new Date(now.toISOString().slice(0, 10)), dayCount: 20 } });
   const provider = new ScriptedProvider();
-  await assert.rejects(send('user-buyer', randomUUID(), randomUUID(), 'hello', provider), { code: 'AI_RATE_LIMIT' });
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: randomUUID(), requestId: randomUUID(), message: 'hello', provider }), { code: 'AI_RATE_LIMIT' });
   assert.equal(provider.inputs.length, 0);
 });
 

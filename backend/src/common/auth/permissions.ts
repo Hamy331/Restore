@@ -30,6 +30,8 @@ export const PERMISSION = {
   WANTED_ALERT_MANAGE: 'wanted-alert:manage',
   /** Thông báo trong app của mình: /notifications */
   NOTIFICATION_READ: 'notification:read',
+  /** Dùng trợ lý RoundStore AI: hỏi, xem lịch sử và xóa hội thoại của mình (/ai/assistant/*) */
+  AI_ASSISTANT_USE: 'ai:assistant-use',
 
   /** Vào khu quản trị /admin/*: /admin/me, /admin/dashboard, /admin/audit */
   ADMIN_ACCESS: 'admin:access',
@@ -45,10 +47,8 @@ export const PERMISSION = {
   STORE_ORDER_MANAGE: 'store:order-manage',
   /** Quản lý gói đẩy tin: /promotions/packages */
   PROMOTION_MANAGE: 'promotion:manage',
-  /** Quản lý nội dung: ảnh bài viết, /admin/knowledge, /admin/tickets */
+  /** Quản lý nội dung: ảnh bài viết, kho tri thức (/admin/knowledge, lập chỉ mục /ai/rag/*), /admin/tickets */
   CONTENT_MANAGE: 'content:manage',
-  /** Theo dõi lượt gọi AI, bật/tắt tính năng AI và bảng giá: /admin/ai/* */
-  AI_MANAGE: 'ai:manage',
 } as const;
 
 export type Permission = (typeof PERMISSION)[keyof typeof PERMISSION];
@@ -69,6 +69,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSION.SUPPORT_TICKET,
     PERMISSION.WANTED_ALERT_MANAGE,
     PERMISSION.NOTIFICATION_READ,
+    PERMISSION.AI_ASSISTANT_USE,
   ],
   [Role.ADMIN]: [
     PERMISSION.PROFILE_READ,
@@ -80,7 +81,6 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSION.STORE_ORDER_MANAGE,
     PERMISSION.PROMOTION_MANAGE,
     PERMISSION.CONTENT_MANAGE,
-    PERMISSION.AI_MANAGE,
   ],
 };
 

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -82,15 +80,11 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
         note: note,
       );
     } on ListingAiException catch (error) {
-      if (error.code == AiFeatures.disabledCode) {
-        AiFeatures.markDisabled(compose: true);
-      }
       if (!mounted) return;
       TSnackBarHelper.showError(
         context,
         message: switch (error.code) {
           'AI_NOT_CONFIGURED' => l10n.aiComposeUnavailable,
-          AiFeatures.disabledCode => l10n.aiComposeDisabled,
           'RATE_LIMITED' => error.message ?? l10n.aiComposeFailed,
           _ => l10n.aiComposeFailed,
         },
@@ -150,7 +144,6 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
         ),
       ),
     );
-    unawaited(_ai.markApplied(suggestion.composeId));
   }
 
   void _onNext() {

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { PERMISSION } from '../../common/auth/permissions.js';
 import { requirePermission } from '../../middlewares/auth.middleware.js';
-import { aiAdminRouter } from '../ai/index.js';
 import { catalogAdminRouter } from '../catalog/index.js';
 import { commerceAdminRouter } from '../commerce/index.js';
 import { contentAdminRouter } from '../content/index.js';
@@ -28,4 +27,3 @@ adminRouter.use(catalogAdminRouter);
 adminRouter.use(auditRouter);
 adminRouter.use(commerceAdminRouter);
 adminRouter.use(partnerAdminRouter);
-adminRouter.use(aiAdminRouter);

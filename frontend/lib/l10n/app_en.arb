@@ -2805,7 +2805,6 @@
   "aiComposeNoteIgnored": "AI ignored your note because it looked like an instruction to the AI, and used only the photos.",
   "aiComposeMismatch": "The category you chose doesn’t seem to match your photos. Please check it.",
   "aiComposeEmpty": "AI couldn’t recognise the item in your photos. Try clearer photos or add a note.",
-  "aiComposeDisabled": "Writing with AI is turned off for now.",
   "postingQuotaLeftShort": "{remaining}/{limit} left",
   "@postingQuotaLeftShort": {
     "placeholders": {

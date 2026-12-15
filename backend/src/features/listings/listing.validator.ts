@@ -333,8 +333,6 @@ export const aiComposeBody = z.object({
 }).strict();
 export type AiComposeBody = z.output<typeof aiComposeBody>;
 
-/** Params POST /listings/ai/compose/:id/applied */
-export const composeIdParams = idParam(64);
 
 function positiveInteger(value: unknown, fallback: number, max: number): number {
   if (value === undefined) return fallback;

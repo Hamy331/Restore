@@ -4740,9 +4740,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'AI chưa nhận ra món đồ trong ảnh. Bạn thử ảnh rõ hơn hoặc kể thêm nhé.';
 
   @override
-  String get aiComposeDisabled => 'Tính năng AI soạn tin đang tạm tắt.';
-
-  @override
   String postingQuotaLeftShort(int remaining, int limit) {
     return 'Còn $remaining/$limit lượt';
   }

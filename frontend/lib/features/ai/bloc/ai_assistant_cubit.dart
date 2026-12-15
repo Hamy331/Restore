@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restore/core/blocs/safe_emit.dart';
 import '../models/assistant_reply.dart';
 import '../repositories/assistant_repository.dart';
-import '../services/ai_features.dart';
 
 String _uuid() {
   final random = Random.secure();
@@ -75,7 +74,8 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
     );
   }
 
-  Future<void> submitted(String value) async {
+  /// Người dùng gửi câu hỏi [value]: thêm lượt mới vào màn hình rồi gửi đi
+  Future<void> sendMessage(String value) async {
     final message = value.trim();
     if (state.busy ||
         state.canRetry ||
@@ -85,19 +85,22 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
     }
     final turn = AssistantTurn(id: _uuid(), input: message);
     _update(turns: [...state.turns, turn], busy: true);
-    await _send(turn);
+    await _sendTurn(turn);
   }
 
   Future<void> retry() async {
     if (state.busy || !state.canRetry) return;
     _update(busy: true);
-    await _send(state.turns.last);
+    // Gửi lại đúng lượt cũ (cùng requestId) nên máy chủ không tính thêm lượt
+    await _sendTurn(state.turns.last);
   }
 
-  Future<void> _send(AssistantTurn turn) async {
+  /// Gửi một lượt lên máy chủ qua stream; nhận trạng thái trong lúc chờ, xong
+  /// thì gắn câu trả lời vào lượt đó
+  Future<void> _sendTurn(AssistantTurn turn) async {
     _cancel = CancelToken();
     try {
-      final reply = await _repository.send(
+      final reply = await _repository.sendMessage(
         _conversationId,
         turn.id,
         turn.input,
@@ -167,25 +170,15 @@ class AiAssistantCubit extends Cubit<AiAssistantState>
 
   String _message(Object error) {
     if (error is AssistantStreamException) {
-      _checkDisabled(error.code);
       return error.message;
     }
     if (error is DioException) {
       final body = error.response?.data;
       if (body is Map && body['error'] is String) {
-        _checkDisabled(body['code']);
         return body['error'] as String;
       }
     }
     return 'Chưa thể kết nối với AI. Bạn có thể thử lại.';
-  }
-
-  /// Admin vừa tắt trợ lý: ẩn bong bóng / lối vào ngay, câu báo của máy chủ
-  /// vẫn hiện trong khung chat
-  static void _checkDisabled(Object? code) {
-    if (code == AiFeatures.disabledCode) {
-      AiFeatures.markDisabled(assistant: true);
-    }
   }
 
   @override

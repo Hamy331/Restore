@@ -63,14 +63,15 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     super.dispose();
   }
 
-  void _send() {
+  /// Bấm nút gửi: bỏ qua khi ô trống hoặc đang chờ trả lời, gửi xong thì xóa ô nhập
+  void _onSendPressed() {
     final cubit = context.read<AiAssistantCubit>();
     if (_input.text.trim().isEmpty ||
         cubit.state.busy ||
         cubit.state.canRetry) {
       return;
     }
-    cubit.submitted(_input.text);
+    cubit.sendMessage(_input.text);
     _input.clear();
   }
 
@@ -346,7 +347,9 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                       IconButton(
                         tooltip: l10n.listingSend,
                         icon: const Icon(Icons.send_outlined),
-                        onPressed: state.busy || state.canRetry ? null : _send,
+                        onPressed: state.busy || state.canRetry
+                            ? null
+                            : _onSendPressed,
                       ),
                     ],
                   ),
@@ -533,7 +536,7 @@ class _Answer extends StatelessWidget {
                     label: Text(suggestion),
                     onPressed: state.busy || state.canRetry
                         ? null
-                        : () => context.read<AiAssistantCubit>().submitted(
+                        : () => context.read<AiAssistantCubit>().sendMessage(
                             suggestion,
                           ),
                   ),

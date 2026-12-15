@@ -5,8 +5,6 @@ import { AppError } from '../../../common/errors/app-error.js';
 import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { putObject, readStored, removeObject, type ThumbWidth } from '../../../services/storage.service.js';
 import { configuredProvider } from '../../ai/assistant/services/gemini.provider.js';
-import { annotateCompose } from '../../ai/usage/ai-usage.service.js';
-import { withAiContext } from '../../ai/usage/ai-context.js';
 import { resolveSubcategory } from '../../catalog/category-tree.js';
 import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../../ai/listing-compose/listing-compose.js';
 import { IMAGE_EDITABLE, IMAGE_NAME, IMAGE_PREFIX, MAX_IMAGE_BYTES, MAX_IMAGES } from '../listing.type.js';
@@ -50,8 +48,8 @@ function composeImages(images: AiComposeBody['images']) {
 }
 
 /**
- * AI soạn tiêu đề, mô tả và các trường dễ của danh mục con đã chọn từ tối đa 3 ảnh và lời kể của người bán;
- * không lưu gì ngoài số liệu lượt gọi (AiCall, mã của nó là composeId).
+ * AI soạn tiêu đề, mô tả và các trường dễ của danh mục con đã chọn từ tối đa 3 ảnh và lời kể của người bán.
+ * Không lưu gì: chỉ trả gợi ý để người bán xem lại và tự áp dụng vào form.
  * 400 INVALID_IMAGE / INVALID_CATEGORY, 503 AI_NOT_CONFIGURED khi chưa bật AI, 503 AI_NO_ANSWER khi AI trả lời hỏng.
  */
 export async function composeListing(userId: string, input: AiComposeBody) {
@@ -63,13 +61,9 @@ export async function composeListing(userId: string, input: AiComposeBody) {
   const provider = configuredProvider();
   const fields = composeFields(metadata.attributes);
   const label = child ? `${category.name} › ${viName(child.name, child.id)}` : category.name;
-  const composeId = randomUUID();
-  return withAiContext({ feature: 'compose', userId, callId: composeId }, async () => {
-    const result = await composeSuggestion(provider, { images, note: input.note, category: label, fields }, AbortSignal.timeout(45_000));
-    if (!result) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa soạn được nội dung. Bạn thử lại nhé.');
-    annotateCompose(result.prohibited ? 'PROHIBITED' : result.categoryMatch ? 'MATCH' : 'MISMATCH', Object.keys(result.attributes).length);
-    return { composeId, ...result };
-  });
+  const result = await composeSuggestion(provider, { images, note: input.note, category: label, fields }, AbortSignal.timeout(45_000));
+  if (!result) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa soạn được nội dung. Bạn thử lại nhé.');
+  return result;
 }
 
 /** Xóa file của các URL ảnh tin (bỏ qua URL lạ hoặc file đã mất) */

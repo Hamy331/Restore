@@ -2561,7 +2561,6 @@
   "aiComposeNoteIgnored": "AI đã bỏ qua lời kể vì có câu giống lệnh điều khiển AI, chỉ dựa vào ảnh.",
   "aiComposeMismatch": "Danh mục bạn chọn có vẻ không phù hợp với ảnh. Bạn kiểm tra lại danh mục nhé.",
   "aiComposeEmpty": "AI chưa nhận ra món đồ trong ảnh. Bạn thử ảnh rõ hơn hoặc kể thêm nhé.",
-  "aiComposeDisabled": "Tính năng AI soạn tin đang tạm tắt.",
   "postingQuotaLeftShort": "Còn {remaining}/{limit} lượt",
   "postingQuotaResetShort": "Cấp lại {date}",
   "postingQuotaFreeTitle": "Lượt đăng miễn phí kỳ này",

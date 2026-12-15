@@ -8052,12 +8052,6 @@ abstract class AppLocalizations {
   /// **'AI couldn’t recognise the item in your photos. Try clearer photos or add a note.'**
   String get aiComposeEmpty;
 
-  /// No description provided for @aiComposeDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing with AI is turned off for now.'**
-  String get aiComposeDisabled;
-
   /// No description provided for @postingQuotaLeftShort.
   ///
   /// In en, this message translates to:

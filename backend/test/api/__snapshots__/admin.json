@@ -38,8 +38,7 @@
           "listing:moderate",
           "store:order-manage",
           "promotion:manage",
-          "content:manage",
-          "ai:manage"
+          "content:manage"
         ]
       }
     }

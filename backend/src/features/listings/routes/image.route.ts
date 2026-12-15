@@ -4,9 +4,8 @@ import { optionalAuth, requirePermission, type AuthRequest } from '../../../midd
 import { MemoryRateStore, rateLimit } from '../../../middlewares/rate-limit.middleware.js';
 import { validate } from '../../../middlewares/validate.middleware.js';
 import * as imageController from '../controllers/image.controller.js';
-import { aiComposeBody, composeIdParams, listingIdParams, mediaParams } from '../listing.validator.js';
-import { requireAiFeature } from '../../ai/usage/ai-feature.middleware.js';
-import { recordUserRateLimit } from '../../ai/usage/ai-usage.service.js';
+import { aiComposeBody, listingIdParams, mediaParams } from '../listing.validator.js';
+import { requireAiConfigured } from '../../ai/ai.config.js';
 
 /** Ảnh tin đăng, gắn tại /api/v1/listings */
 const imageRouter = Router();
@@ -18,8 +17,6 @@ setInterval(() => composeStore.sweep(), 10 * 60_000).unref();
 const composeLimit = rateLimit([{
   name: 'ai-compose', limit: 20, windowMs: 60 * 60_000, key: (req) => (req as AuthRequest).user?.userId,
   message: 'Bạn đã dùng AI soạn tin quá nhiều lần.',
-  // Admin xem ai chạm giới hạn nhiều trên trang AI
-  onBlocked: (req) => recordUserRateLimit('compose', (req as AuthRequest).user?.userId),
 }], composeStore);
 
 /**
@@ -66,33 +63,23 @@ imageRouter.post(
  *  - categoryId: string, subcategoryId?: string - danh mục đã chọn (bắt buộc chọn con khi danh mục có chia con)
  *  - note?: string - lời kể ngắn về món đồ; quá 300 ký tự thì cắt, có câu ra lệnh cho AI thì bỏ qua
  *
- * Trả về: { composeId, categoryMatch (false: ảnh không hợp danh mục, không có gợi ý), title, description,
+ * Trả về: { categoryMatch (false: ảnh không hợp danh mục, không có gợi ý), title, description,
  *   attributes: { [key]: { value, from: photo | note } }, prohibited (nghi hàng cấm: không có gợi ý),
  *   reason (lý do khi prohibited), noteIgnored (lời kể bị bỏ qua) }
- * Lỗi: 400 INVALID_IMAGE / INVALID_CATEGORY, 503 AI_DISABLED (admin tắt) / AI_NOT_CONFIGURED / AI_NO_ANSWER /
+ * Lỗi: 400 INVALID_IMAGE / INVALID_CATEGORY, 503 AI_NOT_CONFIGURED (máy chủ chưa bật AI) / AI_NO_ANSWER /
  *   AI_UNAVAILABLE / AI_PROVIDER_RATE_LIMIT, 429 khi dùng quá nhiều
  */
 imageRouter.post(
   '/ai/compose',
   manageOwn,
-  // Kiểm tra công tắc trước giới hạn: tính năng đang tắt thì không tính lượt
-  requireAiFeature('compose'),
+  // Kiểm tra máy chủ đã bật AI trước giới hạn: AI chưa bật thì không tính lượt
+  requireAiConfigured,
   composeLimit,
   // Đọc body sau khi qua giới hạn: người bị chặn không tốn công giải mã ảnh (app.ts bỏ qua JSON chung cho đường này)
   express.json({ limit: '12mb' }),
   validate({ body: aiComposeBody }),
   imageController.compose,
 );
-
-/**
- * Người bán bấm "Dùng" gợi ý của một lượt soạn (để admin đo tỉ lệ gợi ý được dùng)
- *
- * Path params:
- *  - id: string - composeId
- *
- * Trả về: { applied: true }. Lỗi 404 AI_COMPOSE_NOT_FOUND
- */
-imageRouter.post('/ai/compose/:id/applied', manageOwn, validate({ params: composeIdParams }), imageController.composeApplied);
 
 /**
  * Sắp xếp lại hoặc bỏ bớt ảnh (chỉ gồm ảnh đang có); file ảnh bị bỏ được xóa

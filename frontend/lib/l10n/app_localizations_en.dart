@@ -4889,9 +4889,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI couldn’t recognise the item in your photos. Try clearer photos or add a note.';
 
   @override
-  String get aiComposeDisabled => 'Writing with AI is turned off for now.';
-
-  @override
   String postingQuotaLeftShort(int remaining, int limit) {
     return '$remaining/$limit left';
   }

@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-import { aiPermissions } from '../features/ai/aiTypes';
 
 // Mỗi mục là một chunk riêng: trang đăng nhập và mục đầu tiên không phải tải cả bảng quản trị
 const Dashboard = lazy(() =>
@@ -36,7 +35,9 @@ const HomeBanners = lazy(() =>
 const PartnerApplications = lazy(() =>
   import('../features/partners/PartnerApplications').then((m) => ({ default: m.PartnerApplications })),
 );
-const Ai = lazy(() => import('../features/ai/Ai').then((m) => ({ default: m.Ai })));
+const Knowledge = lazy(() =>
+  import('../features/knowledge/Knowledge').then((m) => ({ default: m.Knowledge })),
+);
 
 import {
   AppstoreOutlined,
@@ -51,7 +52,7 @@ import {
   HistoryOutlined,
   PictureOutlined,
   IdcardOutlined,
-  RobotOutlined,
+  ReadOutlined,
 } from '@ant-design/icons';
 
 /**
@@ -161,14 +162,13 @@ export const sections = [
     View: HomeBanners,
   },
   {
-    key: 'ai',
-    label: 'AI và kho tri thức',
+    key: 'knowledge',
+    label: 'Kho tri thức',
     group: 'Hệ thống',
-    icon: RobotOutlined,
-    detail:
-      'Chi phí, hiệu quả và công tắc của AI soạn tin, trợ lý AI, AI duyệt tin; tài liệu và chỉ mục tìm kiếm của trợ lý.',
-    permission: [aiPermissions.usage, aiPermissions.knowledge],
-    View: Ai,
+    icon: ReadOutlined,
+    detail: 'Tài liệu trợ lý AI dùng để trả lời câu hỏi về chính sách, và chỉ mục tìm kiếm (Qdrant) của chúng.',
+    permission: 'content:manage',
+    View: Knowledge,
   },
   {
     key: 'audit',
@@ -185,7 +185,10 @@ export const sections = [
 export const allowed = (required: string | readonly string[], granted: readonly string[]) =>
   (typeof required === 'string' ? [required] : required).some((p) => granted.includes(p));
 
-/** Link cũ trước khi gộp mục: #knowledge giờ là tab Kho tri thức trong trang AI */
+/**
+ * Link cũ của mục đã bỏ: trang AI (#ai, #ai/knowledge, #ai/settings) chỉ còn Kho tri thức,
+ * nên mọi link #ai mở mục Kho tri thức thay vì màn hình trắng.
+ */
 export const movedSections: Record<string, { key: string; filter: string }> = {
-  knowledge: { key: 'ai', filter: 'knowledge' },
+  ai: { key: 'knowledge', filter: '' },
 };

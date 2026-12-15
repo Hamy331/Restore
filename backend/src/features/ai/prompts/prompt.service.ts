@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
  *   description: ...
  *   ---
  *   <nội dung prompt>
- * Sửa nội dung thì tăng version: AiCall.promptVersion ghi "<id>@v<version>" cho từng lượt gọi, lịch sử sửa nằm trong Git.
+ * Sửa nội dung thì tăng version (script đánh giá prompt ghi kết quả theo "<id>@v<version>"), lịch sử sửa nằm trong Git.
  * Đọc hết một lần lúc nạp module: thiếu file hoặc sai định dạng thì backend dừng ngay khi khởi động.
  */
 
@@ -19,7 +19,7 @@ export type PromptId = (typeof PROMPT_IDS)[number];
 export type Prompt = {
   id: PromptId;
   version: number;
-  /** "<id>@v<version>", ghi vào AiCall.promptVersion */
+  /** "<id>@v<version>", tên phiên bản prompt trong kết quả đánh giá */
   ref: string;
   text: string;
 };

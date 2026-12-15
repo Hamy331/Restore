@@ -36,12 +36,14 @@ test('rapid local replies across conversations are rate limited before any provi
   prisma.aiTurn.findMany = (async () => []) as typeof findMany;
   t.after(() => { prisma.aiTurn.findMany = findMany; });
   const provider: AiProvider = { embeddingModel: 'test', embed: async () => assert.fail('embedding called'), generate: async () => assert.fail('provider called') };
-  for (let i = 0; i < 5; i++) await send('self', `conversation-${i}`, `request-${i}`, 'asdfgh', provider);
-  await assert.rejects(send('self', 'conversation-6', 'request-6', 'asdfgh', provider), { code: 'AI_RATE_LIMIT' });
+  for (let i = 0; i < 5; i++) await send({ userId: 'self', conversationId: `conversation-${i}`, requestId: `request-${i}`, message: 'asdfgh', provider });
+  await assert.rejects(send({ userId: 'self', conversationId: 'conversation-6', requestId: 'request-6', message: 'asdfgh', provider }), { code: 'AI_RATE_LIMIT' });
   assert.equal(turns.length, 5); assert.equal(quotaWrites, 5);
 });
 
 test('foreign conversations are rejected before model execution', async t => {
   t.mock.method(prisma, '$transaction', async (work: any) => work({ aiConversation: { upsert: async () => ({ userId: 'someone-else' }) } }));
-  await assert.rejects(send('self', 'foreign', 'request', 'asdfgh'), { code: 'AI_CONVERSATION_NOT_FOUND' });
+  // Provider giả báo lỗi nếu bị gọi: test không phụ thuộc AI_ENABLED / GEMINI_API_KEY trong .env
+  const provider: AiProvider = { embeddingModel: 'test', embed: async () => assert.fail('embedding called'), generate: async () => assert.fail('provider called') };
+  await assert.rejects(send({ userId: 'self', conversationId: 'foreign', requestId: 'request', message: 'asdfgh', provider }), { code: 'AI_CONVERSATION_NOT_FOUND' });
 });

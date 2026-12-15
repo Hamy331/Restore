@@ -35,7 +35,7 @@ void main() {
       ..httpClientAdapter = StreamAdapter(controller);
     final repository = AssistantRepository(dio: dio);
     final progress = Completer<void>();
-    final reply = repository.send(
+    final reply = repository.sendMessage(
       'conversation',
       'request',
       'hello',
