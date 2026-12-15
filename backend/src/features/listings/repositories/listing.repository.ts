@@ -294,6 +294,12 @@ export async function findRepeatOffenders(now = new Date()) {
   return rows.map((row) => row.ownerId);
 }
 
+/** [actorId] đã từng từ chối / yêu cầu sửa tin này (hoặc bản sửa của tin) chưa */
+export const wasRefusedBy = async (actorId: string, listingId: string) => !!(await prisma.adminAudit.findFirst({
+  where: { actorId, targetType: 'LISTING', targetId: listingId, action: { in: [...STRIKES.rejected, ...STRIKES.changesRequested] } },
+  select: { id: true },
+}));
+
 /** 5 quyết định không duyệt gần nhất trên tin của một người đăng, kèm lý do; title null khi tin đã bị xoá */
 export const findRecentStrikes = (ownerId: string) => prisma.$queryRaw<
   { listingId: string; title: string | null; action: string; reason: string; createdAt: Date }[]>`

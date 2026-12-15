@@ -12,7 +12,7 @@ export function startListingAiReviewJob(intervalMs = 60_000) {
     if (running) return;
     running = true;
     try {
-      // Tắt thì không xem tin nào, nên cũng không tự duyệt: mọi tin chờ admin
+      // Tắt thì không xem tin nào, nên cũng không tự duyệt / tự từ chối: mọi tin chờ admin
       if (!(await aiFeatureEnabled('review'))) return;
       await withAiContext({ feature: 'listing_review' }, () => reviewPendingListings(configuredProvider()));
     }
