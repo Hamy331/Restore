@@ -1,7 +1,8 @@
 import { AppError } from '../../common/errors/app-error.js';
 
 /*
- * Gắn cờ nội dung tin đăng cho admin: chỉ đánh dấu để duyệt kỹ hơn, không tự từ chối tin (người đăng được cảnh báo trước).
+ * Gắn cờ nội dung tin đăng: người đăng được cảnh báo trước khi gửi, vẫn gửi thì tin vào hàng chờ kèm cờ.
+ * Sau khi AI xem tin, cờ quyết định tin có bị tự từ chối không (autoRefusal); còn lại để admin duyệt kỹ hơn.
  * Cờ hiển thị cho admin quét lại lúc mở hàng chờ (đổi luật là áp dụng ngay); bộ lọc "chỉ tin bị gắn cờ" dùng
  * cột flagged ghi lúc gửi duyệt, nên đổi luật chỉ áp cho tin gửi sau đó.
  */
@@ -92,6 +93,27 @@ export function contentFlags(...texts: (string | null | undefined)[]): ContentFl
 
 /** Nội dung có ít nhất một cờ; lưu vào Listing.flagged / ListingRevision.flagged lúc gửi duyệt */
 export const isFlagged = (title: string, description: string) => contentFlags(title, description).length > 0;
+
+export type AutoRefusal = { action: 'REJECT' | 'REQUEST_CHANGES'; reason: string };
+
+/**
+ * Tin chờ duyệt có đủ rõ để hệ thống tự từ chối không; null = để admin xem.
+ * - Có từ hàng cấm VÀ AI cũng thấy hàng cấm → REJECT. Chỉ một bên nghi thì không từ chối, vì cả hai đều có lúc nhầm
+ *   (bộ lọc: "pod", "súng nước"; AI: coi thú cưng là động vật cấm).
+ * - Chỉ có số điện thoại / link → REQUEST_CHANGES: người đăng xóa đi là gửi lại được, không tính là vi phạm.
+ * [prohibited]: AI đã xem và kết luận hàng cấm. [aiReason]: lý do của AI.
+ */
+export function autoRefusal(flags: ContentFlag[], prohibited: boolean, aiReason: string): AutoRefusal | null {
+  const quoted = (flag: ContentFlag) => `"${flag.match.slice(0, 60)}"`;
+  const banned = flags.find((flag) => flag.code === 'BANNED');
+  if (banned) {
+    return prohibited ? { action: 'REJECT',
+      reason: `Tin có dấu hiệu bán hàng cấm (${quoted(banned)}). ${aiReason} Nếu nhầm, hãy sửa tin cho rõ và gửi lại để quản trị viên xem.`.replace(/\s+/g, ' ') } : null;
+  }
+  if (prohibited || !flags.length) return null;
+  return { action: 'REQUEST_CHANGES',
+    reason: `Tin có thông tin liên hệ hoặc đường link (${flags.map(quoted).join(', ')}). Hãy xóa đi rồi gửi lại, người mua sẽ nhắn cho bạn trong ứng dụng.` };
+}
 
 /**
  * Cảnh báo lúc đăng / sửa tin: nội dung bị gắn cờ thì 409 CONTENT_FLAGGED { details: { flags } } để người dùng

@@ -22,7 +22,7 @@ type FeatureRow = { feature: string; calls: number; tokens: number; costUsd: num
 type SeriesRow = { at: string; feature: string; calls: number; costUsd: number };
 type UserRow = { id: string; fullName: string; email: string; calls: number; tokens: number; costUsd: number; limited: number };
 type ComposeRow = { suggestions: number; match: number; applied: number; mismatch: number; prohibited: number; avgFilled: number };
-type DecisionRow = { autoApproved: number; checked: number; overrides: number };
+type DecisionRow = { autoApproved: number; autoRefused: number; checked: number; overrides: number };
 type AssistedRow = { assisted: boolean; approved: number; decided: number };
 
 type OverrideRow = {
@@ -88,10 +88,12 @@ export const reviewVerdicts = (since: Date) =>
         WHERE "aiReview" IS NOT NULL AND ("aiReview"->>'checkedAt')::timestamptz >= ${since}
       ) r GROUP BY verdict`;
 
-/** Tự duyệt, số quyết định admin đối chiếu với AI và số lần đảo kết quả AI từ [since] */
+/** Tự duyệt, tự từ chối / yêu cầu sửa, số quyết định admin đối chiếu với AI và số lần đảo kết quả AI từ [since] */
 export const reviewDecisions = (since: Date) =>
   prisma.$queryRaw<[DecisionRow]>`
       SELECT (count(*) FILTER (WHERE a."actorId" = ${AUTO_APPROVER} AND a.action IN ('APPROVE', 'APPROVE_EDIT')))::int AS "autoApproved",
+        (count(*) FILTER (WHERE a."actorId" = ${AUTO_APPROVER}
+          AND a.action IN ('REJECT', 'REJECT_EDIT', 'REQUEST_CHANGES', 'REQUEST_CHANGES_EDIT')))::int AS "autoRefused",
         (count(*) FILTER (WHERE a."actorId" <> ${AUTO_APPROVER} AND a.action IN (${Prisma.join(CHECKED_ACTIONS)})
           AND a.before->>'aiVerdict' IN ('OK', 'SUSPECT')))::int AS checked,
         (count(*) FILTER (WHERE ${overrideSql()}))::int AS overrides

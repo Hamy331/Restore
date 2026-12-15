@@ -158,3 +158,35 @@ test('admin listings warn about suspicious prices', async () => {
   assert.deepEqual(warning('price-fake'), { reason: 'TOO_LOW' });
   assert.equal(warning('price-ok'), null);
 });
+
+/** Job AI: tin vi phạm rõ ràng bị tự từ chối một lần và báo người đăng; gửi lại vẫn vi phạm thì chờ admin */
+test('AI review job refuses clear violations once and notifies the seller', async () => {
+  const { prisma } = await import('../../src/lib/prisma.js');
+  const { reviewPendingListings } = await import('../../src/features/listings/services/ai-review.service.js');
+  const create = (id: string, title: string, description: string) => prisma.listing.create({ data: {
+    id, ownerId: 'user-seller', categoryId: 'furniture', title, description, price: 500_000, condition: 'USED_GOOD', status: 'PENDING',
+    images: [], location: SAIGON, flagged: true,
+  } });
+  await create('auto-contact', 'Ghế gỗ', 'Gọi 0912 345 678 nhé.');
+  await create('auto-banned', 'Bán súng hơi', 'Còn mới.');
+  await create('auto-toy', 'Súng nước cho bé', 'Đồ chơi nhựa.');
+  // AI giả: chỉ thấy hàng cấm ở tin súng hơi
+  const provider = { generateJson: async (_system: unknown, parts: { text?: string }[]) => {
+    const prohibited = !!parts.at(-1)?.text?.includes('súng hơi');
+    return { value: { title: '', description: '', condition: 'UNKNOWN', prohibited, mismatch: false, reason: prohibited ? 'Tin bán súng.' : '' } };
+  } } as unknown as Parameters<typeof reviewPendingListings>[0];
+  await reviewPendingListings(provider, 50);
+
+  const state = async (id: string) => prisma.listing.findUniqueOrThrow({ where: { id }, select: { status: true, reviewReason: true } });
+  assert.equal((await state('auto-contact')).status, 'REJECTED');
+  assert.match((await state('auto-contact')).reviewReason ?? '', /0912 345 678/);
+  assert.equal((await state('auto-banned')).status, 'REJECTED');
+  assert.equal((await state('auto-toy')).status, 'PENDING', 'AI không thấy hàng cấm thì admin xem');
+  const notices = await prisma.notification.findMany({ where: { userId: 'user-seller', type: { in: ['LISTING_CHANGES_REQUESTED', 'LISTING_REJECTED'] } } });
+  const linked = (id: string) => notices.find((n) => n.link === `/create-listing/edit/${id}`)?.type;
+  assert.deepEqual([linked('auto-contact'), linked('auto-banned')], ['LISTING_CHANGES_REQUESTED', 'LISTING_REJECTED']);
+
+  await prisma.listing.update({ where: { id: 'auto-contact' }, data: { status: 'PENDING', description: 'Gọi 0912 345 679 nhé.' } });
+  await reviewPendingListings(provider, 50);
+  assert.equal((await state('auto-contact')).status, 'PENDING', 'lần hai để admin quyết định');
+});

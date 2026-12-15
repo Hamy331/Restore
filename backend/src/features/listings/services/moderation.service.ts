@@ -5,7 +5,7 @@ import { ADMIN_PAGE_SIZE, changed } from '../../../common/validation/admin-input
 import { storePackageForUser, withQuotaTransaction } from '../../commerce/index.js';
 import { captureListingHold, releaseListingHold } from '../../credits/index.js';
 import { AdminDecisionInput, AdminListingQuery, toAdminListing, toRevisionDto } from '../listing.dto.js';
-import { contentFlags, isFlagged } from '../content-flags.js';
+import { autoRefusal, contentFlags, isFlagged } from '../content-flags.js';
 import { MIN_SAMPLES, priceWarning } from '../price-check.js';
 import { removeStoredImages, revisionOnlyImages } from './image.service.js';
 import { aiReviewFor } from './ai-review.service.js';
@@ -144,12 +144,12 @@ async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,
   return item.images.filter((url) => !revision.images.includes(url));
 }
 
-/* ---------- Tự duyệt ---------- */
+/* ---------- Tự duyệt, tự từ chối ---------- */
 
-/** Người duyệt ghi ở nhật ký quản trị khi hệ thống tự duyệt */
+/** Người duyệt ghi ở nhật ký quản trị khi hệ thống tự duyệt / tự từ chối */
 export const AUTO_APPROVER = 'Hệ thống';
 
-type AutoApproveCandidate = { id: string; ownerId: string; categoryId: string | null; title: string; description: string;
+type AutoCandidate = { id: string; ownerId: string; categoryId: string | null; title: string; description: string;
   price: { toString(): string }; flagged: boolean; version: Date };
 
 /**
@@ -158,18 +158,34 @@ type AutoApproveCandidate = { id: string; ownerId: string; categoryId: string | 
  * giá không bất thường, người đăng không bị từ chối / gỡ tin trong 30 ngày. Không đủ điều kiện hoặc lỗi
  * (VD người bán vừa sửa tiếp, danh mục đã tắt) thì để admin duyệt tay. Trả về true khi đã duyệt.
  */
-export async function autoApprove(item: AutoApproveCandidate) {
+export async function autoApprove(item: AutoCandidate) {
   if (item.flagged || contentFlags(item.title, item.description).length) return false;
   const [history, typical] = await Promise.all([listingRepository.findSellerHistory([item.ownerId]),
     listingRepository.findTypicalPrices([item.categoryId], MIN_SAMPLES)]);
   if ((history.get(item.ownerId)?.recentStrikes ?? 0) > 0 || priceWarning(item.price, typical.get(item.categoryId ?? ''))) return false;
+  return autoDecide(item, 'APPROVE', 'Tự duyệt: nội dung không bị gắn cờ, AI xem ảnh không thấy hàng cấm.');
+}
+
+/**
+ * Tự từ chối / yêu cầu sửa tin hoặc bản sửa vi phạm rõ ràng (luật ở autoRefusal), gọi từ job AI xem tin chờ duyệt.
+ * Người đăng nhận thông báo kèm lý do, được hoàn xu đang giữ và sửa rồi gửi lại được như khi admin từ chối.
+ * Mỗi tin chỉ bị hệ thống từ chối một lần: gửi lại mà vẫn vi phạm thì admin xem, để người bị nhầm luôn gặp được người thật.
+ * Trả về true khi đã từ chối.
+ */
+export async function autoRefuse(item: AutoCandidate, prohibited: boolean, aiReason: string) {
+  const refusal = autoRefusal(contentFlags(item.title, item.description), prohibited, aiReason);
+  if (!refusal || await listingRepository.wasRefusedBy(AUTO_APPROVER, item.id)) return false;
+  return autoDecide(item, refusal.action, refusal.reason);
+}
+
+/** Ghi quyết định của hệ thống; lỗi (VD người bán vừa sửa tiếp, danh mục đã tắt) thì trả false, để admin duyệt tay */
+async function autoDecide(item: AutoCandidate, action: ModerationAction, reason: string) {
   try {
-    const removed = await withQuotaTransaction((tx) => moderate(tx, AUTO_APPROVER, item.id, 'APPROVE',
-      'Tự duyệt: nội dung không bị gắn cờ, AI xem ảnh không thấy hàng cấm.', item.version));
+    const removed = await withQuotaTransaction((tx) => moderate(tx, AUTO_APPROVER, item.id, action, reason, item.version));
     await removeStoredImages(removed);
     return true;
   } catch (error) {
-    console.warn('[listings:auto-approve]', error instanceof AppError ? error.code : 'AUTO_APPROVE_FAILED');
+    console.warn('[listings:auto-moderate]', action, error instanceof AppError ? error.code : 'AUTO_MODERATE_FAILED');
     return false;
   }
 }

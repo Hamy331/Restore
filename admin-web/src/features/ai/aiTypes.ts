@@ -68,6 +68,7 @@ export type AiSummary = {
   review: {
     verdicts: { OK: number; SUSPECT: number; MISMATCH?: number; UNKNOWN: number };
     autoApproved: number;
+    autoRefused: number;
     checked: number;
     overrides: number;
     overrideRate: Rate;
