@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AppError } from '../../../../src/common/errors/app-error.js';
-import { assertNoContentFlags, contentFlags, setExtraTerms } from '../../../../src/features/listings/content-flags.js';
+import { assertNoContentFlags, autoRefusal, contentFlags, setExtraTerms } from '../../../../src/features/listings/content-flags.js';
 
 const codes = (...texts: string[]) => contentFlags(...texts).map((flag) => flag.code);
 
@@ -39,6 +39,20 @@ test('assertNoContentFlags: chặn tin bị gắn cờ trừ khi người dùng 
     (error: AppError) => error.code === 'CONTENT_FLAGGED' && error.statusCode === 409);
   assert.doesNotThrow(() => assertNoContentFlags(true, 'Bán xe', 'Gọi 0912345678'));
   assert.doesNotThrow(() => assertNoContentFlags(false, 'Bán xe', 'Xe còn tốt'));
+});
+
+test('autoRefusal: từ chối khi bộ lọc và AI cùng thấy hàng cấm, SĐT / link thì yêu cầu sửa, còn lại để admin', () => {
+  const refuse = (text: string, prohibited: boolean) => autoRefusal(contentFlags(text), prohibited, prohibited ? 'Ảnh chụp súng.' : '');
+  const rejected = refuse('Bán súng hơi', true);
+  assert.equal(rejected?.action, 'REJECT');
+  assert.match(rejected!.reason, /"súng".*Ảnh chụp súng\./);
+  assert.equal(refuse('Súng nước cho bé', false), null, 'chỉ bộ lọc nghi');
+  assert.equal(refuse('Chó cỏ lai', true), null, 'chỉ AI nghi');
+  const changes = refuse('Gọi 0912345678, xem banghe.vn', false);
+  assert.equal(changes?.action, 'REQUEST_CHANGES');
+  assert.match(changes!.reason, /0912345678.*banghe\.vn/);
+  assert.equal(refuse('Gọi 0912345678', true), null, 'AI nghi hàng cấm thì admin xem, không chỉ bảo xóa SĐT');
+  assert.equal(refuse('Ghế gỗ còn tốt', false), null);
 });
 
 test('setExtraTerms: admin-added words join the built-in rules, special characters are literal', () => {

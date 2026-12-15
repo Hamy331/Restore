@@ -32,7 +32,7 @@ const summary: AiSummary = {
     suggestions: 70, matched: 60, applied: 45, appliedRate: 75, mismatch: 7, mismatchRate: 10,
     prohibited: 3, prohibitedRate: 4.3, avgFilledFields: 3.5,
   },
-  review: { verdicts: { OK: 40, SUSPECT: 5, UNKNOWN: 1 }, autoApproved: 30, checked: 12, overrides: 2, overrideRate: 16.7 },
+  review: { verdicts: { OK: 40, SUSPECT: 5, UNKNOWN: 1 }, autoApproved: 30, autoRefused: 4, checked: 12, overrides: 2, overrideRate: 16.7 },
   assisted: {
     listings: 20, totalListings: 90,
     withAi: { approved: 18, decided: 20, approvalRate: 90 },
