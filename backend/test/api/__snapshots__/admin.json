@@ -55,6 +55,7 @@
         "activeListings": 3,
         "pendingStores": 0,
         "pendingPartners": 0,
+        "autoRefused": 0,
         "logs": []
       }
     }

@@ -10,6 +10,7 @@ const dashboardRouter = Router();
  * Tổng quan
  *
  * Trả về: { pendingListings, pendingEdits (bản sửa tin chờ duyệt), openReports, activeUsers, activeListings, pendingStores, pendingPartners (hồ sơ Đối tác chờ duyệt),
+ *           autoRefused (tin / bản sửa hệ thống tự từ chối hoặc yêu cầu sửa trong 30 ngày),
  *           logs: AdminAudit[10] }
  */
 dashboardRouter.get('/dashboard', authorizePermission(PERMISSION.ADMIN_ACCESS), dashboardController.getOverview);
