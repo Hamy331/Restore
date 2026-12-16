@@ -220,7 +220,7 @@ class _ItemDetailsViewState extends State<ItemDetailsView> {
                   : null,
             ),
             if (draft.images.isNotEmpty)
-              // Admin tắt AI soạn tin thì ẩn nút
+              // Máy chủ chưa bật AI thì ẩn nút
               ValueListenableBuilder<AiFeatureFlags>(
                 valueListenable: AiFeatures.flags,
                 builder: (context, flags, _) => flags.compose

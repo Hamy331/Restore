@@ -732,6 +732,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiRelatedListings => 'Similar items you may also like';
 
   @override
+  String aiSourceLabel(String title) {
+    return 'Source: $title';
+  }
+
+  @override
   String get aiStartOver => 'Start over';
 
   @override
@@ -6377,10 +6382,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginSubtitle => 'Sign in to save listings, chat and sell.';
 
   @override
-  String get authLoginFailed =>
-      'Incorrect email or password. Please try again.';
-
-  @override
   String get authEnterVerificationCode => 'Enter verification code';
 
   @override
@@ -6726,9 +6727,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pwRowSet => 'Set password';
-
-  @override
-  String get authErrMissingFields => 'Please fill in all required fields.';
 
   @override
   String get authErrInvalidCredentials => 'Incorrect email or password.';

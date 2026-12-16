@@ -1394,6 +1394,12 @@ abstract class AppLocalizations {
   /// **'Similar items you may also like'**
   String get aiRelatedListings;
 
+  /// No description provided for @aiSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String aiSourceLabel(String title);
+
   /// No description provided for @aiStartOver.
   ///
   /// In en, this message translates to:
@@ -10548,12 +10554,6 @@ abstract class AppLocalizations {
   /// **'Sign in to save listings, chat and sell.'**
   String get authLoginSubtitle;
 
-  /// No description provided for @authLoginFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect email or password. Please try again.'**
-  String get authLoginFailed;
-
   /// No description provided for @authEnterVerificationCode.
   ///
   /// In en, this message translates to:
@@ -11153,12 +11153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set password'**
   String get pwRowSet;
-
-  /// No description provided for @authErrMissingFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in all required fields.'**
-  String get authErrMissingFields;
 
   /// No description provided for @authErrInvalidCredentials.
   ///

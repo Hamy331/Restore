@@ -40,28 +40,28 @@ void main() {
       'request',
       'hello',
       onEvent: (event) {
-        expect(event['text'], 'Tiếng Việt');
+        expect(event['stage'], 'searching_listings');
         progress.complete();
       },
     );
     final bytes = utf8.encode(
-      'data: ${jsonEncode({'type': 'delta', 'text': 'Tiếng Việt'})}\n\n',
+      'data: ${jsonEncode({'type': 'status', 'stage': 'searching_listings'})}\n\n',
     );
     for (final byte in bytes) {
       controller.add(Uint8List.fromList([byte]));
     }
     await progress.future.timeout(const Duration(seconds: 3));
-    controller.add(
-      Uint8List.fromList(
-        utf8.encode(
-          'data: ${jsonEncode({
-            'type': 'done',
-            'reply': {'text': 'Xong', 'listings': [], 'sources': []},
-          })}\n\n',
-        ),
-      ),
+    // Câu trả lời tiếng Việt gửi từng byte: ký tự nhiều byte bị cắt giữa chừng
+    final done = utf8.encode(
+      'data: ${jsonEncode({
+        'type': 'done',
+        'reply': {'text': 'Tiếng Việt', 'listings': [], 'sources': []},
+      })}\n\n',
     );
-    expect((await reply).text, 'Xong');
+    for (final byte in done) {
+      controller.add(Uint8List.fromList([byte]));
+    }
+    expect((await reply).text, 'Tiếng Việt');
     await controller.close();
     dio.close();
   });

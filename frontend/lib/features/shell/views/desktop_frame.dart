@@ -252,7 +252,7 @@ class _DesktopFrameState extends State<DesktopFrame> {
                         Positioned.fill(child: body),
                         if (!location.startsWith('/messages'))
                           ListenableBuilder(
-                            // Dựng lại khi admin bật / tắt trợ lý AI
+                            // Dựng lại khi máy chủ bật / tắt AI
                             listenable: Listenable.merge([
                               _chat,
                               AiFeatures.flags,

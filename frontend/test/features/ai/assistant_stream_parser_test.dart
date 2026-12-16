@@ -17,7 +17,7 @@ void main() {
         utf8.encode(': comment\n\n'),
         ...await _sse([
           {'type': 'status', 'stage': 'searching_listings'},
-          {'type': 'reset'},
+          {'type': 'status', 'stage': 'reading_listings'},
           {
             'type': 'done',
             'reply': {'text': 'Xong', 'listings': [], 'sources': []},
@@ -26,7 +26,7 @@ void main() {
       ]),
       (event) => seen.add(event['type']),
     );
-    expect(seen, ['status', 'reset']);
+    expect(seen, ['status', 'status']);
     expect(reply.text, 'Xong');
   });
 

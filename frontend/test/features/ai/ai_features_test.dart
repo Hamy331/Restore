@@ -80,7 +80,7 @@ void main() {
         ),
       );
       addTearDown(cubit.close);
-      await cubit.sendMessage('xin chào');
+      await cubit.submitted('xin chào');
       expect(cubit.state.error, 'Bạn hỏi nhanh quá.');
       expect(AiFeatures.flags.value.assistant, isTrue);
     },

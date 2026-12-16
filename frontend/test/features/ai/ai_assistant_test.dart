@@ -31,7 +31,7 @@ class FakeAssistantRepository extends AssistantRepository {
     String conversationId,
     String requestId,
     String message, {
-    void Function(Map<String, dynamic>)? onEvent,
+    required void Function(Map<String, dynamic>) onEvent,
     CancelToken? cancelToken,
   }) async {
     events = onEvent;
@@ -104,28 +104,26 @@ void main() {
           const AssistantReply(
             text: 'Mình tìm được 1 tin iPhone dưới 10 triệu đang bán:',
             listings: [
-              {
-                'id': 'a',
-                'title': 'iPhone 13 Pro',
-                'price': '8500000',
-                'areaLabel': 'Quận 1, TP.HCM',
-                'image': null,
-                'condition': 'LIKE_NEW',
-                'highlights': ['Dung lượng: 128 GB'],
-                'match': 'exact',
-              },
+              ListingCard(
+                id: 'a',
+                title: 'iPhone 13 Pro',
+                price: '8500000',
+                areaLabel: 'Quận 1, TP.HCM',
+                condition: 'LIKE_NEW',
+                highlights: ['Dung lượng: 128 GB'],
+                match: 'exact',
+              ),
               // Thẻ từ lịch sử cũ: không có ảnh, tình trạng, thông số
-              {
-                'id': 'b',
-                'title': 'Samsung A54',
-                'price': '5000000',
-                'areaLabel': '',
-                'match': 'related',
-              },
+              ListingCard(
+                id: 'b',
+                title: 'Samsung A54',
+                price: '5000000',
+                match: 'related',
+              ),
             ],
           ),
         );
-      await cubit.sendMessage('iphone dưới 10 triệu');
+      await cubit.submitted('iphone dưới 10 triệu');
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('vi'),
@@ -155,7 +153,7 @@ void main() {
       final repository = FakeAssistantRepository();
       final cubit = AiAssistantCubit(repository: repository);
       repository.pending = Completer<AssistantReply>();
-      final send = cubit.sendMessage('asdfgh');
+      final send = cubit.submitted('asdfgh');
       repository.pending!.complete(
         const AssistantReply(
           text: 'Bạn chọn nhé',
@@ -196,27 +194,25 @@ void main() {
     final cubit = AiAssistantCubit(repository: repository);
     await cubit.openConversation('older-chat');
     expect(cubit.state.turns.single.input, 'Tìm bàn');
-    await cubit.sendMessage('Giá bao nhiêu?');
+    await cubit.submitted('Giá bao nhiêu?');
     expect(repository.calls.single.first, 'older-chat');
     await cubit.close();
   });
   test(
-    'stream progress is provisional and clears on failure before retry',
+    'stream progress shows the current stage and clears on failure before retry',
     () async {
       final repository = FakeAssistantRepository()
         ..pending = Completer<AssistantReply>();
       final cubit = AiAssistantCubit(repository: repository);
-      final send = cubit.sendMessage('Tìm sản phẩm');
+      final send = cubit.submitted('Tìm sản phẩm');
       repository.events!({'type': 'status', 'stage': 'searching_listings'});
       expect(cubit.state.stage, 'searching_listings');
-      repository.events!({'type': 'delta', 'text': 'Đang trả lời'});
-      expect(cubit.state.partialText, 'Đang trả lời');
       expect(cubit.state.turns.last.reply, isNull);
       repository.pending!.completeError(
         const AssistantStreamException('Bị ngắt'),
       );
       await send;
-      expect(cubit.state.partialText, isEmpty);
+      expect(cubit.state.stage, isNull);
       expect(cubit.state.error, 'Bị ngắt');
       expect(cubit.state.canRetry, isTrue);
       await cubit.close();
@@ -227,13 +223,13 @@ void main() {
     () async {
       final repository = FakeAssistantRepository()..fail = true;
       final cubit = AiAssistantCubit(repository: repository);
-      await cubit.sendMessage('Samsung dưới 5 triệu');
+      await cubit.submitted('Samsung dưới 5 triệu');
       expect(cubit.state.canRetry, isTrue);
       repository.fail = false;
       await cubit.retry();
       expect(repository.calls[0], repository.calls[1]);
       expect(cubit.state.turns.single.reply!.text, 'Kết quả từ API');
-      await cubit.sendMessage('rẻ hơn chút');
+      await cubit.submitted('rẻ hơn chút');
       expect(repository.calls[2][0], repository.calls[0][0]);
       expect(repository.calls[2][1], isNot(repository.calls[0][1]));
       await cubit.close();
@@ -246,8 +242,8 @@ void main() {
       final repository = FakeAssistantRepository()
         ..pending = Completer<AssistantReply>();
       final cubit = AiAssistantCubit(repository: repository);
-      final first = cubit.sendMessage('Tìm laptop');
-      await cubit.sendMessage('Tìm laptop');
+      final first = cubit.submitted('Tìm laptop');
+      await cubit.submitted('Tìm laptop');
       expect(repository.calls.length, 1);
       await cubit.close();
       repository.pending!.complete(const AssistantReply(text: 'Xong'));
@@ -258,11 +254,11 @@ void main() {
   test('new chat clears local history', () async {
     final repository = FakeAssistantRepository();
     final cubit = AiAssistantCubit(repository: repository);
-    await cubit.sendMessage('Soạn nháp');
+    await cubit.submitted('Soạn nháp');
     final old = repository.calls.first.first;
     await cubit.startOver();
     expect(cubit.state.turns, isEmpty);
-    await cubit.sendMessage('Xin chào');
+    await cubit.submitted('Xin chào');
     expect(repository.calls.last.first, isNot(old));
     await cubit.close();
   });
@@ -290,7 +286,11 @@ void main() {
       const AssistantReply(
         text: 'Đây là bản nháp, chưa lưu.',
         sources: [
-          {'id': 'policy', 'title': 'Hạn mức', 'text': 'Nội dung thật'},
+          KnowledgeSource(
+            id: 'policy',
+            title: 'Hạn mức',
+            text: 'Nội dung thật',
+          ),
         ],
       ),
     );

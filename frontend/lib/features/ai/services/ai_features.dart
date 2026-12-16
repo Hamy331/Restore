@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:restore/core/network/api_client.dart';
+import 'package:restore/data/models/enums/user_role.dart';
+import 'package:restore/data/models/user_model.dart';
 
 /// Tính năng AI dùng được không (`GET /ai/features`, máy chủ đọc từ cấu hình .env)
 class AiFeatureFlags extends Equatable {
@@ -38,6 +40,13 @@ class AiFeatures {
   static final ValueNotifier<AiFeatureFlags> flags = ValueNotifier(
     const AiFeatureFlags(),
   );
+
+  /// Có hiện lối vào trợ lý AI (bong bóng, cửa sổ chat) cho [user] không:
+  /// máy chủ đã bật AI và không phải ADMIN (ADMIN không có quyền
+  /// `ai:assistant-use`, gọi vào sẽ nhận 403). Khách vẫn thấy, bấm vào thì
+  /// được mời đăng nhập.
+  static bool assistantVisibleFor(UserModel? user) =>
+      flags.value.assistant && user?.role != UserRole.admin;
 
   /// Dio giả cho test (mặc định gọi API thật qua ApiClient)
   @visibleForTesting

@@ -700,6 +700,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiRelatedListings => 'Cùng loại, bạn có thể tham khảo';
 
   @override
+  String aiSourceLabel(String title) {
+    return 'Nguồn: $title';
+  }
+
+  @override
   String get aiStartOver => 'Bắt đầu lại';
 
   @override
@@ -6211,10 +6216,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLoginSubtitle => 'Đăng nhập để lưu tin, nhắn tin và đăng bán.';
 
   @override
-  String get authLoginFailed =>
-      'Email hoặc mật khẩu chưa đúng. Vui lòng thử lại.';
-
-  @override
   String get authEnterVerificationCode => 'Nhập mã xác minh';
 
   @override
@@ -6538,9 +6539,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pwRowSet => 'Đặt mật khẩu';
-
-  @override
-  String get authErrMissingFields => 'Vui lòng nhập đầy đủ thông tin bắt buộc.';
 
   @override
   String get authErrInvalidCredentials =>
