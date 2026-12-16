@@ -43,7 +43,7 @@ export async function updatePackage(actorId: string, id: string, input: Promotio
 const ENDED_LOOKBACK_MS = 6 * 60 * 60 * 1000;
 
 /**
- * Job báo hết thời gian đẩy tin / Hot sale (2.6): lượt kết thúc trong 6 giờ gần nhất, tin còn hiển thị,
+ * Job báo hết thời gian đẩy tin / Spotlight (2.6): lượt kết thúc trong 6 giờ gần nhất, tin còn hiển thị,
  * và không có lượt cùng loại nối tiếp (đơn mua thêm chạy liền sau). Mỗi lượt báo một lần (dedupeKey).
  */
 export async function notifyEndedPromotions(now = new Date()) {

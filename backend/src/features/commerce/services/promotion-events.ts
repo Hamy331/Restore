@@ -4,7 +4,7 @@ import { DAY_MS } from '../commerce.type.js';
 type ListingLike = { id: string; ownerId: string; title: string; images: string[] };
 type PromotionLike = { id: string; startsAt: Date; endsAt: Date; package: { kind: 'BUMP' | 'FEATURED' } };
 
-/** Sự kiện "tin bắt đầu được đẩy / lên Hot sale" (2.5) cho một lượt quảng bá vừa tạo */
+/** Sự kiện "tin bắt đầu được đẩy / lên Spotlight" (2.5) cho một lượt quảng bá vừa tạo */
 export const promotionEvent = (listing: ListingLike, promotion: PromotionLike): DomainEvents['promotion.started'] => ({
   listingId: listing.id,
   ownerId: listing.ownerId,

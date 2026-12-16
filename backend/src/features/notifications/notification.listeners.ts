@@ -126,15 +126,15 @@ export async function notifyTopupFailed(event: DomainEvents['credit.topupFailed'
 const promotionData = (event: DomainEvents['promotion.started']) =>
   ({ ...listingData(event), kind: event.kind, days: event.days, endsAt: event.endsAt.toISOString() });
 
-/** 2.5 Tin bắt đầu được đẩy / lên Hot sale */
+/** 2.5 Tin bắt đầu được đẩy / lên Spotlight */
 export async function notifyPromotionStarted(event: DomainEvents['promotion.started']) {
   const featured = event.kind === 'FEATURED';
   await notify({
     userId: event.ownerId,
     type: 'BOOST_STARTED',
-    title: featured ? 'Tin đã lên Hot sale' : 'Tin đang được đẩy',
+    title: featured ? 'Tin đã lên Spotlight' : 'Tin đang được đẩy',
     body: featured
-      ? `Tin "${event.title}" nằm trong mục Hot sale ${event.days} ngày.`
+      ? `Tin "${event.title}" nằm trong mục Spotlight ${event.days} ngày.`
       : `Tin "${event.title}" được đẩy lên đầu trong ${event.days} ngày.`,
     imageUrl: event.image,
     link: `/listings/${event.listingId}`,
@@ -143,14 +143,14 @@ export async function notifyPromotionStarted(event: DomainEvents['promotion.star
   });
 }
 
-/** 2.6 Hết thời gian đẩy tin / Hot sale → mời đẩy tiếp */
+/** 2.6 Hết thời gian đẩy tin / Spotlight → mời đẩy tiếp */
 export async function notifyPromotionEnded(event: DomainEvents['promotion.ended']) {
   const featured = event.kind === 'FEATURED';
   await notify({
     userId: event.ownerId,
     type: 'BOOST_ENDED',
-    title: featured ? 'Tin đã hết thời gian Hot sale' : 'Đã hết thời gian đẩy tin',
-    body: featured ? `Tin "${event.title}" đã rời mục Hot sale.` : `Tin "${event.title}" đã hết thời gian đẩy.`,
+    title: featured ? 'Tin đã hết thời gian Spotlight' : 'Đã hết thời gian đẩy tin',
+    body: featured ? `Tin "${event.title}" đã rời mục Spotlight.` : `Tin "${event.title}" đã hết thời gian đẩy.`,
     imageUrl: event.image,
     link: `/boost/${event.listingId}`,
     data: promotionData(event),

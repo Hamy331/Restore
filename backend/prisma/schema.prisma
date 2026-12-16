@@ -439,7 +439,7 @@ enum ListingRevisionStatus {
 
 /// Bản sửa của tin đã duyệt, chờ duyệt lại. Trong lúc chờ, tin vẫn hiện bản cũ;
 /// duyệt thì nội dung bản sửa thay vào tin, từ chối thì tin giữ nguyên bản cũ.
-/// Chuyên mục, thời gian hiển thị, xu đã trả, đẩy tin, Hot sale không nằm ở đây nên sửa tin không đổi được.
+/// Chuyên mục, thời gian hiển thị, xu đã trả, đẩy tin, Spotlight không nằm ở đây nên sửa tin không đổi được.
 model ListingRevision {
   listingId     String                @id
   listing       Listing               @relation(fields: [listingId], references: [id], onDelete: Cascade)

@@ -39,7 +39,7 @@ async function rankedPage(viewerId: string | undefined, filters: Parameters<type
   return { items, page: { page, limit, totalItems } };
 }
 
-/** Tin Hot sale: các tin đang có tin ưu tiên (FEATURED), lọc theo chuyên mục nếu có */
+/** Tin Spotlight: các tin đang có tin ưu tiên (FEATURED), lọc theo chuyên mục nếu có */
 export async function listRecommended(viewerId: string | undefined, { limit, page, categoryId }: RecommendedQuery,
   now = new Date()) {
   const listings = await feedRepository.findFeatured(now, limit, categoryId, (page - 1) * limit);
