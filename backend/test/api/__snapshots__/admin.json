@@ -38,8 +38,7 @@
           "listing:moderate",
           "store:order-manage",
           "promotion:manage",
-          "content:manage",
-          "ai:manage"
+          "content:manage"
         ]
       }
     }
@@ -56,6 +55,7 @@
         "activeListings": 3,
         "pendingStores": 0,
         "pendingPartners": 0,
+        "autoRefused": 0,
         "logs": []
       }
     }

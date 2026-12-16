@@ -93,7 +93,7 @@ listingRouter.get('/mine/:id', manageOwn, validate({ params: listingIdParams }),
  *
  * - Tin đã duyệt (AVAILABLE / HIDDEN): lưu thành bản sửa chờ duyệt, tin vẫn hiện bản cũ tới khi được duyệt
  *   (từ chối thì giữ bản cũ). Trả về tin kèm pendingEdit { status: PENDING, ... }. Không đổi được chuyên mục
- *   (409 CATEGORY_LOCKED); thời gian hiển thị, xu đã trả, đẩy tin, Hot sale, ưu đãi giữ nguyên.
+ *   (409 CATEGORY_LOCKED); thời gian hiển thị, xu đã trả, đẩy tin, Spotlight, ưu đãi giữ nguyên.
  *   Đổi ảnh sau đó qua /:id/images cũng áp vào bản sửa. Sửa tiếp khi đang chờ thì thay bản sửa cũ.
  * - Tin chưa duyệt (PENDING / REJECTED): sửa thẳng, tin quay lại chờ duyệt.
  *

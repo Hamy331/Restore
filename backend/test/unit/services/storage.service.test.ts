@@ -30,7 +30,6 @@ async function withEnv(env: Record<string, string>, work: () => Promise<void>) {
 test('driver defaults to disk and rejects unknown values', async () => {
   await withEnv({}, async () => assert.equal(storageDriver(), 'disk'));
   await withEnv({ STORAGE_DRIVER: 's3' }, async () => assert.throws(storageDriver, /STORAGE_DRIVER/));
-  await withEnv({ STORAGE_DRIVER: 'supabase' }, async () => assert.throws(storageDriver, /STORAGE_DRIVER/));
 });
 
 test('contentTypeOf maps image and video extensions', () => {

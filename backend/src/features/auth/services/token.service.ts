@@ -12,8 +12,14 @@ const ACCESS_TTL_SECONDS = 15 * 60;
 /** Phiên đăng nhập 60 ngày, gia hạn mỗi lần refresh (refresh token xoay vòng) */
 const REFRESH_TTL_SECONDS = 60 * 24 * 60 * 60;
 export const RESET_TTL_SECONDS = 10 * 60;
+/**
+ * Token cũ bị dùng lại trong khoảng này sau khi đã đổi: coi là hai tab / hai request refresh cùng lúc
+ * (chỉ từ chối). Quá khoảng này: coi như token bị lộ, thu hồi cả chuỗi phiên.
+ */
+const REUSE_GRACE_MS = 30 * 1000;
 
-type AuthUser = { id: string; email: string; role: Role; authVersion: number };
+/** Những trường của user cần để ký token (khác AuthUser của repository, là user cho middleware) */
+type TokenUser = { id: string; email: string; role: Role; authVersion: number };
 type TypedPayload = JwtPayload & {
   type?: string;
   email?: string;
@@ -30,7 +36,7 @@ const matchesHash = (token: string, storedHash: string) => {
   return candidate.length === stored.length && timingSafeEqual(candidate, stored);
 };
 
-const signAccessToken = (user: AuthUser, sessionId: string) =>
+const signAccessToken = (user: TokenUser, sessionId: string) =>
   jwt.sign(
     {
       email: user.email,
@@ -48,7 +54,7 @@ const signAccessToken = (user: AuthUser, sessionId: string) =>
     },
   );
 
-const buildRefreshToken = (user: AuthUser) => {
+const buildRefreshToken = (user: TokenUser) => {
   const sessionId = randomUUID();
   const expiresAt = new Date(Date.now() + REFRESH_TTL_SECONDS * 1000);
   const token = jwt.sign(
@@ -65,6 +71,13 @@ const buildRefreshToken = (user: AuthUser) => {
   return { sessionId, token, expiresAt, tokenHash: hashToken(token) };
 };
 
+/** Cặp token trả cho app: access token ký theo phiên [refresh] vừa lưu */
+const sessionTokens = (user: TokenUser, refresh: ReturnType<typeof buildRefreshToken>) => ({
+  accessToken: signAccessToken(user, refresh.sessionId),
+  refreshToken: refresh.token,
+  expiresIn: ACCESS_TTL_SECONDS,
+});
+
 const verifyTypedToken = (token: string, secret: string, type: string) => {
   try {
     const payload = jwt.verify(token, secret, {
@@ -78,19 +91,17 @@ const verifyTypedToken = (token: string, secret: string, type: string) => {
   }
 };
 
-export const issueAuthTokens = async (user: AuthUser) => {
+export const issueAuthTokens = async (user: TokenUser) => {
   const refresh = buildRefreshToken(user);
+  // Đăng nhập mới: bắt đầu một chuỗi phiên mới
   await repository.createSession({
     id: refresh.sessionId,
     userId: user.id,
     tokenHash: refresh.tokenHash,
     expiresAt: refresh.expiresAt,
+    familyId: refresh.sessionId,
   });
-  return {
-    accessToken: signAccessToken(user, refresh.sessionId),
-    refreshToken: refresh.token,
-    expiresIn: ACCESS_TTL_SECONDS,
-  };
+  return sessionTokens(user, refresh);
 };
 
 export const rotateRefreshToken = async (token: string) => {
@@ -98,14 +109,24 @@ export const rotateRefreshToken = async (token: string) => {
   if (!payload.jti) throw new AppError(401, 'INVALID_TOKEN', 'Phiên đăng nhập không hợp lệ.');
 
   const session = await repository.findSessionWithUser(payload.jti);
+  const expired = () => new AppError(401, 'INVALID_REFRESH_TOKEN', 'Phiên đăng nhập đã hết hiệu lực.');
   if (
     !session ||
-    session.revokedAt ||
     session.expiresAt <= new Date() ||
     !matchesHash(token, session.tokenHash) ||
     session.user.status !== 'ACTIVE'
   ) {
-    throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Phiên đăng nhập đã hết hiệu lực.');
+    throw expired();
+  }
+  const familyId = session.familyId ?? session.id;
+  if (session.revokedAt) {
+    // Token thật nhưng đã bị thay (hoặc đã đăng xuất) mà vẫn có người gửi lại: nếu không phải hai request
+    // refresh cùng lúc thì có thể token đã bị lộ, thu hồi cả chuỗi để kẻ đang giữ token mới cũng mất phiên
+    if (Date.now() - session.revokedAt.getTime() > REUSE_GRACE_MS) {
+      const revoked = await repository.revokeSessionFamily(familyId);
+      for (const id of revoked) disconnectSession(id);
+    }
+    throw expired();
   }
 
   const user = session.user;
@@ -115,13 +136,10 @@ export const rotateRefreshToken = async (token: string) => {
     userId: user.id,
     tokenHash: refresh.tokenHash,
     expiresAt: refresh.expiresAt,
+    familyId,
   });
   disconnectSession(session.id);
-  return {
-    accessToken: signAccessToken(user, refresh.sessionId),
-    refreshToken: refresh.token,
-    expiresIn: ACCESS_TTL_SECONDS,
-  };
+  return sessionTokens(user, refresh);
 };
 
 export const revokeRefreshToken = async (token: string) => {
@@ -149,7 +167,7 @@ export const verifyAccessToken = (token: string) => {
 };
 
 /** [resetId]: mã của lượt xác minh OTP đã cấp token này (xem verifyPasswordResetOtp) */
-export const issuePasswordResetToken = (user: Pick<AuthUser, 'id' | 'email'>, resetId: string) =>
+export const issuePasswordResetToken = (user: Pick<TokenUser, 'id' | 'email'>, resetId: string) =>
   jwt.sign(
     { email: user.email, type: 'password-reset' },
     getSecuritySecret('JWT_RESET_SECRET'),

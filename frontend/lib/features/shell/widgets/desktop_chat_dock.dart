@@ -53,8 +53,8 @@ class DesktopChatDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watchUser();
-    // Admin tắt trợ lý AI: không có bong bóng và cửa sổ RoundStore AI
-    final assistant = AiFeatures.flags.value.assistant;
+    // Máy chủ chưa bật AI hoặc tài khoản ADMIN: không có bong bóng và cửa sổ RoundStore AI
+    final assistant = AiFeatures.assistantVisibleFor(user);
     final screen = MediaQuery.sizeOf(context).height;
     final messagesOpen = _chat.isOpen;
     final height = (screen - 140).clamp(360.0, DesktopChatDock.windowHeight);

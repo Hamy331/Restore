@@ -13,6 +13,7 @@ import 'package:restore/shared/widgets/app_focused_keyboard_insets.dart';
 import '../bloc/shell_badges_cubit.dart';
 import '../models/shell_quick_action.dart';
 import '../../ai/services/ai_features.dart';
+import '../../auth/bloc/auth/auth_context.dart';
 import '../widgets/shell_ai_bubble.dart';
 import '../widgets/shell_bottom_nav.dart';
 
@@ -88,10 +89,11 @@ class MainShell extends StatelessWidget {
     if (hideNavigation || AppDimesions.isDesktopWidth(width)) {
       return Scaffold(body: navigationShell);
     }
-    // Admin tắt trợ lý AI thì không có bong bóng
+    // Máy chủ chưa bật AI hoặc tài khoản ADMIN thì không có bong bóng
+    final user = context.watchUser();
     final aiBubble = ValueListenableBuilder<AiFeatureFlags>(
       valueListenable: AiFeatures.flags,
-      builder: (context, flags, _) => flags.assistant
+      builder: (context, _, _) => AiFeatures.assistantVisibleFor(user)
           ? ShellAiBubble(onTap: () => context.push(_aiAssistantPath))
           : const SizedBox.shrink(),
     );

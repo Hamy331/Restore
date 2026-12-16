@@ -1,72 +1,55 @@
-import 'package:dio/dio.dart';
-import 'dart:convert';
+import 'package:dio/dio.dart'; // thư viện dio để gửi http request
+import 'dart:convert'; // giải mã UTF-8 và json
+// Mobile và desktop dùng Dio mặc định. Bản web dùng Fetch để đọc từng sự kiện.
 import 'stream_adapter.dart'
     if (dart.library.js_interop) 'stream_adapter_web.dart';
-import '../../../core/network/api_client.dart';
-import '../models/assistant_reply.dart';
+import '../../../core/network/api_client.dart'; // Cấu hình kết nối API dùng chung
+import '../models/assistant_reply.dart'; //Model chứa kết quả AI trả về
+import '../services/assistant_stream_parser.dart'; // Đọc từng sự kiện SSE thành AssistantReply
 
+// Cubit và test vẫn import AssistantStreamException từ file này
+export '../services/assistant_stream_parser.dart' show AssistantStreamException;
+
+/// Gọi API trợ lý: tạo request HTTP bằng Dio, gửi đi, trả dữ liệu đã giải mã cho Cubit.
 class AssistantRepository {
   AssistantRepository({Dio? dio}) : _dio = dio ?? ApiClient().dio {
     configureAssistantStreaming(_dio);
   }
   final Dio _dio;
-  Future<AssistantReply> send(
+
+  /// Nhận câu hỏi từ Cubit, gửi HTTP POST và trả [AssistantReply] khi đọc được done.
+  Future<AssistantReply> sendMessage(
     String conversationId,
     String requestId,
     String message, {
-    void Function(Map<String, dynamic>)? onEvent,
+    required void Function(Map<String, dynamic>) onEvent,
     CancelToken? cancelToken,
   }) async {
-    if (onEvent != null) {
-      final Response<ResponseBody> response;
-      try {
-        response = await _dio.post<ResponseBody>(
-          '/ai/assistant/conversations/$conversationId/messages/stream',
-          data: {'requestId': requestId, 'message': message},
-          cancelToken: cancelToken,
-          options: Options(
-            responseType: ResponseType.stream,
-            receiveTimeout: const Duration(seconds: 75),
-            headers: {'Accept': 'text/event-stream'},
-          ),
-        );
-      } on DioException catch (error) {
-        throw await _streamFailure(error) ?? error;
-      }
-      await for (final line
-          in response.data!.stream
-              .cast<List<int>>()
-              .transform(utf8.decoder)
-              .transform(const LineSplitter())) {
-        if (!line.startsWith('data:')) continue;
-        final event = jsonDecode(line.substring(5)) as Map<String, dynamic>;
-        if (event['type'] == 'done') {
-          return AssistantReply.fromJson(
-            event['reply'] as Map<String, dynamic>,
-          );
-        }
-        if (event['type'] == 'error') {
-          throw AssistantStreamException(
-            event['message'] as String? ?? 'AI chưa thể trả lời.',
-          );
-        }
-        onEvent(event);
-      }
-      throw const AssistantStreamException(
-        'Câu trả lời bị ngắt. Bạn có thể thử lại.',
+    final Response<ResponseBody> response;
+    try {
+      // 1. Sang chat.route.ts ở Backend. Phần :id trên URL là conversationId.
+      response = await _dio.post<ResponseBody>(
+        '/ai/assistant/conversations/$conversationId/messages/stream',
+        data: {'requestId': requestId, 'message': message},
+        cancelToken: cancelToken,
+        // 2. Yêu cầu máy chủ gửi từng sự kiện SSE trên cùng kết nối HTTP.
+        options: Options(
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(seconds: 75),
+          headers: {'Accept': 'text/event-stream'},
+        ),
       );
+    } on DioException catch (error) {
+      throw await _streamFailure(error) ?? error;
     }
-    final response = await _dio.post<Map<String, dynamic>>(
-      '/ai/assistant/conversations/$conversationId/messages',
-      data: {'requestId': requestId, 'message': message},
-      options: Options(receiveTimeout: const Duration(seconds: 75)),
-    );
-    return AssistantReply.fromJson(
-      response.data!['data'] as Map<String, dynamic>,
+    // 3. Parser chuyển status cho onEvent và trả câu trả lời cuối về _sendTurn().
+    return parseAssistantStream(
+      response.data!.stream.cast<List<int>>(),
+      onEvent,
     );
   }
 
-  /// Lỗi trả trước khi stream bắt đầu (VD 503 AI_DISABLED, 429): body JSON
+  /// Lỗi trả trước khi stream bắt đầu (VD 503 AI_NOT_CONFIGURED, 429): body JSON
   /// nằm trong luồng byte nên đọc ra để lấy câu báo và mã lỗi
   static Future<AssistantStreamException?> _streamFailure(
     DioException error,
@@ -126,12 +109,4 @@ class AssistantRepository {
       if (error.response?.statusCode != 404) rethrow;
     }
   }
-}
-
-class AssistantStreamException implements Exception {
-  const AssistantStreamException(this.message, {this.code});
-  final String message;
-
-  /// Mã lỗi máy chủ nếu có (VD AI_DISABLED)
-  final String? code;
 }

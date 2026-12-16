@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { PERMISSION } from '../../common/auth/permissions.js';
 import { requirePermission } from '../../middlewares/auth.middleware.js';
-import { aiAdminRouter } from '../ai/index.js';
 import { catalogAdminRouter } from '../catalog/index.js';
 import { commerceAdminRouter } from '../commerce/index.js';
 import { contentAdminRouter } from '../content/index.js';
@@ -16,7 +15,7 @@ import userRouter from './routes/user.route.js';
  * trước, nên khách nhận 401 và thành viên nhận 403 thay vì 404, như API cũ.
  *
  * Module admin chỉ giữ hồ sơ admin, dashboard, thành viên, nhật ký. Phần còn lại do module sở hữu dữ liệu cung cấp:
- * listings (tin), commerce (gói, đơn), catalog (danh mục, tình trạng), content (bài viết, hỗ trợ, kiến thức, báo cáo), partners (duyệt hồ sơ Đối tác), ai (chi phí, hiệu quả, cấu hình AI).
+ * listings (tin), commerce (gói, đơn), catalog (danh mục, tình trạng), content (bài viết, hỗ trợ, kiến thức, báo cáo), partners (duyệt hồ sơ Đối tác). Kho tri thức AI nằm trong content (quyền content:manage).
  */
 export const adminRouter = Router();
 adminRouter.use(requirePermission(PERMISSION.ADMIN_ACCESS));
@@ -28,4 +27,3 @@ adminRouter.use(catalogAdminRouter);
 adminRouter.use(auditRouter);
 adminRouter.use(commerceAdminRouter);
 adminRouter.use(partnerAdminRouter);
-adminRouter.use(aiAdminRouter);

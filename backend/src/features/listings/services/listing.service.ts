@@ -131,7 +131,7 @@ export const REVISABLE: readonly ListingStatus[] = [ListingStatus.AVAILABLE, Lis
  * Sửa tin đã đăng.
  * - Tin đã duyệt (đang hiển thị / đã ẩn): lưu thành bản sửa chờ duyệt (ListingRevision), tin vẫn hiện bản cũ
  *   tới khi duyệt; từ chối thì giữ bản cũ. Không đổi được chuyên mục; thời gian hiển thị, xu đã trả,
- *   đẩy tin, Hot sale, giảm giá theo gói giữ nguyên. Ảnh sửa qua /:id/images sau đó cũng vào bản sửa.
+ *   đẩy tin, Spotlight, giảm giá theo gói giữ nguyên. Ảnh sửa qua /:id/images sau đó cũng vào bản sửa.
  * - Tin chưa duyệt (chờ duyệt / bị từ chối): sửa thẳng, tin quay lại chờ duyệt.
  *   Tin miễn phí cần suất lại khi đang không chiếm suất (bị từ chối) hoặc đổi chuyên mục.
  *   Tin đã trả xu giữ nguyên suất nhưng không được đổi chuyên mục (giá mỗi chuyên mục khác nhau).

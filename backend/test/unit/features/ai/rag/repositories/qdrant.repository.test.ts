@@ -69,6 +69,27 @@ test('Qdrant upserts with acknowledgement and searches only the selected embeddi
   await assert.rejects(pending.remove([id], signal()), { code: 'QDRANT_WRITE_PENDING' });
 });
 
+test('knowledge retrieval distinguishes semantic matches from lexical hits independently of RRF rank', async () => {
+  const semanticId = randomUUID(), keywordId = randomUUID();
+  const store = new QdrantStore(config, async (url, options) => {
+    assert.ok(String(url).endsWith('/points/query/batch'));
+    const [hybrid, dense] = JSON.parse(String(options?.body)).searches;
+    assert.deepEqual(hybrid.query, { fusion: 'rrf' });
+    assert.deepEqual(dense.filter, hybrid.filter);
+    assert.deepEqual(dense.query, hybrid.prefetch[0].query);
+    assert.equal(dense.score_threshold, hybrid.prefetch[0].score_threshold);
+    return Response.json({ result: [
+      { points: [{ id: keywordId, score: 0.9 }, { id: semanticId, score: 0.2 }] },
+      { points: [{ id: semanticId, score: 0.7 }] },
+    ] });
+  });
+  const hits = await store.search([1], 'model', 0, signal(), 'tin nháp', { checkRelevance: true });
+  assert.deepEqual(hits, [
+    { id: keywordId, score: 0.9, semanticMatch: false },
+    { id: semanticId, score: 0.2, semanticMatch: true },
+  ]);
+});
+
 test('Qdrant rejects malformed hits and redacts access/transport errors', async () => {
   const invalid = new QdrantStore(config, async () => Response.json({ result: { points: [{ id: 'not-a-uuid', score: 'bad' }] } }));
   await assert.rejects(invalid.search([1], 'model', 0, signal(), 'test'), { code: 'QDRANT_RESPONSE_INVALID' });

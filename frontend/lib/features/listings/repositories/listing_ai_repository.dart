@@ -29,7 +29,6 @@ class AiAttributeValue {
 /// - [noteIgnored]: lời kể bị bỏ qua (có câu ra lệnh cho AI), AI chỉ xem ảnh.
 class ListingAiSuggestion {
   const ListingAiSuggestion({
-    required this.composeId,
     this.categoryMatch = true,
     this.title = '',
     this.description = '',
@@ -56,7 +55,6 @@ class ListingAiSuggestion {
       }
     }
     return ListingAiSuggestion(
-      composeId: '${json['composeId'] ?? ''}',
       categoryMatch: json['categoryMatch'] != false,
       title: '${json['title'] ?? ''}'.trim(),
       description: '${json['description'] ?? ''}'.trim(),
@@ -67,7 +65,6 @@ class ListingAiSuggestion {
     );
   }
 
-  final String composeId;
   final bool categoryMatch;
   final String title;
   final String description;
@@ -167,17 +164,6 @@ class ListingAiRepository {
             ? data['error'] as String
             : null,
       );
-    }
-  }
-
-  /// Báo máy chủ người bán đã dùng gợi ý (để đo tỉ lệ gợi ý được dùng).
-  /// Lỗi thì bỏ qua: không ảnh hưởng việc soạn tin.
-  Future<void> markApplied(String composeId) async {
-    if (composeId.isEmpty) return;
-    try {
-      await _dio.post<void>('/listings/ai/compose/$composeId/applied');
-    } on Exception {
-      // bỏ qua
     }
   }
 

@@ -1,4 +1,4 @@
-import type { Source } from '../../assistant/assistant.type.js';
+import type { Source } from '../../shared/ai.type.js';
 
 /** Sources are built from server records, never from model-provided links. */
 export function buildContext(chunks: Array<{ documentId: string; document: { title: string }; text: string }>): Source[] {

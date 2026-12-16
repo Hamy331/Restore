@@ -26,11 +26,11 @@ const feedRouter = Router();
 feedRouter.get(['/', '/search'], optionalAuth, validate({ query: feedQuery }), feedController.listFeed);
 
 /**
- * Tin Hot sale (đang có tin ưu tiên FEATURED) cho trang chủ và đầu trang chuyên mục
+ * Tin Spotlight (đang có tin ưu tiên FEATURED) cho trang chủ và đầu trang chuyên mục
  *
  * Query params:
  *  - limit?: number (1-20, mặc định 10)
- *  - page?: number (từ 1, mặc định 1) - trang Hot sale tải thêm
+ *  - page?: number (từ 1, mặc định 1) - trang Spotlight tải thêm
  *  - categoryId?: string - chỉ lấy tin của chuyên mục này
  */
 feedRouter.get('/recommended', optionalAuth, validate({ query: recommendedQuery }), feedController.listRecommended);

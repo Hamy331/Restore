@@ -37,8 +37,10 @@ function downloadCsv(rows: Entry[]) {
 }
 export function Audit({ session }: { session: Session }) {
   const { filter } = useWorkspace();
-  const [targetType, setType] = useState(filter),
-    [q, setQuery] = useState(''),
+  // filter khi mở từ trang khác: "<phân hệ>" hoặc "<phân hệ>|<từ khoá>" (VD dashboard: LISTING|Hệ thống)
+  const [initialType, initialQuery = ''] = filter.split('|');
+  const [targetType, setType] = useState(initialType),
+    [q, setQuery] = useState(initialQuery),
     [action, setAction] = useState(''),
     [page, setPage] = useState(1);
   const { data, error, reload } = useResource<Page<Entry>>(
@@ -83,6 +85,7 @@ export function Audit({ session }: { session: Session }) {
           aria-label="Tìm nhật ký"
           placeholder="Tìm mã đối tượng, tên/email người xử lý, lý do"
           allowClear
+          defaultValue={initialQuery}
           maxLength={100}
           onSearch={(v) => {
             setQuery(v.trim());

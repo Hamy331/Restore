@@ -26,9 +26,6 @@ class UiIcons {
   final String ai = '$_dir/ai-blue.png';
 }
 
-/// Ảnh minh hoạ cho danh mục đăng tin.
-/// TODO: Thay bằng ảnh danh mục chính thức khi có từ Figma (hiện dùng tạm ảnh có sẵn,
-/// danh mục nào chưa có ảnh sẽ hiển thị icon dự phòng).
 class CategoryImages {
   const CategoryImages();
   static const _dir = 'assets/images/categories';

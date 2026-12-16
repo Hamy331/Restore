@@ -3,16 +3,14 @@ import type { Response } from 'express';
 import type { AuthRequest } from '../../../../middlewares/auth.middleware.js';
 import { parse } from '../../../../common/validation/schemas.js';
 import { ok } from '../../../../common/http/response.js';
-import { configuredProvider } from '../../assistant/services/gemini.provider.js';
+import { configuredProvider } from '../../shared/gemini.provider.js';
 import { indexDocument, indexStatus } from '../services/rag.service.js';
 import { cleanupVectors } from '../services/cleanup.service.js';
-import { withAiContext } from '../../usage/ai-context.js';
 
 export async function index(req: AuthRequest, res: Response) {
   const id = parse(z.string().min(1).max(100), req.params.id);
   parse(z.object({}).strict(), req.body ?? {});
-  ok(res, await withAiContext({ feature: 'knowledge_index', userId: req.user!.userId },
-    () => indexDocument(req.user!.userId, id, configuredProvider())));
+  ok(res, await indexDocument(req.user!.userId, id, configuredProvider()));
 }
 
 export async function status(req: AuthRequest, res: Response) {

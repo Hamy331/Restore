@@ -43,12 +43,9 @@ afterEach(() => {
 
 const heading = async (text: string) =>
   expect(await screen.findByRole('heading', { level: 1, name: text })).toBeTruthy();
-// Kho tri thức nằm trong trang AI: link cũ #knowledge mở thẳng tab đó
+// Kho tri thức là mục riêng trên menu
 const knowledgeTab = async () => {
-  await heading('AI và kho tri thức');
-  expect((await screen.findByRole('tab', { name: 'Kho tri thức' })).getAttribute('aria-selected')).toBe(
-    'true',
-  );
+  await heading('Kho tri thức');
 };
 
 it('chưa đăng nhập thì hiện form đăng nhập', async () => {
@@ -74,23 +71,13 @@ it('tải lại trang thì mở lại phiên đã lưu, không hỏi đăng nh�
   expect(screen.queryByText('Đăng nhập quản trị')).toBeNull();
 });
 
-it('trang AI chỉ hiện tab đúng quyền: có content:manage mà không có ai:manage thì chỉ thấy Kho tri thức', async () => {
+it('link cũ của trang AI (#ai/settings) mở mục Kho tri thức, không còn tab chi phí hay cấu hình', async () => {
   cookie = 'r1';
-  window.location.hash = '#ai';
+  window.location.hash = '#ai/settings';
   render(<AdminApp />);
   await knowledgeTab();
   expect(screen.queryByRole('tab', { name: 'Chi phí và hiệu quả' })).toBeNull();
   expect(screen.queryByRole('tab', { name: 'Cấu hình' })).toBeNull();
-});
-
-it('có ai:manage mà không có content:manage thì trang AI không có tab Kho tri thức', async () => {
-  permissions = ['admin:access', 'ai:manage'];
-  cookie = 'r1';
-  window.location.hash = '#ai';
-  render(<AdminApp />);
-  await heading('AI và kho tri thức');
-  expect(await screen.findByRole('tab', { name: 'Chi phí và hiệu quả' })).toBeTruthy();
-  expect(screen.queryByRole('tab', { name: 'Kho tri thức' })).toBeNull();
 });
 
 it('mục không có quyền trên URL thì về Tổng quan', async () => {

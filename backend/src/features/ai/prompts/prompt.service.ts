@@ -1,31 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+// Khi backend khởi động, đọc và kiểm tra toàn bộ file Markdown trong templates/ một lần.
+// Mỗi file có id, version và nội dung. Khi sửa nội dung, tăng version để so sánh kết quả đánh giá.
 
-/*
- * Prompt gửi Gemini nằm trong file <id>.md cạnh file này, không viết cứng trong code. Mỗi file có phần đầu:
- *   ---
- *   id: listing-review
- *   version: 2
- *   description: ...
- *   ---
- *   <nội dung prompt>
- * Sửa nội dung thì tăng version: AiCall.promptVersion ghi "<id>@v<version>" cho từng lượt gọi, lịch sử sửa nằm trong Git.
- * Đọc hết một lần lúc nạp module: thiếu file hoặc sai định dạng thì backend dừng ngay khi khởi động.
- */
-
-export const PROMPT_IDS = ['assistant-system', 'assistant-extract', 'assistant-verify', 'listing-compose', 'listing-review'] as const;
+export const PROMPT_IDS = ['chat-system', 'chat-extract', 'chat-verify', 'write', 'review'] as const;
 export type PromptId = (typeof PROMPT_IDS)[number];
 
 export type Prompt = {
   id: PromptId;
   version: number;
-  /** "<id>@v<version>", ghi vào AiCall.promptVersion */
+  /** "<id>@v<version>", tên phiên bản prompt trong kết quả đánh giá */
   ref: string;
   text: string;
 };
 
-/** Thư mục chứa file này: npm run build chép các .md sang dist/features/ai/prompts */
-const PROMPT_DIR = fileURLToPath(new URL('./', import.meta.url));
+// Khi build, copy-prompts.mjs chép các file .md sang cùng cấu trúc thư mục trong dist.
+const PROMPT_DIR = fileURLToPath(new URL('./templates/', import.meta.url));
 
 /** Tách phần đầu và nội dung của một file prompt; sai định dạng thì ném lỗi kèm tên file */
 export function parsePrompt(id: PromptId, source: string): Prompt {
@@ -45,5 +35,5 @@ export function parsePrompt(id: PromptId, source: string): Prompt {
 
 const prompts = new Map(PROMPT_IDS.map((id) => [id, parsePrompt(id, readFileSync(`${PROMPT_DIR}${id}.md`, 'utf8'))]));
 
-/** Prompt [id] đã nạp */
+// Mỗi yêu cầu chỉ tra cứu trong bộ nhớ.
 export const prompt = (id: PromptId): Prompt => prompts.get(id)!;

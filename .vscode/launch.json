@@ -2,6 +2,25 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "RoundStore AI - Tìm sản phẩm thật (chỉ đọc)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/backend",
+      "runtimeArgs": ["--import", "tsx"],
+      "program": "${workspaceFolder}/backend/scripts/trace-ai-search.ts",
+      "args": ["Tìm laptop cho sinh viên dưới 10 triệu ở Hà Nội"],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "internalConsoleOptions": "openOnSessionStart"
+    },
+    {
+      "name": "RoundStore AI - Kết nối API debug (9237)",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9237,
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
       "name": "ReStore (dev)",
       "type": "dart",
       "request": "launch",

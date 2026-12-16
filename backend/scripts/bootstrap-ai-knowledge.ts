@@ -6,7 +6,7 @@ import { audit } from '../src/common/audit/admin-audit.js';
 import { AppError } from '../src/common/errors/app-error.js';
 import { withQuotaTransaction } from '../src/features/commerce/index.js';
 import { normalizeKnowledge } from '../src/features/content/content.validator.js';
-import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { GeminiProvider } from '../src/features/ai/shared/gemini.provider.js';
 import { indexDocument, retrieve } from '../src/features/ai/rag/services/rag.service.js';
 import { configuredVectorStore } from '../src/features/ai/rag/repositories/qdrant.repository.js';
 

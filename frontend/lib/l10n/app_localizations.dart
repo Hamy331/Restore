@@ -1394,6 +1394,12 @@ abstract class AppLocalizations {
   /// **'Similar items you may also like'**
   String get aiRelatedListings;
 
+  /// No description provided for @aiSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String aiSourceLabel(String title);
+
   /// No description provided for @aiStartOver.
   ///
   /// In en, this message translates to:
@@ -8052,12 +8058,6 @@ abstract class AppLocalizations {
   /// **'AI couldn’t recognise the item in your photos. Try clearer photos or add a note.'**
   String get aiComposeEmpty;
 
-  /// No description provided for @aiComposeDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing with AI is turned off for now.'**
-  String get aiComposeDisabled;
-
   /// No description provided for @postingQuotaLeftShort.
   ///
   /// In en, this message translates to:
@@ -10554,12 +10554,6 @@ abstract class AppLocalizations {
   /// **'Sign in to save listings, chat and sell.'**
   String get authLoginSubtitle;
 
-  /// No description provided for @authLoginFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect email or password. Please try again.'**
-  String get authLoginFailed;
-
   /// No description provided for @authEnterVerificationCode.
   ///
   /// In en, this message translates to:
@@ -11159,12 +11153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set password'**
   String get pwRowSet;
-
-  /// No description provided for @authErrMissingFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in all required fields.'**
-  String get authErrMissingFields;
 
   /// No description provided for @authErrInvalidCredentials.
   ///

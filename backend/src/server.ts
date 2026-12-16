@@ -12,7 +12,6 @@ import { startTradeJob } from './jobs/trade.job.js';
 import { startRagCleanupJob } from './jobs/rag-cleanup.job.js';
 import { startListingAiIndexJob } from './jobs/listing-ai-index.job.js';
 import { startListingAiReviewJob } from './jobs/listing-ai-review.job.js';
-import { startAiUsageCleanupJob } from './jobs/ai-usage-cleanup.job.js';
 import { startFeedVideoCleanupJob } from './jobs/feed-video-cleanup.job.js';
 import { startBannedTermsJob } from './features/listings/index.js';
 
@@ -25,7 +24,6 @@ startTradeJob();
 startRagCleanupJob();
 startListingAiIndexJob();
 startListingAiReviewJob();
-startAiUsageCleanupJob();
 startFeedVideoCleanupJob();
 startBannedTermsJob();
 

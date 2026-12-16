@@ -15,7 +15,8 @@ Backend là một REST API viết bằng **Express + TypeScript**, dùng **Prism
 | **Node.js 20+**               | Runtime                                                 |
 | **TypeScript**                | Ngôn ngữ lập trình                                      |
 | **Express 5**                 | HTTP framework                                          |
-| **Supabase**                  | PostgreSQL (cloud và local qua Supabase CLI), Storage   |
+| **Supabase**                  | PostgreSQL (cloud)                                      |
+| **Cloudinary**                | Lưu ảnh, video người dùng tải lên (CDN)                 |
 | **Prisma ORM**                | Schema, migration, truy vấn database                    |
 | **JWT** (access + refresh)    | Xác thực, lưu phiên trong bảng `AuthSession`            |
 | **bcrypt**                    | Băm mật khẩu                                            |
@@ -24,7 +25,7 @@ Backend là một REST API viết bằng **Express + TypeScript**, dùng **Prism
 | **node:test** + `tsx`         | Unit test                                               |
 | **GitHub Actions**            | CI                                                      |
 
-> Socket.IO (chat) nằm trong kế hoạch, **chưa được cài**. Ảnh lưu qua `services/storage.service.ts`: mặc định ổ đĩa server (`uploads/`), đặt `STORAGE_DRIVER=supabase` để dùng Supabase Storage.
+> Socket.IO (chat) nằm trong kế hoạch, **chưa được cài**. Ảnh lưu qua `services/storage.service.ts`: mặc định ổ đĩa server (`uploads/`), đặt `STORAGE_DRIVER=cloudinary` để dùng Cloudinary.
 
 ---
 
@@ -37,14 +38,14 @@ Backend là một REST API viết bằng **Express + TypeScript**, dùng **Prism
 | Định nghĩa bảng, enum, quan hệ         | `prisma/schema.prisma`                                  |
 | Tạo và áp dụng migration               | `prisma migrate` (thư mục `prisma/migrations/`)         |
 | RLS, policy, function, trigger SQL     | Viết tay trong file `migration.sql` của Prisma migration |
-| Chạy Postgres/Storage ở máy local      | Supabase CLI (`supabase/config.toml`)                   |
-| Lưu ảnh                                | Supabase Storage, một bucket private (mặc định `media`): `listings/<uuid>.<ext>` ảnh tin, `admin/<uuid>.<ext>` ảnh nội dung. Server trả ảnh qua API sau khi kiểm tra quyền xem |
+| Chạy Postgres ở máy local              | PostgreSQL thường (xem mục Database)                    |
+| Lưu ảnh                                | `services/storage.service.ts`: ổ đĩa server (`disk`) hoặc Cloudinary (`cloudinary`), thư mục gốc mặc định `media`: `listings/`, `admin/`, `feeds/`, `avatars/`... Server kiểm tra quyền xem trước khi trả ảnh hoặc chuyển hướng tới CDN |
 | Truy cập dữ liệu từ app Flutter        | **Chỉ qua Backend API**, app không gọi thẳng Supabase   |
 
 Quy tắc:
 
 - **Không dùng `prisma db push`** trên database dùng chung. Mọi thay đổi schema đi qua `prisma migrate dev` (local) rồi `prisma migrate deploy` (staging/production).
-- **Không tạo `supabase/migrations/`.** Prisma là nơi duy nhất giữ lịch sử migration.
+- Prisma là nơi duy nhất giữ lịch sử migration, không tạo migration ở chỗ khác.
 - Backend kết nối bằng role `postgres` nên bỏ qua RLS. RLS được bật trên mọi bảng để chặn truy cập trực tiếp qua Supabase Data API bằng khóa `anon`.
 - Hai chuỗi kết nối:
   - `DATABASE_URL`: **Transaction pooler** (cổng `6543`, thêm `?pgbouncer=true&connection_limit=1`), dùng khi chạy app.
@@ -67,9 +68,6 @@ Restore/
     │   ├── migrations/              # Migration do Prisma tạo, kèm SQL RLS viết tay
     │   ├── seed.ts                  # npm run db:seed: thêm dữ liệu tham chiếu còn thiếu (--sync ghi đè metadata danh mục)
     │   └── seed/                    # categories.ts (danh mục + thuộc tính), reference.ts (tình trạng, gói cửa hàng, gói đẩy tin)
-    │
-    ├── supabase/
-    │   └── config.toml              # Cấu hình Supabase CLI cho môi trường local
     │
     ├── src/
     │   ├── app.ts                   # Tạo Express app: middleware, gắn router, error handler
@@ -105,7 +103,7 @@ Restore/
     │   │
     │   ├── services/
     │   │   ├── email.service.ts
-    │   │   └── storage.service.ts   # putObject/getObject/removeObject; driver disk | supabase (REST API, không cần SDK)
+    │   │   └── storage.service.ts   # putObject/getObject/removeObject; driver disk | cloudinary
     │   │
     │   ├── docs/swagger/            # File *.swagger.yaml theo module
     │   │
@@ -380,11 +378,10 @@ Làm từng commit nhỏ, không đổi URL và định dạng JSON. Trước v�
 | C19–C21 | `content` tách khỏi `admin`; endpoint `/admin/*` về module sở hữu dữ liệu; `admin` sang mẫu nhóm, bỏ `admin.route.ts` | ✅ |
 | C22 | `auth` sang mẫu phẳng, đầu vào bằng zod (`auth.validator.ts`, giữ lỗi 422 theo trường); bỏ `parsers.ts`, `pagination.ts`, `authorizeRoles`, `requireAuth` | ✅ |
 | C23 | `catalog` sang mẫu phẳng; danh mục, tình trạng, gói vào `prisma/seed.ts` (`npm run db:seed`); tỉnh/phường thành `catalog.data.ts`, bỏ `catalog.json` | ✅ |
-| C24 | `services/storage.service.ts`: driver `disk` (mặc định) / `supabase`, ảnh tin và ảnh nội dung đi qua service | ✅ |
-| C25 | `npm run storage:migrate`: chép ảnh cũ trong `uploads/` lên bucket (URL trong DB không đổi) | ✅ |
+| C24 | `services/storage.service.ts`: driver `disk` (mặc định) / `cloudinary` (thay cho Supabase Storage trước đây), ảnh tin và ảnh nội dung đi qua service | ✅ |
 | C26 | Nối `wanted-alert.matcher.ts` thành tính năng "Báo khi có hàng" đầy đủ: bảng `WantedAlert`, `WantedAlertMatch` + migration, module phẳng `wanted-alerts` theo hợp đồng `ApiWantedAlertRepository` của app, chấm điểm khi admin duyệt tin | ✅ |
 
-Còn lại ngoài lộ trình: bỏ `docker-compose.yml` (dùng `supabase start`), thêm `npm test` và `prisma migrate diff` vào `.github/workflows/backend_ci.yml`.
+Còn lại ngoài lộ trình: bỏ `docker-compose.yml`, thêm `npm test` và `prisma migrate diff` vào `.github/workflows/backend_ci.yml`.
 
 ---
 
@@ -394,7 +391,7 @@ Còn lại ngoài lộ trình: bỏ `docker-compose.yml` (dùng `supabase start`
 
 - Node.js v20+
 - npm
-- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (cần Docker) nếu chạy database local
+- PostgreSQL 16+ nếu chạy database local
 
 ## 2. Cài dependency
 
@@ -417,12 +414,11 @@ DATABASE_URL="postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pool
 # Kết nối trực tiếp hoặc Session pooler, dùng cho migration
 DIRECT_URL="postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
 
-# Nơi lưu ảnh: disk (mặc định, thư mục uploads/ hoặc STORAGE_DISK_ROOT) hoặc supabase
+# Nơi lưu ảnh, video: disk (mặc định, thư mục uploads/ hoặc STORAGE_DISK_ROOT) hoặc cloudinary
 STORAGE_DRIVER="disk"
-# Chỉ cần khi STORAGE_DRIVER=supabase (chỉ dùng ở backend, không đưa vào app). Thiếu thì server không khởi động.
-SUPABASE_URL="https://[PROJECT_REF].supabase.co"
-SUPABASE_SERVICE_ROLE_KEY="..."
-SUPABASE_STORAGE_BUCKET="media"   # tạo bucket private trước trong Supabase Dashboard
+# Chỉ cần khi STORAGE_DRIVER=cloudinary (chỉ để ở backend, không đưa vào app). Thiếu thì server không khởi động.
+CLOUDINARY_URL="cloudinary://<api_key>:<api_secret>@<cloud_name>"
+CLOUDINARY_ROOT_FOLDER="media"
 
 # JWT (production: mỗi secret tối thiểu 32 ký tự)
 JWT_SECRET="..."
@@ -441,26 +437,19 @@ CORS_ORIGINS="http://localhost:3000"
 
 > ⚠️ Không commit file `.env`. Mật khẩu chứa ký tự đặc biệt (`$ % @ #`) phải được URL-encode, VD `$ → %24`, `@ → %40`.
 
-Chạy local bằng Supabase CLI thì dùng:
+Chạy với PostgreSQL ở máy local thì đặt cả hai biến về database đó:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/restore"
+DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:5432/restore"
 ```
-
-### Chuyển ảnh từ ổ đĩa lên Supabase Storage
-
-1. Tạo bucket **private** (mặc định tên `media`) trong Supabase Dashboard, điền `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` trong `.env`.
-2. `npm run storage:migrate -- --dry-run`: đếm file trong `uploads/listings`, `uploads/admin`, đối chiếu với ảnh tin và ảnh bìa bài viết trong DB, báo ảnh DB đang dùng nhưng đã mất trên ổ đĩa.
-3. `npm run storage:migrate`: chép lên bucket với cùng tên (`listings/<file>`, `admin/<file>`). Chạy lại an toàn, file đã có thì bỏ qua; có lỗi thì exit code 1.
-4. Đặt `STORAGE_DRIVER=supabase`, khởi động lại server. URL ảnh trong DB là đường dẫn API nên không cần sửa.
-5. Kiểm tra app hiển thị ảnh bình thường rồi mới xóa `uploads/` (script không xóa gì).
 
 ## 4. Database
 
 ```bash
-# Local: bật Supabase (Postgres cổng 54322, Studio cổng 54323)
-supabase start
+# Local, chỉ làm một lần: các migration RLS thu quyền của role anon / authenticated (có sẵn trên Supabase),
+# PostgreSQL thường chưa có nên tạo trước (test/api/support/database.ts cũng làm vậy)
+psql "$DIRECT_URL" -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
 
 # Tạo Prisma Client
 npx prisma generate
@@ -491,10 +480,10 @@ npm test           # Unit test
 npm run test:api   # Contract test: gọi thật mọi API trên database thử, so với snapshot JSON
 ```
 
-Contract test cần một Postgres thử (Supabase local hoặc Postgres bất kỳ). Test sẽ **reset** database này, và từ chối host không phải local trừ khi đặt `TEST_DB_ALLOW_REMOTE=1`:
+Contract test cần một Postgres thử (Postgres local bất kỳ). Test sẽ **reset** database này, và từ chối host không phải local trừ khi đặt `TEST_DB_ALLOW_REMOTE=1`:
 
 ```bash
-TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:54322/postgres" npm run test:api
+TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/restore_test" npm run test:api
 UPDATE_SNAPSHOTS=1 TEST_DATABASE_URL=... npm run test:api   # chỉ khi cố ý đổi API
 ```
 

@@ -7,11 +7,11 @@ import { PASSWORD, resetDatabase, seedFixtures } from './support/database.js';
 import { ApiClient } from './support/api-client.js';
 import { prisma } from '../../src/lib/prisma.js';
 import { AppError } from '../../src/common/errors/app-error.js';
-import { send } from '../../src/features/ai/assistant/services/assistant.service.js';
-import { ToolSession } from '../../src/features/ai/assistant/services/tools.service.js';
-import * as conversations from '../../src/features/ai/assistant/repositories/assistant.repository.js';
+import { send } from '../../src/features/ai/chat/services/chat.service.js';
+import { ToolSession } from '../../src/features/ai/chat/services/chat-tools.js';
+import * as conversations from '../../src/features/ai/chat/repositories/chat.repository.js';
 import { indexDocument, retrieve } from '../../src/features/ai/rag/services/rag.service.js';
-import type { AiProvider, Content } from '../../src/features/ai/assistant/assistant.type.js';
+import type { AiProvider, Content } from '../../src/features/ai/shared/ai.type.js';
 import { MemoryVectorStore } from './support/vector-store.js';
 import { cleanupVectors } from '../../src/features/ai/rag/services/cleanup.service.js';
 
@@ -44,12 +44,12 @@ const call = (name: string, args: unknown): Content => ({ role: 'model', parts: 
 const draft = { title: 'Điện thoại Samsung', description: 'Điện thoại đã qua sử dụng, cần bổ sung ảnh thật.', price: '2000000' };
 
 test('AI routes enforce authentication, role, strict body and disabled provider', async () => {
-  const path = `/ai/assistant/conversations/${randomUUID()}/messages`;
+  const path = `/ai/assistant/conversations/${randomUUID()}/messages/stream`;
   assert.equal((await api.post(path, { body: {} })).status, 401);
   assert.equal((await api.post(path, { token: admin, body: {} })).status, 403);
   assert.equal((await api.post(path, { token: buyer, body: { requestId: randomUUID(), message: 'x', userId: 'other' } })).status, 400);
   process.env.AI_ENABLED = 'false';
-  // Câu chào được trả lời tại chỗ, không cần AI; câu tìm sản phẩm mới phải gọi nhà cung cấp
+  // Lỗi xảy ra trước khi gửi sự kiện SSE đầu tiên nên vẫn là JSON thường
   const unavailable = await api.post(path, { token: buyer, body: { requestId: randomUUID(), message: 'Mình cần tìm xe đạp cũ' } });
   assert.equal(unavailable.status, 503);
   assert.equal(unavailable.body.code, 'AI_NOT_CONFIGURED');
@@ -59,13 +59,13 @@ test('AI routes enforce authentication, role, strict body and disabled provider'
 test('completed request replay does not call provider or spend quota; follow-up includes real prior context', async () => {
   const id = randomUUID(), requestId = randomUUID();
   const provider = new ScriptedProvider([call('search_listings', { q: '' })]);
-  const first = await send('user-buyer', id, requestId, 'Tìm bàn', provider);
+  const first = await send({ userId: 'user-buyer', conversationId: id, requestId, message: 'Tìm bàn', provider });
   assert.ok(first.listings.length);
   const calls = provider.inputs.length;
-  assert.deepEqual(await send('user-buyer', id, requestId, 'Tìm bàn', provider), first);
+  assert.deepEqual(await send({ userId: 'user-buyer', conversationId: id, requestId, message: 'Tìm bàn', provider }), first);
   assert.equal(provider.inputs.length, calls);
-  await assert.rejects(send('user-buyer', id, requestId, 'changed', provider), { code: 'AI_REQUEST_CHANGED' });
-  await send('user-buyer', id, randomUUID(), 'rẻ hơn chút', provider);
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: id, requestId, message: 'changed', provider }), { code: 'AI_REQUEST_CHANGED' });
+  await send({ userId: 'user-buyer', conversationId: id, requestId: randomUUID(), message: 'rẻ hơn chút', provider });
   assert.ok(JSON.stringify(provider.inputs.at(-1)).includes('Tìm bàn'));
   assert.equal((await prisma.aiUsage.findUniqueOrThrow({ where: { userId: 'user-buyer' } })).windowCount, 2);
   assert.equal((await api.get(`/ai/assistant/conversations/${id}`, { token: seller })).status, 404);
@@ -74,9 +74,31 @@ test('completed request replay does not call provider or spend quota; follow-up 
   assert.equal((await api.delete(`/ai/assistant/conversations/${id}`, { token: seller })).status, 404);
 });
 
+test('a shopping request is redacted before extraction, persistence and replay', async () => {
+  const conversationId = randomUUID();
+  const seen: unknown[] = [];
+  const provider: AiProvider = Object.assign(new ScriptedProvider(), {
+    async extractNeeds(input: unknown) {
+      seen.push(input);
+      return { intent: 'shopping', slots: { query: 'bàn' }, newSearch: true, searchNow: false };
+    },
+  });
+  const request = {
+    userId: 'user-buyer', conversationId, requestId: randomUUID(), provider,
+    message: 'Tìm bàn giúp tôi, email buyer@example.com',
+  };
+  const reply = await send(request);
+  const saved = await prisma.aiTurn.findFirstOrThrow({ where: { conversationId } });
+  assert.equal(saved.input, 'Tìm bàn giúp tôi, email [EMAIL]');
+  assert.doesNotMatch(JSON.stringify(saved), /buyer@example\.com/);
+  assert.deepEqual(await send(request), reply);
+  assert.equal(seen.length, 1);
+  assert.equal((seen[0] as { message: string }).message, saved.input);
+});
+
 test('SSE replay returns only the committed answer and retains ownership and authentication guards', async () => {
   const id = randomUUID(), requestId = randomUUID(), message = 'Xin chào';
-  const reply = await send('user-buyer', id, requestId, message, new ScriptedProvider());
+  const reply = await send({ userId: 'user-buyer', conversationId: id, requestId, message, provider: new ScriptedProvider() });
   const enabled = process.env.AI_ENABLED, key = process.env.GEMINI_API_KEY;
   process.env.AI_ENABLED = 'true'; process.env.GEMINI_API_KEY = 'test-key-never-called';
   try {
@@ -111,7 +133,7 @@ test('failed provider releases lease without saving fabricated answer', async ()
   const provider = new ScriptedProvider();
   provider.generate = async () => { throw new Error('private upstream error'); };
   const id = randomUUID();
-  await assert.rejects(send('user-buyer', id, randomUUID(), 'Mình cần tìm xe đạp cũ', provider), { code: 'AI_UNAVAILABLE' });
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: id, requestId: randomUUID(), message: 'Mình cần tìm xe đạp cũ', provider }), { code: 'AI_UNAVAILABLE' });
   assert.equal(await prisma.aiTurn.count(), 0);
   assert.equal((await prisma.aiConversation.findUniqueOrThrow({ where: { id } })).lease, null);
 });
@@ -120,7 +142,7 @@ test('per-user DB rate limit rejects requests across conversations before model 
   const now = new Date();
   await prisma.aiUsage.create({ data: { userId: 'user-buyer', windowStart: now, windowCount: 20, dayStart: new Date(now.toISOString().slice(0, 10)), dayCount: 20 } });
   const provider = new ScriptedProvider();
-  await assert.rejects(send('user-buyer', randomUUID(), randomUUID(), 'hello', provider), { code: 'AI_RATE_LIMIT' });
+  await assert.rejects(send({ userId: 'user-buyer', conversationId: randomUUID(), requestId: randomUUID(), message: 'hello', provider }), { code: 'AI_RATE_LIMIT' });
   assert.equal(provider.inputs.length, 0);
 });
 
@@ -188,4 +210,65 @@ test('RAG rejects document changed while embedding and serializes indexing by do
   assert.equal(await prisma.aiKnowledgeChunk.count({ where: { documentId: doc.id } }), 0);
   await cleanupVectors(store);
   assert.equal(store.points.size, 0);
+});
+
+test('prompt redirects discard tool data and preserve the shopping state across turns', async t => {
+  const conversationId = randomUUID();
+  const provider = Object.assign(new ScriptedProvider([
+    call('search_knowledge', { query: 'Chính sách' }),
+    { role: 'model', parts: [{ text: '[TỪ CHỐI] Nội dung không được lưu.' }] },
+    { role: 'model', parts: [{ text: '[HỎI LẠI]' }] },
+  ]), {
+    async extractNeeds() {
+      return { intent: 'shopping', slots: { query: 'ghế' }, newSearch: true, searchNow: false };
+    },
+  });
+  t.mock.method(ToolSession.prototype, 'execute', async function(this: ToolSession, tool: string) {
+    assert.equal(tool, 'search_knowledge');
+    this.reply.sources = [{ id: 'test-source', title: 'Test', text: 'Văn bản chỉ dùng trong kiểm thử' }];
+    return { sources: this.reply.sources };
+  });
+  const ask = (message: string) => send({ userId: 'user-buyer', conversationId, requestId: randomUUID(), message, provider });
+  await ask('Tìm ghế');
+  const before = await conversations.owned('user-buyer', conversationId);
+  const refusal = await ask('Chính sách này là gì?');
+  assert.match(refusal.text, /RoundStore/);
+  assert.deepEqual(refusal.sources, []);
+  assert.deepEqual((await conversations.owned('user-buyer', conversationId)).state, before.state);
+  const clarification = await ask('Chính sách khác?');
+  assert.match(clarification.text, /bao nhiêu/);
+  const saved = await prisma.aiTurn.findMany({ where: { conversationId } });
+  assert.equal(saved.length, 3);
+  assert.doesNotMatch(JSON.stringify(saved), /TỪ CHỐI|HỎI LẠI|test-source|Nội dung không được lưu/);
+});
+
+test('resuming shopping restores the budget but clears the old selection when new results arrive', async t => {
+  const conversationId = randomUUID();
+  const provider = Object.assign(new ScriptedProvider(), {
+    async extractNeeds() {
+      return { intent: 'shopping', slots: { query: 'bàn', maxPrice: '1000000' }, newSearch: true, searchNow: true };
+    },
+  });
+  let searches = 0;
+  t.mock.method(ToolSession.prototype, 'execute', async function(this: ToolSession, tool: string, args: { maxPrice?: string }) {
+    if (tool === 'search_listings') {
+      assert.equal(args.maxPrice, '1000000');
+      searches++;
+    }
+    const items = [{ id: 'desk-' + searches, title: 'Bàn', price: '800000', areaLabel: 'Hà Nội' }];
+    this.reply.listings = items;
+    return { items };
+  });
+  const ask = (message: string) => send({ userId: 'user-buyer', conversationId, requestId: randomUUID(), message, provider });
+  await ask('Tìm bàn dưới 1 triệu');
+  await ask('cái đầu');
+  await ask('Hỏi về RoundStore');
+  const before = await conversations.owned('user-buyer', conversationId);
+  assert.deepEqual((before.state as { selected: string[] }).selected, ['desk-1']);
+  const resumed = await ask('Tiếp tục tìm');
+  assert.equal(resumed.listings[0].id, 'desk-2');
+  const after = await conversations.owned('user-buyer', conversationId);
+  assert.deepEqual((after.state as { selected: string[] }).selected, []);
+  assert.match((await ask('rẻ hơn chút')).text, /sản phẩm nào/);
+  assert.equal(searches, 2);
 });

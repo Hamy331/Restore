@@ -38,23 +38,14 @@ class _Adapter implements HttpClientAdapter {
 Dio _dio(_Adapter adapter) =>
     Dio(BaseOptions(baseUrl: 'http://localhost'))..httpClientAdapter = adapter;
 
-const _disabled = {
-  'success': false,
-  'code': 'AI_DISABLED',
-  'error': 'Trợ lý AI đang tạm tắt.',
-};
-
 void main() {
   setUp(() => AiFeatures.flags.value = const AiFeatureFlags());
-  tearDown(() async {
-    // markDisabled tải lại công tắc mà không chờ: đợi nó xong để không ghi đè
-    // công tắc của test sau
-    await pumpEventQueue();
+  tearDown(() {
     AiFeatures.testDio = null;
     AiFeatures.flags.value = const AiFeatureFlags();
   });
 
-  test('refresh reads the admin switches from /ai/features', () async {
+  test('refresh reads the server AI state from /ai/features', () async {
     final adapter = _Adapter(200, {
       'success': true,
       'data': {'compose': false, 'assistant': true},
@@ -68,7 +59,7 @@ void main() {
     );
   });
 
-  test('refresh keeps the current switches when the request fails', () async {
+  test('refresh keeps the current state when the request fails', () async {
     AiFeatures.flags.value = const AiFeatureFlags(compose: false);
     AiFeatures.testDio = _dio(_Adapter(500, {'error': 'x'}));
     await AiFeatures.refresh();
@@ -76,31 +67,7 @@ void main() {
   });
 
   test(
-    'a disabled assistant mid-chat shows the server message and hides the assistant',
-    () async {
-      final adapter = _Adapter(503, _disabled);
-      // /ai/features vẫn báo tắt sau khi tải lại
-      AiFeatures.testDio = _dio(
-        _Adapter(200, {
-          'data': {'compose': true, 'assistant': false},
-        }),
-      );
-      final cubit = AiAssistantCubit(
-        repository: AssistantRepository(dio: _dio(adapter)),
-      );
-      addTearDown(cubit.close);
-
-      await cubit.submitted('tìm iPhone cũ');
-
-      expect(adapter.paths.single, endsWith('/messages/stream'));
-      expect(cubit.state.error, 'Trợ lý AI đang tạm tắt.');
-      expect(AiFeatures.flags.value.assistant, isFalse);
-      expect(AiFeatures.flags.value.compose, isTrue);
-    },
-  );
-
-  test(
-    'other stream errors keep the server message without touching the switches',
+    'stream errors show the server message without touching the AI state',
     () async {
       final cubit = AiAssistantCubit(
         repository: AssistantRepository(

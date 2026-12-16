@@ -4,7 +4,7 @@ const PAYMENT_SECRETS = ['VNPAY_HASH_SECRET'];
 /** Best-effort redaction before persistence, provider calls and application logs. */
 export function redact(text: string): string {
   let safe = text;
-  for (const name of ['GEMINI_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'JWT_SECRET', 'JWT_REFRESH_SECRET', 'DATABASE_URL', 'DIRECT_URL']) {
+  for (const name of ['GEMINI_API_KEY', 'JWT_SECRET', 'JWT_REFRESH_SECRET', 'DATABASE_URL', 'DIRECT_URL']) {
     const secret = process.env[name];
     if (secret && secret.length >= 8) safe = safe.split(secret).join('[REDACTED]');
   }

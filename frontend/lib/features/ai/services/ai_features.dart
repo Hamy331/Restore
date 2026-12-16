@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:restore/core/network/api_client.dart';
+import 'package:restore/data/models/enums/user_role.dart';
+import 'package:restore/data/models/user_model.dart';
 
-/// Tính năng AI admin đang bật (`GET /ai/features`)
+/// Tính năng AI dùng được không (`GET /ai/features`, máy chủ đọc từ cấu hình .env)
 class AiFeatureFlags extends Equatable {
   const AiFeatureFlags({this.compose = true, this.assistant = true});
 
@@ -27,10 +29,11 @@ class AiFeatureFlags extends Equatable {
   List<Object?> get props => [compose, assistant];
 }
 
-/// Công tắc AI do admin bật / tắt, dùng chung cả app (như SellerSession).
+/// Máy chủ đã bật AI chưa, dùng chung cả app (như SellerSession): chưa bật thì
+/// ẩn nút "Soạn bằng AI" và bong bóng trợ lý.
 ///
-/// Mặc định coi như bật để không nháy ẩn / hiện lúc mở app; máy chủ vẫn chặn
-/// khi tính năng tắt (503 `AI_DISABLED`), khi đó gọi [markDisabled] để ẩn ngay.
+/// Mặc định coi như bật để không nháy ẩn / hiện lúc mở app; máy chủ vẫn trả
+/// 503 `AI_NOT_CONFIGURED` nếu AI chưa bật.
 class AiFeatures {
   AiFeatures._();
 
@@ -38,14 +41,18 @@ class AiFeatures {
     const AiFeatureFlags(),
   );
 
-  /// Mã lỗi máy chủ trả khi admin đã tắt tính năng
-  static const String disabledCode = 'AI_DISABLED';
+  /// Có hiện lối vào trợ lý AI (bong bóng, cửa sổ chat) cho [user] không:
+  /// máy chủ đã bật AI và không phải ADMIN (ADMIN không có quyền
+  /// `ai:assistant-use`, gọi vào sẽ nhận 403). Khách vẫn thấy, bấm vào thì
+  /// được mời đăng nhập.
+  static bool assistantVisibleFor(UserModel? user) =>
+      flags.value.assistant && user?.role != UserRole.admin;
 
   /// Dio giả cho test (mặc định gọi API thật qua ApiClient)
   @visibleForTesting
   static Dio? testDio;
 
-  /// Tải lại công tắc (mở app, app quay lại foreground). Lỗi thì giữ nguyên.
+  /// Tải lại trạng thái (mở app, app quay lại foreground). Lỗi thì giữ nguyên.
   static Future<void> refresh() async {
     final dio = testDio;
     try {
@@ -59,14 +66,5 @@ class AiFeatures {
     } catch (_) {
       // Mất mạng / máy chủ lỗi: giữ trạng thái đang có
     }
-  }
-
-  /// Máy chủ báo tính năng đã tắt giữa chừng: ẩn ngay rồi tải lại cho chắc
-  static void markDisabled({bool compose = false, bool assistant = false}) {
-    flags.value = flags.value.copyWith(
-      compose: compose ? false : null,
-      assistant: assistant ? false : null,
-    );
-    refresh();
   }
 }

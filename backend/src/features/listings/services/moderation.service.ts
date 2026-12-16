@@ -100,7 +100,7 @@ type ModerationItem = NonNullable<Awaited<ReturnType<typeof listingRepository.fi
 /**
  * Duyệt bản sửa của tin đã duyệt (tin vẫn hiện bản cũ trong lúc chờ). updatedAt phải khớp updatedAt
  * của bản sửa lúc admin mở (409 ADMIN_STALE nếu người bán vừa sửa tiếp).
- * - APPROVE: nội dung + ảnh bản sửa thay vào tin; trạng thái, hạn hiển thị, xu đã trả, đẩy tin, Hot sale giữ nguyên.
+ * - APPROVE: nội dung + ảnh bản sửa thay vào tin; trạng thái, hạn hiển thị, xu đã trả, đẩy tin, Spotlight giữ nguyên.
  * - REJECT / REQUEST_CHANGES: bản sửa thành REJECTED kèm lý do, tin giữ nguyên bản cũ.
  */
 async function moderateRevision(tx: Prisma.TransactionClient, actorId: string,

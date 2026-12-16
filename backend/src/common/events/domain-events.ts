@@ -19,9 +19,9 @@ export type DomainEvents = {
   'credit.topupPaid': TopupRef & { credits: number; plan?: { packageId: string; periodMonths: number; autoRenew: boolean } };
   /** Đơn nạp thất bại trên cổng hoặc quá 15 phút chưa trả (2.2) */
   'credit.topupFailed': TopupRef & { status: 'FAILED' | 'EXPIRED' };
-  /** Tin bắt đầu được đẩy / lên Hot sale (2.5) */
+  /** Tin bắt đầu được đẩy / lên Spotlight (2.5) */
   'promotion.started': ListingRef & PromotionRef;
-  /** Job: lượt đẩy tin / Hot sale đã hết, không có lượt cùng loại nối tiếp (2.6) */
+  /** Job: lượt đẩy tin / Spotlight đã hết, không có lượt cùng loại nối tiếp (2.6) */
   'promotion.ended': ListingRef & PromotionRef;
   /** Admin từ chối đơn mua gói cửa hàng (2.7) */
   'order.rejected': { userId: string; orderId: string; kind: 'STORE_ORDER'; packageName: string;

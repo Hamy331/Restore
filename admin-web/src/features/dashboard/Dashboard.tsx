@@ -12,6 +12,7 @@ import {
   CheckCircleOutlined,
   EditOutlined,
   IdcardOutlined,
+  StopOutlined,
 } from '@ant-design/icons';
 import { useWorkspace } from '../../app/workspace';
 import { auditColumns } from '../audit/AuditTable';
@@ -40,7 +41,7 @@ const queue = [
   { key: 'pendingStores', section: 'stores', label: 'Đơn gói Business chờ xử lý', icon: ShoppingOutlined },
   { key: 'pendingPartners', section: 'partnerApplications', label: 'Hồ sơ Đối tác chờ duyệt', icon: IdcardOutlined },
 ] as const;
-type Overview = Record<(typeof queue)[number]['key'] | 'activeListings' | 'activeUsers', number> & {
+type Overview = Record<(typeof queue)[number]['key'] | 'activeListings' | 'activeUsers' | 'autoRefused', number> & {
   logs: Entry[];
 };
 export function Dashboard({ session }: { session: Session }) {
@@ -78,6 +79,14 @@ export function Dashboard({ session }: { session: Session }) {
       count: insights.data?.openTickets,
       icon: CustomerServiceOutlined,
       filter: 'OPEN',
+    },
+    {
+      // Mở nhật ký các quyết định trên tin của "Hệ thống" (tự duyệt và tự từ chối)
+      key: 'audit',
+      label: 'Hệ thống tự từ chối (30 ngày)',
+      count: data.autoRefused,
+      icon: StopOutlined,
+      filter: 'LISTING|Hệ thống',
     },
   ];
   return (

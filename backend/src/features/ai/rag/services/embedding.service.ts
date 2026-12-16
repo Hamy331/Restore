@@ -1,4 +1,4 @@
-import type { AiProvider } from '../../assistant/assistant.type.js';
+import type { AiProvider } from '../../shared/ai.type.js';
 
 /** Sequential calls bound concurrency and respect the indexing operation deadline. */
 export async function embedChunks(texts: string[], provider: AiProvider, signal: AbortSignal) {

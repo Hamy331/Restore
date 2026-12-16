@@ -1,9 +1,12 @@
 import { prisma } from '../../../lib/prisma.js';
+import { AUTO_APPROVER } from '../../listings/index.js';
 import { LOG_WITH_ACTOR, type LogWithActor } from './audit.repository.js';
 
 type Overview = {
   pendingListings: number; pendingEdits: number; openReports: number; activeUsers: number; activeListings: number;
   pendingStores: number; pendingPartners: number;
+  /** Tin / bản sửa hệ thống tự từ chối hoặc yêu cầu sửa trong 30 ngày gần nhất */
+  autoRefused: number;
 };
 
 /**
@@ -20,7 +23,10 @@ export async function countOverview(logCount: number) {
         (SELECT count(*) FROM "User" WHERE role = 'USER' AND status = 'ACTIVE')::int AS "activeUsers",
         (SELECT count(*) FROM "Listing" WHERE status = 'AVAILABLE')::int AS "activeListings",
         (SELECT count(*) FROM "StoreOrder" WHERE status = 'PENDING')::int AS "pendingStores",
-        (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "pendingPartners"`,
+        (SELECT count(*) FROM "PartnerApplication" WHERE status = 'PENDING')::int AS "pendingPartners",
+        (SELECT count(*) FROM "AdminAudit" WHERE "actorId" = ${AUTO_APPROVER} AND "targetType" = 'LISTING'
+          AND action IN ('REJECT', 'REJECT_EDIT', 'REQUEST_CHANGES', 'REQUEST_CHANGES_EDIT')
+          AND "createdAt" >= now() - interval '30 days')::int AS "autoRefused"`,
     prisma.$queryRaw<LogWithActor[]>`
       SELECT ${LOG_WITH_ACTOR}
       FROM "AdminAudit" a LEFT JOIN "User" u ON u.id = a."actorId"

@@ -8,15 +8,25 @@ import 'package:restore/core/ui/layouts/t_responsive_layout.dart';
 
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_state.dart';
+import '../../bloc/forms/auth_form_cubits.dart';
+import '../../repositories/auth_repository.dart';
 import '../../utils/auth_route_guard.dart';
 import '../../widgets/login_dialog.dart';
 import 'login_mobile_view.dart';
 
+/// Trang /login: tạo [LoginCubit], chọn layout (desktop mở hộp đăng nhập thay
+/// cho trang riêng) và chuyển trang khi vừa đăng nhập xong
 class LoginView extends StatelessWidget {
-  const LoginView({super.key});
+  const LoginView({this.repository, super.key});
+
+  /// Test truyền bản giả; app dùng API thật
+  final AuthRepository? repository;
 
   @override
-  Widget build(BuildContext context) => BlocListener<AuthBloc, AuthState>(
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => LoginCubit(repository), child: _buildPage());
+
+  Widget _buildPage() => BlocListener<AuthBloc, AuthState>(
     listenWhen: (previous, current) =>
         previous is! AuthAuthenticated && current is AuthAuthenticated,
     listener: (context, state) {

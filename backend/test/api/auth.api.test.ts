@@ -2,6 +2,7 @@ import './support/firebase-tokens.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { useApi } from './support/context.js';
+import { prisma } from '../../src/lib/prisma.js';
 import bcrypt from 'bcrypt';
 import { failNextEmail, lastOtp } from './support/email-outbox.js';
 import { PASSWORD } from './support/database.js';
@@ -28,6 +29,28 @@ test('auth: register, verify, login, refresh, logout', async () => {
   const refreshed = expect('refresh', await api.post('/auth/refresh', { body: { refreshToken: login.body.data.refreshToken } }));
   expect('refresh reused token', await api.post('/auth/refresh', { body: { refreshToken: login.body.data.refreshToken } }));
   expect('logout', await api.post('/auth/logout', { body: { refreshToken: refreshed.body.data.refreshToken } }));
+});
+
+test('auth: reused refresh token revokes its session chain, not other devices', async () => {
+  const { api } = ctx;
+  const signIn = async () => (await api.post('/auth/login', { body: { email: 'user-seller@restore.test', password: PASSWORD } })).body.data;
+  const refresh = (refreshToken: string) => api.post('/auth/refresh', { body: { refreshToken } });
+  const phone = await signIn();
+  const laptop = await signIn();
+
+  const rotated = await refresh(phone.refreshToken);
+  assert.equal(rotated.status, 200);
+  // Hai request refresh gần như cùng lúc (hai tab): token cũ bị từ chối nhưng phiên mới vẫn dùng được
+  assert.equal((await refresh(phone.refreshToken)).status, 401);
+  const next = await refresh(rotated.body.data.refreshToken);
+  assert.equal(next.status, 200);
+
+  // Token cũ bị dùng lại sau thời gian chờ: coi như bị lộ, cả chuỗi của điện thoại bị thu hồi
+  await prisma.authSession.updateMany({ where: { revokedAt: { not: null } }, data: { revokedAt: new Date(Date.now() - 60_000) } });
+  assert.equal((await refresh(rotated.body.data.refreshToken)).status, 401);
+  assert.equal((await refresh(next.body.data.refreshToken)).status, 401);
+  // Máy khác (chuỗi khác) không bị ảnh hưởng
+  assert.equal((await refresh(laptop.refreshToken)).status, 200);
 });
 
 test('auth: forgot and reset password', async () => {

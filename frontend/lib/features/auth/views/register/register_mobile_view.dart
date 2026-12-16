@@ -8,9 +8,8 @@ import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../utils/auth_validators.dart';
-import '../../bloc/register/register_bloc.dart';
-import '../../bloc/register/register_event.dart';
-import '../../bloc/register/register_state.dart';
+import '../../bloc/forms/auth_form_cubit.dart';
+import '../../bloc/forms/auth_form_cubits.dart';
 import '../../widgets/auth_google_sign_in.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_text_field.dart';
@@ -79,7 +78,7 @@ class RegisterMobileView extends StatelessWidget {
 }
 
 /// Form đăng ký, dùng chung cho trang /register và hộp thoại đăng nhập trên
-/// desktop. Cần [RegisterBloc] ở trên.
+/// desktop. Cần [RegisterCubit] ở trên (RegisterView hoặc hộp đăng nhập tạo).
 ///
 /// [onLogin]: quay về đăng nhập (hộp thoại đổi bước, trang thì chuyển trang).
 /// [onRegistered]: đăng ký xong, cần nhập mã gửi tới email; null thì mở trang
@@ -116,9 +115,9 @@ class _RegisterFormState extends State<RegisterForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocConsumer<RegisterBloc, RegisterState>(
+    return BlocConsumer<RegisterCubit, AuthFormState<void>>(
       listener: (context, state) {
-        if (state is! RegisterSuccess) return;
+        if (!state.isSuccess) return;
         final email = _email.text.trim();
         if (widget.onRegistered != null) {
           widget.onRegistered!(email);
@@ -248,22 +247,14 @@ class _RegisterFormState extends State<RegisterForm> {
                 ],
               ),
             ),
-            if (state is RegisterFailure) ...[
+            if (authFormErrorText(l10n, state) case final error?) ...[
               const SizedBox(height: 10),
-              AuthFeedback(
-                message: authErrorText(
-                  l10n,
-                  code: state.code,
-                  message: state.error,
-                ),
-              ),
+              AuthFeedback(message: error),
             ],
             const SizedBox(height: 12),
             AppButton(
-              label: state is RegisterLoading
-                  ? l10n.authProcessing
-                  : l10n.authSignUp,
-              isLoading: state is RegisterLoading,
+              label: state.isLoading ? l10n.authProcessing : l10n.authSignUp,
+              isLoading: state.isLoading,
               height: authActionButtonHeight,
               borderRadius: authActionButtonRadius,
               onPressed: _submit,
@@ -290,13 +281,11 @@ class _RegisterFormState extends State<RegisterForm> {
       );
       return;
     }
-    context.read<RegisterBloc>().add(
-      SubmitRegisterEvent(
-        fullName: _fullName.text,
-        username: _username.text,
-        email: _email.text,
-        password: _password.text,
-      ),
+    context.read<RegisterCubit>().submit(
+      fullName: _fullName.text,
+      username: _username.text,
+      email: _email.text,
+      password: _password.text,
     );
   }
 }

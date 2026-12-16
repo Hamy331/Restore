@@ -1,6 +1,6 @@
 import { AppError } from '../../../../common/errors/app-error.js';
 import { randomUUID } from 'node:crypto';
-import type { AiProvider } from '../../assistant/assistant.type.js';
+import type { AiProvider } from '../../shared/ai.type.js';
 import * as repository from '../repositories/rag.repository.js';
 import { configuredVectorStore } from '../repositories/qdrant.repository.js';
 import type { VectorPoint, VectorStore } from '../rag.type.js';

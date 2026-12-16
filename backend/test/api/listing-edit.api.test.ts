@@ -29,7 +29,7 @@ test('edit approved listing: old version stays live until the edit is approved',
   const { prisma } = await import('../../src/lib/prisma.js');
   const { id, image } = await approvedListing('Đèn bàn gỗ cũ');
   const before = await prisma.listing.findUniqueOrThrow({ where: { id } });
-  // Đang chạy đẩy tin + Hot sale
+  // Đang chạy đẩy tin + Spotlight
   await prisma.promotion.createMany({ data: [
     { userId: 'user-buyer', listingId: id, packageId: 'bump-1', startsAt: new Date(), endsAt: new Date(Date.now() + 86_400_000) },
     { userId: 'user-buyer', listingId: id, packageId: 'featured-3', source: 'PURCHASED', startsAt: new Date(), endsAt: new Date(Date.now() + 3 * 86_400_000) },
@@ -79,7 +79,7 @@ test('edit approved listing: old version stays live until the edit is approved',
   assert.deepEqual([after.status, after.title, after.price.toString(), after.images], ['AVAILABLE', 'Đèn bàn gỗ sồi', '200000', [newImage]]);
   assert.equal(after.revision, null);
   assert.deepEqual([after.expiresAt, after.publishedAt, after.paidCredits], [before.expiresAt, before.publishedAt, before.paidCredits]);
-  assert.equal(after.promotions.length, 2, 'đẩy tin, Hot sale giữ nguyên');
+  assert.equal(after.promotions.length, 2, 'đẩy tin, Spotlight giữ nguyên');
   assert.equal((await api.get(`/listings/media/${filename(image)}`, { token: tokens.buyer })).status, 404, 'ảnh cũ đã thay thì xóa');
   await api.patch(`/listings/${id}/status`, { token: tokens.buyer, body: { status: 'SOLD' } });
 });

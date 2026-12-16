@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chunkText } from '../../../../../../src/features/ai/rag/services/chunking.service.js';
-import { rankChunks } from '../../../../../../src/features/ai/rag/services/ranking.service.js';
+import { keywordMatch, rankChunks } from '../../../../../../src/features/ai/rag/services/ranking.service.js';
 import { buildContext } from '../../../../../../src/features/ai/rag/services/context.service.js';
 import { lexicalVector } from '../../../../../../src/features/ai/rag/services/lexical.service.js';
 
@@ -31,6 +31,15 @@ test('sparse tokens normalize Vietnamese while retaining product numbers and err
   assert.equal(repeated.indices.length, 1);
   assert.ok(repeated.values[0] > 1 && repeated.values[0] < 2);
 });
+test('weak lexical overlap is insufficient but codes and unaccented phrases remain searchable', () => {
+  const guide = 'Hướng dẫn đăng tin. Hạn mức giữ bản nháp. Cách làm hồ sơ bán hàng. Mã DRAFT_LIMIT_REACHED.';
+  assert.equal(keywordMatch('Công thức làm bánh mì nguyên cám?')(guide), false);
+  assert.equal(keywordMatch('Cách trồng hoa hồng ngoài ban công?')(guide), false);
+  assert.equal(keywordMatch('của và là')(guide), false);
+  assert.equal(keywordMatch('han muc ban nhap')(guide), true);
+  assert.equal(keywordMatch('DRAFT_LIMIT_REACHED')(guide), true);
+});
+
 test('context uses only stored document metadata, without generated URLs', () => {
   assert.deepEqual(buildContext([{ documentId: 'policy', document: { title: 'Quy định' }, text: 'Nguồn thật' }]), [{ id: 'policy', title: 'Quy định', text: 'Nguồn thật' }]);
 });

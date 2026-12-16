@@ -6,7 +6,6 @@ import type { ListingIdParams } from '../listing.dto.js';
 import { sendStored } from '../../../common/http/stored-file.js';
 import { thumbWidth } from '../../../services/storage.service.js';
 import * as imageService from '../services/image.service.js';
-import { markComposeApplied } from '../../ai/usage/ai-usage.service.js';
 import type { AiComposeBody } from '../listing.validator.js';
 
 export async function add(req: AuthRequest, res: Response) {
@@ -15,15 +14,9 @@ export async function add(req: AuthRequest, res: Response) {
   created(res, await imageService.addImage(req.user!.userId, params.id, contentType, req.body));
 }
 
-export async function compose(req: AuthRequest, res: Response) {
+export async function compose(_req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, AiComposeBody>>(res);
-  ok(res, await imageService.composeListing(req.user!.userId, body));
-}
-
-export async function composeApplied(req: AuthRequest, res: Response) {
-  const { params } = getInput<ValidatedInput<undefined, { id: string }>>(res);
-  await markComposeApplied(req.user!.userId, params.id);
-  ok(res, { applied: true });
+  ok(res, await imageService.composeListing(body));
 }
 
 export async function reorder(req: AuthRequest, res: Response) {

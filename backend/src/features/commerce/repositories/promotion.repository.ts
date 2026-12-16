@@ -35,7 +35,7 @@ export const findRunningPromotion = (tx: Db, listingId: string, kind: PromotionK
     orderBy: { endsAt: 'desc' },
   });
 
-/** Lượt quảng bá gần nhất của một tin (đẩy tin, Hot sale), mới trước */
+/** Lượt quảng bá gần nhất của một tin (đẩy tin, Spotlight), mới trước */
 export const findListingPromotions = (tx: Db, listingId: string, take = 10) =>
   tx.promotion.findMany({
     where: { listingId },
@@ -60,7 +60,7 @@ export const createPromotion = (tx: Db, data: Prisma.PromotionUncheckedCreateInp
 
 /**
  * Lượt quảng bá đã kết thúc trong [since, now] của tin còn hiển thị, kèm gói và tin
- * (job báo hết thời gian đẩy tin / Hot sale)
+ * (job báo hết thời gian đẩy tin / Spotlight)
  */
 export const findEndedPromotions = (since: Date, now: Date, take = 500) =>
   prisma.promotion.findMany({

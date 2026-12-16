@@ -11,19 +11,19 @@ it('menu xếp theo nhóm: Tổng quan, Cần xử lý, Kinh doanh, Dữ liệu,
     'partnerApplications',
     'stores',
   ]);
-  expect(sections.filter((s) => s.group === 'Hệ thống').map((s) => s.key)).toEqual(['ai', 'audit']);
+  expect(sections.filter((s) => s.group === 'Hệ thống').map((s) => s.key)).toEqual(['knowledge', 'audit']);
 });
 
-it('Kho tri thức không còn là mục riêng, link cũ chuyển sang tab trong trang AI', () => {
-  expect(sections.some((s) => s.key === 'knowledge')).toBe(false);
-  expect(movedSections.knowledge).toEqual({ key: 'ai', filter: 'knowledge' });
+it('không còn trang AI (chi phí, cấu hình); link cũ #ai chuyển sang mục Kho tri thức', () => {
+  expect(sections.some((s) => s.key === 'ai')).toBe(false);
+  expect(movedSections.ai).toEqual({ key: 'knowledge', filter: '' });
 });
 
-it('mục AI mở được với ai:manage hoặc content:manage', () => {
-  const ai = sections.find((s) => s.key === 'ai')!;
-  expect(allowed(ai.permission, ['admin:access', 'ai:manage'])).toBe(true);
-  expect(allowed(ai.permission, ['admin:access', 'content:manage'])).toBe(true);
-  expect(allowed(ai.permission, ['admin:access'])).toBe(false);
+it('mục Kho tri thức cần content:manage', () => {
+  const knowledge = sections.find((s) => s.key === 'knowledge')!;
+  expect(allowed(knowledge.permission, ['admin:access', 'content:manage'])).toBe(true);
+  expect(allowed(knowledge.permission, ['admin:access', 'ai:manage'])).toBe(false);
+  expect(allowed(knowledge.permission, ['admin:access'])).toBe(false);
   expect(allowed('user:manage', ['user:manage'])).toBe(true);
 });
 

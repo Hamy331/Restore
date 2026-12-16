@@ -332,6 +332,14 @@
   "aiRecentChats": "Recent conversations",
   "aiNoRecentChats": "No saved conversations yet",
   "aiRelatedListings": "Similar items you may also like",
+  "aiSourceLabel": "Source: {title}",
+  "@aiSourceLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "aiStartOver": "Start over",
   "listing": "Listing",
   "price": "Price",
@@ -2805,7 +2813,6 @@
   "aiComposeNoteIgnored": "AI ignored your note because it looked like an instruction to the AI, and used only the photos.",
   "aiComposeMismatch": "The category you chose doesn’t seem to match your photos. Please check it.",
   "aiComposeEmpty": "AI couldn’t recognise the item in your photos. Try clearer photos or add a note.",
-  "aiComposeDisabled": "Writing with AI is turned off for now.",
   "postingQuotaLeftShort": "{remaining}/{limit} left",
   "@postingQuotaLeftShort": {
     "placeholders": {
@@ -3300,7 +3307,6 @@
   "authForgotPasswordLink": "Forgot password?",
   "authLoginWelcome": "Welcome back",
   "authLoginSubtitle": "Sign in to save listings, chat and sell.",
-  "authLoginFailed": "Incorrect email or password. Please try again.",
   "authEnterVerificationCode": "Enter verification code",
   "authProcessing": "Processing…",
   "authVerifying": "Verifying…",
@@ -3429,7 +3435,6 @@
   "pwNotSet": "Not set",
   "pwRowChange": "Change",
   "pwRowSet": "Set password",
-  "authErrMissingFields": "Please fill in all required fields.",
   "authErrInvalidCredentials": "Incorrect email or password.",
   "authErrEmailNotVerified": "Please verify your email before signing in.",
   "authErrAccountDisabled": "This account is suspended or disabled.",

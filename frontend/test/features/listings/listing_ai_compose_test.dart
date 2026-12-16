@@ -56,7 +56,6 @@ class _FakeAi extends ListingAiRepository {
 
   final ListingAiSuggestion suggestion;
   final notes = <String>[];
-  final applied = <String>[];
 
   @override
   Future<ListingAiSuggestion> compose({
@@ -68,14 +67,11 @@ class _FakeAi extends ListingAiRepository {
     notes.add(note);
     return suggestion;
   }
-
-  @override
-  Future<void> markApplied(String composeId) async => applied.add(composeId);
 }
 
-/// AI bị admin tắt giữa chừng
-class _DisabledAi extends _FakeAi {
-  _DisabledAi() : super(_suggestion);
+/// Máy chủ chưa bật AI
+class _UnconfiguredAi extends _FakeAi {
+  _UnconfiguredAi() : super(_suggestion);
 
   @override
   Future<ListingAiSuggestion> compose({
@@ -83,7 +79,7 @@ class _DisabledAi extends _FakeAi {
     required String categoryId,
     String subcategoryId = '',
     String note = '',
-  }) async => throw const ListingAiException(code: 'AI_DISABLED');
+  }) async => throw const ListingAiException(code: 'AI_NOT_CONFIGURED');
 }
 
 Future<CreateListingBloc> _vehicleBloc() async {
@@ -100,7 +96,6 @@ Future<CreateListingBloc> _vehicleBloc() async {
 }
 
 const _suggestion = ListingAiSuggestion(
-  composeId: 'c1',
   title: 'Honda Vision màu đỏ',
   description: 'Xe Honda Vision màu đỏ, yên còn đẹp.',
   attributes: {
@@ -119,7 +114,6 @@ void main() {
       final adapter = _JsonAdapter({
         'success': true,
         'data': {
-          'composeId': 'c1',
           'categoryMatch': true,
           'title': 'Honda Vision',
           'description': 'Xe đẹp.',
@@ -156,7 +150,6 @@ void main() {
       expect(body['categoryId'], 'vehicles');
       expect(body['subcategoryId'], 'motorbike');
       expect(body['note'], 'xe chính chủ');
-      expect(result.composeId, 'c1');
       expect(result.attributes.keys, ['brand']);
       expect(result.attributes['brand']!.from, AiAttributeSource.note);
       expect(result.noteIgnored, isTrue);
@@ -168,7 +161,7 @@ void main() {
     'repository leaves out an empty note and a missing subcategory',
     () async {
       final adapter = _JsonAdapter({
-        'data': {'composeId': 'c2', 'categoryMatch': false},
+        'data': {'categoryMatch': false},
       });
       final repository = ListingAiRepository(
         dio: Dio(BaseOptions(baseUrl: 'https://api.test'))
@@ -200,7 +193,6 @@ void main() {
       final state = bloc.state;
       final result = applicableAiAttributes(
         const ListingAiSuggestion(
-          composeId: 'x',
           attributes: {
             'vehicle_type': AiAttributeValue(
               'motorbike',
@@ -220,7 +212,6 @@ void main() {
       expect(
         applicableAiAttributes(
           const ListingAiSuggestion(
-            composeId: 'x',
             attributes: {
               'vehicle_type': AiAttributeValue('boat', AiAttributeSource.photo),
             },
@@ -364,22 +355,18 @@ void main() {
         expect(draft.attributes.containsKey('has_papers'), isFalse);
         expect(draft.aiAssisted, isTrue);
         expect(bloc.state.showErrors, isTrue);
-        expect(ai.applied, ['c1']);
       },
     );
 
     testWidgets('category mismatch only warns and fills nothing', (
       tester,
     ) async {
-      final ai = _FakeAi(
-        const ListingAiSuggestion(composeId: 'c2', categoryMatch: false),
-      );
+      final ai = _FakeAi(const ListingAiSuggestion(categoryMatch: false));
       final bloc = await pumpDetails(tester, ai);
       await openAndCompose(tester, '');
       expect(find.textContaining('không phù hợp với ảnh'), findsOneWidget);
       expect(find.text('Gợi ý từ AI'), findsNothing);
       expect(bloc.state.draft.aiAssisted, isFalse);
-      expect(ai.applied, isEmpty);
       // Toast tự đóng sau 3 giây
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
@@ -389,11 +376,7 @@ void main() {
       tester,
     ) async {
       final ai = _FakeAi(
-        const ListingAiSuggestion(
-          composeId: 'c3',
-          prohibited: true,
-          reason: 'Ảnh có thuốc lá.',
-        ),
+        const ListingAiSuggestion(prohibited: true, reason: 'Ảnh có thuốc lá.'),
       );
       final bloc = await pumpDetails(tester, ai);
       await openAndCompose(tester, '');
@@ -402,10 +385,9 @@ void main() {
       await tester.tap(find.text('Đóng'));
       await tester.pumpAndSettle();
       expect(bloc.state.draft.aiAssisted, isFalse);
-      expect(ai.applied, isEmpty);
     });
 
-    testWidgets('the compose button is hidden while the admin has it off', (
+    testWidgets('the compose button is hidden while the server has AI off', (
       tester,
     ) async {
       addTearDown(() => AiFeatures.flags.value = const AiFeatureFlags());
@@ -417,18 +399,19 @@ void main() {
       expect(find.text('Soạn bằng AI'), findsOneWidget);
     });
 
-    testWidgets('AI_DISABLED while composing warns and hides the button', (
-      tester,
-    ) async {
-      addTearDown(() => AiFeatures.flags.value = const AiFeatureFlags());
-      await pumpDetails(tester, _DisabledAi());
-      await openAndCompose(tester, '');
-      expect(find.text('Tính năng AI soạn tin đang tạm tắt.'), findsOneWidget);
-      expect(AiFeatures.flags.value.compose, isFalse);
-      expect(find.text('Soạn bằng AI'), findsNothing);
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
-    });
+    testWidgets(
+      'AI_NOT_CONFIGURED while composing shows the unavailable message',
+      (tester) async {
+        await pumpDetails(tester, _UnconfiguredAi());
+        await openAndCompose(tester, '');
+        expect(
+          find.text('Tính năng soạn bằng AI chưa được bật.'),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets('closing the brief sheet does not call the AI', (tester) async {
       final ai = _FakeAi(_suggestion);

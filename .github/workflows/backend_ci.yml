@@ -24,7 +24,7 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: restore_test
-          # Giống Postgres của Supabase CLI: sắp theo mã ký tự, lower() hiểu tiếng Việt (snapshot phụ thuộc thứ tự)
+          # Giống Postgres của Supabase: sắp theo mã ký tự, lower() hiểu tiếng Việt (snapshot phụ thuộc thứ tự)
           POSTGRES_INITDB_ARGS: --locale=C.UTF-8
         ports:
           - 5432:5432

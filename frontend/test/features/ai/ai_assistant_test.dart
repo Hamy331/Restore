@@ -27,11 +27,11 @@ class FakeAssistantRepository extends AssistantRepository {
 
   void Function(Map<String, dynamic>)? events;
   @override
-  Future<AssistantReply> send(
+  Future<AssistantReply> sendMessage(
     String conversationId,
     String requestId,
     String message, {
-    void Function(Map<String, dynamic>)? onEvent,
+    required void Function(Map<String, dynamic>) onEvent,
     CancelToken? cancelToken,
   }) async {
     events = onEvent;
@@ -104,24 +104,22 @@ void main() {
           const AssistantReply(
             text: 'Mình tìm được 1 tin iPhone dưới 10 triệu đang bán:',
             listings: [
-              {
-                'id': 'a',
-                'title': 'iPhone 13 Pro',
-                'price': '8500000',
-                'areaLabel': 'Quận 1, TP.HCM',
-                'image': null,
-                'condition': 'LIKE_NEW',
-                'highlights': ['Dung lượng: 128 GB'],
-                'match': 'exact',
-              },
+              ListingCard(
+                id: 'a',
+                title: 'iPhone 13 Pro',
+                price: '8500000',
+                areaLabel: 'Quận 1, TP.HCM',
+                condition: 'LIKE_NEW',
+                highlights: ['Dung lượng: 128 GB'],
+                match: 'exact',
+              ),
               // Thẻ từ lịch sử cũ: không có ảnh, tình trạng, thông số
-              {
-                'id': 'b',
-                'title': 'Samsung A54',
-                'price': '5000000',
-                'areaLabel': '',
-                'match': 'related',
-              },
+              ListingCard(
+                id: 'b',
+                title: 'Samsung A54',
+                price: '5000000',
+                match: 'related',
+              ),
             ],
           ),
         );
@@ -201,7 +199,7 @@ void main() {
     await cubit.close();
   });
   test(
-    'stream progress is provisional and clears on failure before retry',
+    'stream progress shows the current stage and clears on failure before retry',
     () async {
       final repository = FakeAssistantRepository()
         ..pending = Completer<AssistantReply>();
@@ -209,14 +207,12 @@ void main() {
       final send = cubit.submitted('Tìm sản phẩm');
       repository.events!({'type': 'status', 'stage': 'searching_listings'});
       expect(cubit.state.stage, 'searching_listings');
-      repository.events!({'type': 'delta', 'text': 'Đang trả lời'});
-      expect(cubit.state.partialText, 'Đang trả lời');
       expect(cubit.state.turns.last.reply, isNull);
       repository.pending!.completeError(
         const AssistantStreamException('Bị ngắt'),
       );
       await send;
-      expect(cubit.state.partialText, isEmpty);
+      expect(cubit.state.stage, isNull);
       expect(cubit.state.error, 'Bị ngắt');
       expect(cubit.state.canRetry, isTrue);
       await cubit.close();
@@ -290,7 +286,11 @@ void main() {
       const AssistantReply(
         text: 'Đây là bản nháp, chưa lưu.',
         sources: [
-          {'id': 'policy', 'title': 'Hạn mức', 'text': 'Nội dung thật'},
+          KnowledgeSource(
+            id: 'policy',
+            title: 'Hạn mức',
+            text: 'Nội dung thật',
+          ),
         ],
       ),
     );
