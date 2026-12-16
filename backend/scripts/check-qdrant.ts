@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
-import { GeminiProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
+import { GeminiProvider } from '../src/features/ai/shared/gemini.provider.js';
 import { configuredVectorStore } from '../src/features/ai/rag/repositories/qdrant.repository.js';
 import { AppError } from '../src/common/errors/app-error.js';
 import { lexicalVector } from '../src/features/ai/rag/services/lexical.service.js';

@@ -4,9 +4,9 @@ import { hasPermission, PERMISSION } from '../../../common/auth/permissions.js';
 import { AppError } from '../../../common/errors/app-error.js';
 import type { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { putObject, readStored, removeObject, type ThumbWidth } from '../../../services/storage.service.js';
-import { configuredProvider } from '../../ai/assistant/services/gemini.provider.js';
+import { configuredProvider } from '../../ai/shared/gemini.provider.js';
 import { resolveSubcategory } from '../../catalog/category-tree.js';
-import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../../ai/listing-compose/listing-compose.js';
+import { AI_COMPOSE_MAX_IMAGES, composeFields, composeSuggestion } from '../../ai/write/write.service.js';
 import { IMAGE_EDITABLE, IMAGE_NAME, IMAGE_PREFIX, MAX_IMAGE_BYTES, MAX_IMAGES } from '../listing.type.js';
 import { orderedImages, type AiComposeBody } from '../listing.validator.js';
 import * as listingRepository from '../repositories/listing.repository.js';
@@ -52,7 +52,7 @@ function composeImages(images: AiComposeBody['images']) {
  * Không lưu gì: chỉ trả gợi ý để người bán xem lại và tự áp dụng vào form.
  * 400 INVALID_IMAGE / INVALID_CATEGORY, 503 AI_NOT_CONFIGURED khi chưa bật AI, 503 AI_NO_ANSWER khi AI trả lời hỏng.
  */
-export async function composeListing(userId: string, input: AiComposeBody) {
+export async function composeListing(input: AiComposeBody) {
   const images = composeImages(input.images);
   const category = await listingRepository.findActiveCategoryMetadata(input.categoryId);
   if (!category) throw new AppError(400, 'INVALID_CATEGORY', 'Danh mục không hợp lệ.');

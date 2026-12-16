@@ -29,7 +29,7 @@ export async function streamSse(res: Response, run: (send: SseSend, signal: Abor
       res.set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
       res.flushHeaders();
     }
-    res.write(`data: ${JSON.stringify(event)}\n\n`);
+    res.write(`data: ${JSON.stringify(event)}\n\n`); // ghi dữ liệu vào luồng HTTP, app nhận từng sự kiện ngay
     if (res.writableLength > MAX_BUFFERED_BYTES) { abort.abort(); res.destroy(); }
   };
 

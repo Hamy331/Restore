@@ -1,6 +1,6 @@
 import { AppError } from '../common/errors/app-error.js';
-import { configuredProvider } from '../features/ai/assistant/services/gemini.provider.js';
-import { syncListingIndex } from '../features/ai/assistant/services/listing-index.service.js';
+import { configuredProvider } from '../features/ai/shared/gemini.provider.js';
+import { syncListingIndex } from '../features/ai/rag/services/listings/listing-index.service.js';
 import { aiConfigured, listingIndexConfig } from '../features/ai/ai.config.js';
 
 /** Định kỳ đưa tin mới vào chỉ mục tìm kiếm của trợ lý (chỉ chạy khi máy chủ bật AI) */

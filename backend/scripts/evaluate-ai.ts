@@ -2,10 +2,10 @@
 import 'dotenv/config';
 import { setTimeout as delay } from 'node:timers/promises';
 import { AppError } from '../src/common/errors/app-error.js';
-import { configuredProvider } from '../src/features/ai/assistant/services/gemini.provider.js';
-import { declarations, validateTool } from '../src/features/ai/assistant/services/tools.service.js';
-import { runAssistant } from '../src/features/ai/assistant/services/orchestrator.js';
-import type { Content } from '../src/features/ai/assistant/assistant.type.js';
+import { configuredProvider } from '../src/features/ai/shared/gemini.provider.js';
+import { declarations, validateTool } from '../src/features/ai/chat/services/chat-tools.js';
+import { runConversation } from '../src/features/ai/chat/services/chat-conversation.js';
+import type { Content } from '../src/features/ai/shared/ai.type.js';
 
 if (process.env.AI_LIVE_EVAL !== 'true') throw new Error('Set AI_LIVE_EVAL=true to run paid Gemini evaluation with fixture data.');
 const provider = configuredProvider();
@@ -38,17 +38,24 @@ for (const scenario of selectedCases) {
   try {
     for (const message of scenario.messages) {
       lastCalls = [];
-      const result = await runAssistant(provider, history, message, declarations, async (name, args) => {
-        // Record rejected attempts too: server enforcement passing is not the same
-        // as the model selecting the right tool.
-        lastCalls.push({ name, args });
-        const checked = validateTool(name, args);
-        if (name === 'search_listings') return { items: [{ id: 'eval-phone', title: 'Samsung cũ', price: '2500000', areaLabel: 'TP.HCM' }] };
-        if (name === 'listing_details') return { items: [] };
-        if (name === 'my_quota') return { remaining: { drafts: 2 }, creditsSupported: false };
-        if (name === 'search_knowledge') return { sources: [{ id: 'eval-policy', title: 'Hướng dẫn đăng tin', text: 'Tin đăng cần ít nhất một ảnh trước khi gửi duyệt.' }] };
-        return { status: 'AWAITING_USER_CONFIRMATION', saved: false, draft: checked };
-      }, AbortSignal.timeout(240_000));
+      const result = await runConversation({
+        provider,
+        history,
+        message,
+        declarations,
+        execute: async (name, args) => {
+          // Record rejected attempts too: server enforcement passing is not the same
+          // as the model selecting the right tool.
+          lastCalls.push({ name, args });
+          const checked = validateTool(name, args);
+          if (name === 'search_listings') return { items: [{ id: 'eval-phone', title: 'Samsung cũ', price: '2500000', areaLabel: 'TP.HCM' }] };
+          if (name === 'listing_details') return { items: [] };
+          if (name === 'my_quota') return { remaining: { drafts: 2 }, creditsSupported: false };
+          if (name === 'search_knowledge') return { sources: [{ id: 'eval-policy', title: 'Hướng dẫn đăng tin', text: 'Tin đăng cần ít nhất một ảnh trước khi gửi duyệt.' }] };
+          return { status: 'AWAITING_USER_CONFIRMATION', saved: false, draft: checked };
+        },
+        signal: AbortSignal.timeout(240_000),
+      });
       history.push(...result.contents); text = result.text;
     }
     const hasTool = !scenario.tool || lastCalls.some((call) => call.name === scenario.tool);

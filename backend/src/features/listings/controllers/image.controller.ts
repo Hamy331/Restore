@@ -14,9 +14,9 @@ export async function add(req: AuthRequest, res: Response) {
   created(res, await imageService.addImage(req.user!.userId, params.id, contentType, req.body));
 }
 
-export async function compose(req: AuthRequest, res: Response) {
+export async function compose(_req: AuthRequest, res: Response) {
   const { body } = getInput<ValidatedInput<undefined, undefined, AiComposeBody>>(res);
-  ok(res, await imageService.composeListing(req.user!.userId, body));
+  ok(res, await imageService.composeListing(body));
 }
 
 export async function reorder(req: AuthRequest, res: Response) {

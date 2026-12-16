@@ -4,6 +4,8 @@ import { EMBEDDING_DIMENSIONS, type VectorFilters, type VectorHit, type VectorPo
 import { lexicalVector, LEXICAL_VECTOR } from '../services/lexical.service.js';
 import { SEARCH_LIMITS } from '../../ai.config.js';
 
+const searchResult = z.object({ points: z.array(z.object({ id: z.string().uuid(), score: z.number().finite() })) });
+
 export function qdrantConfig(env: NodeJS.ProcessEnv = process.env) {
   let endpoint: URL;
   try { endpoint = new URL(env.QDRANT_URL ?? ''); } catch {
@@ -96,17 +98,30 @@ export class QdrantStore implements VectorStore {
     if (filters.categoryId) must.push({ key: 'categoryId', match: { value: filters.categoryId } });
     const filter = { must };
     const lexical = lexicalVector(query);
-    // Both branches search independently. A lexical-only hit can enter the final result.
-    // Fixed prefetch bounds keep pagination/ranks stable across the five SQL-validation pages.
+    // 1. Tìm theo nghĩa bằng cosine (ngưỡng 0,55). Nhánh từ khóa chạy riêng nên vẫn có thể tìm thấy mã máy như S23.
+    // 2. Giữ số ứng viên cố định để thứ hạng ổn định khi backend đọc từng trang và kiểm tra lại bằng SQL.
     const prefetch = [
       { query: vector, filter, limit: SEARCH_LIMITS.candidates, score_threshold: 0.55 },
       ...(lexical.indices.length ? [{ query: lexical, using: LEXICAL_VECTOR, filter, limit: SEARCH_LIMITS.candidates, score_threshold: 0.000001 }] : []),
     ];
-    const result = await this.request('POST', '/points/query', {
+    // 3. RRF gộp theo thứ hạng ở từng nhánh. Điểm sau khi gộp không còn là điểm cosine.
+    const hybrid = {
       prefetch, query: { fusion: 'rrf' }, filter,
       limit: SEARCH_LIMITS.pageSize, offset, with_payload: false, with_vector: false,
-    }, signal);
-    const parsed = z.object({ result: z.object({ points: z.array(z.object({ id: z.string().uuid(), score: z.number().finite() })) }) }).safeParse(result);
+    };
+    if (filters.checkRelevance) {
+      // Với kho tài liệu, lấy thêm ID đạt ngưỡng cosine trong cùng một lần gửi HTTP.
+      // Điểm RRF chỉ cho biết thứ hạng, không cho biết tin khớp nghĩa hay chỉ trùng từ.
+      const dense = { ...prefetch[0], with_payload: false, with_vector: false };
+      const result = await this.request('POST', '/points/query/batch', { searches: [hybrid, dense] }, signal);
+      const parsed = z.object({ result: z.tuple([searchResult, searchResult]) }).safeParse(result);
+      if (!parsed.success) throw new AppError(503, 'QDRANT_RESPONSE_INVALID', 'Kho tài liệu trả về dữ liệu không hợp lệ.');
+      const [ranked, semantic] = parsed.data.result;
+      const ids = new Set(semantic.points.map(point => point.id));
+      return ranked.points.map(point => ({ ...point, semanticMatch: ids.has(point.id) }));
+    }
+    const result = await this.request('POST', '/points/query', hybrid, signal);
+    const parsed = z.object({ result: searchResult }).safeParse(result);
     if (!parsed.success) throw new AppError(503, 'QDRANT_RESPONSE_INVALID', 'Kho tài liệu trả về dữ liệu không hợp lệ.');
     return parsed.data.result.points;
   }

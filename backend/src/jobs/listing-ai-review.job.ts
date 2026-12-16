@@ -1,5 +1,5 @@
 import { AppError } from '../common/errors/app-error.js';
-import { configuredProvider } from '../features/ai/assistant/services/gemini.provider.js';
+import { configuredProvider } from '../features/ai/shared/gemini.provider.js';
 import { reviewPendingListings } from '../features/listings/services/ai-review.service.js';
 import { aiConfigured } from '../features/ai/ai.config.js';
 

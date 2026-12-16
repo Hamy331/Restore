@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { contentTypeOf, getObject } from '../../../services/storage.service.js';
-import type { GeminiProvider } from '../../ai/assistant/services/gemini.provider.js';
-import { AI_MAX_IMAGES, inspectListing, type ListingInspection } from '../../ai/listing-review/listing-inspection.js';
+import type { GeminiProvider } from '../../ai/shared/gemini.provider.js';
+import type { ListingInspection } from '../../ai/review/review.type.js';
+import { AI_MAX_IMAGES, inspectListing } from '../../ai/review/review.service.js';
 import { IMAGE_NAME, IMAGE_PREFIX } from '../listing.type.js';
 import * as aiReviewRepository from '../repositories/ai-review.repository.js';
 import { autoApprove } from './moderation.service.js';

@@ -11,22 +11,22 @@ test('every prompt file is loaded with its id, version and text', () => {
     assert.ok(loaded.text.length > 100, id);
     assert.ok(!loaded.text.startsWith('---'), id);
   }
-  assert.equal(prompt('listing-review').version, 3);
-  assert.match(prompt('listing-review').text, /mismatch:/);
+  assert.equal(prompt('review').version, 3);
+  assert.match(prompt('review').text, /mismatch:/);
 });
 
 test('the AI prompts folder holds exactly the known prompts', () => {
-  const files = readdirSync(new URL('../../../../src/features/ai/prompts/', import.meta.url)).filter((name) => name.endsWith('.md'));
+  const files = readdirSync(new URL('../../../../src/features/ai/prompts/templates/', import.meta.url)).filter((name) => name.endsWith('.md'));
   assert.deepEqual(files.map((name) => name.replace(/\.md$/, '')).sort(), [...PROMPT_IDS].sort());
 });
 
 test('a prompt file needs the header, a matching id, a positive version and text', () => {
-  const ok = parsePrompt('listing-review', '---\r\nid: listing-review\r\nversion: 3\r\ndescription: x: y\r\n---\r\nHello\r\n');
-  assert.deepEqual(ok, { id: 'listing-review', version: 3, ref: 'listing-review@v3', text: 'Hello' });
-  assert.throws(() => parsePrompt('listing-review', 'Hello'), /phần đầu/);
-  assert.throws(() => parsePrompt('listing-review', '---\nid: listing-compose\nversion: 1\n---\nHi'), /id trong file/);
-  assert.throws(() => parsePrompt('listing-review', '---\nid: listing-review\nversion: 0\n---\nHi'), /version/);
-  assert.throws(() => parsePrompt('listing-review', '---\nid: listing-review\nversion: 1\n---\n  '), /rỗng/);
+  const ok = parsePrompt('review', '---\r\nid: review\r\nversion: 3\r\ndescription: x: y\r\n---\r\nHello\r\n');
+  assert.deepEqual(ok, { id: 'review', version: 3, ref: 'review@v3', text: 'Hello' });
+  assert.throws(() => parsePrompt('review', 'Hello'), /phần đầu/);
+  assert.throws(() => parsePrompt('review', '---\nid: write\nversion: 1\n---\nHi'), /id trong file/);
+  assert.throws(() => parsePrompt('review', '---\nid: review\nversion: 0\n---\nHi'), /version/);
+  assert.throws(() => parsePrompt('review', '---\nid: review\nversion: 1\n---\n  '), /rỗng/);
 });
 
 test('the listing review evaluation set has at least 20 valid cases of every kind', () => {
