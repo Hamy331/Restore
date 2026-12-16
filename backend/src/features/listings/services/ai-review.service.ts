@@ -6,13 +6,14 @@ import type { ListingInspection } from '../../ai/review/review.type.js';
 import { AI_MAX_IMAGES, inspectListing } from '../../ai/review/review.service.js';
 import { IMAGE_NAME, IMAGE_PREFIX } from '../listing.type.js';
 import * as aiReviewRepository from '../repositories/ai-review.repository.js';
-import { autoApprove } from './moderation.service.js';
+import { autoApprove, autoRefuse } from './moderation.service.js';
 
 /*
  * AI xem ảnh và nội dung tin / bản sửa đang chờ duyệt, lưu kết quả vào aiReview để admin tham khảo.
  * hash = md5 của tiêu đề, mô tả và ảnh lúc xem: nội dung đổi thì kết quả cũ không còn hiện và được xem lại.
  * AI thấy bình thường và xem được hết ảnh đã gửi thì thử tự duyệt tin đơn giản (autoApprove). Ảnh không khớp
- * tiêu đề / danh mục (MISMATCH) thì để admin duyệt tay.
+ * tiêu đề / danh mục (MISMATCH) thì để admin duyệt tay. Vi phạm rõ ràng (SĐT / link, hoặc từ hàng cấm mà AI cũng thấy
+ * hàng cấm) thì tự từ chối và báo người đăng (autoRefuse).
  */
 
 /** Kết quả lưu ở Listing.aiReview / ListingRevision.aiReview; images: số ảnh AI xem được (kết quả cũ không có) */
@@ -61,7 +62,7 @@ async function readImages(urls: string[]) {
 
 /**
  * Xem [batch] tin / bản sửa chờ duyệt chưa có kết quả (hoặc đã đổi nội dung), gửi sớm trước; trả về số mục đã xem.
- * Tin AI thấy bình thường thì thử tự duyệt (một lần cho mỗi nội dung, vì lượt sau không xem lại).
+ * Tin vi phạm rõ ràng thì tự từ chối, tin AI thấy bình thường thì thử tự duyệt (một lần cho mỗi nội dung, vì lượt sau không xem lại).
  * Lỗi nhà cung cấp (hạn mức, mạng) ném ra để dừng lượt này, lượt sau thử lại.
  */
 export async function reviewPendingListings(provider: GeminiProvider, batch = 5) {
@@ -80,6 +81,8 @@ export async function reviewPendingListings(provider: GeminiProvider, batch = 5)
     } else {
       await aiReviewRepository.saveRevisionReview(row.id, review);
     }
+    // AI bị chặn không xem được (blocked) thì không tính là AI đã kết luận hàng cấm
+    if (await autoRefuse(row, !!result?.prohibited && !result.blocked, review.reason)) continue;
     // Chỉ tự duyệt khi AI xem được mọi ảnh đã gửi (ảnh không đọc được thì để admin xem)
     if (review.verdict === 'OK' && images.length > 0 && images.length === Math.min(row.images.length, AI_MAX_IMAGES)) {
       await autoApprove(row);

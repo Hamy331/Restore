@@ -7,7 +7,7 @@ import { prompt, type Prompt } from '../prompts/prompt.service.js';
 /*
  * AI xem ảnh tin đăng chờ duyệt (job duyệt tin) và đánh giá món có phải hàng cấm không, ảnh có khớp tiêu đề và
  * danh mục không.
- * Chỉ là gợi ý: admin tự quyết định duyệt; AI không bao giờ tự từ chối tin. AI soạn tin cho người bán nằm ở ai/write; quyết định duyệt nằm ở listings/services/ai-review.service.ts.
+ * AI không tự mình từ chối tin: phải có thêm cờ từ hàng cấm của bộ lọc (autoRefusal), còn lại admin quyết định. AI soạn tin cho người bán nằm ở ai/write; quyết định duyệt nằm ở listings/services/ai-review.service.ts.
  */
 
 /** Gửi AI tối đa ngần này ảnh đầu (ảnh bìa trước) */
@@ -28,7 +28,7 @@ export async function inspectListing(provider: GeminiProvider, images: { mimeTyp
   const result = await provider.generateJson(system, parts, reviewSchema, signal);
   if (!result) return null;
   if (result.blocked) {
-    return { title: '', description: '', condition: null, prohibited: true, mismatch: false, reason: 'AI từ chối xem vì nội dung có thể nhạy cảm.' };
+    return { title: '', description: '', condition: null, prohibited: true, blocked: true, mismatch: false, reason: 'AI từ chối xem vì nội dung có thể nhạy cảm.' };
   }
   const parsed = reviewAnswer.safeParse(result.value);
   if (!parsed.success) return null;
