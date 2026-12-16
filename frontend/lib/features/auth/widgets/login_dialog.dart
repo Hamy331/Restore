@@ -7,8 +7,7 @@ import 'package:restore/l10n/app_localizations.dart';
 
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_state.dart';
-import '../bloc/login/login_bloc.dart';
-import '../bloc/register/register_bloc.dart';
+import '../bloc/forms/auth_form_cubits.dart';
 import '../repositories/auth_repository.dart';
 import '../views/forgot_password/forgot_password_mobile_view.dart';
 import '../views/login/login_mobile_view.dart';
@@ -72,7 +71,6 @@ class _LoginDialogState extends State<LoginDialog> {
     ),
     _Step.forgotPassword => ForgotPasswordForm(
       key: const ValueKey(_Step.forgotPassword),
-      repository: _repository,
       onLogin: () => _go(_Step.login),
       onSent: (email) => _closeThen(
         (router) => router.push(
@@ -99,8 +97,9 @@ class _LoginDialogState extends State<LoginDialog> {
           constraints: BoxConstraints(maxWidth: 440, maxHeight: maxHeight),
           child: MultiBlocProvider(
             providers: [
-              BlocProvider(create: (_) => LoginBloc(_repository)),
-              BlocProvider(create: (_) => RegisterBloc(_repository)),
+              BlocProvider(create: (_) => LoginCubit(_repository)),
+              BlocProvider(create: (_) => RegisterCubit(_repository)),
+              BlocProvider(create: (_) => ForgotPasswordCubit(_repository)),
             ],
             child: Column(
               mainAxisSize: MainAxisSize.min,

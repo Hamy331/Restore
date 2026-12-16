@@ -2,155 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restore/core/constants/app_icons.dart';
-import '../../utils/auth_error_text.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../bloc/otp/otp_cubit.dart';
-import '../../bloc/otp/otp_state.dart';
-import '../../bloc/verify_email/verify_email_cubit.dart';
-import '../../bloc/verify_email/verify_email_state.dart';
-import '../../widgets/auth_primitives.dart';
-import '../../widgets/auth_screen.dart';
-import '../../widgets/otp_input.dart';
+import 'package:restore/data/models/user_model.dart';
 
-class EmailVerificationMobileView extends StatefulWidget {
+import '../../../../l10n/app_localizations.dart';
+import '../../bloc/forms/auth_form_cubit.dart';
+import '../../bloc/forms/auth_form_cubits.dart';
+import '../../utils/auth_error_text.dart';
+import '../../widgets/auth_screen.dart';
+import '../../widgets/otp_form.dart';
+
+/// Nhập mã xác minh email sau khi đăng ký. Mã đúng thì phiên đã được lưu,
+/// sang /email-verified.
+class EmailVerificationMobileView extends StatelessWidget {
   const EmailVerificationMobileView({required this.email, super.key});
   final String email;
 
   @override
-  State<EmailVerificationMobileView> createState() =>
-      _EmailVerificationMobileViewState();
-}
-
-class _EmailVerificationMobileViewState
-    extends State<EmailVerificationMobileView> {
-  String _otp = '';
-  String? _localError;
-
-  @override
   Widget build(BuildContext context) {
-    final email = widget.email;
     final l10n = AppLocalizations.of(context)!;
-
-    return BlocConsumer<VerifyEmailCubit, VerifyEmailState>(
-      listener: (context, verifyState) {
-        if (verifyState is VerifyEmailSuccess) {
-          context.go('/email-verified');
-        }
+    final cubit = context.read<VerifyEmailCubit>();
+    return BlocConsumer<VerifyEmailCubit, AuthFormState<UserModel>>(
+      listener: (context, state) {
+        if (state.isSuccess) context.go('/email-verified');
       },
-      builder: (context, verifyState) {
-        return AuthScreen(
-          title: l10n.verifyEmailTitle,
-          onBack: () => context.go('/register'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AuthContextIcon(AppIcons.mailOpen),
-              const SizedBox(height: 13),
-              Text(
-                l10n.enterVerificationCode,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 13),
-              Text(
-                l10n.otpSentToEmail(email),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 13),
-              OtpInput(onChanged: (value) => _otp = value),
-              const SizedBox(height: 13),
-              BlocBuilder<OtpCubit, OtpState>(
-                builder: (context, state) {
-                  return Center(
-                    child: Text(
-                      l10n.otpValidFor(state.formattedTime),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: state.isExpired
-                            ? Colors.red
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              if (_localError != null) ...[
-                const SizedBox(height: 13),
-                AuthFeedback(message: _localError!),
-              ] else if (verifyState is VerifyEmailFailure) ...[
-                const SizedBox(height: 13),
-                AuthFeedback(
-                  message: authErrorText(
-                    l10n,
-                    code: verifyState.code,
-                    message: verifyState.error,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 13),
-              AppButton(
-                label: verifyState is VerifyEmailLoading
-                    ? l10n.authProcessing
-                    : l10n.verifyEmailButton,
-                isLoading: verifyState is VerifyEmailLoading,
-                onPressed: verifyState is VerifyEmailLoading
-                    ? null
-                    : () => _verify(l10n),
-              ),
-              const SizedBox(height: 13),
-              BlocBuilder<OtpCubit, OtpState>(
-                builder: (context, state) {
-                  return Center(
-                    child: TextButton(
-                      onPressed: state.isExpired
-                          ? () async {
-                              try {
-                                await context.read<OtpCubit>().resendOtp(email);
-                                if (mounted) setState(() => _localError = null);
-                              } catch (error) {
-                                if (mounted) {
-                                  setState(
-                                    () => _localError = error.toString(),
-                                  );
-                                }
-                              }
-                            }
-                          : null,
-                      child: Text(
-                        l10n.resendOtp,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: state.isExpired
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 13),
-              AuthInfoBox(message: l10n.emailVerifyInfo),
-            ],
-          ),
-        );
-      },
+      builder: (context, state) => AuthScreen(
+        title: l10n.verifyEmailTitle,
+        onBack: () => context.go('/register'),
+        child: OtpForm(
+          icon: AppIcons.mailOpen,
+          heading: l10n.enterVerificationCode,
+          email: email,
+          verifyLabel: l10n.verifyEmailButton,
+          verifyingLabel: l10n.authProcessing,
+          info: l10n.emailVerifyInfo,
+          isLoading: state.isLoading,
+          error: authFormErrorText(l10n, state),
+          onVerify: (otp) => cubit.verify(email, otp),
+          onResend: () => cubit.resend(email),
+        ),
+      ),
     );
-  }
-
-  void _verify(AppLocalizations l10n) {
-    if (_otp.length != 6) {
-      setState(() => _localError = l10n.invalidOtpError);
-      return;
-    }
-    setState(() => _localError = null);
-    context.read<VerifyEmailCubit>().verifyOtp(widget.email, _otp);
   }
 }

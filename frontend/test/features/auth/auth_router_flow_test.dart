@@ -10,7 +10,6 @@ import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_event.dart';
-import 'package:restore/features/auth/bloc/login/login_bloc.dart';
 import '../../fakes/auth/auth_mock_data.dart';
 import 'package:restore/features/auth/views/login/login_view.dart';
 import 'package:restore/features/home/views/home/home_view.dart';
@@ -33,10 +32,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/login',
-          builder: (_, _) => BlocProvider(
-            create: (_) => LoginBloc(repository),
-            child: const LoginView(),
-          ),
+          builder: (_, _) => LoginView(repository: repository),
         ),
         GoRoute(
           path: '/account',

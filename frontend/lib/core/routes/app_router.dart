@@ -65,9 +65,6 @@ import 'package:restore/features/shell/views/main_shell.dart';
 import 'package:restore/features/shell/views/desktop_frame.dart';
 import '../../features/ai/bloc/ai_assistant_cubit.dart';
 import '../../features/ai/views/ai_assistant_view.dart';
-import '../../features/auth/bloc/login/login_bloc.dart';
-import '../../features/auth/bloc/register/register_bloc.dart';
-import '../../features/auth/repositories/auth_repository.dart';
 import '../../features/auth/views/login/login_view.dart';
 import '../../features/auth/views/forgot_password_otp/forgot_password_otp_view.dart';
 import '../../features/auth/views/forgot_password/forgot_password_view.dart';
@@ -155,20 +152,8 @@ GoRouter createAppRouter(
   redirect: (_, state) => authRouteRedirect(authBloc.state, state.uri),
   routes: [
     GoRoute(path: splashPath, builder: (_, _) => const SplashView()),
-    GoRoute(
-      path: '/login',
-      builder: (_, _) => BlocProvider(
-        create: (_) => LoginBloc(AuthRepository()),
-        child: const LoginView(),
-      ),
-    ),
-    GoRoute(
-      path: '/register',
-      builder: (_, _) => BlocProvider(
-        create: (_) => RegisterBloc(AuthRepository()),
-        child: const RegisterView(),
-      ),
-    ),
+    GoRoute(path: '/login', builder: (_, _) => const LoginView()),
+    GoRoute(path: '/register', builder: (_, _) => const RegisterView()),
     GoRoute(
       path: '/verify-email',
       builder: (_, state) => EmailVerificationView(

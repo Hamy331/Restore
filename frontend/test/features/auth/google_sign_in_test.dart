@@ -8,7 +8,8 @@ import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:restore/features/auth/bloc/auth/auth_state.dart';
-import 'package:restore/features/auth/bloc/google/google_auth_cubit.dart';
+import 'package:restore/features/auth/bloc/forms/auth_form_cubit.dart';
+import 'package:restore/features/auth/bloc/forms/google_auth_cubit.dart';
 import 'package:restore/features/auth/repositories/auth_repository.dart';
 import 'package:restore/features/auth/widgets/auth_google_sign_in.dart';
 import 'package:restore/features/auth/widgets/auth_primitives.dart';
@@ -68,7 +69,7 @@ void main() {
 
   group('GoogleAuthCubit', () {
     test('opens Google in the same tap, then exchanges the token', () async {
-      final states = <GoogleAuthState>[];
+      final states = <AuthFormState<UserModel>>[];
       final sub = cubit.stream.listen(states.add);
       final done = cubit.signIn();
       // Gọi Firebase trước mọi await (trình duyệt chỉ cho mở popup trong lượt bấm)
@@ -78,17 +79,17 @@ void main() {
       await sub.cancel();
       expect(repository.tokens, ['id-token']);
       expect(states.map((s) => s.status), [
-        GoogleAuthStatus.loading,
-        GoogleAuthStatus.success,
+        AuthFormStatus.loading,
+        AuthFormStatus.success,
       ]);
-      expect(states.last.user, _user);
+      expect(states.last.result, _user);
     });
 
     test('closing the Google window goes back to idle quietly', () async {
       google.onSignIn = () async =>
           throw const GoogleSignInException('cancelled');
       await cubit.signIn();
-      expect(cubit.state, const GoogleAuthState());
+      expect(cubit.state, const AuthFormState<UserModel>());
       expect(repository.tokens, isEmpty);
     });
 
@@ -96,8 +97,8 @@ void main() {
       google.onSignIn = () async =>
           throw const GoogleSignInException('popup-blocked');
       await cubit.signIn();
-      expect(cubit.state.status, GoogleAuthStatus.failure);
-      expect(cubit.state.errorCode, 'popup-blocked');
+      expect(cubit.state.status, AuthFormStatus.failure);
+      expect(cubit.state.error?.code, 'popup-blocked');
     });
 
     test('backend refusal keeps its code and message', () async {
@@ -106,10 +107,10 @@ void main() {
         code: 'ACCOUNT_DISABLED',
       );
       await cubit.signIn();
-      expect(cubit.state.status, GoogleAuthStatus.failure);
-      expect(cubit.state.errorCode, 'ACCOUNT_DISABLED');
+      expect(cubit.state.status, AuthFormStatus.failure);
+      expect(cubit.state.error?.code, 'ACCOUNT_DISABLED');
       expect(
-        cubit.state.serverMessage,
+        cubit.state.error?.message,
         'Tài khoản đã bị tạm ngưng hoặc vô hiệu hóa.',
       );
     });
@@ -119,7 +120,7 @@ void main() {
       () async {
         google.onSignIn = () async => null;
         await cubit.signIn();
-        expect(cubit.state.status, GoogleAuthStatus.loading);
+        expect(cubit.state.status, AuthFormStatus.loading);
         expect(repository.tokens, isEmpty);
       },
     );
@@ -139,11 +140,11 @@ void main() {
       google.onRedirect = () async => 'redirect-token';
       await cubit.resumeRedirect();
       expect(repository.tokens, ['redirect-token']);
-      expect(cubit.state.status, GoogleAuthStatus.success);
+      expect(cubit.state.status, AuthFormStatus.success);
     });
 
     test('no pending redirect leaves the page alone', () async {
-      final states = <GoogleAuthState>[];
+      final states = <AuthFormState<UserModel>>[];
       final sub = cubit.stream.listen(states.add);
       await cubit.resumeRedirect();
       await sub.cancel();

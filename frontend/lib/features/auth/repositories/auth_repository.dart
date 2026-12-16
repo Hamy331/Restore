@@ -3,7 +3,6 @@ import 'package:restore/core/network/api_client.dart';
 import 'package:restore/data/models/user_model.dart';
 import 'package:restore/services/token_storage.dart';
 
-
 class AuthException implements Exception {
   const AuthException(this.message, {this.code, this.field});
   final String message;

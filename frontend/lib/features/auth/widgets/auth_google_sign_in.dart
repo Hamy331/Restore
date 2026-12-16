@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restore/data/models/user_model.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/services/google_sign_in_service.dart';
 
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_event.dart';
-import '../bloc/google/google_auth_cubit.dart';
+import '../bloc/forms/auth_form_cubit.dart';
+import '../bloc/forms/google_auth_cubit.dart';
 import '../repositories/auth_repository.dart';
 import 'auth_primitives.dart';
 
@@ -47,12 +49,11 @@ class _GoogleSignInBody extends StatelessWidget {
     final cubit = context.read<GoogleAuthCubit>();
     if (!cubit.supported) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    return BlocConsumer<GoogleAuthCubit, GoogleAuthState>(
+    return BlocConsumer<GoogleAuthCubit, AuthFormState<UserModel>>(
       listenWhen: (previous, current) =>
-          current.status == GoogleAuthStatus.success &&
-          previous.status != GoogleAuthStatus.success,
+          current.isSuccess && !previous.isSuccess,
       listener: (context, state) =>
-          context.read<AuthBloc>().add(LoggedIn(state.user!)),
+          context.read<AuthBloc>().add(LoggedIn(state.result!)),
       builder: (context, state) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -67,14 +68,11 @@ class _GoogleSignInBody extends StatelessWidget {
             isLoading: state.isLoading,
             // Gọi thẳng, không bọc async: trình duyệt chỉ cho mở cửa sổ
             // đăng nhập trong lượt bấm
-            onPressed:
-                state.isLoading || state.status == GoogleAuthStatus.success
-                ? null
-                : cubit.signIn,
+            onPressed: state.isLoading || state.isSuccess ? null : cubit.signIn,
           ),
-          if (state.status == GoogleAuthStatus.failure) ...[
+          if (state.error case final error?) ...[
             const SizedBox(height: 12),
-            AuthFeedback(message: googleErrorMessage(l10n, state)),
+            AuthFeedback(message: googleErrorMessage(l10n, error)),
           ],
         ],
       ),
@@ -82,10 +80,10 @@ class _GoogleSignInBody extends StatelessWidget {
   }
 }
 
-/// Câu báo lỗi theo [GoogleAuthState.errorCode]; lỗi backend chưa có câu
+/// Câu báo lỗi theo mã lỗi của [GoogleAuthCubit]; lỗi backend chưa có câu
 /// riêng thì dùng câu backend trả về
-String googleErrorMessage(AppLocalizations l10n, GoogleAuthState state) =>
-    switch (state.errorCode) {
+String googleErrorMessage(AppLocalizations l10n, AuthException error) =>
+    switch (error.code) {
       'popup-blocked' => l10n.authGooglePopupBlocked,
       'network' || 'NETWORK_ERROR' => l10n.authGoogleNetwork,
       'unavailable' ||
@@ -93,5 +91,5 @@ String googleErrorMessage(AppLocalizations l10n, GoogleAuthState state) =>
       'ACCOUNT_DISABLED' => l10n.authGoogleAccountDisabled,
       'GOOGLE_ACCOUNT_CONFLICT' => l10n.authGoogleAccountConflict,
       'failed' || 'INVALID_GOOGLE_TOKEN' || null => l10n.authGoogleFailed,
-      _ => state.serverMessage ?? l10n.authGoogleFailed,
+      _ => error.message.isNotEmpty ? error.message : l10n.authGoogleFailed,
     };

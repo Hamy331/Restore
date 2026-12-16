@@ -1,5 +1,6 @@
 import 'package:restore/l10n/app_localizations.dart';
 
+import '../bloc/forms/auth_form_cubit.dart';
 import '../repositories/auth_repository.dart';
 
 /// Câu báo lỗi đăng nhập / đăng ký / OTP theo ngôn ngữ của app.
@@ -9,7 +10,6 @@ import '../repositories/auth_repository.dart';
 /// tiếng Anh dùng câu chung để không lẫn tiếng Việt vào giao diện tiếng Anh.
 String authErrorText(AppLocalizations l10n, {String? code, String? message}) {
   final known = switch (code) {
-    'MISSING_FIELDS' => l10n.authErrMissingFields,
     'PASSWORD_REQUIRED' => l10n.authErrPasswordRequired,
     'INVALID_CREDENTIALS' => l10n.authErrInvalidCredentials,
     'EMAIL_NOT_VERIFIED' => l10n.authErrEmailNotVerified,
@@ -50,3 +50,11 @@ String authErrorOf(AppLocalizations l10n, Object error) =>
     error is AuthException
     ? authErrorText(l10n, code: error.code, message: error.message)
     : authErrorText(l10n);
+
+/// Câu báo lỗi của một form auth, `null` khi form không có lỗi
+String? authFormErrorText(AppLocalizations l10n, AuthFormState<Object?> state) {
+  final error = state.error;
+  return error == null
+      ? null
+      : authErrorText(l10n, code: error.code, message: error.message);
+}

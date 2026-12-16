@@ -10,9 +10,9 @@ import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../../utils/auth_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../bloc/login/login_bloc.dart';
-import '../../bloc/login/login_event.dart';
-import '../../bloc/login/login_state.dart';
+import '../../../../data/models/user_model.dart';
+import '../../bloc/forms/auth_form_cubit.dart';
+import '../../bloc/forms/auth_form_cubits.dart';
 import '../../widgets/auth_google_sign_in.dart';
 import '../../widgets/auth_primitives.dart';
 import '../../widgets/auth_screen.dart';
@@ -34,7 +34,7 @@ class LoginMobileView extends StatelessWidget {
 }
 
 /// Form đăng nhập dùng chung cho trang /login và hộp thoại đăng nhập trên
-/// desktop. Cần [LoginBloc] ở trên.
+/// desktop. Cần [LoginCubit] ở trên (LoginView hoặc hộp đăng nhập tạo).
 ///
 /// [onLeave] chạy trước khi chuyển sang trang khác (quên mật khẩu, đăng ký,
 /// xác minh email); hộp thoại dùng nó để tự đóng trước.
@@ -79,11 +79,11 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocConsumer<LoginBloc, LoginState>(
+    return BlocConsumer<LoginCubit, AuthFormState<UserModel>>(
       listener: (context, state) {
-        if (state is LoginSuccess) {
+        if (state.isSuccess) {
           // Router tự chuyển về trang đang định vào (?from=) hoặc /home
-          context.read<AuthBloc>().add(LoggedIn(state.user));
+          context.read<AuthBloc>().add(LoggedIn(state.result!));
         }
       },
       builder: (context, state) => Form(
@@ -156,18 +156,10 @@ class _LoginFormState extends State<LoginForm> {
                 ),
               ),
             ),
-            if (state is LoginFailure) ...[
+            if (authFormErrorText(l10n, state) case final error?) ...[
               const SizedBox(height: 13),
-              AuthFeedback(
-                message: state.error.isEmpty && state.code == null
-                    ? l10n.authLoginFailed
-                    : authErrorText(
-                        l10n,
-                        code: state.code,
-                        message: state.error,
-                      ),
-              ),
-              if (state.code == 'EMAIL_NOT_VERIFIED')
+              AuthFeedback(message: error),
+              if (state.error?.code == 'EMAIL_NOT_VERIFIED')
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -183,8 +175,8 @@ class _LoginFormState extends State<LoginForm> {
             ],
             const SizedBox(height: 24),
             AppButton(
-              label: state is LoginLoading ? l10n.authProcessing : l10n.signIn,
-              isLoading: state is LoginLoading,
+              label: state.isLoading ? l10n.authProcessing : l10n.signIn,
+              isLoading: state.isLoading,
               height: authActionButtonHeight,
               borderRadius: authActionButtonRadius,
               onPressed: _submit,
@@ -206,8 +198,6 @@ class _LoginFormState extends State<LoginForm> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    context.read<LoginBloc>().add(
-      SubmitLoginEvent(email: _email.text, password: _password.text),
-    );
+    context.read<LoginCubit>().submit(_email.text, _password.text);
   }
 }
