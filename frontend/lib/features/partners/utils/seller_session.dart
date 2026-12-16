@@ -12,8 +12,6 @@ class SellerSession {
   static String? _userId;
   static int _revision = 0;
 
-  static bool isForUser(String? userId) => userId != null && userId == _userId;
-
   /// Tải nhãn của phiên hiện tại và bỏ phản hồi từ phiên đã thay đổi.
   static Future<void> refresh(String? userId) async {
     final revision = ++_revision;
