@@ -417,10 +417,13 @@ model AuthSession {
   tokenHash String    @unique
   expiresAt DateTime
   revokedAt DateTime?
+  /// Mã chung của chuỗi phiên sinh ra khi xoay vòng refresh token (= id phiên đầu tiên). Null: phiên cũ trước khi có cột này
+  familyId  String?
   createdAt DateTime  @default(now())
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([familyId])
 }
 
 enum ListingCondition {

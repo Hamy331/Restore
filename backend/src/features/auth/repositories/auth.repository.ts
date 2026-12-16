@@ -1,8 +1,9 @@
 import { releaseExpiredSuspensions } from '../../../lib/account-status.js';
-import { OtpPurpose, Prisma } from '@prisma/client';
+import { AccountStatus, OtpPurpose, Prisma, User } from '@prisma/client';
 import { prisma } from '../../../lib/prisma.js';
 import { AppError } from '../../../common/errors/app-error.js';
 
+/** Thông tin người dùng được trả cho app (/auth/me, đăng nhập...): không có mật khẩu, OTP, googleUid */
 const publicUserSelect = {
   id: true,
   email: true,
@@ -17,8 +18,38 @@ const publicUserSelect = {
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.UserSelect;
+type PublicUserField = keyof typeof publicUserSelect;
+export type PublicUser = Pick<User, PublicUserField>;
+const PUBLIC_USER_FIELDS = Object.keys(publicUserSelect) as PublicUserField[];
 
-export const findUserByEmail = async (email: string) => { const user=await prisma.user.findUnique({where:{email}}); if(user?.status==='SUSPENDED'){await releaseExpiredSuspensions(user.id);return prisma.user.findUnique({where:{email}});} return user; };
+/** Cắt một User đầy đủ (đã đọc sẵn) về đúng các trường của [publicUserSelect] */
+export const toPublicUser = (user: User): PublicUser =>
+  Object.fromEntries(PUBLIC_USER_FIELDS.map((field) => [field, user[field]])) as PublicUser;
+
+/** Ghi vào user khi xoá mã OTP (đã dùng xong hoặc không còn cần) */
+const CLEARED_OTP = {
+  otpCode: null,
+  otpExpires: null,
+  otpPurpose: null,
+  otpAttempts: 0,
+  otpLastSentAt: null,
+} satisfies Prisma.UserUpdateInput;
+
+/**
+ * Đọc user bằng [find]; nếu đang bị đình chỉ mà đã hết hạn thì gỡ đình chỉ rồi đọc lại.
+ * Chỉ mở transaction khi thật sự cần, nên request thường chỉ tốn một câu SELECT (pool Supabase rất ít kết nối).
+ */
+async function releasingExpiredSuspension<U extends { id: string; status: AccountStatus; suspendedUntil: Date | null }>(
+  find: () => Promise<U | null>,
+) {
+  const user = await find();
+  if (user?.status !== 'SUSPENDED' || !user.suspendedUntil || user.suspendedUntil > new Date()) return user;
+  await releaseExpiredSuspensions(user.id);
+  return find();
+}
+
+export const findUserByEmail = (email: string) =>
+  releasingExpiredSuspension(() => prisma.user.findUnique({ where: { email } }));
 
 export const findUserById = (id: string) => prisma.user.findUnique({ where: { id } });
 
@@ -40,27 +71,15 @@ const authUserSelect = {
 } satisfies Prisma.UserSelect;
 export type AuthUser = Prisma.UserGetPayload<{ select: typeof authUserSelect }>;
 
-/**
- * Người dùng cho middleware xác thực (chạy ở mọi request có token).
- * Chỉ mở transaction gỡ đình chỉ khi tài khoản thật sự đang bị đình chỉ và đã hết hạn,
- * để request thường chỉ tốn một câu SELECT (pool Supabase rất ít kết nối).
- */
-export const findAuthUserById = async (id: string) => {
-  const user = await prisma.user.findUnique({ where: { id }, select: authUserSelect });
-  if (user?.status !== 'SUSPENDED' || !user.suspendedUntil || user.suspendedUntil > new Date()) return user;
-  await releaseExpiredSuspensions(id);
-  return prisma.user.findUnique({ where: { id }, select: authUserSelect });
-};
+/** Người dùng cho middleware xác thực (chạy ở mọi request có token) */
+export const findAuthUserById = (id: string) =>
+  releasingExpiredSuspension(() => prisma.user.findUnique({ where: { id }, select: authUserSelect }));
 
 export const findUserByUsername = (username: string) =>
   prisma.user.findUnique({ where: { username } });
 
-export const findUserByGoogleUid = async (googleUid: string) => {
-  const user = await prisma.user.findUnique({ where: { googleUid } });
-  if (user?.status !== 'SUSPENDED') return user;
-  await releaseExpiredSuspensions(user.id);
-  return prisma.user.findUnique({ where: { googleUid } });
-};
+export const findUserByGoogleUid = (googleUid: string) =>
+  releasingExpiredSuspension(() => prisma.user.findUnique({ where: { googleUid } }));
 
 export const linkGoogleAccount = (id: string, googleUid: string) =>
   prisma.user.update({ where: { id }, data: { googleUid } });
@@ -77,11 +96,7 @@ export const activateWithGoogle = (id: string, data: { googleUid: string; fullNa
       status: 'ACTIVE',
       password: null,
       authVersion: { increment: 1 },
-      otpCode: null,
-      otpExpires: null,
-      otpPurpose: null,
-      otpAttempts: 0,
-      otpLastSentAt: null,
+      ...CLEARED_OTP,
     },
   });
 
@@ -100,6 +115,7 @@ export const createUnverifiedUser = (data: {
     data: { ...data, status: 'UNVERIFIED', otpPurpose: 'REGISTER' },
   });
 
+/** Đăng ký lại email đang chờ xác minh: ghi thông tin mới và mã OTP vừa gửi */
 export const updateUnverifiedUser = (
   id: string,
   data: {
@@ -116,20 +132,19 @@ export const updateUnverifiedUser = (
       ...data,
       otpPurpose: 'REGISTER',
       otpAttempts: 0,
+      otpLastSentAt: new Date(),
     },
   });
 
+/** Lưu mã OTP vừa gửi qua email (đã băm), đếm lại số lần nhập sai và tính lại 60 giây chờ gửi tiếp */
 export const setOtp = (
   id: string,
   data: { otpCode: string; otpExpires: Date; otpPurpose: OtpPurpose },
 ) =>
   prisma.user.update({
     where: { id },
-    data: { ...data, otpAttempts: 0 },
+    data: { ...data, otpAttempts: 0, otpLastSentAt: new Date() },
   });
-
-export const markOtpSent = (id: string) =>
-  prisma.user.update({ where: { id }, data: { otpLastSentAt: new Date() } });
 
 /**
  * Nhập đúng OTP đặt lại mật khẩu: thay mã OTP [currentCode] bằng dấu của phiên đặt lại [otpCode]
@@ -154,29 +169,14 @@ export const incrementOtpAttempts = (id: string) =>
 export const activateUserAndClearOtp = (id: string) =>
   prisma.user.update({
     where: { id },
-    data: {
-      status: 'ACTIVE',
-      otpCode: null,
-      otpExpires: null,
-      otpPurpose: null,
-      otpAttempts: 0,
-      otpLastSentAt: null,
-    },
+    data: { status: 'ACTIVE', ...CLEARED_OTP },
   });
 
 export const updatePasswordAndRevokeSessions = async (id: string, password: string) =>
   prisma.$transaction([
     prisma.user.update({
       where: { id },
-      data: {
-        password,
-        authVersion: { increment: 1 },
-        otpCode: null,
-        otpExpires: null,
-        otpPurpose: null,
-        otpAttempts: 0,
-        otpLastSentAt: null,
-      },
+      data: { password, authVersion: { increment: 1 }, ...CLEARED_OTP },
     }),
     prisma.authSession.updateMany({
       where: { userId: id, revokedAt: null },
@@ -189,6 +189,7 @@ export const createSession = (data: {
   userId: string;
   tokenHash: string;
   expiresAt: Date;
+  familyId: string;
 }) => prisma.authSession.create({ data });
 
 export const findSessionWithUser = (id: string) =>
@@ -196,7 +197,7 @@ export const findSessionWithUser = (id: string) =>
 
 export const rotateSession = async (
   oldSessionId: string,
-  next: { id: string; userId: string; tokenHash: string; expiresAt: Date },
+  next: { id: string; userId: string; tokenHash: string; expiresAt: Date; familyId: string },
 ) => {
   await prisma.$transaction(async (tx) => {
     const revoked = await tx.authSession.updateMany({
@@ -208,6 +209,22 @@ export const rotateSession = async (
     }
     await tx.authSession.create({ data: next });
   });
+};
+
+/**
+ * Thu hồi mọi phiên còn hiệu lực của chuỗi [familyId] (phiên cũ chưa có familyId thì id chính là familyId).
+ * Trả id các phiên vừa thu hồi để ngắt kết nối realtime của chúng.
+ */
+export const revokeSessionFamily = async (familyId: string) => {
+  const active = await prisma.authSession.findMany({
+    where: { OR: [{ familyId }, { id: familyId }], revokedAt: null },
+    select: { id: true },
+  });
+  const ids = active.map((session) => session.id);
+  if (ids.length) {
+    await prisma.authSession.updateMany({ where: { id: { in: ids }, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+  return ids;
 };
 
 export const revokeSession = (id: string) =>

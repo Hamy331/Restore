@@ -3,6 +3,7 @@ import { AuthRequest } from '../../../middlewares/auth.middleware.js';
 import { getInput, ValidatedInput } from '../../../middlewares/validate.middleware.js';
 import type { ChangePasswordInput, EmailInput, GoogleInput, LoginInput, OtpInput, RefreshTokenInput, RegisterInput, ResetPasswordInput } from '../auth.dto.js';
 import * as authService from '../services/auth.service.js';
+import * as googleAuthService from '../services/google-auth.service.js';
 import { AppError } from '../../../common/errors/app-error.js';
 
 /* Phản hồi giữ đúng như API cũ: một số API có thêm `message`, một số trải kết quả service ra ngoài `data`. */
@@ -59,7 +60,7 @@ export async function login(req: Request, res: Response) {
 }
 
 export async function google(req: Request, res: Response) {
-  const data = sessionData(req, res, await authService.loginWithGoogle(bodyOf<GoogleInput>(res).idToken));
+  const data = sessionData(req, res, await googleAuthService.loginWithGoogle(bodyOf<GoogleInput>(res).idToken));
   res.status(200).json({ success: true, message: 'Đăng nhập thành công.', data });
 }
 
