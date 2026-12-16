@@ -3,7 +3,7 @@
 Apply with `npx prisma migrate deploy` then `npx prisma generate` from backend.
 No existing tables are reset. Tables use RLS without public policies; Express must use a privileged backend database connection.
 
-Images go through `features/media` and `services/storage.service.ts` like listing photos: `STORAGE_DRIVER=disk` (default, `uploads/`) or `supabase` (private bucket `SUPABASE_STORAGE_BUCKET`, default `media`). Feed photos use area `feeds`, avatars use `avatars`; files are named `<userId>_<uuid>.<ext>` and served by `GET /api/v1/media/<area>/<name>`. Posts only accept `imageUrl` values under `/api/v1/media/feeds/`.
+Images go through `features/media` and `services/storage.service.ts` like listing photos: `STORAGE_DRIVER=disk` (default, `uploads/`) or `cloudinary` (root folder `CLOUDINARY_ROOT_FOLDER`, default `media`). Feed photos use area `feeds`, avatars use `avatars`; files are named `<userId>_<uuid>.<ext>` and served by `GET /api/v1/media/<area>/<name>`. Posts only accept `imageUrl` values under `/api/v1/media/feeds/`.
 
 All routes require Bearer authentication and use `{success:true,data:...}`.
 - GET /api/v1/feeds: tab=for-you|following, limit=1..50 (default 20), cursor opaque. Newest first, createdAt + id descending. Returns {items,nextCursor}.
@@ -19,4 +19,4 @@ Feed items contain id,text,imageUrl,createdAt,author:{id,fullName,avatarUrl,shop
 Comment items contain id,postId,text,createdAt,author,likedByMe,likeCount.
 Posts/comments from non-ACTIVE authors are excluded. Missing/unavailable posts/comments return 404. Follow uses existing /users/:id/follow endpoints.
 
-Validation and authentication tests do not use a database. Database persistence/concurrency and the Supabase storage driver require a configured isolated integration environment.
+Validation and authentication tests do not use a database. Database persistence/concurrency and the Cloudinary storage driver require a configured isolated integration environment.
