@@ -37,7 +37,7 @@ const CLEARED_OTP = {
 
 /**
  * Đọc user bằng [find]; nếu đang bị đình chỉ mà đã hết hạn thì gỡ đình chỉ rồi đọc lại.
- * Chỉ mở transaction khi thật sự cần, nên request thường chỉ tốn một câu SELECT (pool Supabase rất ít kết nối).
+ * Chỉ mở transaction khi thật sự cần, nên request thường chỉ tốn một câu SELECT (pool kết nối DB có hạn).
  */
 async function releasingExpiredSuspension<U extends { id: string; status: AccountStatus; suspendedUntil: Date | null }>(
   find: () => Promise<U | null>,

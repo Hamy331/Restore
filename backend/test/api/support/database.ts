@@ -4,8 +4,9 @@ import { TEST_DATABASE_URL } from './env.js';
 
 export const PASSWORD = 'Password@123';
 
-// Migration RLS thu quyền của các role Supabase; PostgreSQL thường (máy dev, CI) không có sẵn nên tạo trước
-const SUPABASE_ROLES = `DO $$ BEGIN
+// Các migration cũ (từ hồi DB còn ở Supabase) thu quyền của role anon / authenticated;
+// PostgreSQL thường (máy dev, CI) không có sẵn hai role này nên tạo trước
+const API_ROLES = `DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
 END $$;`;
@@ -17,7 +18,7 @@ export function resetDatabase() {
     stdio: 'pipe' as const,
     shell: process.platform === 'win32',
   };
-  execFileSync('npx', ['prisma', 'db', 'execute', '--stdin', '--schema', 'prisma/schema.prisma'], { ...options, input: SUPABASE_ROLES });
+  execFileSync('npx', ['prisma', 'db', 'execute', '--stdin', '--schema', 'prisma/schema.prisma'], { ...options, input: API_ROLES });
   execFileSync('npx', ['prisma', 'migrate', 'reset', '--force', '--skip-seed', '--skip-generate'], options);
 }
 

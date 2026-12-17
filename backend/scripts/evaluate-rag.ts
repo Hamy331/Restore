@@ -5,7 +5,7 @@ import { AppError } from '../src/common/errors/app-error.js';
 // Real Gemini + Qdrant, but SQL fixtures are restricted to a disposable local database.
 const testUrl = process.env.TEST_DATABASE_URL;
 if (process.env.AI_LIVE_EVAL !== 'true' || !testUrl || !['127.0.0.1', 'localhost', '::1', '[::1]'].includes(new URL(testUrl).hostname)) {
-  throw new Error('Requires AI_LIVE_EVAL=true and a local TEST_DATABASE_URL. Never use the shared Supabase database.');
+  throw new Error('Requires AI_LIVE_EVAL=true and a local TEST_DATABASE_URL. Never use the production database.');
 }
 process.env.DATABASE_URL = testUrl; process.env.DIRECT_URL = testUrl;
 const { prisma } = await import('../src/lib/prisma.js');

@@ -68,7 +68,7 @@ async function main() {
   }
   if (!apply || !changes.length) return;
 
-  // Khoá ngoại khác (schema public của app, bỏ qua auth/storage của Supabase) không ON UPDATE CASCADE thì dừng
+  // Khoá ngoại khác (chỉ xét schema public của app) không ON UPDATE CASCADE thì dừng
   const strict = await prisma.$queryRawUnsafe<{ name: string }[]>(
     `SELECT c.conname AS name FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace
      WHERE n.nspname = 'public' AND c.contype = 'f' AND c.confupdtype <> 'c' AND c.conrelid <> '"ListingFavorite"'::regclass`);
