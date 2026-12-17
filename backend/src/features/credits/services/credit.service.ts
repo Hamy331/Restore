@@ -114,7 +114,7 @@ async function ownOrder(tx: repo.Db, userId: string, id: string) {
 
 /** Trạng thái đơn để app kiểm tra kết quả thanh toán; đơn quá hạn chuyển EXPIRED */
 export async function getTopup(userId: string, id: string) {
-  // App hỏi mỗi 5 giây: chỉ đọc thường, không mở transaction SERIALIZABLE (pool Supabase
+  // App hỏi mỗi 5 giây: chỉ đọc thường, không mở transaction SERIALIZABLE (pool DB
   // ít kết nối, mạng chậm thì transaction hết giờ và app chờ mãi). Đổi trạng thái vẫn an toàn
   // vì decidePending chỉ cập nhật khi đơn còn PENDING; cộng xu vẫn qua markPaid (có transaction).
   const current = await ownOrder(prisma, userId, id);
