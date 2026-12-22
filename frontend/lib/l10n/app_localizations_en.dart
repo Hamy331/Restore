@@ -732,9 +732,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiRelatedListings => 'Similar items you may also like';
 
   @override
-  String aiSourceLabel(String title) {
-    return 'Source: $title';
+  String get aiSourcesPolicies => 'From RoundStore policies';
+
+  @override
+  String get aiSourcesDocuments => 'From RoundStore documents';
+
+  @override
+  String aiSourceSection(String title) {
+    return 'Section “$title”';
   }
+
+  @override
+  String aiSourceOpen(int number) {
+    return 'View source $number';
+  }
+
+  @override
+  String get aiSourceReadPolicy => 'Read the full policy';
 
   @override
   String get aiStartOver => 'Start over';
@@ -5715,14 +5729,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policiesSubtitle =>
-      'How offers, reviews and safe trading work on RoundStore.';
+      'Rules for buying, selling and using services on RoundStore.';
 
   @override
-  String get policiesEffective => 'Effective';
+  String policiesEffective(String date) {
+    return 'Effective from $date';
+  }
 
   @override
-  String get policiesHelpPrompt =>
-      'Questions, or want to appeal a moderation decision?';
+  String policiesRevised(String date) {
+    return 'Updated on $date';
+  }
+
+  @override
+  String get policiesSearchHint => 'Search policies, e.g. prohibited';
+
+  @override
+  String get policiesNoMatch =>
+      'No policy matches. Try a shorter word, such as “offer” or “points”.';
+
+  @override
+  String get policiesFaqTitle => 'Common questions';
+
+  @override
+  String policiesRead(String title) {
+    return 'Read “$title”';
+  }
+
+  @override
+  String get policiesOnThisPage => 'On this page';
+
+  @override
+  String get policiesRelated => 'Related policies';
+
+  @override
+  String get policiesHelpTitle => 'Unsure, or want to appeal?';
+
+  @override
+  String get policiesHelpBody => 'The support team will reply to your request.';
+
+  @override
+  String get footerAllPolicies => 'All policies';
+
+  @override
+  String get footerProhibited => 'Prohibited items';
+
+  @override
+  String get footerPricing => 'Prices and refunds';
 
   @override
   String get commonHelpCentre => 'Help centre';
@@ -6215,22 +6268,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get legalTitle => 'Terms and data';
-
-  @override
   String get legalTermsTitle => 'Terms of use';
 
   @override
   String get legalPrivacyTitle => 'Personal data policy';
-
-  @override
-  String get legalTermsTab => 'Terms';
-
-  @override
-  String get legalPrivacyTab => 'Personal data';
-
-  @override
-  String get legalOnThisPage => 'ON THIS PAGE';
 
   @override
   String get legalDataRequest => 'Send a data request';

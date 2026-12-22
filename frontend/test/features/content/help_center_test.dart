@@ -13,7 +13,6 @@ import 'package:restore/features/content/repositories/support_repository.dart';
 import 'package:restore/features/content/views/community_content_view.dart';
 import 'package:restore/features/content/views/support_ticket_form.dart';
 import 'package:restore/features/content/views/support_ticket_view.dart';
-import 'package:restore/features/policies/views/legal_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 
 class _FakeSupport implements SupportRepository {
@@ -115,12 +114,6 @@ Future<GoRouter> _pump(
         builder: (_, state) => SupportTicketView(
           ticketId: state.pathParameters['id']!,
           repository: support,
-        ),
-      ),
-      GoRoute(
-        path: LegalView.path,
-        builder: (_, state) => LegalView(
-          document: LegalDocumentId.fromSlug(state.uri.queryParameters['doc']),
         ),
       ),
       GoRoute(
@@ -346,30 +339,4 @@ void main() {
       expect(find.byKey(const ValueKey('support-new-ticket')), findsOneWidget);
     },
   );
-
-  testWidgets('trang điều khoản trên mobile có 2 tab tài liệu', (tester) async {
-    final router = await _pump(tester, '/legal', _FakeSupport([]));
-    expect(find.text('Điều khoản người dùng'), findsOneWidget);
-    expect(find.text('1. Tài khoản của bạn'), findsOneWidget);
-    await tester.tap(find.text('Dữ liệu cá nhân'));
-    await tester.pumpAndSettle();
-    expect(router.state.uri.toString(), '/legal?doc=privacy');
-    expect(find.text('Chính sách dữ liệu cá nhân'), findsOneWidget);
-    expect(find.text('1. Dữ liệu RoundStore lưu'), findsOneWidget);
-  });
-
-  testWidgets('trang điều khoản trên desktop có cột tài liệu và mục lục', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      '/legal?doc=privacy',
-      _FakeSupport([]),
-      size: const Size(1280, 900),
-    );
-    expect(find.text('TRONG TRANG NÀY'), findsOneWidget);
-    // Mục lục và đề mục trong bài cùng có "2. Ai xem được"
-    expect(find.text('2. Ai xem được'), findsNWidgets(2));
-    expect(find.byKey(const ValueKey('legal-data-request')), findsOneWidget);
-  });
 }

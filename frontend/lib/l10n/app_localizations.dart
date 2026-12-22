@@ -1394,11 +1394,35 @@ abstract class AppLocalizations {
   /// **'Similar items you may also like'**
   String get aiRelatedListings;
 
-  /// No description provided for @aiSourceLabel.
+  /// No description provided for @aiSourcesPolicies.
   ///
   /// In en, this message translates to:
-  /// **'Source: {title}'**
-  String aiSourceLabel(String title);
+  /// **'From RoundStore policies'**
+  String get aiSourcesPolicies;
+
+  /// No description provided for @aiSourcesDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'From RoundStore documents'**
+  String get aiSourcesDocuments;
+
+  /// No description provided for @aiSourceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section “{title}”'**
+  String aiSourceSection(String title);
+
+  /// No description provided for @aiSourceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'View source {number}'**
+  String aiSourceOpen(int number);
+
+  /// No description provided for @aiSourceReadPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the full policy'**
+  String get aiSourceReadPolicy;
 
   /// No description provided for @aiStartOver.
   ///
@@ -9441,20 +9465,86 @@ abstract class AppLocalizations {
   /// No description provided for @policiesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'How offers, reviews and safe trading work on RoundStore.'**
+  /// **'Rules for buying, selling and using services on RoundStore.'**
   String get policiesSubtitle;
 
   /// No description provided for @policiesEffective.
   ///
   /// In en, this message translates to:
-  /// **'Effective'**
-  String get policiesEffective;
+  /// **'Effective from {date}'**
+  String policiesEffective(String date);
 
-  /// No description provided for @policiesHelpPrompt.
+  /// No description provided for @policiesRevised.
   ///
   /// In en, this message translates to:
-  /// **'Questions, or want to appeal a moderation decision?'**
-  String get policiesHelpPrompt;
+  /// **'Updated on {date}'**
+  String policiesRevised(String date);
+
+  /// No description provided for @policiesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search policies, e.g. prohibited'**
+  String get policiesSearchHint;
+
+  /// No description provided for @policiesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No policy matches. Try a shorter word, such as “offer” or “points”.'**
+  String get policiesNoMatch;
+
+  /// No description provided for @policiesFaqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Common questions'**
+  String get policiesFaqTitle;
+
+  /// No description provided for @policiesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read “{title}”'**
+  String policiesRead(String title);
+
+  /// No description provided for @policiesOnThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'On this page'**
+  String get policiesOnThisPage;
+
+  /// No description provided for @policiesRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related policies'**
+  String get policiesRelated;
+
+  /// No description provided for @policiesHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsure, or want to appeal?'**
+  String get policiesHelpTitle;
+
+  /// No description provided for @policiesHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The support team will reply to your request.'**
+  String get policiesHelpBody;
+
+  /// No description provided for @footerAllPolicies.
+  ///
+  /// In en, this message translates to:
+  /// **'All policies'**
+  String get footerAllPolicies;
+
+  /// No description provided for @footerProhibited.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited items'**
+  String get footerProhibited;
+
+  /// No description provided for @footerPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and refunds'**
+  String get footerPricing;
 
   /// No description provided for @commonHelpCentre.
   ///
@@ -10254,12 +10344,6 @@ abstract class AppLocalizations {
   /// **'Your request \"{subject}\" has a reply and is marked resolved.'**
   String notifSupportResolvedBody(String subject);
 
-  /// No description provided for @legalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms and data'**
-  String get legalTitle;
-
   /// No description provided for @legalTermsTitle.
   ///
   /// In en, this message translates to:
@@ -10271,24 +10355,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personal data policy'**
   String get legalPrivacyTitle;
-
-  /// No description provided for @legalTermsTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms'**
-  String get legalTermsTab;
-
-  /// No description provided for @legalPrivacyTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal data'**
-  String get legalPrivacyTab;
-
-  /// No description provided for @legalOnThisPage.
-  ///
-  /// In en, this message translates to:
-  /// **'ON THIS PAGE'**
-  String get legalOnThisPage;
 
   /// No description provided for @legalDataRequest.
   ///

@@ -8,7 +8,6 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/utils/helpers/t_snackbar_helper.dart';
 import 'package:restore/l10n/app_localizations.dart';
 import 'package:restore/features/policies/models/policy_content.dart';
-import 'package:restore/features/policies/views/legal_view.dart';
 import 'package:restore/features/policies/views/policies_view.dart';
 import 'package:restore/shared/widgets/app_action_buttons.dart';
 import 'package:restore/shared/widgets/desktop/desktop_layout.dart';
@@ -21,19 +20,13 @@ import 'support_ticket_view.dart';
 
 export 'report_listing_sheet.dart' show reportListing;
 
-/// Một chủ đề hướng dẫn: mở mục tương ứng trong Chính sách RoundStore,
-/// riêng "Điều khoản và dữ liệu" mở trang Điều khoản.
+/// Một chủ đề hướng dẫn: mở bài tương ứng trong Chính sách RoundStore.
 class HelpTopic {
   const HelpTopic(this.id, this.icon);
   final String id;
   final IconData icon;
 
-  String location() => id == 'terms'
-      ? LegalView.location(LegalDocumentId.terms)
-      : PoliciesView.sectionPath(id);
-
-  static IconData _policyIcon(String id) =>
-      policySections.firstWhere((s) => s.id == id).icon;
+  String location() => PoliciesView.sectionPath(id);
 
   static final all = [
     for (final id in [
@@ -45,9 +38,9 @@ class HelpTopic {
       'reports',
       'conduct',
       'privacy',
+      'terms',
     ])
-      HelpTopic(id, _policyIcon(id)),
-    const HelpTopic('terms', AppIcons.lock),
+      HelpTopic(id, findPolicy(id)!.icon),
   ];
 
   (String, String) text(AppLocalizations l10n) => switch (id) {
@@ -338,8 +331,7 @@ class _CommunityContentViewState extends State<_CommunityContentViewBody> {
                 style: const TextStyle(fontSize: 13.5),
               ),
               trailing: const Icon(AppIcons.chevronRight, size: 18),
-              onTap: () =>
-                  context.push(LegalView.location(LegalDocumentId.terms)),
+              onTap: () => context.push(PoliciesView.sectionPath('terms')),
             ),
           ),
         ],

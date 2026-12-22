@@ -37,6 +37,7 @@ enum DesktopPageKind {
 DesktopPageKind desktopPageKindOf(String path, {String? userId}) {
   if (path == '/home' ||
       path == '/feeds' ||
+      path == '/policies' ||
       path == '/partners' ||
       path.startsWith('/categories/') ||
       path.startsWith('/listings/')) {
@@ -283,6 +284,7 @@ class _DesktopFrameState extends State<DesktopFrame> {
 bool _hasOwnFooter(String path) =>
     path == '/home' ||
     path == '/feeds' ||
+    path == '/policies' ||
     path.startsWith('/categories/') ||
     path.startsWith('/listings/') ||
     path == '/messages' ||

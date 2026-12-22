@@ -289,14 +289,15 @@ void main() {
           KnowledgeSource(
             id: 'policy',
             title: 'Hạn mức',
-            text: 'Nội dung thật',
+            sections: [SourceSection(text: 'Nội dung thật')],
           ),
         ],
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Đây là bản nháp, chưa lưu.'), findsOneWidget);
-    expect(find.text('Nguồn: Hạn mức'), findsOneWidget);
+    expect(find.text('Theo tài liệu RoundStore'), findsOneWidget);
+    expect(find.text('Hạn mức'), findsOneWidget);
     expect(find.text('Xác nhận lưu nháp'), findsNothing);
     expect(find.text('Xem lại bản nháp'), findsNothing);
     expect(tester.takeException(), isNull);

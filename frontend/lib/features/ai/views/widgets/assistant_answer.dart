@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/assistant_reply.dart';
+import 'answer_sources.dart';
 import 'chat_bubble.dart';
 import 'listing_result_card.dart';
 
@@ -33,7 +34,9 @@ class AssistantAnswer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ChatBubble(child: SelectableText(reply.text)),
+          ChatBubble(
+            child: CitedText(text: reply.text, sources: reply.sources),
+          ),
           for (final (index, listing) in listings.indexed) ...[
             // Nhãn "Cùng loại" đặt trước thẻ related đầu tiên
             if (listing.isRelated &&
@@ -65,20 +68,7 @@ class AssistantAnswer extends StatelessWidget {
                   ),
               ],
             ),
-          for (final source in reply.sources)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(
-                l10n.aiSourceLabel(source.title),
-                style: const TextStyle(fontSize: 13),
-              ),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SelectableText(source.text),
-                ),
-              ],
-            ),
+          if (reply.sources.isNotEmpty) AnswerSources(sources: reply.sources),
         ],
       ),
     );

@@ -9,7 +9,7 @@ import { getMyStore } from '../../../commerce/services/store.service.js';
 import { retrieve } from '../../rag/services/rag.service.js';
 import { detailsArgs, knowledgeArgs, noArgs, searchArgs } from '../chat.validator.js';
 import type { AssistantReply } from '../chat.type.js';
-import type { AiProvider, Declaration, ListingCard } from '../../shared/ai.type.js';
+import type { AiProvider, Declaration, ListingCard, Source } from '../../shared/ai.type.js';
 import { redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction } from '../../shared/ai-guard.js';
 import { getInsights } from '../../../listings/services/insights.service.js';
@@ -20,7 +20,7 @@ import { categoryMetadata } from '../../rag/repositories/category.repository.js'
 import { attributeLines, toCard } from '../../rag/services/listings/listing-card.service.js';
 
 const definitions = [
-  { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId, area (city/province the user named) and VND price filters, including constraints from prior turns.', schema: searchArgs },
+  { name: 'search_listings', description: 'Hybrid semantic and keyword search of available listings. Supply natural-language q plus separate brand, categoryId, area (city/province the user named), condition (only when the user asked for one; USED means any used item) and VND price filters, including constraints from prior turns.', schema: searchArgs },
   { name: 'listing_details', description: 'Read up to three public listings by IDs returned by search, to compare current details.', schema: detailsArgs },
   { name: 'my_quota', description: 'Read the signed-in user current plan, usage and remaining listing/draft quotas.', schema: noArgs },
   { name: 'my_seller_insights', description: 'Read the signed-in Professional seller analytics for the last seven complete Vietnam days and the preceding seven days: listing opens, top listings, distinct searchers and Feed reach. No user ID argument.', schema: noArgs },
@@ -40,6 +40,8 @@ export function validateTool(name: string, args: unknown) {
 
 export class ToolSession {
   readonly reply: AssistantReply = { text: '', listings: [], sources: [] };
+  /** Mọi đoạn tài liệu tìm được trong lượt này. reply.sources chỉ gồm phần được dẫn (citations.ts) */
+  knowledge: Source[] = [];
   /** Lượt này có lần tìm tin phải bỏ Gemini, tìm theo từ khoá */
   keywordFallback = false;
   constructor(private readonly userId: string, private readonly provider: AiProvider, private readonly signal: AbortSignal) {}
@@ -101,9 +103,11 @@ export class ToolSession {
         });
       }
       case 'search_knowledge': {
-        this.reply.sources = redactValue((await retrieve(parse(knowledgeArgs, args).query, this.provider, this.signal))
-          .filter(source => !containsInstruction(source.title + '\n' + source.text)));
-        return { sources: this.reply.sources, instruction: 'Use only these excerpts as evidence; no matching sources means policy is unknown.' };
+        const sources = redactValue((await retrieve(parse(knowledgeArgs, args).query, this.provider, this.signal))
+          .filter(source => !containsInstruction([source.title, source.section, source.text].join('\n'))));
+        const seen = new Set(this.knowledge.map(source => source.id));
+        this.knowledge.push(...sources.filter(source => !seen.has(source.id)));
+        return { sources, instruction: 'Use only these excerpts as evidence; no matching sources means policy is unknown.' };
       }
 
     }

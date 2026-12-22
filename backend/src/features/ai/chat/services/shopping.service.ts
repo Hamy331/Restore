@@ -4,6 +4,7 @@ import { decide, type Decision } from './chat-intent.js';
 import type { ListingCard } from '../../shared/ai.type.js';
 import type { ConversationState } from './chat-memory.js';
 import { provinceNameOf } from '../../rag/services/listings/listing-area.service.js';
+import { CONDITION_NAMES, conditionNameOf } from '../../rag/services/listings/listing-condition.service.js';
 
 type Slots = ConversationState['slots'];
 type Details = ListingCard & { description?: string; condition?: string | null; specs?: string[] };
@@ -62,8 +63,8 @@ export async function executeShopping(
     decision.state.results = session.reply.listings.map(item => item.id);
     decision.state.selected = [];
 
-    // Tạo lời dẫn và gợi ý từ các thẻ vừa tìm được, không cần gọi Gemini viết lại.
-    const reply = searchReply(decision.state.slots, session.reply.listings);
+    // Số tin và gợi ý lấy từ các thẻ vừa tìm được. Câu về nhu cầu (lead) có sẵn từ lượt đọc câu hỏi, không gọi Gemini thêm.
+    const reply = searchReply(decision.state.slots, session.reply.listings, decision.lead);
     session.reply.text = reply.text;
     if (reply.suggestions) session.reply.suggestions = reply.suggestions;
   } else {
@@ -81,18 +82,22 @@ export async function executeShopping(
  * Lời dẫn cho kết quả tìm: nói rõ có bao nhiêu tin đúng sản phẩm hỏi, tin cùng loại để tham khảo, hoặc chưa có tin nào.
  * Thông tin từng tin nằm trên thẻ (ảnh, giá, tình trạng, thông số) nên lời dẫn không liệt kê lại, không ghi mã tin.
  */
-export function searchReply(slots: Slots, cards: ListingCard[]): { text: string; suggestions?: string[] } {
+export function searchReply(slots: Slots, cards: ListingCard[], lead?: string): { text: string; suggestions?: string[] } {
   // Đếm riêng tin khớp tên và tin cùng loại để người dùng biết kết quả nào chỉ để tham khảo.
   const exact = cards.filter((card) => card.match !== 'related').length;
   const related = cards.length - exact;
   const province = provinceNameOf(slots.area);
-  const what = `${subject(slots)}${budget(slots)}${province ? ` ở ${province}` : ''}`;
+  const condition = conditionNameOf(slots.condition);
+  const what = `${subject(slots)}${condition ? ` ${condition}` : ''}${budget(slots)}${province ? ` ở ${province}` : ''}`;
 
-  // Nếu không có tin, dựa vào ngân sách để gợi ý cách tìm lại.
+  // Nếu không có tin, dựa vào tình trạng và ngân sách đang lọc để gợi ý cách tìm lại.
   if (!cards.length) {
+    const priced = !!(slots.minPrice || slots.maxPrice);
+    const hint = condition ? `bỏ lọc tình trạng${priced ? ' hoặc nới ngân sách' : ''}`
+      : priced ? 'nới ngân sách hoặc đổi sản phẩm khác' : 'đổi tên sản phẩm hoặc quay lại sau';
     return {
-      text: `Hiện chưa có tin ${what} nào đang bán trên RoundStore.${slots.minPrice || slots.maxPrice ? ' Bạn thử nới ngân sách hoặc đổi sản phẩm khác nhé.' : ' Bạn thử đổi tên sản phẩm hoặc quay lại sau nhé.'}`,
-      suggestions: slots.minPrice || slots.maxPrice ? ['Không giới hạn ngân sách', 'Bắt đầu lại'] : ['Bắt đầu lại'],
+      text: `Hiện chưa có tin ${what} nào đang bán trên RoundStore. Bạn thử ${hint} nhé.`,
+      suggestions: [...(condition ? ['Tình trạng nào cũng được'] : []), ...(priced ? ['Không giới hạn ngân sách'] : []), 'Bắt đầu lại'],
     };
   }
 
@@ -100,7 +105,8 @@ export function searchReply(slots: Slots, cards: ListingCard[]): { text: string;
   const lines = [exact
     ? `Mình tìm được ${exact} tin ${what} đang bán${related ? `, kèm ${related} tin cùng loại để bạn tham khảo` : ''}:`
     : `Hiện chưa có tin ${what} đúng như bạn tìm. Đây là ${related} tin cùng loại gần nhất:`];
-  if (slots.preferences) lines.push(`Mình đã ưu tiên tin hợp với nhu cầu “${slots.preferences}”. Bạn mở tin để xem kỹ thông số nhé.`);
+  if (lead) lines.unshift(lead);
+  else if (slots.preferences) lines.push(`Mình đã ưu tiên tin hợp với nhu cầu “${slots.preferences}”. Bạn mở tin để xem kỹ thông số nhé.`);
   return { text: lines.join('\n'), suggestions: cards.length >= 2 ? ['So sánh cái 1 và cái 2', 'Xem chi tiết cái 1'] : ['Xem chi tiết cái 1'] };
 }
 
@@ -110,7 +116,7 @@ export function detailsReply(items: Details[], requested: number) {
 
   // Mỗi tin có một khối thông tin. Rút gọn mô tả dài để dễ đọc khi so sánh.
   const blocks = items.map((item, index) => {
-    const head = [price(item), item.condition ? CONDITIONS[item.condition] : '', item.areaLabel].filter(Boolean).join(' · ');
+    const head = [price(item), item.condition ? CONDITION_NAMES[item.condition] : '', item.areaLabel].filter(Boolean).join(' · ');
     const description = (item.description ?? '').replace(/\s+/g, ' ').trim();
     return [`${items.length > 1 ? `${index + 1}. ` : ''}${item.title}`, head, ...(item.specs?.length ? [item.specs.join(' · ')] : []),
       ...(description ? [description.length > 220 ? `${description.slice(0, 220)}…` : description] : [])].join('\n');
@@ -122,10 +128,6 @@ export function detailsReply(items: Details[], requested: number) {
 }
 
 // Các hàm bên dưới định dạng thông tin dùng trong lời dẫn và phần chi tiết.
-const CONDITIONS: Record<string, string> = {
-  NEW: 'Mới tinh', LIKE_NEW: 'Như mới', USED_GOOD: 'Ít sử dụng', USED_FAIR: 'Đã sử dụng', FOR_PARTS: 'Sử dụng nhiều',
-};
-
 /** 10000000 → "10 triệu", 2500000 → "2,5 triệu", 500000 → "500 nghìn" */
 export function money(value: string | number) {
   const amount = Number(value);

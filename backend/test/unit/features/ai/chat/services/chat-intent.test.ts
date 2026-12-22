@@ -95,6 +95,19 @@ test('generic tutorials reach intent classification and off-topic replies preser
   assert.equal(localDecision(decision.state, 'rẻ hơn')?.cheaper, 'pot-2');
 });
 
+test('an unusual greeting found by Gemini is greeted back and keeps the shopping context', async () => {
+  const previous = { ...emptyState(), intent: 'shopping' as const, slots: { query: 'laptop' }, pending: 'budget' as const, unclearCount: 2 };
+  const provider: AiProvider = {
+    embeddingModel: 'test', embed: async () => assert.fail(), generate: async () => assert.fail(),
+    extractNeeds: async () => ({ intent: 'greeting', slots: {}, newSearch: false, searchNow: false }),
+  };
+  assert.equal(localDecision(previous, 'chàooo bạn iu'), undefined);
+  const decision = await extractDecision(previous, 'chàooo bạn iu', provider, [], AbortSignal.timeout(5000));
+  assert.match(decision.reply!.text, /^Chào bạn!/);
+  assert.deepEqual(decision.state, { ...previous, unclearCount: 0 });
+  assert.equal(decision.search, undefined);
+});
+
 test('quota/policy switches preserve shopping constraints and clear pending questions', () => {
   const state = decide(emptyState(), shopping({ query: 'laptop', maxPrice: '8000000' })).state;
   const quota = localDecision(state, 'Còn bao nhiêu lượt đăng?')!.state;

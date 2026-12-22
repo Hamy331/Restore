@@ -5,6 +5,7 @@ import * as repository from '../repositories/chat.repository.js';
 import { configuredProvider } from '../../shared/gemini.provider.js';
 import { runConversation } from './chat-conversation.js';
 import { declarations, ToolSession } from './chat-tools.js';
+import { citeSources } from './citations.js';
 import { redact, redactValue } from '../../../../common/security/redaction.js';
 import { localDecision, extractDecision, fallbackDecision, redirectDecision, type Decision } from './chat-intent.js';
 import { isProviderRateLimit, KEYWORD_SEARCH_NOTICE } from './rate-limit-fallback.js';
@@ -140,7 +141,8 @@ async function handleDecision(intent: ResolvedIntent, turn: TurnContext, previou
     decision.state = redirected.state;
     return { reply: redirected.reply };
   }
-  session.reply.text = result.text;
+  // Lịch sử gửi Gemini (contents) giữ mã nguồn, người dùng chỉ thấy số thứ tự.
+  Object.assign(session.reply, citeSources(result.text, session.knowledge));
   return { reply: session.reply, contents: result.contents };
 }
 

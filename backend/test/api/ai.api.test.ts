@@ -165,7 +165,7 @@ test('RAG indexes real approved documents and excludes changed, inactive, delete
   const doc = await prisma.knowledgeDocument.create({ data: { id: 'ai-test-policy', title: 'Hạn mức', content: 'Xem hạn mức hiện tại trong tài khoản.', indexedText: 'han muc', syncedAt: new Date() } });
   await indexDocument('user-admin', doc.id, provider, store);
   const sources = await retrieve('Hạn mức', provider, AbortSignal.timeout(5000), store);
-  assert.equal(sources[0].id, doc.id);
+  assert.equal(sources[0].documentId, doc.id);
   const other = new ScriptedProvider(); other.embeddingModel = 'other';
   assert.deepEqual(await retrieve('Hạn mức', other, AbortSignal.timeout(5000), store), []);
   await prisma.knowledgeDocument.update({ where: { id: doc.id }, data: { content: 'Chính sách mới', updatedAt: new Date(+doc.updatedAt + 1000) } });
@@ -225,8 +225,8 @@ test('prompt redirects discard tool data and preserve the shopping state across 
   });
   t.mock.method(ToolSession.prototype, 'execute', async function(this: ToolSession, tool: string) {
     assert.equal(tool, 'search_knowledge');
-    this.reply.sources = [{ id: 'test-source', title: 'Test', text: 'Văn bản chỉ dùng trong kiểm thử' }];
-    return { sources: this.reply.sources };
+    this.knowledge = [{ id: 'test-source', documentId: 'test-document', title: 'Test', text: 'Văn bản chỉ dùng trong kiểm thử' }];
+    return { sources: this.knowledge };
   });
   const ask = (message: string) => send({ userId: 'user-buyer', conversationId, requestId: randomUUID(), message, provider });
   await ask('Tìm ghế');

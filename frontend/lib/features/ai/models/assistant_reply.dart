@@ -12,14 +12,18 @@ class AssistantReply {
   /// Thẻ tin đăng tìm được (tối đa 5)
   final List<ListingCard> listings;
 
-  /// Đoạn tài liệu trong kho tri thức đã dùng để trả lời
+  /// Tài liệu được dẫn trong câu trả lời; số [1] trong [text] là thứ tự ở đây
   final List<KnowledgeSource> sources;
 
   /// Gợi ý nhanh: bấm là gửi luôn câu đó
   final List<String> suggestions;
 
+  /// Lịch sử chat cũ còn mã `[nguồn:id]` trong câu; mã này không dành cho
+  /// người đọc
+  static final _sourceCode = RegExp(r'\s*\[(?:nguồn|source):[^\]]+\]');
+
   factory AssistantReply.fromJson(Map<String, dynamic> json) => AssistantReply(
-    text: json['text'] as String,
+    text: (json['text'] as String).replaceAll(_sourceCode, ''),
     listings: [
       for (final item in json['listings'] as List)
         ListingCard.fromJson(item as Map<String, dynamic>),
@@ -82,23 +86,49 @@ class ListingCard {
   );
 }
 
-/// Một đoạn tài liệu trong kho tri thức (RAG) được trích làm nguồn
+/// Một tài liệu trong kho tri thức (RAG) được trích làm nguồn
 class KnowledgeSource {
   const KnowledgeSource({
     required this.id,
     required this.title,
-    required this.text,
+    required this.sections,
   });
   final String id;
   final String title;
-  final String text;
 
-  factory KnowledgeSource.fromJson(Map<String, dynamic> json) =>
-      KnowledgeSource(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        text: json['text'] as String,
-      );
+  /// Các mục được dẫn trong tài liệu
+  final List<SourceSection> sections;
+
+  factory KnowledgeSource.fromJson(
+    Map<String, dynamic> json,
+  ) => KnowledgeSource(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    sections: [
+      for (final item in json['sections'] as List? ?? const [])
+        SourceSection.fromJson(item as Map<String, dynamic>),
+      // Lịch sử chat cũ chỉ có một đoạn chữ, không có tên mục
+      if (json['sections'] == null) SourceSection(text: json['text'] as String),
+    ],
+  );
+}
+
+/// Một mục được dẫn. [quotes] là những dòng của [text] mà câu trả lời dựa vào.
+class SourceSection {
+  const SourceSection({
+    this.title = '',
+    required this.text,
+    this.quotes = const [],
+  });
+  final String title;
+  final String text;
+  final List<String> quotes;
+
+  factory SourceSection.fromJson(Map<String, dynamic> json) => SourceSection(
+    title: json['title'] as String,
+    text: json['text'] as String,
+    quotes: (json['quotes'] as List).cast<String>(),
+  );
 }
 
 /// Một lượt hỏi: câu người dùng gửi và câu trả lời (null khi đang chờ hoặc lỗi)

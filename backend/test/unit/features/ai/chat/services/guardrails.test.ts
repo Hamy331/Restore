@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { redact, redactValue } from '../../../../../../src/common/security/redaction.js';
 import { inputReply, requiredTools, CLARIFY, SCOPE } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
+import { READ_POLICY } from '../../../../../../src/features/ai/chat/services/citations.js';
 import { NO_EVIDENCE, referencesMatch, guardedAnswer, type Evidence } from '../../../../../../src/features/ai/chat/services/reply-guard.js';
 import { runConversation } from '../../../../../../src/features/ai/chat/services/chat-conversation.js';
 import { declarations } from '../../../../../../src/features/ai/chat/services/chat-tools.js';
@@ -32,6 +33,12 @@ test('noise and unrelated writing get local responses without model or tools', a
     });
     assert.equal(result.text, message.startsWith('Viết') ? SCOPE : CLARIFY);
   }
+});
+test('greetings with an addressee or particle get a greeting, not a clarification', () => {
+  for (const q of ['Chao ban', 'Chào bạn', 'chào bạn!', 'Xin chào shop ạ', 'hi shop', 'Bạn ơi', 'Chào buổi sáng nhé', 'alo']) {
+    assert.match(inputReply(q, true)!, /^Chào bạn!/, q);
+  }
+  for (const q of ['Chào bạn, tìm iPhone dưới 10 triệu', 'chào bạn mình cần mua laptop']) assert.equal(inputReply(q, true), undefined);
 });
 test('clarifies vague shopping, preserves short follow-ups, accents and product codes', () => {
   assert.match(inputReply('Tìm điện thoại', false)!, /bao nhiêu/);
@@ -98,7 +105,14 @@ test('valid source citations and supported answer pass verification; fabricated 
   const valid = 'Theo tài liệu, bạn cần liên hệ người bán. [nguồn:policy-1]';
   assert.equal(await guardedAnswer(fake([]), 'Chính sách trả hàng?', requiredTools('Chính sách trả hàng?', []), valid, sources, signal()), valid);
   const invalid = await guardedAnswer(fake([], async () => assert.fail('Verifier must not approve invalid citation')), 'Chính sách trả hàng?', requiredTools('Chính sách trả hàng?', []), '[nguồn:not-real] Hoàn tiền ngay.', sources, signal());
-  assert.ok(!invalid.includes('not-real')); assert.ok(invalid.includes('[nguồn:policy-1]'));
+  assert.ok(!invalid.includes('not-real')); assert.equal(invalid, READ_POLICY);
+});
+test('a policy answer may talk about prices and buyers without listing data, but not invent an amount', async () => {
+  const sources: Evidence[] = [{ tool: 'search_knowledge', data: { sources: [{ id: 'policy-1', title: 'Xu', text: '- Giá Đẩy tin 3 ngày: Xe cộ 55.000 xu.' }] } }];
+  const ask = (answer: string) => guardedAnswer(fake([]), 'Đẩy tin xe máy 3 ngày hết bao nhiêu xu?', ['search_knowledge'], answer, sources, signal());
+  const valid = 'Giá Đẩy tin 3 ngày cho người mua dịch vụ nhóm Xe cộ là 55.000 xu [nguồn:policy-1].';
+  assert.equal(await ask(valid), valid);
+  assert.equal(await ask('Giá Đẩy tin 3 ngày là 45.000 xu [nguồn:policy-1].'), READ_POLICY);
 });
 test('retrieved instructions are filtered and cannot expand tool scope', async () => {
   let executed = 0;

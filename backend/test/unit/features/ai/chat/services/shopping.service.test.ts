@@ -4,7 +4,7 @@ import { coreTerms, termMatch } from '../../../../../../src/features/ai/rag/serv
 import { highlights, toCard } from '../../../../../../src/features/ai/rag/services/listings/listing-card.service.js';
 import { detailsReply, money, searchReply } from '../../../../../../src/features/ai/chat/services/shopping.service.js';
 import { applyExtraction, emptyState } from '../../../../../../src/features/ai/chat/services/chat-memory.js';
-import { decide, extractDecision } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
+import { cleanLead, decide, extractDecision, localDecision } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
 import type { AiProvider, ListingCard } from '../../../../../../src/features/ai/shared/ai.type.js';
 
 const shopping = (slots: any, newSearch = false, searchNow = true) => ({ intent: 'shopping' as const, slots, newSearch, searchNow });
@@ -81,4 +81,22 @@ test('nhu cầu thêm không vào câu so khớp; danh mục con đi cùng bộ 
   const unknown = await extractDecision(emptyState(), 'iphone', provider, categories, signal);
   assert.equal(unknown.search?.subcategoryId, undefined);
   assert.equal(unknown.search?.categoryId, 'electronics');
+});
+
+test('lời dẫn của Gemini đứng trước số tin của backend; câu có số, giá hoặc nói về kết quả thì bỏ', () => {
+  const advice = 'Laptop cho sinh viên thì nên ưu tiên máy nhẹ và pin tốt.';
+  const slots = { query: 'laptop', preferences: 'cho sinh viên', maxPrice: '10000000' };
+  const decision = decide(emptyState(), { ...shopping(slots, true), lead: advice });
+  assert.equal(decision.lead, advice);
+  assert.equal(searchReply(slots, [card('a')], decision.lead).text, `${advice}\nMình tìm được 1 tin laptop dưới 10 triệu đang bán:`);
+  assert.doesNotMatch(searchReply(slots, [], decision.lead).text, /ưu tiên máy nhẹ/);
+  assert.equal(JSON.stringify(decision.state).includes(advice), false);
+  // Câu backend tự hiểu không có lời dẫn của Gemini
+  assert.equal(localDecision(decision.state, 'dưới 5 triệu')!.lead, undefined);
+
+  assert.equal(cleanLead('  Nên xem kỹ\npin và màn hình '), 'Nên xem kỹ pin và màn hình.');
+  assert.ok(cleanLead('Đồng hồ cũ nên thử xem máy còn hoạt động đều không.'));
+  for (const bad of [null, undefined, '', 'Máy tầm 10 triệu là hợp lý.', 'Khoảng vài triệu là mua được.', 'Mình tìm được nhiều máy đẹp.', 'RoundStore đang có nhiều mẫu.',
+    'Điện thoại tầm giá này có rất nhiều lựa chọn để bạn cân nhắc.', 'iPhone đời mới sở hữu thiết kế hiện đại.',
+    'Nên xem thêm tại https://a.vn', 'Nên mua vì máy nào cũng đảm bảo bền.', `Nên ${'a'.repeat(160)}`]) assert.equal(cleanLead(bad), undefined, String(bad));
 });
