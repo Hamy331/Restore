@@ -27,10 +27,10 @@ try {
   } });
   await indexDocument(actor.id, id, provider, store);
   const sources = await retrieve('Chưa chụp hình món hàng thì có gửi tin để xét duyệt được không?', provider, AbortSignal.timeout(30000), store);
-  if (!sources.some((source) => source.id === id)) throw new Error('Expected source was not retrieved');
+  if (!sources.some((source) => source.documentId === id)) throw new Error('Expected source was not retrieved');
   await prisma.knowledgeDocument.update({ where: { id }, data: { active: false } });
   const hidden = await retrieve('Muốn gửi tin duyệt thì cần ảnh không?', provider, AbortSignal.timeout(30000), store);
-  if (hidden.some((source) => source.id === id)) throw new Error('Inactive source leaked');
+  if (hidden.some((source) => source.documentId === id)) throw new Error('Inactive source leaked');
   console.log('PASS: real Gemini embedding -> Qdrant -> authorized SQL context; inactive source excluded.');
 } catch (error) {
   console.error(JSON.stringify({ code: error instanceof AppError ? error.code : 'RAG_EVALUATION_FAILED' }));

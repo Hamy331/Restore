@@ -47,8 +47,8 @@ try {
     if (verify) {
       for (const source of documents) {
         const hits = await retrieve(source.checkQuery, provider, AbortSignal.timeout(30000), store);
-        const found = hits[0]?.id === source.id;
-        console.log(JSON.stringify({ id: source.id, retrievalTop1: found ? 'PASS' : 'FAIL', sources: hits.map((hit) => hit.id) }));
+        const found = hits[0]?.documentId === source.id;
+        console.log(JSON.stringify({ id: source.id, retrievalTop1: found ? 'PASS' : 'FAIL', sources: hits.map((hit) => hit.documentId) }));
         if (!found) process.exitCode = 1;
       }
     }

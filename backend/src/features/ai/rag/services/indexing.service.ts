@@ -5,22 +5,22 @@ import * as repository from '../repositories/rag.repository.js';
 import { configuredVectorStore } from '../repositories/qdrant.repository.js';
 import type { VectorPoint, VectorStore } from '../rag.type.js';
 import { ingestDocument } from './ingestion.service.js';
-import { chunkText } from './chunking.service.js';
+import { chunkText, MAX_CHUNKS } from './chunking.service.js';
 import { embedChunks } from './embedding.service.js';
 import { cleanupVectors } from './cleanup.service.js';
 import { lexicalVector } from './lexical.service.js';
 
 export async function indexDocument(actorId: string, id: string, provider: AiProvider, store: VectorStore = configuredVectorStore()) {
   const document = await ingestDocument(id);
-  const chunks = chunkText(document.text);
-  if (chunks.length > 40) throw new AppError(400, 'KNOWLEDGE_TOO_LARGE', 'Chia tài liệu thành các tài liệu nhỏ hơn trước khi tạo embedding.');
+  const chunks = chunkText(document.title, document.content);
+  if (chunks.length > MAX_CHUNKS) throw new AppError(400, 'KNOWLEDGE_TOO_LARGE', 'Chia tài liệu thành các tài liệu nhỏ hơn trước khi tạo embedding.');
   const lease = await repository.beginIndex(id, document.version);
   let points: VectorPoint[] = [];
   try {
     const signal = AbortSignal.timeout(150_000);
     await store.ensureCollection(signal);
-    const rows = await embedChunks(chunks, provider, signal);
-    points = rows.map((row, ordinal) => ({ id: randomUUID(), vector: row.embedding, lexical: lexicalVector(row.text),
+    const rows = await embedChunks(document.title, chunks, provider, signal);
+    points = rows.map((row, ordinal) => ({ id: randomUUID(), vector: row.embedding, lexical: lexicalVector(document.title + '\n' + row.text),
       payload: { documentId: id, generation: lease, model: provider.embeddingModel, version: document.version.toISOString(), ordinal },
     }));
     await store.upsert(points, signal);

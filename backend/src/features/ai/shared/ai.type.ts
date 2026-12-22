@@ -23,4 +23,5 @@ export type ListingCard = {
   id: string; title: string; price: string; areaLabel: string;
   image?: string | null; condition?: string | null; isFree?: boolean; highlights?: string[]; match?: 'exact' | 'related';
 };
-export type Source = { id: string; title: string; text: string };
+/** Một đoạn tài liệu tìm được: id là mã đoạn (dùng trong [nguồn:id]), section là tên mục chứa đoạn đó. */
+export type Source = { id: string; documentId: string; title: string; section?: string; text: string };

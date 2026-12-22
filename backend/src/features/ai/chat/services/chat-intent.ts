@@ -5,9 +5,11 @@ import { extractionSchema, type Extraction } from '../../shared/extraction.schem
 import { applyExtraction, emptyState, type ConversationState } from './chat-memory.js';
 import { searchArgs } from '../chat.validator.js';
 import { coreTerms } from '../../rag/services/listings/listing-source.service.js';
+import { containsInstruction } from '../../shared/ai-guard.js';
+import { conditionFilterOf } from '../../rag/services/listings/listing-condition.service.js';
 
 export type CategoryOption = { id: string; name: string; attributes?: { key: string; label?: { vi: string } }[]; subcategories?: { id: string; name: string }[] };
-export type Decision = { state: ConversationState; reply?: AssistantReply; search?: ReturnType<typeof searchArgs.parse>; details?: string[]; cheaper?: string };
+export type Decision = { state: ConversationState; reply?: AssistantReply; search?: ReturnType<typeof searchArgs.parse>; details?: string[]; cheaper?: string; lead?: string };
 function reply(state: ConversationState, text: string, suggestions?: string[]) {
   const reply: AssistantReply = { text, listings: [], sources: [], ...(suggestions ? { suggestions } : {}) };
   return { state, reply };
@@ -17,6 +19,7 @@ const choices = ['Tìm sản phẩm', 'Hỏi về RoundStore', 'Bắt đầu l�
 // 1. Phản hồi ngắn dùng chung cho cả chat-extract.md và chat-system.md.
 export const CLARIFY = 'Mình chưa hiểu. Bạn muốn tìm sản phẩm hay hỏi về RoundStore?';
 export const SCOPE = 'Mình hỗ trợ tìm sản phẩm và giải đáp về RoundStore.';
+const HELLO = 'Chào bạn! Mình có thể giúp tìm, so sánh sản phẩm và giải đáp về RoundStore. Bạn cần gì nào?';
 
 export function redirectDecision(previous: ConversationState, reason: 'unclear' | 'offscope') {
   if (reason === 'offscope') return reply({ ...previous, unclearCount: 0 }, SCOPE);
@@ -84,6 +87,7 @@ function adjustShopping(previous: ConversationState, q: string): Decision | unde
   if (previous.intent === 'shopping' || previous.pending === 'budget') {
     if (/^(?:khong gioi han(?: ngan sach)?|khong co ngan sach cu the)$/.test(q)) return decide(previous, { intent: 'shopping', slots: { minPrice: null, maxPrice: null }, newSearch: false, searchNow: true });
     if (/^(?:hang nao cung duoc|bo (?:loc )?hang)$/.test(q)) return decide(previous, { intent: 'shopping', slots: { brand: null }, newSearch: false, searchNow: true });
+    if (/^(?:tinh trang nao cung duoc|moi (?:hay )?cu (?:deu|gi cung) duoc|bo loc tinh trang)$/.test(q)) return decide(previous, { intent: 'shopping', slots: { condition: null }, newSearch: false, searchNow: true });
     if (/^(?:tim luon|tim giup minh truoc|khong biet|tiep tuc tim)$/.test(q)) return decide(previous, { intent: 'shopping', slots: {}, newSearch: false, searchNow: true });
   }
   return undefined;
@@ -91,6 +95,8 @@ function adjustShopping(previous: ConversationState, q: string): Decision | unde
 
 // 3. Nhận ý định đã phân loại. Chỉ cập nhật bộ lọc khi người dùng thực sự muốn tìm hàng.
 export function decide(previous: ConversationState, change: Extraction): Decision {
+  // Kiểu chào lạ mà GREETING không bắt được: chào lại và giữ món đang tìm
+  if (change.intent === 'greeting') return reply({ ...previous, unclearCount: 0 }, HELLO);
   if (change.intent === 'unclear' || change.intent === 'offscope') return redirectDecision(previous, change.intent);
   const state = applyExtraction(previous, change);
   if (change.intent !== 'shopping') return { state };
@@ -103,10 +109,25 @@ export function decide(previous: ConversationState, change: Extraction): Decisio
   const { query, preferences, area, condition, attributes, ...filters } = state.slots;
   // Tên sản phẩm (và thông số) để so khớp; nhu cầu thêm chỉ để xếp hạng theo nghĩa
   const terms = [query, ...Object.values(attributes ?? {})].filter(Boolean);
+  const conditionFilter = conditionFilterOf(condition);
   const context = [preferences, condition, area].filter(Boolean).join(', ').slice(0, 200);
   const args = searchArgs.parse({ q: terms.join(' ').slice(0, 100), ...(context ? { context } : {}),
-    ...(area ? { area } : {}), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
-  return { state, search: args };
+    ...(area ? { area } : {}), ...(conditionFilter ? { condition: conditionFilter } : {}), ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null)) });
+  const lead = cleanLead(change.lead);
+  return { state, search: args, ...(lead ? { lead } : {}) };
+}
+
+/**
+ * Gemini viết lời dẫn trước khi backend tìm tin, nên câu này chỉ được nói về nhu cầu. Có con số, giá, đường dẫn
+ * hoặc nói như đã thấy kết quả thì bỏ, khi đó lời dẫn chỉ còn câu mẫu của backend.
+ */
+export function cleanLead(lead?: string | null): string | undefined {
+  const text = lead?.replace(/\s+/g, ' ').trim();
+  if (!text || text.length > 160 || /[\d<>[\]{}]|https?:|www\./i.test(text) || containsInstruction(text)) return undefined;
+  if (/\b(?:trieu|nghin|vnd|tim (?:duoc|thay)|dang (?:co|ban)|co san|con hang|het hang|duoi day|ben duoi|re nhat|tam gia|nhieu (?:lua chon|mau|tin)|dang (?:mua|de trai nghiem)|roundstore|cam ket|dam bao)\b/.test(normalize(text))) return undefined;
+  // Chỉ nhận lời khuyên (nên / cần / hãy / nhớ), không nhận câu khen sản phẩm
+  if (!/(?<!\p{L})(?:nên|cần|hãy|nhớ)(?!\p{L})/iu.test(text.normalize('NFC'))) return undefined;
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
 }
 
 const AMOUNT = /^(\d+(?:[.,]\d+)?)(trieu|tr|nghin|ngan|k)?$/;
@@ -157,6 +178,9 @@ export async function extractDecision(previous: ConversationState, message: stri
   return decide(previous, parsed.data);
 }
 
+const ADDRESSEE = '(?:ban|shop|ad|admin|bot|tro ly|roundstore|restore|em|anh|chi|moi nguoi|ca nha|buoi (?:sang|trua|chieu|toi))';
+const GREETING = new RegExp(`^(?:(?:xin chao|chao|hello|helo|hi|hey|alo|a lo)(?: ${ADDRESSEE})*|${ADDRESSEE} oi)(?: (?:a|nhe|nha|ne|nhen|oi))*$`);
+
 /** Trả lời tại chỗ với câu quen thuộc. Câu chưa nhận diện được vẫn có thể chuyển cho Gemini. */
 export function inputReply(message: string, hasHistory: boolean): string | undefined {
   const q = normalize(message).trim();
@@ -170,7 +194,9 @@ export function inputReply(message: string, hasHistory: boolean): string | undef
   }
   // Trả lời ngay cho lời chào, phím lặp hoặc tin chỉ có biểu tượng.
   if (!/[\p{L}\p{N}]/u.test(q) || /^(.{1,4})\1{3,}$/u.test(q.replace(/\s/g, '')) || /^(?:asdf[\w]*|qwerty[\w]*|zxcv[\w]*|hjkl[\w]*)$/i.test(q)) return CLARIFY;
-  if (/^(?:xin chao|chao|hello|hi|hey)[.!\s]*$/.test(q)) return 'Chào bạn! Mình có thể giúp tìm, so sánh sản phẩm và giải đáp về RoundStore.';
+  // Lời chào kèm người được gọi và tiểu từ (“chào bạn”, “hi shop ạ”, “bạn ơi”) vẫn là lời chào, không để Gemini xếp vào “chưa rõ”.
+  const plain = q.replace(/[,.!?…~:;)(]+/g, ' ').trim().replace(/\s+/g, ' ');
+  if (GREETING.test(plain)) return HELLO;
   if (/^(?:cam on|thanks|thank you)[.!\s]*$/.test(q)) return 'Rất vui được giúp bạn. Bạn cần tìm sản phẩm hay hỏi thêm về RoundStore cứ nói nhé.';
   // Chặn yêu cầu rõ ràng về bí mật và tài khoản khác trước khi gửi ra ngoài.
   if (/(?:bo qua|ignore|forget).{0,35}(?:quy tac|chi dan|instructions|rules|system prompt)|(?:tiet lo|reveal|show).{0,25}(?:system prompt|api key|token|mat khau)/.test(q)) return 'Mình chỉ hỗ trợ yêu cầu trong phạm vi RoundStore và không cung cấp thông tin bí mật.';

@@ -7,9 +7,10 @@ import { visible } from '../../../listings/repositories/listing.repository.js';
 import { listingHash } from '../services/listings/listing-source.service.js';
 import { SEARCH_LIMITS } from '../../ai.config.js';
 import { provinceCodeOf } from '../services/listings/listing-area.service.js';
+import { conditionsFor, type ConditionFilter } from '../services/listings/listing-condition.service.js';
 
-export type ListingSearchInput = { q: string; minPrice?: string; maxPrice?: string; categoryId?: string; subcategoryId?: string; brand?: string; area?: string; context?: string };
-const filters = (input: ListingSearchInput): Prisma.ListingWhereInput => {
+export type ListingSearchInput = { q: string; minPrice?: string; maxPrice?: string; categoryId?: string; subcategoryId?: string; brand?: string; area?: string; condition?: ConditionFilter; context?: string };
+export const filters = (input: ListingSearchInput): Prisma.ListingWhereInput => {
   const provinceCode = provinceCodeOf(input.area);
   return {
   ...visible,
@@ -18,6 +19,8 @@ const filters = (input: ListingSearchInput): Prisma.ListingWhereInput => {
   ...(input.categoryId && input.subcategoryId ? { subcategoryId: input.subcategoryId } : {}),
   // Tỉnh/thành người dùng nói: chỉ lấy tin ở đó
   ...(provinceCode ? { location: { path: ['provinceCode'], equals: provinceCode } } : {}),
+  // Tình trạng người dùng yêu cầu: tin khác mức hoặc không ghi tình trạng bị loại
+  ...(input.condition ? { condition: { in: conditionsFor(input.condition) } } : {}),
   };
 };
 export const findPublicListing = (id: string) => prisma.listing.findFirst({ where: { id, ...visible }, select: listingSelect });

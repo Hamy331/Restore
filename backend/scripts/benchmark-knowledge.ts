@@ -52,7 +52,7 @@ if (!process.argv.includes('--live')) {
     for (const { expected, queries } of groups) {
       for (const query of queries) {
         const results = await retrieve(query, provider, AbortSignal.timeout(30000));
-        const ids = [...new Set(results.map(source => labels.get(source.id) ?? source.id))].slice(0, 3);
+        const ids = [...new Set(results.map(source => labels.get(source.documentId) ?? source.documentId))].slice(0, 3);
         if (expected) {
           labeled++;
           const rank = ids.indexOf(expected) + 1;

@@ -20,7 +20,7 @@ export function readState(input: unknown): ConversationState {
 /** Cập nhật điều kiện mua sắm. Thiếu trường thì giữ nguyên, null thì bỏ điều kiện đó. */
 export function applyExtraction(previous: ConversationState, change: Extraction): ConversationState {
   const state = structuredClone(previous);
-  if (change.intent === 'unclear' || change.intent === 'offscope') return state;
+  if (change.intent === 'greeting' || change.intent === 'unclear' || change.intent === 'offscope') return state;
   state.intent = change.intent;
   state.unclearCount = 0;
   if (change.intent !== 'shopping') { state.pending = null; return state; }
