@@ -34,6 +34,9 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   /// Người dùng đã cuộn lên xa cuối danh sách: hiện nút mũi tên xuống và
   /// không tự cuộn khi có tin mới
   bool _awayFromEnd = false;
+
+  /// Vừa gửi câu hỏi khi đang đọc ở trên: lần đổi state tới thì về cuối
+  bool _returnToEnd = false;
   late int _historyLoads;
 
   AiAssistantCubit get _cubit => context.read<AiAssistantCubit>();
@@ -42,7 +45,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   void initState() {
     super.initState();
     _historyLoads = _cubit.historyLoads;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showFirstTurn());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToEnd());
     _scroll.addListener(_updateAwayFromEnd);
   }
 
@@ -157,6 +160,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   /// Nút Gửi và phím Enter gọi hàm này. Cubit nhận câu hỏi trước khi View xóa ô nhập.
   void _send() {
     if (_input.text.trim().isEmpty || !_cubit.state.canSend) return;
+    _returnToEnd = _awayFromEnd;
     _cubit.submitted(_input.text);
     _input.clear();
   }
@@ -166,10 +170,18 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     if (away != _awayFromEnd) setState(() => _awayFromEnd = away);
   }
 
-  /// Vừa mở một cuộc chat cũ: cuộn lên đầu để đọc từ câu đầu tiên
-  void _showFirstTurn() {
+  /// Vừa mở một cuộc chat cũ: tới thẳng tin mới nhất. Danh sách chỉ ước lượng
+  /// chiều dài phần chưa hiện, nên nhảy lại tới khi chạm đúng cuối.
+  void _jumpToEnd([int attempts = 10]) {
     if (!mounted || !_scroll.hasClients) return;
-    _scroll.jumpTo(0);
+    if (_scroll.position.extentAfter > 0) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      if (attempts > 0) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _jumpToEnd(attempts - 1),
+        );
+      }
+    }
     _updateAwayFromEnd();
   }
 
@@ -183,12 +195,13 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     }
   }
 
-  /// Mỗi lần state đổi: mở chat cũ thì lên đầu, còn lại thì theo tin mới
-  /// (trừ khi người dùng đang cuộn lên đọc)
+  /// Mỗi lần state đổi: mở chat cũ hoặc vừa gửi thì tới tin mới nhất, còn lại
+  /// thì cuộn theo tin mới (trừ khi người dùng đang cuộn lên đọc)
   void _onStateChanged() {
-    if (_historyLoads != _cubit.historyLoads) {
+    if (_historyLoads != _cubit.historyLoads || _returnToEnd) {
       _historyLoads = _cubit.historyLoads;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _showFirstTurn());
+      _returnToEnd = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToEnd());
     } else if (!_awayFromEnd) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToEnd());
     }

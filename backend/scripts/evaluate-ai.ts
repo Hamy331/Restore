@@ -14,10 +14,10 @@ const intervalMs = Number(process.env.AI_EVAL_INTERVAL_MS ?? '20000');
 if (!Number.isFinite(intervalMs) || intervalMs < 0 || intervalMs > 60000) throw new Error('Invalid AI_EVAL_INTERVAL_MS');
 const generate = provider.generate.bind(provider);
 let nextRequest = 0;
-provider.generate = async (contents, declarations, signal) => {
+provider.generate = async (contents, declarations, signal, mustCallTool) => {
   if (Date.now() < nextRequest) await delay(nextRequest - Date.now(), undefined, { signal });
   nextRequest = Date.now() + intervalMs;
-  return generate(contents, declarations, signal);
+  return generate(contents, declarations, signal, mustCallTool);
 };
 type Case = { name: string; messages: string[]; tool?: string; check?: (calls: Array<{ name: string; args: any }>, text: string) => boolean };
 const cases: Case[] = [

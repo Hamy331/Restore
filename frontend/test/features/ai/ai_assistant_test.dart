@@ -15,8 +15,19 @@ class FakeAssistantRepository extends AssistantRepository {
   final calls = <List<String>>[];
   Completer<AssistantReply>? pending;
   bool fail = false;
+  bool longHistory = false;
   @override
   Future<List<AssistantTurn>> history(String id) async {
+    if (longHistory) {
+      return [
+        for (var i = 1; i <= 30; i++)
+          AssistantTurn(
+            id: 'turn-$i',
+            input: 'Câu hỏi $i',
+            reply: AssistantReply(text: 'Trả lời $i. ' * (i % 7 + 1)),
+          ),
+      ];
+    }
     return const [
       AssistantTurn(
         id: 'previous',
@@ -116,6 +127,40 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
     await tester.pumpAndSettle();
     expect(repository.calls.last.last, 'Còn máy khác không?');
+  });
+
+  testWidgets('an old chat opens at the newest message', (tester) async {
+    final repository = FakeAssistantRepository()..longHistory = true;
+    final cubit = AiAssistantCubit(repository: repository);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(value: cubit, child: const AiAssistantView()),
+      ),
+    );
+    await cubit.openConversation('old');
+    await tester.pumpAndSettle();
+    ScrollPosition position() => tester
+        .widgetList<ListView>(find.byType(ListView))
+        .firstWhere((list) => list.scrollDirection == Axis.vertical)
+        .controller!
+        .position;
+    expect(position().extentAfter, 0);
+    expect(find.text('Câu hỏi 30').hitTestable(), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
+
+    // Đang đọc ở trên mà gửi câu mới thì về cuối để thấy câu vừa gửi
+    position().jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.text('Câu hỏi 1').hitTestable(), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Câu mới nhất');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('Câu mới nhất').hitTestable(), findsOneWidget);
+    expect(position().extentAfter, 0);
   });
 
   test('suggestions are optional in old API replies', () {

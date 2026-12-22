@@ -4,7 +4,7 @@ import type { AiProvider, Content, Declaration, Part } from '../../shared/ai.typ
 import { redact, redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction } from '../../shared/ai-guard.js';
 import { CLARIFY, SCOPE, inputReply, requiredTools } from './chat-intent.js';
-import { guardedAnswer, readRedirect, type Evidence } from './reply-guard.js';
+import { NO_EVIDENCE, guardedAnswer, missingEvidence, readRedirect, type Evidence } from './reply-guard.js';
 import { validateTool } from './chat-tools.js';
 import { foundListingCount, foundListingsReply, isProviderRateLimit } from './rate-limit-fallback.js';
 
@@ -24,12 +24,12 @@ export async function runConversation(input: ConversationInput): Promise<Convers
   const permitted = required.flatMap(name => name === 'listings' ? ['search_listings', 'listing_details'] : [name]);
   const tools = declarations.filter(tool => !permitted.length || permitted.includes(tool.name));
   try {
-    let callCount = 0;
+    let callCount = 0, mustCallTool = false, askedAgain = false;
     for (let round = 0; round < 4; round++) {
       signal.throwIfAborted();
       emit?.({ type: 'status', stage: 'thinking' });
       // 2. Gemini nhận chat-system.md, lịch sử, lượt hiện tại và danh sách công cụ.
-      const answer = await provider.generate([...history, ...turn], tools, signal);
+      const answer = await provider.generate([...history, ...turn], tools, signal, mustCallTool);
       if (JSON.stringify(answer).length > 32_000) throw new AppError(503, 'AI_OUTPUT_LIMIT', 'Câu trả lời AI vượt giới hạn.');
       turn.push(answer);
       // 3. Nếu Gemini từ chối hoặc cần hỏi lại, dừng trước khi chạy bất kỳ hàm nào đi kèm.
@@ -44,7 +44,13 @@ export async function runConversation(input: ConversationInput): Promise<Convers
       const calls = answer.parts.flatMap(part => part.functionCall ? [part.functionCall] : []);
       if (!calls.length) {
         if (!text || text.length > 8000) throw new AppError(503, 'AI_NO_ANSWER', 'AI chưa tạo được câu trả lời đầy đủ.');
-        const checked = await guardedAnswer(provider, message, required, text, evidence, signal);
+        // Hỏi lại câu cũ thì Gemini hay chép dữ liệu trong lịch sử mà không tra. Yêu cầu tra lại đúng một lần.
+        if (!askedAgain && !evidence.length && missingEvidence(required, evidence)) {
+          askedAgain = mustCallTool = true;
+          turn.pop();
+          continue;
+        }
+        const checked = ownAccount(await guardedAnswer(provider, message, required, text, evidence, signal), evidence);
         // Chỉ lưu câu đã kiểm tra vào lịch sử.
         turn[turn.length - 1] = { role: 'model', parts: [{ text: checked }] };
         return { text: checked, contents: redactValue(turn) };
@@ -52,6 +58,7 @@ export async function runConversation(input: ConversationInput): Promise<Convers
       // 5. Khi Gemini yêu cầu gọi hàm, backend chạy rồi gửi kết quả vào vòng sau.
       callCount += calls.length;
       if (callCount > 6 || round === 3) throw new AppError(503, 'AI_TOOL_LIMIT', 'Yêu cầu cần quá nhiều thao tác. Bạn thử chia nhỏ câu hỏi nhé.');
+      mustCallTool = false;
       const parts = await runTools(calls, { declarations: tools, execute, signal, emit, evidence });
       turn.push({ role: 'user', parts });
     }
@@ -63,6 +70,13 @@ export async function runConversation(input: ConversationInput): Promise<Convers
     const text = foundListingsReply(count);
     return { text, contents: redactValue([turn[0], { role: 'model' as const, parts: [{ text }] }]) };
   }
+}
+
+/** Hạn mức và thống kê luôn là của người đang hỏi. Nói rõ điều đó, phòng khi câu hỏi nhắc tới người khác. */
+function ownAccount(text: string, evidence: Evidence[]): string {
+  const personal = evidence.some(e => e.tool === 'my_quota' || e.tool === 'my_seller_insights');
+  if (!personal || text === NO_EVIDENCE || /tài khoản của bạn/i.test(text.split('\n')[0])) return text;
+  return `Theo tài khoản của bạn:\n${text}`;
 }
 
 type ConversationResult = { text: string; contents: Content[]; redirect?: 'offscope' | 'unclear' };

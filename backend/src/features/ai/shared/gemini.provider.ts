@@ -87,12 +87,13 @@ export class GeminiProvider implements AiProvider {
     }
   }
 
-  async generate(contents: Content[], declarations: Declaration[], signal: AbortSignal): Promise<Content> {
+  async generate(contents: Content[], declarations: Declaration[], signal: AbortSignal, mustCallTool = false): Promise<Content> {
     // chat-system.md hướng dẫn Gemini trả lời và chọn công cụ trong danh sách bên dưới.
     const system = prompt('chat-system');
     const body = {
       systemInstruction: { parts: [{ text: system.text }] }, contents: contents.map(content => content.role === 'model' ? content : redactValue(content)),
       tools: [{ functionDeclarations: declarations }],
+      ...(mustCallTool ? { toolConfig: { functionCallingConfig: { mode: 'ANY' } } } : {}),
       generationConfig: { maxOutputTokens: 4096, temperature: 0.2 },
     };
     const data = generated.safeParse(await this.request(this.model, 'generateContent', body, signal));

@@ -39,7 +39,7 @@ test('function response preserves call id and signed model content, then answers
     execute: async () => ({ drafts: 2 }),
     signal: signal(),
   });
-  assert.equal(result.text, 'Bạn còn 2 bản nháp.');
+  assert.equal(result.text, 'Theo tài khoản của bạn:\nBạn còn 2 bản nháp.');
 });
 
 test('context retains complete tool exchanges for follow-up and drops whole oldest turns at budget', () => {

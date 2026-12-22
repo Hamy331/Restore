@@ -11,7 +11,8 @@ export interface AiProvider {
   extractNeeds?(input: unknown, signal: AbortSignal): Promise<unknown>;
   /** true: đúng cả câu. false: không dùng được. Mảng số: thứ tự (từ 1) các dòng có chữ không khớp dữ liệu. */
   verifyGrounding?(input: { question: string; answer: string; evidence: unknown }, signal: AbortSignal): Promise<boolean | number[]>;
-  generate(contents: Content[], declarations: Declaration[], signal: AbortSignal): Promise<Content>;
+  /** mustCallTool: bắt buộc gọi công cụ, không được trả lời bằng chữ ở lần này. */
+  generate(contents: Content[], declarations: Declaration[], signal: AbortSignal, mustCallTool?: boolean): Promise<Content>;
   embed(text: string, signal: AbortSignal): Promise<number[]>;
   embeddingModel: string;
 }
