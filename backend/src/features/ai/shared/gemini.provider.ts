@@ -148,20 +148,23 @@ export class GeminiProvider implements AiProvider {
     catch { return null; }
   }
 
-  async verifyGrounding(input: { question: string; answer: string; evidence: unknown }, signal: AbortSignal): Promise<boolean> {
+  async verifyGrounding(input: { question: string; answer: string; evidence: unknown }, signal: AbortSignal): Promise<boolean | number[]> {
     // chat-verify.md yêu cầu đối chiếu câu trả lời với dữ liệu mà công cụ đã trả về.
     const verify = prompt('chat-verify');
+    const lines = input.answer.split('\n').filter(line => line.trim()).map((text, index) => ({ line: index + 1, text }));
     const data = generated.safeParse(await this.request(this.model, 'generateContent', {
       systemInstruction: { parts: [{ text: verify.text }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify(redactValue(input)) }] }],
+      contents: [{ role: 'user', parts: [{ text: JSON.stringify(redactValue({ ...input, answer: lines })) }] }],
       generationConfig: { temperature: 0, maxOutputTokens: 128, responseMimeType: 'application/json' },
     }, signal));
     const candidate = data.success ? data.data.candidates?.[0] : undefined;
     if (candidate?.finishReason !== 'STOP' || candidate.content?.parts.some(p => p.functionCall)) return false;
     try {
       const text = candidate.content?.parts.filter(p => !p.thought).map(p => p.text ?? '').join('') ?? '';
-      const result = z.object({ supported: z.boolean() }).strict().safeParse(JSON.parse(text));
-      return result.success && result.data.supported;
+      const result = z.object({ supported: z.boolean(), unsupportedLines: z.array(z.number().int().min(1).max(lines.length)).optional() }).strict().safeParse(JSON.parse(text));
+      if (!result.success) return false;
+      const wrong = result.data.unsupportedLines ?? [];
+      return wrong.length ? wrong : result.data.supported;
     } catch { return false; }
   }
 }
