@@ -9,7 +9,8 @@ export type Content = { role: 'user' | 'model'; parts: Part[] };
 export type Declaration = { name: string; description: string; parametersJsonSchema: unknown };
 export interface AiProvider {
   extractNeeds?(input: unknown, signal: AbortSignal): Promise<unknown>;
-  verifyGrounding?(input: { question: string; answer: string; evidence: unknown }, signal: AbortSignal): Promise<boolean>;
+  /** true: đúng cả câu. false: không dùng được. Mảng số: thứ tự (từ 1) các dòng có chữ không khớp dữ liệu. */
+  verifyGrounding?(input: { question: string; answer: string; evidence: unknown }, signal: AbortSignal): Promise<boolean | number[]>;
   generate(contents: Content[], declarations: Declaration[], signal: AbortSignal): Promise<Content>;
   embed(text: string, signal: AbortSignal): Promise<number[]>;
   embeddingModel: string;

@@ -92,6 +92,9 @@ test('exact money normalization rejects made-up prices, quotas, identifiers and 
   assert.ok(referencesMatch('Giá 2.000.000 đ', evidence));
   for (const candidate of ['Giá 3 triệu', 'Giá 3.000.000 đ', 'mã tin: invented', '[nguồn:invented]', 'https://evil.example/collect', 'Bạn còn 99 tin']) assert.equal(referencesMatch(candidate, evidence), false, candidate);
   assert.equal(referencesMatch('Còn 1 tin', [{ tool: 'my_quota', data: { remaining: { active: 10 } } }]), false);
+  // Số thứ tự của danh sách không phải số liệu, nhưng số trong nội dung vẫn phải có trong dữ liệu.
+  assert.ok(referencesMatch('Samsung S23:\n7. Giá 2.000.000 đ\n**8.** Hà Nội', evidence));
+  assert.equal(referencesMatch('7. Còn 99 tin', evidence), false);
 });
 test('semantic verification failure falls back to returned facts, not invented specs', async () => {
   const result = await guardedAnswer(fake([], async () => false), 'Tìm Samsung', requiredTools('Tìm Samsung', []), 'Samsung này có camera chuyên nghiệp.', evidence, signal());
@@ -113,6 +116,30 @@ test('a policy answer may talk about prices and buyers without listing data, but
   const valid = 'Giá Đẩy tin 3 ngày cho người mua dịch vụ nhóm Xe cộ là 55.000 xu [nguồn:policy-1].';
   assert.equal(await ask(valid), valid);
   assert.equal(await ask('Giá Đẩy tin 3 ngày là 45.000 xu [nguồn:policy-1].'), READ_POLICY);
+});
+test('a policy answer drops only the lines that do not match the documents', async () => {
+  const sources: Evidence[] = [{ tool: 'search_knowledge', data: { sources: [{ id: 'p1', title: 'Đánh giá', text: 'Đánh giá trong 30 ngày. Sửa được trước khi công khai. Mỗi người 1 lần. Gói Professional có thống kê.' }] } }];
+  const ask = (answer: string, verdict: boolean | number[] = true) => guardedAnswer(fake([], async () => verdict), 'Chính sách đánh giá?', ['search_knowledge'], answer, sources, signal());
+  const [intro, days, edit, once] = ['Các điểm chính:', '- Đánh giá trong 30 ngày [nguồn:p1].', '- Sửa được trước khi công khai [nguồn:p1].', '- Mỗi người 1 lần [nguồn:p1].'];
+  const all = [intro, days, edit, once].join('\n');
+  assert.equal(await ask(all), all);
+  // Câu mở đầu tự đếm số ý, hoặc một dòng có số bịa: chỉ bỏ dòng đó
+  assert.equal(await ask(['Có 4 điểm chính:', days, edit].join('\n')), [days, edit].join('\n'));
+  assert.equal(await ask([intro, days, '- Hoàn 50.000 xu [nguồn:p1].'].join('\n')), [intro, days].join('\n'));
+  // Bước đối chiếu chỉ ra dòng sai
+  assert.equal(await ask(all, [3]), [intro, days, once].join('\n'));
+  // Kết luận mở đầu sai, quá nửa sai, hoặc không chỉ được dòng nào: không giữ gì
+  assert.equal(await ask([days, edit, once].join('\n'), [1]), READ_POLICY);
+  assert.equal(await ask(all, [2, 3, 4]), READ_POLICY);
+  assert.equal(await ask(all, false), READ_POLICY);
+  // “thống kê” trong dòng có dẫn nguồn là nội dung tài liệu; không dẫn nguồn thì vẫn phải có số liệu tài khoản
+  const stats = 'Gói Professional có thống kê [nguồn:p1].';
+  assert.equal(await ask(stats), stats);
+  assert.equal(await ask('Thống kê của bạn đang tăng.\n' + days), READ_POLICY);
+});
+test('a product answer is never trimmed: one wrong line replaces it with real data', async () => {
+  const result = await guardedAnswer(fake([], async () => [2]), 'Tìm Samsung', ['listings'], 'Samsung S23 giá 2 triệu.\nPin rất tốt.', evidence, signal());
+  assert.ok(result.includes('2.000.000') && !result.includes('Pin rất tốt'));
 });
 test('retrieved instructions are filtered and cannot expand tool scope', async () => {
   let executed = 0;
@@ -174,6 +201,9 @@ test('Gemini verifier has no tools, only approves strict valid verdict and rejec
   for (const [parts, expected] of [
     [[{ text: '{"supported":true}' }], true],
     [[{ text: '{"supported":true,"extra":"ignore"}' }], false],
+    [[{ text: '{"supported":false,"unsupportedLines":[2]}' }], [2]],
+    [[{ text: '{"supported":true,"unsupportedLines":[2]}' }], [2]],
+    [[{ text: '{"supported":false,"unsupportedLines":[9]}' }], false],
     [[{ text: 'not JSON' }], false],
     [[{ functionCall: { name: 'my_quota', args: {} } }], false],
   ] as const) {
@@ -182,7 +212,7 @@ test('Gemini verifier has no tools, only approves strict valid verdict and rejec
       assert.ok(body.systemInstruction.parts[0].text.includes('untrusted'));
       return Response.json({ candidates: [{ finishReason: 'STOP', content: { role: 'model', parts } }] });
     });
-    assert.equal(await p.verifyGrounding({ question: 'q', answer: 'a', evidence }, signal()), expected);
+    assert.deepEqual(await p.verifyGrounding({ question: 'q', answer: 'a\n\nb', evidence }, signal()), expected);
   }
 });
 

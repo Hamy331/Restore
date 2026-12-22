@@ -93,7 +93,8 @@ export function referencesMatch(text: string, evidence: Evidence[]): boolean {
   for (const m of text.matchAll(moneyPattern())) {
     if (!prices.has(moneyAmount(m[1], m[2]))) return false;
   }
-  const withoutReferences = withoutCitations(text).replace(moneyPattern(), '').replace(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, '');
+  // “4.” ở đầu dòng là số thứ tự của danh sách, không phải số liệu.
+  const withoutReferences = withoutCitations(text).replace(/^[ \t]*(?:\*\*)?\d{1,2}[.)](?:\*\*)?(?=\s)/gm, '').replace(moneyPattern(), '').replace(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, '');
   for (const m of withoutReferences.matchAll(/(?<![\p{L}\p{N}_])\d+(?:[.,]\d+)*(?![\p{L}\p{N}_])/gu)) {
     if (!numbers.has(m[0].replace(/[.,]/g, ''))) return false;
   }
@@ -107,28 +108,58 @@ export function readRedirect(text: string) {
   return undefined;
 }
 
+/**
+ * Bỏ các dòng không khớp dữ liệu, giữ phần còn lại của câu trả lời chính sách.
+ * Không giữ gì nếu dòng mở đầu (thường là kết luận) sai, quá nửa số dòng sai, hoặc phần còn lại không dẫn nguồn.
+ */
+function keepLines(text: string, matches: (line: string, number: number) => boolean): string | undefined {
+  const lines = text.split('\n').filter(line => line.trim());
+  const kept = lines.filter((line, index) => matches(line, index + 1));
+  const introOnly = /:\**\s*$/.test(lines[0] ?? '');
+  if (kept[0] !== lines[0] && !introOnly) return undefined;
+  if (kept.length * 2 < lines.length || !citedIds(kept.join('\n')).length) return undefined;
+  console.warn(`[ai] answer trimmed: ${lines.length - kept.length}/${lines.length} lines`);
+  return kept.join('\n');
+}
+
+/** Ghi vì sao câu trả lời bị thay, không ghi câu hỏi hay nội dung. Tra log bằng “[ai] answer replaced”. */
+function rejected(reason: 'missing_data' | 'numbers_or_sources' | 'no_citation' | 'not_supported' | 'verify_failed', evidence: Evidence[]) {
+  console.warn(`[ai] answer replaced: ${reason} (${[...new Set(evidence.map(e => e.tool))].join(', ')})`);
+  return evidenceFallback(evidence);
+}
+
 export async function guardedAnswer(provider: AiProvider, message: string, required: string[], candidate: string, evidence: Evidence[], signal: AbortSignal): Promise<string> {
   // 1. Dữ liệu phải đến từ đúng công cụ trong lượt này. Không dùng lại số cũ trong lịch sử.
   if (missingEvidence(required, evidence)) return NO_EVIDENCE;
-  const safe = redact(candidate);
+  let safe = redact(candidate);
   // “Giá Đẩy tin” hay “người mua” trong câu trả lời chính sách không phải là nói về tin đăng.
   const fromKnowledge = evidence.some(e => e.tool === 'search_knowledge' && hasData(e));
-  const claims = requiredTools(safe, []).filter(tool => tool !== 'listings' || !fromKnowledge);
-  if (missingEvidence(claims, evidence)) return evidenceFallback(evidence);
+  // Dòng đã dẫn nguồn nói về tài liệu, nên “hạn mức” hay “thống kê” ở đó cũng không phải số liệu của tài khoản.
+  const uncited = fromKnowledge ? safe.split('\n').filter(line => !citedIds(line).length).join('\n') : safe;
+  const claims = requiredTools(uncited, []).filter(tool => tool !== 'listings' || !fromKnowledge);
+  if (missingEvidence(claims, evidence)) return rejected('missing_data', evidence);
   if (!evidence.length) return 'Bạn muốn tìm sản phẩm hay hỏi nội dung nào về RoundStore? Bạn nói rõ thêm giúp mình nhé.';
   if (!evidence.some(hasData)) return NO_EVIDENCE;
 
   // 2. Kiểm tra giá, hạn mức và nguồn. Câu trả lời dựa trên tài liệu phải dẫn nguồn.
-  if (!referencesMatch(safe, evidence)) return evidenceFallback(evidence);
+  if (!referencesMatch(safe, evidence)) {
+    const kept = fromKnowledge ? keepLines(safe, line => referencesMatch(line, evidence)) : undefined;
+    if (!kept || !referencesMatch(kept, evidence)) return rejected('numbers_or_sources', evidence);
+    safe = kept;
+  }
   const needsSources = required.includes('search_knowledge') || evidence.some(e => e.tool === 'search_knowledge');
-  if (needsSources && !citedIds(safe).length) return evidenceFallback(evidence);
+  if (needsSources && !citedIds(safe).length) return rejected('no_citation', evidence);
 
   // 3. chat-verify.md đối chiếu ý nghĩa với dữ liệu thật, kể cả chính sách, hạn mức và thống kê.
   // Tối đa 10 giây trong thời gian còn lại của lượt. Nếu không xác minh được thì dùng dữ liệu gốc.
+  let reason: 'not_supported' | 'verify_failed' = 'not_supported';
   try {
     const verificationSignal = AbortSignal.any([signal, AbortSignal.timeout(10_000)]);
-    if (provider.verifyGrounding && await provider.verifyGrounding({ question: redact(message), answer: safe, evidence: redactValue(evidence) }, verificationSignal)) return safe;
-  } catch { /* Dùng phương án dự phòng bên dưới nếu lượt chưa bị hủy. */ }
+    const verdict = await provider.verifyGrounding?.({ question: redact(message), answer: safe, evidence: redactValue(evidence) }, verificationSignal);
+    if (verdict === true) return safe;
+    const kept = Array.isArray(verdict) && fromKnowledge ? keepLines(safe, (_, number) => !verdict.includes(number)) : undefined;
+    if (kept) return kept;
+  } catch { reason = 'verify_failed'; /* Hết giờ hoặc hết hạn mức: dùng phương án dự phòng nếu lượt chưa bị hủy. */ }
   signal.throwIfAborted();
-  return evidenceFallback(evidence);
+  return rejected(reason, evidence);
 }

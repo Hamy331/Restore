@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restore/l10n/app_localizations.dart';
@@ -73,6 +74,50 @@ void main() {
       expect(repository.calls, isEmpty);
     },
   );
+  testWidgets('Enter sends the question and keeps the input focused', (
+    tester,
+  ) async {
+    final repository = FakeAssistantRepository();
+    final cubit = AiAssistantCubit(repository: repository);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider.value(value: cubit, child: const AiAssistantView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final input = tester.widget<TextField>(find.byType(TextField));
+
+    // Shift + Enter để xuống dòng, không gửi
+    await tester.enterText(find.byType(TextField), 'Tìm iPhone');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(repository.calls, isEmpty);
+
+    repository.pending = Completer<AssistantReply>();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(repository.calls.single.last, 'Tìm iPhone');
+    expect(input.controller!.text, isEmpty);
+    expect(input.focusNode!.hasFocus, isTrue);
+
+    // Đang chờ trả lời: gõ tiếp được, Enter chưa gửi và không mất chữ
+    await tester.enterText(find.byType(TextField), 'Còn máy khác không?');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(repository.calls, hasLength(1));
+    expect(input.controller!.text, 'Còn máy khác không?');
+
+    repository.pending!.complete(const AssistantReply(text: 'Có 1 tin'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.pumpAndSettle();
+    expect(repository.calls.last.last, 'Còn máy khác không?');
+  });
+
   test('suggestions are optional in old API replies', () {
     expect(
       AssistantReply.fromJson({
