@@ -9,7 +9,6 @@ import 'package:restore/core/constants/app_icons.dart';
 import 'package:restore/core/constants/app_images.dart' show AppImages;
 import 'package:restore/core/theme/app_header_palette.dart';
 import 'package:restore/l10n/app_localizations.dart';
-import 'package:restore/features/policies/views/legal_view.dart';
 import 'package:restore/features/policies/views/policies_view.dart';
 
 /// Chân trang web desktop: nền trắng trải hết màn hình, nội dung 1200px
@@ -152,7 +151,15 @@ class DesktopFooter extends StatelessWidget {
                       ),
                     ]),
                     column(l.footerPolicies, [
-                      link(l.accPolicies, path: PoliciesView.path),
+                      link(l.footerAllPolicies, path: PoliciesView.path),
+                      link(
+                        l.footerProhibited,
+                        path: PoliciesView.sectionPath('prohibited'),
+                      ),
+                      link(
+                        l.footerPricing,
+                        path: PoliciesView.sectionPath('services'),
+                      ),
                       link(
                         l.footerOfferRules,
                         path: PoliciesView.sectionPath('offers'),
@@ -210,11 +217,11 @@ class DesktopFooter extends StatelessWidget {
                             for (final (label, path) in [
                               (
                                 l.legalTermsTitle,
-                                LegalView.location(LegalDocumentId.terms),
+                                PoliciesView.sectionPath('terms'),
                               ),
                               (
                                 l.legalPrivacyTitle,
-                                LegalView.location(LegalDocumentId.privacy),
+                                PoliciesView.sectionPath('privacy'),
                               ),
                               (l.accPolicies, PoliciesView.path),
                             ]) ...[

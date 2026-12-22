@@ -19,7 +19,6 @@ import 'package:restore/features/account/views/my_reviews/my_reviews_view.dart';
 import 'package:restore/features/account/views/public_profile/public_profile_entry.dart';
 import 'package:restore/features/account/views/reviews/seller_reviews_view.dart';
 import 'package:restore/features/account/views/account/account_view.dart';
-import 'package:restore/features/policies/views/legal_view.dart';
 import 'package:restore/features/policies/views/policies_view.dart';
 import 'package:restore/features/account/bloc/user_profile/user_profile_cubit.dart';
 import 'package:restore/features/account/views/change_password/change_password_view.dart';
@@ -356,22 +355,25 @@ GoRouter createAppRouter(
                   ),
                 ),
         ),
-        // Chi tiết sản phẩm; extra là ListingModel của thẻ vừa bấm (tuỳ chọn)
-        // Chính sách RoundStore; ?section=<id> cuộn tới mục (VD reviews)
+        // Chính sách RoundStore; ?section=<id> mở chủ đề tương ứng.
         GoRoute(
           path: PoliciesView.path,
           parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, state) =>
-              PoliciesView(section: state.uri.queryParameters['section']),
+          builder: (_, state) => PoliciesView(
+            section: state.uri.queryParameters['section'],
+            at: state.uri.queryParameters['at'],
+            quotes: switch (state.extra) {
+              final List<Object?> quotes => quotes.cast<String>(),
+              _ => const [],
+            },
+          ),
         ),
-        // Điều khoản người dùng / Chính sách dữ liệu cá nhân; ?doc=terms|privacy
+        // Link cũ của trang Điều khoản (?doc=terms|privacy), nay là hai bài
+        // trong Chính sách
         GoRoute(
-          path: LegalView.path,
-          parentNavigatorKey: _frameNavigatorKey,
-          builder: (_, state) => LegalView(
-            document: LegalDocumentId.fromSlug(
-              state.uri.queryParameters['doc'],
-            ),
+          path: '/legal',
+          redirect: (_, state) => PoliciesView.sectionPath(
+            state.uri.queryParameters['doc'] == 'privacy' ? 'privacy' : 'terms',
           ),
         ),
         // Trung tâm trợ giúp và hội thoại một yêu cầu (link của SUPPORT_REPLIED)

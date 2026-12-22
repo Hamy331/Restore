@@ -20,6 +20,7 @@ import 'package:restore/features/notifications/widgets/notifications_dropdown_pa
 import 'package:restore/shared/widgets/app_count_badge.dart';
 import 'package:restore/features/auth/widgets/login_dialog.dart';
 import 'package:restore/features/listings/models/create_listing_step.dart';
+import 'package:restore/features/policies/views/policies_view.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_cubit.dart';
 import 'package:restore/features/location/bloc/user_area/user_area_state.dart';
 import 'package:restore/shared/widgets/filter/area_filter_panel.dart';
@@ -358,6 +359,8 @@ class _DesktopHeaderState extends State<DesktopHeader> {
     final l10n = AppLocalizations.of(context)!;
     final l = AppLocalizations.of(context)!;
     final user = context.watchUser();
+    // Trang Chính sách có ô tìm riêng, không để hai ô tìm kiếm
+    final showSearch = widget.location != PoliciesView.path;
     NotificationBadgeCubit? notifications;
     try {
       notifications = context.read<NotificationBadgeCubit>();
@@ -369,8 +372,13 @@ class _DesktopHeaderState extends State<DesktopHeader> {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Hàng 1: logo, lối tắt, tài khoản, các nút icon, Đăng tin
-        ColoredBox(
-          color: AppColors.surface,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: showSearch
+                ? null
+                : const Border(bottom: BorderSide(color: AppColors.border)),
+          ),
           child: _centered(
             height: 60,
             child: Row(
@@ -477,85 +485,86 @@ class _DesktopHeaderState extends State<DesktopHeader> {
           ),
         ),
         // Hàng 2: ô tìm kiếm rộng, ô khu vực, nút Tìm; kẻ mảnh ngăn với nội dung
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
-          child: _centered(
-            height: 60,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: AppListingSearchBar.height,
-                    decoration: const ShapeDecoration(
-                      color: AppListingSearchBar.fillColor,
-                      shape: StadiumBorder(),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OverlayPortal(
-                            controller: _suggestions,
-                            overlayChildBuilder: _suggestionPanel,
-                            child: CompositedTransformTarget(
-                              link: _suggestLink,
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  _boxWidth = constraints.maxWidth;
-                                  return TapRegion(
-                                    groupId: _tapGroup,
-                                    child: _SearchBox(
-                                      controller: _query,
-                                      focusNode: _searchFocus,
+        if (showSearch)
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(bottom: BorderSide(color: AppColors.border)),
+            ),
+            child: _centered(
+              height: 60,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: AppListingSearchBar.height,
+                      decoration: const ShapeDecoration(
+                        color: AppListingSearchBar.fillColor,
+                        shape: StadiumBorder(),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OverlayPortal(
+                              controller: _suggestions,
+                              overlayChildBuilder: _suggestionPanel,
+                              child: CompositedTransformTarget(
+                                link: _suggestLink,
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    _boxWidth = constraints.maxWidth;
+                                    return TapRegion(
                                       groupId: _tapGroup,
-                                      onChanged: (text) {
-                                        _cubit.queryChanged(text);
-                                        _suggestions.show();
-                                      },
-                                      onSearch: _search,
-                                      onEscape: _closeSuggestions,
-                                    ),
-                                  );
-                                },
+                                      child: _SearchBox(
+                                        controller: _query,
+                                        focusNode: _searchFocus,
+                                        groupId: _tapGroup,
+                                        onChanged: (text) {
+                                          _cubit.queryChanged(text);
+                                          _suggestions.show();
+                                        },
+                                        onSearch: _search,
+                                        onEscape: _closeSuggestions,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const VerticalDivider(
-                          width: 1,
-                          indent: 10,
-                          endIndent: 10,
-                          color: AppColors.border,
-                        ),
-                        _AreaField(onPickArea: _pickArea),
-                      ],
+                          const VerticalDivider(
+                            width: 1,
+                            indent: 10,
+                            endIndent: 10,
+                            color: AppColors.border,
+                          ),
+                          _AreaField(onPickArea: _pickArea),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                FilledButton(
-                  onPressed: _search,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.actionPrimary,
-                    foregroundColor: AppColors.onAction,
-                    minimumSize: const Size(96, 44),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                  const SizedBox(width: 10),
+                  FilledButton(
+                    onPressed: _search,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.actionPrimary,
+                      foregroundColor: AppColors.onAction,
+                      minimumSize: const Size(96, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    child: Text(l.headerSearch),
                   ),
-                  child: Text(l.headerSearch),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

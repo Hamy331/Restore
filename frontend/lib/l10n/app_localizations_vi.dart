@@ -700,9 +700,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiRelatedListings => 'Cùng loại, bạn có thể tham khảo';
 
   @override
-  String aiSourceLabel(String title) {
-    return 'Nguồn: $title';
+  String get aiSourcesPolicies => 'Theo chính sách RoundStore';
+
+  @override
+  String get aiSourcesDocuments => 'Theo tài liệu RoundStore';
+
+  @override
+  String aiSourceSection(String title) {
+    return 'Mục “$title”';
   }
+
+  @override
+  String aiSourceOpen(int number) {
+    return 'Xem nguồn $number';
+  }
+
+  @override
+  String get aiSourceReadPolicy => 'Đọc toàn bộ chính sách';
 
   @override
   String get aiStartOver => 'Bắt đầu lại';
@@ -5558,14 +5572,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get policiesSubtitle =>
-      'Quy định trả giá, đánh giá và mua bán an toàn trên RoundStore.';
+      'Quy định khi mua, bán và dùng dịch vụ trên RoundStore.';
 
   @override
-  String get policiesEffective => 'Hiệu lực từ';
+  String policiesEffective(String date) {
+    return 'Hiệu lực từ $date';
+  }
 
   @override
-  String get policiesHelpPrompt =>
-      'Còn thắc mắc hoặc muốn khiếu nại một quyết định kiểm duyệt?';
+  String policiesRevised(String date) {
+    return 'Cập nhật ngày $date';
+  }
+
+  @override
+  String get policiesSearchHint => 'Tìm chính sách, ví dụ: hàng cấm';
+
+  @override
+  String get policiesNoMatch =>
+      'Chưa có chính sách nào khớp. Thử từ ngắn hơn, ví dụ “trả giá” hoặc “xu”.';
+
+  @override
+  String get policiesFaqTitle => 'Câu hỏi hay gặp';
+
+  @override
+  String policiesRead(String title) {
+    return 'Đọc “$title”';
+  }
+
+  @override
+  String get policiesOnThisPage => 'Trong bài này';
+
+  @override
+  String get policiesRelated => 'Chính sách liên quan';
+
+  @override
+  String get policiesHelpTitle => 'Chưa rõ hoặc muốn khiếu nại?';
+
+  @override
+  String get policiesHelpBody => 'Đội hỗ trợ sẽ trả lời yêu cầu của bạn.';
+
+  @override
+  String get footerAllPolicies => 'Tất cả chính sách';
+
+  @override
+  String get footerProhibited => 'Hàng không được bán';
+
+  @override
+  String get footerPricing => 'Bảng giá và hoàn xu';
 
   @override
   String get commonHelpCentre => 'Trung tâm trợ giúp';
@@ -6049,22 +6102,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get legalTitle => 'Điều khoản và dữ liệu';
-
-  @override
-  String get legalTermsTitle => 'Điều khoản người dùng';
+  String get legalTermsTitle => 'Điều khoản sử dụng';
 
   @override
   String get legalPrivacyTitle => 'Chính sách dữ liệu cá nhân';
-
-  @override
-  String get legalTermsTab => 'Điều khoản';
-
-  @override
-  String get legalPrivacyTab => 'Dữ liệu cá nhân';
-
-  @override
-  String get legalOnThisPage => 'TRONG TRANG NÀY';
 
   @override
   String get legalDataRequest => 'Gửi yêu cầu về dữ liệu';
