@@ -172,6 +172,19 @@ void main() {
     },
   );
 
+  testWidgets('listing policy says what a listing needs', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(1200, 3000),
+      location: '/policies?section=listings',
+    );
+    expect(find.text('Cần có gì để gửi tin duyệt'), findsWidgets);
+    for (final text in ['đã được xác minh', 'Ít nhất 1 ảnh', 'địa chỉ']) {
+      expect(find.textContaining(text), findsWidgets, reason: text);
+    }
+    expect(find.textContaining('Mô tả không bắt buộc'), findsOneWidget);
+  });
+
   testWidgets('desktop article scrolls as one page and jumps to a section', (
     tester,
   ) async {
