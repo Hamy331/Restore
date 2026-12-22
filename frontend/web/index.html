@@ -122,6 +122,15 @@
       <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
       <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
   </picture>
+  <script>
+    // Flutter Web xử lý Ctrl + lăn chuột như cử chỉ thu phóng và chặn zoom của trình duyệt.
+    // Chặn sự kiện trước khi đến Flutter, giữ hành vi mặc định và để cuộn thường đi qua.
+    document.addEventListener('wheel', (event) => {
+      if (event.ctrlKey && event.composedPath().some(node => node.localName === 'flutter-view')) {
+        event.stopPropagation();
+      }
+    }, { capture: true, passive: true });
+  </script>
   <script src="flutter_bootstrap.js" async=""></script>
 
 
