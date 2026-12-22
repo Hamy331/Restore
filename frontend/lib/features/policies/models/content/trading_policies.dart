@@ -15,6 +15,7 @@ const listingsPolicy = Policy(
   group: PolicyGroup.trading,
   icon: AppIcons.listings,
   title: _T('Đăng bán và quản lý tin', 'Listing and managing items'),
+  revisedDate: _T('23/12/2026', '23 Dec 2026'),
   summary: _T(
     'Điều kiện đăng, duyệt tin, lượt đăng và thời gian hiển thị.',
     'Listing rules, review, posting quota and display time.',
@@ -65,10 +66,10 @@ const listingsPolicy = Policy(
           ),
         ),
         (
-          _T('Quản trị viên duyệt', 'Moderator review'),
+          _T('Duyệt tin', 'Approval'),
           _T(
-            'Các tin còn lại do quản trị viên quyết định. Bạn nhận thông báo kèm lý do nếu tin bị từ chối hoặc cần sửa.',
-            'Moderators decide on the rest. You are told why if a listing is rejected or needs changes.',
+            'Tin không có dấu hiệu bất thường được hệ thống tự duyệt. Tin có nội dung cần xem kỹ, giá thấp bất thường, ảnh không khớp, hoặc của tài khoản vừa bị từ chối hay gỡ tin trong 30 ngày qua thì do quản trị viên quyết định. Bạn nhận thông báo kèm lý do nếu tin bị từ chối hoặc cần sửa.',
+            'Listings with nothing unusual are approved automatically. A moderator decides when the content needs a closer look, the price is unusually low, the photos do not match, or the account had a listing rejected or removed in the last 30 days. You are told why if a listing is rejected or needs changes.',
           ),
         ),
       ]),
@@ -228,6 +229,7 @@ const prohibitedPolicy = Policy(
   group: PolicyGroup.trading,
   icon: AppIcons.block,
   title: _T('Hàng không được bán', 'Prohibited items'),
+  revisedDate: _T('23/12/2026', '23 Dec 2026'),
   summary: _T(
     'Danh mục hàng cấm và cách xử lý tin vi phạm.',
     'What cannot be sold and how such listings are handled.',
@@ -337,10 +339,10 @@ const prohibitedPolicy = Policy(
           ),
         ),
         (
-          _T('Quản trị viên quyết định', 'Moderators decide'),
+          _T('Duyệt tin', 'Approval'),
           _T(
-            'Các trường hợp còn lại do quản trị viên duyệt.',
-            'Everything else is decided by a moderator.',
+            'Tin không có dấu hiệu bất thường được hệ thống tự duyệt. Các trường hợp còn lại do quản trị viên quyết định.',
+            'Listings with nothing unusual are approved automatically. A moderator decides on everything else.',
           ),
         ),
       ]),

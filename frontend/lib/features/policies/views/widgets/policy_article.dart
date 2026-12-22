@@ -186,7 +186,7 @@ class _PolicyArticleState extends State<PolicyArticle> {
           SizedBox(height: desktop ? 12 : 8),
           Text(
             _policy.revised
-                ? l.policiesRevised(policyRevisedDate.of(widget.vi))
+                ? l.policiesRevised(widget.policy.revisedDate.of(widget.vi))
                 : l.policiesEffective(policyEffectiveDate.of(widget.vi)),
             style: muted,
           ),
