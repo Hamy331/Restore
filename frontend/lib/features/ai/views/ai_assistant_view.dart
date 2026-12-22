@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -27,6 +28,7 @@ class AiAssistantView extends StatefulWidget {
 
 class _AiAssistantViewState extends State<AiAssistantView> {
   late final _input = TextEditingController(text: widget.initialQuestion ?? '');
+  late final _inputFocus = FocusNode(onKeyEvent: _onInputKey);
   final _scroll = ScrollController();
 
   /// Người dùng đã cuộn lên xa cuối danh sách: hiện nút mũi tên xuống và
@@ -47,6 +49,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   @override
   void dispose() {
     _input.dispose();
+    _inputFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -103,7 +106,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
           Expanded(
             child: TextField(
               controller: _input,
-              enabled: state.canSend,
+              focusNode: _inputFocus,
               maxLength: 2000,
               minLines: 1,
               maxLines: 4,
@@ -121,14 +124,37 @@ class _AiAssistantViewState extends State<AiAssistantView> {
           IconButton(
             tooltip: l10n.listingSend,
             icon: const Icon(Icons.send_outlined),
-            onPressed: state.canSend ? _send : null,
+            onPressed: state.canSend
+                ? () {
+                    // Bấm nút thì đóng bàn phím để thấy câu trả lời
+                    _inputFocus.unfocus();
+                    _send();
+                  }
+                : null,
           ),
         ],
       ),
     );
   }
 
-  /// Nút Gửi gọi hàm này. Cubit nhận câu hỏi trước khi View xóa ô nhập.
+  /// Enter gửi câu hỏi, Shift + Enter xuống dòng. Đang chờ trả lời thì Enter
+  /// không làm gì, chữ đã gõ vẫn còn.
+  KeyEventResult _onInputKey(FocusNode node, KeyEvent event) {
+    final enter =
+        event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    // Bộ gõ đang ghép chữ thì Enter là để chốt chữ, chưa phải gửi
+    if (!enter ||
+        event is KeyUpEvent ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        _input.value.isComposingRangeValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _send();
+    return KeyEventResult.handled;
+  }
+
+  /// Nút Gửi và phím Enter gọi hàm này. Cubit nhận câu hỏi trước khi View xóa ô nhập.
   void _send() {
     if (_input.text.trim().isEmpty || !_cubit.state.canSend) return;
     _cubit.submitted(_input.text);
