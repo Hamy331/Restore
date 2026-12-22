@@ -157,6 +157,21 @@ void main() {
     expect(item('safety').hitTestable(), findsOneWidget);
   });
 
+  testWidgets(
+    'listing review says ordinary listings are approved by the system',
+    (tester) async {
+      for (final id in ['listings', 'prohibited']) {
+        await _pump(
+          tester,
+          size: const Size(1200, 3000),
+          location: '/policies?section=$id',
+        );
+        expect(find.text('Cập nhật ngày 23/12/2026'), findsWidgets, reason: id);
+        expect(find.textContaining('được hệ thống tự duyệt'), findsOneWidget);
+      }
+    },
+  );
+
   testWidgets('desktop article scrolls as one page and jumps to a section', (
     tester,
   ) async {

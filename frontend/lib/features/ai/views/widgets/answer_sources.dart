@@ -301,7 +301,7 @@ class _SourceSheet extends StatelessWidget {
                   if (policy != null)
                     Text(
                       policy.revised
-                          ? l10n.policiesRevised(policyRevisedDate.of(vi))
+                          ? l10n.policiesRevised(policy.revisedDate.of(vi))
                           : l10n.policiesEffective(policyEffectiveDate.of(vi)),
                       style: muted,
                     ),

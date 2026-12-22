@@ -98,6 +98,7 @@ class Policy {
     required this.related,
     this.facts = const [],
     this.revised = true,
+    this.revisedDate = policyRevisedDate,
   });
 
   final String id;
@@ -118,9 +119,12 @@ class Policy {
   /// Id các chính sách liên quan
   final List<String> related;
 
-  /// Nội dung được soạn lại ngày [policyRevisedDate]; false = giữ nguyên bản
+  /// Nội dung được soạn lại ngày [revisedDate]; false = giữ nguyên bản
   /// có hiệu lực từ [policyEffectiveDate]
   final bool revised;
+
+  /// Ngày soạn lại gần nhất; bài sửa sau đợt chung thì ghi ngày riêng
+  final PolicyText revisedDate;
 }
 
 const policyEffectiveDate = PolicyText('28/11/2026', '28 Nov 2026');
