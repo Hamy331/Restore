@@ -130,7 +130,10 @@ function rejected(reason: 'missing_data' | 'numbers_or_sources' | 'no_citation' 
 
 export async function guardedAnswer(provider: AiProvider, message: string, required: string[], candidate: string, evidence: Evidence[], signal: AbortSignal): Promise<string> {
   // 1. Dữ liệu phải đến từ đúng công cụ trong lượt này. Không dùng lại số cũ trong lịch sử.
-  if (missingEvidence(required, evidence)) return NO_EVIDENCE;
+  if (missingEvidence(required, evidence)) {
+    console.warn(`[ai] answer replaced: ${evidence.length ? 'nothing_found' : 'no_tool_call'} (${required.join(', ')})`);
+    return NO_EVIDENCE;
+  }
   let safe = redact(candidate);
   // “Giá Đẩy tin” hay “người mua” trong câu trả lời chính sách không phải là nói về tin đăng.
   const fromKnowledge = evidence.some(e => e.tool === 'search_knowledge' && hasData(e));

@@ -103,7 +103,7 @@ test('an unusual greeting found by Gemini is greeted back and keeps the shopping
   };
   assert.equal(localDecision(previous, 'chàooo bạn iu'), undefined);
   const decision = await extractDecision(previous, 'chàooo bạn iu', provider, [], AbortSignal.timeout(5000));
-  assert.match(decision.reply!.text, /^Chào bạn!/);
+  assert.match(decision.reply!.text, /^Chào bạn/);
   assert.deepEqual(decision.state, { ...previous, unclearCount: 0 });
   assert.equal(decision.search, undefined);
 });

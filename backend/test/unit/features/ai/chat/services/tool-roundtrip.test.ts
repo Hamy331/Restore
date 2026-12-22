@@ -30,7 +30,7 @@ test('Gemini tool round trip keeps thought signatures and only sends status even
     signal: signal(),
     emit: (event) => events.push(event),
   });
-  assert.equal(result.text, 'Bạn còn 2 lượt.');
+  assert.equal(result.text, 'Theo tài khoản của bạn:\nBạn còn 2 lượt.');
   assert.ok(events.every((event) => event.type === 'status'), 'Only progress events reach the client before the answer');
   assert.ok(events.some((event) => event.type === 'status' && event.stage === 'reading_quota'));
 });
