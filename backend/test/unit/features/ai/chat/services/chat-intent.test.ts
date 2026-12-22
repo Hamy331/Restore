@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyExtraction, emptyState, readState } from '../../../../../../src/features/ai/chat/services/chat-memory.js';
-import { decide, extractDecision, localDecision } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
+import { decide, extractDecision, localDecision, SCOPES } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
 import type { AiProvider } from '../../../../../../src/features/ai/shared/ai.type.js';
 import { GeminiProvider } from '../../../../../../src/features/ai/shared/gemini.provider.js';
 
@@ -106,7 +106,7 @@ test('generic tutorials reach intent classification and off-topic replies preser
   };
   const decision = await extractDecision(previous, question, provider, [], AbortSignal.timeout(5000));
   assert.deepEqual(decision.state, previous);
-  assert.match(decision.reply!.text, /RoundStore/);
+  assert.ok(SCOPES.includes(decision.reply!.text), decision.reply!.text);
   assert.equal(localDecision(decision.state, 'rẻ hơn')?.cheaper, 'pot-2');
 });
 
