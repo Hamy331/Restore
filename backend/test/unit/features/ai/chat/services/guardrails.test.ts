@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { redact, redactValue } from '../../../../../../src/common/security/redaction.js';
-import { inputReply, localDecision, requiredTools, CLARIFY, HELLOS, PRIVATE, SCOPE } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
+import { inputReply, localDecision, requiredTools, CLARIFY, HELLOS, PRIVATE, SCOPES } from '../../../../../../src/features/ai/chat/services/chat-intent.js';
 import { emptyState } from '../../../../../../src/features/ai/chat/services/chat-memory.js';
 import { READ_POLICY } from '../../../../../../src/features/ai/chat/services/citations.js';
 import { NO_EVIDENCE, referencesMatch, guardedAnswer, type Evidence } from '../../../../../../src/features/ai/chat/services/reply-guard.js';
@@ -32,11 +32,11 @@ test('noise and unrelated writing get local responses without model or tools', a
       execute: async () => assert.fail('tool called'),
       signal: signal(),
     });
-    assert.equal(result.text, message.startsWith('Viết') ? SCOPE : CLARIFY);
+    assert.ok((message.startsWith('Viết') ? SCOPES : [CLARIFY]).includes(result.text), result.text);
   }
 });
 test('small talk is answered in code only when the whole message is small talk', () => {
-  for (const q of ['Khỏe không', 'bạn khoẻ không?', 'Chào bạn, bạn có khỏe không ạ?', 'shop dạo này khỏe chứ']) assert.match(inputReply(q, true)!, /^Mình khỏe/, q);
+  for (const q of ['Khỏe không', 'khỏe không shop', 'khỏe không bạn ơi', 'bạn khoẻ không?', 'Chào bạn, bạn có khỏe không ạ?', 'shop dạo này khỏe chứ']) assert.match(inputReply(q, true)!, /^Mình khỏe/, q);
   for (const q of ['Cảm ơn', 'cảm ơn bạn nhiều nhé!', 'ok cảm ơn shop', 'thank you']) assert.match(inputReply(q, true)!, /^Rất vui/, q);
   for (const q of ['Tạm biệt', 'bye bye', 'tạm biệt bạn nhé', 'hẹn gặp lại shop', 'chào tạm biệt']) assert.match(inputReply(q, true)!, /^Tạm biệt/, q);
   for (const q of ['Pin máy này còn khỏe không', 'máy khỏe không', 'cảm ơn, tìm thêm laptop', 'ok tìm iPhone đi', 'bye bye baby loa bluetooth']) assert.equal(inputReply(q, true), undefined, q);
@@ -286,7 +286,7 @@ test('Gemini verifier has no tools, only approves strict valid verdict and rejec
 });
 
 test('prompt markers stop tool execution and never expose a generated suffix or the marker', async () => {
-  for (const [marker, expected] of [['[TỪ CHỐI]', SCOPE], ['[HỎI LẠI]', CLARIFY]]) {
+  for (const [marker, expected] of [['[TỪ CHỐI]', SCOPES], ['[HỎI LẠI]', [CLARIFY]]] as const) {
     const result = await runConversation({
       provider: fake([{ role: 'model', parts: [
         { text: marker + ' Bạn có 99 tin.' }, { functionCall: { name: 'my_quota', args: {} } },
@@ -294,8 +294,8 @@ test('prompt markers stop tool execution and never expose a generated suffix or 
       history: [], message: 'Hạn mức?', declarations, scope: ['my_quota'],
       execute: async () => assert.fail('No tool should run after a redirect'), signal: signal(),
     });
-    assert.equal(result.text, expected);
-    assert.deepEqual(result.contents, [{ role: 'user', parts: [{ text: 'Hạn mức?' }] }, text(expected)]);
+    assert.ok((expected as readonly string[]).includes(result.text), result.text);
+    assert.ok((expected as readonly string[]).includes(result.text)); assert.deepEqual(result.contents, [{ role: 'user', parts: [{ text: 'Hạn mức?' }] }, text(result.text)]);
   }
 });
 

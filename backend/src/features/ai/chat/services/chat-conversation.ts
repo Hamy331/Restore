@@ -3,7 +3,7 @@ import type { AssistantEvent } from '../chat.type.js';
 import type { AiProvider, Content, Declaration, Part } from '../../shared/ai.type.js';
 import { redact, redactValue } from '../../../../common/security/redaction.js';
 import { containsInstruction } from '../../shared/ai-guard.js';
-import { CLARIFY, SCOPE, inputReply, requiredTools } from './chat-intent.js';
+import { CLARIFY, scopeReply, inputReply, requiredTools } from './chat-intent.js';
 import { NO_EVIDENCE, guardedAnswer, missingEvidence, readRedirect, type Evidence } from './reply-guard.js';
 import { validateTool } from './chat-tools.js';
 import { foundListingCount, foundListingsReply, isProviderRateLimit } from './rate-limit-fallback.js';
@@ -36,7 +36,7 @@ export async function runConversation(input: ConversationInput): Promise<Convers
       const text = answer.parts.filter(part => !part.thought).map(part => part.text ?? '').join('').trim();
       const redirect = readRedirect(text);
       if (redirect) {
-        const safe = redirect === 'offscope' ? SCOPE : CLARIFY;
+        const safe = redirect === 'offscope' ? scopeReply() : CLARIFY;
         return { redirect, text: safe, contents: [turn[0], { role: 'model', parts: [{ text: safe }] }] };
       }
 
