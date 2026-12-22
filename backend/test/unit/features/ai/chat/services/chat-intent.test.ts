@@ -64,6 +64,21 @@ test('ordinal references retain display order; invalid selections ask instead of
   assert.equal(localDecision({ ...state, selected: ['a'] }, 'rẻ hơn chút')?.cheaper, 'a');
 });
 
+test('a number that counts something is not a card in the list', () => {
+  const state = { ...emptyState(), intent: 'shopping' as const, slots: { query: 'iPhone' }, results: ['a', 'b', 'c'] };
+  for (const q of ['Đăng một sản phẩm 2 lần được không?', 'Mỗi sản phẩm một tin thôi à?', 'tìm cái ba lô', 'mua sản phẩm 5 triệu']) assert.equal(localDecision(state, q)?.details ?? localDecision(state, q)?.reply, undefined, q);
+  assert.deepEqual(localDecision(state, 'So sánh cái 1 và cái 2')?.details, ['a', 'b']);
+  assert.deepEqual(localDecision(state, 'sản phẩm 2 giá bao nhiêu')?.details, ['b']);
+  assert.deepEqual(localDecision(state, 'xem món đầu tiên')?.details, ['a']);
+});
+
+test('questions about the rules search the policies even when they mention my shop, plan or limits', () => {
+  const intent = (q: string) => localDecision(emptyState(), q)?.state.intent;
+  for (const q of ['Shop của tôi bị khóa thì khiếu nại sao?', 'Muốn hạ gói hiện tại xuống Basic thì làm sao?', 'Gói hiện tại có nâng lên Pro được không', 'Hạn mức đăng điện thoại miễn phí là bao nhiêu?', 'Hạn mức gói Pro thế nào', 'hạn mức cấp lại khi nào']) assert.equal(intent(q), 'knowledge', q);
+  for (const q of ['Hạn mức của tôi còn bao nhiêu?', 'Hạn mức miễn phí của tôi còn mấy lượt', 'Gói hiện tại của tôi là gì?', 'Hạn mức?', 'Tôi còn mấy tin nháp?']) assert.equal(intent(q), 'quota', q);
+  for (const q of ['Thống kê shop của tôi tuần này', 'Shop của tôi tuần này thế nào', 'Lượt xem shop của tôi có bị giảm không']) assert.equal(intent(q), 'insights', q);
+});
+
 test('repeated noise escalates to suggestions without losing the pending budget', () => {
   let state = decide(emptyState(), shopping({ query: 'sách' }, true, false)).state;
   for (let i = 1; i <= 3; i++) {

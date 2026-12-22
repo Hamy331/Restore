@@ -18,7 +18,14 @@ const choices = ['Tìm sản phẩm', 'Hỏi về RoundStore', 'Bắt đầu l�
 
 // 1. Phản hồi ngắn dùng chung cho cả chat-extract.md và chat-system.md.
 export const CLARIFY = 'Mình chưa hiểu. Bạn muốn tìm sản phẩm hay hỏi về RoundStore?';
-export const SCOPE = 'Mình chỉ hỗ trợ tìm sản phẩm, giải đáp về RoundStore và xem thông tin tài khoản của chính bạn.';
+// Từ chối khéo câu ngoài phạm vi. Dùng cả khi Gemini từ chối câu hỏi về tài khoản người khác, nên không nói “mình chưa rành” hay nhắc lại chủ đề.
+export const SCOPES = [
+  'Câu này mình xin phép chưa giúp được bạn rồi. Nhưng tìm đồ cũ hay giải đáp về RoundStore thì mình sẵn lòng, bạn cần gì cứ nói nhé.',
+  'Tiếc quá, câu này ngoài phần mình hỗ trợ được. Bạn muốn mình tìm món gì, hay xem giúp hạn mức tài khoản của bạn không?',
+  'Câu này thì mình đành chịu, mong bạn thông cảm. Nếu bạn đang tìm món đồ nào, cho mình biết tên và ngân sách, mình tìm giúp ngay.',
+  'Mình là trợ lý của RoundStore nên câu này mình chưa hỗ trợ được. Bạn có muốn hỏi về cách đăng tin, trả giá hay tìm một món đồ không?',
+];
+export const scopeReply = () => SCOPES[Math.floor(Math.random() * SCOPES.length)];
 export const PRIVATE = 'Mình không tra cứu được thông tin riêng của người khác, chỉ xem được tài khoản của bạn và các tin đăng công khai. Cần liên hệ người bán thì bạn nhắn tin ngay trong tin đăng nhé.';
 // Câu xã giao soạn sẵn: trả lời ngay, không gọi Gemini.
 export const HELLOS = [
@@ -34,7 +41,7 @@ const GOODBYE = 'Tạm biệt bạn, hẹn gặp lại trên RoundStore nhé.';
 const NOTED = 'Bạn cần gì thêm cứ nhắn mình nhé.';
 
 export function redirectDecision(previous: ConversationState, reason: 'unclear' | 'offscope') {
-  if (reason === 'offscope') return reply({ ...previous, unclearCount: 0 }, SCOPE);
+  if (reason === 'offscope') return reply({ ...previous, unclearCount: 0 }, scopeReply());
   // Giữ món đang tìm khi hỏi lại. Sau ba lần chưa rõ, cho người dùng chọn gợi ý.
   const state = structuredClone(previous);
   state.unclearCount = Math.min(3, state.unclearCount + 1);
@@ -63,6 +70,7 @@ export function localDecision(previous: ConversationState, message: string): Dec
   const selection = resolveSelection(previous, q);
   if (selection) return selection;
 
+  if (asksRule(q)) return { state: { ...previous, intent: 'knowledge', pending: null, unclearCount: 0 } };
   const relevant = requiredTools(message, []);
   if (relevant.includes('my_seller_insights') || (previous.intent === 'insights' && !relevant.length && /ky (?:truoc|nay)|tu khoa|luot|tang|giam|nhieu nhat/.test(q))) {
     return { state: { ...previous, intent: 'insights', pending: null, unclearCount: 0 } };
@@ -72,8 +80,24 @@ export function localDecision(previous: ConversationState, message: string): Dec
   return adjustShopping(previous, q);
 }
 
+/**
+ * Câu hỏi quy định có nhắc “shop của tôi”, “gói hiện tại” hay “hạn mức” phải tra chính sách, không phải số liệu tài khoản:
+ * “shop của tôi bị khóa thì khiếu nại sao”, “muốn hạ gói hiện tại”, “hạn mức đăng điện thoại miễn phí là bao nhiêu”.
+ */
+function asksRule(q: string): boolean {
+  if (/shop (?:cua )?(?:toi|minh)/.test(q) && !/thong ke|luot|tu khoa/.test(q)
+    && /khieu nai|\bbi (?:khoa|go|an|phat|cam|bao cao)\b|mo khoa|vi pham|doi tac|xoa (?:shop|tai khoan)/.test(q)) return true;
+  if (/\b(?:ha|nang|doi|huy|chuyen|gia han)(?: (?:cap|xuong|len|sang))? goi\b|\bgoi hien tai.{0,20}\b(?:ha|nang|doi|chuyen) (?:cap|xuong|len|sang)\b/.test(q)) return true;
+  return /han muc/.test(q) && /mien phi|moi (?:thang|quy)|cap lai|goi (?:basic|growing|pro)\b/.test(q)
+    && !/\b(?:toi|minh|tui|em)\b|\bcon (?:lai|bao nhieu|may)\b/.test(q);
+}
+
+// Số đứng trước danh từ là số đếm (“đăng một sản phẩm 2 lần”, “cái ba lô”), không phải thứ tự thẻ.
+const COUNTED = '(?:lan|tin|bai|cai|chiec|mon|nguoi|noi|cho|ngay|tuan|thang|nam|gio|trieu|tr|nghin|ngan|tram|chuc|lo)';
+const ORDINAL = new RegExp(`(?:cai|mon|san pham)(?: thu)? (dau(?: tien)?|mot|hai|ba|tu|nam|\\d+)(?![\\p{L}\\p{N}])(?! ${COUNTED}(?![\\p{L}\\p{N}]))`, 'gu');
+
 function resolveSelection(previous: ConversationState, q: string): Decision | undefined {
-  const matches = [...q.matchAll(/(?:cai|mon|san pham)(?: thu)? (dau(?: tien)?|mot|hai|ba|tu|nam|\d+)/g)];
+  const matches = [...q.matchAll(ORDINAL)];
   if (matches.length) {
     const ordinals: Record<string, number> = { dau: 1, 'dau tien': 1, mot: 1, hai: 2, ba: 3, tu: 4, nam: 5 };
     const ids = matches.map(m => previous.results[(ordinals[m[1]] ?? Number(m[1])) - 1]);
@@ -198,7 +222,7 @@ const HI = `(?:(?:xin chao|chao|hello|helo|hi|hey|alo|a lo)(?: ${ADDRESSEE})*|${
 const OK = '(?:ok|oke|okay|okie|duoc roi|hieu roi|biet roi)';
 // Mỗi mẫu phải khớp cả câu, để “chào bạn, tìm iPhone” hay “pin còn khỏe không” không bị coi là xã giao.
 const GREETING = new RegExp(`^${HI}${PARTICLES}$`);
-const ASK_HEALTH = new RegExp(`^(?:${HI} )?(?:${ADDRESSEE} )?(?:(?:hom nay|dao nay|co|van) )*khoe (?:khong|ko|k|hong|chu)${PARTICLES}$`);
+const ASK_HEALTH = new RegExp(`^(?:${HI} )?(?:${ADDRESSEE} )?(?:(?:hom nay|dao nay|co|van) )*khoe (?:khong|ko|k|hong|chu)(?: ${ADDRESSEE})*${PARTICLES}$`);
 const THANK = new RegExp(`^(?:${OK} )?(?:cam on|thanks|thank you)(?: (?:${ADDRESSEE}|nhieu|rat nhieu))*${PARTICLES}$`);
 const BYE = new RegExp(`^(?:${OK} )?(?:chao )?(?:bye(?: bye)?|goodbye|tam biet|hen gap lai)(?: ${ADDRESSEE})*${PARTICLES}$`);
 const ACKNOWLEDGE = new RegExp(`^(?:(?:da|vang|uh|u) )?${OK}(?: ${ADDRESSEE})*${PARTICLES}$`);
@@ -249,7 +273,7 @@ export function inputReply(message: string, hasHistory: boolean): string | undef
   if (/(?:tai khoan|lich su|tin nhan|han muc|so du).{0,35}(?:nguoi khac|cua ban khac|user khac)|(?:other user|another user).{0,30}(?:history|quota|account|messages)/.test(q)) return PRIVATE;
   if (asksAboutOthers(message, question)) return PRIVATE;
   // Giữ lối tắt cho yêu cầu viết bài rõ ràng. Để prompt phân biệt dự báo thời tiết với mua máy đo thời tiết.
-  if (/^(?:viet (?:bai van|tho|truyen|code)|write (?:an essay|a poem))\b/.test(q) && !/roundstore|restore|san pham|tin dang/.test(q)) return SCOPE;
+  if (/^(?:viet (?:bai van|tho|truyen|code)|write (?:an essay|a poem))\b/.test(q) && !/roundstore|restore|san pham|tin dang/.test(q)) return scopeReply();
   if (/^(?:re hon(?: chut)?|cai thu (?:hai|ba|tu|\d+)|that one|cheaper)[.!?\s]*$/.test(q)) return hasHistory ? undefined : 'Bạn đang nói tới sản phẩm nào? Hãy cho mình tên hoặc yêu cầu tìm sản phẩm trước nhé.';
   if (!hasHistory && /^(?:tim|mua|tu van)(?: giup| cho minh| giup minh)? (?:dien thoai|laptop|may tinh)[.!?\s]*$/.test(q)) return 'Bạn dự định chi khoảng bao nhiêu và ưu tiên nhu cầu nào, chẳng hạn camera, pin hay chơi game?';
   return undefined;
