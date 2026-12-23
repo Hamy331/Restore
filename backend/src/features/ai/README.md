@@ -14,12 +14,16 @@ Unambiguous contextual replies use deterministic rules without model inference. 
 
 Run dialogue and persistence unit tests plus existing backend/Flutter checks. Real model extraction and natural-language relevance still require live evaluation before rollout. No live model calls or production database migrations are part of the unit suite.
 
-Operational collectors can subscribe to Node's diagnostics channel `restore.ai.dialogue`: completed/failed outcome, elapsed milliseconds, extraction call count, intent, pending question, unclear count and result count. Events contain no user IDs, message bodies, secrets or raw errors; no metrics storage/dashboard is enabled automatically. Cached replays do not repeat a completed event. Existing provider/tool round and timeout limits still apply; the extraction shares the overall 60-second deadline.
+## Đọc code theo tính năng
 
-## Modules
+- [Chat](chat/services/chat.service.ts) nhận câu hỏi qua [route](chat/routes/chat.route.ts) và [controller](chat/controllers/chat.controller.ts). Bắt đầu ở `send()` rồi theo `handleDecision()`.
+- [RAG](rag/services/rag.service.ts) truy xuất tài liệu. [Tìm sản phẩm](rag/services/listings/listing-search.service.ts) dùng chỉ mục tin đăng riêng.
+- [Write](write/write.service.ts) tạo gợi ý soạn tin từ ảnh và ghi chú. [Review](review/review.service.ts) kiểm tra ảnh và nội dung tin chờ duyệt.
+- [Shared](shared/gemini.provider.ts) gọi Gemini qua REST. [Prompt service](prompts/prompt.service.ts) đọc 5 file Markdown trong [templates](prompts/templates/) một lần khi khởi động. Chạy `npm run build` trước khi khởi động lại bản `dist`.
 
-- `assistant`: authenticated conversations, Gemini function calling, schemas, tool execution, quotas (read-only tools).
-- `rag`: document ingestion, chunking, embedding, indexing, retrieval, ranking and source context. Each stage has its own service file.
+`handleDecision()` có ba nhánh. Câu đã hiểu có thể trả lời ngay. Mua sắm đi qua [executeShopping](chat/services/shopping.service.ts). Khi cần Gemini chọn công cụ, xem [runConversation và runTools](chat/services/chat-conversation.ts), rồi [ToolSession.execute](chat/services/chat-tools.ts).
+
+[chat-memory.ts](chat/services/chat-memory.ts) lưu điều kiện và ID sản phẩm theo hội thoại. Riêng nhánh gọi công cụ chuẩn bị tối đa 10 lượt gần nhất trong giới hạn 24.000 ký tự JSON, giữ nguyên từng cặp gọi hàm và kết quả.
 
 The assistant sends a separate system instruction, server-owned conversation history and the latest user message to Gemini. Gemini requests allowlisted tools; the server validates arguments and injects the authenticated user ID. Results are returned as function responses, preserving Gemini call IDs and thought signatures. The final answer is plain text; listing cards and source excerpts come from server records.
 
@@ -45,7 +49,7 @@ Use the Qdrant Cloud **Cluster Endpoint** and **Cluster API key**, not a dashboa
 
 | Method | Route | Access |
 | --- | --- | --- |
-| POST | `/ai/assistant/conversations/:uuid/messages` | User, own conversation |
+| POST | `/ai/assistant/conversations/:uuid/messages/stream` | User, own conversation (SSE) |
 | GET | `/ai/assistant/conversations` | User, latest 30 own conversations with completed turns |
 | GET | `/ai/assistant/conversations/:uuid` | User, own last 10 turns |
 | DELETE | `/ai/assistant/conversations/:uuid` | User, own idle conversation |
@@ -59,9 +63,13 @@ Send body: `{ "requestId": "<uuid>", "message": "Tìm Samsung dưới 5 triệu"
 
 1. Admin creates or updates a KnowledgeDocument using the existing knowledge administration.
 2. Admin runs its existing content-index action. Only active, indexed documents are eligible.
-3. Call `POST /ai/rag/documents/:id/index` with an admin access token. This creates 768-dimensional embeddings for up to 40 overlapping chunks in Qdrant Cloud. PostgreSQL keeps source text, point IDs and document versions, not new vectors.
+3. Call `POST /ai/rag/documents/:id/index` with an admin access token. This creates 768-dimensional embeddings for up to 40 chunks in Qdrant Cloud. A chunk never crosses a section: a short line that opens a block is the section heading, stored as `# heading` on the first line of the chunk. The document title is added to every chunk before embedding. PostgreSQL keeps source text, point IDs and document versions, not new vectors.
 4. Query retrieval runs two independent Qdrant prefetches: Gemini dense cosine search and sparse keyword search (`lexical_v1`, local log-TF weights with Qdrant IDF). Vietnamese accents/case are normalized; digits/model codes are retained. Qdrant merges both lists with reciprocal rank fusion (RRF). This is true dense+sparse hybrid retrieval, not keyword reranking of dense candidates. The keyword scorer is TF-IDF, not BM25.
-5. Every returned point ID is validated against current, active, indexed PostgreSQL documents before selecting up to five excerpts by fusion rank. Remote payload text is never trusted as source text. The 0.55 cutoff applies only to the dense branch; RRF scores must not be filtered as cosine scores.
+5. A batch request also returns dense matches above the 0.55 cosine threshold. PostgreSQL checks each candidate against the current active document version. For keyword-only hits, at least 60% of the distinct normalized query terms must occur in the title or chunk. The service keeps up to five qualifying excerpts in RRF order.
+6. Run `npm run ai:rag:benchmark -- --live` from `backend` to measure retrieval on 12 in-scope and 3 unrelated questions. This sends the example questions to Gemini for embedding. The script resolves each reference guide by ID or a unique matching title and reports which one it used.
+
+Gemini requests may retry once on network failure or HTTP 408, 500, 502, 503 or 504. Cancellation, 429 and a Retry-After delay above two seconds skip the retry. Each retry can count toward the provider's usage.
+
 
 Editing, deactivating or deleting a source immediately excludes its old chunks on the next retrieval. Reindex after content/model/tokenizer changes. In-flight answers use the source snapshot read at retrieval time. Each prefetch keeps 200 candidates; at most 200 fused hits are validated in pages of 40. A stale index that prevents finding current candidates returns an explicit error. Thresholds and retrieval quality still need evaluation on a larger approved corpus.
 
@@ -83,9 +91,10 @@ Indexing holds a per-document lease, uploads a new generation with `wait=true`, 
 - Read tools expose available listings owned by active users, limited public details, the caller's quota and eligible documents. No arbitrary SQL, external URL fetch, admin tools, money movement or publish tool.
 AI does not create or save listing drafts. Users create drafts through the existing listing flow.
 - Prompt injection instructions in content cannot grant new tools or identity. The prompt also restricts scope and unsupported claims, but answer correctness still needs live evaluation.
-- Input rules handle obvious keyboard noise/repetition/emoji, unrelated writing requests, direct injection and requests for another account. They clarify vague phone/laptop shopping and preserve contextual follow-ups. Unknown words, short product codes and typos are not automatically blocked.
+- [chat-intent.ts](chat/services/chat-intent.ts) handles obvious noise, greetings, direct injection attempts, cross-account requests and references to displayed listings. [chat-extract.md](prompts/templates/chat-extract.md) distinguishes shopping, unclear and unrelated requests in context.
+- During tool use, [chat-system.md](prompts/templates/chat-system.md) can signal `[TỪ CHỐI]` or `[HỎI LẠI]`. [runConversation](chat/services/chat-conversation.ts) skips accompanying calls. The chat service discards tool results from that turn, preserves prior shopping criteria and chooses a local response.
 - Current question (and recent context for short follow-ups) determines the required tools. A factual answer without fresh successful evidence, including empty retrieval, becomes an insufficient-data response. Model tool names, arguments and scope are checked before execution; retrieved instructions cannot add tools or user identity.
-- Final answers pass exact amount/number, listing-ID, URL and source-ID checks. Policy answers require `[nguồn:id]` citations. A second Gemini request, with no tools, checks all claims against current tool results; it gets up to ten seconds within the existing overall deadline. Invalid/unsupported/unavailable verdicts fall back to returned listing fields, quota values or source excerpts. This adds up to one inference request per factual answer, not another quota-counted user turn. Model verification and heuristic injection screening reduce risk, not guarantee semantic correctness.
+- Final answers pass exact amount/number, listing-ID, URL and source-ID checks. Policy answers require `[nguồn:id]` citations. A second Gemini request, with no tools, checks all claims against current tool results; it gets up to ten seconds within the existing overall deadline. Invalid/unsupported/unavailable verdicts fall back to returned listing fields or quota values; for documents the reply lists the sections to read instead of pasting them. `citations.ts` turns the codes into `[1]`, `[2]` per document before the reply reaches the app. This adds up to one inference request per factual answer, not another quota-counted user turn. Model verification and heuristic injection screening reduce risk, not guarantee semantic correctness.
 - Common secrets, configured backend credentials, labeled OTP/identity/account details, email and Vietnamese phone patterns are redacted before storage and provider calls; historical API responses are sanitized on read. Arbitrary unlabeled private prose is not reliably detected. Logs omit query strings and raw exception objects. Previously stored database content is not retroactively migrated.
 - Flutter opens a fresh conversation on entry. The history button reopens a saved conversation with its last 10 turns. Starting over preserves the previous conversation. DELETE removes an idle conversation.
 - Do not log chat bodies, API keys or upstream error bodies. Existing request logs contain method/path/status only.
@@ -116,9 +125,9 @@ Code is split into listing-source helpers, listing-index repository, vector adap
 
 ## Streaming
 
-POST `/ai/assistant/conversations/:id/messages/stream` accepts the same message/request ID as the JSON endpoint. SSE data frames contain `status` and `reset`, then either `done` with the checked, committed reply or `error` with a safe message. Unverified text deltas are buffered on the backend and are never sent to the client. Status names are server-controlled; the UI maps them through English/Vietnamese localization.
+POST `/ai/assistant/conversations/:id/messages/stream` is the only send endpoint; it takes `{ requestId, message }`. SSE data frames contain `status`, then either `done` with the checked, committed reply or `error` with a safe message. Unverified model text is never sent to the client. Status names are server-controlled; the UI maps them through English/Vietnamese localization.
 
-Gemini uses its native `streamGenerateContent` SSE endpoint; its text is held until validation finishes. Source/listing cards and the approved answer are delivered in `done`, after the response transaction commits. A partial or interrupted answer is discarded by Flutter and can be retried with the same request ID. A committed replay returns `done` without calling Gemini or consuming quota again. Client disconnect cancels in-flight provider work; model/tool budgets and ownership checks are retained.
+Gemini is called with plain `generateContent`; the whole answer is checked before anything is sent. Source/listing cards and the approved answer are delivered in `done`, after the response transaction commits. A partial or interrupted answer is discarded by Flutter and can be retried with the same request ID. A committed replay returns `done` without calling Gemini or consuming quota again. Client disconnect cancels in-flight provider work; model/tool budgets and ownership checks are retained.
 
 Flutter uses Dio with the existing token refresh interceptors. A conditional Fetch adapter handles only the AI SSE route on web; other requests keep their existing adapter. This avoids XMLHttpRequest buffering. Native platforms use the normal Dio stream adapter. Proxies must allow streamed responses without buffering; the endpoint sends `X-Accel-Buffering: no` and no-cache headers.
 
