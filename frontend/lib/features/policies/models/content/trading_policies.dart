@@ -25,6 +25,31 @@ const listingsPolicy = Policy(
     'Each listing covers one item, or one bundle sold together. Listings are checked before they go live. The rules apply equally to personal accounts and shops.',
   ),
   sections: [
+    PolicySection(_T('Cần có gì để gửi tin duyệt', 'What a listing needs'), [
+      PolicyBullets([
+        _T(
+          'Số điện thoại của tài khoản đã được xác minh.',
+          'A verified phone number on your account.',
+        ),
+        _T(
+          'Ít nhất 1 ảnh sản phẩm, tối đa 20 ảnh.',
+          'At least 1 photo of the item, 20 at most.',
+        ),
+        _T('Tiêu đề từ 5 đến 70 ký tự.', 'A title of 5 to 70 characters.'),
+        _T(
+          'Danh mục, tình trạng và thông tin bắt buộc của danh mục đó. Một số danh mục như thú cưng không hỏi tình trạng.',
+          'A category, the condition and the details that category requires. Some categories, such as pets, do not ask for a condition.',
+        ),
+        _T(
+          'Giá bán và địa chỉ giao dịch. Chọn Cho tặng thì không cần nhập giá.',
+          'A price and a meeting address. Giveaways need no price.',
+        ),
+        _T(
+          'Mô tả không bắt buộc, nhưng nên ghi rõ để người mua dễ quyết định. Tin còn thiếu thông tin có thể lưu nháp.',
+          'A description is optional, but a clear one helps buyers decide. You can save an unfinished listing as a draft.',
+        ),
+      ]),
+    ]),
     PolicySection(_T('Khi đăng tin', 'When you list'), [
       PolicyBullets([
         _T(
