@@ -172,6 +172,21 @@ void main() {
     },
   );
 
+  testWidgets('prohibited policy names the groups without details', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(1200, 3000),
+      location: '/policies?section=prohibited',
+    );
+    for (final group in ['Chất cấm', 'Rượu bia', 'Hàng giả, hàng nhái']) {
+      expect(find.text(group), findsOneWidget, reason: group);
+    }
+    expect(find.text('Bao gồm'), findsNothing);
+    expect(find.textContaining('Ma túy'), findsNothing);
+  });
+
   testWidgets('listing policy says what a listing needs', (tester) async {
     await _pump(
       tester,
