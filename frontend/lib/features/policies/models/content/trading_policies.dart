@@ -265,75 +265,17 @@ const prohibitedPolicy = Policy(
   ),
   sections: [
     PolicySection(_T('Danh mục không được bán', 'What you cannot sell'), [
-      PolicyTable(
-        flex: [2, 3],
-        header: [_T('Nhóm hàng', 'Category'), _T('Bao gồm', 'Includes')],
-        rows: [
-          [
-            _T('Chất cấm', 'Drugs'),
-            _T(
-              'Ma túy, chất kích thích, bóng cười',
-              'Drugs, stimulants, laughing gas',
-            ),
-          ],
-          [
-            _T('Rượu bia', 'Alcohol'),
-            _T(
-              'Rượu, bia và đồ uống có cồn, cồn công nghiệp',
-              'Wine, beer, spirits and industrial alcohol',
-            ),
-          ],
-          [
-            _T('Thuốc lá', 'Tobacco'),
-            _T(
-              'Thuốc lá, xì gà, thuốc lá điện tử',
-              'Cigarettes, cigars, vapes',
-            ),
-          ],
-          [
-            _T('Vũ khí và chất nổ', 'Weapons and explosives'),
-            _T(
-              'Súng, đạn, dao găm, thuốc nổ, pháo',
-              'Guns, ammunition, daggers, explosives, fireworks',
-            ),
-          ],
-          [
-            _T('Hàng giả, hàng nhái', 'Counterfeits'),
-            _T(
-              'Hàng giả thương hiệu, kể cả khi ghi rõ là “replica” hay “fake”',
-              'Fake branded goods, even when labelled “replica” or “fake”',
-            ),
-          ],
-          [
-            _T('Động vật hoang dã', 'Wild animals'),
-            _T(
-              'Cá thể hoang dã, bộ phận và sản phẩm từ chúng',
-              'Wild animals, their parts and products made from them',
-            ),
-          ],
-          [
-            _T('Thuốc kê đơn', 'Prescription medicine'),
-            _T(
-              'Thuốc chỉ được bán khi có đơn của bác sĩ, thuốc mê, thuốc kích dục',
-              'Medicine that needs a prescription, anaesthetics, aphrodisiacs',
-            ),
-          ],
-          [
-            _T('Giấy tờ và tài chính', 'Documents and finance'),
-            _T(
-              'Giấy tờ tùy thân, thẻ và tài khoản ngân hàng',
-              'Identity documents, bank cards and bank accounts',
-            ),
-          ],
-          [
-            _T('Cờ bạc và nội dung người lớn', 'Gambling and adult content'),
-            _T(
-              'Vật phẩm đánh bạc, cá độ, lô đề, nội dung khiêu dâm',
-              'Gambling items, betting, lotteries, pornographic content',
-            ),
-          ],
-        ],
-      ),
+      PolicyBullets([
+        _T('Chất cấm', 'Drugs'),
+        _T('Rượu bia', 'Alcohol'),
+        _T('Thuốc lá', 'Tobacco'),
+        _T('Vũ khí và chất nổ', 'Weapons and explosives'),
+        _T('Hàng giả, hàng nhái', 'Counterfeits'),
+        _T('Động vật hoang dã', 'Wild animals'),
+        _T('Thuốc kê đơn', 'Prescription medicine'),
+        _T('Giấy tờ và tài chính', 'Documents and finance'),
+        _T('Cờ bạc và nội dung người lớn', 'Gambling and adult content'),
+      ]),
     ]),
     PolicySection(_T('Hàng vẫn được bán', 'What you can still sell'), [
       PolicyBullets([
