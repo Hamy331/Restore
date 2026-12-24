@@ -1,6 +1,6 @@
 # RoundStore (Restore)
 
-RoundStore là nền tảng C2C để mua, bán và trao đổi đồ đã qua sử dụng. Người dùng có thể tìm tin theo khu vực, đăng bán, nhắn tin và gửi đề nghị giá hoặc trao đổi.
+RoundStore là nền tảng C2C để mua, bán và trao đổi đồ đã qua sử dụng. Người dùng có thể tìm tin theo khu vực, đăng bán, nhắn tin và gửi đề nghị giá mua hàng.
 
 ## Thành phần
 
