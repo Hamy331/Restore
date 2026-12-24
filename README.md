@@ -7,7 +7,7 @@ RoundStore là nền tảng C2C để mua, bán và trao đổi đồ đã qua s
 | Thư mục | Vai trò | Công nghệ |
 | --- | --- | --- |
 | [`frontend/`](frontend/README.md) | Ứng dụng mua bán cho Android và web | Flutter, BLoC/Cubit, GoRouter, Dio, Firebase |
-| [`backend/`](backend/README.md) | REST API, chat thời gian thực và xử lý nghiệp vụ | Node.js, Express 5, TypeScript, Prisma, PostgreSQL trên Supabase, Socket.IO |
+| [`backend/`](backend/README.md) | REST API, chat thời gian thực và xử lý nghiệp vụ | Node.js, Express 5, TypeScript, Prisma, PostgreSQL, Socket.IO |
 | [`admin-web/`](admin-web/README.md) | Web quản trị thành viên, tin đăng, báo cáo, danh mục và nội dung hỗ trợ | React, TypeScript, Ant Design, Vite |
 | [`deploy/`](deploy/) | Script triển khai và cấu hình Nginx | GitHub Actions, AWS Lightsail, Nginx |
 
